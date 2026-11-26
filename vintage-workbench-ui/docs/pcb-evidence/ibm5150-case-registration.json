@@ -1,0 +1,393 @@
+{
+  "schemaVersion": 1,
+  "target": "IBM 5150 early 16\u201364 KiB planar",
+  "donorGitBlob": "7c5a56011ffd668dd55ddf685384ae6d2b15ea9a",
+  "comparison": {
+    "serial": "0159618",
+    "image": "https://www.vintagecomputer.net/ibm/5150/5150_A/sn0159618/IBM5150_0159618_top-insides.jpg",
+    "labelImage": "https://www.vintagecomputer.net/ibm/5150/5150_A/sn0159618/IBM5150_0159618_16KB-64KB-label.jpg",
+    "imageSha256": "4fad8e1c3a9f2681b7bfb3fd4341c021f9db95568c4fb6c737d88d529598108e",
+    "nativeImagePx": [
+      2027,
+      1376
+    ],
+    "workingImagePx": [
+      1200,
+      815
+    ],
+    "samePhysicalBoard": false
+  },
+  "comparisonFrame": "Optical pixels from image top-left. Desk donor uses project 960\u00d7687 photo. Installed reference reduced to 1200\u00d7815.",
+  "mount": {
+    "observedFastenerPx": [
+      321,
+      676
+    ],
+    "correspondingDonorLandPx": [
+      929,
+      379
+    ],
+    "projectedInstalledPx": [
+      320.363,
+      667.975
+    ],
+    "correspondingDonorNominalMm": [
+      275.0,
+      119.85
+    ],
+    "residualPx": 8.05
+  },
+  "registration": {
+    "transform": [
+      [
+        -0.1309074259,
+        -0.5379766032,
+        573.6100031814
+      ],
+      [
+        0.3511379281,
+        -0.0065617606,
+        193.5900309642
+      ],
+      [
+        -0.0002465468,
+        9.2008e-06,
+        1.0
+      ]
+    ],
+    "points": [
+      {
+        "bank": 0,
+        "index": 5,
+        "donorPx": [
+          651,
+          475
+        ],
+        "installedPx": [
+          276,
+          497
+        ],
+        "fit": true,
+        "residualPx": 0.407
+      },
+      {
+        "bank": 0,
+        "index": 6,
+        "donorPx": [
+          651,
+          504
+        ],
+        "installedPx": [
+          257,
+          497
+        ],
+        "fit": false,
+        "residualPx": 0.864
+      },
+      {
+        "bank": 0,
+        "index": 7,
+        "donorPx": [
+          652,
+          534
+        ],
+        "installedPx": [
+          238,
+          496
+        ],
+        "fit": true,
+        "residualPx": 0.39
+      },
+      {
+        "bank": 1,
+        "index": 4,
+        "donorPx": [
+          726,
+          447
+        ],
+        "installedPx": [
+          288,
+          544
+        ],
+        "fit": false,
+        "residualPx": 4.017
+      },
+      {
+        "bank": 1,
+        "index": 5,
+        "donorPx": [
+          726,
+          477
+        ],
+        "installedPx": [
+          269,
+          543
+        ],
+        "fit": false,
+        "residualPx": 3.398
+      },
+      {
+        "bank": 1,
+        "index": 6,
+        "donorPx": [
+          726,
+          507
+        ],
+        "installedPx": [
+          249,
+          543
+        ],
+        "fit": false,
+        "residualPx": 3.825
+      },
+      {
+        "bank": 1,
+        "index": 7,
+        "donorPx": [
+          726,
+          537
+        ],
+        "installedPx": [
+          229,
+          542
+        ],
+        "fit": false,
+        "residualPx": 3.299
+      },
+      {
+        "bank": 2,
+        "index": 0,
+        "donorPx": [
+          806,
+          329
+        ],
+        "installedPx": [
+          362,
+          590
+        ],
+        "fit": true,
+        "residualPx": 0.137
+      },
+      {
+        "bank": 2,
+        "index": 1,
+        "donorPx": [
+          806,
+          358
+        ],
+        "installedPx": [
+          342,
+          590
+        ],
+        "fit": false,
+        "residualPx": 0.692
+      },
+      {
+        "bank": 2,
+        "index": 2,
+        "donorPx": [
+          806,
+          388
+        ],
+        "installedPx": [
+          323,
+          590
+        ],
+        "fit": false,
+        "residualPx": 1.247
+      },
+      {
+        "bank": 2,
+        "index": 3,
+        "donorPx": [
+          806,
+          417
+        ],
+        "installedPx": [
+          303,
+          589
+        ],
+        "fit": false,
+        "residualPx": 0.488
+      },
+      {
+        "bank": 2,
+        "index": 4,
+        "donorPx": [
+          806,
+          447
+        ],
+        "installedPx": [
+          283,
+          588
+        ],
+        "fit": false,
+        "residualPx": 0.398
+      },
+      {
+        "bank": 2,
+        "index": 5,
+        "donorPx": [
+          805,
+          477
+        ],
+        "installedPx": [
+          263,
+          588
+        ],
+        "fit": false,
+        "residualPx": 1.027
+      },
+      {
+        "bank": 2,
+        "index": 6,
+        "donorPx": [
+          805,
+          506
+        ],
+        "installedPx": [
+          243,
+          587
+        ],
+        "fit": false,
+        "residualPx": 0.391
+      },
+      {
+        "bank": 2,
+        "index": 7,
+        "donorPx": [
+          805,
+          536
+        ],
+        "installedPx": [
+          223,
+          586
+        ],
+        "fit": true,
+        "residualPx": 0.194
+      },
+      {
+        "bank": 3,
+        "index": 0,
+        "donorPx": [
+          881,
+          328
+        ],
+        "installedPx": [
+          359,
+          637
+        ],
+        "fit": true,
+        "residualPx": 0.462
+      },
+      {
+        "bank": 3,
+        "index": 1,
+        "donorPx": [
+          881,
+          357
+        ],
+        "installedPx": [
+          339,
+          637
+        ],
+        "fit": false,
+        "residualPx": 0.367
+      },
+      {
+        "bank": 3,
+        "index": 2,
+        "donorPx": [
+          881,
+          386
+        ],
+        "installedPx": [
+          319,
+          637
+        ],
+        "fit": false,
+        "residualPx": 0.686
+      },
+      {
+        "bank": 3,
+        "index": 3,
+        "donorPx": [
+          881,
+          415
+        ],
+        "installedPx": [
+          298,
+          636
+        ],
+        "fit": true,
+        "residualPx": 0.78
+      },
+      {
+        "bank": 3,
+        "index": 4,
+        "donorPx": [
+          881,
+          444
+        ],
+        "installedPx": [
+          278,
+          636
+        ],
+        "fit": false,
+        "residualPx": 1.005
+      },
+      {
+        "bank": 3,
+        "index": 5,
+        "donorPx": [
+          880,
+          474
+        ],
+        "installedPx": [
+          258,
+          635
+        ],
+        "fit": false,
+        "residualPx": 0.737
+      },
+      {
+        "bank": 3,
+        "index": 6,
+        "donorPx": [
+          880,
+          506
+        ],
+        "installedPx": [
+          237,
+          634
+        ],
+        "fit": false,
+        "residualPx": 0.641
+      },
+      {
+        "bank": 3,
+        "index": 7,
+        "donorPx": [
+          879,
+          535
+        ],
+        "installedPx": [
+          217,
+          633
+        ],
+        "fit": true,
+        "residualPx": 0.479
+      }
+    ],
+    "heldOutMaxPx": 4.017,
+    "heldOutRmsPx": 1.939
+  },
+  "oem": {
+    "serviceManual": "https://www.minuszerodegrees.net/manuals/IBM/IBM_5150_Hardware_Maintenance_and_Service_6025072_AUG81.pdf#page=282",
+    "printedPages": "3-107 to 3-110",
+    "observedFastenerRole": "One front-edge board-retaining screw in the 1981 service depiction",
+    "releaseDirection": "Slide away from the power supply to release slotted supports",
+    "approximateReleaseTranslationMm": 12.7
+  },
+  "scope": "Local optical cross-check near the RAM banks and one retaining screw. DRAM photos are different specimens and include non-coplanar package tops. No full-tray transform, drill diameter, standoff count, physical elevation, clearance, or exact fit is certified."
+}

@@ -1,4 +1,4 @@
-"""Emit a two-surface GLB of the Rev.16 donor's observed underside traces.
+"""Emit a surface-only GLB of the Rev.16 donor's observed underside traces.
 
 Geometry is normalized to board width and reflected to align with the component
 view. Rear copper here is a surface, not an assertion of copper thickness.
@@ -12,7 +12,10 @@ import sys
 SOURCE = '896c30e101054ecaed1b8b29381e54ea20a6f1b68576e68f68015acda26e6d7b'
 
 def mesh(data):
-    if data.get('donor',{}).get('sha256')!=SOURCE or len(data.get('tracks',[]))!=2:
+    ids = [p['id'] for p in data.get('tracks', [])]
+    initial = ids == ['outside-rf-1', 'outside-rf-2']
+    expanded = ids == ['right-wide-bent', 'right-vertical-neck', 'right-short-z']
+    if data.get('donor',{}).get('sha256') != SOURCE or not (initial or expanded):
         raise ValueError('Expected the pinned Rev 16 rear-track evidence')
     width,height=data['datum']['rectifiedPixels']
     if (width,height)!=(1160,622):
@@ -36,13 +39,13 @@ def mesh(data):
     for track in data['tracks']:
         points=track['centerlinePx']
         radius=track['widthPx']/2
-        if not 0<radius<4 or not 3<=len(points)<=32 or any(not (8<x<width-8 and 8<z<height-8) for x,z in points):
+        if not 0<radius<(10 if expanded else 4) or not (2 if expanded else 3)<=len(points)<=32 or any(not (8<x<width-8 and 8<z<height-8) for x,z in points):
             raise ValueError('Invalid center-line ribbon')
         steps=[]
         for (x,y0),(u,v) in zip(points,points[1:]):
             dx,dz=u-x,v-y0
             length=math.hypot(dx,dz)
-            if length <= radius*2:
+            if length <= radius*(1.0 if expanded else 2):
                 raise ValueError('Ribbon segment too small')
             steps.append((-dz/length,dx/length))
         vertices=[]
@@ -76,7 +79,7 @@ def mesh(data):
         nodes.append(dict(mesh=len(meshes),name=track['id'],extras={'scope':data['scope'],'interactive':False}))
         meshes.append(dict(primitives=[dict(attributes=attrs,indices=ids,material=0)]))
     doc=dict(asset={'version':'2.0','generator':'Boot the Attic optical trace proof'},scene=0,
-             scenes=[{'nodes':[0,1]}],nodes=nodes,meshes=meshes,bufferViews=views,accessors=accessors,
+             scenes=[{'nodes':list(range(len(nodes)))}],nodes=nodes,meshes=meshes,bufferViews=views,accessors=accessors,
              buffers=[{'byteLength':len(blob)}],
              materials=[{'name':'Observed rear copper','pbrMetallicRoughness':{'baseColorFactor':[.67,.42,.17,1.],'metallicFactor':.5,'roughnessFactor':.55}}],
              extras=dict(donor=data['donor'],scale='one unit per board width',scope=data['scope']))

@@ -469,3 +469,44 @@ These are donor-specific offline additions across six systems, not acceptance of
 ### Atari 2600A Rev. 16 solder side: two verified visible paths
 
 The separately photographed [Rev. 16 solder-side donor](https://commons.wikimedia.org/wiki/File:Atari-2600-Four-Switch-Motherboard-04.jpg) adds two observed optical paths, stopping at the edges of the solder-covered ends. Contrast tests passed at 36/36 and 14/15 section samples, and the pinned extractor rejects the unrelated PAL-M image. The deterministic export generates two underside surfaces totalling 28 triangles. No identified nets, continuity claims or hidden copper; the rear donor is not assumed to be paired with the component-side donor. Reproduce with `python tools/measure_atari2600_rev16_rear_tracks.py donor.jpg > tracks.json` (Pillow, NumPy), then `python tools/mesh_atari2600_rev16_rear_tracks.py tracks.json tracks.glb`. This is offline; no preview change.
+
+### Game Boy DMG JACK 03 mounted optical bounds
+
+The [mounted solder-face photo by Raimond Spekking](https://commons.wikimedia.org/wiki/File:Nintendo_Game_Boy_DMG-01_-_case_opened-9923.jpg) shows a physical shell cutaway, not Gekkio Unit #1. It has the same distinctive JACK 03 copper, stepped capacitor-side outline and jack-side notch. Seven perimeter correspondences constrain a reflected affine fit of the 1,000 px stripped-photo frame to the mounted close-up. Four harness terminals, two open locator holes and two mount openings held out from the fit give **7.28 px RMS / 10.94 px maximum** in the 1,200 px crop. The component side faces inward; the socket projects from the bottom and the capacitors lie left as viewed into the rear housing. No part of the damaged wall is used to infer clearance.
+
+The [independent, uncut CPU-03 case photograph](https://b13rg.icecdn.tech/images/GBDMG/originals/Logic_Board_In_Case.jpg) shows the same rear routing and screw-opening layout with screws removed. Rectifying both views against Nintendo's [nominal 90 × 148 mm shell extents](https://www.nintendo.com/en-za/Hardware/Nintendo-History/Game-Boy/Game-Boy-627031.html) places the paired screw centers near projected x 36 and 53 mm, y 140–143 mm beneath the top edge. The projected screw spacing is 16.805 mm and 17.418 mm in the two views, versus 16.824 mm estimated in the separately fitted jack body. Across both views, the screws and visible socket nose disagree by up to 2.405 mm in projection, not a physical tolerance estimate. The apparent socket-nose positions correspond to a cylindrical projection at the edge; they do not measure axis or protrusion.
+
+The [Nintendo service manual](https://markfixesstuff.com/wp-content/uploads/2026/11/Nintendo-Game-Boy-Technical-Manual-World-Class-Service.pdf), printed pp. 2-12, 2-15 and 2-22, corroborates wrapping the harness around the rib and between the post and case wall, inserting it from the CPU board's solder side, and fixing the audio board by screws. Neither photo provides a calibrated boss height, jack-axis depth, hidden sidewall/cap clearance or physical tolerance for the same Unit #1. The numeric output therefore passes **planar pose comparison only**, not 3D fit. Do not integrate it as a verified seat without a vertical datum. Reproduce with `python tools/measure_dmg_jack03_mount.py case-open-9923.jpg logic-in-stock-case.jpg docs/pcb-evidence/dmg-jack-03-fitted-study.json`; photo inputs remain external.
+
+### C64 WG A 47284: F1, L4, CR4 and filter capacitors
+
+Using the same pinned [4,460 × 2,332 Sven Petersen WG A 47284 photograph](https://commons.wikimedia.org/wiki/File:0430_-_C64_Mainboard_ASSY250407_RevB.jpg) and four chassis-hole registration points as the axial-capacitor study, this pass records five further fitted parts. F1 has **19.06 mm of optically exposed glass** at a projected width of 6.02 mm, between separately drawn metal spring clips. This is not the fuse's full length, gauge, rating, foil, fuse-end geometry, or board drill spacing. L4 has a white centre and shoulders plus four visible dark carrier corners, represented individually rather than filling the obscured underside. CR4 records its visible package contour and central dark opening, without inferring a through-hole or pocket depth. C20 and C21 retain the observed red body axes and widths (8.66 × 4.06 mm and 8.75 × 4.51 mm projected); their four visible terminal positions are kept as optical points. The nearest selected replica pads differ by 14.82–18.11 px and are comparison only, not silently substituted.
+
+The offline GLB shares the axial study datum, so both assets can be inspected together. It contains 10 silhouette prisms, three projected axial bodies, four terminal markers and one opening marker. Heights, surface profiles, lead form, obscured package details, and enclosure clearance are not verified. No routing or runtime changes, and no original photos or replica CAD files are bundled.
+
+```sh
+python tools/export_c64_250407_filter_study.py wg.jpg 250407_.kicad_pcb > wg-filter.json
+blender -b -P tools/render_c64_250407_filter_study.py -- wg-filter.json wg-filter.glb wg-filter.png
+python tools/verify_c64_250407_filter_study.py wg.jpg 250407_.kicad_pcb wg-filter.json wg-filter.glb
+```
+
+### Atari 2600A Rev. 16: three additional original solder-side spans
+
+Using the same pinned, separately photographed domestic [C015519 Rev. 16 underside](https://commons.wikimedia.org/wiki/File:Atari-2600-Four-Switch-Motherboard-04.jpg) and existing 1160×622 optical plane, added three visibly distinct spans on the opposite side of the central shield from the prior two paths. Tested chroma separation from neighboring solder mask at 13/14, 5/6 and 6/6 samples; also inspected the overlaid outlines. The wide straight neck is only the straight unobscured portion, not a reconstruction of its pad, branching tail or a whole net. Masked or adjacent areas that failed optical checks were left out. No paths duplicate the existing two.
+
+The existing standalone GLB exporter supports the new evidence without changing the old two-track asset bytes. New proof: 16 underside-facing triangles in three noninteractive surfaces. Estimated optical widths do not establish actual copper thickness, hidden routing or a matched front/rear donor.
+
+```sh
+python tools/measure_atari2600_rev16_rear_tracks_expanded.py rear-donor.jpg > evidence.json
+python tools/mesh_atari2600_rev16_rear_tracks.py evidence.json expanded.glb
+PYTHONPATH=tools python tests/check_atari2600_rev16_rear_tracks_expanded.py rear-donor.jpg evidence.json expanded.glb
+```
+
+### Second batch: IBM mounting, NES registration, Spectrum copper, and Atari 800 motherboard connectors
+
+- **IBM 5150 early 16–64 KiB:** [installed serial 0159618](https://www.vintagecomputer.net/ibm/5150/5150_A/sn0159618/index.cfm) is a separate clearly labelled board. Seven DRAM landmarks fit the local optical correspondence; 16 held-out landmarks give 1.939 px RMS and 4.017 px maximum at the 1200 px working width. One front-edge retaining screw corresponds to the desk donor’s mount land within 8.05 px. [IBM service manual pp. 3-107–110](https://www.minuszerodegrees.net/manuals/IBM/IBM_5150_Hardware_Maintenance_and_Service_6025072_AUG81.pdf#page=282) documents the screw and slide-lock supports and approximately 12.7 mm release travel. Run `python tools/register_ibm5150_case.py src/teardown-photos/dos.webp docs/pcb-evidence/ibm5150-planar-top.json installed.jpg` (NumPy/Pillow). The wrong installed comparison photograph is rejected. No inferred standoff elevation, count, complete tray mapping or screw dimensions.
+- **NES-CPU-07:** [seven more rear routes](pcb-evidence/nes-cpu07-north-east.md), plus a cross-face calibration for all 15. The fitted transform independently predicts four mounting apertures and 12 visible endpoints. Projection does not move the routes to the front face or prove continuity.
+- **ZX Spectrum Issue 4B:** [three separate visible metal segments beside IC6](pcb-evidence/zx-issue4b-ic6-copper.json) from the pinned Putnik donor. Tested outlines remain disjoint across three thresholds and triangulate without loss. `python tools/trace_zx_issue4b_ic6.py putnik.jpg` (Pillow/Shapely) regenerates the mask report; routes outside the visible area are not extended or identified as nets.
+- **Atari 800:** [116 connector contacts, ten housing ears and five mounting axes](pcb-evidence/atari800-motherboard-socket-bank.md), measured on Dale Mahalko’s motherboard. Independent Sams p. 15 corroborates the relative socket arrangement. No per-slot RAM wiring, seat height or clearance is inferred.
+
+This batch is offline evidence, not approval of a complete or fabrication-accurate PCB. No preview changed.

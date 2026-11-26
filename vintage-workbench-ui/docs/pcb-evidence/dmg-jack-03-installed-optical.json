@@ -1,0 +1,333 @@
+{
+  "schemaVersion": 1,
+  "title": "DMG JACK 03 planar optical assembly seat; not a full 3D fit",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Nintendo_Game_Boy_DMG-01_-_case_opened-9923.jpg",
+      "sha256": "b643870322d779b3593366796b1f922df7d49ba786dfe3ee5aeec673668f5a2a",
+      "license": "CC BY-SA 4.0",
+      "photographer": "Raimond Spekking",
+      "model": "Opened original shell with cutaway; not Unit #1."
+    },
+    {
+      "url": "https://b13rg.icecdn.tech/images/GBDMG/originals/Logic_Board_In_Case.jpg",
+      "sha256": "2fa2b7bdfdcabdc8e391265a56a87d7cad78b44bd1a352f7add27ed67fe2b449",
+      "model": "Uncut shell comparison, CPU-03, matching visible JACK 03 routing; screws absent; not Unit #1."
+    },
+    {
+      "url": "https://markfixesstuff.com/wp-content/uploads/2026/11/Nintendo-Game-Boy-Technical-Manual-World-Class-Service.pdf",
+      "printedPages": [
+        "2-12",
+        "2-15",
+        "2-22"
+      ],
+      "use": "Route around battery rib and between post/wall; CPU solder-side entry; screwed audio assembly."
+    },
+    {
+      "url": "https://www.nintendo.com/en-za/Hardware/Nintendo-History/Game-Boy/Game-Boy-627031.html",
+      "nominalExteriorMm": [
+        90,
+        148,
+        32
+      ]
+    }
+  ],
+  "coordinateSystem": "Projected onto nominal rear case top-down extent, viewed from inside: x right, y toward bottom in millimetres. Never convert directly into clearance or Z.",
+  "mountCropPx": [
+    2520,
+    3250,
+    4100,
+    3810
+  ],
+  "mountWorkingPx": [
+    1200,
+    425
+  ],
+  "caseCropPx": [
+    2510,
+    150,
+    4750,
+    3820
+  ],
+  "caseWorkingPx": [
+    977,
+    1600
+  ],
+  "caseEdgesPx": [
+    [
+      31,
+      17
+    ],
+    [
+      966,
+      1567
+    ]
+  ],
+  "stockWorkingPx": [
+    950,
+    648
+  ],
+  "stockQuadPx": [
+    [
+      76,
+      63
+    ],
+    [
+      886,
+      69
+    ],
+    [
+      922,
+      582
+    ],
+    [
+      11,
+      563
+    ]
+  ],
+  "fitAnchors": {
+    "outerChamfer": [
+      [
+        17,
+        62
+      ],
+      [
+        1054,
+        69
+      ]
+    ],
+    "topChamfer": [
+      [
+        66,
+        18
+      ],
+      [
+        1030,
+        42
+      ]
+    ],
+    "topCapEnd": [
+      [
+        974,
+        18
+      ],
+      [
+        332,
+        50
+      ]
+    ],
+    "terminalStepOuter": [
+      [
+        980,
+        216
+      ],
+      [
+        329,
+        203
+      ]
+    ],
+    "terminalStepInner": [
+      [
+        930,
+        219
+      ],
+      [
+        365,
+        204
+      ]
+    ],
+    "bottomCapEnd": [
+      [
+        927,
+        389
+      ],
+      [
+        368,
+        339
+      ]
+    ],
+    "bottomJackEnd": [
+      [
+        18,
+        388
+      ],
+      [
+        1062,
+        328
+      ]
+    ]
+  },
+  "heldOutAnchors": {
+    "J1.1": [
+      [
+        454,
+        55
+      ],
+      [
+        728,
+        83
+      ]
+    ],
+    "J1.2": [
+      [
+        514,
+        57
+      ],
+      [
+        680,
+        80
+      ]
+    ],
+    "J1.3": [
+      [
+        578,
+        55
+      ],
+      [
+        628,
+        80
+      ]
+    ],
+    "J1.4": [
+      [
+        640,
+        55
+      ],
+      [
+        584,
+        79
+      ]
+    ],
+    "upperFreeRoundHole": [
+      [
+        269,
+        178
+      ],
+      [
+        869,
+        167
+      ]
+    ],
+    "lowerFreeRoundHole": [
+      [
+        268,
+        316
+      ],
+      [
+        871,
+        274
+      ]
+    ],
+    "caseScrewLeftThroughBoardOpening": [
+      [
+        481,
+        266
+      ],
+      [
+        706,
+        231
+      ]
+    ],
+    "caseScrewRightThroughBoardNotch": [
+      [
+        91,
+        251.5
+      ],
+      [
+        1010,
+        231
+      ]
+    ]
+  },
+  "solderSideFit": [
+    [
+      -0.761642181,
+      0.011109383
+    ],
+    [
+      0.001415562,
+      0.780962732
+    ],
+    [
+      1073.955689237,
+      24.068416259
+    ]
+  ],
+  "solderSideHeldOutPx": {
+    "J1.1": 10.938,
+    "J1.2": 6.251,
+    "J1.3": 8.757,
+    "J1.4": 5.511,
+    "upperFreeRoundHole": 0.987,
+    "lowerFreeRoundHole": 0.737,
+    "caseScrewLeftThroughBoardOpening": 6.46,
+    "caseScrewRightThroughBoardNotch": 10.742
+  },
+  "solderSideRmsPx": 7.284,
+  "matchedLandmarks": {
+    "leftScrew": {
+      "cutawayProjectionMm": [
+        36.462,
+        140.094
+      ],
+      "stockProjectionMm": [
+        35.733,
+        142.385
+      ],
+      "disagreementMm": 2.405
+    },
+    "rightScrew": {
+      "cutawayProjectionMm": [
+        53.267,
+        140.094
+      ],
+      "stockProjectionMm": [
+        53.149,
+        142.074
+      ],
+      "disagreementMm": 1.984
+    },
+    "socketNoseProjected": {
+      "cutawayProjectionMm": [
+        44.588,
+        147.663
+      ],
+      "stockProjectionMm": [
+        44.189,
+        149.979
+      ],
+      "disagreementMm": 2.35
+    }
+  },
+  "opticalGlbProjection": {
+    "input": "GLB local x and z in mm, positive y faces the component side (away from case-view camera); y is not mapped.",
+    "caseOriginMm": [
+      17.803877,
+      145.971517
+    ],
+    "localXBasis": [
+      -1.060974176,
+      0.015355838
+    ],
+    "localZBasis": [
+      0.001971891,
+      1.079478217
+    ],
+    "scope": "Use projected map for study only; no rigid depth/collision/clearance assertions."
+  },
+  "mountAndStockScrewSeparationsMm": [
+    16.805,
+    17.418
+  ],
+  "fittedBodyScrewSeparationMm": 16.824,
+  "roughScrewMidpointMm": [
+    44.653,
+    141.162
+  ],
+  "screwLineTiltDeg": -0.521,
+  "acceptance": {
+    "rearOpticalRegistration": "pass: eight independently picked holdouts at most 12 working pixels",
+    "casePlanarComparison": "pass: all three landmarks agree within 3 mm projected; bore separation agrees with fitted study within 1 mm",
+    "fullyVerifiedThreeDimensionalSeat": "not verified: no same-unit side view or physical datums for boss seat Z, jack-axis depth, cap clearance or part tolerance"
+  }
+}

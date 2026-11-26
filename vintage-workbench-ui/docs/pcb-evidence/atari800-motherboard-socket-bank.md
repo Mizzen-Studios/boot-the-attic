@@ -1,0 +1,16 @@
+# Atari 800 motherboard socket bank: connector fit references
+
+The high-resolution [Dale Mahalko photo](https://commons.wikimedia.org/wiki/File:Atari_800_-_Internal_components_-_laid_out_flat.jpg) shows one real 48 KiB Atari 800 disassembled. The original 3520 × 1588 JPEG hashes to SHA-256 `b32ae89800bf02bd2c5b442fce26f363d3c88f23f6cf10ea406641d31006e367`. Source photo is CC BY-SA 3.0 (see the file page); the marked overlay, if redistributed, must retain attribution, a license link, and note the annotations. All points are in full-image pixels and belong to that specimen. In particular, this is not the Evan-Amos RAM card, CPU card, or any Atari 800XL board.
+
+Four RAM/OS-size motherboard socket housings are visible nearer the front controller sockets, with a distinctly wider CPU housing further to the rear. Extraction confirms **28 + 22 + 22 + 22 + 22 = 116** visible contacts across one spring face of the five housings, regardless of any electrical numbering; the apparent row of solder tails on the near side is not counted as an exposed second spring face. Ten ear centres were manually marked on the housing ends. Three threshold sweeps produced all 116 landmarks, with maximum centroid movement 2.299 px and row-axis fit residuals below 4 px. The annotated reference was inspected visually.
+
+Atari's [field service manual](https://www.atariverse.com/files/technical/Atari%20400-800%20Field%20Service%20Manual%20%28Updated%29.pdf), 4.3.3–4.3.4, identifies J101 for the CPU card, J102–J104 for the RAM cards, and J107 for the ROM personality card. The [Atari 800 Owner's Guide](https://atarimuseum.ctrl-alt-rees.com/computers/8bits/400800/ATARI800/Atari_800_owners.pdf#page=15) and [Benj Edwards' photographed teardown](https://www.pcworld.com/article/520728/inside_atari_800.html) confirm the OS card is the closest of the four memory cards to the keyboard, with three RAM positions further away. J101 is not a user-accessible memory slot. No single RAM position is assigned to a particular J102–104 designator here.
+
+An independent [Sams CC7 original mainboard photograph](https://markfixesstuff.com/wp-content/uploads/2026/10/Sams-Computerfacts-Technical-Service-Data-Atari-Model-800-Computer-1984Sams.pdf#page=22), printed page 15, corroborates the five-socket geometry without being taken as the same donor. Digitization of the five approximate housing axes followed by one-dimensional perspective alignment using only CPU, middle RAM, and ROM axes left the two other RAM axes within 2.56% and 2.36% of the full CPU-to-ROM projected span. The axis comparison is approximate; it compares housing axes with the observed top spring-face row axes, not the physical PCB seating planes.
+
+```sh
+python tools/measure_atari800_socket_bank.py mahalko.jpg --overlay sockets-overlay.png > socket-bank.json
+cmp socket-bank.json docs/pcb-evidence/atari800-motherboard-socket-bank.json
+```
+
+Do not convert these landmarks to absolute dimensions based on the JPEG's DPI or apply them to the separate photographed cards. A scaled top and side view or physical measurement is still needed for each socket's centreline, stand-off, body/guide profiles, slot depth, and card/shield clearance. No copper or hidden contacts are inferred. No source binaries are included and no runtime was changed.

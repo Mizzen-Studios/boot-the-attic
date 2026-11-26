@@ -1,0 +1,906 @@
+{
+  "schemaVersion": 1,
+  "board": "Nintendo NES-CPU-07",
+  "sourcePins": {
+    "component": {
+      "face": "component",
+      "dimensions": [
+        4570,
+        3330
+      ],
+      "sha256": "2158318ca6e7c913fce4220e8763dc8df4b37e70fea50cf29a1c975556a5b46c",
+      "url": "https://commons.wikimedia.org/wiki/File:Nintendo-NES-Mk1-Motherboard-Top.jpg",
+      "author": "Evan-Amos",
+      "license": "public domain"
+    },
+    "solder": {
+      "face": "solder",
+      "dimensions": [
+        5280,
+        3690
+      ],
+      "sha256": "64d52d1dbedfd123a56780def11821ef4157694e4d88d701924d567e2cb1ae10",
+      "url": "https://commons.wikimedia.org/wiki/File:Nintendo-NES-Mk1-Motherboard-Bottom.jpg",
+      "author": "Evan-Amos",
+      "license": "public domain"
+    }
+  },
+  "coordinateSystems": "Unscaled original source pixels on each face. Back-to-front map has a reflection.",
+  "scope": "Optical cross-face placement estimate only, not exact thickness, hidden routing, same-plane confirmation beneath fitted parts, or physical enclosure fit.",
+  "registrationEvidenceSha256": "014cc1a1d04c67a993e76594208825b8e9d33b1b41313ec5ce75cd70f6bf6ebe",
+  "traceEvidenceSha256": [
+    "5ad8c2f7ed2a42d28d72ae029307002cc347ea9ef46d38c60f0628b6ae4ad433",
+    "34d5688ca79a87da9060e631bb173a3def0a9d261fdc2c417ca040e780200a97"
+  ],
+  "calibrationThreshold": 243,
+  "heldOut": [
+    {
+      "id": "expansion_near_opposite_side",
+      "componentPredictionErrorPx": 12.64
+    },
+    {
+      "id": "expansion_near_io_side",
+      "componentPredictionErrorPx": 8.492
+    },
+    {
+      "id": "io_corner_small",
+      "componentPredictionErrorPx": 2.104
+    },
+    {
+      "id": "opposite_edge_metal_land",
+      "componentPredictionErrorPx": 2.219
+    }
+  ],
+  "visibleEndpointChecks": [
+    {
+      "path": "N1",
+      "rearEndpointPx": [
+        1775,
+        708
+      ],
+      "visibleComponentCentrePx": [
+        2873,
+        405
+      ],
+      "projectedErrorComponentPx": 7.072
+    },
+    {
+      "path": "N1",
+      "rearEndpointPx": [
+        2837,
+        804
+      ],
+      "visibleComponentCentrePx": [
+        1802,
+        502
+      ],
+      "projectedErrorComponentPx": 4.706
+    },
+    {
+      "path": "N2",
+      "rearEndpointPx": [
+        1976,
+        707
+      ],
+      "visibleComponentCentrePx": [
+        2670,
+        404
+      ],
+      "projectedErrorComponentPx": 6.496
+    },
+    {
+      "path": "N2",
+      "rearEndpointPx": [
+        2786,
+        804
+      ],
+      "visibleComponentCentrePx": [
+        1852,
+        502
+      ],
+      "projectedErrorComponentPx": 3.449
+    },
+    {
+      "path": "N3",
+      "rearEndpointPx": [
+        2331,
+        808
+      ],
+      "visibleComponentCentrePx": [
+        2312,
+        506
+      ],
+      "projectedErrorComponentPx": 5.924
+    },
+    {
+      "path": "N3",
+      "rearEndpointPx": [
+        2417,
+        882
+      ],
+      "visibleComponentCentrePx": [
+        2222,
+        582
+      ],
+      "projectedErrorComponentPx": 3.27
+    },
+    {
+      "path": "N4",
+      "rearEndpointPx": [
+        2382,
+        808
+      ],
+      "visibleComponentCentrePx": [
+        2259,
+        505
+      ],
+      "projectedErrorComponentPx": 4.204
+    },
+    {
+      "path": "N4",
+      "rearEndpointPx": [
+        2456,
+        871
+      ],
+      "visibleComponentCentrePx": [
+        2181,
+        568
+      ],
+      "projectedErrorComponentPx": 1.086
+    },
+    {
+      "path": "E2",
+      "rearEndpointPx": [
+        4079,
+        1396
+      ],
+      "visibleComponentCentrePx": [
+        557,
+        1098
+      ],
+      "projectedErrorComponentPx": 6.15
+    },
+    {
+      "path": "E2",
+      "rearEndpointPx": [
+        4154,
+        1358
+      ],
+      "visibleComponentCentrePx": [
+        475,
+        1059
+      ],
+      "projectedErrorComponentPx": 1.491
+    },
+    {
+      "path": "E3",
+      "rearEndpointPx": [
+        4126,
+        1434
+      ],
+      "visibleComponentCentrePx": [
+        513,
+        1135
+      ],
+      "projectedErrorComponentPx": 9.352
+    },
+    {
+      "path": "E3",
+      "rearEndpointPx": [
+        4204,
+        1358
+      ],
+      "visibleComponentCentrePx": [
+        426,
+        1060
+      ],
+      "projectedErrorComponentPx": 0.481
+    }
+  ],
+  "maxTraceThresholdDriftComponentPx": 0.078,
+  "paths": [
+    {
+      "window": "cartridgeConnector",
+      "id": "A",
+      "rearSourcePixels": [
+        [
+          3208,
+          2347
+        ],
+        [
+          3259,
+          2297
+        ],
+        [
+          3525,
+          2296
+        ],
+        [
+          3549,
+          2271
+        ]
+      ],
+      "predictedComponentSourcePixels": [
+        [
+          1423.829,
+          2052.719
+        ],
+        [
+          1372.68,
+          2002.512
+        ],
+        [
+          1105.877,
+          2001.458
+        ],
+        [
+          1081.822,
+          1976.364
+        ]
+      ],
+      "rgbThresholdMaxDriftComponentPx": 0.052
+    },
+    {
+      "window": "cartridgeConnector",
+      "id": "B",
+      "rearSourcePixels": [
+        [
+          3272,
+          2347
+        ],
+        [
+          3308,
+          2309
+        ],
+        [
+          3563,
+          2308
+        ],
+        [
+          3599,
+          2271
+        ]
+      ],
+      "predictedComponentSourcePixels": [
+        [
+          1359.613,
+          2052.703
+        ],
+        [
+          1323.514,
+          2014.549
+        ],
+        [
+          1067.772,
+          2013.493
+        ],
+        [
+          1031.692,
+          1976.356
+        ]
+      ],
+      "rgbThresholdMaxDriftComponentPx": 0.05
+    },
+    {
+      "window": "cartridgeConnector",
+      "id": "C",
+      "rearSourcePixels": [
+        [
+          3651,
+          2271
+        ],
+        [
+          3677,
+          2296
+        ],
+        [
+          4108,
+          2295
+        ],
+        [
+          4132,
+          2269
+        ]
+      ],
+      "predictedComponentSourcePixels": [
+        [
+          979.563,
+          1976.348
+        ],
+        [
+          953.493,
+          2001.429
+        ],
+        [
+          521.705,
+          2000.346
+        ],
+        [
+          497.677,
+          1974.266
+        ]
+      ],
+      "rgbThresholdMaxDriftComponentPx": 0.041
+    },
+    {
+      "window": "cartridgeConnector",
+      "id": "D",
+      "rearSourcePixels": [
+        [
+          3322,
+          2347
+        ],
+        [
+          3346,
+          2322
+        ],
+        [
+          3573,
+          2321
+        ],
+        [
+          3587,
+          2308
+        ],
+        [
+          4132,
+          2307
+        ],
+        [
+          4172,
+          2269
+        ],
+        [
+          4208,
+          2269
+        ]
+      ],
+      "predictedComponentSourcePixels": [
+        [
+          1309.452,
+          2052.691
+        ],
+        [
+          1285.388,
+          2027.59
+        ],
+        [
+          1057.741,
+          2026.537
+        ],
+        [
+          1043.71,
+          2013.488
+        ],
+        [
+          497.673,
+          2012.375
+        ],
+        [
+          457.628,
+          1974.26
+        ],
+        [
+          421.587,
+          1974.254
+        ]
+      ],
+      "rgbThresholdMaxDriftComponentPx": 0.049
+    },
+    {
+      "window": "cartridgeConnector",
+      "id": "E",
+      "rearSourcePixels": [
+        [
+          3854,
+          2271
+        ],
+        [
+          3993,
+          2269
+        ]
+      ],
+      "predictedComponentSourcePixels": [
+        [
+          776.121,
+          1976.316
+        ],
+        [
+          636.876,
+          1974.288
+        ]
+      ],
+      "rgbThresholdMaxDriftComponentPx": 0.038
+    },
+    {
+      "window": "cartridgeConnector",
+      "id": "F",
+      "rearSourcePixels": [
+        [
+          3802,
+          2270
+        ],
+        [
+          3827,
+          2245
+        ],
+        [
+          4005,
+          2244
+        ],
+        [
+          4030,
+          2269
+        ],
+        [
+          4054,
+          2268
+        ]
+      ],
+      "predictedComponentSourcePixels": [
+        [
+          828.225,
+          1975.321
+        ],
+        [
+          803.181,
+          1950.235
+        ],
+        [
+          624.861,
+          1949.209
+        ],
+        [
+          599.819,
+          1974.282
+        ],
+        [
+          575.783,
+          1973.275
+        ]
+      ],
+      "rgbThresholdMaxDriftComponentPx": 0.039
+    },
+    {
+      "window": "cartridgeConnector",
+      "id": "G",
+      "rearSourcePixels": [
+        [
+          3751,
+          2271
+        ],
+        [
+          3793,
+          2231
+        ],
+        [
+          4016,
+          2231
+        ],
+        [
+          4030,
+          2244
+        ],
+        [
+          4094,
+          2243
+        ]
+      ],
+      "predictedComponentSourcePixels": [
+        [
+          879.333,
+          1976.332
+        ],
+        [
+          837.254,
+          1936.193
+        ],
+        [
+          613.846,
+          1936.168
+        ],
+        [
+          599.822,
+          1949.206
+        ],
+        [
+          535.73,
+          1948.195
+        ]
+      ],
+      "rgbThresholdMaxDriftComponentPx": 0.04
+    },
+    {
+      "window": "cartridgeConnector",
+      "id": "H",
+      "rearSourcePixels": [
+        [
+          3145,
+          2373
+        ],
+        [
+          3333,
+          2372
+        ],
+        [
+          3372,
+          2334
+        ],
+        [
+          3592,
+          2334
+        ],
+        [
+          3605,
+          2322
+        ],
+        [
+          4157,
+          2321
+        ],
+        [
+          4184,
+          2294
+        ],
+        [
+          4235,
+          2294
+        ],
+        [
+          4259,
+          2269
+        ]
+      ],
+      "predictedComponentSourcePixels": [
+        [
+          1487.036,
+          2078.838
+        ],
+        [
+          1298.406,
+          2077.782
+        ],
+        [
+          1259.302,
+          2039.629
+        ],
+        [
+          1038.688,
+          2039.578
+        ],
+        [
+          1025.659,
+          2027.533
+        ],
+        [
+          472.641,
+          2026.41
+        ],
+        [
+          445.612,
+          1999.329
+        ],
+        [
+          394.557,
+          1999.319
+        ],
+        [
+          370.535,
+          1974.246
+        ]
+      ],
+      "rgbThresholdMaxDriftComponentPx": 0.054
+    },
+    {
+      "window": "north",
+      "id": "N1",
+      "rearSourcePixels": [
+        [
+          1775,
+          708
+        ],
+        [
+          1813,
+          668
+        ],
+        [
+          2115,
+          668
+        ],
+        [
+          2166,
+          718
+        ],
+        [
+          2771,
+          717
+        ],
+        [
+          2835,
+          782
+        ],
+        [
+          2837,
+          804
+        ]
+      ],
+      "predictedComponentSourcePixels": [
+        [
+          2866.055,
+          403.667
+        ],
+        [
+          2827.813,
+          363.451
+        ],
+        [
+          2523.655,
+          363.984
+        ],
+        [
+          2472.265,
+          414.405
+        ],
+        [
+          1863.689,
+          414.429
+        ],
+        [
+          1799.318,
+          479.912
+        ],
+        [
+          1797.294,
+          502.041
+        ]
+      ],
+      "rgbThresholdMaxDriftComponentPx": 0.056
+    },
+    {
+      "window": "north",
+      "id": "N2",
+      "rearSourcePixels": [
+        [
+          1976,
+          707
+        ],
+        [
+          2001,
+          683
+        ],
+        [
+          2103,
+          682
+        ],
+        [
+          2153,
+          732
+        ],
+        [
+          2735,
+          731
+        ],
+        [
+          2786,
+          782
+        ],
+        [
+          2786,
+          804
+        ]
+      ],
+      "predictedComponentSourcePixels": [
+        [
+          2663.581,
+          403.006
+        ],
+        [
+          2638.429,
+          378.886
+        ],
+        [
+          2535.723,
+          378.057
+        ],
+        [
+          2485.338,
+          428.475
+        ],
+        [
+          1899.867,
+          428.45
+        ],
+        [
+          1848.567,
+          479.832
+        ],
+        [
+          1848.551,
+          501.959
+        ]
+      ],
+      "rgbThresholdMaxDriftComponentPx": 0.055
+    },
+    {
+      "window": "north",
+      "id": "N3",
+      "rearSourcePixels": [
+        [
+          2331,
+          808
+        ],
+        [
+          2399,
+          877
+        ],
+        [
+          2417,
+          882
+        ]
+      ],
+      "predictedComponentSourcePixels": [
+        [
+          2306.123,
+          505.256
+        ],
+        [
+          2237.648,
+          574.792
+        ],
+        [
+          2219.536,
+          579.85
+        ]
+      ],
+      "rgbThresholdMaxDriftComponentPx": 0.044
+    },
+    {
+      "window": "north",
+      "id": "N4",
+      "rearSourcePixels": [
+        [
+          2382,
+          808
+        ],
+        [
+          2399,
+          826
+        ],
+        [
+          2439,
+          862
+        ],
+        [
+          2456,
+          871
+        ]
+      ],
+      "predictedComponentSourcePixels": [
+        [
+          2254.81,
+          505.338
+        ],
+        [
+          2237.691,
+          523.477
+        ],
+        [
+          2197.422,
+          559.761
+        ],
+        [
+          2180.314,
+          568.842
+        ]
+      ],
+      "rgbThresholdMaxDriftComponentPx": 0.045
+    },
+    {
+      "window": "east",
+      "id": "E1",
+      "rearSourcePixels": [
+        [
+          4003,
+          1257
+        ],
+        [
+          4017,
+          1243
+        ],
+        [
+          4220,
+          1243
+        ],
+        [
+          4235,
+          1257
+        ],
+        [
+          4255,
+          1257
+        ]
+      ],
+      "predictedComponentSourcePixels": [
+        [
+          627.025,
+          958.763
+        ],
+        [
+          612.999,
+          944.723
+        ],
+        [
+          409.646,
+          944.94
+        ],
+        [
+          394.623,
+          959.007
+        ],
+        [
+          374.594,
+          959.029
+        ]
+      ],
+      "rgbThresholdMaxDriftComponentPx": 0.078
+    },
+    {
+      "window": "east",
+      "id": "E2",
+      "rearSourcePixels": [
+        [
+          4079,
+          1396
+        ],
+        [
+          4116,
+          1396
+        ],
+        [
+          4154,
+          1358
+        ]
+      ],
+      "predictedComponentSourcePixels": [
+        [
+          550.861,
+          1098.367
+        ],
+        [
+          513.797,
+          1098.399
+        ],
+        [
+          475.739,
+          1060.295
+        ]
+      ],
+      "rgbThresholdMaxDriftComponentPx": 0.068
+    },
+    {
+      "window": "east",
+      "id": "E3",
+      "rearSourcePixels": [
+        [
+          4126,
+          1434
+        ],
+        [
+          4204,
+          1358
+        ]
+      ],
+      "predictedComponentSourcePixels": [
+        [
+          503.776,
+          1136.546
+        ],
+        [
+          425.661,
+          1060.342
+        ]
+      ],
+      "rgbThresholdMaxDriftComponentPx": 0.071
+    }
+  ]
+}

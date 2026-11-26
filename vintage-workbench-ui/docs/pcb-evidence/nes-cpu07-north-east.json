@@ -1,0 +1,424 @@
+{
+  "schemaVersion": 1,
+  "board": "Nintendo NES-CPU-07",
+  "source": "https://commons.wikimedia.org/wiki/File:Nintendo-NES-Mk1-Motherboard-Bottom.jpg",
+  "sourceSha256": "64d52d1dbedfd123a56780def11821ef4157694e4d88d701924d567e2cb1ae10",
+  "sourceDimensionsPx": [
+    5280,
+    3690
+  ],
+  "scope": "Additional visible solder-side copper paths, distinct from the first-pass window. Masked copper optical ridges only, not measured electrical continuity, physical widths, drilled-pad geometry or chassis fit.",
+  "sourceFrame": "Unscaled original solder-side photograph; x right, y down.",
+  "windows": {
+    "north": {
+      "originPx": [
+        1610,
+        655
+      ],
+      "windowBoundsOffsetPx": [
+        120,
+        -22,
+        1260,
+        269
+      ],
+      "adjacentRowPitchPx": 50,
+      "approximateScalePxPerMm": 19.68504,
+      "sampledMinimumOpticalPolygonClearancePx": 7.94,
+      "routes": {
+        "N1": {
+          "rearSourcePixels": [
+            [
+              1775,
+              708
+            ],
+            [
+              1813,
+              668
+            ],
+            [
+              2115,
+              668
+            ],
+            [
+              2166,
+              718
+            ],
+            [
+              2771,
+              717
+            ],
+            [
+              2835,
+              782
+            ],
+            [
+              2837,
+              804
+            ]
+          ],
+          "widthPx": 6.0,
+          "ridgeAcceptanceFraction": 0.998,
+          "solderEndpointHighlightFractions": [
+            0.556,
+            0.396
+          ],
+          "segmentSamples": [
+            {
+              "lengthPx": 55.17,
+              "sampleCount": 39,
+              "positiveFraction": 0.974,
+              "medianContrastRed": 92.0,
+              "apparentWidthPx": 6
+            },
+            {
+              "lengthPx": 302.0,
+              "sampleCount": 293,
+              "positiveFraction": 1.0,
+              "medianContrastRed": 93.5,
+              "apparentWidthPx": 6
+            },
+            {
+              "lengthPx": 71.42,
+              "sampleCount": 62,
+              "positiveFraction": 1.0,
+              "medianContrastRed": 93.0,
+              "apparentWidthPx": 7
+            },
+            {
+              "lengthPx": 605.0,
+              "sampleCount": 596,
+              "positiveFraction": 1.0,
+              "medianContrastRed": 98.5,
+              "apparentWidthPx": 6
+            },
+            {
+              "lengthPx": 91.22,
+              "sampleCount": 82,
+              "positiveFraction": 1.0,
+              "medianContrastRed": 95.75,
+              "apparentWidthPx": 7
+            },
+            {
+              "lengthPx": 22.09,
+              "sampleCount": 6,
+              "positiveFraction": 0.833,
+              "medianContrastRed": 58.75,
+              "apparentWidthPx": 9
+            }
+          ]
+        },
+        "N2": {
+          "rearSourcePixels": [
+            [
+              1976,
+              707
+            ],
+            [
+              2001,
+              683
+            ],
+            [
+              2103,
+              682
+            ],
+            [
+              2153,
+              732
+            ],
+            [
+              2735,
+              731
+            ],
+            [
+              2786,
+              782
+            ],
+            [
+              2786,
+              804
+            ]
+          ],
+          "widthPx": 6.0,
+          "ridgeAcceptanceFraction": 0.999,
+          "solderEndpointHighlightFractions": [
+            0.178,
+            0.278
+          ],
+          "segmentSamples": [
+            {
+              "lengthPx": 34.66,
+              "sampleCount": 18,
+              "positiveFraction": 0.944,
+              "medianContrastRed": 78.75,
+              "apparentWidthPx": 6
+            },
+            {
+              "lengthPx": 102.0,
+              "sampleCount": 93,
+              "positiveFraction": 1.0,
+              "medianContrastRed": 63.5,
+              "apparentWidthPx": 6
+            },
+            {
+              "lengthPx": 70.71,
+              "sampleCount": 61,
+              "positiveFraction": 1.0,
+              "medianContrastRed": 97.5,
+              "apparentWidthPx": 7
+            },
+            {
+              "lengthPx": 582.0,
+              "sampleCount": 573,
+              "positiveFraction": 1.0,
+              "medianContrastRed": 93.0,
+              "apparentWidthPx": 6
+            },
+            {
+              "lengthPx": 72.12,
+              "sampleCount": 63,
+              "positiveFraction": 1.0,
+              "medianContrastRed": 100.0,
+              "apparentWidthPx": 6
+            },
+            {
+              "lengthPx": 22.0,
+              "sampleCount": 6,
+              "positiveFraction": 1.0,
+              "medianContrastRed": 104.25,
+              "apparentWidthPx": 8
+            }
+          ]
+        },
+        "N3": {
+          "rearSourcePixels": [
+            [
+              2331,
+              808
+            ],
+            [
+              2399,
+              877
+            ],
+            [
+              2417,
+              882
+            ]
+          ],
+          "widthPx": 6.0,
+          "ridgeAcceptanceFraction": 1.0,
+          "solderEndpointHighlightFractions": [
+            0.396,
+            0.817
+          ],
+          "segmentSamples": [
+            {
+              "lengthPx": 96.88,
+              "sampleCount": 80,
+              "positiveFraction": 1.0,
+              "medianContrastRed": 98.0,
+              "apparentWidthPx": 6
+            },
+            {
+              "lengthPx": 18.68,
+              "sampleCount": 2,
+              "positiveFraction": 1.0,
+              "medianContrastRed": 139.5,
+              "apparentWidthPx": 5
+            }
+          ]
+        },
+        "N4": {
+          "rearSourcePixels": [
+            [
+              2382,
+              808
+            ],
+            [
+              2399,
+              826
+            ],
+            [
+              2439,
+              862
+            ],
+            [
+              2456,
+              871
+            ]
+          ],
+          "widthPx": 6.0,
+          "ridgeAcceptanceFraction": 0.982,
+          "solderEndpointHighlightFractions": [
+            0.521,
+            0.734
+          ],
+          "segmentSamples": [
+            {
+              "lengthPx": 24.76,
+              "sampleCount": 8,
+              "positiveFraction": 1.0,
+              "medianContrastRed": 110.0,
+              "apparentWidthPx": 5
+            },
+            {
+              "lengthPx": 53.81,
+              "sampleCount": 44,
+              "positiveFraction": 1.0,
+              "medianContrastRed": 90.0,
+              "apparentWidthPx": 6
+            },
+            {
+              "lengthPx": 19.24,
+              "sampleCount": 3,
+              "positiveFraction": 0.667,
+              "medianContrastRed": 157.5,
+              "apparentWidthPx": 5
+            }
+          ]
+        }
+      }
+    },
+    "east": {
+      "originPx": [
+        3900,
+        980
+      ],
+      "windowBoundsOffsetPx": [
+        70,
+        236,
+        389,
+        493
+      ],
+      "adjacentRowPitchPx": 50.5,
+      "approximateScalePxPerMm": 19.88189,
+      "sampledMinimumOpticalPolygonClearancePx": 27.177,
+      "routes": {
+        "E1": {
+          "rearSourcePixels": [
+            [
+              4003,
+              1257
+            ],
+            [
+              4017,
+              1243
+            ],
+            [
+              4220,
+              1243
+            ],
+            [
+              4235,
+              1257
+            ],
+            [
+              4255,
+              1257
+            ]
+          ],
+          "widthPx": 7.0,
+          "ridgeAcceptanceFraction": 1.0,
+          "solderEndpointHighlightFractions": [
+            0.787,
+            0.846
+          ],
+          "segmentSamples": [
+            {
+              "lengthPx": 19.8,
+              "sampleCount": 3,
+              "positiveFraction": 1.0,
+              "medianContrastRed": 181.0,
+              "apparentWidthPx": 4
+            },
+            {
+              "lengthPx": 203.0,
+              "sampleCount": 194,
+              "positiveFraction": 1.0,
+              "medianContrastRed": 92.5,
+              "apparentWidthPx": 7
+            },
+            {
+              "lengthPx": 20.52,
+              "sampleCount": 11,
+              "positiveFraction": 1.0,
+              "medianContrastRed": 81.0,
+              "apparentWidthPx": 6
+            },
+            {
+              "lengthPx": 20.0,
+              "sampleCount": 4,
+              "positiveFraction": 1.0,
+              "medianContrastRed": 157.0,
+              "apparentWidthPx": 5
+            }
+          ]
+        },
+        "E2": {
+          "rearSourcePixels": [
+            [
+              4079,
+              1396
+            ],
+            [
+              4116,
+              1396
+            ],
+            [
+              4154,
+              1358
+            ]
+          ],
+          "widthPx": 7.0,
+          "ridgeAcceptanceFraction": 0.983,
+          "solderEndpointHighlightFractions": [
+            0.633,
+            0.391
+          ],
+          "segmentSamples": [
+            {
+              "lengthPx": 37.0,
+              "sampleCount": 21,
+              "positiveFraction": 1.0,
+              "medianContrastRed": 87.5,
+              "apparentWidthPx": 6
+            },
+            {
+              "lengthPx": 53.74,
+              "sampleCount": 37,
+              "positiveFraction": 0.973,
+              "medianContrastRed": 93.0,
+              "apparentWidthPx": 7
+            }
+          ]
+        },
+        "E3": {
+          "rearSourcePixels": [
+            [
+              4126,
+              1434
+            ],
+            [
+              4204,
+              1358
+            ]
+          ],
+          "widthPx": 7.0,
+          "ridgeAcceptanceFraction": 0.988,
+          "solderEndpointHighlightFractions": [
+            0.893,
+            0.485
+          ],
+          "segmentSamples": [
+            {
+              "lengthPx": 108.9,
+              "sampleCount": 85,
+              "positiveFraction": 0.988,
+              "medianContrastRed": 86.0,
+              "apparentWidthPx": 7
+            }
+          ]
+        }
+      }
+    }
+  }
+}
