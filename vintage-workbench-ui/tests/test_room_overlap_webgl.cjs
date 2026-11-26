@@ -123,6 +123,7 @@ async function run(browser,origin,[width,height]){
    // Focus keeps the accessible selector visible while Playwright scrolls it to the right item.
    await selector.focus();await selector.tap();
    await page.waitForFunction(id=>document.querySelector('#machineSelector button[aria-pressed="true"]')?.dataset.machine===id,id);
+   assert.ok(await page.evaluate(()=>!document.getElementById('machineSelector').contains(document.activeElement)),label+' shelf picker releases focus after a selection');
    await page.locator('#roomControlsOpen').tap();
    await page.locator('#teardownOpen').tap();
    await assertPanelFree(page,label);

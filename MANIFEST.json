@@ -5316,7 +5316,7 @@
     "vintage-workbench-ui/src/room-teardown.mjs": "e7261413083cc245e0dac3f54daedcc2fc9c5fdcfc474271d8aef3dc490cc346",
     "vintage-workbench-ui/src/room.css": "310779bdcc401728ac8435daf8feb62e82e79069e2c35ade208a082f3aeda468",
     "vintage-workbench-ui/src/room.html": "94b56befdc103e1edee2b0485f27a4548409cc2b9a4fe46dfbce9b4de558ecad",
-    "vintage-workbench-ui/src/room.js": "7618e6e8bfcd0e994fa2c22fce5f2b68e28a343b43becc38cd8e88d83a2b26e1",
+    "vintage-workbench-ui/src/room.js": "cf5dad7e6e8a5062109a02d43b2dc380e53fbd10af558e366f9808607eccdf74",
     "vintage-workbench-ui/src/runtime-release.mjs": "69f3edd742f168800a3573d441c4dd4f60f2d62e9ee54577c67e547335d475d6",
     "vintage-workbench-ui/src/snapshot-history.mjs": "d8161b66b012334be056d2112e049095cc5df5947809c5cc323521c981668ff2",
     "vintage-workbench-ui/src/source-line-diff.mjs": "767406e1cbab77625a9ae84363e1b9a94c635cd0d2d16923e840d5d11d575bc7",
@@ -6168,7 +6168,7 @@
     "vintage-workbench-ui/tests/test_room_installed_assembly.cjs": "a414ddda23a48d64537dbef2a45d7fd6ec7307847c5bfffbf28831fabd125d0c",
     "vintage-workbench-ui/tests/test_room_installed_webgl.cjs": "743251e5802e3ecced3e49facc80662470baf0f180dc2abbf93516e378d842d6",
     "vintage-workbench-ui/tests/test_room_lid_surfaces.cjs": "7bc2da3f94bc3e23c5390a285401176ab1474d18ac16b8a8029b9cd49103dba0",
-    "vintage-workbench-ui/tests/test_room_overlap_webgl.cjs": "0a55f9c5a09a69ddd25d6b31eca4f2ac38d43ac10ee9eb5c7e4e16fdf7ad7093",
+    "vintage-workbench-ui/tests/test_room_overlap_webgl.cjs": "d31d07c03a1b6ccf22436b2ff9df36539e0d2f01ddb9bc4195eb372d7489425a",
     "vintage-workbench-ui/tests/test_room_parked_cover_clashes.cjs": "9bcabaa30f724c3762046c1667d06f685955c075eba4c8889b7da981a952f1a3",
     "vintage-workbench-ui/tests/test_room_pointer_controls.cjs": "dfaabb3177879f4dabc625fb141df14b1e2daf960a29c3ef596c8aeb3a780499",
     "vintage-workbench-ui/tests/test_room_portrait_console_clashes.cjs": "2fbf328bd91efc179f3e29bf1fadf0f7f53077fae112a28e58b4a0d37ef01c42",
@@ -6579,6 +6579,10 @@
     {
       "date": "2026-11-26",
       "scope": "Parallel Kiro startup and screwdriver development. Defer PCB geometry/references, dormant adapter/compiler modules and NES proof engine; preserve demand-time cancellation, validation and board geometry. Keep measured tool seats and fit the open assembly around the real screwdriver without runtime placement searches. Restore real tool ancestry in the visual batch and support direct open/close. Record matched cold Chrome benchmark and add static-graph, geometry, direct interaction and real browser regressions."
+    },
+    {
+      "date": "2026-11-26",
+      "scope": "Native landscape testing found that the focused accessible machine strip could cover the screwdriver after selection. Return focus to the real room on a successful choice and add a browser regression."
     }
   ]
 }

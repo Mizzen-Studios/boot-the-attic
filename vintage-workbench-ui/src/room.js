@@ -1236,7 +1236,15 @@ $('exportBtn').addEventListener('click',()=>{download(new Blob([serializeProject
 $('binaryBtn').addEventListener('click',async()=>{const build=lastBuild,id=controller.current,epoch=runtimeEpoch;if(!build)return;try{const digest=await hash(build.program);if(build!==lastBuild || id!==controller.current || epoch!==runtimeEpoch)return;if(digest!==build.binarySha256)throw new Error('Binary hash mismatch. Download cancelled.');download(new Blob([build.program],{type:'application/octet-stream'}),build.filename);firstCreationGuide?.observe('export',{machineId:id,build});message(`Verified native download started (${build.kind}). ${build.source!==null&&!buildIsCurrent(build)?'This output uses older source or dependencies. ':''}Physical hardware has not been tested.`);}catch(error){message(error.message);}});
 $('cancelSwitch').addEventListener('click',()=>resolveSwitch('cancel'));$('discardSwitch').addEventListener('click',()=>resolveSwitch('discard'));$('saveSwitch').addEventListener('click',()=>resolveSwitch('save'));
 $('switchDialog').addEventListener('cancel',event=>{event.preventDefault();resolveSwitch('cancel');});
-document.querySelectorAll('[data-machine]').forEach(button=>button.addEventListener('click',()=>requestMachine(button.dataset.machine,{autoPlay:!!roomSurfaces})));
+document.querySelectorAll('[data-machine]').forEach(button=>button.addEventListener('click',()=>{
+  requestMachine(button.dataset.machine,{autoPlay:!!roomSurfaces});
+  // The scene-only machine strip is visible while focused. On a successful
+  // choice return focus to the room so it cannot block physical desk objects.
+  if(scene&&roomSurfaces&&controller.current===button.dataset.machine&&
+      $('machineSelector').contains(document.activeElement)&&!document.querySelector('dialog[open]')){
+    $('viewport').focus({preventScroll:true});
+  }
+}));
 document.querySelectorAll('[data-close]').forEach(button=>button.addEventListener('click',()=>$(button.dataset.close).close()));
 $('importFile').addEventListener('change',async event=>{const file=event.target.files?.[0];if(!file)return;const intent=++importIntent,revision=documentRevision;try{if(file.size>MAX_PROJECT_BYTES)throw new Error('Project file is too large.');const text=await file.text();if(intent!==importIntent || revision!==documentRevision)throw new Error('Your project changed while the file was loading. Select the file again to import it.');await loadProject(parseProject(text));}catch(error){if(intent===importIntent)$('diskError').textContent=error.message;}finally{if(intent===importIntent)event.target.value='';}});
 async function loadSample(initial=false) {
