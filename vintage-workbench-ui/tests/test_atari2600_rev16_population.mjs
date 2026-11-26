@@ -1,0 +1,63 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import * as THREE from '../src/vendor/three.module.js';
+import { ATARI2600_POPULATION, ATARI2600_POPULATION_SOURCE, ATARI2600_VISIBLE_COPPER } from '../src/room-atari2600-population-data.mjs';
+import { addAtari2600Population } from '../src/room-atari2600-population.mjs';
+import { buildBoardMesh } from '../src/room-board-mesh.mjs';
+import { BOARD_PHOTOS } from '../src/room-board-photos.mjs';
+
+const mat = (color,options={})=>new THREE.MeshStandardMaterial({color,...options});
+const mesh = (geometry,material,x,y,z,parent)=>{
+  const item=new THREE.Mesh(geometry,material);
+  parent.add(item); item.position.set(x,y,z); return item;
+};
+const box = (w,h,d,x,y,z,m,p)=>mesh(new THREE.BoxGeometry(w,h,d),m,x,y,z,p);
+const cylinder = (r,h,x,y,z,m,p)=>mesh(new THREE.CylinderGeometry(r,r,h,12),m,x,y,z,p);
+const width=.77,depth=width/BOARD_PHOTOS.atari2600[0].aspect,boardTop=.054;
+const base={width,depth,boardTop,box,cylinder,mat,batch:()=>{}};
+
+test('all 102 fitted package families build non-textured, noninteractive geometry',()=>{
+ const parent=new THREE.Group();
+ const fitted=addAtari2600Population({...base,parent});
+ const refs=new Set(), ray=new THREE.Raycaster(new THREE.Vector3(0,1,0),new THREE.Vector3(0,-1,0));
+ const [pw,ph]=ATARI2600_POPULATION_SOURCE.documentedPhotoPlane;
+ assert.equal(ATARI2600_POPULATION.length,102);
+ assert.equal(fitted.children.length,102);
+ for (const [ref,family,x,y,w,d] of ATARI2600_POPULATION){
+  assert.ok(!refs.has(ref));
+  refs.add(ref);
+  assert.ok(x>48&&x<1208&&y>63&&y<685&&w>0&&d>0,ref);
+  const node=fitted.getObjectByName('atari2600-rev16-fitted-'+ref);
+  assert.ok(node?.isGroup,ref);
+  assert.equal(node.userData.photoPlacement.kind,family);
+  assert.equal(node.position.y,boardTop);
+  assert.ok(Math.abs(node.position.x-(x/pw-.5)*width)<1e-10);
+  assert.ok(Math.abs(node.position.z-(y/ph-.5)*depth)<1e-10);
+  assert.ok(node.children.length>0);
+  for(const mesh of node.children){
+   assert.equal(mesh.material.map,null);
+   assert.ok(mesh.geometry.attributes.position.count>0);
+   assert.equal(ray.intersectObject(mesh).length,0);
+  }
+ }
+ for(const ref of ATARI2600_POPULATION_SOURCE.preservedNamedPartRefs)assert.ok(!refs.has(ref));
+ assert.equal(fitted.getObjectByName('atari2600-rev16-fitted-C226').userData.photoPlacement.kind,'cap-axial');
+});
+
+test('mainboard keeps the existing named parts, prior copper and mounted underside',()=>{
+ const parent=new THREE.Group();
+ const {chips}=buildBoardMesh({...base,key:'atari2600',parent,mesh,materials:new Set(),regions:BOARD_PHOTOS.atari2600[0].regions,floor:.021});
+ assert.deepEqual([...chips.keys()].sort(),['cart','cpu','r234','riot','tia']);
+ const surface=parent.getObjectByName('teardown-board-surface');
+ assert.equal(surface.children.filter(o=>o.name==='atari-rev16-observed-copper').length,3);
+ const added=surface.children.filter(o=>o.name.startsWith('atari2600-rev16-visible-copper-'));
+ assert.equal(added.length,ATARI2600_VISIBLE_COPPER.length);
+ for(const copper of added){
+  assert.ok(copper.geometry.index.count>0);
+  assert.equal(copper.userData.teardownChip,undefined);
+  assert.equal(new THREE.Raycaster().intersectObject(copper).length,0);
+ }
+ const hidden=parent.getObjectByName('atari2600-rev16-observed-rear-tracks');
+ assert.ok(hidden&&!hidden.visible&&hidden.children.length===5);
+ assert.equal(parent.getObjectByName('teardown-passive-components'),undefined,'legacy geometry is not duplicated');
+});

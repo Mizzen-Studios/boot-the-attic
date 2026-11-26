@@ -1,4 +1,5 @@
 import * as THREE from './vendor/three.module.js';
+import { addAtari2600BroadCopper } from './room-atari2600-population.mjs';
 import { ibmObservedPassives, ibmIsaCopper } from './room-ibm5150-population.mjs';
 import { addC64ObservedCassetteTails } from './room-c64-cassette-tails.mjs';
 
@@ -37,13 +38,15 @@ const passive={
  c64:[['disc',.095,.136,.022,0],['disc',.137,.128,.022,0],['disc',.174,.140,.022,0],['disc',.351,.134,.023,0],['disc',.268,.214,.022,0],['disc',.309,.221,.020,0],['disc',.091,.490,.022,0],['disc',.124,.499,.022,0],['disc',.170,.462,.022,0],['disc',.185,.483,.022,0],['disc',.221,.475,.022,0],['disc',.500,.625,.021,0],['disc',.816,.647,.021,0],['axial',.062,.478,.027,0],['axial',.062,.503,.027,0],['axial',.062,.526,.027,0]],
  dos:ibmObservedPassives,
  atari:[['axial',.659,.571,.048,0],['axial',.654,.597,.045,0],['axial',.655,.618,.045,0],['axial',.652,.642,.045,0],['axial',.652,.658,.043,0],['axial',.601,.703,.048,0]],
- atari2600:[['axial',.245,.224,.050,0],['axial',.247,.252,.050,0],['axial',.248,.279,.050,0],['axial',.245,.304,.050,0],['axial',.413,.216,.050,0],['axial',.414,.238,.048,0],['axial',.735,.236,.051,0],['axial',.736,.263,.051,0],['axial',.737,.288,.050,0],['axial',.740,.312,.048,0],['axial',.743,.524,.052,0],['axial',.743,.552,.052,0],['axial',.275,.586,.042,90]],
 };
 
 export function buildBoardSurface({key,width,depth,boardTop,parent,box,cylinder,mat,batch}){
  const layer=new THREE.Group();layer.name='teardown-board-surface';parent.add(layer);
- if(key==='atari2600')addRev16Copper({width,depth,boardTop,layer,mat});
- if(key==='c64')addC64ObservedCassetteTails({width,depth,boardTop,layer,mat});
+ if(key==='atari2600'){
+  addRev16Copper({width,depth,boardTop,layer,mat});
+  addAtari2600BroadCopper({width,depth,boardTop,layer,mat});
+ }
+ if(key==='c64'){addC64ObservedCassetteTails({width,depth,boardTop,layer,mat});return;}
  if(key==='dos'){
   const material=mat('#68a99b',{roughness:.52,metalness:.27});
   const shapes=ibmIsaCopper.map(ring=>{

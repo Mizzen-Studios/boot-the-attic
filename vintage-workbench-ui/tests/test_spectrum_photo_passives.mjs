@@ -1,0 +1,56 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import * as THREE from '../src/vendor/three.module.js';
+import {buildBoardMesh} from '../src/room-board-mesh.mjs';
+import {BOARD_PHOTOS} from '../src/room-board-photos.mjs';
+import {spectrumObservedPassives as study} from '../src/room-spectrum-observed-passives-data.mjs';
+import {batchInertHardware} from '../src/loft-assets.js';
+function build(key){
+ const parent=new THREE.Group(), width=.87, depth=.524, boardTop=.032;
+ const mat=(color,p)=>new THREE.MeshStandardMaterial({color,...p});
+ const mesh=(g,m,x,y,z,p)=>{const o=new THREE.Mesh(g,m);o.position.set(x,y,z);p.add(o);return o;};
+ const box=(w,h,d,x,y,z,m,p)=>mesh(new THREE.BoxGeometry(w,h,d),m,x,y,z,p);
+ const cylinder=(r,h,x,y,z,m,p)=>mesh(new THREE.CylinderGeometry(r,r,h,12),m,x,y,z,p);
+ const {plate,chips}=buildBoardMesh({key,regions:BOARD_PHOTOS[key][0].regions,parent,width,depth,boardTop,mat,mesh,box,cylinder,materials:new Set(),batch:batchInertHardware,floor:null});
+ parent.updateMatrixWorld(true);
+ return {parent,width,depth,boardTop,plate,chips};
+}
+test('120 donor passives rendered in at most 10 inert instance calls',()=>{
+ const {parent,width,depth,plate,chips}=build('spectrum');
+ const p=parent.getObjectByName('spectrum-original-photo-passives');
+ assert.equal(p.userData.bodyCount,120);
+ assert.equal(p.children.filter(o=>o.name.endsWith('-body')).reduce((n,m)=>n+m.count,0),120);
+ assert(p.children.length<=10);
+ assert(p.children.every(o=>o.isInstancedMesh));
+ assert.equal(parent.getObjectByName('teardown-board-surface'),undefined,'replaced generic passes');
+ assert.equal(parent.getObjectByName('teardown-spectrum-observed-ic6-front').userData.observedCopperSegments,3);
+ assert.deepEqual([...chips.keys()],['cpu','ula','lowram','highram','rom']);
+ for(const [,family,u,v] of study.population){
+  const ray=new THREE.Raycaster(new THREE.Vector3((u/960-.5)*width,1,(v/578-.5)*depth),
+   new THREE.Vector3(0,-1,0));
+  assert(ray.intersectObject(plate).length>0, family+' centre lies outside plate at '+u+','+v);
+  assert.equal(ray.intersectObject(p,true).length,0,'passives do not intercept learning clicks');
+ }
+});
+test('photo passives do not affect any other machine',()=>{
+ for(const key of ['nes','gameboy','c64','atari','atari2600','dos']){
+  assert.equal(build(key).parent.getObjectByName('spectrum-original-photo-passives'),undefined);
+ }
+});
+
+test('refits 16 original-photo DRAM bodies while preserving both learning groups',()=>{
+ const {parent,width,depth,chips}=build('spectrum');
+ const observed=new Map();
+ parent.traverse(o=>{if(o.userData.observedPackage)observed.set(o.userData.observedPackage,o);});
+ assert.equal(observed.size,16);
+ for(const [group,bodies] of Object.entries(study.memoryBodies)){
+  assert.equal(bodies.length,8);
+  for(const [ref,x,z] of bodies){
+   const part=observed.get(ref);
+   assert.equal(part.userData.teardownChip,group);
+   const a=part.getWorldPosition(new THREE.Vector3());
+   assert(Math.abs(a.x-(x/960-.5)*width)<1e-6 && Math.abs(a.z-(z/578-.5)*depth)<1e-6);
+  }
+  assert(chips.get(group).body);
+ }
+});

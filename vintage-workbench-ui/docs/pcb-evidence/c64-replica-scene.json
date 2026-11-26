@@ -1,0 +1,77 @@
+{
+  "source": {
+    "url": "https://github.com/bwack/C64-250407-Replica-KiCad/tree/9bf17bb868248b12fb12210d66be3a37ec4ab832",
+    "sha256": "77a929c5f9506e355429bd419ba7c7db1057dd6a577b0631bda4fe4b49c10ed7",
+    "licence": "CERN-OHL-1.2"
+  },
+  "counts": {
+    "tracks": 6552,
+    "pads": 1217,
+    "padDrills": 1177,
+    "viaDrills": 574,
+    "profileCutouts": 12,
+    "bodyOpenings": 1760
+  },
+  "renderedOrRepresented": 215,
+  "mechanicalFootprintsNotPacked": 12,
+  "visibleReplicaComponents": 195,
+  "retainedOriginalOrExistingPlacements": [
+    "CN2",
+    "CN3",
+    "CN6",
+    "M1",
+    "U1",
+    "U10",
+    "U11",
+    "U12",
+    "U18",
+    "U19",
+    "U2",
+    "U21",
+    "U22",
+    "U23",
+    "U24",
+    "U3",
+    "U4",
+    "U5",
+    "U7",
+    "U9"
+  ],
+  "opticalXYOverrides": [
+    "C19",
+    "C20",
+    "C21",
+    "C88",
+    "C90",
+    "CR4",
+    "F1",
+    "L4"
+  ],
+  "bothFaceRasterSize": [
+    2300,
+    1203
+  ],
+  "faceRasterReport": {
+    "front": {
+      "copperPolygons": 887,
+      "opaqueTexels": 896929
+    },
+    "back": {
+      "copperPolygons": 1029,
+      "opaqueTexels": 852517
+    }
+  },
+  "assets": [
+    {
+      "file": "c64-250407-replica-front.png",
+      "sha256": "2ce02968782ab403e8e97a34de90390f760bb9f7441c039ebe306a66a30da68f",
+      "bytes": 131775
+    },
+    {
+      "file": "c64-250407-replica-back.png",
+      "sha256": "2d8a9ff32b8bd9db66e1ab4e470d1773b3817f1ce3cddf54a8dd7d14e4ee5c74",
+      "bytes": 141379
+    }
+  ],
+  "scope": "Rev B replica-derived two-face artwork projected onto WG original/exhibit datum. Component heights, body profiles and unphotographed variants are generic display models. Original-contact and short cassette-copper observations have priority in their regions."
+}

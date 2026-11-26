@@ -1,9 +1,11 @@
 import * as THREE from './vendor/three.module.js';
+import {buildC64ReplicaRearView} from './room-c64-replica.mjs';
 
 import { BOARD_PHOTOS } from './room-board-photos.mjs';
 import { buildTeardownCase, buildRemovedCover } from './room-teardown-case.mjs';
 import { buildBoardMesh } from './room-board-mesh.mjs';
 import { buildNesSwitchBoard } from './room-nes-switch.mjs';
+import { buildDmgJack03Exhibit, JACK03_CHIPS } from './room-dmg-jack03.mjs';
 import { buildNesCpu07RearView } from './room-nes-cpu07-rear.mjs';
 
 /** Chip explanations for the photographed board revisions. */
@@ -23,6 +25,7 @@ export const TEARDOWNS = {
     ['amp','IR3R40 · U4','Speaker driver','Boosts the sound signal so it can drive the small speaker.'],
     ['bias','Sharp IR3E02','LCD bias generator','Supplies the bias voltages the LCD needs to display the picture.'],
     ['speaker','Speaker','Sound output','Turns the amplified electrical signal into sound.'],
+    ...JACK03_CHIPS,
   ]},
   spectrum:{name:'ZX Spectrum',revision:'ZX Spectrum 48K · Issue 4B',size:[.92,.56,.07],shell:'#292c33',board:'#286443',chips:[
     ['cpu','NEC D780C-1 · IC2','Z80-compatible CPU','Runs BASIC or machine code and reads and writes the computer’s memory.'],
@@ -97,11 +100,25 @@ export function buildTeardownBoard({id,original,box,roundBox,cylinder,mesh,mat,m
   const views=new Map(),chips=new Map();
   for(const photo of BOARD_PHOTOS[id]){
     const exhibit=new THREE.Group();board.add(exhibit);exhibit.visible=false;
+    if(photo.key==='c64-replica-solder'){
+      const rear=buildC64ReplicaRearView({sourceView:views.get('c64'),parent:exhibit,mesh,materials,floor});
+      if(!rear){board.remove(exhibit);continue;}
+      const {plate,width,depth,top}=rear;
+      views.set(photo.key,{photo,group:exhibit,width,depth,surface:plate,center:surfacePoint(0,top,0)});
+      continue;
+    }
     if(photo.key==='nes-cpu07-solder'){
       const rear=buildNesCpu07RearView({sourceView:views.get('nes'),parent:exhibit,mesh,mat,floor});
       if(!rear){board.remove(exhibit);continue;}
       const {plate,width,depth,top}=rear;
       views.set(photo.key,{photo,group:exhibit,width,depth,surface:plate,center:surfacePoint(0,top,0)});
+      continue;
+    }
+    if(photo.key==='dmg-jack03' || photo.key==='dmg-jack03-rear'){
+      const {plate,width,depth,center,parts}=buildDmgJack03Exhibit({parent:exhibit,mat,mesh,box,floor,solderFace:photo.solderFace});
+      const view={photo,group:exhibit,width,depth,surface:plate,center};
+      for(const [key,part] of parts)chips.set(key,{...part,view});
+      views.set(photo.key,view);
       continue;
     }
     if(photo.key==='nes-sw-02'){

@@ -4,7 +4,8 @@ import * as THREE from '../src/vendor/three.module.js';
 import { buildBoardMesh } from '../src/room-board-mesh.mjs';
 import { BOARD_PHOTOS } from '../src/room-board-photos.mjs';
 import { batchInertHardware } from "../src/loft-assets.js";
-import { spectrumObservedCopper as study } from '../src/room-spectrum-front-copper-data.mjs';
+import { spectrumObservedCopper as fanout } from '../src/room-spectrum-front-copper-data.mjs';
+import { spectrumPhotoTrunk as trunk } from '../src/room-spectrum-photo-trunk-data.mjs';
 
 const boardTop=.032, width=.87, depth=width*578/960;
 const label='teardown-spectrum-observed-ic6-front';
@@ -23,13 +24,14 @@ function makeBoard(key){
  return {...result,parent};
 }
 
-test('renders three observed front segments as one named noninteractive mesh',()=>{
+for(const [study,name,count] of [[fanout,label,3],[trunk,'teardown-spectrum-observed-front-trunk',9]])
+test('renders '+count+' observed Spectrum front segments as one named noninteractive mesh',()=>{
  const {plate,parent,chips}=makeBoard('spectrum');
- const object=parent.getObjectByName(label);
- assert(object?.isMesh); assert.equal(object.userData.observedCopperSegments,3);
+ const object=parent.getObjectByName(name);
+ assert(object?.isMesh); assert.equal(object.userData.observedCopperSegments,count);
  assert.equal(object.castShadow,false); assert.equal(object.receiveShadow,false);
  assert.deepEqual([...chips.keys()],['cpu','ula','lowram','highram','rom']);
- assert(study.holdoutErrorsPx.every(e=>e<=2));
+ assert(study.holdoutErrorsPx?.every(e=>e<=2)??study.previewComparisonPixelCorrelation>.90);
  const position=object.geometry.getAttribute('position');
  const normals=object.geometry.getAttribute('normal');
  const indices=object.geometry.getIndex();

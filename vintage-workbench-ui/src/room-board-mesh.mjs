@@ -1,9 +1,17 @@
 import * as THREE from './vendor/three.module.js';
+import { addAtari2600Population } from './room-atari2600-population.mjs';
+import { addNesCpu07OpticalSurface } from './room-nes-cpu07-optical-surface.mjs';
+import { buildNesCpu07Components } from './room-nes-cpu07-components.mjs';
+import { addC64ReplicaScene } from './room-c64-replica.mjs';
 import { buildBoardSurface } from "./room-board-surface.mjs";
 import { addC64ObservedTopContacts } from './room-c64-edge-contacts.mjs';
 import { buildAtariMemoryGuide } from './room-atari-memory-guide.mjs';
+import { buildAtariRamOptical } from "./room-atari-ram-optical.mjs";
 import { addAtari2600ObservedRearTracks } from './room-atari2600-rear-tracks.mjs';
 import { ibmSupportPackages } from './room-ibm5150-population.mjs';
+import { spectrumPhotoTrunk } from './room-spectrum-photo-trunk-data.mjs';
+import { spectrumObservedPassives } from './room-spectrum-observed-passives-data.mjs';
+import { addSpectrumObservedPassives } from './room-spectrum-observed-passives.mjs';
 import { regionPolygon } from './room-board-photos.mjs';
 import { addSpectrumObservedFrontCopper } from './room-spectrum-front-copper.mjs';
 
@@ -30,6 +38,7 @@ const holes={
  dos:[[.055,.043,.010],[.033,.553,.007],[.038,.918,.007],[.959,.934,.008],[.959,.068,.008]],
  atari:[[.236,.066,.010],[.831,.077,.011],[.887,.188,.011],[.886,.50,.009]],
  'atari-cpu':[],
+ 'atari-ram':[[0.3483368, 0.4530372, 0.0169643], [0.7537384, 0.6668471, 0.0178571]],
  atari2600:[[.057,.166,.009],[.946,.196,.008],[.055,.855,.009]],
 };
 // Package family and total pins. Bank arrays represent the photographed row only.
@@ -42,7 +51,7 @@ const packages={
  dos:{cpu:40,pic:28,timer:24,ram:'banks',rom:'roms',slots:'isa'},
  atari:{pokey:40,pia:40,slots:'atariInstalledGuide',cart:'twoslots'},
  'atari-cpu':{antic:40,gtia:40,cpu:40},
- 'atari-ram':{ram:[8,16]},
+ 'atari-ram':{ram:'atariRamOptical'},
  atari2600:{cpu:28,tia:40,riot:40,r234:'r234',cart:'vcs24'},
 };
 const boardColor={nes:'#256b4d',gameboy:'#326747','gameboy-lcd':'#507347',c64:'#255443',spectrum:'#3b4940',dos:'#2c674e',atari:'#256855','atari-cpu':'#46774e','atari-ram':'#537749',atari2600:'#1e8e77'};
@@ -51,31 +60,25 @@ const extra={
  nes:[['rf',[.700,.553,.955,.931]],['plug',[.709,.004,.771,.041]],['cap',[.298,.09,.345,.16]],['jack',[.949,.576,.993,.788]]],
  gameboy:[['slot',[.106,.389,.885,.517]],['knob',[.041,.317,.182,.406]],['jack',[.034,.215,.172,.273]],['jack',[.833,.214,.978,.258]],['switch',[.733,.047,.922,.092]],['crystal',[.211,.273,.260,.341]],['cap',[.863,.291,.924,.34]],['jackboard',[.45,.835,.927,.954]],['jack',[.496,.878,.705,.974]],['jack',[.833,.869,.974,.923]]],
  'gameboy-lcd':[['plug',[.404,.066,.657,.128]],['knob',[.83,.304,.964,.395]],['cap',[.68,.50,.753,.56]]],
- c64:[['shield',[.545,.047,.702,.335]],['shield',[.714,.043,.882,.195]],['jack',[.914,.243,.978,.663]],['cap',[.761,.418,.851,.6]]],
+ c64:[['shield',[.545,.047,.702,.335]],['shield',[.714,.043,.882,.195]]],
  spectrum:[['shield',[.314,.044,.822,.275]],['rf',[.083,.062,.249,.254]],['speaker',[.799,.764,.903,.914]],['plug',[.721,.622,.827,.684]],['cap',[.808,.333,.869,.397]],['cap',[.815,.472,.867,.55]]],
  dos:[['plug',[.092,.014,.243,.067]],['switch',[.38,.094,.449,.145]],['switch',[.381,.32,.444,.362]],['jack',[.005,.112,.072,.365]],['crystal',[.329,.039,.367,.123]]],
  atari:[['edge',[.29,.069,.736,.10]],['jack',[.172,.885,.873,.935]],['cap',[.765,.591,.803,.712]]],
  'atari-cpu':[['edge',[[.125,.557],[.711,.875],[.689,.926],[.103,.606]]],['knob',[.791,.386,.887,.513]]],
- 'atari-ram':[['edge',[[.127,.578],[.719,.900],[.697,.927],[.106,.612]]]],
- atari2600:[['rf',[.77,.74,.975,.948]],['switch',[.35,.07,.43,.156]],['switch',[.562,.08,.64,.162]],['switch',[.878,.092,.962,.172]],['jack',[.153,.055,.27,.217]],['jack',[.71,.05,.823,.214]],['knob',[.09,.326,.173,.469]],['knob',[.213,.330,.292,.469]],['knob',[.70,.329,.787,.461]],['knob',[.824,.335,.918,.466]]],
 };
 // Hand-traced package footprints, separate from the interactive named parts.
 const logic={
  nes:[[14,.151,.123,.203,.150],[16,.582,.104,.654,.152],[16,.582,.195,.655,.237],[20,.407,.443,.520,.487],[16,.562,.476,.665,.525],[16,.684,.373,.767,.405]],
  spectrum:[[16,.152,.382,.183,.506],[16,.461,.338,.491,.45],[16,.507,.338,.542,.450],[16,.561,.316,.595,.444],[16,.542,.521,.574,.650],[16,.582,.522,.613,.650],[16,.618,.523,.655,.649],[16,.661,.525,.695,.651]],
- c64:[[14,.416,.198,.452,.365],[16,.778,.441,.807,.566],[16,.812,.44,.842,.576],[16,.861,.522,.899,.652],[14,.630,.766,.671,.802]],
  dos:ibmSupportPackages,
  atari:[[14,.44,.524,.535,.556],[16,.446,.565,.539,.598],[16,.407,.677,.446,.734],[16,.447,.670,.49,.734]],
- atari2600:[[14,.820,.245,.856,.297]],
 };
 const visibleMetal={
  nes:[['shield',[.014,.013,.855,.063]],['shield',[.007,.06,.066,.702]],['crystal',[.295,.097,.352,.137]]],
  gameboy:[['spring',[.213,.514,.272,.616]],['plug',[.665,.498,.806,.563]],['cap',[.069,.051,.176,.106]]],
- c64:[['fuse',[.797,.346,.900,.386]],['cap',[.931,.652,.965,.720]],['plug',[.756,.680,.813,.803]]],
  spectrum:[['cap',[.808,.577,.868,.604]],['crystal',[.29,.241,.329,.274]],['plug',[.735,.831,.779,.898]]],
  dos:[],
  atari:[['jack',[.167,.452,.232,.575]],['plug',[.800,.546,.859,.731]],['plug',[.424,.895,.641,.929]]],
- atari2600:[['fuse',[.090,.533,.224,.615]],['crystal',[.326,.688,.367,.745]],['plug',[.876,.646,.92,.706]]],
 };
 // Body centres traced on the 960×687 crop of German's 16–64 KiB 5150 specimen.
 // Package envelopes, pin pitch, heights and hidden layers are not measured here.
@@ -103,7 +106,10 @@ export function buildBoardMesh({key,width,depth,regions,parent,mesh,box,cylinder
  }
  const plate=mesh(new THREE.ExtrudeGeometry(shape,{depth:thickness,bevelEnabled:false,curveSegments:12}),mat(boardColor[key],{roughness:.57}),0,boardTop-thickness,0,parent);
  plate.rotation.x=-Math.PI/2;plate.name='teardown-pcb';plate.userData.photoAspect=width/depth;
- buildBoardSurface({key,width,depth,boardTop,parent,mesh,box,cylinder,mat,batch});
+ if(key!=='spectrum'&&key!=='nes')buildBoardSurface({key,width,depth,boardTop,parent,mesh,box,cylinder,mat,batch});
+ else if(key==='spectrum')addSpectrumObservedPassives({width,depth,boardTop,parent,mat});
+ if(key==='c64')addC64ReplicaScene({width,depth,boardTop,parent,materials});
+ if(key==='atari2600')addAtari2600Population({width,depth,boardTop,parent,box,cylinder,mat,batch});
  if(key==='atari2600')addAtari2600ObservedRearTracks({width,depth,boardBottom:boardTop-thickness,parent,mat});
  const details=new THREE.Group();parent.add(details);
  if(floor!==null){
@@ -121,7 +127,15 @@ export function buildBoardMesh({key,width,depth,regions,parent,mesh,box,cylinder
  const black=mat('#242523',{roughness:.46}),gold=mat('#caa24f',{metalness:.42,roughness:.32}),shield=mat('#92989a',{metalness:.38,roughness:.42});
  if(key==='c64')addC64ObservedTopContacts({width,depth,boardTop,parent:details,mesh,
   materials:{'gold-toned':gold,'silver-toned':metal}});
- if(key==='spectrum')addSpectrumObservedFrontCopper({width,depth,boardTop,parent:details,mesh,material:metal});
+ if(key==='spectrum'){
+  addSpectrumObservedFrontCopper({width,depth,boardTop,parent:details,mesh,material:metal});
+  addSpectrumObservedFrontCopper({width,depth,boardTop,parent:details,mesh,material:metal,
+   study:spectrumPhotoTrunk,name:'teardown-spectrum-observed-front-trunk'});
+ }
+ if(key==='nes'){
+  addNesCpu07OpticalSurface({face:'front',plate,width,depth,parent,mesh,mat});
+  return {plate,chips:buildNesCpu07Components({width,depth,boardTop,parent,mesh,box,cylinder,mat,materials,batch})};
+ }
  const result=new Map();
  function fit(region){
   const points=regionPolygon(region).map(([u,v])=>point(u,v));
@@ -134,7 +148,20 @@ export function buildBoardMesh({key,width,depth,regions,parent,mesh,box,cylinder
   const unit=Math.min(width,depth),b=f.w,c=f.d;let top=unit*.045;
   const detail=new THREE.Group();a.add(detail);
   let body;
-  if(key==='dos'&&Object.hasOwn(ibmBodyPlacements,descriptor)){
+  if(key==='spectrum'&&spectrumObservedPassives.memoryBodies[id]){
+   top=unit*.034;
+   for(const [ref,px,py,pw,pd] of spectrumObservedPassives.memoryBodies[id]){
+    const [wx,wz]=point(px/960,py/578),x=wx-f.x,z=wz-f.z,ww=pw*width/960,dd=pd*depth/578;
+    const part=box(ww,top,dd,x,top/2,z,black,a);
+    part.name='spectrum-observed-'+ref;
+    part.userData.teardownChip=id;
+    part.userData.observedPackage=ref;
+    body??=part;
+    for(const side of [-1,1])for(let i=0;i<8;i++){
+     box(ww*.23,unit*.009,dd*.065,x+side*ww*.54,top*.26,z+((i+.5)/8-.5)*dd*.94,pin,detail);
+    }
+   }
+  }else if(key==='dos'&&Object.hasOwn(ibmBodyPlacements,descriptor)){
    const contact=mat('#343637',{roughness:.84});
    const positions=descriptor==='banks'?ibmBodyPlacements.banks.flat():ibmBodyPlacements[descriptor];
    const [pixelW,pixelD]=descriptor==='banks'?[62,20]:descriptor==='roms'?[94,39]:[260,31];
@@ -167,6 +194,12 @@ export function buildBoardMesh({key,width,depth,regions,parent,mesh,box,cylinder
      box(bw*.42/pins,unit*.006,bd*(isa||empty?.16:.15),x+dx,isa?top*.40:bottom+unit*.003,z+side*bd*(isa||empty?.28:.54),isa?gold:pin,detail);
     }
    }
+  }else if(descriptor==='atariRamOptical'){
+   const card=buildAtariRamOptical({group:a,detail,box,cylinder,mesh,mat,batch,
+    point:([u,v])=>{const [x,z]=point(u,v),dx=x-f.x,dz=z-f.z;
+     return [Math.cos(f.angle)*dx-Math.sin(f.angle)*dz,Math.sin(f.angle)*dx+Math.cos(f.angle)*dz];},
+    pixel:width/1120});
+   body=card.body;top=card.top;
   }else if(descriptor==='atariInstalledGuide'){
    const guide=buildAtariMemoryGuide({group:a,detail,box,mat,batch,
     screenPoint:(px,py)=>{const [x,z]=point(px/500,py/671);return [x-f.x,z-f.z];}});
@@ -261,12 +294,18 @@ export function buildBoardMesh({key,width,depth,regions,parent,mesh,box,cylinder
    const target=box(b,unit*.002,c,0,top+.002,0,mat('#000',{visible:false}),a);
    target.name='teardown-region-'+id;target.userData.teardownChip=id;target.castShadow=target.receiveShadow=false;
   }
-  if(descriptor!=='atariInstalledGuide')batch(detail);
+  if(!['atariInstalledGuide','atariRamOptical'].includes(descriptor))batch(detail);
   if(!id)batch(a);
  }
  for(const [id,region] of Object.entries(regions))buildPart(packages[key][id],region,id);
- for(const [kind,region] of [...extra[key]||[],...visibleMetal[key]||[]])buildPart(kind,region);
- for(const [pins,...region] of logic[key]||[])buildPart(pins,region);
+ for(const [kind,region] of [...extra[key]||[],...visibleMetal[key]||[]]){
+  if(key==='spectrum'&&kind==='cap')continue;
+  buildPart(kind,region);
+ }
+ for(const [pins,...region] of logic[key]||[]){
+  if(key==='spectrum'&&region[1]>=.52)continue;
+  buildPart(pins,region);
+ }
  if(key==='gameboy'){
   for(let i=0;i<4;i++){
    const anchors=[[.883+i*.016,.434],[.900+i*.012,.626],[.838+i*.012,.747],[.707+i*.034,.849]];

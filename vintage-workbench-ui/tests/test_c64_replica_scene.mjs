@@ -1,0 +1,79 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import {createHash} from 'node:crypto';
+import {readFileSync} from 'node:fs';
+import * as THREE from '../src/vendor/three.module.js';
+import {buildBoardMesh} from '../src/room-board-mesh.mjs';
+import {BOARD_PHOTOS} from '../src/room-board-photos.mjs';
+import {buildC64ReplicaRearView} from '../src/room-c64-replica.mjs';
+import {c64ReplicaPlacements} from '../src/room-c64-replica-data.mjs';
+
+const {read}= {read:s=>readFileSync(new URL(s,import.meta.url))};
+const hash=b=>createHash('sha256').update(b).digest('hex');
+const report=JSON.parse(read('../docs/pcb-evidence/c64-replica-scene.json'));
+
+test('replica copper both-layer output is digest-pinned and present',()=>{
+ assert.deepEqual(report.counts,{tracks:6552,pads:1217,padDrills:1177,viaDrills:574,profileCutouts:12,bodyOpenings:1760});
+ assert.equal(report.faceRasterReport.front.copperPolygons,887);
+ assert.equal(report.faceRasterReport.back.copperPolygons,1029);
+ for(const a of report.assets) {
+  const b=read('../src/teardown-pcb/'+a.file);
+  assert.equal(b.length,a.bytes);
+  assert.equal(hash(b),a.sha256);
+  assert.equal(b.toString('hex',0,8),'89504e470d0a1a0a');
+  assert.equal(b.readUInt32BE(16),2300);
+  assert.equal(b.readUInt32BE(20),1203);
+  assert.equal(b[25],6,'RGBA overlay, not photograph');
+ }
+});
+
+test('scene represents every named placement, preserves measured parts, and labels separate rear',()=>{
+ const width=1.42,depth=.65,boardTop=.067,parent=new THREE.Group(),materials=new Set();
+ const mat=(color,params={})=>{
+  const m=new THREE.MeshStandardMaterial({color,...params});
+  materials.add(m);return m;
+ };
+ const mesh=(g,m,x,y,z,a)=>{
+  const o=new THREE.Mesh(g,m);o.position.set(x,y,z);a.add(o);return o;
+ };
+ const box=(w,h,d,x,y,z,m,a)=>mesh(new THREE.BoxGeometry(w,h,d),m,x,y,z,a);
+ const cylinder=(r,h,x,y,z,m,a)=>mesh(new THREE.CylinderGeometry(r,r,h,12),m,x,y,z,a);
+ const reference=BOARD_PHOTOS.c64[0];
+ const {plate,chips}=buildBoardMesh({key:'c64',regions:reference.regions,width,depth,boardTop,parent,mesh,box,cylinder,
+  mat,materials,batch(){},floor:null});
+ assert.equal(new Set(c64ReplicaPlacements.map(p=>p[0])).size,215);
+ assert.equal(c64ReplicaPlacements.find(p=>p[0]==='C88')[1],'470uF/50V','retain exact WG variant');
+ assert(c64ReplicaPlacements.filter(p=>p[4]==='WG-optical-XY').length===8);
+ assert.equal(chips.size,6);
+ const main=parent.getObjectByName('teardown-c64-replica-study');
+ assert.equal(main.userData.replicaPlacements,215);
+ const names=new Set();
+ let drawCalls=0;
+ for(const child of main.children.filter(o=>o.isInstancedMesh)){
+  drawCalls++;
+  assert(child.count===child.userData.refs.length);
+  for(const ref of child.userData.refs)names.add(ref);
+  const transform=new THREE.Matrix4();
+  for(let i=0;i<child.count;i++){
+   child.getMatrixAt(i,transform);
+   assert(transform.elements.every(Number.isFinite));
+   assert(transform.elements[13]>=boardTop);
+  }
+ }
+ assert(drawCalls<=14, `Too many replica draws: ${drawCalls}`);
+ assert.deepEqual([...names].sort(),c64ReplicaPlacements.filter(x=>!x.at(-1)).map(x=>x[0]).sort());
+ assert.equal(names.size,195);
+ const front=parent.getObjectByName('teardown-c64-replica-front-copper');
+ assert(front.material.map.name.endsWith('-front.png'));
+ assert(parent.getObjectByName('teardown-c64-observed-top-cn2'));
+ assert(parent.getObjectByName('teardown-c64-observed-top-cn3'));
+ assert(parent.getObjectByName('teardown-c64-observed-cassette-tails'));
+ const rearGroup=new THREE.Group();
+ const rear=buildC64ReplicaRearView({sourceView:{photo:reference,width,depth,surface:plate},
+  parent:rearGroup,materials,mesh,floor:-.04});
+ assert(rear&&rear.plate!==plate);
+ assert.equal(rearGroup.scale.x,-1);
+ assert(rearGroup.getObjectByName('teardown-c64-replica-back-copper').material.map.name.endsWith('-back.png'));
+ assert.equal(BOARD_PHOTOS.c64[1].title,'Replica underside');
+ assert.match(BOARD_PHOTOS.c64[1].note,/not original/);
+});

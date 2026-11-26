@@ -100,10 +100,10 @@ const assert=require('node:assert/strict');
    }
    const oldPosition=pcb.getWorldPosition(new THREE.Vector3());
    assert.equal(pcb.parent.getObjectByName('teardown-visible-traces'),undefined,'unverified routing is not drawn');
-   const passives=pcb.parent.getObjectByName('teardown-passive-components');
+   const passives=pcb.parent.getObjectByName(id==='atari2600'?'atari2600-rev16-fitted-population':id==='c64'?'teardown-c64-replica-study':id==='spectrum'?'spectrum-original-photo-passives':'teardown-passive-components');
    assert.ok(passives,id+' includes modeled passives');
    let vertices=0;
-   passives.traverse(object=>{if(object.isMesh){
+   passives.traverse(object=>{if(object.isMesh&&!object.userData.routeArtwork){
     assert.equal(object.material.map,null,'passives are geometry, not a photo');
     vertices+=object.geometry.attributes.position.count;
    }});
@@ -170,10 +170,14 @@ const assert=require('node:assert/strict');
    for(const view of BOARD_PHOTOS[id]){
     e.api.selectTeardownView(view.key);e.step();
     assert.equal(changes.at(-1).view,view.key);
-    const surfaces=[];board.traverse(o=>{if(o.name==='teardown-pcb'&&o.parent.visible)surfaces.push(o);});
+    const surfaces=[];board.traverseVisible(o=>{if(o.name==='teardown-pcb')surfaces.push(o);});
     assert.equal(surfaces.length,1);
     const plate=surfaces[0];
-    assert.ok(plate.geometry.isBufferGeometry&&plate.geometry.parameters.options.depth>0,'PCB is an extruded 3D solid');
+    if(view.key.startsWith('dmg-jack03')){
+     assert.ok(plate.userData.detachedStudy);
+     const {min,max}=plate.geometry.boundingBox;
+     assert.ok(max.y>min.y,'JACK03 is a solid measured-mesh study');
+    }else assert.ok(plate.geometry.isBufferGeometry&&plate.geometry.parameters.options.depth>0,'PCB is an extruded 3D solid');
     assert.equal(plate.material.map,null,'PCB does not render a photograph');
     assert.ok(Math.abs(plate.userData.photoAspect-view.aspect)<1e-10);
     if(view.key==='nes-sw-02'){
@@ -214,6 +218,18 @@ const assert=require('node:assert/strict');
     for(const [key,region] of Object.entries(view.regions)){
      const part=changes.at(-1).spec.chips.find(row=>row[0]===key);
      assert.ok(part?.[3].length>30,key+' explained');
+     if(view.key==='dmg-jack03'){
+      const mesh=board.getObjectByName('teardown-chip-'+key);
+      assert.ok(mesh?.isMesh&&mesh.material.visible&&mesh.userData.teardownChip===key);
+      const target=new THREE.Box3().setFromObject(mesh).getCenter(new THREE.Vector3());
+      const projected=target.project(e.renderer.camera);
+      assert.ok(Math.abs(projected.x)<1&&Math.abs(projected.y)<1&&Math.abs(projected.z)<1,'detached part in view');
+      e.api.selectTeardownChip(key);
+      assert.equal(changes.at(-1).selected,key,'detached component list selection');
+      assert.ok(mesh.parent.parent.children.some(o=>o.isLineLoop&&o.visible),'detached component is highlighted');
+      assert.equal(e.physicalKeys.length,0);
+      continue;
+     }
      const chip=board.getObjectByName('teardown-chip-'+key),regionHit=board.getObjectByName('teardown-region-'+key);
      assert.ok(chip?.isMesh&&chip.material.visible&&chip.geometry.parameters.height>0,'actual package has thickness and material');
      const hitPoint=regionHit.getWorldPosition(new THREE.Vector3());

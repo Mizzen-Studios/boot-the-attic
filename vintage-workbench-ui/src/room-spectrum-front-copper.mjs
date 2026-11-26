@@ -1,11 +1,11 @@
 import * as THREE from './vendor/three.module.js';
-import { spectrumObservedCopper as study } from './room-spectrum-front-copper-data.mjs';
+import { spectrumObservedCopper } from './room-spectrum-front-copper-data.mjs';
 
 // Static observed silhouettes between the chip and the fitted passives.
 // The surface separation avoids z-fighting; it makes no thickness claim.
 const SURFACE_OFFSET = .00012;
 
-export function addSpectrumObservedFrontCopper({width,depth,boardTop,parent,mesh,material}) {
+export function addSpectrumObservedFrontCopper({width,depth,boardTop,parent,mesh,material,study=spectrumObservedCopper,name="teardown-spectrum-observed-ic6-front"}) {
  const [pxW,pxH] = study.previewFramePx;
  const positions=[], indices=[];
  for(const [,ring] of study.segmentsPx){
@@ -24,7 +24,7 @@ export function addSpectrumObservedFrontCopper({width,depth,boardTop,parent,mesh
  geom.setIndex(indices);
  geom.computeVertexNormals();
  const object=mesh(geom,material,0,boardTop+SURFACE_OFFSET,0,parent);
- object.name='teardown-spectrum-observed-ic6-front';
+ object.name=name;
  object.userData.observedCopperSegments=study.segmentsPx.length;
  object.castShadow=object.receiveShadow=false;
  object.raycast=()=>{};

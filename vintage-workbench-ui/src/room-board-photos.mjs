@@ -15,7 +15,7 @@ export const BOARD_PHOTOS={
   key:'nes-cpu07-solder',aspect:960/700,title:'CPU-07 underside',author:evan,license:PD,solderFace:true,
   source:'https://commons.wikimedia.org/wiki/File:Nintendo-NES-Mk1-Motherboard-Bottom.jpg',
   regions:{},heading:'NES-CPU-07 · Underside study',
-  note:'15 observed rear paths on the turned-over display board. Other routing and original mounting are not reconstructed here.',
+  note:'15 observed rear paths on the turned-over display board, with a faint approximation from the original photo. Complete routing and original mounting are not reconstructed here.',
   traceSummary:'The highlighted copper shows photographed paths, not tested electrical continuity or inferred connections.',
  },{
   key:'nes-sw-02',aspect:2.332241943822161,title:'Power/reset PCB',author:'deiol / NES-PCB',license:'GPL-3.0',
@@ -30,15 +30,36 @@ export const BOARD_PHOTOS={
   photo('gameboy-lcd','DMG-LCD-06 display assembly',500/772,evan,'Nintendo-Game-Boy-Original-Top-Casing-Back-Flat.jpg',PD,{
    bias:[.404,.208,.518,.294],speaker:[.135,.738,.399,.902],
   }),
+  {
+   key:'dmg-jack03',aspect:2.3882538674353566,title:'Headphone board',heading:'DMG JACK 03 · Fitted components',
+   source:'https://gbhwdb.gekkio.fi/consoles/dmg/gekkio-1.html',
+   author:'Gekkio · Unit #1 component reference',license:SA4,
+   regions:Object.fromEntries(['socket','l1','l2','l3','c1','c2','j1'].map(k=>['dmg-jack-'+k,[]])),
+   note:'Detached optical study, not the installed position. Socket, five passives and four harness ends are modelled; heights and lead bend depth are approximate.',
+  },{
+   key:'dmg-jack03-rear',aspect:2.3882538674353566,title:'Headphone copper',heading:'DMG JACK 03 · Rear copper',
+   source:'https://github.com/Gekkio/gb-schematics/blob/032eb9c2578125b157ab88048113b2d52663b819/DMG-JACK/DMG-JACK-03.svg',
+   author:'Gekkio · original copper tracing',license:'CC BY 4.0',solderFace:true,
+   regions:{},
+   note:'Detached optical study. All nine known solder-side copper regions are shown; plating, solder shape and case clearance are not reconstructed.',
+   traceSummary:'The four harness pins feed switch detect, ground, right audio and left audio. The rear copper is shown as geometry, not an inferred route.',
+  },
  ],
- c64:[photo('c64','ASSY 250407 Rev. B',960/502,'Sven Petersen','0430_-_C64_Mainboard_ASSY250407_RevB.jpg',SA4,{
+ c64:[{...photo('c64','ASSY 250407 Rev. B',960/502,'Sven Petersen','0430_-_C64_Mainboard_ASSY250407_RevB.jpg',SA4,{
   cpu:[.344,.183,.384,.420],vic:[.535,.399,.752,.725],sid:[.411,.430,.448,.589],
   cia:[.066,.182,.177,.418],ram:[.061,.665,.431,.786],rom:[.188,.265,.333,.417],
- })],
+ }),note:'Commodore 64 Rev. B. Fitted bodies and routing are a labelled replica study, with original-photo contacts and selected placement overrides.',
+ traceSummary:'Replica routing (bwack, CERN-OHL-1.2), with original CN2/CN3 contact and cassette trace observations preserved.'},{
+ key:'c64-replica-solder',aspect:960/502,title:'Replica underside',
+ author:'bwack and contributors',license:'CERN-OHL-1.2',solderFace:true,
+ source:'/teardown-pcb/C64-REPLICA-NOTICE.md',
+ regions:{},heading:'C64 Rev. B · Replica underside',note:'Detached replica comparison surface, not original WG A 47284 rear artwork or factory mounting.',
+ traceSummary:'Solder-side routing is from the pinned replica, presented separately from the original-photo evidence.'
+ }],
  spectrum:[{...photo('spectrum','Issue 4B',960/578,'Fernando Sáenz / AUIC Oficial','Sinclair_ZX_Spectrum_Issue_4B_Motherboard.jpg',PD,{
   cpu:[.630,.276,.682,.482],ula:[.343,.305,.387,.642],lowram:[.09,.705,.397,.841],
   highram:[.539,.705,.666,.842],rom:[.728,.212,.774,.397],
- }),note:'Issue 4B study model. Three visible front copper fragments beside IC6 follow the photographed board; unverified routing is omitted.'}],
+ }),note:'Issue 4B study model. Photo-located passives, memory packages, and twelve visible original front trace fragments. Unverified routing is omitted.'}],
  dos:[photo('dos','IBM 5150 16–64 KB planar',960/687,'German','IBM_PC_Motherboard_(1981).jpg',SA3,{
   cpu:[.086,.277,.256,.332],pic:[.147,.378,.252,.427],timer:[.515,.298,.620,.338],
   ram:[.633,.451,.955,.920],rom:[.517,.406,.633,.924],slots:[.065,.485,.355,.975],
@@ -51,13 +72,13 @@ export const BOARD_PHOTOS={
    antic:[[.192,.107],[.28,.15],[.175,.465],[.087,.424]],gtia:[[.358,.218],[.45,.253],[.35,.563],[.259,.519]],
    cpu:[[.659,.351],[.74,.397],[.64,.73],[.554,.684]],
   }),
-  photo('atari-ram','Atari 800 16 KiB RAM card',960/672,evan,'Atari-800-Expansion-Board-16K-RAM.jpg',PD,{
+  {...photo('atari-ram','Atari 800 16 KiB RAM card',960/672,evan,'Atari-800-Expansion-Board-16K-RAM.jpg',PD,{
    ram:[[.183,.14],[.835,.517],[.796,.648],[.152,.27]],
-  }),
+  }),note:'C014700 Rev F optical study: fitted parts, 22 visible edge fingers and six photographed trace fragments. Unverified hidden routing is omitted.'},
  ],
  atari2600:[{...photo('atari2600','Atari 2600 four-switch Rev. 16',960/574,evan,'Atari-2600-Four-Switch-Motherboard-Flat.jpg',PD,{
   cpu:[.393,.638,.541,.725],tia:[.346,.783,.541,.857],riot:[.383,.512,.623,.574],r234:[.552,.778,.567,.873],cart:[.324,.313,.673,.495],
- }),note:'Rev. 16 study model. Three visible front copper fragments follow the photographed board; hidden routing is omitted. Five original rear copper spans are recorded but not visible while the board is mounted.'}],
+ }),note:'Rev. 16 study model. Fitted packages and visible front copper follow the original board; dimensions and hidden routes are not asserted. Five original rear copper spans are recorded but not visible while the board is mounted.'}],
 };
 
 export const regionPolygon=region=>Array.isArray(region[0])?region:[

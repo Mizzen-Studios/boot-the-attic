@@ -28,3 +28,27 @@ test('places 51 support packages and 63 passives, and draws 13 inert original IB
   assert.equal(ray.intersectObject(shape,false).length,0);
  }
 });
+
+test('5150 wraparound cover slides forward before parking; the planar stays put',async()=>{
+ const {buildTeardownBoard}=await import('../src/room-teardown.mjs');
+ const host=new THREE.Group(),original=new THREE.Group();
+ host.add(original);
+ const mat=(color,extra={})=>new THREE.MeshStandardMaterial({color,...extra});
+ const mesh=(geometry,material,x,y,z,g)=>{
+  const m=new THREE.Mesh(geometry,material);m.position.set(x,y,z);g.add(m);return m;
+ };
+ const box=(w,h,d,x,y,z,m,g)=>mesh(new THREE.BoxGeometry(w,h,d),m,x,y,z,g);
+ const cylinder=(r,h,x,y,z,m,g)=>mesh(new THREE.CylinderGeometry(r,r,h,12),m,x,y,z,g);
+ const v=buildTeardownBoard({id:'dos',original,box,roundBox:box,cylinder,mesh,mat,materials:new Set(),batch(){}});
+ const board=v.activeView.group.position.clone();
+ const chassis=v.board.getObjectByName('teardown-lower-case').position.clone();
+ v.setLift(.38);
+ assert.ok(v.lid.position.z>0);
+ assert.equal(v.lid.position.x,0);
+ assert.equal(v.lid.position.y,0);
+ assert.ok(v.lid.rotation.toArray().slice(0,3).every(x=>x===0));
+ v.setLift(1);
+ assert.ok(v.lid.position.z>=v.chassis.d && v.lid.position.y>0);
+ assert.deepEqual(v.activeView.group.position,board);
+ assert.deepEqual(v.board.getObjectByName('teardown-lower-case').position,chassis);
+});
