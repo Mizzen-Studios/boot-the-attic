@@ -82,6 +82,13 @@ room.querySelector('canvas').addEventListener('webglcontextlost',()=>window.erro
  assert.deepEqual(errors,[]);
  assert.deepEqual(await page.evaluate(()=>window.errors),[]);
  console.log('PASS native touch installed Atari motherboard → rear RAM → middle RAM → OS → A402 with live WebGL');
+ await page.getByRole('button',{name:'Power and I/O',exact:true}).tap();
+ await page.waitForFunction(()=>window.last?.view==='atari-power');
+ assert.equal(await page.locator('#teardownParts > button').count(),6);
+ await page.getByRole('button',{name:/S207/}).tap();
+ assert.match(await page.locator('#teardownChipInfo').textContent(),/Start key/);
+ console.log('PASS fitted Atari power and I/O sideboard and Start switch');
+
  await page.getByRole('button',{name:'Back to assembly',exact:true}).tap();
  await page.waitForFunction(()=>window.last?.level==='open'&&window.last?.view==='atari');
  await page.locator('#teardownClose').tap();

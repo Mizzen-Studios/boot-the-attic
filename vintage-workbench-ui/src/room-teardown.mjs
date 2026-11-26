@@ -1,3 +1,4 @@
+import { ATARI_POWER_CHIPS, buildAtariPowerBoard } from './room-atari-power-board.mjs';
 import {mountAtariInstalledBoards} from './room-atari-installed.mjs';
 import { buildAtariRfBView } from './room-atari-rf-b.mjs';
 import * as THREE from './vendor/three.module.js';
@@ -73,6 +74,7 @@ export const TEARDOWNS = {
     ['pia','PIA · C014795','Peripheral interface','Reads digital joystick directions and provides control lines for the Atari serial interface.'],
     ['slots','Memory and OS card sockets','Memory and firmware','Three rear sockets accept removable RAM cards. The front socket, nearest the keyboard, accepts the 10 KiB OS personality card.'],
     ['cart','Cartridge sockets','Game and program connection','Connect software cartridges to the computer.'],
+    ...ATARI_POWER_CHIPS,
   ]},
   atari2600:{name:'Atari 2600',revision:'Atari 2600 · four-switch Rev. 16',size:[.92,.53,.17],shell:'#40352c',board:'#456438',chips:[
     ['cpu','MOS 6507','CPU','Runs 6502-family instructions. The game must time its writes to the video chip as the TV draws each scanline.'],
@@ -115,6 +117,13 @@ export function buildTeardownBoard({id,original,box,roundBox,cylinder,mesh,mat,m
   for(const photo of BOARD_PHOTOS[id]){
     if(photo.key==='atari-ram-rear'||photo.key==='atari-ram-middle')continue;
     const exhibit=new THREE.Group();board.add(exhibit);exhibit.visible=false;
+    if(photo.key==='atari-power'){
+      const {plate,width,depth,center,parts,cameraNormal}=buildAtariPowerBoard({parent:exhibit,mesh,box,cylinder,mat,batch,floor});
+      const view={photo,group:exhibit,width,depth,surface:plate,center,cameraNormal,installed:true};
+      for(const [key,part] of parts)chips.set(key,{...part,view});
+      views.set(photo.key,view);
+      continue;
+    }
     if(photo.key==='c64-replica-solder'){
       const rear=buildC64ReplicaRearView({sourceView:views.get('c64'),parent:exhibit,mesh,materials,floor});
       if(!rear){board.remove(exhibit);continue;}

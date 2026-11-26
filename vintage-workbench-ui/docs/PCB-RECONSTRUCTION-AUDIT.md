@@ -749,3 +749,11 @@ visible in the case) remain labelled and use separate views. The panel's
   the original controls. The CPU-07 component face still uses a
   [flipped teaching orientation](NES-CPU07-MOUNTED-ORIENTATION.md), not
   the factory solder-face-up orientation.
+
+### Atari 800 power/I/O sideboard
+
+The installed assembly now includes the right-hand CA014171 sideboard.
+The Power and I/O view focuses it without hiding the motherboard or
+CPU, RAM and OS cards. Both interconnects and all four front-right
+console switches are individually identified. See the
+[sideboard evidence](pcb-evidence/ATARI800-POWER-IO-SIDEBOARD.md).

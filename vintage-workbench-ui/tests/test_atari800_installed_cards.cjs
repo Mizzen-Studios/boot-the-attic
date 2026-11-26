@@ -27,6 +27,19 @@ test('expanded Atari 800 keeps five upright cards seated and selectable without 
    assert.ok(heightRanges[i]>.06);
   }
   assert.equal(groups[1].getObjectByName('teardown-pcb').geometry,groups[2].getObjectByName('teardown-pcb').geometry,'identical optical RAM donor shares geometry');
+  const side=console.getObjectByName('atari-power-installed-pcb');
+  assert.ok(side?.isMesh&&side.parent.visible);
+  assert.equal(side.geometry.parameters.shapes.holes.length,3);
+  const get=id=>side.parent.getObjectByName('teardown-chip-'+id);
+  assert.equal(get('a8-j201').userData.contactCount,22);
+  assert.equal(get('a8-j202').userData.contactCount,4);
+  assert.ok([204,205,206,207].map(i=>get('a8-s'+i).position.z).every((z,i,a)=>i===0||z>a[i-1]));
+  const sidePose=side.getWorldPosition(new THREE.Vector3());
+  e.api.selectTeardownView('atari-power');e.step();
+  assert.ok(groups.every(g=>g.visible)&&side.parent.visible);
+  e.api.selectTeardownChip('a8-j202');e.step();
+  assert.ok(side.getWorldPosition(new THREE.Vector3()).distanceTo(sidePose)<1e-9);
+
   for(const key of keys){
    e.api.selectTeardownView(key);e.step();
    assert.equal(reports.at(-1).view,key);

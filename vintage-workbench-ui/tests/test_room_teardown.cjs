@@ -255,7 +255,7 @@ const assert=require('node:assert/strict');
       // given camera angle. The parts list intentionally remains accessible.
       e.api.selectTeardownChip(key);
       assert.equal(changes.at(-1).selected,key,'installed Atari part stays available from its panel');
-      assert.ok(regionHit.parent.parent.children.some(o=>o.isLineLoop&&o.visible));
+      assert.ok((view.key==='atari-power'?regionHit.parent:regionHit.parent.parent).children.some(o=>o.isLineLoop&&o.visible));
       parts++;continue;
      }
      const event=eventFor(chip,hitPoint);

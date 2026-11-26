@@ -138,6 +138,12 @@ export const BOARD_PHOTOS={
    ram:[[.183,.14],[.835,.517],[.796,.648],[.152,.27]],
   }),note:'C014700 Rev F optical study: fitted parts, 22 visible edge fingers and six photographed trace fragments. Unverified hidden routing is omitted.'},
   ...atariDuplicateMemoryPhotos,
+  {key:'atari-power',aspect:282/652,title:'Power and I/O',heading:'Atari 800 · Power and I/O',
+   source:'https://commons.wikimedia.org/wiki/File:Atari-800-Powerboard-Flat.jpg',
+   author:evan,license:PD,
+   regions:Object.fromEntries(['a8-j201','a8-j202','a8-s204','a8-s205','a8-s206','a8-s207'].map(key=>[key,[]])),
+   note:'The fitted power/I/O sideboard stays beside the motherboard. Component locations and mounting are approximate; hidden traces are not shown.'},
+
  ],
  atari2600:[{...photo('atari2600','Atari 2600 four-switch Rev. 16',960/574,evan,'Atari-2600-Four-Switch-Motherboard-Flat.jpg',PD,{
   cpu:[.393,.638,.541,.725],tia:[.346,.783,.541,.857],riot:[.383,.512,.623,.574],r234:[.552,.778,.567,.873],cart:[.324,.313,.673,.495],
