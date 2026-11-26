@@ -1,3 +1,4 @@
+import {IBM_TANDON_CHIPS,mountIbmTandonDrives} from './room-ibm-tandon-drive.mjs';
 import {mountC64Keyboard,C64_KEYBOARD_CHIPS} from './room-c64-keyboard-board.mjs';
 import {IBM_FDC_CHIPS,buildIbmFdc} from './room-ibm-fdc.mjs';
 import {mountIbm5150Adapter,mountIbm5150Planar} from './room-ibm5150-installed.mjs';
@@ -72,7 +73,7 @@ export const TEARDOWNS = {
     ['ram','DRAM banks','Working memory','Hold DOS, programs and temporary data while the computer is on.'],
     ['rom','BIOS ROM','Firmware','Starts the machine and offers basic keyboard, display and disk services.'],
     ['slots','Expansion slots','Add-in cards','Connect display, disk and other adapter cards to the system bus.'],
-    ...IBM_MDA_CHIPS, ...IBM_FDC_CHIPS,
+    ...IBM_MDA_CHIPS, ...IBM_FDC_CHIPS, ...IBM_TANDON_CHIPS,
   ]},
   atari:{name:'Atari 800',revision:'Atari 800 · motherboard and cards',size:[1.48,.76,.20],shell:'#c8b58f',board:'#327052',chips:[
     ['cpu','6502 · C014377','CPU','Runs the game and operating system instructions.'],
@@ -128,7 +129,7 @@ export function buildTeardownBoard({id,original,box,roundBox,cylinder,mesh,mat,m
   const lid=buildRemovedCover({id,spec,c:chassis,original,parent:board,roundBox,mat,box,mesh});
   const views=new Map(),chips=new Map();
   for(const photo of BOARD_PHOTOS[id]){
-    if(photo.key==='nes-installed')continue;
+    if(photo.key==='nes-installed'||photo.key.startsWith('ibm-tandon-'))continue;
     if(photo.key==='atari-ram-rear'||photo.key==='atari-ram-middle')continue;
     const exhibit=new THREE.Group();board.add(exhibit);exhibit.visible=false;
     if(photo.key==='ibm-mda'||photo.key==='ibm-fdc'){
@@ -283,6 +284,9 @@ export function buildTeardownBoard({id,original,box,roundBox,cylinder,mesh,mat,m
     for(const [key,part] of parts)chips.set(key,{...part,view});
     views.set(photo.key,view);
   }
+  const ibmDrives=id==='dos'?mountIbmTandonDrives({board,views,photos:BOARD_PHOTOS.dos,mesh,box,cylinder,mat,batch,
+    fdcBody:chips.get('fdc-internal')?.body}):null;
+  if(ibmDrives)for(const [key,part] of ibmDrives.parts)chips.set(key,part);
   if(id==='atari')mountAtariInstalledBoards({board,views});
   if(id==='nes'){
     const exhibit=new THREE.Group();board.add(exhibit);
@@ -299,6 +303,7 @@ export function buildTeardownBoard({id,original,box,roundBox,cylinder,mesh,mat,m
   first.installed=true;
   // Installed boards share one physical assembly; loose study models do not.
   const showView=view=>{
+    ibmDrives?.showView(view.photo.key);
     // The isolated front-face teaching model is not mounted in the bottom shell.
     if(id==='nes')chassisGroup.visible=view.photo.key!=='nes';
     for(const other of views.values()){

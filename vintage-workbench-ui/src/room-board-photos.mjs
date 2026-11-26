@@ -1,3 +1,4 @@
+import {IBM_TANDON_PHOTOS} from './room-ibm-tandon-drive.mjs';
 import {C64_KEYBOARD_ASPECT} from './room-c64-keyboard-board.mjs';
 import {SpectrumRfInstalledAspect,SpectrumRfStudyAspect} from './room-spectrum-rf.mjs';
 import {atariDuplicateMemoryPhotos} from './room-atari-installed.mjs';
@@ -169,7 +170,7 @@ export const BOARD_PHOTOS={
   source:'https://commons.wikimedia.org/wiki/File:IBM_PC_Original_5.25_Diskette_Drive_Adapter.jpg',
   author:'German',license:SA3,regions:{'fdc-controller':[],'fdc-internal':[],'fdc-external':[]},
   note:'Installed nearest the IBM diskette drive, in slot 5. Fitted packages, connectors and visible trace corridors are approximate. Hidden or reverse tracks are not shown.',
- }],
+ },...IBM_TANDON_PHOTOS],
  atari:[
   {...photo('atari','Atari 800 motherboard',500/671,evan,'Atari-800-Motherboard-Flat-Top.jpg',PD,{
    pokey:[.205,.549,.401,.584],pia:[.18,.666,.38,.704],slots:[.297,.164,.735,.351],cart:[.239,.432,.835,.478],

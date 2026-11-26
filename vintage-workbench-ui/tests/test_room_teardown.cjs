@@ -279,6 +279,17 @@ const assert=require('node:assert/strict');
       assert.ok(model.children.some(o=>o.name==='atari800-keyboard-selection'&&o.visible));
       parts++;continue;
      }
+     if(view.key.startsWith('ibm-tandon-')){
+      const part=plate.parent.getObjectByName('teardown-chip-'+key);
+      assert.equal(part?.userData.teardownChip,key);
+      assert.ok(part.material.visible);
+      const point=part.getWorldPosition(new THREE.Vector3()).project(e.renderer.camera);
+      assert.ok(Math.abs(point.x)<1&&Math.abs(point.y)<1,'seated drive part is framed');
+      e.api.selectTeardownChip(key);
+      assert.equal(changes.at(-1).selected,key);
+      assert.ok(plate.parent.children.some(o=>o.isLineLoop&&o.visible));
+      parts++;continue;
+     }
      if(view.key==='ibm-fdc'||view.key==='ibm-mda'||view.key.startsWith('dmg-a2-')||view.key==='dmg-lcd06-installed'||view.key==='dmg-jack03'||view.key==='dmg-jack03-installed'||view.key==='nes-sw-02-fitted'||view.key.startsWith('dmg-cpu06')||view.key.startsWith('nes-rf-')){
       const bodyNames={'nes-alps-rf-face':'teardown-pcb','nes-alps-rf-io':'teardown-chip-nes-alps-rf-io','nes-alps-rf-cap':'teardown-chip-nes-alps-rf-cap'};
       const lookInside=view.key.startsWith('nes-rf-')?plate.parent:board;
