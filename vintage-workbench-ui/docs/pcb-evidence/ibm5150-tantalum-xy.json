@@ -1,0 +1,352 @@
+{
+  "schemaVersion": 1,
+  "donorGitBlob": "7c5a56011ffd668dd55ddf685384ae6d2b15ea9a",
+  "nominalBoardMm": [
+    279.4,
+    215.9
+  ],
+  "referenceCornersPx": [
+    [
+      15,
+      16
+    ],
+    [
+      945,
+      30
+    ],
+    [
+      942,
+      658
+    ],
+    [
+      15,
+      657
+    ]
+  ],
+  "scope": "Optical XY viewing study; body shadows, lens skew, solder, lead pitch, height and clearance are not measured.",
+  "parts": [
+    {
+      "railV": 5,
+      "bodyCenterPx": [
+        900,
+        297
+      ],
+      "bodyCenterMm": [
+        265.99,
+        91.76
+      ],
+      "projectedExtentsMm": [
+        5.22,
+        5.49
+      ],
+      "thresholdSpanMm": [
+        0.3,
+        0.01
+      ]
+    },
+    {
+      "railV": 5,
+      "bodyCenterPx": [
+        475,
+        436
+      ],
+      "bodyCenterMm": [
+        137.06,
+        140.38
+      ],
+      "projectedExtentsMm": [
+        4.22,
+        5.79
+      ],
+      "thresholdSpanMm": [
+        0.3,
+        0.0
+      ]
+    },
+    {
+      "railV": 5,
+      "bodyCenterPx": [
+        330,
+        315
+      ],
+      "bodyCenterMm": [
+        93.5,
+        99.62
+      ],
+      "projectedExtentsMm": [
+        4.78,
+        5.1
+      ],
+      "thresholdSpanMm": [
+        0.0,
+        0.34
+      ]
+    },
+    {
+      "railV": 5,
+      "bodyCenterPx": [
+        931,
+        70
+      ],
+      "bodyCenterMm": [
+        275.17,
+        13.78
+      ],
+      "projectedExtentsMm": [
+        4.91,
+        5.84
+      ],
+      "thresholdSpanMm": [
+        0.31,
+        0.65
+      ]
+    },
+    {
+      "railV": 5,
+      "bodyCenterPx": [
+        539,
+        35
+      ],
+      "bodyCenterMm": [
+        156.02,
+        3.77
+      ],
+      "projectedExtentsMm": [
+        4.82,
+        5.47
+      ],
+      "thresholdSpanMm": [
+        0.3,
+        0.34
+      ]
+    },
+    {
+      "railV": 5,
+      "bodyCenterPx": [
+        171,
+        59
+      ],
+      "bodyCenterMm": [
+        46.08,
+        13.7
+      ],
+      "projectedExtentsMm": [
+        5.34,
+        4.74
+      ],
+      "thresholdSpanMm": [
+        0.0,
+        0.33
+      ]
+    },
+    {
+      "railV": -5,
+      "bodyCenterPx": [
+        856,
+        637
+      ],
+      "bodyCenterMm": [
+        252.97,
+        208.7
+      ],
+      "projectedExtentsMm": [
+        4.3,
+        4.48
+      ],
+      "thresholdSpanMm": [
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "railV": -5,
+      "bodyCenterPx": [
+        780,
+        636
+      ],
+      "bodyCenterMm": [
+        229.72,
+        208.4
+      ],
+      "projectedExtentsMm": [
+        4.89,
+        4.81
+      ],
+      "thresholdSpanMm": [
+        0.3,
+        0.0
+      ]
+    },
+    {
+      "railV": -5,
+      "bodyCenterPx": [
+        699,
+        635
+      ],
+      "bodyCenterMm": [
+        205.03,
+        208.1
+      ],
+      "projectedExtentsMm": [
+        5.48,
+        5.15
+      ],
+      "thresholdSpanMm": [
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "railV": -5,
+      "bodyCenterPx": [
+        624,
+        636
+      ],
+      "bodyCenterMm": [
+        182.24,
+        208.48
+      ],
+      "projectedExtentsMm": [
+        4.26,
+        6.51
+      ],
+      "thresholdSpanMm": [
+        0.3,
+        0.0
+      ]
+    },
+    {
+      "railV": -5,
+      "bodyCenterPx": [
+        135,
+        61
+      ],
+      "bodyCenterMm": [
+        35.42,
+        14.54
+      ],
+      "projectedExtentsMm": [
+        4.44,
+        5.07
+      ],
+      "thresholdSpanMm": [
+        0.0,
+        0.33
+      ]
+    },
+    {
+      "railV": 12,
+      "bodyCenterPx": [
+        901,
+        638
+      ],
+      "bodyCenterMm": [
+        266.77,
+        209.02
+      ],
+      "projectedExtentsMm": [
+        4.61,
+        4.48
+      ],
+      "thresholdSpanMm": [
+        0.61,
+        0.0
+      ]
+    },
+    {
+      "railV": 12,
+      "bodyCenterPx": [
+        822,
+        638
+      ],
+      "bodyCenterMm": [
+        242.56,
+        209.07
+      ],
+      "projectedExtentsMm": [
+        4.6,
+        5.16
+      ],
+      "thresholdSpanMm": [
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "railV": 12,
+      "bodyCenterPx": [
+        746,
+        635
+      ],
+      "bodyCenterMm": [
+        219.34,
+        208.08
+      ],
+      "projectedExtentsMm": [
+        4.89,
+        5.15
+      ],
+      "thresholdSpanMm": [
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "railV": 12,
+      "bodyCenterPx": [
+        670,
+        633
+      ],
+      "bodyCenterMm": [
+        196.21,
+        207.43
+      ],
+      "projectedExtentsMm": [
+        3.96,
+        4.46
+      ],
+      "thresholdSpanMm": [
+        0.3,
+        0.0
+      ]
+    },
+    {
+      "railV": 12,
+      "bodyCenterPx": [
+        46,
+        76
+      ],
+      "bodyCenterMm": [
+        9.13,
+        20.01
+      ],
+      "projectedExtentsMm": [
+        4.72,
+        5.07
+      ],
+      "thresholdSpanMm": [
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "railV": -12,
+      "bodyCenterPx": [
+        107,
+        66
+      ],
+      "bodyCenterMm": [
+        27.14,
+        16.36
+      ],
+      "projectedExtentsMm": [
+        5.03,
+        4.39
+      ],
+      "thresholdSpanMm": [
+        0.3,
+        0.34
+      ]
+    }
+  ]
+}
