@@ -17,7 +17,7 @@ const assert=require('node:assert/strict');
  assert.equal(e2.backgrounds.length,0,'teardown close does not trigger normal room navigation');
  e2.api.dispose();
  let scenarios=0,parts=0;
- for(const [width,height] of [[1280,800],[390,844],[844,390]]){
+ for(const [width,height] of [[1280,800],[320,740],[390,844],[768,1024],[844,390]]){
   const changes=[];
   const e=environment(width,height,{onTeardown:state=>changes.push(state)});
   const canvas=e.renderer.domElement, room=e.renderer.scene;
@@ -29,7 +29,19 @@ const assert=require('node:assert/strict');
   }
   const click=(object,point)=>canvas.listeners.click(eventFor(object,point,'touch'));
   const area=room.getObjectByName('teardown-tools');
-  assert.equal(area.children.filter(n=>n.name==='teardown-screw').length,3);
+  const screws=area.children.filter(n=>n.name==='teardown-screw');
+  assert.equal(screws.length,3);
+  const portrait=width/height<.90;
+  if(portrait){
+   const table=room.getObjectByName('portrait-vintage-tabletop');
+   const surface=new THREE.Box3().setFromObject(table);
+   const tools=new THREE.Box3().setFromObject(area);
+   assert.ok(Math.abs(area.position.y-surface.max.y)<1e-6,`tools sit at the upper tabletop height ${area.position.y} vs ${surface.max.y}`);
+   assert.ok(tools.min.x>0&&tools.max.x<surface.max.x,'tools stay on the right, inside the table edge');
+   assert.ok(tools.min.z>=surface.min.z&&tools.max.z<=surface.max.z,`tools stay within tabletop depth ${tools.min.z}..${tools.max.z} vs ${surface.min.z}..${surface.max.z}`);
+  }else{
+   assert.deepEqual(area.position.toArray(),[3.39,.99,.03],'desktop tool placement is unchanged');
+  }
   const screwdriver=area.getObjectByName('teardown-screwdriver');
   for(const [i,id] of machineIds.entries()){
    e.api.setMachine(id);e.step();

@@ -900,7 +900,8 @@ export function createRoomScene(container, { onMachine = () => {}, onDisks = () 
   // Portrait keeps the modern workstation on the main desk and vintage hardware
   // on its own raised desk. Both are real geometry, never detached app panels.
   const portraitFurniture=new THREE.Group();portraitFurniture.name='portrait-two-tier-workbench';portraitFurniture.visible=false;scene.add(portraitFurniture);
-  roundBox(3.30,.13,1.90,0,3.07,-.25,wood,portraitFurniture,.025);
+  const vintageTableTop=3.135;
+  roundBox(3.30,.13,1.90,0,vintageTableTop-.065,-.25,wood,portraitFurniture,.025).name='portrait-vintage-tabletop';
   for(const x of [-1.55,1.55]) {
     for(const z of [-.85,.45])box(.10,2.02,.12,x,2.00,z,edgeWood,portraitFurniture);
     box(.08,.08,1.42,x,1.36,-.20,edgeWood,portraitFurniture);
@@ -933,9 +934,9 @@ export function createRoomScene(container, { onMachine = () => {}, onDisks = () 
     deskHandheld.group.position.set(0,raised(3.14),-.45);deskHandheld.group.scale.setScalar(1.52);
     consoleBody.position.set(1.05,raised(3.135),.12);controllerBody.position.set(0,raised(3.15),.30);controllerBody.scale.setScalar(1.45);
     atariBody.position.set(1.07,raised(3.135),.15);atariStick.position.set(0,raised(3.15),.30);atariStick.scale.setScalar(1.20);
-    computerStick.position.set(1.22,raised(3.15),.42);computerStick.scale.setScalar(.80);
+    computerStick.position.set(-1.22,raised(3.15),.42);computerStick.scale.setScalar(.80);
     deskSpectrum.position.set(0,raised(3.123),.28);deskSpectrum.scale.setScalar(1.60);
-    tools.group.position.set(1.26,.99,.87);tools.group.scale.setScalar(.83);
+    tools.group.position.set(1.26,raised(vintageTableTop),.44);tools.group.scale.setScalar(.83);
     disks.position.set(-1.12,.99,1.10);disks.scale.setScalar(.75);
     mug.position.set(-1.43,.99,1.35);mug.scale.setScalar(.68);lantern.position.set(1.43,.99,1.16);lantern.scale.setScalar(.68);
     Object.values(shelfMachines).forEach((group,index)=>{group.position.set(index<4?-1.35+index*.90:-1+(index-4),raised(index<4?5.18:5.93),-1.10);group.scale.setScalar(.84);});
