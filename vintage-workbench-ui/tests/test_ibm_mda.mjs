@@ -39,6 +39,17 @@ test('MDA optically located front routing and 62 two-sided edge fingers are real
   assert.equal(a.raycast(),undefined);
   assert.equal(b.raycast(),undefined);
  }
+
+ const portPassives=[];
+ parent.traverse(o=>{if(o.name==='ibm-mda-port-passive')portPassives.push(o);});
+ assert.equal(portPassives.length,8);
+ assert.deepEqual(portPassives.map(o=>o.userData.donorPosition),
+  [[1048,102],[1050,135],[1053,167],[1058,198],[1062,230],[1063,264],[1072,43],[1076,57]]);
+ for(const [i,p] of portPassives.entries()){
+  assert.equal(p.raycast(),undefined);
+  assert.equal(i<6?p.rotation.x:p.rotation.z,Math.PI/2);
+  assert.ok(p.position.y>meshTop);
+ }
  parent.updateMatrixWorld(true);
  assert.equal(new THREE.Raycaster(new THREE.Vector3(0,1,0),new THREE.Vector3(0,-1,0)).intersectObject(copper).length,0);
 });

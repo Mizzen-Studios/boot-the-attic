@@ -95,3 +95,17 @@ export const nesCpu07Components=[
  ['C5','ceramic',1506,848,41,18,2],
  ['C4','ceramic',1572,833,18,38,2],
 ];
+
+
+// Fitted terminals visible on the same donor and in the same viewing frame,
+// not model-generated component centres or inferred rear-net coordinates.
+export const nesCpu07PassiveTerminalPairs=Object.freeze({
+ R13:[[165,205],[165,298]], R12:[[194,205],[193,297]],
+ R11:[[314,253],[314,343]], R10:[[344,253],[344,341]],
+ R9:[[525,443],[620,443]], R7:[[525,468],[620,468]], R8:[[525,493],[622,493]],
+ C2:[[1161,807],[1166,891]],
+});
+export const nesCpu07OscillatorFittings=Object.freeze({
+ terminals:[[526,191],[526,237]],
+ strapAnchors:[[624,150],[620,270]],
+});

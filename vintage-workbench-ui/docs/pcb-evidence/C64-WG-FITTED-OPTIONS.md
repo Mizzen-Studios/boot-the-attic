@@ -1,0 +1,5 @@
+# Observed original C64 WG A 47284 option and connector population
+
+The [4460 × 2332 WG A 47284 component-side original by Sven Petersen](https://commons.wikimedia.org/wiki/File:0430_-_C64_Mainboard_ASSY250407_RevB.jpg) (CC BY-SA 4.0, SHA-256 `f0c06ee54082545fc553f99477e182439f4c1e3748cb0d5c80fe5c11751baf04`) visibly leaves C203 empty, with solder at both pads, and shows a short green insulated wire slanting out between the CIA sockets. CN10 has a pale, extended housing with three visible contact positions. The rendered original shows those observations in place of the replica's C203 capacitor and generic CN10 header. This selects the fitted population of this particular photographed donor, not a universal no-fit rule for C203. The file containing the CAD parts inventory and associated replica routing was not changed.
+
+The short modelled length of wire has no assigned termination or function, and the connector depths/contact details are nominal. Only photo-derived point positions and original 3D primitives are included, not the donor image or guessed traces. Photo-derived annotations under CC BY-SA 4.0.

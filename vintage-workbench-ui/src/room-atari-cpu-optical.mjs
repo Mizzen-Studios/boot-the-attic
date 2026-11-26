@@ -1,5 +1,6 @@
 import * as THREE from './vendor/three.module.js';
 import {atariOsLeftTraces} from './atari800-os-optical-data.mjs';
+import {atariRamCopperSize,atariRamCopperBits} from './atari800-ram-optical-copper-data.mjs';
 import {atariCpuCopperBits,atariCpuFingers,atariCpuParts,atariCpuSize} from './atari800-cpu-optical-data.mjs';
 
 const cpuAppearance={key:"atari-cpu",size:atariCpuSize,bits:atariCpuCopperBits,parts:atariCpuParts,fingers:atariCpuFingers};
@@ -24,7 +25,12 @@ export function decodeAtariCardCopper({bits,size:[width,height]}){
  return {pixels,width,height};
 }
 
-// A detached optical study. The surface is appearance-only, not an electrical connectivity model.
+export function addAtariRamOpticalCopper(options){
+ return addAtariCardOptical(options,{
+  key:'atari-ram',size:atariRamCopperSize,bits:atariRamCopperBits,parts:[],fingers:[],
+ });
+}
+// The seated card artwork is appearance-only. The surface is appearance-only, not an electrical connectivity model.
 export function addAtariCpuOptical(options){return addAtariCardOptical(options,cpuAppearance);}
 export function addAtariCardOptical({plate,width,depth,boardTop,parent,mesh,box,cylinder,mat,batch},appearance){
  const {pixels,width:w,height:h}=decodeAtariCardCopper(appearance);
@@ -40,6 +46,7 @@ export function addAtariCardOptical({plate,width,depth,boardTop,parent,mesh,box,
  const layer=mesh(geometry,material,0,boardTop+.00006,0,parent);
  layer.rotation.copy(plate.rotation);layer.name=appearance.key+'-apparent-front-copper';
  layer.castShadow=layer.receiveShadow=false;layer.raycast=()=>{};
+ if(!appearance.parts.length&&!appearance.fingers.length)return {layer};
  const group=new THREE.Group();group.name=appearance.key+'-fitted-parts';parent.add(group);
  const metal=mat('#b9ad93',{roughness:.52,metalness:.4}),gold=mat('#c4a14c',{roughness:.44,metalness:.43});
  const black=mat('#222522',{roughness:.75}), tan=mat('#b28e60',{roughness:.67}), stripe=mat('#584136',{roughness:.62});

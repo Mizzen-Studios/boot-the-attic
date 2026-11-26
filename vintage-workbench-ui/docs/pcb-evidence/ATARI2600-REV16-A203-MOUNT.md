@@ -1,0 +1,3 @@
+# Atari 2600A C015519 Rev. 16 A203 mounting
+
+The [Evan-Amos original board photo](https://commons.wikimedia.org/wiki/File:Atari-2600-Four-Switch-Motherboard-Flat.jpg), visible below C241 on the component face, shows A203 lying flat on a rectangular tinned land, its tab fixed by a cross-recess screw, and three short formed leads projecting out of the opposite end. [Atari's field service manual](https://www.atarimania.com/2600/files/vcs_domestic_field_service_manual.pdf) labels the regulator A203. The visible land, fitted tab, screw and lead positions are now separate 3D geometry. The screw and plating relief are approximate; no fastener thread, hidden joint or net continuity is assumed.

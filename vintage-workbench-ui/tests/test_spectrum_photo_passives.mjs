@@ -54,3 +54,31 @@ test('refits 16 original-photo DRAM bodies while preserving both learning groups
   assert(chips.get(group).body);
  }
 });
+
+test('all 256 formed DIP leads seat on their matching solder feet without stealing clicks',()=>{
+ const {parent,boardTop,width,depth}=build('spectrum');
+ const term=parent.getObjectByName('spectrum-dram-fitted-terminations');
+ const leads=term.getObjectByName('spectrum-dram-formed-leads');
+ const feet=term.getObjectByName('spectrum-dram-observed-solder-feet');
+ assert.deepEqual(term.children,[leads,feet]);
+ assert.equal(leads.count,256);
+ assert.equal(feet.count,256);
+ assert(leads.isInstancedMesh&&feet.isInstancedMesh);
+ assert(leads.geometry.parameters.shapes.extractPoints().shape.length>=8);
+ const position=new THREE.Vector3(),leg=new THREE.Matrix4(),pad=new THREE.Matrix4();
+ const ray=new THREE.Raycaster(new THREE.Vector3(0,1,0),new THREE.Vector3(0,-1,0));
+ for(const [n,[,u,v,w,d]] of Object.values(study.memoryBodies).flat().entries()){
+  for(let i=0;i<16;i++){
+   const side=i<8?-1:1,index=n*16+i;
+   leads.getMatrixAt(index,leg);feet.getMatrixAt(index,pad);
+   const tip=position.set(.723,.04,0).applyMatrix4(leg).clone();
+   const solder=position.setFromMatrixPosition(pad);
+   assert(Math.abs(tip.x-solder.x)<1e-7 && Math.abs(tip.z-solder.z)<1e-7);
+   assert(Math.abs(solder.x-((u/960-.5)*width+side*.723*w*width/960))<1e-7);
+   assert(Math.abs(solder.z-((v/578-.5)*depth+(((i%8+.5)/8-.5)*d*depth/578*.94)))<1e-7);
+   assert(solder.y>boardTop);
+   ray.ray.origin.set(solder.x,1,solder.z);
+   assert.equal(ray.intersectObject(term,true).length,0);
+  }
+ }
+});

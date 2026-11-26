@@ -91,3 +91,38 @@ test('donor optical masks are static, supported by the proxy holes and separated
   assert.ok(disposed,'dynamic optical texture is reclaimed with its material');
  }
 });
+
+test('photographed axial and oscillator fittings meet donor pads and do not create picks',()=>{
+ const {parent}=make();
+ const fittings=parent.getObjectByName('nes-cpu07-photo-registered-passive-fittings');
+ const [cw,ch,vw,vh]=nesCpu07Crop,[iw,ih]=nesCpu07Donor;
+ const sx=width*cw/(vw*iw),sz=depth*ch/(vh*ih);
+ assert.equal(fittings.children.length,19);
+ const padAt=([x,y])=>new THREE.Vector3(x*sx-width/2,boardTop+.00055,y*sz-depth/2);
+ const terminals={
+  R13:[[165,205],[165,298]],R12:[[194,205],[193,297]],R11:[[314,253],[314,343]],
+  R10:[[344,253],[344,341]],R9:[[525,443],[620,443]],R7:[[525,468],[620,468]],
+  R8:[[525,493],[622,493]],C2:[[1161,807],[1166,891]],X1:[[526,191],[526,237]],
+ };
+ for(const [ref,pads] of Object.entries(terminals)){
+  const body=parent.getObjectByName('nes-cpu07-fitted-'+ref);
+  const hull=new THREE.Box3().setFromObject(body);
+  for(const [i,pad] of pads.entries()){
+   const part=fittings.getObjectByName('nes-cpu07-'+ref+'-terminal-'+i);
+   const path=part.geometry.parameters.path;
+   assert.ok(path.getPoint(0).distanceTo(padAt(pad))<=.000051,ref+' anchored at photographed pad');
+   const end=path.getPoint(1);
+   assert.ok(hull.clone().expandByScalar(.001).containsPoint(end),ref+' lead enters its modeled body');
+   if(ref==='X1')assert.ok(end.x<body.position.x,'both leads reach the same end');
+  }
+ }
+ const x1=parent.getObjectByName('nes-cpu07-fitted-X1');
+ const strap=fittings.getObjectByName('nes-cpu07-X1-strap-0').geometry.parameters.path;
+ assert.ok(strap.getPoint(0).distanceTo(padAt([624,150]))<1e-9);
+ assert.ok(strap.getPoint(1).distanceTo(padAt([620,270]))<1e-9);
+ assert.ok(strap.getPoint(.5).y>new THREE.Box3().setFromObject(x1).max.y,'strap passes above sleeve');
+ for(const n of fittings.children){
+  assert.equal(n.userData.teardownChip,undefined);
+  assert.equal(new THREE.Raycaster().intersectObject(n).length,0);
+ }
+});

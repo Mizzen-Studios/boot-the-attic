@@ -102,8 +102,8 @@ test('scene represents every named placement, preserves measured parts, and labe
   }
  }
  assert(drawCalls<=16, `Too many replica draws: ${drawCalls}`);
- assert.deepEqual([...names].sort(),c64ReplicaPlacements.filter(x=>!x.at(-1)&&x[1]!=='NC').map(x=>x[0]).sort());
- assert.equal(names.size,194);
+ assert.deepEqual([...names].sort(),c64ReplicaPlacements.filter(x=>!x.at(-1)&&x[1]!=='NC'&&!['C203','CN10'].includes(x[0])).map(x=>x[0]).sort());
+ assert.equal(names.size,192);
  assert(!names.has('C204'),'original donor leaves NC position unpopulated');
  const instances=(kind,ref)=>main.getObjectByName('teardown-c64-placement-'+kind)
   .userData.refs.filter(name=>name===ref).length;
@@ -117,7 +117,12 @@ test('scene represents every named placement, preserves measured parts, and labe
  const pitch=pinZ[1]-pinZ[0];
  for(let i=1;i<pinZ.length-1;i++)assert.ok(Math.abs(pinZ[i]-pinZ[i-1]-pitch)<1e-7);
  assert.ok(Math.abs(pinZ.at(-1)-pinZ.at(-2)-2*pitch)<1e-7,'the key is second from the front pin-1 end');
- assert.equal(instances('block:pin','CN10'),3);
+ const wg=main.getObjectByName('c64-wg-original-fittings');
+ assert.equal(wg.children.filter(o=>o.name==='c64-wg-c203-unpopulated-land').length,2);
+ assert.equal(wg.children.filter(o=>o.name==='c64-wg-cn10-contact').length,3);
+ assert.equal(wg.getObjectByName('c64-wg-visible-u2-wire').geometry.type,'TubeGeometry');
+ assert(wg.children.every(o=>o.raycast()===undefined&&o.material.map===null));
+ assert.notEqual(wg.getObjectByName('c64-wg-cn10-body').material.color.getHexString(),'232a2b');
  for(const ref of ['CN8','CN9'])assert.equal(instances('facing:pin',ref),9);
  for(const ref of ['CN4','CN5','CN7']){
   assert.equal(instances('facing:silver',ref),1);

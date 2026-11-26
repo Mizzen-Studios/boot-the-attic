@@ -65,6 +65,48 @@ export function addDmgCpu04Population({shape,width,depth,boardTop,parent,box,mes
   if(kind==='electro')box(longX?w*.10:w*.91,y*.21,longX?d*.91:d*.10,
     x+(longX?w*.44:0),boardTop+y*.9,z+(longX?0:d*.44),capEnd,details);
  }
+ // The Unit #1 bottom edge has two different stamped clips: a conical
+ // spring at battery negative and a formed, slightly raised tongue at
+ // positive. Each uses the three photo-visible straps into the PCB edge.
+ const battery=new THREE.Group();battery.name='dmg-cpu04-battery-assembly';group.add(battery);
+ const bright=mat('#a6a395',{roughness:.37,metalness:.67});
+ const brass=mat('#a69162',{roughness:.44,metalness:.62,side:THREE.DoubleSide});
+ const coord=(x,z,y)=>new THREE.Vector3((photoU(x)-.5)*width,boardTop+y,(photoV(z)-.5)*depth);
+ function strap(cx,points){
+  const vertices=[],indices=[];
+  for(const [z,y,pixelWidth] of points){
+   for(const side of [-1,1])vertices.push(...coord(cx+side*pixelWidth/2,z,y).toArray());
+   if(vertices.length>6){
+    const n=vertices.length/3-2;indices.push(n-2,n-1,n,n-1,n+1,n);
+   }
+  }
+  const geometry=new THREE.BufferGeometry();
+  geometry.setAttribute('position',new THREE.Float32BufferAttribute(vertices,3));
+  geometry.setIndex(indices);geometry.computeVertexNormals();
+  const strip=mesh(geometry,brass,0,0,0,battery);
+  strip.name='dmg-cpu04-battery-strap';
+ }
+ for(const cx of [193,241,283,624,669,721]){
+  strap(cx,[[731,.005,21],[779,.004,19],[791,.013,16],[804,.014,16]]);
+ }
+ for(const [cx,z,ww,terminal] of [[225,801,135,'minus'],[687,801,147,'plus']]){
+  const center=coord(cx,z,.014);
+  const lug=box(ww*.001115*width,.003,30*.000670*depth,center.x,center.y,center.z,brass,battery);
+  lug.name='dmg-cpu04-battery-base-'+terminal;
+ }
+ const windings=Array.from({length:101},(_,i)=>{
+  const t=i/100,angle=t*Math.PI*8;
+  const x=224+(36-13*t)*Math.cos(angle);
+  const y=.018+(.014-.005*t)*Math.sin(angle);
+  return coord(x,803+79*t,y);
+ });
+ const coil=new THREE.CatmullRomCurve3(windings);
+ mesh(new THREE.TubeGeometry(coil,100,.0016,6),bright,0,0,0,battery).name='dmg-cpu04-battery-negative-spring';
+ const pad=coord(689,799,.017);
+ const tongue=mesh(new THREE.CylinderGeometry(.018,.019,.006,20),bright,pad.x,pad.y,pad.z,battery);
+ tongue.scale.z=.43;
+ tongue.name='dmg-cpu04-battery-positive-tongue';
+ battery.traverse(o=>{if(o.isMesh){o.raycast=()=>{};o.castShadow=false;}});
  batch(details);
  const art=new THREE.ShapeGeometry(shape,12),{position,uv}=art.attributes;
  for(let i=0;i<position.count;i++){

@@ -158,3 +158,17 @@ test('J200 fits one outer guide, three real apertures and two recessed contact r
  }
  assert.equal(new THREE.Raycaster().intersectObject(contacts,true).length,0);
 });
+
+test('A203 is flat-mounted to the observed metal land with a screw and three inert leads',()=>{
+ const parent=new THREE.Group();
+ const fitted=addAtari2600Population({...base,parent});
+ const node=fitted.getObjectByName('atari2600-rev16-fitted-A203');
+ const land=node.getObjectByName('atari2600-a203-fitted-heat-land');
+ const head=node.getObjectByName('atari2600-a203-fastener-head');
+ const flag=node.getObjectByName('atari2600-a203-metal-tab');
+ const leads=node.children.filter(x=>x.name==='atari2600-a203-exposed-lead');
+ assert.ok(land.isMesh&&head.isMesh&&flag.isMesh&&head.position.y>flag.position.y);
+ assert.equal(leads.length,3);
+ assert.ok(leads.every(o=>o.position.x<0&&o.position.y>land.position.y));
+ assert.equal(new THREE.Raycaster().intersectObject(node,true).length,0);
+});

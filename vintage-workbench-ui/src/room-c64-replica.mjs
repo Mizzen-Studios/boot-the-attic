@@ -35,6 +35,44 @@ function addRouting({face,width,depth,top,parent,materials}) {
  return plane;
 }
 
+// Full-image pixels in the licensed WG A 47284 component-side photograph.
+const observedWgOverrides=new Set(['C203','CN10']);
+function addObservedWgFittings({parent,materials,width,depth,top}){
+ const group=new THREE.Group();group.name='c64-wg-original-fittings';parent.add(group);
+ const x=p=>(p/4460-.5)*width,z=p=>(p/2332-.5)*depth;
+ const material=(color,metalness=.08)=>{
+  const m=new THREE.MeshStandardMaterial({color,roughness:.63,metalness});materials.add(m);return m;
+ };
+ const tin=material('#aca99c',.64),ivory=material('#d9c9a5');
+ const bakelite=material('#6c6053'),green=material('#24922f');
+ const add=(g,m,x,y,z,name)=>{
+  const o=nonInteractive(new THREE.Mesh(g,m));o.name=name;o.position.set(x,y,z);group.add(o);return o;
+ };
+ // Both terminals of this option position carry solder, but no capacitor
+ // body or bridging link is present on the original WG specimen.
+ for(const [u,v] of [[2200,713],[2304,687]]){
+  const r=width*10/4460;
+  add(new THREE.SphereGeometry(1,12,8),tin,x(u),top+.0005,z(v),'c64-wg-c203-unpopulated-land')
+   .scale.set(r,r*.40,r*.83);
+ }
+ // Only the visible millimetres between the adjacent installed CIA sockets.
+ const path=new THREE.CatmullRomCurve3([
+  [569,601,.0035],[578,604,.0042],[587,611,.0038],[592,619,.0023],
+ ].map(([u,v,y])=>new THREE.Vector3(x(u),top+y,z(v))));
+ add(new THREE.TubeGeometry(path,10,width*5/4460,7,false),green,0,0,0,'c64-wg-visible-u2-wire');
+ // CN10 has a pale three-contact body and an extended shroud tongue.
+ // Nothing disconnected from the photographed header is attributed to WG.
+ const cuboid=(w,h,d,u,v,y,m,name)=>add(new THREE.BoxGeometry(w*width/4460,h,d*depth/2332),m,x(u),top+y,z(v),name);
+ cuboid(62,.009,81,4217,1685,.0045,ivory,'c64-wg-cn10-body');
+ cuboid(74,.005,49,4146,1685,.0090,ivory,'c64-wg-cn10-tongue');
+ for(const v of [1658,1685,1710]){
+  cuboid(18,.0014,13,4215,v,.0094,bakelite,'c64-wg-cn10-contact-well');
+  cuboid(8,.002,5,4218,v,.0104,tin,'c64-wg-cn10-contact');
+ }
+ group.userData.evidence='WG A 47284 photos: option lands only at C203, near-CIA insulation, and fitted CN10 housing';
+ return group;
+}
+
 /** Visual replica comparator; observed original-contact meshes stay on top. */
 export function addC64ReplicaScene({width,depth,boardTop,parent,materials}) {
  const root=new THREE.Group();
@@ -53,7 +91,7 @@ export function addC64ReplicaScene({width,depth,boardTop,parent,materials}) {
  const minimumPartWidth=unit*.65;
  const xz=([u,v])=>[(u-.5)*width,(v-.5)*depth];
  for(const [ref,value,type,tint,origin,uv,along,across,heightMm,pins,existing]of c64ReplicaPlacements) {
-  if(existing||value==='NC')continue;
+  if(existing||value==='NC'||observedWgOverrides.has(ref))continue;
   const [x,z]=xz(uv);
   const rx=along[0]*width,rz=along[1]*depth;
   const direction=new THREE.Vector3(rx,0,rz).normalize();
@@ -79,8 +117,8 @@ export function addC64ReplicaScene({width,depth,boardTop,parent,materials}) {
     unit*3.4,unit*2.5,unit*3.4,ref);
   }
   if(type==='header'){
-   // The keyboard and LED headers sit lengthwise along the board's Z axis.
-   const count=ref==='CN1'?20:3;
+   // The keyboard header sits lengthwise along the board's Z axis.
+   const count=20;
    for(let i=0;i<count;i++){
     // The original CN1 pin-1 end faces the case front (+Z).
     // Keep all 20 positions at pitch but omit the pin-2 key.
@@ -158,6 +196,7 @@ export function addC64ReplicaScene({width,depth,boardTop,parent,materials}) {
   render.computeBoundingSphere();
   root.add(render);
  }
+ addObservedWgFittings({parent:root,materials,width,depth,top:boardTop});
  addRouting({face:'front',width,depth,top:boardTop,parent:root,materials});
  root.userData.wgOverrides=c64ReplicaPlacements.filter(p=>p[4]!=='replica').map(p=>p[0]);
  root.userData.detailedFittings=['CN1','CN4','CN5','CN7','CN8','CN9','CN10','F1','SW1'];

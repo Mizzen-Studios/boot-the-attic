@@ -29,3 +29,19 @@ test('installed CPU-04 carries 34 unique solid photographed bodies and passive f
  const hits=[];art.raycast(new THREE.Raycaster(),hits);assert.deepEqual(hits,[]);
  assert.deepEqual([...result.chips.keys()],['cpu','vram','wram','amp']);
 });
+
+test('CPU-04 battery contacts are separate stamped assemblies reaching from the board edge into the bay',()=>{
+ const parent=new THREE.Group(),boardTop=-.037;
+ buildBoardMesh({key:'gameboy',parent,width:.44,depth:.73,mat,mesh,box,cylinder,
+  boardTop,batch(){},regions:BOARD_PHOTOS.gameboy[0].regions,materials:new Set()});
+ const group=parent.getObjectByName('dmg-cpu04-battery-assembly');
+ const spring=group.getObjectByName('dmg-cpu04-battery-negative-spring');
+ const tongue=group.getObjectByName('dmg-cpu04-battery-positive-tongue');
+ assert.equal(group.children.filter(o=>o.name==='dmg-cpu04-battery-strap').length,6);
+ assert.equal(group.children.filter(o=>o.name.startsWith('dmg-cpu04-battery-base-')).length,2);
+ assert.equal(spring.geometry.type,'TubeGeometry');
+ spring.geometry.computeBoundingBox();
+ assert.ok(spring.geometry.boundingBox.max.x<0&&tongue.position.x>0);
+ assert.ok(spring.geometry.boundingBox.max.z>tongue.position.z+.03);
+ assert.ok(group.children.every(o=>!o.userData.teardownChip&&o.raycast()===undefined));
+});

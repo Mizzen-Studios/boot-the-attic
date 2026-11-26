@@ -10,7 +10,7 @@ import { buildBoardSurface } from "./room-board-surface.mjs";
 import { addC64ObservedTopContacts } from './room-c64-edge-contacts.mjs';
 import { buildAtariMemoryGuide } from './room-atari-memory-guide.mjs';
 import {addAtariMainboardOptical} from './room-atari-mainboard-optical.mjs';
-import {addAtariCpuOptical,addAtariCardOptical} from './room-atari-cpu-optical.mjs';
+import {addAtariCpuOptical,addAtariCardOptical,addAtariRamOpticalCopper} from './room-atari-cpu-optical.mjs';
 import {atariOsOutline,atariOsHoles,atariOsSize,atariOsCopperBits,atariOsParts,atariOsFingers} from './atari800-os-optical-data.mjs';
 import {atariCpuOutline} from './atari800-cpu-optical-data.mjs';
 import { buildAtariRamOptical } from "./room-atari-ram-optical.mjs";
@@ -129,6 +129,7 @@ export function buildBoardMesh({key,width,depth,regions,parent,mesh,box,cylinder
  if(key==='dos')addIbm5150Fittings({width,depth,boardTop,parent,box,cylinder,mat,batch});
  if(key==='atari')addAtariMainboardOptical({plate,width,depth,boardTop,parent,mesh,box,cylinder,mat,batch});
  if(key==='atari-os')addAtariCardOptical({plate,width,depth,boardTop,parent,mesh,box,cylinder,mat,batch},atariOsAppearance);
+ if(key==='atari-ram')addAtariRamOpticalCopper({plate,width,depth,boardTop,parent,mesh,mat});
  if(key==='atari-cpu')addAtariCpuOptical({plate,width,depth,boardTop,parent,mesh,box,cylinder,mat,batch});
  if(key==='c64'){
   addC64ReplicaScene({width,depth,boardTop,parent,materials});
@@ -194,9 +195,6 @@ export function buildBoardMesh({key,width,depth,regions,parent,mesh,box,cylinder
     part.userData.teardownChip=id;
     part.userData.observedPackage=ref;
     body??=part;
-    for(const side of [-1,1])for(let i=0;i<8;i++){
-     box(ww*.23,unit*.009,dd*.065,x+side*ww*.54,top*.26,z+((i+.5)/8-.5)*dd*.94,pin,detail);
-    }
    }
   }else if(key==='dos'&&Object.hasOwn(ibmBodyPlacements,descriptor)){
    const contact=mat('#343637',{roughness:.84});

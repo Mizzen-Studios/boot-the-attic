@@ -1,6 +1,6 @@
 import * as THREE from './vendor/three.module.js';
 import {buildNesAlpsRF} from './room-nes-rf-optical.mjs';
-import { nesCpu07Crop,nesCpu07Donor,nesCpu07Components } from './nes-cpu07-component-data.mjs';
+import { nesCpu07Crop,nesCpu07Donor,nesCpu07Components,nesCpu07PassiveTerminalPairs,nesCpu07OscillatorFittings } from './nes-cpu07-component-data.mjs';
 
 const chipCodes={U1:'ram',U4:'vram',U5:'ppu',U6:'cpu',P1:'cart',P2:'expansion'};
 const passiveFamilies=new Set(['resistor','choke','ceramic','disc','electrolytic','axial-cap','ferrite','trimmer','crystal-blue','resonator','array','array-blue','transistor']);
@@ -18,6 +18,16 @@ export function buildNesCpu07Components({width,depth,boardTop,parent,mesh,box,cy
  const hitMaterial=mat('#000000',{visible:false});
  const passives=new THREE.Group();passives.name='teardown-passive-components';group.add(passives);
  const details=new THREE.Group();details.name='nes-cpu07-component-detail';group.add(details);
+ const measured=new THREE.Group();measured.name='nes-cpu07-photo-registered-passive-fittings';group.add(measured);
+ function lead(ref,role,index,points,radius){
+  const line=new THREE.CatmullRomCurve3(points.map(([px,py,height])=>new THREE.Vector3(
+   (px*sx)-width/2,boardTop+height,(py*sz)-depth/2)));
+  const fitting=mesh(new THREE.TubeGeometry(line,12,radius,6,false),silver,0,0,0,measured);
+  fitting.name='nes-cpu07-'+ref+'-'+role+'-'+index;
+  fitting.userData.readFromDonor={ref,role,points:points.map(([px,py])=>[px,py])};
+  fitting.raycast=()=>{};
+  return fitting;
+ }
  // Each body retains a distinct identity; anonymous leads and casing inserts
  // are batched across the board by the room renderer rather than adding a
  // draw call for each of the original package pins.
@@ -79,6 +89,20 @@ export function buildNesCpu07Components({width,depth,boardTop,parent,mesh,box,cy
     b(longX?w/pinCount*.46:w*.25,h*.005,longX?d*.36:d/pinCount*.46,
       longX?k*w*.85:w*.17,h*.003,longX?d*.51:k*d*.85,pin);
    }
+  }else if(ref==='X1'){
+   // Both leads leave the left end of the can. The separate bright wire
+   // passes over the blue sleeve and returns into the board at both ends.
+   const radius=d*.447,centre=radius+h*.008;
+   top=centre+radius;
+   body=align(c(radius,w*.96,0,centre,0,blue,bodyParent));
+   align(c(radius*.887,h*.003,w*.47,centre,0,silver));
+   align(c(radius*.85,h*.003,-w*.47,centre,0,cream));
+   nesCpu07OscillatorFittings.terminals.forEach(([ax,ay],i)=>{
+    lead('X1','terminal',i,[[ax,ay,.0005],[ax+6,ay,centre*.83],[px-pw*.477,ay,centre*.89]],h*.0021);
+   });
+   const [[ax,ay],[bx,by]]=nesCpu07OscillatorFittings.strapAnchors;
+   lead('X1','strap',0,[[ax,ay,.00055],[ax,py-pd*.39,centre+radius*.60],
+    [(ax+bx)/2,py,top+h*.002],[bx,py+pd*.39,centre+radius*.60],[bx,by,.00055]],h*.0023);
   }else if(type==='trimmer'){
    top=h*.032;
    body=c(Math.min(w,d)*.5,top,0,top*.5,0,coil,bodyParent);
@@ -97,7 +121,13 @@ export function buildNesCpu07Components({width,depth,boardTop,parent,mesh,box,cy
    body=align(c(radius,len,0,centre,0,colour,bodyParent));
    if(type==='electrolytic'||type==='crystal-blue')for(const s of [-1,1])
     align(c(radius*.90,h*.002,longX?s*len*.485:0,centre,longX?0:s*len*.485,silver));
-   for(const s of [-1,1]){
+   const fitted=nesCpu07PassiveTerminalPairs[ref];
+   if(fitted)fitted.forEach(([tx,ty],i)=>{
+    const side=i===0?-1:1;
+    const bx=longX?px+side*pw*.485:px,bz=longX?py:py+side*pd*.485;
+    lead(ref,'terminal',i,[[tx,ty,.00055],[.64*tx+.36*bx,.64*ty+.36*bz,centre*.84],[bx,bz,centre]],h*.002);
+   });
+   else for(const s of [-1,1]){
     if(type==='electrolytic')c(h*.0024,centre*.68,longX?len*.38:s*w*.18,centre*.34,longX?s*d*.18:len*.38,pin);
     else align(c(h*.0025,len*.23,longX?s*len*.59:0,centre,longX?0:s*len*.59,pin));
    }
@@ -119,5 +149,7 @@ export function buildNesCpu07Components({width,depth,boardTop,parent,mesh,box,cy
  }
  // Keep body mesh names and picks alive; batch housings, pins and inserts only.
  batch(details);
+ batch(measured);
+ measured.traverse(o=>{if(o.isMesh)o.raycast=()=>{};});
  return chips;
 }

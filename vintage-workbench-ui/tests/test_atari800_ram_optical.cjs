@@ -15,6 +15,28 @@ test('Rev F RAM card renders the optical set and preserves inspection',async()=>
   const card=hit.parent;
   const laminate=card.parent.getObjectByName('teardown-pcb');
   assert.equal(laminate.geometry.parameters.shapes.holes.length,2,'both photographed mounting holes remain open');
+  const {atariRamCopperSize,atariRamCopperBits,atariRamCopperPixels}=await import('../src/atari800-ram-optical-copper-data.mjs');
+  const {decodeAtariCardCopper}=await import('../src/room-atari-cpu-optical.mjs');
+  const artwork=decodeAtariCardCopper({bits:atariRamCopperBits,size:atariRamCopperSize});
+  assert.equal(artwork.pixels.reduce((sum,n)=>sum+n,0),atariRamCopperPixels);
+  assert.ok(atariRamCopperPixels>40000,'front artwork has broad visible coverage');
+  const [w,h]=atariRamCopperSize,sample=(x,y)=>artwork.pixels[Math.round(y*h)*w+Math.round(x*w)];
+  for(const [x,y] of [[.3483368,.4530372],[.7537384,.6668471],[.45,.493],[.24,.635],[.01,.01]])
+   assert.equal(sample(x,y),0,'apertures, sticker, edge fingers and outside are unpainted');
+  const overlays=['atari-ram','atari-ram-rear','atari-ram-middle'].map(key=>board
+   .getObjectByName('atari-mounted-station-'+key).getObjectByName('atari-ram-apparent-front-copper'));
+  assert.ok(overlays.every(o=>o.isMesh&&o.material.map===overlays[0].material.map),'three seated cards share one mask texture');
+  const layer=overlays[0];
+  assert.equal(layer.geometry.parameters.shapes,laminate.geometry.parameters.shapes);
+  layer.updateWorldMatrix(true,false);laminate.updateWorldMatrix(true,false);
+  const positions=layer.geometry.attributes.position;
+  const mean=new THREE.Vector3();
+  for(const i of [0,1,2])mean.add(new THREE.Vector3().fromBufferAttribute(positions,layer.geometry.index.getX(i)));
+  mean.multiplyScalar(1/3);mean.z+=.05;
+  const ray=new THREE.Raycaster(layer.localToWorld(mean),new THREE.Vector3(0,0,-1).transformDirection(layer.matrixWorld));
+  assert.ok(ray.intersectObject(laminate).length,'aimed ray sees the seated substrate');
+  assert.deepEqual(ray.intersectObject(layer),[],'same ray cannot pick artwork');
+
   assert.equal(reports.at(-1).view,'atari-ram');
   assert.deepEqual({...card.userData.atariRamOptical},
    {fittedIcs:12,fittedPassives:23,partialPassives:1,edgeFingers:22,visibleTraceFragments:6});

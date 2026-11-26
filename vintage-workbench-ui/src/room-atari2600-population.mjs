@@ -212,10 +212,25 @@ export function addAtari2600Population({width,depth,boardTop,parent,box,cylinder
       stack(radius,h,0,h/2,0,skin,n);
       stack(radius*.72,h*.075,0,h*1.008,0,kind==='electrolytic'?tin:dark,n);
     }else if(kind==='to220'){
-      block(w,h*.21,d,0,h*.105,0,steel,n);
-      block(w*.63,h,d*.94,-w*.15,h*.5,0,dark,n);
-      stack(h*.51,h*.27,w*.32,h*.345,0,tin,n);
-      for(let j=-1;j<=1;j++)block(w*.32,h*.20,d*.13,-w*.59,h*.23,j*d*.29,tin,n);
+      // A203 lies flat on the donor's tinned heat-spreading land. Use the
+      // original photo's package/plate overlap and the three exposed leads.
+      const land=block(118*sx,.0007,111*sz,39*sx,.00035,3.5*sz,steel,n);
+      land.name='atari2600-a203-fitted-heat-land';
+      const flag=block(36*sx,3.4*sy,53*sz,41*sx,2.5*sy,3.5*sz,tin,n);
+      flag.name='atari2600-a203-metal-tab';
+      block(44*sx,12*sy,46*sz,3.5*sx,6*sy,3.5*sz,dark,n).name='atari2600-a203-regulator-body';
+      stack(15*sy,3*sy,42*sx,4.8*sy,3.4*sz,tin,n).name='atari2600-a203-fastener-seat';
+      const head=stack(13.6*sy,4.8*sy,42*sx,8.0*sy,3.4*sz,tin,n);
+      head.name='atari2600-a203-fastener-head';
+      for(let i=0;i<2;i++){
+        const recess=block(18*sy,.0003,3*sy,42*sx,10.41*sy,3.4*sz,dark,n);
+        recess.rotation.y=i*Math.PI/2+.72;
+      }
+      for(const z of [-10.5,2,14]){
+        const lead=block(19*sx,2.8*sy,6.5*sz,-26*sx,3.7*sy,z*sz,tin,n);
+        lead.name='atari2600-a203-exposed-lead';
+        stack(5.6*sy,1.2*sy,-37*sx,.65*sy,z*sz,tin,n).name='atari2600-a203-lead-relief';
+      }
     }else if(kind==='to92'){
       stack(Math.min(w,d)*.47,h,0,h/2,0,dark,n);
     }else if(kind==='crystal'){

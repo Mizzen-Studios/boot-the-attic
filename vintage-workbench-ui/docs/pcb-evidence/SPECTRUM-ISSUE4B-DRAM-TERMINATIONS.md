@@ -1,0 +1,5 @@
+# ZX Spectrum Issue 4B: fitted DRAM terminations
+
+The component-side [Fernando Sáenz / AUIC Issue 4B donor](https://commons.wikimedia.org/wiki/File:Sinclair_ZX_Spectrum_Issue_4B_Motherboard.jpg) (Public Domain Mark; original SHA-256 `7353106cd19f60e50dcca532f4932a610405ca0784690b32934fa382b2fad378`) shows sixteen fitted memory DIPs, with eight visible bent leads on either side of each body. The established body coordinates and the two interactive groups are unchanged. The former floating rectangular lead proxies are replaced with 256 formed metal lead profiles and 256 solder feet. The profiles wrap down from the package shoulders and meet the feet at the component surface; the geometry repeats across the sixteen photo-placed packages in two instanced draws.
+
+The donor establishes the fitted package arrangement and the apparent bend and seating pattern, not a millimetre-level pin atlas. Heights, widths, pin pitch and foot shape are approximate, and the model supplies no chronology, socket assumption, inferred through-holes, electrical routes or underside claims. The metal fittings do not intercept picking.

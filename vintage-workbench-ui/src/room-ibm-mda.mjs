@@ -102,6 +102,32 @@ export function buildIbmMda({parent,mat,mesh,box,cylinder,batch,floor}){
   const cap=cylinder(.005,.012,x(u),top+.009,z(v),poly,details);cap.rotation.x=Math.PI/2;
   for(const sign of [-1,1])B(u+sign*4,v,2.5,4,.006,pin,.003);
  }
+ // Eight distinct donor bodies omitted by the general capacitor rows.
+ // Near the rear connectors, the orange/yellow bodies have exposed leads
+ // at both ends. The greener axial bodies at the corner are banded, but
+ // their subtype and values remain unassigned.
+ const orange=mat('#bc5c2e',{roughness:.65});
+ const green=mat('#598e75',{roughness:.67});
+ for(const [index,data] of [
+  [1048,102,17,orange],[1050,135,16,poly],[1053,167,17,orange],
+  [1058,198,17,orange],[1062,230,17,orange],[1063,264,17,orange],
+  [1072,43,22,green],[1076,57,22,green],
+ ].entries()){
+  const [u,v,length,finish]=data,vertical=index<6,h=.006;
+  const dir=vertical?[0,1]:[1,0];
+  const body=cylinder(.003,length*(vertical?pz:px),x(u),top+h,z(v),finish,details);
+  if(vertical)body.rotation.x=Math.PI/2;else body.rotation.z=Math.PI/2;
+  body.name='ibm-mda-port-passive';
+  body.userData.donorPosition=[u,v];body.raycast=()=>{};
+  for(const side of [-1,1]){
+   const lead=cylinder(.00085,.0042,x(u+dir[0]*side*(length/2+3)),top+h,z(v+dir[1]*side*(length/2+3)),pin,details);
+   if(vertical)lead.rotation.x=Math.PI/2;else lead.rotation.z=Math.PI/2;
+   lead.raycast=()=>{};
+   const vx=x(u+dir[0]*side*(length/2+3))+dir[0]*side*.0016;
+   const vz=z(v+dir[1]*side*(length/2+3))+dir[1]*side*.0016;
+   cylinder(.00085,h,vx,top+h/2,vz,pin,details).raycast=()=>{};
+  }
+ }
  B(48,180,36,58,.015,white).name='ibm-mda-clock-module';
  // The selection highlight is separate from the inert metal tabs.
  const edge=B(942,341,265,25,.001,mat('#000',{visible:false}),.001,parent);
