@@ -129,12 +129,21 @@ export function buildTeardownBoard({id,original,box,roundBox,cylinder,mesh,mat,m
   first.group.visible=true;
   const syncPose=()=>{group.position.copy(original.position);group.rotation.copy(original.rotation);group.scale.copy(original.scale);};
   function setLift(amount){
+    if(id==='dos'){
+      // IBM 6025072 (Aug 1981), printed p. 3-98: release the two rear
+      // retainers and slide forward until clear. Travel here is scene scale;
+      // parking afterward is presentation, not a measured service motion.
+      const slide=Math.min(1,amount/.62),park=Math.max(0,(amount-.62)/.38);
+      lid.position.set(w*.94*park,.31*park,d*1.06*slide);
+      lid.rotation.set(-.18*park,-.12*park,0);
+      return;
+    }
     // Lift clear of the mounting posts first, then park the detached cover
     // behind/beside the machine rather than rotating it on an imaginary hinge.
     const lift=Math.min(1,amount*2.15),clear=Math.max(0,(amount-.32)/.68);
-    lid.position.set((spec.vertical?-w*1.12:id==='dos'?w*.94:w*.32)*clear,
-      (spec.vertical?.24:id==='dos'?.31:.145)*lift,
-      (id==='dos'?d*.86:spec.vertical?-.035:-d*1.12)*clear);
+    lid.position.set((spec.vertical?-w*1.12:w*.32)*clear,
+      (spec.vertical?.24:.145)*lift,
+      (spec.vertical?-.035:-d*1.12)*clear);
     lid.rotation.set(spec.vertical?-.24*clear:-.43*clear,-.12*clear,0);
   }
   return {group,board,chassis,chips,lid,syncPose,setLift,spec,views,activeView:first};

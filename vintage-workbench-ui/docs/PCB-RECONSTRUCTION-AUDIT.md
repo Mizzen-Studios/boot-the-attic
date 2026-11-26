@@ -606,3 +606,7 @@ Reproduce with `python tools/measure_dmg_scan_seat.py BackScan.obj FrontScan.obj
 ### NES-CPU-07 underside study in the existing teardown
 
 The [underside view](NES-CPU-07-REAR-VIEW.md) shows 15 visible original rear paths without replacing the in-place component-side exhibit. The mesh is noninteractive and the display copy is marked as a study, not proof of how the board was installed. The existing lower case is unchanged. No undocumented traces, heights, or closure are implied.
+
+### IBM 5150 completeness pass
+
+The seated teardown now includes 51 photo-located support-package body proxies and 63 visible discrete placements, including the 17 registered tantalums. Existing populated memory banks, six ROM sockets (one empty), and five expansion slots remain. Package families and surface heights are approximate; unlabelled placements do not imply exact pinouts or original vendor part numbers. Thirteen component-face ISA spans from the pinned original were added as noninteractive geometry. They are a subset of visible routing, not the original netlist, rear face, or inner planes. Reproduce the generated data using `tools/pack_ibm5150_population.py` with the published tantalum and ISA span evidence. The existing case and board remain still as the cover slides forward before lifting to park, reflecting [IBM service p. 3-98](https://www.minuszerodegrees.net/manuals/IBM/IBM_5150_Hardware_Maintenance_and_Service_6025072_AUG81.pdf#page=273). The travel is at scene scale and not a measured millimetre value.
