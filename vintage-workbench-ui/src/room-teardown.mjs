@@ -4,6 +4,7 @@ import { BOARD_PHOTOS } from './room-board-photos.mjs';
 import { buildTeardownCase, buildRemovedCover } from './room-teardown-case.mjs';
 import { buildBoardMesh } from './room-board-mesh.mjs';
 import { buildNesSwitchBoard } from './room-nes-switch.mjs';
+import { buildNesCpu07RearView } from './room-nes-cpu07-rear.mjs';
 
 /** Chip explanations for the photographed board revisions. */
 export const TEARDOWNS = {
@@ -96,6 +97,13 @@ export function buildTeardownBoard({id,original,box,roundBox,cylinder,mesh,mat,m
   const views=new Map(),chips=new Map();
   for(const photo of BOARD_PHOTOS[id]){
     const exhibit=new THREE.Group();board.add(exhibit);exhibit.visible=false;
+    if(photo.key==='nes-cpu07-solder'){
+      const rear=buildNesCpu07RearView({sourceView:views.get('nes'),parent:exhibit,mesh,mat,floor});
+      if(!rear){board.remove(exhibit);continue;}
+      const {plate,width,depth,top}=rear;
+      views.set(photo.key,{photo,group:exhibit,width,depth,surface:plate,center:surfacePoint(0,top,0)});
+      continue;
+    }
     if(photo.key==='nes-sw-02'){
       exhibit.position.set(-.19,0,.115);
       const {plate,width,depth,top}=buildNesSwitchBoard({parent:exhibit,mat,mesh,box,floor});

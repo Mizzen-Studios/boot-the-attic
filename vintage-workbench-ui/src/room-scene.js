@@ -1086,7 +1086,7 @@ export function createRoomScene(container, { onMachine = () => {}, onDisks = () 
     if(teardown){
       teardown.syncPose();scene.updateMatrixWorld(true);
       const board=teardown.board,center=teardown.activeView.center.clone().applyMatrix4(teardown.activeView.group.matrixWorld);
-      const solderFace=teardown.activeView.photo.key==='nes-sw-02';
+      const solderFace=teardown.activeView.photo.solderFace||teardown.activeView.photo.key==='nes-sw-02';
       // A steeper inspection angle keeps the close-up above the chassis rim.
       const normal=new THREE.Vector3(teardown.spec.vertical?.18:.06,1,solderFace?.18:teardown.spec.vertical?-.27:.75).transformDirection(board.matrixWorld);
       const scale=board.getWorldScale(new THREE.Vector3()).x;

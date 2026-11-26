@@ -12,6 +12,12 @@ export const BOARD_PHOTOS={
   cpu:[.073,.386,.301,.466],ppu:[.408,.311,.641,.389],ram:[.14,.554,.30,.596],
   vram:[.409,.57,.545,.607],expansion:[.199,.174,.512,.263],cart:[.065,.671,.652,.795],
  }),{
+  key:'nes-cpu07-solder',aspect:960/700,title:'CPU-07 underside',author:evan,license:PD,solderFace:true,
+  source:'https://commons.wikimedia.org/wiki/File:Nintendo-NES-Mk1-Motherboard-Bottom.jpg',
+  regions:{},heading:'NES-CPU-07 · Underside study',
+  note:'15 observed rear paths on the turned-over display board. Other routing and original mounting are not reconstructed here.',
+  traceSummary:'The highlighted copper shows photographed paths, not tested electrical continuity or inferred connections.',
+ },{
   key:'nes-sw-02',aspect:2.332241943822161,title:'Power/reset PCB',author:'deiol / NES-PCB',license:'GPL-3.0',
   source:'https://github.com/deiol/NES-PCB/tree/0d014476acfeefaa9e0e9559e2c1207f99e02d09/Images',
   regions:{},note:'NES-SW-02 · Rear copper traced from original scans. Plating and fitted switches are not shown.',

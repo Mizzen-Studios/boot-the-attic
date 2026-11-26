@@ -22,7 +22,7 @@ export function bindRoomTeardown({document:doc,getScene,getMachine,beforeOpen}){
     }
     const flat=!getScene();
     const catalog=flat?BOARD_PHOTOS[next.id].filter(item=>item.asset):BOARD_PHOTOS[next.id],reference=catalog.find(p=>p.key===next.view)||catalog[0];
-    $('teardownTitle').textContent=reference.traceSummary?'NES-SW-02 · Power/reset PCB':next.spec.revision;
+    $('teardownTitle').textContent=reference.heading||(reference.key==='nes-sw-02'?'NES-SW-02 · Power/reset PCB':next.spec.revision);
     const rebuild=was?.id!==next.id,switched=rebuild||was.view!==next.view;
     if(rebuild){
       const manual=$('teardownManual'),reference=BOARD_REFERENCES[next.id];

@@ -104,6 +104,13 @@ room.querySelector('canvas').addEventListener('webglcontextlost',()=>window.erro
  assert.equal(await page.locator('#teardownParts > button').count(),0,'copper has no clickable controls');
  assert.match(await page.locator('#teardownChipInfo').textContent(),/pin 3 to reset and LED anode/);
  await snapshot(page,'mobile-nes-static-copper');
+ await page.getByRole('button',{name:'CPU-07 underside',exact:true}).tap();
+ assert.equal(await page.evaluate(()=>window.last?.view),'nes-cpu07-solder');
+ assert.equal(await page.locator('#teardownParts > button').count(),0,'observed rear is non-interactive');
+ assert.match(await page.locator('#teardownPhotoStatus').textContent(),/15 observed rear paths/);
+ assert.match(await page.locator('#teardownChipInfo').textContent(),/not tested electrical continuity/);
+ await snapshot(page,'mobile-nes-cpu07-rear');
+
  await page.getByRole('button',{name:'NES-CPU-07',exact:true}).tap();
  assert.match(await page.locator('#teardownPhotoStatus').textContent(),/Unverified copper routing is omitted/);
  console.log('PASS non-interactive copper and explicit routing limits');

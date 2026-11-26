@@ -1,0 +1,108 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import * as THREE from '../src/vendor/three.module.js';
+import { buildBoardMesh } from '../src/room-board-mesh.mjs';
+import { BOARD_PHOTOS } from '../src/room-board-photos.mjs';
+import { packedRings } from '../src/nes-cpu07-rear-paths.mjs';
+import { buildNesCpu07RearView, fitNesCpu07RearGeometry } from '../src/room-nes-cpu07-rear.mjs';
+
+const photo=BOARD_PHOTOS.nes[0],width=.64,depth=width/photo.aspect;
+function mat(color,extra={}){
+ return new THREE.MeshStandardMaterial({color,...extra});
+}
+function mesh(geometry,material,x,y,z,parent){
+ const m=new THREE.Mesh(geometry,material);m.position.set(x,y,z);parent.add(m);return m;
+}
+function board(){
+ const parent=new THREE.Group();
+ const {plate}=buildBoardMesh({key:'nes',width,depth,regions:{},parent,mesh,mat,
+  box:(w,h,d,x,y,z,m,p)=>mesh(new THREE.BoxGeometry(w,h,d),m,x,y,z,p),
+  cylinder:(a,b,x,y,z,m,p)=>mesh(new THREE.CylinderGeometry(a,a,b,12),m,x,y,z,p),materials:new Set(),batch(){}});
+ return {photo,width,depth,surface:plate};
+}
+
+test('turned-over CPU-07 scene shows only the fifteen observed paths on its existing proxy',()=>{
+ const sourceView=board(),parent=new THREE.Group(),floor=.01;
+ const rear=buildNesCpu07RearView({sourceView,parent,mesh,mat,floor});
+ assert.ok(rear);
+ assert.equal(parent.rotation.z,Math.PI);
+ assert.equal(rear.plate.rotation.x,-Math.PI/2);
+ assert.notEqual(rear.plate.geometry,sourceView.surface.geometry);
+ assert.deepEqual(rear.plate.geometry.parameters,sourceView.surface.geometry.parameters);
+ assert.equal(rear.plate.material.map,null);
+ parent.updateMatrixWorld(true);
+ assert.ok(Math.abs(new THREE.Box3().setFromObject(rear.plate).min.y-floor)<1e-7);
+ assert.equal(sourceView.surface.parent.getObjectByName('nes-cpu07-observed-rear-copper'),undefined);
+
+ const copper=parent.getObjectByName('nes-cpu07-observed-rear-copper');
+ assert.ok(copper);
+ assert.equal(copper.material.map,null);
+ assert.equal(copper.userData.teardownChip,undefined);
+ assert.equal(copper.geometry.userData.observedCopperSpans.length,15);
+ assert.deepEqual(copper.geometry.userData.observedCopperSpans.map(s=>s.id),Object.keys(packedRings));
+ assert.equal(copper.geometry.index.count/3,442);
+ const {position}=copper.geometry.attributes,index=copper.geometry.index;
+ const vec=()=>new THREE.Vector3();
+ const a=vec(),b=vec(),c=vec(),centre=vec();
+ // Independent check against Three's actual proxy mesh rather than the
+ // production polygon validator: a downward ray beyond every triangle
+ // centroid must hit both the correct copper face and the solid behind it.
+ for(let j=0;j<index.count;j+=3){
+  a.fromBufferAttribute(position,index.getX(j));
+  b.fromBufferAttribute(position,index.getX(j+1));
+  c.fromBufferAttribute(position,index.getX(j+2));
+  centre.copy(a).add(b).add(c).divideScalar(3);
+  const world=copper.localToWorld(centre.clone());
+  const ray=new THREE.Raycaster(world.clone().add(new THREE.Vector3(0,.025,0)),new THREE.Vector3(0,-1,0));
+  const hits=[];
+  THREE.Mesh.prototype.raycast.call(copper,ray,hits);
+  assert.ok(hits.length>0,'trace is visible from above the rear face');
+  assert.equal(ray.intersectObject(copper).length,0,'trace is not selectable');
+  const [support]=ray.intersectObject(rear.plate);
+  assert.ok(support,'solid laminate is directly behind the trace');
+  assert.ok(Math.abs(world.y-support.point.y-.00015)<1e-7,'no floating copper');
+ }
+
+ // A well separated pair of surveyed centres ties handedness to the actual
+ // original rear (not to an arbitrary independent UV reflection).
+ // A-start rear x=3208; E1-start rear x=4003, and E1 is toward the back.
+ const worldCentre=(x,y)=>parent.localToWorld(new THREE.Vector3((x/4570-.5)*width,0,(y/3330-.5)*depth));
+ const left=worldCentre(1423.829,2052.719),right=worldCentre(627.025,958.763);
+ assert.ok(right.x>left.x&&right.z<left.z);
+ for(const [id,point] of [['A',left],['E1',right]]){
+  const ray=new THREE.Raycaster(point.clone().add(new THREE.Vector3(0,.025,0)),new THREE.Vector3(0,-1,0));
+  const hits=[];
+  THREE.Mesh.prototype.raycast.call(copper,ray,hits);
+  const span=copper.geometry.userData.observedCopperSpans.find(row=>row.id===id);
+  assert.ok(hits.some(hit=>hit.faceIndex*3>=span.firstIndex&&hit.faceIndex*3<span.firstIndex+span.indexCount),
+   'surveyed donor terminal is underneath its own runtime span');
+ }
+});
+
+test('guard refuses missing spans, out-of-outline points, wrong donor and covered proxy holes',()=>{
+ const source=board(),shape=source.surface.geometry.parameters.shapes;
+ const fit=(newShape,opts={})=>fitNesCpu07RearGeometry({shape:newShape,width,depth,...opts});
+ assert.equal(fit(shape,{rings:{...packedRings,A:undefined}}),null);
+ const oob=structuredClone(packedRings);oob.A[0]=[25,25];
+ assert.equal(fit(shape,{rings:oob}),null);
+ const crossing=structuredClone(packedRings);crossing.A[3]=[701000,701000];
+ assert.equal(fit(shape,{rings:crossing}),null);
+ const geom=fit(shape);
+ assert.ok(geom);
+ const pos=geom.attributes.position,ix=geom.index;
+ // Find an interior triangle well away from the edge of the first ring.
+ const [first]=geom.userData.observedCopperSpans;
+ let biggest=0,center;
+ for(let i=first.firstIndex;i<first.firstIndex+first.indexCount;i+=3){
+  const [a,b,c]=Array.from({length:3},(_,j)=>new THREE.Vector3().fromBufferAttribute(pos,ix.getX(i+j)));
+  const area=new THREE.Vector3().crossVectors(b.clone().sub(a),c.clone().sub(a)).length();
+  if(area>biggest){biggest=area;center=a.add(b).add(c).divideScalar(3);}
+ }
+ assert.ok(center);
+ const mutant=shape.clone(),hole=new THREE.Path();
+ hole.absarc(center.x,center.y,.000005,0,Math.PI*2,true);mutant.holes.push(hole);
+ assert.equal(fit(mutant),null,'a hole completely enclosed by copper is rejected');
+ const parent=new THREE.Group();
+ assert.equal(buildNesCpu07RearView({sourceView:{...source,photo:{...source.photo,source:'wrong donor'}},parent,mesh,mat,floor:.01}),null);
+ assert.equal(parent.children.length,0);
+});

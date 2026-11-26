@@ -1,0 +1,517 @@
+{
+  "schemaVersion": 1,
+  "source": "https://bitbuilt.net/forums/threads/dmg-gameboy-scan.4479/",
+  "author": "Wesk",
+  "archiveUrl": "https://bitbuilt.net/wesk/3D%20Scans/DMG.7z",
+  "archiveSha256": "0909ab1af88744f1e5007dd7964a9fdd3277932784590f4c306d17261fe99c1d",
+  "sourceUsage": "Reference only per source author; no scan mesh used in render or redistributed. Occluded-region artifacts possible.",
+  "scanUnits": "Consistent with nominal millimetres in both plan axes. Raw scan coordinates, not an OEM dimensional drawing.",
+  "back": {
+    "sha256": "ef2c790c28633165d0a726418a697f11dde2154d08efbdaa236e33ba1442ee95",
+    "vertices": 1249992,
+    "envelopeXYZ": [
+      90.1703,
+      24.8875,
+      148.0915
+    ],
+    "viewFrame": "Bottom edge near Z=-72; inward seating faces toward negative Y; x is right looking at opened rear shell.",
+    "ringCandidates": [
+      {
+        "centerXZ": [
+          -10.682,
+          -63.6425
+        ],
+        "sampledFaceYQuantiles": [
+          -6.7056,
+          -6.6392,
+          -6.5134
+        ],
+        "outerRadiusScanUnits": 1.9241,
+        "maxHeldOutRadialError": 0.0398,
+        "radialFitsByFaceCut": [
+          {
+            "cutY": -6.6,
+            "centerXZ": [
+              -10.6831,
+              -63.6527
+            ],
+            "outerRadius": 1.8654105438641304,
+            "maxHoldout": 0.039807804774860456
+          },
+          {
+            "cutY": -6.55,
+            "centerXZ": [
+              -10.682,
+              -63.6425
+            ],
+            "outerRadius": 1.9240888514611605,
+            "maxHoldout": 0.02211559598397428
+          },
+          {
+            "cutY": -6.51,
+            "centerXZ": [
+              -10.6672,
+              -63.6488
+            ],
+            "outerRadius": 1.9526801158647464,
+            "maxHoldout": 0.02454918461865896
+          }
+        ]
+      },
+      {
+        "centerXZ": [
+          5.3681,
+          -63.6211
+        ],
+        "sampledFaceYQuantiles": [
+          -6.6992,
+          -6.6339,
+          -6.5125
+        ],
+        "outerRadiusScanUnits": 1.9012,
+        "maxHeldOutRadialError": 0.0348,
+        "radialFitsByFaceCut": [
+          {
+            "cutY": -6.6,
+            "centerXZ": [
+              5.3832,
+              -63.6391
+            ],
+            "outerRadius": 1.8472771990047445,
+            "maxHoldout": 0.029478796650022288
+          },
+          {
+            "cutY": -6.55,
+            "centerXZ": [
+              5.3681,
+              -63.6211
+            ],
+            "outerRadius": 1.901181037246253,
+            "maxHoldout": 0.0347502400744375
+          },
+          {
+            "cutY": -6.51,
+            "centerXZ": [
+              5.3689,
+              -63.6172
+            ],
+            "outerRadius": 1.9357681478969844,
+            "maxHoldout": 0.03311598406675542
+          }
+        ]
+      }
+    ],
+    "centerSpacingScanUnits": 16.0501
+  },
+  "front": {
+    "sha256": "cbdab896a15d17d7c3756fdd67b198c219f799d5cda31e15284bf295c6fe76da",
+    "vertices": 1249987,
+    "envelopeXYZ": [
+      90.2741,
+      15.3316,
+      148.0323
+    ],
+    "foot": "Bottom edge near Z=+75; front/rear coordinate frames not yet registered.",
+    "headphoneNotch": {
+      "arcCenterXY": [
+        -1.67,
+        2.0988
+      ],
+      "arcRadiusScanUnits": 3.2576,
+      "maxHeldOutRadialError": 0.0417,
+      "visibleFlankingLipYSamples": [
+        -2.0344,
+        -2.0941
+      ],
+      "centerTowardFrontOfLip": 4.163,
+      "nominalDirection": "End wall cutout exists on front housing; measured arc is shell clearance, not actual jack bore.",
+      "fitsByEndWallSlice": [
+        {
+          "endZLowerLimit": 73.0,
+          "arcCenterXY": [
+            -1.6694,
+            2.1034
+          ],
+          "radius": 3.2542378743211833,
+          "maxHoldout": 0.023230982137331324,
+          "profile": [
+            [
+              -4.4,
+              3.864
+            ],
+            [
+              -4.2,
+              4.1567
+            ],
+            [
+              -4.0,
+              4.3629
+            ],
+            [
+              -3.8,
+              4.5559
+            ],
+            [
+              -3.6,
+              4.7242
+            ],
+            [
+              -3.4,
+              4.8763
+            ],
+            [
+              -3.2,
+              4.9625
+            ],
+            [
+              -3.0,
+              5.0898
+            ],
+            [
+              -2.8,
+              5.1758
+            ],
+            [
+              -2.6,
+              5.2342
+            ],
+            [
+              -2.4,
+              5.2903
+            ],
+            [
+              -2.2,
+              5.3311
+            ],
+            [
+              -2.0,
+              5.3608
+            ],
+            [
+              -1.8,
+              5.376
+            ],
+            [
+              -1.6,
+              5.3608
+            ],
+            [
+              -1.4,
+              5.34
+            ],
+            [
+              -1.2,
+              5.3182
+            ],
+            [
+              -1.0,
+              5.2819
+            ],
+            [
+              -0.8,
+              5.2174
+            ],
+            [
+              -0.6,
+              5.1523
+            ],
+            [
+              -0.4,
+              5.0782
+            ],
+            [
+              -0.2,
+              5.0012
+            ],
+            [
+              0.0,
+              4.8901
+            ],
+            [
+              0.2,
+              4.7685
+            ],
+            [
+              0.4,
+              4.6152
+            ],
+            [
+              0.6,
+              4.4274
+            ],
+            [
+              0.8,
+              4.2276
+            ],
+            [
+              1.0,
+              3.9823
+            ],
+            [
+              1.2,
+              3.6672
+            ]
+          ]
+        },
+        {
+          "endZLowerLimit": 73.5,
+          "arcCenterXY": [
+            -1.67,
+            2.0988
+          ],
+          "radius": 3.257573944114943,
+          "maxHoldout": 0.024630350293296743,
+          "profile": [
+            [
+              -4.4,
+              3.8729
+            ],
+            [
+              -4.2,
+              4.1525
+            ],
+            [
+              -4.0,
+              4.3586
+            ],
+            [
+              -3.8,
+              4.5547
+            ],
+            [
+              -3.6,
+              4.7275
+            ],
+            [
+              -3.4,
+              4.8826
+            ],
+            [
+              -3.2,
+              4.9556
+            ],
+            [
+              -3.0,
+              5.0911
+            ],
+            [
+              -2.8,
+              5.1758
+            ],
+            [
+              -2.6,
+              5.2399
+            ],
+            [
+              -2.4,
+              5.292
+            ],
+            [
+              -2.2,
+              5.3289
+            ],
+            [
+              -2.0,
+              5.3587
+            ],
+            [
+              -1.8,
+              5.3725
+            ],
+            [
+              -1.6,
+              5.3608
+            ],
+            [
+              -1.4,
+              5.3391
+            ],
+            [
+              -1.2,
+              5.3153
+            ],
+            [
+              -1.0,
+              5.2771
+            ],
+            [
+              -0.8,
+              5.2154
+            ],
+            [
+              -0.6,
+              5.1496
+            ],
+            [
+              -0.4,
+              5.0769
+            ],
+            [
+              -0.2,
+              5.0027
+            ],
+            [
+              0.0,
+              4.892
+            ],
+            [
+              0.2,
+              4.7743
+            ],
+            [
+              0.4,
+              4.6177
+            ],
+            [
+              0.6,
+              4.4262
+            ],
+            [
+              0.8,
+              4.2238
+            ],
+            [
+              1.0,
+              3.9775
+            ],
+            [
+              1.2,
+              3.6669
+            ]
+          ]
+        },
+        {
+          "endZLowerLimit": 74.0,
+          "arcCenterXY": [
+            -1.6667,
+            2.0789
+          ],
+          "radius": 3.2785540606218726,
+          "maxHoldout": 0.041665788596758624,
+          "profile": [
+            [
+              -4.4,
+              3.8804
+            ],
+            [
+              -4.2,
+              4.1443
+            ],
+            [
+              -4.0,
+              4.3515
+            ],
+            [
+              -3.8,
+              4.572
+            ],
+            [
+              -3.6,
+              4.7444
+            ],
+            [
+              -3.4,
+              4.8918
+            ],
+            [
+              -3.2,
+              4.9594
+            ],
+            [
+              -3.0,
+              5.1197
+            ],
+            [
+              -2.8,
+              5.1901
+            ],
+            [
+              -2.6,
+              5.2411
+            ],
+            [
+              -2.4,
+              5.2956
+            ],
+            [
+              -2.2,
+              5.333
+            ],
+            [
+              -2.0,
+              5.3565
+            ],
+            [
+              -1.8,
+              5.3668
+            ],
+            [
+              -1.6,
+              5.3604
+            ],
+            [
+              -1.4,
+              5.3381
+            ],
+            [
+              -1.2,
+              5.3103
+            ],
+            [
+              -1.0,
+              5.273
+            ],
+            [
+              -0.8,
+              5.213
+            ],
+            [
+              -0.6,
+              5.1542
+            ],
+            [
+              -0.4,
+              5.0744
+            ],
+            [
+              -0.2,
+              5.0029
+            ],
+            [
+              0.0,
+              4.9002
+            ],
+            [
+              0.2,
+              4.7773
+            ],
+            [
+              0.4,
+              4.6153
+            ],
+            [
+              0.6,
+              4.4222
+            ],
+            [
+              0.8,
+              4.2709
+            ],
+            [
+              1.0,
+              3.9668
+            ],
+            [
+              1.2,
+              3.687
+            ]
+          ]
+        }
+      ]
+    }
+  },
+  "registeredUnit1Fit": false,
+  "separatelyEstimatedUnit1JackBodyBoreSpacingMm": 16.8238,
+  "discrepancyAgainstUnit1OpticalStudyMm": 0.7737,
+  "admission": "Do not infer a mounted transform: the scan has no donor mould identity or calibrated front-to-back datum in these measurements, and the paired boss spacing does not match the optical study. Known true contour landmarks can correct the wall once scan registration/rights are resolved; no component depth, pin clearance or model quality inferred."
+}
