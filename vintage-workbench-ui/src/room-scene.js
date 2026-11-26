@@ -959,7 +959,8 @@ export function createRoomScene(container, { onMachine = () => {}, onDisks = () 
   const responsiveObjects=[mainComputer,mainKeyboard,laptop,editorKeyboard,deskC64,deskAtari800,deskHandheld.group,consoleBody,controllerBody,atariBody,atariStick,computerStick,deskSpectrum,disks,mug,lantern,tools.group,...Object.values(shelfMachines)];
   const desktopPoses=new Map(responsiveObjects.map(object=>[object,{position:object.position.clone(),scale:object.scale.clone()}]));
   let layoutProfile='desktop',layoutKey='',portraitStretch=1;
-  function applyResponsiveLayout(aspect) {
+  const benchRest={tool:tools.group.position.clone(),jar:lantern.position.clone()};
+  function applyBaseLayout(aspect) {
     const portrait=aspect<.90,stretch=portrait?Math.min(1.30,Math.max(1,.5/aspect)):1,key=portrait?'portrait:'+stretch.toFixed(3):'desktop';
     mainKeyboard.scale.setScalar(portrait?1.45:machine==='dos'?1.65:1.5);
     if(key===layoutKey)return false;
@@ -977,8 +978,8 @@ export function createRoomScene(container, { onMachine = () => {}, onDisks = () 
     deskC64.position.set(0,raised(3.136),.28);deskC64.scale.setScalar(1.24);
     deskAtari800.position.set(0,raised(3.136),.20);deskAtari800.scale.setScalar(1.24);
     deskHandheld.group.position.set(0,raised(3.14),-.45);deskHandheld.group.scale.setScalar(1.52);
-    consoleBody.position.set(1.05,raised(3.135),.12);controllerBody.position.set(0,raised(3.15),.30);controllerBody.scale.setScalar(1.45);
-    atariBody.position.set(1.07,raised(3.135),.15);atariStick.position.set(0,raised(3.15),.30);atariStick.scale.setScalar(1.20);
+    consoleBody.position.set(1.05,raised(3.135),-.13);controllerBody.position.set(0,raised(3.15),.30);controllerBody.scale.setScalar(1.45);
+    atariBody.position.set(1.07,raised(3.135),-.10);atariStick.position.set(0,raised(3.15),.30);atariStick.scale.setScalar(1.20);
     computerStick.position.set(-1.22,raised(3.15),.42);computerStick.scale.setScalar(.80);
     deskSpectrum.position.set(0,raised(3.123),.28);deskSpectrum.scale.setScalar(1.60);
     tools.group.position.set(1.26,raised(vintageTableTop),.44);tools.group.scale.setScalar(.83);
@@ -986,6 +987,22 @@ export function createRoomScene(container, { onMachine = () => {}, onDisks = () 
     mug.position.set(-1.43,.99,1.35);mug.scale.setScalar(.68);lantern.position.set(1.43,.99,1.16);lantern.scale.setScalar(.68);
     Object.values(shelfMachines).forEach((group,index)=>{group.position.set(index<4?-1.35+index*.90:-1+(index-4),raised(index<4?5.18:5.93),-1.10);group.scale.setScalar(.84);});
     updateNesCable();return true;
+  }
+  // While a C64 or Atari 800 teardown is open, its parked lid would pass through
+  // the tool bundle and candle jar. Move them aside, then restore the exact
+  // layout positions on close, machine switch or viewport change.
+  function applyResponsiveLayout(aspect) {
+    const changed=applyBaseLayout(aspect);
+    if(changed){benchRest.tool.copy(tools.group.position);benchRest.jar.copy(lantern.position);}
+    tools.group.position.copy(benchRest.tool);lantern.position.copy(benchRest.jar);
+    if(teardown&&(machine==='c64'||machine==='atari')){
+      if(layoutProfile==='portrait'){if(machine==='c64')tools.group.position.set(-1.26,benchRest.tool.y,-.32);}
+      else{
+        lantern.position.set(-3.44,benchRest.jar.y,.25);
+        if(machine==='c64')tools.group.position.set(3.33,benchRest.tool.y,-.32);
+      }
+    }
+    return changed;
   }
   const staticBatch=batchStaticLoft(loft);loft.userData.staticBatch=true;
   staticBatch.sourceMeshes+=rainWindow.userData.motionStats.sourceMeshes;staticBatch.drawCalls+=rainWindow.userData.motionStats.drawCalls;

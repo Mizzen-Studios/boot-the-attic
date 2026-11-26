@@ -114,3 +114,11 @@ test('teardown target drag does not activate the board or part under release', (
   assert.deepEqual(f.taps, []);
   assert.deepEqual(f.looks, []);
 });
+
+test('pointer events without an ID do not resolve a missing press as active',()=>{
+ const f=fixture({protectTargetPress:()=>true});
+ assert.doesNotThrow(()=>f.canvasEvent('pointermove',{clientX:33,clientY:27}));
+ assert.doesNotThrow(()=>f.canvasEvent('pointerup',{clientX:33,clientY:27}));
+ assert.doesNotThrow(()=>f.canvasEvent('pointercancel',{}));
+ assert.deepEqual(f.taps,[]);
+});

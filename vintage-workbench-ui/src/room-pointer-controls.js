@@ -88,7 +88,7 @@ export function createRoomPointerControls(canvas, {
     return Math.hypot(event.clientX - press.x, event.clientY - press.y) >= dragThreshold;
   }
   function move(event) {
-    if (targetPress?.id === event.pointerId && movedPastThreshold(event, targetPress)) targetPress.dragged = true;
+    if (targetPress && targetPress.id === event.pointerId && movedPastThreshold(event, targetPress)) targetPress.dragged = true;
     if (keyPointers.has(event.pointerId)) {
       if (event.pointerType === 'mouse' && !(event.buttons & 1)) releaseKey(event.pointerId);
       else {
@@ -121,14 +121,14 @@ export function createRoomPointerControls(canvas, {
     canvas.style.cursor = keyAt(event) || hit(event) ? 'pointer' : canDrag() ? 'grab' : 'default';
   }
   function up(event) {
-    if (targetPress?.id === event.pointerId && movedPastThreshold(event, targetPress)) targetPress.dragged = true;
+    if (targetPress && targetPress.id === event.pointerId && movedPastThreshold(event, targetPress)) targetPress.dragged = true;
     const activation=keyPointers.get(event.pointerId)?.activation;
     if (releaseKey(event.pointerId)) {
       if(activation&&!activation.cancelled&&Math.hypot(event.clientX-activation.x,event.clientY-activation.y)<6)
         onAction(activation.code);
       return;
     }
-    if (event.pointerId !== gesture?.id) return;
+    if (!gesture || event.pointerId !== gesture.id) return;
     // Browsers may coalesce or omit the final move before pointerup.
     if (Math.hypot(event.clientX-gesture.x,event.clientY-gesture.y)>=6) gesture.dragged=true;
     if (gesture.dragged) suppressedClicks.add(gesture.id);
@@ -156,8 +156,8 @@ export function createRoomPointerControls(canvas, {
   listen(canvas, 'pointerleave', () => onHover(null));
   listen(canvas, 'pointerup', up);
   for (const type of ['pointercancel','lostpointercapture']) listen(canvas,type,event => {
-    if (targetPress?.id === event.pointerId) targetPress.dragged = true;
-    if (!releaseKey(event.pointerId) && event.pointerId === gesture?.id) cancelBackground();
+    if (targetPress && targetPress.id === event.pointerId) targetPress.dragged = true;
+    if (!releaseKey(event.pointerId) && gesture && event.pointerId === gesture.id) cancelBackground();
   });
   listen(canvas, 'click', event => {
     consumeClick(event);

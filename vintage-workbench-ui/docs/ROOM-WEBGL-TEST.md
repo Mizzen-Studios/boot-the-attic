@@ -33,3 +33,9 @@ The run fails on a lost WebGL context, an uncaught page error, a failed same-ori
 Tap points are checked against the real default room for the stated CSS viewports: (312,446) in portrait and (738,319) in landscape. A single tap must open the Game Boy teardown each time. Recalibrate the points with a local screenshot if the prop or camera layout changes; do not silently replace the physical tap with a panel shortcut.
 
 This is local QA of the actual page in emulated mobile Chrome with a software GPU. It is not firmware coverage, and it is not verification of a hosted deployment or a real phone.
+
+### Scene clash regression checks
+
+- `node --test tests/test_room_portrait_console_clashes.cjs tests/test_room_parked_cover_clashes.cjs tests/test_ibm_tandon_clashes.cjs tests/test_atari800_card_clashes.cjs tests/room-pointer-lifecycle.test.cjs` checks real Three.js geometry and pointer handling. These tests do not imply every object pair or every animation frame is collision-free.
+- With the Chrome and Playwright settings above, `node tests/test_room_overlap_webgl.cjs` checks the real room at four viewport sizes. It opens all seven machines through the HUD and confirms native touch reaches the intended picker, board-view and close controls.
+- Parallel Kiro CLI development produced the portrait case clearance, Tandon ribbon route, picker clearance and parked-cover work. The merged positions were checked against surrounding geometry rather than treating all bounding-box contacts as faults.

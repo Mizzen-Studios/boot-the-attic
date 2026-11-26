@@ -196,10 +196,13 @@ export function mountIbmTandonDrives({board,views,photos,mesh,box,cylinder,mat,b
   const [a,b]=driveJacks, vec=(x,y,z)=>new THREE.Vector3(x,y,z);
   // One daisy-chained ribbon. The first span climbs from the upright adapter
   // and folds toward the rear of bay B before continuing to the end at A.
+  // Each upright servo board stands directly behind its J1 socket (z .077 to
+  // .100), with its top edge at y .155. Both ribbons therefore leave the
+  // seated ends upward and cross over the board instead of through it.
   cable({mesh,material:cables,parent:board,points:[vec(edge.x+.005,edge.y,edge.z+.008),
    vec(edge.x+.025,.142,edge.z+.032),vec(.035,.173,.025),vec(.257,.157,.003),
-   vec(b.x,.151,.044),b],width:.064,axis:vec(.65,.70,.02),stripe});
-  cable({mesh,material:cables,parent:board,points:[b,vec(b.x,.145,.068),vec(.265,.149,.024),vec(a.x,.147,.066),a],
+   vec(b.x,.205,.050),vec(b.x,.205,.088),b],width:.064,axis:vec(.65,.70,.02),stripe});
+  cable({mesh,material:cables,parent:board,points:[b,vec(b.x,.185,.090),vec(b.x,.185,.060),vec(.265,.149,.024),vec(a.x,.185,.062),vec(a.x,.188,.090),a],
    width:.064,axis:vec(.82,.23,.30),stripe});
  }
  // Keep the ribbon in the routed position but ghost it during servo
