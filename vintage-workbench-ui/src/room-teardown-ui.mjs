@@ -46,7 +46,8 @@ export function bindRoomTeardown({document:doc,getScene,getMachine,beforeOpen}){
     $('teardownPhotoStatus').textContent=flat
       ?'3D is unavailable here. Browse components or open the credited reference.'
       :reference.note||'3D study model. Unverified copper routing is omitted.';
-    zoom.hidden=next.level==='board'||flat;
+    zoom.hidden=flat;
+    zoom.textContent=next.level==='board'?'Back to assembly':'Focus circuit board';
     const inspectable=id=>Object.hasOwn(reference.regions,id);
     if(switched){
       list.replaceChildren();parts.clear();
@@ -89,7 +90,11 @@ export function bindRoomTeardown({document:doc,getScene,getMachine,beforeOpen}){
     else update({id,spec,level:'board',selected:null,hovered:null});
   });
   close.addEventListener('click',shut);
-  zoom.addEventListener('click',()=>{getScene()?.focusTeardown(); if(zoom.hidden)close.focus({preventScroll:true});});
+  zoom.addEventListener('click',()=>{
+    const scene=getScene();
+    if(state?.level==='board')scene?.showTeardownAssembly();
+    else scene?.focusTeardown();
+  });
   doc.addEventListener('keydown',event=>{
     if(!state||event.key!=='Escape'||event.defaultPrevented||doc.querySelector('dialog[open]'))return;
     event.preventDefault();shut();

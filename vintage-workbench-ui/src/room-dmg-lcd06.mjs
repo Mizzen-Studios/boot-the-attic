@@ -21,7 +21,7 @@ function optical(){
  }
  return copper;
 }
-export function buildDmgLcd06Exhibit({parent,mat,mesh,box,cylinder,floor,solderFace}){
+export function buildDmgLcd06Exhibit({parent,mat,mesh,box,cylinder,floor,solderFace,mounted=false,chipPrefix=''}){
  const group=new THREE.Group();
  group.name='dmg-lcd06-'+(solderFace?'rear':'front');parent.add(group);
  const pcbTop=floor+.056;
@@ -34,7 +34,7 @@ export function buildDmgLcd06Exhibit({parent,mat,mesh,box,cylinder,floor,solderF
  const board=mesh(new THREE.ExtrudeGeometry(shape,{depth:.008,bevelEnabled:false,curveSegments:12}),mat('#2e6747'),0,pcbTop-.008,0,group);
  board.name='teardown-pcb';board.rotateX(-Math.PI/2);
  board.userData.photoAspect=W/D;board.userData.detachedStudy=true;
- box(.284,.045,.38,0,floor+.0225,-.06,mat('#28272a'),parent).name='dmg-lcd06-display-plinth';
+ if(!mounted)box(.284,.045,.38,0,floor+.0225,-.06,mat('#28272a'),parent).name='dmg-lcd06-display-plinth';
  if(!solderFace){
   const artwork=new THREE.ShapeGeometry(shape,12),{position,uv}=artwork.attributes;
   for(let i=0;i<position.count;i++)uv.setXY(i,position.getX(i)/W+.5,position.getY(i)/D+.5);
@@ -48,7 +48,8 @@ export function buildDmgLcd06Exhibit({parent,mat,mesh,box,cylinder,floor,solderF
   return mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(points.map(x=>new THREE.Vector3(...x))),18,radius,6),material,0,0,0,container);
  }
  for(const [ref,kind,x,y,wPx,dPx] of solderFace?LCD06_REAR:LCD06_FRONT){
-  const id=['bias','speaker'].includes(ref)?ref:'dmg-lcd06-'+ref;
+  const originalId=['bias','speaker'].includes(ref)?ref:'dmg-lcd06-'+ref;
+  const id=chipPrefix+originalId;
   const body=new THREE.Group();body.name='dmg-lcd06-part-'+ref;body.userData.componentRef=ref;group.add(body);
   const x0=solderFace?26:23,y0=solderFace?103:95;
   body.position.set(((x-x0)/360-.5)*W,pcbTop,((y-y0)/528-.5)*D);
@@ -112,7 +113,7 @@ export function buildDmgLcd06Exhibit({parent,mat,mesh,box,cylinder,floor,solderF
    h=kind==='led'?.017:.010;hot=solid(w,h,d,kind==='led'?amber:silk);
    if(kind==='clip'){add(w*.72,.003,d*.72,0,h+.001,0,metal);add(w*.24,.012,d*.58,0,h+.006,.001,metal);}
   }
-  if(hotspots.has(id) && hot){
+  if(hotspots.has(originalId) && hot){
    const target=add(w*.43,.003,d*.43,0,h+.007,0,invisible);
    target.name='teardown-region-'+id;target.userData.teardownChip=id;target.castShadow=target.receiveShadow=false;
    hot.name='teardown-chip-'+id;hot.userData.teardownChip=id;
@@ -123,4 +124,30 @@ export function buildDmgLcd06Exhibit({parent,mat,mesh,box,cylinder,floor,solderF
   }
  }
  return {plate:board,width:W,depth:D,parts,center:new THREE.Vector3(0,pcbTop+.015,0)};
+}
+
+
+export const DMG_LCD06_INSTALLED_CHIPS=[
+ ['dmg-mounted-bias','Sharp IR3E02 · U1','LCD bias generator','Supplies the LCD bias voltages. This rear-facing board travels with the removed front shell.'],
+ ['dmg-mounted-dmg-lcd06-contrast','VR1 · 30 kΩ','Contrast adjustment','Varies the LCD bias reference. The edge of the dial reaches through the side of the closed housing.'],
+];
+
+/** Same original LCD-06 revision as Unit #1. Mount heights/clearance are scene-scale. */
+export function attachDmgLcd06ToLid({lid,mat,mesh,box,cylinder}){
+ const rear=new THREE.Group();
+ rear.name='dmg-lcd06-mounted-to-lid';
+ // The room lid wraps the exterior clone. Its flat rear surface is local
+ // Y=.069; align the underside of the laminate close to that plane and
+ // face the components away from the clone's glass and controls.
+ rear.rotation.z=Math.PI;
+ rear.position.set(0,.068,-.083);
+ rear.scale.setScalar(1.12);
+ lid.add(rear);
+ const model=buildDmgLcd06Exhibit({
+  parent:rear,mat,mesh,box,cylinder,floor:-.046,solderFace:true,mounted:true,chipPrefix:'dmg-mounted-'
+ });
+ model.plate.name='dmg-lcd06-installed-pcb';
+ model.plate.userData.detachedStudy=false;
+ model.plate.userData.installedStudy=true;
+ return {group:rear,...model,cameraNormal:new THREE.Vector3(-.12,1,.1)};
 }

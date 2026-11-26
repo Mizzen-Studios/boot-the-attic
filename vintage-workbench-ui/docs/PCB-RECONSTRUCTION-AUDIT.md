@@ -725,3 +725,27 @@ electrical designators. Positional inclusion does not prove fitted status on a
 given unit. The original form of the folded VR2 heat sink, with its retaining
 head, is modelled. Socket bodies and shield/guide details remain gaps. See
 [factory cross-check](pcb-evidence/C64-OEM-REV-B-COVERAGE.md).
+
+## Installed assemblies and inspection
+
+Installed views now share one physical assembly. Choosing an installed item
+moves the inspection camera and keeps adjacent parts in place. Separate
+source comparisons (a different PCB revision or an underside that is not
+visible in the case) remain labelled and use separate views. The panel's
+**Back to assembly** control restores the open-case view.
+
+- The Game Boy uses the reconstructed JACK 03 geometry at the lower-edge
+  socket in the rear case, replacing the older proxy. The original housing
+  shows the solder face. The LCD-06 display board sits on the inside of the
+  removed front shell. The [Unit #1](https://gbhwdb.gekkio.fi/consoles/dmg/gekkio-1.html)
+  record confirms the CPU-04/LCD-06/JACK 03 combination. These mounts and
+  housing clearances are approximate scene geometry; CPU-06 is a separate
+  revision and is not installed in this cutaway.
+- The [Atari 800 expanded example](pcb-evidence/ATARI800-INSTALLED-CARD-LAYOUT.md)
+  shows the motherboard, rear processor card, three upright RAM cards and
+  frontmost OS card simultaneously in socket order. Two RAM slots reuse the
+  same reference model; card heights and the rear CPU socket are approximate.
+- The NES front-left [switch assembly](NES-SW-02-ASSET.md) is seated behind
+  the original controls. The CPU-07 component face still uses a
+  [flipped teaching orientation](NES-CPU07-MOUNTED-ORIENTATION.md), not
+  the factory solder-face-up orientation.

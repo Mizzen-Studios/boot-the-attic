@@ -32,16 +32,26 @@ export function buildTeardownCase({id,parent,box,mesh,mat}){
   const color=mat(c.color,{roughness:.61}),inside=mat(id==='dos'?'#696e6b':c.color,{roughness:.81});
   const outer=contour(w,d,r,c.corner);
   const inner=contour(w-2*lip,d-2*lip,Math.max(.008,r-lip),c.corner?c.corner-lip:undefined);
-  function extrusion(name,y,height,material,hollow){
-    const shape=new THREE.Shape();path(shape,outer);
-    if(hollow){const hole=new THREE.Path();path(hole,inner.slice().reverse());shape.holes.push(hole);}
+  function extrusion(name,y,height,material,outline,clearance=null){
+    const shape=new THREE.Shape();path(shape,outline);
+    if(clearance){const hole=new THREE.Path();path(hole,clearance.slice().reverse());shape.holes.push(hole);}
     const solid=mesh(new THREE.ExtrudeGeometry(shape,{depth:height,bevelEnabled:false}),material,0,y,0,group);
     solid.rotation.x=-Math.PI/2;solid.name=name;
   }
-  extrusion('teardown-case-floor',floor-.015,.015,inside,false);
+  extrusion('teardown-case-floor',floor-.015,.015,inside,outer);
   // The PC has a steel chassis beneath its removable steel U-cover. The
   // low side rails leave the planar and the rear I/O area visible.
-  extrusion('teardown-case-walls',floor,id==='dos'?.046:rim-floor,color,true);
+  if(id==='gameboy'){
+    // Rear housing has a thinner pocket near the JACK 03 laminate and an open
+    // mouth at the case seam for the socket. Width/profile are scene scale only.
+    const recess=[[.15,.544],[.125,.571],[-.25,.571],[-.274,.544]];
+    const cavity=[...inner.slice(0,6),...recess,...inner.slice(6)];
+    const low=-.034,high=.024,web=.005;
+    const opening=[[low,d/2],...outer.slice(6),...outer.slice(0,6),[high,d/2],
+      [high,.571],...cavity.slice(0,8).reverse(),...cavity.slice(8).reverse(),[low,.571]];
+    extrusion('teardown-case-walls',floor,web,color,outer,cavity);
+    extrusion('teardown-gameboy-wall-and-jack-aperture',floor+web,rim-floor-web,color,opening);
+  }else extrusion('teardown-case-walls',floor,id==='dos'?.046:rim-floor,color,outer,inner);
   if(id==='dos'){
     const steel=mat('#aaa9a0',{metalness:.32,roughness:.55});
     const power=box(.27,.131,.32,.422,.081,-.181,steel,group);

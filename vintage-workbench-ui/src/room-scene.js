@@ -763,11 +763,22 @@ export function createRoomScene(container, { onMachine = () => {}, onDisks = () 
     if(!teardown||teardownLevel==='board')return;
     resetLook();teardownLevel='board';updateCamera();emitTeardown();
   }
+  function showTeardownAssembly(){
+    if(!teardown)return;
+    showTeardownView(teardown.views.keys().next().value,false);
+    selectedChip=hoveredChip=null;
+    for(const {backing} of teardown.chips.values())backing.visible=false;
+    resetLook();teardownLevel='open';updateCamera();emitTeardown();
+  }
   function showTeardownView(key,notify=true){
     const view=teardown?.views.get(key);
-    if(!view||view===teardown.activeView)return;
-    teardown.activeView.group.visible=false;
-    teardown.activeView=view;view.group.visible=true;
+    if(!view)return;
+    if(view===teardown.activeView){
+      if(notify)focusTeardown();
+      return;
+    }
+    teardown.activeView=view;
+    teardown.showView(view);
     selectedChip=hoveredChip=null;
     for(const {backing} of teardown.chips.values())backing.visible=false;
     if(notify){resetLook();teardownLevel='board';updateCamera();emitTeardown();}
@@ -780,6 +791,12 @@ export function createRoomScene(container, { onMachine = () => {}, onDisks = () 
     for(const [key,{backing}] of teardown.chips)backing.visible=key===(hoveredChip||selectedChip);
     emitTeardown();
   }
+  function selectTeardownPart(id){
+    const view=teardown?.chips.get(id)?.view;if(!view)return;
+    if(view!==teardown.activeView)showTeardownView(view.photo.key);
+    else focusTeardown();
+    highlightTeardownChip(id,true);
+  }
   function teardownHit(event,chipOnly=false){
     if(!teardown)return null;
     const rect=canvas.getBoundingClientRect();
@@ -791,13 +808,17 @@ export function createRoomScene(container, { onMachine = () => {}, onDisks = () 
       if(!visible(object))continue;
       let part=object;while(part&&part!==teardown.group&&!part.userData.teardownChip)part=part.parent;
       const chip=part?.userData.teardownChip;
-      if(chipOnly)return chip||null;
+      if(chipOnly)return teardown.chips.get(chip)?.view===teardown.activeView?chip:null;
+      let group=object;while(group&&group!==teardown.group&&!group.userData.teardownView)group=group.parent;
+      const key=group?.userData.teardownView;
+      if(key&&key!==teardown.activeView.photo.key)return chip?()=>selectTeardownPart(chip):()=>showTeardownView(key);
       if(teardownLevel==='open'){
         // The removed lid is not a PCB; leave its final parked position alone.
         for(let parent=object;parent;parent=parent.parent)if(parent===teardown.lid)return ()=>{};
-        return focusTeardown;
+        const view=teardown.chips.get(chip)?.view;
+        return view&&view!==teardown.activeView?()=>selectTeardownPart(chip):focusTeardown;
       }
-      return chip?()=>highlightTeardownChip(chip,true):()=>{};
+      return chip?()=>selectTeardownPart(chip):()=>{};
     }
     return null;
   }
@@ -1088,10 +1109,13 @@ export function createRoomScene(container, { onMachine = () => {}, onDisks = () 
       const board=teardown.board,center=teardown.activeView.center.clone().applyMatrix4(teardown.activeView.group.matrixWorld);
       const solderFace=teardown.activeView.photo.solderFace||teardown.activeView.photo.key==='nes-sw-02';
       // A steeper inspection angle keeps the close-up above the chassis rim.
-      const normal=new THREE.Vector3(teardown.spec.vertical?.18:.06,1,solderFace?.18:teardown.spec.vertical?-.27:.75).transformDirection(board.matrixWorld);
+      const focusNormal=teardownLevel==='board'&&teardown.activeView.cameraNormal;
+      const normal=focusNormal
+        ?focusNormal.clone().transformDirection(teardown.activeView.group.matrixWorld)
+        :new THREE.Vector3(teardown.spec.vertical?.18:.06,1,solderFace?.18:teardown.spec.vertical?-.27:.75).transformDirection(board.matrixWorld);
       const scale=board.getWorldScale(new THREE.Vector3()).x;
-      const w=teardownLevel==='open'?teardown.chassis.w:teardown.activeView.width;
-      const d=teardownLevel==='open'?teardown.chassis.d:teardown.activeView.depth;
+      const w=teardownLevel==='open'?teardown.chassis.w:(teardown.activeView.frameWidth??teardown.activeView.width);
+      const d=teardownLevel==='open'?teardown.chassis.d:(teardown.activeView.frameDepth??teardown.activeView.depth);
       const tangent=Math.tan(THREE.MathUtils.degToRad(camera.fov/2));
       const distance=Math.max(w/(aspect*.82),d/.57)*scale/(2*tangent)*(teardownLevel==='board'?1:1.38);
       const up=new THREE.Vector3().crossVectors(normal,new THREE.Vector3().crossVectors(worldUp,normal)).normalize();
@@ -1394,6 +1418,7 @@ export function createRoomScene(container, { onMachine = () => {}, onDisks = () 
     if(teardown&&teardownLift<1){
       teardownLift=reducedMotion.matches?1:Math.min(1,teardownLift+delta*2.8);
       teardown.setLift(1-(1-teardownLift)**3);
+      if(teardownLevel==='board'&&teardown.activeView.followLift)updateCamera();
     }
     renderer.render(scene, camera);
     const active=activeScreen();
@@ -1424,10 +1449,7 @@ export function createRoomScene(container, { onMachine = () => {}, onDisks = () 
   disconnectContext = () => canvas.removeEventListener('webglcontextlost', contextLost);
   setMachine(shelfMachines[initialMachine]?initialMachine:'dos');basePosition.copy(desiredPosition);camera.position.copy(desiredPosition);target.copy(desiredTarget);camera.lookAt(target);animation=requestAnimationFrame(animate);
   return {
-    setTeardown,focusTeardown,selectTeardownView:showTeardownView,selectTeardownChip:id=>{
-      const view=teardown?.chips.get(id)?.view;if(!view)return;
-      showTeardownView(view.photo.key,false);focusTeardown();highlightTeardownChip(id,true);
-    },
+    setTeardown,focusTeardown,showTeardownAssembly,selectTeardownView:showTeardownView,selectTeardownChip:selectTeardownPart,
     setPresentationEnabled, setMachine, setOverview, setFrame, setScreenMessage, focusScreen, setKey, releaseKeys, triggerDecoration, setAmbientMotion,
     releasePointerKeys: () => pointerControls?.releaseKeys(),
     setPhysicalControlsEnabled(value) { physicalControlsEnabled=!!value; if(!physicalControlsEnabled)resetLook(); },

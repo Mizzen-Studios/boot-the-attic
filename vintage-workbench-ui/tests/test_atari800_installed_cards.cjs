@@ -1,0 +1,40 @@
+'use strict';
+const {test}=require('node:test');
+const assert=require('node:assert/strict');
+const keys=['atari-cpu','atari-ram-rear','atari-ram-middle','atari-ram','atari-os'];
+test('expanded Atari 800 keeps five upright cards seated and selectable without hiding the motherboard',async()=>{
+ const {THREE,environment}=await require('./fixtures/room-scene-harness.cjs')();
+ const reports=[];
+ const e=environment(390,844,{initialMachine:'atari',onTeardown:x=>reports.push(x)});
+ try{
+  e.api.setTeardown(true);e.step();
+  const console=e.renderer.scene.getObjectByName('teardown-atari');
+  const floor=console.getObjectByName('teardown-case-floor');
+  const mother=console.getObjectByName('atari-mainboard-fitted-parts');
+  const groups=keys.map(key=>console.getObjectByName('atari-mounted-station-'+key));
+  assert.ok(groups.every(a=>a?.visible) && floor.visible && mother.parent.visible);
+  const plug=new THREE.Vector3(),direction=new THREE.Vector3();
+  const heightRanges=[];
+  for(let i=0;i<groups.length;i++){
+   const g=groups[i],{bottom,anchor}=g.userData.atariMount;
+   assert.equal(g.userData.teardownView,keys[i]);
+   plug.fromArray(bottom).applyMatrix4(g.matrix);
+   assert.ok(plug.distanceTo(new THREE.Vector3(...anchor))<1e-6,'contact edge seats in its connector row');
+   assert.ok(direction.set(0,1,0).applyQuaternion(g.quaternion).dot(new THREE.Vector3(0,0,1))>.999,'upright component face points to keyboard');
+   if(i)assert.ok(anchor[2]>groups[i-1].userData.atariMount.anchor[2],'rear CPU, rear/middle/front RAM, front OS');
+   const plate=new THREE.Box3().setFromObject(g.getObjectByName('teardown-pcb'));
+   heightRanges.push(plate.max.y-plate.min.y);
+   assert.ok(heightRanges[i]>.06);
+  }
+  assert.equal(groups[1].getObjectByName('teardown-pcb').geometry,groups[2].getObjectByName('teardown-pcb').geometry,'identical optical RAM donor shares geometry');
+  for(const key of keys){
+   e.api.selectTeardownView(key);e.step();
+   assert.equal(reports.at(-1).view,key);
+   assert.ok(groups.every(a=>a.visible) && floor.visible && mother.parent.visible);
+   assert.ok(reports.at(-1).level==='board');
+  }
+  e.api.selectTeardownView('atari');e.step();
+  assert.equal(reports.at(-1).view,'atari');
+  assert.ok(groups.every(a=>a.visible) && floor.visible && mother.parent.visible);
+ }finally{e.api.dispose();}
+});

@@ -1,3 +1,4 @@
+import {mountAtariInstalledBoards} from './room-atari-installed.mjs';
 import { buildAtariRfBView } from './room-atari-rf-b.mjs';
 import * as THREE from './vendor/three.module.js';
 import { buildAtari2600RearView } from './room-atari2600-optical.mjs';
@@ -8,9 +9,9 @@ import { buildTeardownCase, buildRemovedCover } from './room-teardown-case.mjs';
 import { buildBoardMesh } from './room-board-mesh.mjs';
 import { NES_SWITCH_CHIPS } from './room-nes-switch-fitted.mjs';
 import { buildNesSwitchBoard } from './room-nes-switch.mjs';
-import {buildDmgLcd06Exhibit, DMG_LCD06_CHIPS} from './room-dmg-lcd06.mjs';
+import {buildDmgLcd06Exhibit, attachDmgLcd06ToLid, DMG_LCD06_CHIPS, DMG_LCD06_INSTALLED_CHIPS} from './room-dmg-lcd06.mjs';
 import {buildDmgCpu06Exhibit, DMG_CPU06_CHIPS} from './room-dmg-cpu06.mjs';
-import { buildDmgJack03Exhibit, JACK03_CHIPS } from './room-dmg-jack03.mjs';
+import { buildDmgJack03Exhibit, buildDmgJack03Installed, JACK03_CHIPS, JACK03_INSTALLED_CHIP } from './room-dmg-jack03.mjs';
 import { buildNesAlpsRF, NES_RF_CHIPS } from './room-nes-rf-optical.mjs';
 import { buildNesCpu07RearView } from './room-nes-cpu07-rear.mjs';
 
@@ -33,9 +34,9 @@ export const TEARDOWNS = {
     ['amp','IR3R40 · U4','Speaker driver','Boosts the sound signal so it can drive the small speaker.'],
     ['bias','Sharp IR3E02','LCD bias generator','Supplies the bias voltages the LCD needs to display the picture.'],
     ['speaker','Speaker','Sound output','Turns the amplified electrical signal into sound.'],
-    ...JACK03_CHIPS,
+    ...JACK03_CHIPS, JACK03_INSTALLED_CHIP,
     ...DMG_CPU06_CHIPS,
-    ...DMG_LCD06_CHIPS,
+    ...DMG_LCD06_CHIPS, ...DMG_LCD06_INSTALLED_CHIPS,
   ]},
   spectrum:{name:'ZX Spectrum',revision:'ZX Spectrum 48K · Issue 4B',size:[.92,.56,.07],shell:'#292c33',board:'#286443',chips:[
     ['cpu','NEC D780C-1 · IC2','Z80-compatible CPU','Runs BASIC or machine code and reads and writes the computer’s memory.'],
@@ -112,6 +113,7 @@ export function buildTeardownBoard({id,original,box,roundBox,cylinder,mesh,mat,m
   const lid=buildRemovedCover({id,spec,c:chassis,original,parent:board,roundBox,mat,box,mesh});
   const views=new Map(),chips=new Map();
   for(const photo of BOARD_PHOTOS[id]){
+    if(photo.key==='atari-ram-rear'||photo.key==='atari-ram-middle')continue;
     const exhibit=new THREE.Group();board.add(exhibit);exhibit.visible=false;
     if(photo.key==='c64-replica-solder'){
       const rear=buildC64ReplicaRearView({sourceView:views.get('c64'),parent:exhibit,mesh,materials,floor});
@@ -147,6 +149,14 @@ export function buildTeardownBoard({id,original,box,roundBox,cylinder,mesh,mat,m
       views.set(photo.key,{photo,group:exhibit,width,depth,surface:plate,center:surfacePoint(0,top,0)});
       continue;
     }
+    if(photo.key==='dmg-lcd06-installed'){
+      board.remove(exhibit); // The display PCB travels with the removed shell.
+      const {plate,width,depth,center,parts,group,cameraNormal}=attachDmgLcd06ToLid({lid,mat,mesh,box,cylinder});
+      const view={photo,group,width,depth,surface:plate,center,cameraNormal,installed:true,followLift:true};
+      for(const [key,part] of parts)chips.set(key,{...part,view});
+      views.set(photo.key,view);
+      continue;
+    }
     if(photo.key==='gameboy-lcd' || photo.key==='gameboy-lcd-rear'){
       const {plate,width,depth,center,parts}=buildDmgLcd06Exhibit({parent:exhibit,mat,mesh,box,cylinder,floor,solderFace:photo.solderFace});
       const view={photo,group:exhibit,width,depth,surface:plate,center};
@@ -161,6 +171,14 @@ export function buildTeardownBoard({id,original,box,roundBox,cylinder,mesh,mat,m
       views.set(photo.key,view);
       continue;
     }
+    if(photo.key==='dmg-jack03-installed'){
+      const {plate,width,depth,center,parts}=buildDmgJack03Installed({parent:exhibit,mat,mesh,box,cylinder,floor,w,d});
+      plate.userData.photoAspect=photo.aspect;
+      const view={photo,group:exhibit,width,depth,surface:plate,center,installed:true};
+      for(const [key,part] of parts)chips.set(key,{...part,view});
+      views.set(photo.key,view);
+      continue;
+    }
     if(photo.key==='dmg-jack03' || photo.key==='dmg-jack03-rear'){
       const {plate,width,depth,center,parts}=buildDmgJack03Exhibit({parent:exhibit,mat,mesh,box,floor,solderFace:photo.solderFace});
       const view={photo,group:exhibit,width,depth,surface:plate,center};
@@ -169,9 +187,10 @@ export function buildTeardownBoard({id,original,box,roundBox,cylinder,mesh,mat,m
       continue;
     }
     if(photo.key==='nes-sw-02' || photo.key==='nes-sw-02-fitted'){
-      exhibit.position.set(-.19,0,.115);
-      const {plate,width,depth,top,parts}=buildNesSwitchBoard({parent:exhibit,mat,mesh,box,floor,solderFace:photo.solderFace});
-      const view={photo,group:exhibit,width,depth,surface:plate,center:surfacePoint(0,top,0)};
+      const installed=photo.key==='nes-sw-02-fitted';
+      const {plate,width,depth,top,parts}=buildNesSwitchBoard({parent:exhibit,mat,mesh,box,floor,solderFace:photo.solderFace,mounted:installed});
+      const view={photo,group:exhibit,width,depth,surface:plate,center:surfacePoint(0,top,0),installed,
+        cameraNormal:installed?new THREE.Vector3(.055,1,.22):undefined};
       for(const [key,part] of parts)chips.set(key,{...part,view});
       views.set(photo.key,view);
       continue;
@@ -190,8 +209,18 @@ export function buildTeardownBoard({id,original,box,roundBox,cylinder,mesh,mat,m
     for(const [key,part] of parts)chips.set(key,{...part,view});
     views.set(photo.key,view);
   }
+  if(id==='atari')mountAtariInstalledBoards({board,views});
   const first=views.values().next().value;
-  first.group.visible=true;
+  first.installed=true;
+  // Installed boards share one physical assembly; loose study models do not.
+  const showView=view=>{
+    for(const other of views.values()){
+      other.group.visible=view.installed?!!other.installed:other===view;
+      // Give every fitted body a board-level target even without a named part.
+      other.group.userData.teardownView=other.photo.key;
+    }
+  };
+  showView(first);
   const syncPose=()=>{group.position.copy(original.position);group.rotation.copy(original.rotation);group.scale.copy(original.scale);};
   function setLift(amount){
     if(id==='dos'){
@@ -211,5 +240,5 @@ export function buildTeardownBoard({id,original,box,roundBox,cylinder,mesh,mat,m
       (spec.vertical?-.035:-d*1.12)*clear);
     lid.rotation.set(spec.vertical?-.24*clear:-.43*clear,-.12*clear,0);
   }
-  return {group,board,chassis,chips,lid,syncPose,setLift,spec,views,activeView:first};
+  return {group,board,chassis,chips,lid,syncPose,setLift,spec,views,showView,activeView:first};
 }

@@ -54,6 +54,79 @@ const partFor=n=>{
  return known?'dmg-jack-'+known[1].toLowerCase():null;
 };
 
+
+export const JACK03_INSTALLED_CHIP=[
+ 'dmg-jack-installed-socket','3.5 mm socket · JACK 03','Headphone connector',
+ 'The board sits solder-side up in the opened rear housing. The socket projects through the lower edge; the chokes and capacitors are on the hidden component side.'
+];
+
+/**
+ * Seat the photographic JACK03 reconstruction in the approximate scene shell.
+ * This is the registered plan pose, not physical clearance certification:
+ * depth is chosen to keep the fitted component/harness envelope within the
+ * procedural shell and is intentionally distinct from the detached exhibit.
+ */
+export function buildDmgJack03Installed({parent,mat,mesh,box,cylinder,floor,w,d}){
+ const model=new THREE.Group();model.name='dmg-jack03-installed';parent.add(model);
+ const copperY=floor+.059;
+ const local=(x,z)=>new THREE.Vector3(w*(x/90-.5),copperY,d*(z/148-.5));
+ const origin=local(17.803877,145.971517);
+ const sx=w*1000/90,sz=d*1000/148;
+ model.matrix.set(-1.060974176*sx,0,.001971891*sx,origin.x,
+   0,-sx,0,copperY,
+   .015355838*sz,0,1.079478217*sz,origin.z,
+   0,0,0,1);
+ model.matrixAutoUpdate=false;
+ let plate,socket;
+ for(const {n,geometry,pbr={}} of decodeExhibit()){
+  const [r,g,b]=pbr.baseColorFactor||[.5,.5,.5];
+  const color='#'+new THREE.Color().setRGB(r,g,b).getHexString();
+  const material=mat(color,{metalness:pbr.metallicFactor??0,roughness:pbr.roughnessFactor??.62});
+  const o=mesh(geometry,material,0,0,0,model);o.name='dmg-jack-installed-'+n.name;
+  if(n.translation)o.position.fromArray(n.translation);
+  if(n.rotation)o.quaternion.fromArray(n.rotation);
+  if(n.scale)o.scale.fromArray(n.scale);
+  if(n.name==='body'){plate=o;plate.name='dmg-jack-installed-pcb';plate.userData.installedStudy=true;}
+  if(n.name==='backCopper'){
+   o.name='dmg-jack-installed-rear-copper';o.userData.copperRegions=[...rearNets];
+   o.raycast=()=>{};o.castShadow=false;
+  }
+  if(n.extras?.pin)o.userData.jack03Pin={ref:n.extras.reference,pin:n.extras.pin,group:n.extras.sourceCopperGroup};
+  if(partFor(n)==='dmg-jack-socket'){
+   if(n.name.includes('jack nose (study)')){
+    socket=o;socket.name='teardown-chip-'+JACK03_INSTALLED_CHIP[0];socket.userData.teardownChip=JACK03_INSTALLED_CHIP[0];
+   }
+  }
+ }
+ const boss=mat('#b3b1a0',{roughness:.74}), screw=mat('#9e9c89',{metalness:.55,roughness:.53});
+ const pins=[[36.098,141.240],[53.208,141.084]];
+ for(const [pinX,pinZ] of pins){
+  const {x,z}=local(pinX,pinZ);
+  const lower=cylinder(w*.0205,copperY-floor-.012,x,(floor+copperY-.012)*.5,z,boss,parent);
+  lower.name='dmg-jack-installed-boss';
+  const head=cylinder(w*.012,.005,x,copperY+.005,z,screw,parent);
+  head.name='dmg-jack-installed-screw';
+ }
+ // 4-wire harness: the source-backed stubs remain unmodified. Extend toward
+ // the adjacent CPU-board region along its wrap route, not through the shell.
+ const wireMats=[mat('#c9c8af'),mat('#373a35')];
+ for(let i=0;i<4;i++){
+  const {x,z}=local(37+i*2.8,130.6);
+  const bends=[[x,copperY-.042,z],[x,copperY-.040,z-.014],[x+.024,copperY-.037,z-.054],
+   [x+.043,copperY-.016,z-.110],[x+.063,copperY-.008,z-.164]];
+  const g=new THREE.TubeGeometry(new THREE.CatmullRomCurve3(bends.map(p=>new THREE.Vector3(...p))),20,w*.0018,5);
+  mesh(g,wireMats[i?1:0],0,0,0,parent).name='dmg-jack-installed-harness-'+(i+1);
+ }
+ const center=local(40,138);center.y+=.018;
+ const visibleHit=box(w*.055,.003,d*.028,local(44.5,148).x,copperY-.004,local(44.5,148).z,mat('#000',{visible:false}),parent);
+ visibleHit.name='teardown-region-'+JACK03_INSTALLED_CHIP[0];visibleHit.userData.teardownChip=JACK03_INSTALLED_CHIP[0];
+ visibleHit.castShadow=visibleHit.receiveShadow=false;
+ const points=[[40,144],[49,144],[49,150],[40,150]].map(([x,z])=>local(x,z).add(new THREE.Vector3(0,.012,0)));
+ const backing=new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints(points),new THREE.LineBasicMaterial({color:'#ffd77d',toneMapped:false,depthTest:false}));
+ backing.visible=false;backing.raycast=()=>{};parent.add(backing);
+ return {plate,width:w*.58,depth:d*.31,center,parts:new Map([[JACK03_INSTALLED_CHIP[0],{body:socket,backing}]])};
+}
+
 /** Detached on a display plinth, deliberately not seated in the enclosure. */
 export function buildDmgJack03Exhibit({parent,mat,mesh,box,floor,solderFace}){
  const model=new THREE.Group();model.name='dmg-jack03-detached';

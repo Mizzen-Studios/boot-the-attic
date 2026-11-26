@@ -46,10 +46,11 @@ test('Atari 800 guide uses the seated donor layout and preserves scene actions',
     };
     const l=env.renderer.domElement.listeners;
     l.click(eventFor(slotHit));env.step();
-    assert.equal(reports.at(-1).level,'board','slot region still focuses the same board');
-    l.pointermove(eventFor(slotHit));l.click(eventFor(slotHit));env.step();
+    assert.equal(reports.at(-1).level,'board','installed station receives a visible geometry pick');
+    assert.notEqual(reports.at(-1).selected,'slots','child PCB occludes the empty guide target');
+    env.api.selectTeardownChip('slots');env.step();
+    assert.equal(reports.at(-1).view,'atari','explicit guide selection focuses the motherboard');
     assert.equal(reports.at(-1).selected,'slots');
-    assert.equal(reports.at(-1).hovered,'slots');
     assert.ok(reports.at(-1).spec.chips.find(c=>c[0]==='slots')[3].includes('nearest the keyboard'));
     assert.deepEqual(env.physicalKeys,[],'no emulator input during inspection');
   }finally{

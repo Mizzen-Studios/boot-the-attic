@@ -117,7 +117,7 @@ room.querySelector('canvas').addEventListener('webglcontextlost',()=>window.erro
  await snapshot(page,'mobile-nes-cpu07-rear');
 
  await page.getByRole('button',{name:'NES-CPU-07',exact:true}).tap();
- assert.match(await page.locator('#teardownPhotoStatus').textContent(),/Unverified copper routing is omitted/);
+ assert.match(await page.locator('#teardownPhotoStatus').textContent(),/motherboard mounts solder-side up/);
  console.log('PASS non-interactive copper and explicit routing limits');
  assert.deepEqual(errors,[]);
  assert.deepEqual(await page.evaluate(()=>window.errors),[]);

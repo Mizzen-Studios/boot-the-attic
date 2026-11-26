@@ -1,3 +1,4 @@
+import {atariDuplicateMemoryPhotos} from './room-atari-installed.mjs';
 /** First-hand photographs of specific production boards. Coordinates are in the
  * natural photograph frame: [left, top, right, bottom] as proportions from top left.
  * Unmapped components remain visible without a guessed explanation. */
@@ -8,10 +9,10 @@ const photo=(key,title,aspect,author,source,license,regions)=>({
 const PD='Public domain', SA3='CC BY-SA 3.0', SA4='CC BY-SA 4.0';
 const evan='Evan-Amos';
 export const BOARD_PHOTOS={
- nes:[photo('nes','NES-CPU-07',960/700,evan,'Nintendo-NES-Mk1-Motherboard-Top.jpg',PD,{
+ nes:[{...photo('nes','NES-CPU-07',960/700,evan,'Nintendo-NES-Mk1-Motherboard-Top.jpg',PD,{
   cpu:[.073,.386,.301,.466],ppu:[.408,.311,.641,.389],ram:[.14,.554,.30,.596],
   vram:[.409,.57,.545,.607],expansion:[.199,.174,.512,.263],cart:[.065,.671,.652,.795],
- }),{
+ }),note:'Component-side study positioned in the case. On the original NES, the motherboard mounts solder-side up.'},{
   key:'nes-rf-optical',aspect:572/663,title:'ALPS RF board',heading:'ALPS RF module · Exposed solder face',
   author:evan,license:PD,source:'https://commons.wikimedia.org/wiki/File:Nintendo-NES-Mk1-Motherboard-Top.jpg',
   regions:Object.fromEntries(['face','io'].map(k=>['nes-alps-rf-'+k,[]])),
@@ -33,7 +34,7 @@ export const BOARD_PHOTOS={
   source:'https://github.com/deiol/NES-PCB/tree/0d014476acfeefaa9e0e9559e2c1207f99e02d09/Images',
   heading:'NES-SW-02 · Fitted power/reset board',solderFace:false,
   regions:Object.fromEntries(['power','reset','led','harness','bracket'].map(k=>['nes-sw02-'+k,[]])),
-  note:'Detached study. The switches, LED, light guide, harness and bracket are modelled from service references. Switch housings vary.',
+  note:'Seated beneath the two front-left buttons. Switch housings and the display position of the loose harness end are approximate.',
  },{
   key:'nes-sw-02',aspect:2.332241943822161,title:'Power/reset copper',heading:'NES-SW-02 · Rear copper',solderFace:true,author:'deiol / NES-PCB',license:'GPL-3.0',
   source:'https://github.com/deiol/NES-PCB/tree/0d014476acfeefaa9e0e9559e2c1207f99e02d09/Images',
@@ -45,13 +46,18 @@ export const BOARD_PHOTOS={
    cpu:[.33,.162,.565,.262],vram:[.649,.129,.761,.236],wram:[.604,.308,.787,.361],amp:[.808,.270,.886,.316],
   }),
   {
-   key:'gameboy-lcd',aspect:.435/.638,title:'LCD-06 display',heading:'DMG-LCD-06 · Front assembly',
+   key:'dmg-lcd06-installed',aspect:.435/.638,title:'LCD board in front shell',heading:'DMG-LCD-06 · In the front shell',
+   source:'https://gbhwdb.gekkio.fi/consoles/dmg/gekkio-1.html',author:'Gekkio · Unit #1',license:SA4,
+   regions:{'dmg-mounted-bias':[],'dmg-mounted-dmg-lcd06-contrast':[]},
+   note:'The back of the LCD board stays attached to the removed front shell. The two case halves stay in the scene.',
+  },{
+   key:'gameboy-lcd',aspect:.435/.638,title:'LCD-06 display (detached)',heading:'DMG-LCD-06 · Front assembly',
    source:'https://gbhwdb.gekkio.fi/consoles/dmg/G24364283.html',
    author:'Gekkio · G24364283 front reference',license:SA4,
    regions:{speaker:[],...Object.fromEntries(['display','column-driver','row-driver','main-flex','button-dpad'].map(k=>['dmg-lcd06-'+k,[]]))},
    note:'Detached 3D display, speaker and keypad. Copper appearance follows the visible donor routes; traces under fitted hardware are not reconstructed.',
   },{
-   key:'gameboy-lcd-rear',aspect:.435/.638,title:'LCD-06 rear',heading:'DMG-LCD-06 · Fitted rear face',
+   key:'gameboy-lcd-rear',aspect:.435/.638,title:'LCD-06 rear (detached)',heading:'DMG-LCD-06 · Fitted rear face',
    source:'https://gbhwdb.gekkio.fi/consoles/dmg/G24364283.html',
    author:'Gekkio · G24364283 rear reference',license:SA4,solderFace:true,
    regions:{bias:[],'dmg-lcd06-contrast':[]},
@@ -71,13 +77,18 @@ export const BOARD_PHOTOS={
    note:'Detached view with the shield hidden to reveal the routes. Both copper faces use traced artwork; colours, mounting holes and plating are not exact.',
   },
   {
-   key:'dmg-jack03',aspect:2.3882538674353566,title:'Headphone board',heading:'DMG JACK 03 · Fitted components',
+   key:'dmg-jack03-installed',aspect:2.3882538674353566,title:'Headphone board',heading:'DMG JACK 03 · Installed',
+   source:'https://gbhwdb.gekkio.fi/consoles/dmg/gekkio-1.html',
+   author:'Gekkio · Unit #1',license:SA4,regions:{'dmg-jack-installed-socket':[]},
+   note:'Seated at the lower edge of the rear housing, solder-side up. The mainboard stays in place as you zoom in.',
+  },{
+   key:'dmg-jack03',aspect:2.3882538674353566,title:'Headphone components (detached)',heading:'DMG JACK 03 · Fitted components',
    source:'https://gbhwdb.gekkio.fi/consoles/dmg/gekkio-1.html',
    author:'Gekkio · Unit #1 component reference',license:SA4,
    regions:Object.fromEntries(['socket','l1','l2','l3','c1','c2','j1'].map(k=>['dmg-jack-'+k,[]])),
    note:'Detached optical study, not the installed position. Socket, five passives and four harness ends are modelled; heights and lead bend depth are approximate.',
   },{
-   key:'dmg-jack03-rear',aspect:2.3882538674353566,title:'Headphone copper',heading:'DMG JACK 03 · Rear copper',
+   key:'dmg-jack03-rear',aspect:2.3882538674353566,title:'Headphone copper (detached)',heading:'DMG JACK 03 · Rear copper',
    source:'https://github.com/Gekkio/gb-schematics/blob/032eb9c2578125b157ab88048113b2d52663b819/DMG-JACK/DMG-JACK-03.svg',
    author:'Gekkio · original copper tracing',license:'CC BY 4.0',solderFace:true,
    regions:{},
@@ -107,11 +118,11 @@ export const BOARD_PHOTOS={
  atari:[
   {...photo('atari','Atari 800 motherboard',500/671,evan,'Atari-800-Motherboard-Flat-Top.jpg',PD,{
    pokey:[.205,.549,.401,.584],pia:[.18,.666,.38,.704],slots:[.297,.164,.735,.351],cart:[.239,.432,.835,.478],
-  }),note:'Original donor study: 3D fitted parts and approximate visible front copper. Routing under the card guide, fitted packages and on the reverse is not shown.'},
+  }),note:'Open 48 KiB example: motherboard, rear CPU card, three RAM cards, and front OS card stay in place. Routing under the card guide, fitted packages and on the reverse is not shown.'},
   {...photo('atari-cpu','Atari 800 processor card',960/679,evan,'Atari-800-Expansion-Board-CPU.jpg',PD,{
    antic:[[.192,.107],[.28,.15],[.175,.465],[.087,.424]],gtia:[[.358,.218],[.45,.253],[.35,.563],[.259,.519]],
    cpu:[[.659,.351],[.74,.397],[.64,.73],[.554,.684]],
-  }),note:'AB612981 processor card with GTIA and 6502B: fitted bodies and front copper appearance follow the original donor. Hidden tracks and underside are not reconstructed.'},
+  }),note:'Installed at the rear. GTIA and 6502B packages and front copper follow the AB612981 reference. Hidden tracks and underside are not reconstructed.'},
   {
    key:'atari-os',title:'Atari 800 OS personality card',aspect:1120/804,author:evan,license:PD,
    source:'https://commons.wikimedia.org/wiki/File:Atari-800-Expansion-Board-10K-ROM.jpg',
@@ -126,6 +137,7 @@ export const BOARD_PHOTOS={
   {...photo('atari-ram','Atari 800 16 KiB RAM card',960/672,evan,'Atari-800-Expansion-Board-16K-RAM.jpg',PD,{
    ram:[[.183,.14],[.835,.517],[.796,.648],[.152,.27]],
   }),note:'C014700 Rev F optical study: fitted parts, 22 visible edge fingers and six photographed trace fragments. Unverified hidden routing is omitted.'},
+  ...atariDuplicateMemoryPhotos,
  ],
  atari2600:[{...photo('atari2600','Atari 2600 four-switch Rev. 16',960/574,evan,'Atari-2600-Four-Switch-Motherboard-Flat.jpg',PD,{
   cpu:[.393,.638,.541,.725],tia:[.346,.783,.541,.857],riot:[.383,.512,.623,.574],r234:[.552,.778,.567,.873],cart:[.324,.313,.673,.495],

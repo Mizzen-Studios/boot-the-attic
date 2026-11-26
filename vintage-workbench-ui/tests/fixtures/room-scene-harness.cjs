@@ -6,7 +6,7 @@ module.exports=async function loadSceneHarness(check=assert.ok){
   const THREE = await import('data:text/javascript;base64,' + fs.readFileSync(path.join(root, 'src/vendor/three.module.js')).toString('base64'));
   const assetSource=fs.readFileSync(path.join(root,'src/loft-assets.js'),'utf8').replace(/^import .*;\n/gm,'').replace(/export function /g,'function ');
   const pointerSource=fs.readFileSync(path.join(root,'src/room-pointer-controls.js'),'utf8').replace(/export function /g,'function ');
-  const photoSource=fs.readFileSync(path.join(root,'src/room-board-photos.mjs'),'utf8').replace(/^export /gm,'');
+  const photoSource=fs.readFileSync(path.join(root,'src/room-board-photos.mjs'),'utf8').replace(/^import .*;\n/gm,'').replace(/^export /gm,'');
   const boardSurface=fs.readFileSync(path.join(root,'src/room-board-surface.mjs'),'utf8').replace(/^import .*;\n/gm,'').replace(/^export /gm,'');
   const loadModule=rel=>import(require('node:url').pathToFileURL(path.join(root,rel)).href);
   const {addC64ObservedTopContacts}=await loadModule('src/room-c64-edge-contacts.mjs');
@@ -17,6 +17,7 @@ module.exports=async function loadSceneHarness(check=assert.ok){
   const {buildAtariMemoryGuide}=await loadModule('src/room-atari-memory-guide.mjs');
   const {addAtari2600ObservedRearTracks}=await loadModule('src/room-atari2600-rear-tracks.mjs');
   const {buildNesCpu07RearView}=await loadModule('src/room-nes-cpu07-rear.mjs');
+  const {mountAtariInstalledBoards,atariDuplicateMemoryPhotos}=await loadModule('src/room-atari-installed.mjs');
   const {buildAtariRfBView}=await loadModule('src/room-atari-rf-b.mjs');
   const {addAtari2600OpticalSurface,buildAtari2600RearView}=await loadModule('src/room-atari2600-optical.mjs');
   const {addIbm5150Fittings}=await loadModule('src/room-ibm5150-fittings.mjs');
@@ -27,9 +28,9 @@ module.exports=async function loadSceneHarness(check=assert.ok){
   const {atariCpuOutline}=await loadModule('src/atari800-cpu-optical-data.mjs');
   const {ibmSupportPackages,ibmObservedPassives,ibmIsaCopper}=await loadModule('src/room-ibm5150-population.mjs');
   const {buildAtariRamOptical}=await loadModule('src/room-atari-ram-optical.mjs');
-  const {buildDmgLcd06Exhibit,DMG_LCD06_CHIPS}=await loadModule('src/room-dmg-lcd06.mjs');
+  const {buildDmgLcd06Exhibit,attachDmgLcd06ToLid,DMG_LCD06_CHIPS,DMG_LCD06_INSTALLED_CHIPS}=await loadModule('src/room-dmg-lcd06.mjs');
   const {buildDmgCpu06Exhibit,DMG_CPU06_CHIPS}=await loadModule('src/room-dmg-cpu06.mjs');
-  const {buildDmgJack03Exhibit,JACK03_CHIPS}=await loadModule('src/room-dmg-jack03.mjs');
+  const {buildDmgJack03Exhibit,buildDmgJack03Installed,JACK03_CHIPS,JACK03_INSTALLED_CHIP}=await loadModule('src/room-dmg-jack03.mjs');
   const {addAtari2600Population,addAtari2600BroadCopper}=await loadModule('src/room-atari2600-population.mjs');
   const {addSpectrumObservedPassives}=await loadModule('src/room-spectrum-observed-passives.mjs');
   const {buildNesCpu07Components}=await loadModule('src/room-nes-cpu07-components.mjs');
@@ -81,7 +82,7 @@ module.exports=async function loadSceneHarness(check=assert.ok){
     const container = { clientWidth: width, clientHeight: height, children: [], appendChild(c) { this.children.push(c); } };
     const queuedPhotos=[];
     const document = { createElement(tag) { if(tag==='img')return {set src(value){this.loaded=value;if(options.delayPhotos)queuedPhotos.push(this);else this.onload?.();}}; assert.equal(tag, 'canvas'); return canvas(); } };
-    const context = vm.createContext({ atob,buildAtariRfBView,addAtariCardOptical,atariOsOutline,atariOsHoles,atariOsSize,atariOsCopperBits,atariOsParts,atariOsFingers,addIbm5150Fittings, buildNesAlpsRF, NES_RF_CHIPS,addAtariMainboardOptical,buildDmgCpu06Exhibit,DMG_CPU06_CHIPS,buildDmgLcd06Exhibit,DMG_LCD06_CHIPS,addNesSwitchPopulation,NES_SWITCH_CHIPS,addAtari2600OpticalSurface,buildAtari2600RearView,addAtariCpuOptical,atariCpuOutline, addSpectrumOpticalFront, addSpectrumObservedSupport, spectrumPhotoTrunk, spectrumObservedPassives, addNesCpu07OpticalSurface, addC64ReplicaScene, buildC64ReplicaRearView, buildNesCpu07Components, addSpectrumObservedPassives, addAtari2600Population, addAtari2600BroadCopper, buildAtariRamOptical, buildDmgJack03Exhibit, JACK03_CHIPS, addIbm5150Optical, ibmSupportPackages, ibmObservedPassives, ibmIsaCopper, buildNesCpu07RearView, buildAtariMemoryGuide, addAtari2600ObservedRearTracks, addC64ObservedTopContacts, addC64ObservedCassetteTails, addSpectrumObservedFrontCopper, ATARI800_MACHINE_KEYS:atariMedia.ATARI800_MACHINE_KEYS,C64_KEYS:c64Format.C64_KEYS,SPECTRUM_KEYS:spectrumFormat.SPECTRUM_KEYS,C64_WIDTH:c64Format.C64_WIDTH, C64_HEIGHT:c64Format.C64_HEIGHT, THREE: { ...THREE, WebGLRenderer: Renderer }, document,
+    const context = vm.createContext({ atob,mountAtariInstalledBoards,atariDuplicateMemoryPhotos,buildAtariRfBView,addAtariCardOptical,atariOsOutline,atariOsHoles,atariOsSize,atariOsCopperBits,atariOsParts,atariOsFingers,addIbm5150Fittings, buildNesAlpsRF, NES_RF_CHIPS,addAtariMainboardOptical,buildDmgCpu06Exhibit,DMG_CPU06_CHIPS,buildDmgLcd06Exhibit,attachDmgLcd06ToLid,DMG_LCD06_CHIPS,DMG_LCD06_INSTALLED_CHIPS,addNesSwitchPopulation,NES_SWITCH_CHIPS,addAtari2600OpticalSurface,buildAtari2600RearView,addAtariCpuOptical,atariCpuOutline, addSpectrumOpticalFront, addSpectrumObservedSupport, spectrumPhotoTrunk, spectrumObservedPassives, addNesCpu07OpticalSurface, addC64ReplicaScene, buildC64ReplicaRearView, buildNesCpu07Components, addSpectrumObservedPassives, addAtari2600Population, addAtari2600BroadCopper, buildAtariRamOptical, buildDmgJack03Exhibit, buildDmgJack03Installed, JACK03_CHIPS, JACK03_INSTALLED_CHIP, addIbm5150Optical, ibmSupportPackages, ibmObservedPassives, ibmIsaCopper, buildNesCpu07RearView, buildAtariMemoryGuide, addAtari2600ObservedRearTracks, addC64ObservedTopContacts, addC64ObservedCassetteTails, addSpectrumObservedFrontCopper, ATARI800_MACHINE_KEYS:atariMedia.ATARI800_MACHINE_KEYS,C64_KEYS:c64Format.C64_KEYS,SPECTRUM_KEYS:spectrumFormat.SPECTRUM_KEYS,C64_WIDTH:c64Format.C64_WIDTH, C64_HEIGHT:c64Format.C64_HEIGHT, THREE: { ...THREE, WebGLRenderer: Renderer }, document,
       window: { devicePixelRatio: 3, matchMedia: query => query.includes('prefers-reduced-motion') ? media : {matches:!!options.compact}, addEventListener:(type,fn)=>windowListeners.set(type,fn), removeEventListener:(type,fn)=>{if(windowListeners.get(type)===fn)windowListeners.delete(type);} },
       ResizeObserver: options.noResizeObserver ? undefined : class { constructor(fn) { this.callback = fn; observer = this; } observe(c) { this.target = c; } disconnect() { this.disconnected = true; } },
       requestAnimationFrame(fn) { const id = ++rafId; callbacks.set(id, fn); return id; },

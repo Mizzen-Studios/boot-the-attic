@@ -170,11 +170,15 @@ const assert=require('node:assert/strict');
    for(const view of BOARD_PHOTOS[id]){
     e.api.selectTeardownView(view.key);e.step();
     assert.equal(changes.at(-1).view,view.key);
-    const surfaces=[];board.traverseVisible(o=>{if(o.name==='teardown-pcb')surfaces.push(o);});
-    assert.equal(surfaces.length,1);
-    const plate=surfaces[0];
+    const surfaces=[];board.traverseVisible(o=>{if(o.name==='teardown-pcb'||o.userData.installedStudy)surfaces.push(o);});
+    const plate=surfaces.find(o=>{
+     let owner=o.parent;
+     while(owner&&!owner.userData.teardownView)owner=owner.parent;
+     return owner?.userData.teardownView===view.key;
+    });
+    assert.ok(plate,`${view.key}: focused surface is visible`);
     if(view.key.startsWith('dmg-jack03')){
-     assert.ok(plate.userData.detachedStudy);
+     assert.ok(plate.userData.detachedStudy||plate.userData.installedStudy);
      const {min,max}=plate.geometry.boundingBox;
      assert.ok(max.y>min.y,'JACK03 is a solid measured-mesh study');
     }else assert.ok(plate.geometry.isBufferGeometry&&plate.geometry.parameters.options.depth>0,'PCB is an extruded 3D solid');
@@ -182,12 +186,16 @@ const assert=require('node:assert/strict');
     assert.ok(Math.abs(plate.userData.photoAspect-view.aspect)<1e-10);
     if(view.key==='nes-sw-02-fitted'){
      assert.equal(plate.geometry.parameters.shapes.holes.length,15);
+     assert.equal(plate.userData.installedSwitchBoard,true);
+     assert.ok(surfaces.some(o=>o.parent.userData.teardownView==='nes'),'focusing SW-02 keeps the CPU board visible');
+     assert.equal(plate.parent.children.filter(o=>o.name==='nes-switch-mount-boss').length,2);
      assert.equal(plate.parent.children.filter(o=>o.name==='nes-switch-rear-copper').length,0);
      const harness=plate.parent.getObjectByName('nes-sw02-harness');
      assert.deepEqual(harness.children.filter(o=>o.name.startsWith('P6-wire')).map(o=>o.name),
        ['P6-wire-5','P6-wire-2','P6-wire-1','P6-wire-4','P6-wire-3']);
     }
     if(view.key==='nes-sw-02'){
+     assert.equal(surfaces.length,1,'the rear view is detached, not visible through the installed boards');
      assert.equal(plate.geometry.parameters.shapes.holes.length,15);
      const copper=plate.parent.children.filter(n=>n.name==='nes-switch-rear-copper');
      assert.deepEqual(copper.map(o=>o.userData.copperRegion).sort(),
@@ -225,7 +233,7 @@ const assert=require('node:assert/strict');
     for(const [key,region] of Object.entries(view.regions)){
      const part=changes.at(-1).spec.chips.find(row=>row[0]===key);
      assert.ok(part?.[3].length>30,key+' explained');
-     if(view.key==='dmg-jack03'||view.key==='nes-sw-02-fitted'||view.key.startsWith('dmg-cpu06')||view.key.startsWith('nes-rf-')){
+     if(view.key==='dmg-lcd06-installed'||view.key==='dmg-jack03'||view.key==='dmg-jack03-installed'||view.key==='nes-sw-02-fitted'||view.key.startsWith('dmg-cpu06')||view.key.startsWith('nes-rf-')){
       const bodyNames={'nes-alps-rf-face':'teardown-pcb','nes-alps-rf-io':'teardown-chip-nes-alps-rf-io','nes-alps-rf-cap':'teardown-chip-nes-alps-rf-cap'};
       const lookInside=view.key.startsWith('nes-rf-')?plate.parent:board;
       const mesh=lookInside.getObjectByName(bodyNames[key]||'teardown-chip-'+key);
@@ -235,13 +243,21 @@ const assert=require('node:assert/strict');
       assert.ok(Math.abs(projected.x)<1&&Math.abs(projected.y)<1&&Math.abs(projected.z)<1,'detached part in view');
       e.api.selectTeardownChip(key);
       assert.equal(changes.at(-1).selected,key,'detached component list selection');
-      assert.ok((view.key.startsWith('nes-rf-')?plate.parent:mesh.parent.parent).children.some(o=>o.isLineLoop&&o.visible),'detached component is highlighted');
+      assert.ok((view.key.startsWith('nes-rf-')?plate.parent:view.key==='dmg-jack03-installed'?plate.parent.parent:mesh.parent.parent).children.some(o=>o.isLineLoop&&o.visible),'detached component is highlighted');
       assert.equal(e.physicalKeys.length,0);
       continue;
      }
      const chip=board.getObjectByName('teardown-chip-'+key),regionHit=board.getObjectByName('teardown-region-'+key);
      assert.ok(chip?.isMesh&&chip.material.visible&&chip.geometry.parameters.height>0,'actual package has thickness and material');
      const hitPoint=regionHit.getWorldPosition(new THREE.Vector3());
+     if(id==='atari'){
+      // Seated vertical cards physically occlude some socket/components from a
+      // given camera angle. The parts list intentionally remains accessible.
+      e.api.selectTeardownChip(key);
+      assert.equal(changes.at(-1).selected,key,'installed Atari part stays available from its panel');
+      assert.ok(regionHit.parent.parent.children.some(o=>o.isLineLoop&&o.visible));
+      parts++;continue;
+     }
      const event=eventFor(chip,hitPoint);
      canvas.listeners.pointermove(event);
      assert.equal(changes.at(-1).hovered,key,`${width}×${height} ${id}: hover ${key}`);
