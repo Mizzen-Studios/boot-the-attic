@@ -1,0 +1,366 @@
+{
+  "coordinates": "Width 1120 before 20.5-degree counterclockwise rotation. Top-left origin, x right, y down.",
+  "limits": "Independent photos, not scans. Manual IC body centres and optical finger centroids only; no pin numbering, mm scaling, back-side artwork or common-machine provenance.",
+  "cards": [
+    {
+      "title": "Atari 800 16 KiB RAM card",
+      "source": "https://commons.wikimedia.org/wiki/File:Atari-800-Expansion-Board-16K-RAM.jpg",
+      "sha256": "4c3ba097f7d4f970b42517323a6c63b2e035c14cef1c92522f9d65f9e7d84083",
+      "nativeSizePx": [
+        4500,
+        3150
+      ],
+      "artwork": "C014700 REV F",
+      "sticker": "AJ163851",
+      "alignedSizePx": [
+        1324,
+        1128
+      ],
+      "visibleFingerCentroidsPx": [
+        [
+          392.826,
+          766.962
+        ],
+        [
+          416.365,
+          766.902
+        ],
+        [
+          440.089,
+          766.919
+        ],
+        [
+          463.652,
+          767.1
+        ],
+        [
+          487.292,
+          766.993
+        ],
+        [
+          511.118,
+          766.941
+        ],
+        [
+          534.988,
+          766.953
+        ],
+        [
+          558.937,
+          766.986
+        ],
+        [
+          582.913,
+          767.073
+        ],
+        [
+          607.084,
+          766.96
+        ],
+        [
+          631.356,
+          766.993
+        ],
+        [
+          655.5,
+          767.0
+        ],
+        [
+          679.817,
+          767.067
+        ],
+        [
+          704.323,
+          766.991
+        ],
+        [
+          728.678,
+          766.991
+        ],
+        [
+          753.289,
+          767.023
+        ],
+        [
+          777.859,
+          766.944
+        ],
+        [
+          802.627,
+          767.027
+        ],
+        [
+          827.453,
+          766.975
+        ],
+        [
+          852.336,
+          767.043
+        ],
+        [
+          877.358,
+          766.957
+        ],
+        [
+          902.515,
+          767.027
+        ]
+      ],
+      "maximumThresholdDriftPx": 0.13,
+      "visibleIcBodyCentres": [
+        {
+          "reference": "Z512",
+          "alignedCentrePx": [
+            265,
+            446
+          ],
+          "observedText": "MOSTEK MK4116N-3GP C014331-09"
+        },
+        {
+          "reference": "Z511",
+          "alignedCentrePx": [
+            356,
+            444
+          ],
+          "observedText": "MOSTEK MK4116N-3GP C014331-09"
+        },
+        {
+          "reference": "Z510",
+          "alignedCentrePx": [
+            452,
+            442
+          ],
+          "observedText": "MOSTEK MK4116N-3GP C014331-09"
+        },
+        {
+          "reference": "Z509",
+          "alignedCentrePx": [
+            550,
+            440
+          ],
+          "observedText": "MOSTEK MK4116N-3GP C014331-09"
+        },
+        {
+          "reference": "Z508",
+          "alignedCentrePx": [
+            641,
+            438
+          ],
+          "observedText": "MOSTEK MK4116N-3GP C014331-09"
+        },
+        {
+          "reference": "Z507",
+          "alignedCentrePx": [
+            741,
+            438
+          ],
+          "observedText": "MOSTEK MK4116N-3GP C014331-09"
+        },
+        {
+          "reference": "Z506",
+          "alignedCentrePx": [
+            852,
+            437
+          ],
+          "observedText": "MOSTEK MK4116N-3GP C014331-09"
+        },
+        {
+          "reference": "Z505",
+          "alignedCentrePx": [
+            956,
+            435
+          ],
+          "observedText": "MOSTEK MK4116N-3GP C014331-09"
+        },
+        {
+          "reference": "Z502",
+          "alignedCentrePx": [
+            300,
+            659
+          ],
+          "observedText": "74LS244N"
+        },
+        {
+          "reference": "Z504",
+          "alignedCentrePx": [
+            454,
+            664
+          ],
+          "observedText": "DM74LS158N"
+        },
+        {
+          "reference": "Z503",
+          "alignedCentrePx": [
+            614,
+            663
+          ],
+          "observedText": "DM74LS158N"
+        },
+        {
+          "reference": "Z501",
+          "alignedCentrePx": [
+            748,
+            663
+          ],
+          "observedText": "SN74LS10NDS"
+        }
+      ]
+    },
+    {
+      "title": "Atari 800 10 KiB OS personality card",
+      "source": "https://commons.wikimedia.org/wiki/File:Atari-800-Expansion-Board-10K-ROM.jpg",
+      "sha256": "f7cb7651bf0af2e1c805cf81fc89375bef7d40bb2c9647ac14e05c03e1e5b7d7",
+      "nativeSizePx": [
+        4470,
+        3210
+      ],
+      "artwork": "C012989 REV E",
+      "sticker": "AK414300",
+      "alignedSizePx": [
+        1332,
+        1146
+      ],
+      "visibleFingerCentroidsPx": [
+        [
+          389.839,
+          767.135
+        ],
+        [
+          413.335,
+          767.034
+        ],
+        [
+          436.826,
+          766.934
+        ],
+        [
+          460.359,
+          766.949
+        ],
+        [
+          484.15,
+          766.94
+        ],
+        [
+          507.848,
+          767.063
+        ],
+        [
+          531.659,
+          767.013
+        ],
+        [
+          555.483,
+          767.009
+        ],
+        [
+          579.459,
+          767.079
+        ],
+        [
+          603.496,
+          767.045
+        ],
+        [
+          627.608,
+          767.048
+        ],
+        [
+          651.852,
+          766.968
+        ],
+        [
+          676.077,
+          767.041
+        ],
+        [
+          700.365,
+          767.058
+        ],
+        [
+          724.731,
+          766.946
+        ],
+        [
+          749.231,
+          767.12
+        ],
+        [
+          773.836,
+          767.038
+        ],
+        [
+          798.45,
+          767.02
+        ],
+        [
+          823.314,
+          767.09
+        ],
+        [
+          848.121,
+          767.086
+        ],
+        [
+          872.946,
+          766.978
+        ],
+        [
+          898.164,
+          767.009
+        ]
+      ],
+      "maximumThresholdDriftPx": 0.116,
+      "visibleIcBodyCentres": [
+        {
+          "reference": "A401",
+          "alignedCentrePx": [
+            320,
+            466
+          ],
+          "observedText": "C014599B"
+        },
+        {
+          "reference": "A403",
+          "alignedCentrePx": [
+            470,
+            448
+          ],
+          "observedText": "C012499B"
+        },
+        {
+          "reference": "A402",
+          "alignedCentrePx": [
+            619,
+            470
+          ],
+          "observedText": "C012399B"
+        },
+        {
+          "reference": "Z401",
+          "alignedCentrePx": [
+            727,
+            452
+          ],
+          "observedText": "DM74LS138N / INS82LS05N"
+        },
+        {
+          "reference": "Z403",
+          "alignedCentrePx": [
+            653,
+            652
+          ],
+          "observedText": "SN74LS09N"
+        },
+        {
+          "reference": "Z402",
+          "alignedCentrePx": [
+            828,
+            658
+          ],
+          "observedText": "SN74LS00NDS"
+        }
+      ]
+    }
+  ]
+}
