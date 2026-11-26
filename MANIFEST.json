@@ -4721,6 +4721,7 @@
     "vintage-workbench-ui/docs/pcb-evidence/IBM-5150-FDC-UPRIGHT-FITTINGS-AND-J1.md": "76e46215fe057d25dd39b67bf0e416c3f725762d120a1b7106e489c1fe617ae2",
     "vintage-workbench-ui/docs/pcb-evidence/IBM-5150-MDA-PORT-PASSIVES.md": "436612c8f1ac67bb5e132137d235b7dff51344dd8f5dd7455afda49c643b6570",
     "vintage-workbench-ui/docs/pcb-evidence/IBM-5150-MODEL-F-KEYBOARD.md": "0af9b6d405f23709544e27e917121922dbbae059249dd97544f3efda6ad2143e",
+    "vintage-workbench-ui/docs/pcb-evidence/IBM-5150-PSU-COMPARISON.md": "94185493ca0448f130f45834491cd4c71e6f71aa49b38a231c0cc82075de9e8f",
     "vintage-workbench-ui/docs/pcb-evidence/IBM-5150-TANDON-INSTALLED-DRIVES.md": "82909994334f3ae17db27b490236e208f52a1e6eca1f83c56d6656632a997864",
     "vintage-workbench-ui/docs/pcb-evidence/IBM-5150-TANDON-TM100-LOGIC.md": "146d76deb95772e56e0a27f035617ec0946247b468ad9527423361f827764040",
     "vintage-workbench-ui/docs/pcb-evidence/IBM5150-DISKETTE-ADAPTER-DETACHED.md": "3aa156555e428aade70002f3b38c5349245a19d2d6512397f952016a2e9ca02d",
@@ -5247,7 +5248,7 @@
     "vintage-workbench-ui/src/room-atari2600-rear-tracks-data.mjs": "4a6812ef37b0795428383292d9bf303aa8e87fb66894031fc4f659d88b8e4306",
     "vintage-workbench-ui/src/room-atari2600-rear-tracks.mjs": "de8cc9166ef3239dc19550acc1869bd84cf3386f52dfd0343a1e299da1acf9e0",
     "vintage-workbench-ui/src/room-board-mesh.mjs": "b885a4da2702d33dd47b84252a0c6a1f28caec1d9e0398e0bf38aa86b9cdc3bd",
-    "vintage-workbench-ui/src/room-board-photos.mjs": "ff7960ba64305e0d84559cdd9c7b0a70be9e3c114850457b572ad1bf787c4b85",
+    "vintage-workbench-ui/src/room-board-photos.mjs": "821a7f55152a1c29204e4af19675cf52c18a25f468c64c5d63dace68b0dc7f6d",
     "vintage-workbench-ui/src/room-board-surface.mjs": "705e00aa1a70ebd57ff31975972d2f218db274b5567bcca840fa3bf77c2ad245",
     "vintage-workbench-ui/src/room-c64-cassette-tails-data.mjs": "3b4937d0c646985570c524caf7a2bb55c1de15bb96b814335f6836f19371e39c",
     "vintage-workbench-ui/src/room-c64-cassette-tails.mjs": "daf689e30cac94d7d496e11ee8c9af2fedd89f540ff771987cad0e9f45643b00",
@@ -5277,6 +5278,8 @@
     "vintage-workbench-ui/src/room-ibm5150-installed.mjs": "f4a76f1c75e18479d50755c009585afa38f5a96e3144268ef310a62dbb7f0e73",
     "vintage-workbench-ui/src/room-ibm5150-optical.mjs": "95fe1e2ca0a97f0fb0657f3cb2bad198bb7040dd877120081cc53ae059149199",
     "vintage-workbench-ui/src/room-ibm5150-population.mjs": "b5825e90d6c2b094a48982b93cdb98a8703ed27aede8b5f4e0d5c8dea5f357bf",
+    "vintage-workbench-ui/src/room-ibm5150-psu-data.mjs": "3f0f7019ed700436df4d950e6f02aad616739de982fb6b38b6b436902183cc70",
+    "vintage-workbench-ui/src/room-ibm5150-psu.mjs": "48e6b8553f5a16c5241e242a8e3526094aeee4fa408576b034a12bd429811934",
     "vintage-workbench-ui/src/room-immersive.css": "f1705ab542a0c9ecad2ef86e0f384ecad7b9a6d4972010683b4fc0e3d333c9d0",
     "vintage-workbench-ui/src/room-nes-004.mjs": "c1c53f3dca79789f1415526900d5838a068ceaec828fa511a309afb00eaeccc2",
     "vintage-workbench-ui/src/room-nes-cpu07-components.mjs": "8f6eaf47c766c2eb20f96023cd24f80de0997c7c6af34b9765c12459055d18d7",
@@ -5306,7 +5309,7 @@
     "vintage-workbench-ui/src/room-surfaces.js": "fe34489534b99034c02893fbf680ad15982ae372657541ef4d558c26bc9347a6",
     "vintage-workbench-ui/src/room-teardown-case.mjs": "d14d58b4c784250384dc8678dccd479796d139471a34a8cbae0dc83ab97fb5d2",
     "vintage-workbench-ui/src/room-teardown-ui.mjs": "e2b8d5864a767b40da043ebe2e595baa5cf7dfba4b7befe0bb737b4801c3513d",
-    "vintage-workbench-ui/src/room-teardown.mjs": "3f4f71227c42d5047f12d241c3bf2ceed6d764b066229bc5ad2b2e0d6e1df615",
+    "vintage-workbench-ui/src/room-teardown.mjs": "d131c0336254371e1bcada3eb174a199799f968fe183a41db17aecf37ef181fb",
     "vintage-workbench-ui/src/room.css": "310779bdcc401728ac8435daf8feb62e82e79069e2c35ade208a082f3aeda468",
     "vintage-workbench-ui/src/room.html": "04d6a74691684ed7d3a46f752830399647b602325aa195b94cac195bcd6d9c6c",
     "vintage-workbench-ui/src/room.js": "6ac6cf958f5ffba5f58a4b64b39f147dba15fb046bea125bef295511ebd4b1b9",
@@ -5879,7 +5882,7 @@
     "vintage-workbench-ui/tests/fixtures/nes-mmc1-diagnostics.mjs": "7bdb1aa1a91a18465f2078ed133a1a3bed6e11b411d1fa1594f69721eb5cc2a1",
     "vintage-workbench-ui/tests/fixtures/nes-mmc3-diagnostics.mjs": "1bc68fe22d33e6f522e15ccdba8d34f43d086874c603120e613be5ebd8aa71f1",
     "vintage-workbench-ui/tests/fixtures/nes-node-worker.mjs": "299d5c5d5fbecf4e8e6e3d1f245af3fc5d1afdf18430804126da9ba86c3e29a0",
-    "vintage-workbench-ui/tests/fixtures/room-scene-harness.cjs": "ae17bd999da66dc7c146241a6d310b73990c7c55c84a7379315b2adefb6cf49c",
+    "vintage-workbench-ui/tests/fixtures/room-scene-harness.cjs": "a025c093df9f6b2833327f02f50c211d4536bdadba5a7f81b87ae3bcdfde4b78",
     "vintage-workbench-ui/tests/fixtures/runtime-release-invalid.mts": "f39694f77accbc44aff9f8ee3a480d43be107429ca13a8e2ac24956a3435ed29",
     "vintage-workbench-ui/tests/fixtures/runtime-release-types.mts": "22a9f14519715515a2e573f740cb643bf6cb879e9bbaf09e5159ff04edfcd8a8",
     "vintage-workbench-ui/tests/fixtures/snapshot-history-invalid.mts": "527e4f42e8c0c206e19f2723f57f4c91e5a0ebb14e4dc9626bb38aecf49bb495",
@@ -6063,6 +6066,7 @@
     "vintage-workbench-ui/tests/test_ibm5150_installed.cjs": "bae08e681b2336d6215e9d914bfb2d593b52ae50ffc1bb3353c9ca3e8318e189",
     "vintage-workbench-ui/tests/test_ibm5150_optical.mjs": "bd0815c6664ac10f527f40796491275d1a8808f09413826cffaabece19c49adf",
     "vintage-workbench-ui/tests/test_ibm5150_population.mjs": "7c00305fb1c0d6f72a94016a0f8063c03b59fc16ca8ee6650e6b0d1c2c414110",
+    "vintage-workbench-ui/tests/test_ibm5150_psu.mjs": "8812cf02de8c217915ae8f9d7d5c0749b34071266e3fe202200ded3a3b7c538f",
     "vintage-workbench-ui/tests/test_ibm_fdc.mjs": "6f060d83d4d61b6b7d2934bc866ee0323abe94f76851ce020031c725b37df13d",
     "vintage-workbench-ui/tests/test_ibm_mda.mjs": "fb9df602e37c6ebbac24b8e82bf9839d52bf8231d0062266e00e751cb08785f0",
     "vintage-workbench-ui/tests/test_ibm_model_f.cjs": "fe4f3968e1555c0512245aaed0ce5456e0dd782b03c2b1dd562e99ca432e0781",
@@ -6518,6 +6522,10 @@
     {
       "date": "2026-11-26",
       "scope": "Seven-machine PCB coverage pass: 197 Rev.16 Atari 2600 visible underside joints/lands; Atari 800 J115 and J114 installed interconnects and 16 visible foil sections; NES CPU-07 adds 92 optical solder contacts; Game Boy Type A2 adds 15 rear visible excerpts and CPU-04 adds 12 front solder lands; liftable C64 VIC-II shield with real package leads and thermal contact; 30 ZX Spectrum formed axial lead terminations; 43 IBM early planar donor-profile passive bodies, replacing generic stand-ins and adding omitted bodies. Visible or explicitly approximate reference geometry only; no inferred hidden traces or deployment claim. Removed a duplicate C64 underside picker and added unique-ID regression coverage."
+    },
+    {
+      "date": "2026-11-26",
+      "scope": "IBM 5150 Sams 63.5 W PSU comparison: 142 main-board positions (18 measured fitted centers, 124 grid estimates), ten photographed or annotated AC board positions, and 32 hand-drawn inert visible solder corridors in three detached views. No exact variant equivalence, mounted stack, hidden traces, or deployment implied."
     }
   ]
 }

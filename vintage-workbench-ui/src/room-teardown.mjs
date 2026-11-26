@@ -1,5 +1,6 @@
 import {ATARI_CX40_CHIPS,buildAtariCx40Board} from './room-atari-cx40-board.mjs';
 import {buildC64RfStudy} from './room-c64-rf-study.mjs';
+import {buildIbmPsuStudy} from './room-ibm5150-psu.mjs';
 import {IBM_MODEL_F_CHIPS,IBM_MODEL_F_KEY,mountIbmModelF} from './room-ibm-model-f.mjs';
 import {IBM_TANDON_CHIPS,mountIbmTandonDrives} from './room-ibm-tandon-drive.mjs';
 import {mountC64Keyboard,C64_KEYBOARD_CHIPS} from './room-c64-keyboard-board.mjs';
@@ -148,6 +149,11 @@ export function buildTeardownBoard({id,original,controller,keyboardOriginal,box,
     if(photo.key==='nes-installed'||photo.key.startsWith('ibm-tandon-')||photo.key===IBM_MODEL_F_KEY)continue;
     if(photo.key==='atari-ram-rear'||photo.key==='atari-ram-middle')continue;
     const exhibit=new THREE.Group();board.add(exhibit);exhibit.visible=false;
+    if(photo.key.startsWith('ibm-psu-')){
+      const {plate,width,depth,center}=buildIbmPsuStudy({key:photo.key,parent:exhibit,mesh,box,cylinder,mat,batch,floor});
+      views.set(photo.key,{photo,group:exhibit,width,depth,surface:plate,center});
+      continue;
+    }
     if(photo.key==='ibm-mda'||photo.key==='ibm-fdc'){
       const build=photo.key==='ibm-mda'?buildIbmMda:buildIbmFdc;
       const card=build({parent:exhibit,mat,mesh,box,cylinder,batch,floor});
@@ -335,13 +341,20 @@ export function buildTeardownBoard({id,original,controller,keyboardOriginal,box,
       for(const [key,value] of entries)views.set(key,value);
     }else board.remove(exhibit);
   }
+  const ibmPsuAssemblyDetails=id==='dos'?[lid,chassisGroup,...board.children.filter(part=>
+    ['ibm-tandon-adapter-cable-socket','ibm-tandon-signal-ribbon','ibm-tandon-signal-pin1-stripe'].includes(part.name)
+  )].filter(Boolean):[];
   const first=views.values().next().value;
   first.installed=true;
   let focusedView=first,currentLift=0;
   // Installed boards share one physical assembly; loose study models do not.
   const showView=view=>{
     focusedView=view;
-    if(id==='dos')setLift(currentLift);
+    if(id==='dos'){
+      setLift(currentLift);
+      const comparison=view.photo.key.startsWith('ibm-psu-');
+      for(const detail of ibmPsuAssemblyDetails)detail.visible=!comparison;
+    }
     ibmDrives?.showView(view.photo.key);
     // The isolated front-face teaching model is not mounted in the bottom shell.
     if(id==='nes')chassisGroup.visible=view.photo.key!=='nes';

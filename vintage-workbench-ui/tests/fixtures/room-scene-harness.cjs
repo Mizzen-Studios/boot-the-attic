@@ -27,6 +27,7 @@ module.exports=async function loadSceneHarness(check=assert.ok){
   const {buildNesInstalled}=await loadModule('src/room-nes-installed.mjs');
   const {addC64PackageSockets,buildC64HardwareShell,addC64ObservedCaseMounts,c64ObservedCaseMounts}=await loadModule('src/room-c64-fitted-hardware.mjs');
   const {mountIbm5150Adapter,mountIbm5150Planar}=await loadModule('src/room-ibm5150-installed.mjs');
+  const ibmPsu=await loadModule('src/room-ibm5150-psu.mjs');
   const {IBM_MODEL_F_CHIPS,IBM_MODEL_F_KEY,IBM_MODEL_F_PHOTO,mountIbmModelF}=await loadModule('src/room-ibm-model-f.mjs');
   const {IBM_TANDON_CHIPS,IBM_TANDON_PHOTOS,mountIbmTandonDrives}=await loadModule('src/room-ibm-tandon-drive.mjs');
   const {IBM_FDC_CHIPS,buildIbmFdc}=await loadModule('src/room-ibm-fdc.mjs');
@@ -108,6 +109,8 @@ module.exports=async function loadSceneHarness(check=assert.ok){
       ResizeObserver: options.noResizeObserver ? undefined : class { constructor(fn) { this.callback = fn; observer = this; } observe(c) { this.target = c; } disconnect() { this.disconnected = true; } },
       requestAnimationFrame(fn) { const id = ++rafId; callbacks.set(id, fn); return id; },
       cancelAnimationFrame(id) { callbacks.delete(id); }, console });
+    context.IBM_PSU_PHOTOS=ibmPsu.IBM_PSU_PHOTOS;
+    context.buildIbmPsuStudy=ibmPsu.buildIbmPsuStudy;
     vm.runInContext(assetSource+'\n'+pointerSource+'\n'+photoSource+'\n'+boardSurface+'\n'+boardMesh+'\n'+caseSource+'\n'+switchShape+'\n'+switchBoard+'\n'+teardownSource+'\n'+source, context, { filename: 'src/room-scene.js' });
     const selected = [], disks = [], screens = [], layouts=[], workbenches=[], errors=[], physicalKeys=[], physicalActions=[], backgrounds=[], decorations=[], controls=[];
     // The application consumes a projection for the current frame, not a replay.
