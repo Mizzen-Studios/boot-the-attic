@@ -21,7 +21,7 @@ function board(){
  return {photo,width,depth,surface:plate};
 }
 
-test('turned-over CPU-07 scene shows only the fifteen observed paths on its existing proxy',()=>{
+test('turned-over CPU-07 scene shows only the fifteen observed paths on the existing proxy',()=>{
  const sourceView=board(),parent=new THREE.Group(),floor=.01;
  const rear=buildNesCpu07RearView({sourceView,parent,mesh,mat,floor});
  assert.ok(rear);
@@ -105,4 +105,37 @@ test('guard refuses missing spans, out-of-outline points, wrong donor and covere
  const parent=new THREE.Group();
  assert.equal(buildNesCpu07RearView({sourceView:{...source,photo:{...source.photo,source:'wrong donor'}},parent,mesh,mat,floor:.01}),null);
  assert.equal(parent.children.length,0);
+});
+
+test('the installed and detached CPU-07 reverse show eighty isolated donor solder bodies seated on laminate',()=>{
+ const sourceView=board();
+ for(const mounted of [true,false]){
+  const parent=new THREE.Group();
+  const rear=buildNesCpu07RearView({sourceView,parent,mesh,mat,floor:.02,mounted});
+  parent.updateMatrixWorld(true);
+  const silver=parent.getObjectByName('nes-cpu07-u5-u6-solder-relief');
+  assert.ok(silver.isInstancedMesh);
+  assert.equal(silver.count,80);
+  assert.equal(silver.userData.teardownChip,undefined);
+  const joints=[];
+  for(let i=0;i<silver.count;i++){
+   const matrix=new THREE.Matrix4();
+   silver.getMatrixAt(i,matrix);
+   const joint=silver.localToWorld(new THREE.Vector3().setFromMatrixPosition(matrix));
+   const ray=new THREE.Raycaster(joint.clone().add(new THREE.Vector3(0,.05,0)),new THREE.Vector3(0,-1,0));
+   assert.equal(ray.intersectObject(silver).length,0,'not interactive');
+   const [backing]=ray.intersectObject(rear.plate);
+   assert.ok(backing,'solder sits on solid stock, not off the PCB or over a through-hole');
+   assert.ok(Math.abs(joint.y-backing.point.y-.00013)<1e-7);
+   joints.push(joint);
+  }
+  // One continuous row at consistent pitch, with no coincident bodies.
+  for(let i=1;i<joints.length;i++){
+   const distance=joints[i].distanceTo(joints[i-1]);
+   if(i%20!==0)assert.ok(distance>.006&&distance<.009);
+  }
+  assert.equal(Math.abs(joints[0].x-joints[19].x)>.10,true);
+  // Optical handedness: mounted orientation looks from the other edge.
+  assert.equal(joints[0].x>joints[19].x,mounted);
+ }
 });

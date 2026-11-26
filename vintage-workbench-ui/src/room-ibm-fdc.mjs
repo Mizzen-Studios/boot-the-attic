@@ -4,7 +4,7 @@ import {fdcMaskBits,fdcMaskSize,fdcMaskPixelCount} from './ibm-fdc-route-data.mj
 
 export const IBM_FDC_CHIPS=[
  ['fdc-controller','NEC μPD765A · Diskette controller','Diskette controller','Runs drive commands to seek, read, write and format media. The adapter also supplies the timing and drive selection circuitry.'],
- ['fdc-internal','Internal cable edge','Internal diskette connection','The internal ribbon connects up to two drives. IBM recommended the slot nearest the drive to keep the cable run short.'],
+ ['fdc-internal','Internal cable edge','Internal diskette connection','This 34-contact edge connects up to two internal drives. IBM documents front-side even contacts and back-side odd ground contacts. Slot 5 keeps the cable run short.'],
  ['fdc-external','External D-sub connector','External diskette connection','The bracket exposes a different connector for external drives. It is not the parallel printer port.'],
 ];
 const outline=[[48,24],[903,13],[908,388],[849,390],[848,419],[542,421],[541,396],[49,400],[49,273],[12,272],[13,100],[47,99]];
@@ -13,11 +13,11 @@ const capacitors=[[157,53],[220,94],[285,98],[351,45],[417,140],[476,139],[592,1
 export const decodeFdcCopper=()=>decodeVisibleCopper(fdcMaskSize,fdcMaskBits,fdcMaskPixelCount);
 
 export function buildIbmFdc({parent,mat,mesh,box,cylinder,batch,floor}){
- const width=.70,depth=.70*512/1000,top=floor+.04,u=width/1000,v=depth/512;
+ const width=.70,depth=.70*512/1000,top=floor+.04,u=width/1000,v=depth/512,thickness=.007;
  const x=i=>(i-500)*u,z=j=>(j-256)*v;
  const shape=new THREE.Shape();outline.forEach(([i,j],n)=>shape[n?'lineTo':'moveTo'](x(i),-z(j)));shape.closePath();
  for(const [i,j] of [[888,32],[67,370]]){const hole=new THREE.Path();hole.absarc(x(i),-z(j),.004,0,2*Math.PI,true);shape.holes.push(hole);}
- const plate=mesh(new THREE.ExtrudeGeometry(shape,{depth:.007,bevelEnabled:false}),mat('#34714e'),0,top-.007,0,parent);
+ const plate=mesh(new THREE.ExtrudeGeometry(shape,{depth:thickness,bevelEnabled:false}),mat('#34714e'),0,top-thickness,0,parent);
  plate.name='teardown-pcb';plate.userData.photoAspect=1000/512;plate.rotation.x=-Math.PI/2;
  const geometry=new THREE.ShapeGeometry(shape),{position,uv}=geometry.attributes;
  for(let i=0;i<position.count;i++)uv.setXY(i,position.getX(i)/width+.5,.5-position.getY(i)/depth);
@@ -54,8 +54,21 @@ export function buildIbmFdc({parent,mat,mesh,box,cylinder,batch,floor}){
  for(const [i,j] of capacitors)cylinder(.0048,.013,x(i),top+.007,z(j),C.amber,details).rotation.x=Math.PI/2;
  for(const [i,j,w,d] of [[117,67,40,73],[151,330,92,83],[260,279,43,42],[258,349,42,51]])B(i,j,w,d,.014,'cream');
  for(const [i,j,w,d] of [[319,297,18,42],[337,297,18,42],[457,355,41,18],[457,375,41,18]])B(i,j,w,d,.016,'red');
- const internal=B(29,186,29,168,.002,'cream',.001,parent);internal.userData.contactCount=17;
- for(let i=0;i<17;i++)B(30,109+i*9.65,30,6,.002,'gold',.003).name='ibm-fdc-internal-finger';
+ const internal=B(29,186,29,168,.002,'cream',-.001,parent);
+ internal.userData.contactCount=34;
+ internal.userData.contactsBySide={component:17,solder:17};
+ // IBM 6025005 (Aug 1981), p. 2-108: odd lands on the solder side
+ // (ground) and even lands on the component side. Reuse the photo-located
+ // pitch across the laminate; this does not infer any back-side routing.
+ const fingerHeight=.001;
+ for(const [face,first,dy] of [['component',2,fingerHeight/2],['solder',1,-thickness-fingerHeight/2]]){
+  for(let i=0;i<17;i++){
+   const finger=B(30,109+i*9.65,30,6,fingerHeight,'gold',dy);
+   finger.name='ibm-fdc-internal-finger';
+   finger.userData.fdcCableLand={face,pin:first+2*i};
+   finger.raycast=()=>{};
+  }
+ }
  mark('fdc-internal',29,186,29,168,.005,internal);
  for(let i=0;i<31;i++)B(549+i*9.58,402,6.7,24,.001,'gold',.001).name='ibm-fdc-isa-finger';
  for(const [i,j,w,d,h] of [[940,252,14,267,.038],[946,57,17,55,.036],[946,422,13,122,.035],[962,30,45,12,.034]])B(i,j,w,d,h,'steel',h/2,rear);

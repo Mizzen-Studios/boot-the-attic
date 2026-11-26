@@ -34,6 +34,14 @@ const routes=[
  [8,[[103,1024],[127,1023],[127,1005]]],
  [5,[[103,1064],[144,1064]]],
 ];
+// Exposed ends read directly from Gekkio's Type A2 solder-face photo
+// (308 × 1104 px). Tuples contain base and visible tip, not a net map.
+const leadEnds=[
+ [105,70,118,63],[223,69,217,75],[108,222,109,213],[109,260,113,253],
+ [129,293,132,287],[117,454,136,451],[224,534,239,516],
+ [120,613,136,608],[122,691,139,687],[230,778,246,760],
+];
+const looseLands=[[213,859],[182,891],[215,888]];
 const p=(x,z)=>[W*((x-24)/258-.5),D*((z-20)/1067-.5)];
 const front=(x,z)=>p(282-(x-7)*258/230,20+(z-10)*1067/845);
 
@@ -78,6 +86,25 @@ export function buildDmgA2Power({parent,mesh,box,cylinder,mat,batch,floor,w,d,mo
   const [a,bv]=p(x,z);
   cyl(a,bv,.0044,.0022,-T/2-.0010,'tin');
  }
+ // Tin relief projects out of the solder face, preserving both the
+ // calibrated pad location and the direction of the remaining bent leads.
+ const relief=new THREE.Group();relief.name='dmg-a2-solder-relief';parent.add(relief);
+ for(const [x,z,tx,tz] of leadEnds){
+  const [sx,sz]=p(x,z),[ex,ez]=p(tx,tz);
+  const from=new THREE.Vector3(sx,-T/2-.0008,sz);
+  const to=new THREE.Vector3(ex,-T/2-.004,ez);
+  const delta=to.clone().sub(from),mid=from.clone().lerp(to,.5);
+  const pin=cyl(mid.x,mid.z,.00095,delta.length(),mid.y,'tin',relief);
+  pin.name='dmg-a2-observed-lead-end';
+  pin.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),delta.normalize());
+ }
+ for(const [x,z] of looseLands){
+  const [u,v]=p(x,z);
+  const ring=mesh(new THREE.RingGeometry(.0015,.0029,14),m.tin,u,-T/2-.00064,v,relief);
+  ring.rotation.x=Math.PI/2;
+  ring.name='dmg-a2-observed-open-land';
+ }
+ relief.traverse(o=>{if(o.isMesh)o.raycast=()=>{};});
  const backChips=[[108,144,28,55],[188,493,26,33],[194,663,26,29]];
  for(const [x,z,ww,dd] of backChips){
   const [a,bv]=p(x,z);

@@ -6,6 +6,7 @@ import { ATARI_POWER_CHIPS, buildAtariPowerBoard } from './room-atari-power-boar
 import {mountAtariInstalledBoards} from './room-atari-installed.mjs';
 import { buildAtariRfBView } from './room-atari-rf-b.mjs';
 import * as THREE from './vendor/three.module.js';
+import {attachAtariKeyboardToLid,ATARI_KEYBOARD_CHIPS} from './room-atari-keyboard.mjs';
 import { buildAtari2600RearView } from './room-atari2600-optical.mjs';
 import {buildC64ReplicaRearView} from './room-c64-replica.mjs';
 
@@ -83,7 +84,7 @@ export const TEARDOWNS = {
     ['pia','PIA · C014795','Peripheral interface','Reads digital joystick directions and provides control lines for the Atari serial interface.'],
     ['slots','Memory and OS card sockets','Memory and firmware','Three rear sockets accept removable RAM cards. The front socket, nearest the keyboard, accepts the 10 KiB OS personality card.'],
     ['cart','Cartridge sockets','Game and program connection','Connect software cartridges to the computer.'],
-    ...ATARI_POWER_CHIPS,
+    ...ATARI_POWER_CHIPS, ...ATARI_KEYBOARD_CHIPS,
   ]},
   atari2600:{name:'Atari 2600',revision:'Atari 2600 · four-switch Rev. 16',size:[.92,.53,.17],shell:'#40352c',board:'#456438',chips:[
     ['cpu','MOS 6507','CPU','Runs 6502-family instructions. The game must time its writes to the video chip as the TV draws each scanline.'],
@@ -145,6 +146,14 @@ export function buildTeardownBoard({id,original,box,roundBox,cylinder,mesh,mat,m
         floor:installed?.032:floor,sourceView:installed?views.get('spectrum'):undefined,
       });
       const view={photo,group:exhibit,width,depth,surface:plate,center,cameraNormal,installed};
+      for(const [key,part] of parts)chips.set(key,{...part,view});
+      views.set(photo.key,view);
+      continue;
+    }
+    if(photo.key==='atari-keyboard'){
+      board.remove(exhibit);
+      const {group,plate,width,depth,center,cameraNormal,parts}=attachAtariKeyboardToLid({lid,mesh,box,cylinder,mat,batch,mainboardWidth:views.get('atari').width});
+      const view={photo,group,width,depth,surface:plate,center,cameraNormal,installed:true,followLift:true};
       for(const [key,part] of parts)chips.set(key,{...part,view});
       views.set(photo.key,view);
       continue;
@@ -291,6 +300,14 @@ export function buildTeardownBoard({id,original,box,roundBox,cylinder,mesh,mat,m
   showView(first);
   const syncPose=()=>{group.position.copy(original.position);group.rotation.copy(original.rotation);group.scale.copy(original.scale);};
   function setLift(amount){
+    if(id==='atari'){
+      // First clear the seated cards, then park the unplugged keyboard lid
+      // upside down to their right so its solder face can be inspected.
+      const lift=Math.min(1,amount/.32),park=Math.max(0,(amount-.32)/.68);
+      lid.position.set(w*.94*park,.34*lift+.05*park+.22*Math.sin(Math.PI*park),-d*.04*park);
+      lid.rotation.set(-Math.PI*.91*park,.06*park,0);
+      return;
+    }
     if(id==='dos'){
       // IBM 6025072 (Aug 1981), printed p. 3-98: release the two rear
       // retainers and slide forward until clear. Travel here is scene scale;

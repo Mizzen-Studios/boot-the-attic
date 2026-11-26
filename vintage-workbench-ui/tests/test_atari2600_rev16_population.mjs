@@ -95,3 +95,22 @@ test('Rev. 16 rear-edge sockets have open recesses and 18 seated controller pins
  assert.ok(contact.position.z>sleeve.position.z);
  checkOpen(sleeve,socket.localToWorld(new THREE.Vector3(0,contact.position.y,-1)));
 });
+
+test('exact Rev. 16 donor carrier adds five exposed terminals and two elevated bodies',()=>{
+ const parent=new THREE.Group();
+ const fitted=addAtari2600Population({...base,parent});
+ const carrier=fitted.getObjectByName('atari2600-rev16-fitted-V01');
+ const can=fitted.getObjectByName('atari2600-rev16-fitted-A204');
+ const named=name=>carrier.children.filter(n=>n.name===name);
+ const laminate=named('atari2600-rf-carrier-laminate')[0];
+ assert.ok(carrier.position.x<can.position.x);
+ assert.ok(laminate.position.y>0);
+ const terminals=named('atari2600-rf-carrier-terminal');
+ assert.equal(terminals.length,5);
+ assert.ok(terminals.every((n,i)=>n.position.y>laminate.position.y&&n.position.z<0
+  &&(!i||terminals[i-1].position.x<n.position.x)));
+ const bodies=named('atari2600-rf-carrier-coated-body');
+ assert.equal(bodies.length,2);
+ assert.ok(bodies.every(n=>n.position.y<laminate.position.y&&n.position.z>0
+  &&n.geometry.parameters.radiusTop>0&&n.userData.teardownChip===undefined));
+});

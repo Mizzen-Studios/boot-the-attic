@@ -80,6 +80,49 @@ export function addSpectrumFittedHardware({width,depth,boardTop,parent,box,cylin
  }
  batch(wires);
 
+ // PWR: exposed left-side solder lugs and the unfilled input mouth.
+ // Service manual §9.15 identifies a 2.1 mm coaxial socket; internal
+ // spring and unobservable terminals are not included.
+ const power=new THREE.Group();
+ power.name='spectrum-fitted-power-jack';
+ group.add(power);
+ const jackRadius=w(13),jackLength=d(41),jackY=boardTop+jackRadius*.92;
+ const collarShape=new THREE.Shape(),collarOpening=new THREE.Path();
+ collarShape.absarc(0,0,jackRadius,0,Math.PI*2,false);
+ collarOpening.absarc(0,0,jackRadius*.67,0,Math.PI*2,true);
+ collarShape.holes.push(collarOpening);
+ const collar=mesh(new THREE.ExtrudeGeometry(collarShape,{depth:jackLength,bevelEnabled:false,curveSegments:20}),
+  plastic,x(852),jackY,z(29),power);
+ collar.name='spectrum-power-open-barrel';
+ const centerPin=cylinder(w(2.2),jackLength*.65,x(852),jackY,z(52),contacts,power);
+ centerPin.name='spectrum-power-centre-pin';
+ centerPin.rotation.x=Math.PI/2;
+ for(const [u,v,length] of [[829,50,12],[826,65,14]]){
+  box(w(length),unit*.004,d(6),x(u+3),boardTop+unit*.011,z(v),contacts,power).name='spectrum-power-lug';
+  cylinder(w(3.6),unit*.0045,x(u-3),boardTop+unit*.0025,z(v),contacts,power).name='spectrum-power-lug-joint';
+ }
+ batch(power);
+
+ // C80's two terminals emerge from opposed ends, rather than sharing
+ // the same pad as the old approximation did. Leads follow the revealed
+ // photo landmarks and stop at the surface, not assumed underside nets.
+ const c80=new THREE.Group();
+ c80.name='spectrum-fitted-c80';
+ group.add(c80);
+ const c80R=w(8),c80Y=boardTop+c80R*1.12;
+ const c80Body=cylinder(c80R,w(56),x(714),c80Y,z(499),plastic,c80);
+ c80Body.rotation.z=Math.PI/2;
+ c80Body.name='spectrum-c80-body';
+ for(const [end,pad,v] of [[686,673,501],[742,753,502]]){
+  const path=new THREE.CatmullRomCurve3([
+   new THREE.Vector3(x(end),c80Y,z(499)),
+   new THREE.Vector3(x((end+pad)/2),c80Y*.70+boardTop*.30,z(v)),
+   new THREE.Vector3(x(pad),boardTop+unit*.001,z(v)),
+  ]);
+  mesh(new THREE.TubeGeometry(path,10,w(1.35),6,false),contacts,0,0,0,c80).name='spectrum-c80-lead';
+ }
+ batch(c80);
+
  const speaker=new THREE.Group();
  speaker.name='spectrum-fitted-speaker';
  group.add(speaker);

@@ -89,6 +89,15 @@ room.querySelector('canvas').addEventListener('webglcontextlost',()=>window.erro
  assert.match(await page.locator('#teardownChipInfo').textContent(),/Start key/);
  console.log('PASS fitted Atari power and I/O sideboard and Start switch');
 
+ await page.getByRole('button',{name:'Keyboard board',exact:true}).tap();
+ await page.waitForFunction(()=>window.last?.view==='atari-keyboard');
+ assert.match(await page.locator('#teardownPhotoStatus').textContent(),/Hi-Tek/);
+ await page.getByRole('button',{name:/Keyboard cable/}).tap();
+ assert.match(await page.locator('#teardownChipInfo').textContent(),/18-position J106/);
+ assert.deepEqual(errors,[]);
+ assert.deepEqual(await page.evaluate(()=>window.errors),[]);
+ console.log('PASS fitted Atari keyboard, unplugged J106 and mobile inspection');
+
  await page.getByRole('button',{name:'Back to assembly',exact:true}).tap();
  await page.waitForFunction(()=>window.last?.level==='open'&&window.last?.view==='atari');
  await page.locator('#teardownClose').tap();

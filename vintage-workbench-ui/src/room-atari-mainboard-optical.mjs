@@ -1,4 +1,5 @@
 import * as THREE from './vendor/three.module.js';
+import {ATARI_J106} from './room-atari-keyboard.mjs';
 import {a8BoardCopper,a8BoardParts,a8BoardPixels,a8BoardSize} from './atari800-mainboard-optical-data.mjs';
 export function addAtariMainboardOptical({plate,width,depth,boardTop,parent,mesh,box,cylinder,mat,batch}){
  const [w,h]=a8BoardSize,rgba=new Uint8Array(w*h*4),encoded=atob(a8BoardCopper);
@@ -48,8 +49,20 @@ export function addAtariMainboardOptical({plate,width,depth,boardTop,parent,mesh
    for(const [rows,y] of [[5,18],[4,13.5]])for(let i=0;i<rows;i++)box(3*s,1.5*s,s,(i-(rows-1)/2)*l*.09,y*s,d*.653,finish.wire,n);
   }else if(kind==='connector'){
    box(l,14*s,d,0,7*s,0,f,n);
-   const pins=Math.round(len/9);
-   for(let i=0;i<pins;i++)box(2*s,2*s,d*.42,((i+.5)/pins-.5)*l,14*s,0,finish.inset,n);
+   const keyboard=axis==='h'&&px===548&&py===1146; // Visible J106 silkscreen and connector on the donor.
+   const pins=keyboard?ATARI_J106.positions:Math.round(len/9);
+   if(keyboard){
+    n.name='atari800-mainboard-j106';
+    n.userData.positionCount=pins;
+    n.userData.contactPitch=l/pins;
+   }
+   for(let i=0;i<pins;i++){
+    const x=((i+.5)/pins-.5)*l;
+    if(keyboard){
+     box(2*s,7*s,2*s,x,17*s,0,finish.silver,n);
+     box(2*s,2*s,d*.62,x,20.5*s,-d*.22,finish.silver,n);
+    }else box(2*s,2*s,d*.42,x,14*s,0,finish.inset,n);
+   }
   }else if(kind==='adjuster'){
    box(l,8*s,d,0,4*s,0,f,n);
    cylinder(d*.36,9*s,0,9.5*s,0,f,n);

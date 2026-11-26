@@ -22,6 +22,16 @@ test('DMG Type A2 is seated edge-on and detached faces do not replace the assemb
   const copper=board.parent.getObjectByName('dmg-a2-observed-rear-copper');
   assert.equal(copper.userData.segmentCount,18);
   assert.equal(new THREE.Raycaster().intersectObject(copper,true).length,0);
+  const assertRelief=root=>{
+   const relief=root.getObjectByName('dmg-a2-solder-relief');
+   assert.ok(relief?.isGroup);
+   assert.equal(relief.children.filter(n=>n.name==='dmg-a2-observed-lead-end').length,10);
+   assert.equal(relief.children.filter(n=>n.name==='dmg-a2-observed-open-land').length,3);
+   assert.ok(relief.children.every(n=>n.position.y<-.003));
+   assert.ok(relief.children.filter(n=>n.name==='dmg-a2-observed-open-land').every(n=>n.geometry.parameters.innerRadius>0));
+   assert.equal(new THREE.Raycaster().intersectObject(relief,true).length,0);
+  };
+  assertRelief(board.parent);
   for(const key of ['dmg-a2-j1','dmg-a2-coil-back']){
    const hit=body.getObjectByName('teardown-region-'+key);
    const pos=hit.getWorldPosition(new THREE.Vector3()).project(e.renderer.camera);
@@ -34,6 +44,8 @@ test('DMG Type A2 is seated edge-on and detached faces do not replace the assemb
   assert.equal(board.parent.visible,false);
   e.api.selectTeardownView('dmg-a2-rear');e.step();
   assert.equal(states.at(-1).view,'dmg-a2-rear');
+  const study=board.parent.parent.children.find(n=>n!==board.parent&&n.visible&&n.getObjectByName('dmg-a2-solder-relief'));
+  assertRelief(study);
   e.api.showTeardownAssembly();e.step();
   assert.equal(states.at(-1).view,'gameboy');
   assert.ok(board.parent.visible);

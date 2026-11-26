@@ -8,7 +8,6 @@ export const spectrumObservedSupport = [
  ['centre-dip-ic24',493,222,28,69,'dip14'],
  ['centre-dip-ic23',556,224,29,69,'dip14'],
  ['power-coil',851,151,40,43,'coil'],
- ['power-socket',852,48,29,44,'socket'],
  ['video-transistor-left',119,177,15,15,'transistor'],
  ['video-transistor-right',153,179,17,18,'transistor'],
  ['video-transistor-centre',214,242,14,16,'transistor'],
@@ -22,7 +21,6 @@ export const spectrumObservedSupport = [
  ['converter-rectifier-left',744,391,24,12,'rectifier'],
  ['converter-rectifier-right',789,395,26,13,'rectifier'],
  ['speaker-circuit-package',723,453,24,8,'transistor'],
- ['capacitor-c80',725,500,55,14,'capacitor'],
  ['small-ceramic-at-rf',284,110,9,16,'ceramic'],
  ['axial-at-rf-edge',295,109,6,22,'axial'],
  ['tan-axial-near-rf',271,111,8,17,'axial'],
@@ -51,9 +49,6 @@ export function addSpectrumObservedSupport({ width, depth, boardTop, parent, box
    makeBox(bw,tall*.24,bd,px,boardTop+tall*.12,pz,black);
    makeCylinder(rad,tall*.8,px,boardTop+tall*.58,pz,coil);
    makeCylinder(rad*.9,tall*.19,px,boardTop+tall,pz,black);
-  }else if(family==='socket'){
-   makeBox(bw,tall*.76,bd,px,boardTop+tall*.38,pz,black);
-   makeCylinder(bw*.48,bd*.97,px,boardTop+tall*.62,pz,black).rotation.x=Math.PI/2;
   }else if(family==='crystal'||family==='regulator'){
    const tab=family==='regulator';
    makeBox(bw,tall*(tab?.32:.15),bd,px,boardTop+tall*.14,pz,leg);
@@ -73,9 +68,7 @@ export function addSpectrumObservedSupport({ width, depth, boardTop, parent, box
    };
    lay(r,length,0,color);
    if(family==='rectifier'||family==='axial')lay(r*1.035,length*.13,length*.23,stripe);
-   if(family==='capacitor'){
-    for(const j of [-1,1])makeBox(length*.18,tall*.08,r*.12,px+length*.58,boardTop+tall*.13,pz+j*r*.48,leg);
-   }else for(const j of [-1,1])lay(r*.17,length*.27,j*length*.59,leg);
+   for(const j of [-1,1])lay(r*.17,length*.27,j*length*.59,leg);
   }
  }
  batch(group);

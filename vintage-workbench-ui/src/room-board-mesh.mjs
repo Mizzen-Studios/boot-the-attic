@@ -1,5 +1,5 @@
 import { addC64ConnectorPanel } from './room-c64-connector-panel.mjs';
-import { addC64PackageSockets, buildC64HardwareShell } from './room-c64-fitted-hardware.mjs';
+import { addC64PackageSockets, buildC64HardwareShell, addC64ObservedCaseMounts, c64ObservedCaseMounts } from './room-c64-fitted-hardware.mjs';
 import * as THREE from './vendor/three.module.js';
 import { addAtari2600OpticalSurface } from './room-atari2600-optical.mjs';
 import { addAtari2600Population } from './room-atari2600-population.mjs';
@@ -46,7 +46,7 @@ const holes={
  nes:[[.051,.041,.010],[.833,.04,.009],[.023,.698,.010],[.665,.705,.010]],
  gameboy:[[.120,.072,.022],[.882,.118,.022],[.105,.516,.022],[.875,.511,.018]],
  'gameboy-lcd':[[.174,.125,.015],[.845,.132,.014],[.195,.754,.015],[.721,.75,.012]],
- c64:[[.110,.12,.006],[.948,.087,.006],[.93,.82,.007]],
+ c64:c64ObservedCaseMounts.map(([,x,y,r])=>[x/4460,y/2332,r*.72/4460]),
  spectrum:[[.099,.862,.008],[.909,.873,.008],[.094,.355,.008],[.903,.532,.008]],
  dos:[[.055,.043,.010],[.033,.553,.007],[.038,.918,.007],[.959,.934,.008],[.959,.068,.008]],
  atari:[[.236,.066,.010],[.831,.077,.011],[.887,.188,.011],[.886,.50,.009]],
@@ -144,7 +144,8 @@ export function buildBoardMesh({key,width,depth,regions,parent,mesh,box,cylinder
  }
  if(key==='atari2600')addAtari2600ObservedRearTracks({width,depth,boardBottom:boardTop-thickness,parent,mat});
  const details=new THREE.Group();parent.add(details);
- if(floor!==null){
+ if(floor!==null&&key==='c64')addC64ObservedCaseMounts({width,depth,boardTop,thickness,floor,parent,mesh,box,cylinder,mat});
+ else if(floor!==null){
   const mounts=new THREE.Group();mounts.name='teardown-pcb-mounts';parent.add(mounts);
   const stem=mat('#474747',{roughness:.73}),head=mat('#aaa99e',{metalness:.62,roughness:.45});
   const stand=boardTop-thickness-floor;

@@ -63,10 +63,38 @@ test('installed Spectrum optical layer is clipped, inert, and below verified cop
    assert.equal(ray.intersectObject(fittings,true).length,0);
  }
 
+ const power=fittings.getObjectByName('spectrum-fitted-power-jack');
+ const hollow=power.getObjectByName('spectrum-power-open-barrel');
+ assert.equal(power.children.filter(o=>o.name==='spectrum-power-lug').length,2);
+ assert.equal(power.children.filter(o=>o.name==='spectrum-power-lug-joint').length,2);
+ assert(power.getObjectByName('spectrum-power-centre-pin').isMesh);
+ ray.ray.direction.set(0,0,1);
+ for(const [offset,solid] of [[0,false],[.5,false],[.84,true]]){
+  ray.ray.origin.copy(hollow.position);
+  ray.ray.origin.x+=13*width/960*offset;
+  ray.ray.origin.z-=1;
+  const hits=[];
+  THREE.Mesh.prototype.raycast.call(hollow,ray,hits);
+  assert.equal(hits.length>0,solid,'open rear mouth retains its shell wall');
+  assert.equal(ray.intersectObject(power,true).length,0);
+ }
+ const c80=fittings.getObjectByName('spectrum-fitted-c80');
+ const c80body=c80.getObjectByName('spectrum-c80-body');
+ assert.equal(c80body.rotation.z,Math.PI/2);
+ const leads=c80.children.filter(o=>o.name==='spectrum-c80-lead');
+ assert.equal(leads.length,2);
+ for(const [i,lead] of leads.entries()){
+  lead.geometry.computeBoundingBox();
+  const {min,max}=lead.geometry.boundingBox;
+  assert(i===0?max.x<c80body.position.x:min.x>c80body.position.x);
+  assert(Math.abs(min.y-boardTop)<.003);
+  assert.equal(ray.intersectObject(lead).length,0);
+ }
+ ray.ray.direction.set(0,-1,0);
  assert.deepEqual([...chips.keys()],['cpu','ula','lowram','highram','rom']);
  const support=parent.getObjectByName('spectrum-photo-support-components');
- assert.equal(support.userData.observedBodyCount,24);
- assert.equal(new Set(spectrumObservedSupport.map(row=>row[0])).size,24);
+ assert.equal(support.userData.observedBodyCount,22);
+ assert.equal(new Set(spectrumObservedSupport.map(row=>row[0])).size,22);
  const assigned=[...Object.values(spectrumObservedPassives.memoryBodies).flat()
   .map(([,x,y,w,h])=>[x,y,w,h]),...spectrumObservedPassives.population
   .map(([, ,x,y,w,h])=>[x,y,w,h])];

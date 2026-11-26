@@ -1,4 +1,5 @@
 import * as THREE from './vendor/three.module.js';
+import {addNesCpu07SolderJoints} from './room-nes-cpu07-solder-joints.mjs';
 import { addNesCpu07OpticalSurface } from './room-nes-cpu07-optical-surface.mjs';
 import { packedRings, uvScale, componentSha256, solderSha256 } from './nes-cpu07-rear-paths.mjs';
 
@@ -106,6 +107,7 @@ export function buildNesCpu07RearView({sourceView,parent,mesh,mat,floor,mounted=
   plate.userData.photoAspect=width/depth;
   plate.userData.displayLaminate=mounted?'Scene-scale installed CPU-07, solder face up':'Existing proxy, turned over; not mounted orientation';
   addNesCpu07OpticalSurface({face:'rear',plate,width,depth,parent,mesh,mat});
+  addNesCpu07SolderJoints({parent,mat,width,depth});
   const copper=mesh(geometry,mat('#c9a25f',{roughness:.52,metalness:.31,side:THREE.BackSide}),0,-COPPER_OFFSET,0,parent);
   copper.rotation.copy(plate.rotation);
   copper.castShadow=false;

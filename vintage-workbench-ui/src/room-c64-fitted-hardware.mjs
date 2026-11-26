@@ -112,3 +112,53 @@ export function addC64PackageSockets({width,depth,boardTop,parent,box,mat,batch}
  group.traverse(o=>{if(o.isMesh)o.raycast=()=>{};});
  return group;
 }
+
+// Centres and head extents from Sven Petersen's WG A 47284, 4460 × 2332,
+// placed in the same full-image frame as the original CN2/CN3 observations.
+// First row is the open bore, not evidence that every stock case lacked a screw.
+// The connector-panel retainers at the back right are separate hardware.
+export const c64ObservedCaseMounts=Object.freeze([
+ ['rear-left',230,300,24,null],
+ ['rear-middle',1110,299,26,'silver'],
+ ['rear-serial-side',2094,303,26,'silver'],
+ ['side-right',4258,1373,23,'gold'],
+ ['front-left',224,1934,27,'silver'],
+ ['front-middle',2301,1934,28,'silver'],
+ ['front-right',4224,1923,28,'silver'],
+]);
+
+export function addC64ObservedCaseMounts({width,depth,boardTop,thickness,floor,parent,mesh,box,cylinder,mat}){
+ const fittings=new THREE.Group();fittings.name='c64-observed-case-mounts';parent.add(fittings);
+ const silver=mat('#b2b4aa',{metalness:.62,roughness:.48});
+ const gold=mat('#a69a59',{metalness:.61,roughness:.47});
+ const plastic=mat('#9f9073',{roughness:.77});
+ const shadow=mat('#4c493d',{roughness:.83});
+ const underside=boardTop-thickness,stand=underside-floor;
+ for(const [id,px,py,extent,finish] of c64ObservedCaseMounts){
+  const mount=new THREE.Group();mount.name='c64-case-mount-'+id;fittings.add(mount);
+  mount.position.set((px/4460-.5)*width,0,(py/2332-.5)*depth);
+  mount.userData.observedFinish=finish;
+  const r=extent*width/4460;
+  // A hollow visible bore continues into the nominal case boss. No screw
+  // thread, underside shell detail, or measured boss height is asserted.
+  if(stand>0){
+   const ring=new THREE.Shape();ring.absarc(0,0,r*1.36,0,2*Math.PI,false);
+   const bore=new THREE.Path();bore.absarc(0,0,r*.72,0,2*Math.PI,true);
+   ring.holes.push(bore);
+   const seat=mesh(new THREE.ExtrudeGeometry(ring,{depth:stand,bevelEnabled:false,curveSegments:12}),
+    plastic,0,floor,0,mount);
+   seat.rotation.x=-Math.PI/2;seat.name='c64-case-boss';
+  }
+  if(!finish)continue;
+  const h=r*.35;
+  cylinder(r*.67,thickness+h,0,boardTop-thickness/2,0,silver,mount).name='c64-case-screw-stem';
+  const head=cylinder(r,h,0,boardTop+h/2,0,finish==='gold'?gold:silver,mount);
+  head.name='c64-case-screw-head';
+  for(let i=0;i<2;i++){
+   const drive=box(r*1.22,.00024,r*.25,0,boardTop+h+.00012,0,shadow,mount);
+   drive.rotation.y=i*Math.PI/2+(px%17)*.11;
+  }
+ }
+ fittings.traverse(o=>{if(o.isMesh)o.raycast=()=>{};});
+ return fittings;
+}

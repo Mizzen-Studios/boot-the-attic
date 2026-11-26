@@ -104,14 +104,25 @@ const assert=require('node:assert/strict');
     }
    }
    const installedNes=id==='nes'?board.getObjectByName('nes-cpu07-mounted-laminate'):null;
-   const mounts=(installedNes?.parent??pcb.parent).getObjectByName('teardown-pcb-mounts');
-   const standoffs=mounts.children.filter(o=>o.name==='teardown-standoff');
-   assert.ok(standoffs.length>=3,'primary board is held by mounting bosses');
-   for(const stand of standoffs){
-    const bottom=stand.position.y-stand.geometry.parameters.height/2;
-    const top=stand.position.y+stand.geometry.parameters.height/2;
-    assert.ok(Math.abs(bottom-floor.position.y-floor.geometry.parameters.options.depth)<1e-8,'boss starts at lower-case floor');
-    assert.ok(Math.abs(top-(installedNes?installedNes.position.y-installedNes.getObjectByName('teardown-pcb').geometry.parameters.options.depth:pcb.position.y))<1e-8,'boss touches underside of PCB');
+   if(id==='c64'){
+    const mounts=pcb.parent.getObjectByName('c64-observed-case-mounts');
+    const bosses=mounts?.children.map(o=>o.getObjectByName('c64-case-boss'));
+    assert.equal(bosses?.length,7,'seven observed apertures sit over case bosses');
+    for(const boss of bosses){
+     assert.ok(boss?.isMesh);
+     assert.ok(Math.abs(boss.position.y-floor.position.y-floor.geometry.parameters.options.depth)<1e-8);
+     assert.ok(Math.abs(boss.position.y+boss.geometry.parameters.options.depth-pcb.position.y)<1e-8);
+    }
+   }else{
+    const mounts=(installedNes?.parent??pcb.parent).getObjectByName('teardown-pcb-mounts');
+    const standoffs=mounts.children.filter(o=>o.name==='teardown-standoff');
+    assert.ok(standoffs.length>=3,'primary board is held by mounting bosses');
+    for(const stand of standoffs){
+     const bottom=stand.position.y-stand.geometry.parameters.height/2;
+     const top=stand.position.y+stand.geometry.parameters.height/2;
+     assert.ok(Math.abs(bottom-floor.position.y-floor.geometry.parameters.options.depth)<1e-8,'boss starts at lower-case floor');
+     assert.ok(Math.abs(top-(installedNes?installedNes.position.y-installedNes.getObjectByName('teardown-pcb').geometry.parameters.options.depth:pcb.position.y))<1e-8,'boss touches underside of PCB');
+    }
    }
    const oldPosition=pcb.getWorldPosition(new THREE.Vector3());
    assert.equal(pcb.parent.getObjectByName('teardown-visible-traces'),undefined,'unverified routing is not drawn');
@@ -248,6 +259,16 @@ const assert=require('node:assert/strict');
     for(const [key,region] of Object.entries(view.regions)){
      const part=changes.at(-1).spec.chips.find(row=>row[0]===key);
      assert.ok(part?.[3].length>30,key+' explained');
+     if(view.key==='atari-keyboard'){
+      const model=key==='a8-key-matrix'?plate:plate.parent.getObjectByName('atari800-keyboard-plug-body');
+      assert.equal(model?.userData.teardownChip,key);
+      const projected=model.getWorldPosition(new THREE.Vector3()).project(e.renderer.camera);
+      assert.ok(Math.abs(projected.x)<1&&Math.abs(projected.y)<1,'lid-mounted part is framed');
+      e.api.selectTeardownChip(key);
+      assert.equal(changes.at(-1).selected,key);
+      assert.ok(model.children.some(o=>o.name==='atari800-keyboard-selection'&&o.visible));
+      parts++;continue;
+     }
      if(view.key==='ibm-fdc'||view.key==='ibm-mda'||view.key.startsWith('dmg-a2-')||view.key==='dmg-lcd06-installed'||view.key==='dmg-jack03'||view.key==='dmg-jack03-installed'||view.key==='nes-sw-02-fitted'||view.key.startsWith('dmg-cpu06')||view.key.startsWith('nes-rf-')){
       const bodyNames={'nes-alps-rf-face':'teardown-pcb','nes-alps-rf-io':'teardown-chip-nes-alps-rf-io','nes-alps-rf-cap':'teardown-chip-nes-alps-rf-cap'};
       const lookInside=view.key.startsWith('nes-rf-')?plate.parent:board;

@@ -70,6 +70,29 @@ function drawPowerJack({n,w,h,d,dark,steel,contact,block,stack}){
   recessContact.name='atari2600-power-jack-recess-contact';
 }
 
+// The upright V01 view in the exact C015519 Rev. 16 donor shows five
+// tinned terminals in a row, with two coated bodies overhanging the near edge.
+// The bodies are evidence of population, not identified part numbers or nets.
+function drawObservedRfCarrier({n,w,h,d,tin,fr4,board,colored,block,stack}){
+  const carrierY=h*2.7;
+  block(w,h*.30,d,0,carrierY,0,fr4,n).name='atari2600-rf-carrier-laminate';
+  block(w,h*.08,d,0,carrierY+h*.18,0,board,n);
+  for(const x of [-.39,-.25,-.11,.035,.18]){
+    stack(w*.021,h*.20,w*x,carrierY+h*.29,-d*.52,tin,n);
+    stack(w*.010,h*.75,w*x,carrierY+h*.65,-d*.52,tin,n).name='atari2600-rf-carrier-terminal';
+  }
+  // Approximate projection and elevation: the axial donor image does not
+  // resolve the nominal dimensions, lead lengths, or attachment points.
+  for(const [x,z,r,y,color] of [[-.115,.535,.177,1.30,'#87866c'],[.155,.523,.134,1.38,'#a4a087']]){
+    const body=stack(w*r,d*.19,w*x,h*y,d*z,colored(color),n);
+    body.rotation.x=Math.PI/2;
+    body.scale.z=.69;
+    body.name='atari2600-rf-carrier-coated-body';
+    for(const side of [-1,1])
+      stack(w*.013,h*1.30,w*(x+side*r*.40),h*2.04,d*.466,tin,n);
+  }
+}
+
 /** Build one static, batched set of photo-located rough packages.
  * No named study component or original copper layer is rebuilt here.
  */
@@ -155,9 +178,7 @@ export function addAtari2600Population({width,depth,boardTop,parent,box,cylinder
       block(w,h,d,0,h*.5,0,tin,n);
       block(w*.92,h*.07,d*.89,0,h*1.02,0,steel,n);
     }else if(kind==='small-board'){
-      block(w,h*.36,d,0,h*.84,0,fr4,n);
-      block(w,h*.12,d,0,h*1.04,0,board,n);
-      for(const sign of [-1,1])block(w*.09,h,d*.08,sign*w*.37,h*.50,-d*.25,tin,n);
+      drawObservedRfCarrier({n,w,h,d,tin,fr4,board,colored,block,stack});
     }
   }
   batch(root);
