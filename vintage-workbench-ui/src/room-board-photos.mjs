@@ -29,10 +29,10 @@ export const BOARD_PHOTOS={
   cpu:[.344,.183,.384,.420],vic:[.535,.399,.752,.725],sid:[.411,.430,.448,.589],
   cia:[.066,.182,.177,.418],ram:[.061,.665,.431,.786],rom:[.188,.265,.333,.417],
  })],
- spectrum:[photo('spectrum','Issue 4B',960/578,'Fernando Sáenz / AUIC Oficial','Sinclair_ZX_Spectrum_Issue_4B_Motherboard.jpg',PD,{
+ spectrum:[{...photo('spectrum','Issue 4B',960/578,'Fernando Sáenz / AUIC Oficial','Sinclair_ZX_Spectrum_Issue_4B_Motherboard.jpg',PD,{
   cpu:[.630,.276,.682,.482],ula:[.343,.305,.387,.642],lowram:[.09,.705,.397,.841],
   highram:[.539,.705,.666,.842],rom:[.728,.212,.774,.397],
- })],
+ }),note:'Issue 4B study model. Three visible front copper fragments beside IC6 follow the photographed board; unverified routing is omitted.'}],
  dos:[photo('dos','IBM 5150 16–64 KB planar',960/687,'German','IBM_PC_Motherboard_(1981).jpg',SA3,{
   cpu:[.086,.277,.256,.332],pic:[.147,.378,.252,.427],timer:[.515,.298,.620,.338],
   ram:[.633,.451,.955,.920],rom:[.517,.406,.633,.924],slots:[.065,.485,.355,.975],
@@ -51,7 +51,7 @@ export const BOARD_PHOTOS={
  ],
  atari2600:[{...photo('atari2600','Atari 2600 four-switch Rev. 16',960/574,evan,'Atari-2600-Four-Switch-Motherboard-Flat.jpg',PD,{
   cpu:[.393,.638,.541,.725],tia:[.346,.783,.541,.857],riot:[.383,.512,.623,.574],r234:[.552,.778,.567,.873],cart:[.324,.313,.673,.495],
- }),note:'Rev. 16 study model. Three visible front copper fragments follow the photographed board; hidden routing is omitted.'}],
+ }),note:'Rev. 16 study model. Three visible front copper fragments follow the photographed board; hidden routing is omitted. Five original rear copper spans are recorded but not visible while the board is mounted.'}],
 };
 
 export const regionPolygon=region=>Array.isArray(region[0])?region:[

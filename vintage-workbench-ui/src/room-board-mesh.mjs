@@ -1,7 +1,10 @@
 import * as THREE from './vendor/three.module.js';
 import { buildBoardSurface } from "./room-board-surface.mjs";
 import { addC64ObservedTopContacts } from './room-c64-edge-contacts.mjs';
+import { buildAtariMemoryGuide } from './room-atari-memory-guide.mjs';
+import { addAtari2600ObservedRearTracks } from './room-atari2600-rear-tracks.mjs';
 import { regionPolygon } from './room-board-photos.mjs';
+import { addSpectrumObservedFrontCopper } from './room-spectrum-front-copper.mjs';
 
 // Outlines traced in the same normalized first-hand photo frame as the parts.
 // Reconstructed visible side only: no inferred reverse routes or hidden parts.
@@ -36,7 +39,7 @@ const packages={
  c64:{cpu:40,vic:'shield',sid:28,cia:[2,40],ram:[8,16],rom:[3,24]},
  spectrum:{cpu:40,ula:40,lowram:[8,16],highram:[4,16],rom:28},
  dos:{cpu:40,pic:28,timer:24,ram:'banks',rom:'roms',slots:'isa'},
- atari:{pokey:40,pia:40,slots:'cardstack',cart:'twoslots'},
+ atari:{pokey:40,pia:40,slots:'atariInstalledGuide',cart:'twoslots'},
  'atari-cpu':{antic:40,gtia:40,cpu:40},
  'atari-ram':{ram:[8,16]},
  atari2600:{cpu:28,tia:40,riot:40,r234:'r234',cart:'vcs24'},
@@ -100,6 +103,7 @@ export function buildBoardMesh({key,width,depth,regions,parent,mesh,box,cylinder
  const plate=mesh(new THREE.ExtrudeGeometry(shape,{depth:thickness,bevelEnabled:false,curveSegments:12}),mat(boardColor[key],{roughness:.57}),0,boardTop-thickness,0,parent);
  plate.rotation.x=-Math.PI/2;plate.name='teardown-pcb';plate.userData.photoAspect=width/depth;
  buildBoardSurface({key,width,depth,boardTop,parent,mesh,box,cylinder,mat,batch});
+ if(key==='atari2600')addAtari2600ObservedRearTracks({width,depth,boardBottom:boardTop-thickness,parent,mat});
  const details=new THREE.Group();parent.add(details);
  if(floor!==null){
   const mounts=new THREE.Group();mounts.name='teardown-pcb-mounts';parent.add(mounts);
@@ -116,6 +120,7 @@ export function buildBoardMesh({key,width,depth,regions,parent,mesh,box,cylinder
  const black=mat('#242523',{roughness:.46}),gold=mat('#caa24f',{metalness:.42,roughness:.32}),shield=mat('#92989a',{metalness:.38,roughness:.42});
  if(key==='c64')addC64ObservedTopContacts({width,depth,boardTop,parent:details,mesh,
   materials:{'gold-toned':gold,'silver-toned':metal}});
+ if(key==='spectrum')addSpectrumObservedFrontCopper({width,depth,boardTop,parent:details,mesh,material:metal});
  const result=new Map();
  function fit(region){
   const points=regionPolygon(region).map(([u,v])=>point(u,v));
@@ -161,6 +166,10 @@ export function buildBoardMesh({key,width,depth,regions,parent,mesh,box,cylinder
      box(bw*.42/pins,unit*.006,bd*(isa||empty?.16:.15),x+dx,isa?top*.40:bottom+unit*.003,z+side*bd*(isa||empty?.28:.54),isa?gold:pin,detail);
     }
    }
+  }else if(descriptor==='atariInstalledGuide'){
+   const guide=buildAtariMemoryGuide({group:a,detail,box,mat,batch,
+    screenPoint:(px,py)=>{const [x,z]=point(px/500,py/671);return [x-f.x,z-f.z];}});
+   body=guide.body;top=guide.top;
   }else if(descriptor==='r234'){
    const radius=b*.37, length=c*.52;
    top=radius*2.25;
@@ -201,9 +210,9 @@ export function buildBoardMesh({key,width,depth,regions,parent,mesh,box,cylinder
     }
     if(qfp)cylinder(Math.min(bw,bd)*.055,unit*.005,x-bw*.38,top+.001,z+bd*.35,shield,detail);
    }
-  }else if(['slot','isa','cardstack','twoslots','plug','nes72','nes48','vcs24'].includes(descriptor)){
+  }else if(['slot','isa','twoslots','plug','nes72','nes48','vcs24'].includes(descriptor)){
    top=unit*(descriptor==='isa'?.066:.073);
-   const rows=descriptor==='isa'?5:descriptor==='cardstack'?4:descriptor==='twoslots'?2:1;
+   const rows=descriptor==='isa'?5:descriptor==='twoslots'?2:1;
    for(let r=0;r<rows;r++){
     const split=descriptor==='twoslots',rw=split?b*.44:b,rd=!split?c/rows*.58:c;
     const z=split?0:((r+.5)/rows-.5)*c,x=split?((r+.5)/rows-.5)*b:0;
@@ -251,7 +260,7 @@ export function buildBoardMesh({key,width,depth,regions,parent,mesh,box,cylinder
    const target=box(b,unit*.002,c,0,top+.002,0,mat('#000',{visible:false}),a);
    target.name='teardown-region-'+id;target.userData.teardownChip=id;target.castShadow=target.receiveShadow=false;
   }
-  batch(detail);
+  if(descriptor!=='atariInstalledGuide')batch(detail);
   if(!id)batch(a);
  }
  for(const [id,region] of Object.entries(regions))buildPart(packages[key][id],region,id);

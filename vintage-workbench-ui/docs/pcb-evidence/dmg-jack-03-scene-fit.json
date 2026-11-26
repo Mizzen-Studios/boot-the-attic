@@ -1,0 +1,72 @@
+{
+  "admitted": false,
+  "evidence": {
+    "observedSocketProjectedCaseXmm": [
+      44.189,
+      44.588
+    ],
+    "solderFaceTowardOpenedCaseView": true,
+    "usesOriginalCopper": true,
+    "verifiedPassiveAndHarnessPinNodes": 14
+  },
+  "missingPhysicalDatums": [
+    "mount boss seat height",
+    "port axis height/angle",
+    "fitted capacitor/lead clearance"
+  ],
+  "scene": {
+    "roomCaseNominalXZ": [
+      0.7,
+      1.16
+    ],
+    "probedWallHeightY": [
+      -0.11400000000000013,
+      -0.005000002622604249
+    ],
+    "portSweep": [
+      {
+        "height": -0.11182000005245221,
+        "blockedAcrossObservedX": true
+      },
+      {
+        "height": -0.10310000026226054,
+        "blockedAcrossObservedX": true
+      },
+      {
+        "height": -0.08675000065565117,
+        "blockedAcrossObservedX": true
+      },
+      {
+        "height": -0.05950000131130219,
+        "blockedAcrossObservedX": true
+      },
+      {
+        "height": -0.03225000196695321,
+        "blockedAcrossObservedX": true
+      },
+      {
+        "height": -0.015900002360343835,
+        "blockedAcrossObservedX": true
+      },
+      {
+        "height": -0.007180002570152166,
+        "blockedAcrossObservedX": true
+      }
+    ],
+    "laminateXZBounds": [
+      [
+        -0.2290993291605004,
+        0.43542748142314325
+      ],
+      [
+        0.08809427484849547,
+        0.5641010791891892
+      ]
+    ],
+    "sampledUniqueProjectedLaminateVertices": 640,
+    "verticesInWallPlan": 55,
+    "interferingAtEveryProbedHeight": true,
+    "missingApertureOrRecess": true
+  },
+  "admissionPolicy": "A dimensionally surveyed mount, measured axis Z and a physical clearance test are required before insertion. A pass through sampled geometry alone does not establish those datums."
+}

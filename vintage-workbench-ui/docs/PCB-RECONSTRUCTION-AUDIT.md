@@ -561,3 +561,34 @@ python tools/register_atari2600_rev16_in_case.py front.jpg chester-installed.jpg
 ```
 
 The script refuses a different installed photo, including the known PAL-M comparison. Media was not redistributed.
+
+### C64 WG A 47284: six visible cassette-contact tail fragments
+
+Traced the six visible masked-copper fragments directly below the CN3 contacts in [Sven Petersen's 4,460 × 2,332 WG A 47284 photograph](https://commons.wikimedia.org/wiki/File:0430_-_C64_Mainboard_ASSY250407_RevB.jpg) (CC BY-SA 4.0). Using the original photo's green-to-red chroma contrast, the export measures each side on five scanlines and checks four withheld scanlines. Largest observed edge residual and threshold sensitivity were each one pixel. The four-hole projective datum from the earlier power study maps the replica F.Cu paths only for an independent comparison: the maximum original/candidate centreline difference was 5.59 px, and separately picked solder joint centres differed by up to 6.08 px. Replica geometry does not enter the rendered outlines.
+
+This is the observed contrast on the component face, cropped to photo rows 198–214. It does not reach into the obscured plating transitions or solder joints, certify continuity or net names, model the back face, or establish plating thickness. Runtime draws one inert surface mesh with a small anti-z-fighting offset, and no hidden paths or back-side copper. The original photo is not bundled.
+
+```sh
+python tools/export_c64_250407_cassette_tails.py wg.jpg 250407_.kicad_pcb evidence.json tails.mjs
+node --test tests/test_c64_cassette_tails.mjs
+```
+
+The exporter regenerates the evidence and packed renderer data byte-for-byte and rejects the PAL comparison donor. The integration test verifies six separate top-facing, non-interactive fragments supported by the board mesh, clear of the previously added contact surfaces, without degenerate triangles.
+
+### Atari 2600A Rev. 16: mounted-underside runtime candidate
+
+The two checked, reprojected rear GLBs are packed into natural front donor photo fractions by `tools/pack_atari2600_rev16_rear_runtime.py`; this preserves measured ribbon widths and both winding and alignment. The original images and binary intermediate files are not shipped. The pinned input digests reject swapped or changed data. The tool exits rather than rendering unpinned data.
+
+In the room, all five partial rear tracks sit at the existing laminate's mesh underside with a fractional anti-flicker offset. This uses current scene dimensions, not an asserted physical height, chassis clearance or shell fit. All traces are non-raycastable and explicitly hidden in the mounted model. The camera cannot see them above the board; below, the opaque floor would conceal them. The existing 3D panel states this limitation. The parts, lid, case, scene camera and public controls are unchanged; no reversed face is painted on top. An underside inspection view would need to be explicit, separate from the installed machine, and honestly distinguish the two donor specimens.
+
+The focused Three.js test checks five paths, 44 underside triangles, downward normals, board perimeter and modeled apertures, no pick hits, and laminate/floor occlusion. The existing teardown harness also checks the hidden layer in each device-size/camera scenario. No hidden section, trace endpoint inside a solder joint, net identity or stock Z is inferred.
+
+### DMG JACK 03: actual scene insertion gate
+
+A fitted JACK 03 GLB with the original nine-region rear copper and fourteen schematic-checked pin nodes was compared against the **actual Three.js lower-case mesh**, not a substituted box. Run `node tools/check_dmg_jack03_scene_fit.mjs fitted.glb docs/pcb-evidence/dmg-jack-03-installed-optical.json` from `vintage-workbench-ui`. At case source commit `29c6b190a2e63bcfe0037d248c55aca684376406` (`room-teardown-case.mjs` SHA-256 `9123924c414f341e3fbc9fe7169c6604d3582e4921295707c26bd429cd34fa6b`), the two independent socket projections bound x to 44.189–44.588 nominal shell mm. In that interval, rays at three x samples hit the shell wall at all seven elevations across the lower-case rim. 55 of 640 distinct projected laminate vertices also fall inside the bottom-wall region of the current case footprint. This demonstrates a real scene-model obstruction, not a physical clearance measurement or proof of exact jack elevation. A fixture with the wall path open clears the probes but remains unadmitted, because the physical boss seat, port axis and capacitor/lead envelope are unknown. Do not replace the existing assembly placeholder with this fitted asset as though it were seated correctly.
+
+The optional offline test suite needs the generated candidate and pinned seat report (no binary or source photograph is vendored): `JACK03_GLB=fitted.glb JACK03_SEAT=docs/pcb-evidence/dmg-jack-03-installed-optical.json node --test tests/test_dmg_jack03_scene_fit.mjs`. No runtime or preview changed.
+
+### Protected-preview scene integration
+
+The source for the runtime candidate includes the C64's six directly observed cassette trace fragments, the [Spectrum's three exposed IC6 copper segments](pcb-evidence/ZX-ISSUE4B-RUNTIME-EVIDENCE.md), and the [Atari 800's four seated RAM and OS sockets](pcb-evidence/atari800-installed-guide.md). The Spectrum's fourth optical segment is not installed because a generic RAM package currently occludes it. Each copper patch remains inert. The Atari 2600 original rear fragments stay underneath the modeled laminate and hidden in the seated case. The Game Boy verified wall collision prevents installing the JACK 03 as though it were measured in three dimensions. No hidden routes were invented and no system is certified as fully reconstructed.

@@ -1,4 +1,5 @@
 import * as THREE from './vendor/three.module.js';
+import { addC64ObservedCassetteTails } from './room-c64-cassette-tails.mjs';
 
 // Visible masked copper on Evan-Amos's public-domain 6620 × 3960 front
 // photograph of the C015519 Rev 16. PCB photo coordinates, not fabrication
@@ -41,6 +42,7 @@ const passive={
 export function buildBoardSurface({key,width,depth,boardTop,parent,box,cylinder,mat,batch}){
  const layer=new THREE.Group();layer.name='teardown-board-surface';parent.add(layer);
  if(key==='atari2600')addRev16Copper({width,depth,boardTop,layer,mat});
+ if(key==='c64')addC64ObservedCassetteTails({width,depth,boardTop,layer,mat});
  // Normalized photo-space U/V maps to X/Z at the actual photo aspect.
  const x=u=>(u-.5)*width,z=v=>(v-.5)*depth,y=boardTop+.00125;
  const passives=passive[key]||[];
