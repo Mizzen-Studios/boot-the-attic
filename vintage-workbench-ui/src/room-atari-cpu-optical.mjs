@@ -70,7 +70,21 @@ export function addAtariCardOptical({plate,width,depth,boardTop,parent,mesh,box,
    box(l*.79,1.7*size,d*.6,0,.85*size,0,metal,trim);
    body=cylinder(d*.48,8*size,0,5.7*size,0,green,node);
    box(d*.34,1.5*size,d*.055,0,9.45*size,0,black,trim);
-   for(let i=-1;i<=1;i++)box(l*.17,1.7*size,d*.19,i*l*.3,1.4*size,d*.37,metal,trim);
+   if(appearance.key==='atari-cpu'){
+    // AB612981: two wide front lugs and an opposing right-side strap.
+    // Photo-frame measurements, not a pin-number or connectivity claim.
+    const lugCentres=[[762,360],[802,374],[846,314]];
+    body.userData.measuredLugs=lugCentres.length;
+    for(const [x,y] of lugCentres){
+     const [u,z]=pt(x,y);
+     cylinder(3.7*size,1.2*size,u,boardTop+.6*size,z,metal,ornamental);
+     const inner=node.position.clone();
+     const host=new THREE.Group();host.rotation.y=-Math.atan2(inner.z-z,inner.x-u);
+     host.position.set(u,boardTop,z);ornamental.add(host);
+     const length=Math.hypot(inner.x-u,inner.z-z)*.61;
+     box(length,1.6*size,6.5*size,length*.49,1.4*size,0,metal,host);
+    }
+   }else for(let i=-1;i<=1;i++)box(l*.17,1.7*size,d*.19,i*l*.3,1.4*size,d*.37,metal,trim);
   }else{
    const round=(r,len,x,y,finish,p)=>{const c=cylinder(r,len,x,y,0,finish,p);c.rotation.z=Math.PI/2;return c;};
    const radius=d*.38;

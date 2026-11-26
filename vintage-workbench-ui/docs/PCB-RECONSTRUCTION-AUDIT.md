@@ -790,3 +790,17 @@ keyboard sockets, links, cassette socket detail and speaker. The Atari
 port, interconnect and power-component detail. IBM's optional diskette
 adapter is a detached component-side exhibit, not falsely mounted in
 the photographed 16–64 KiB machine. No missing rear routes are guessed.
+
+### IBM 5150 assembled expansion cards
+
+[IBM's 1981 Product Announcement, printed p. 11 fig. 1](https://www.minuszerodegrees.net/5150/doco/IBM%20Product%20Announcement%20-%20IBM%20PC%205150.pdf#page=11)
+recommends the monochrome display/printer adapter in slot 2 and the
+diskette adapter in slot 5 (viewed from the front). Both are now shown
+seated together on the early planar in the PC's base. The planar's DIN
+connectors face the case rear. The outer gold fingers set each card's
+longitudinal fit in the corresponding ISA socket, while the expansion
+brackets register separately to the rear chassis. Camera inspection
+does not remove the other card or the motherboard. This is a
+representative option configuration assembled from separate original
+donor studies; case clearances and bracket heights are illustrative.
+Neither reverse-side signal routing nor obscured copper is inferred.

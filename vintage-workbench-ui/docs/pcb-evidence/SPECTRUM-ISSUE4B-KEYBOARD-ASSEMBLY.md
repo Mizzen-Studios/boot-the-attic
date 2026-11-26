@@ -1,0 +1,7 @@
+# ZX Spectrum 48K · Issue 4B keyboard assembly
+The removed rubber-key lid now retains the underside of the keyboard membrane and the two unplugged flexible tails. The five-way KB1 and eight-way KB2 stay attached to the cover; the matching connector bodies remain on the seated Issue 4B motherboard. The detached-cover study geometry does not represent still-connected cables across the model's wide cover parking path. Cable folds, thicknesses and materials shown are approximate; the underlying electrical layout of the membrane and hidden motherboard copper are not inferred.
+
+Evidence:
+- [Sinclair ZX Spectrum 48K Service Manual](https://spectrumforeveryone.com/wp-content/uploads/2017/08/ZX-Spectrum-Service-Manual.pdf), Section 2 §1.1–1.2: the two flexible keyboard connectors retain the lifted top shell until unplugged. Section 5 §2.5/Figure 4 identifies the KB1 five-way and KB2 eight-way ends.
+- [Adam’s original rubber-key Issue 4B restoration](https://retrorepairsandrefurbs.com/2021/07/06/sinclair-zx-spectrum-48k-rubber-key-restoration/) corroborates the detachable membrane construction on the same board revision, but is another specimen. Its photographs are citations only, not bundled assets.
+- [Fernando Sáenz / AUIC donor image](https://commons.wikimedia.org/wiki/File:Sinclair_ZX_Spectrum_Issue_4B_Motherboard.jpg) supplies the seated board socket locations, not the old membrane's dimensions.

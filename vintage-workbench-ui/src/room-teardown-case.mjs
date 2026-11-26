@@ -1,4 +1,5 @@
 import * as THREE from './vendor/three.module.js';
+import {buildSpectrumKeyboardMembrane} from './room-spectrum-keyboard-membrane.mjs';
 
 // Case seams in the room models' local coordinates. The cavities are visual
 // reconstructions, not dimensional drawings or hardware disassembly guides.
@@ -113,5 +114,6 @@ export function buildRemovedCover({id,spec,c,original,parent,roundBox,mat,box,me
     };
     populate(copy,child);removed.add(copy);
   }
+  if(id==='spectrum')buildSpectrumKeyboardMembrane({lid:removed,mesh,box,mat});
   return lid;
 }

@@ -21,7 +21,15 @@ test('original GTIA / 6502B processor card exposes fitted packages and inert app
   const hits=[];overlay.raycast(new THREE.Raycaster(),hits);assert.equal(hits.length,0);
   assert.equal(reports.at(-1).view,'atari-cpu');
   for(const [ref] of atariCpuParts)assert.ok(board.getObjectByName('atari-cpu-fitted-'+ref)?.isMesh,ref);
-  for(const id of ['cpu','gtia','antic'])assert.ok(board.getObjectByName('teardown-chip-'+id));
+  for(const id of ['cpu','gtia','antic']){
+   const body=board.getObjectByName('teardown-chip-'+id);
+   assert.ok(body?.isMesh);
+   const socket=body.userData.atariProcessorSocket;
+   assert.equal(socket.contacts,40);
+   assert.ok(socket.height>0&&Math.abs(body.position.y-body.geometry.parameters.height/2-socket.height)<1e-8,
+    'processor package sits on its fitted socket rather than in the laminate');
+  }
+  assert.equal(board.getObjectByName('atari-cpu-fitted-Adjuster').userData.measuredLugs,3);
   const hit=board.getObjectByName('teardown-region-cpu');
   const p=hit.getWorldPosition(new THREE.Vector3()).project(env.renderer.camera);
   const event={clientX:(p.x+1)*640,clientY:(1-p.y)*400,pointerType:'mouse',button:0,buttons:0,

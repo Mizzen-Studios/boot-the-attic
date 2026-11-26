@@ -4,7 +4,7 @@ import {mdaMaskBits,mdaMaskSize,mdaMaskPixelCount} from './ibm-mda-route-data.mj
 export const IBM_MDA_CHIPS=[
  ['mda-crtc','MC6845P · U35','Display timing','Sets the timing and video memory addresses used to display monochrome text. The card generates the character pixels separately.'],
  ['mda-bracket','Monitor and printer connectors','External ports','The original adapter combines a 9-pin monochrome display connector with a separate 25-pin parallel printer connector.'],
- ['mda-edge','8-bit ISA card edge','System expansion bus','These contacts connect the adapter to one of the five 8-bit motherboard expansion slots. The detached display does not occupy a slot.'],
+ ['mda-edge','8-bit ISA card edge','System expansion bus','These contacts connect the adapter to one of the five 8-bit motherboard expansion slots. The seated card uses IBM’s recommended slot 2 in this assembly.'],
 ];
 
 const outline=[[32,28],[1081,14],[1087,328],[1078,330],[1078,354],[808,357],[804,333],[14,335],[17,310]];
@@ -56,18 +56,19 @@ export function buildIbmMda({parent,mat,mesh,box,cylinder,batch,floor}){
  const dark=mat('#222925'),pin=mat('#bcb9a9',{metalness:.41}),gold=mat('#af8843',{metalness:.52}),
   white=mat('#c9c5a9'),poly=mat('#b38b38'),steel=mat('#9e9f93',{metalness:.57});
  const px=width/1200,pz=depth/426;
+ const rear=new THREE.Group();rear.name='ibm-mda-rear-hardware';parent.add(rear);
  const B=(a,b,w,d,h,material,up=h/2,group=details)=>box(w*px,h,d*pz,x(a),top+up,z(b),material,group);
  for(const [u,v] of [[350,230],[915,285]])B(u,v,206,50,.029,dark,-.020);
  const parts=new Map();
  function mark(key,u,v,w,d,h,body){
   body.name='teardown-chip-'+key;body.userData.teardownChip=key;
-  const hit=B(u,v,w*.66,d*.67,.002,mat('#000',{visible:false}),h+.002,parent);
+  const hit=B(u,v,w*.66,d*.67,.002,mat('#000',{visible:false}),h+.002,body.parent);
   hit.name='teardown-region-'+key;hit.userData.teardownChip=key;hit.castShadow=hit.receiveShadow=false;
   const a=x(u),b=z(v),hw=w*px*.55,hd=d*pz*.55,y=top+h+.005;
   const backing=new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints(
    [[a-hw,y,b-hd],[a+hw,y,b-hd],[a+hw,y,b+hd],[a-hw,y,b+hd]].map(q=>new THREE.Vector3(...q))),
    new THREE.LineBasicMaterial({color:'#ffd77d',depthTest:false,toneMapped:false}));
-  backing.visible=false;backing.raycast=()=>{};parent.add(backing);parts.set(key,{backing,body});
+  backing.visible=false;backing.raycast=()=>{};body.parent.add(backing);parts.set(key,{backing,body});
  }
  function dip(u,v,w,d,pins,alongX=false,key=null){
   const h=alongX?.015:.010;
@@ -91,14 +92,15 @@ export function buildIbmMda({parent,mat,mesh,box,cylinder,batch,floor}){
  // Thin laminate is between the actual individual gold fingers.
  edge.material=mat('#7e7148');mark('mda-edge',942,341,265,23,.003,edge);
  for(let i=0;i<31;i++)B(812+i*8.65,341,5.65,23,.001,gold,.002).name='ibm-mda-isa-finger';
- const bracket=B(1156,182,15,352,.039,steel,.021,parent);
+ const bracket=B(1156,182,15,352,.039,steel,.021,rear);
  mark('mda-bracket',1154,182,34,302,.044,bracket);
  for(const [v,length,pins] of [[100,50,9],[237,145,25]]){
-  B(1119,v,58,length,.024,dark);
-  B(1146,v,9,length*1.03,.031,steel);
+  B(1119,v,58,length,.024,dark,.012,rear);
+  B(1146,v,9,length*1.03,.031,steel,.0155,rear);
   const rowA=Math.ceil(pins/2);
-  for(let i=0;i<pins;i++)B(1099+(i<rowA?0:10),v+((i%rowA+.5)/rowA-.5)*length*.90,5,3,.004,gold,.027);
+  for(let i=0;i<pins;i++)B(1099+(i<rowA?0:10),v+((i%rowA+.5)/rowA-.5)*length*.90,5,3,.004,gold,.027,rear);
  }
  batch(details);
- return {plate,width,depth,parts,center:new THREE.Vector3(0,top+.012,-.022)};
+ return {plate,width,depth,parts,center:new THREE.Vector3(0,top+.012,-.022),rear,
+  anchors:{first:x(812),last:x(812+30*8.65),edgeTip:z(357),edgeShoulder:z(332),bracket:x(1156),pcbTop:top}};
 }

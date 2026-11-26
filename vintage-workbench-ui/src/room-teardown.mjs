@@ -1,4 +1,5 @@
 import {IBM_FDC_CHIPS,buildIbmFdc} from './room-ibm-fdc.mjs';
+import {mountIbm5150Adapter,mountIbm5150Planar} from './room-ibm5150-installed.mjs';
 import {IBM_MDA_CHIPS,buildIbmMda} from './room-ibm-mda.mjs';
 import { SPECTRUM_RF_CHIPS, buildSpectrumRf } from './room-spectrum-rf.mjs';
 import { ATARI_POWER_CHIPS, buildAtariPowerBoard } from './room-atari-power-board.mjs';
@@ -15,6 +16,7 @@ import { NES_SWITCH_CHIPS } from './room-nes-switch-fitted.mjs';
 import { buildNesSwitchBoard } from './room-nes-switch.mjs';
 import {buildDmgLcd06Exhibit, attachDmgLcd06ToLid, DMG_LCD06_CHIPS, DMG_LCD06_INSTALLED_CHIPS} from './room-dmg-lcd06.mjs';
 import {DMG_A2_CHIPS,buildDmgA2Power} from './room-dmg-a2-power.mjs';
+import {buildDmgCpu04Rear} from './room-dmg-cpu04-rear.mjs';
 import {buildDmgCpu06Exhibit, DMG_CPU06_CHIPS} from './room-dmg-cpu06.mjs';
 import { buildDmgJack03Exhibit, buildDmgJack03Installed, JACK03_CHIPS, JACK03_INSTALLED_CHIP } from './room-dmg-jack03.mjs';
 import { buildNesAlpsRF, NES_RF_CHIPS } from './room-nes-rf-optical.mjs';
@@ -128,8 +130,10 @@ export function buildTeardownBoard({id,original,box,roundBox,cylinder,mesh,mat,m
     const exhibit=new THREE.Group();board.add(exhibit);exhibit.visible=false;
     if(photo.key==='ibm-mda'||photo.key==='ibm-fdc'){
       const build=photo.key==='ibm-mda'?buildIbmMda:buildIbmFdc;
-      const {plate,width,depth,parts,center}=build({parent:exhibit,mat,mesh,box,cylinder,batch,floor});
-      const view={photo,group:exhibit,width,depth,surface:plate,center};
+      const card=build({parent:exhibit,mat,mesh,box,cylinder,batch,floor});
+      const {plate,width,depth,parts}=card;
+      const mounted=mountIbm5150Adapter({key:photo.key,card,group:exhibit,planar:views.get('dos'),chassis});
+      const view={photo,group:exhibit,width,depth,surface:plate,installed:true,...mounted};
       for(const [key,part] of parts)chips.set(key,{...part,view});
       views.set(photo.key,view);
       continue;
@@ -201,6 +205,11 @@ export function buildTeardownBoard({id,original,box,roundBox,cylinder,mesh,mat,m
       views.set(photo.key,view);
       continue;
     }
+    if(photo.key==='dmg-cpu04-rear'){
+      const {plate,width,depth,center}=buildDmgCpu04Rear({parent:exhibit,mat,mesh,box,floor,batch});
+      views.set(photo.key,{photo,group:exhibit,width,depth,surface:plate,center});
+      continue;
+    }
     if(photo.key==='dmg-cpu06' || photo.key==='dmg-cpu06-solder'){
       const {plate,width,depth,center,parts}=buildDmgCpu06Exhibit({parent:exhibit,mat,mesh,box,cylinder,floor,solderFace:photo.solderFace});
       const view={photo,group:exhibit,width,depth,surface:plate,center};
@@ -243,14 +252,15 @@ export function buildTeardownBoard({id,original,box,roundBox,cylinder,mesh,mat,m
     // The hand-held reference includes the disconnected power/audio boards
     // and the Atari photo includes white margins. Fit the occupied extents,
     // not the raw image, preserving the photographed relative dimensions.
-    const maxWidth=id==='dos'?w-.30:w-lip*2;
+    const maxWidth=id==='dos'?d-lip*3.5:w-lip*2;
     const width=Math.min(maxWidth,(d-lip*2)*photo.aspect)*.97;
     const depth=width/photo.aspect;
     const primary=views.size===0&&id!=='nes';
-    if(id==='dos')exhibit.position.x=-.145;
+    if(id==='dos')mountIbm5150Planar(exhibit);
     const boardTop=id==='gameboy'?-.037:id==='spectrum'?.032:.054;
     const {plate,chips:parts}=buildBoardMesh({key:photo.key,width,depth,regions:photo.regions,parent:exhibit,mesh,box,cylinder,mat,materials,batch,boardTop,floor:primary?floor:null});
     const view={photo,group:exhibit,width,depth,surface:plate,center:surfacePoint(0,boardTop+.013,0)};
+    if(id==='dos')Object.assign(view,{frameWidth:w,frameDepth:d});
     for(const [key,part] of parts)chips.set(key,{...part,view});
     views.set(photo.key,view);
   }

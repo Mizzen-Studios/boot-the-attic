@@ -1,5 +1,13 @@
 import * as THREE from './vendor/three.module.js';
 
+// Optical centres from the original early planar. Image y increases leftward
+// after installation; IBM numbers slots 1–5 from left when viewed from front.
+export const ibmIsaSlots=[[204,349],[204,425],[204,501],[204,575],[204,652]];
+export const ibmIsaWidthPx=260;
+export const ibmIsaFingersPerSide=31;
+export const ibmIsaContactSpan=.91*(ibmIsaFingersPerSide-1)/ibmIsaFingersPerSide;
+export const ibmIsaHeight=.054;
+
 /**
  * Approximate fitted 1981 planar connector and switch geometry, registered
  * to German's 16–64 KiB specimen. Socket contacts, levers and latches are

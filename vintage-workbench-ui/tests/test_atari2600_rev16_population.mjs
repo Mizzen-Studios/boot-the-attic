@@ -61,3 +61,37 @@ test('mainboard keeps the existing named parts, prior copper and mounted undersi
  assert.ok(hidden&&!hidden.visible&&hidden.children.length===5);
  assert.equal(parent.getObjectByName('teardown-passive-components'),undefined,'legacy geometry is not duplicated');
 });
+
+test('Rev. 16 rear-edge sockets have open recesses and 18 seated controller pins',()=>{
+ const parent=new THREE.Group();
+ const fitted=addAtari2600Population({...base,parent});
+ parent.updateMatrixWorld(true);
+ const checkOpen=(mouth,rayOrigin)=>{
+  const ray=new THREE.Raycaster(rayOrigin,new THREE.Vector3(0,0,1));
+  const hits=[];
+  THREE.Mesh.prototype.raycast.call(mouth,ray,hits);
+  assert.equal(hits.length,0,'front-facing centre is genuinely open');
+ };
+ for(const ref of ['J202','J203']){
+  const socket=fitted.getObjectByName('atari2600-rev16-fitted-'+ref);
+  const mouth=socket.getObjectByName('atari2600-controller-mouth');
+  const pins=socket.children.filter(part=>part.name==='atari2600-controller-contact');
+  assert.ok(mouth.position.z<0&&mouth.geometry.parameters.shapes.holes.length===1);
+  assert.equal(pins.length,9);
+  const levels=[...new Set(pins.map(pin=>pin.position.y))].sort((a,b)=>b-a);
+  assert.deepEqual(levels.map(y=>pins.filter(pin=>pin.position.y===y).length),[5,4]);
+  const halfDepth=pins[0].geometry.parameters.height/2;
+  for(const pin of pins){
+   assert.ok(pin.position.z-halfDepth>mouth.position.z,'pins are inset');
+   assert.ok(pin.position.z+halfDepth<=mouth.position.z+mouth.geometry.parameters.options.depth);
+   assert.equal(pin.rotation.x,Math.PI/2);
+   assert.equal(pin.userData.teardownChip,undefined);
+  }
+  checkOpen(mouth,socket.localToWorld(new THREE.Vector3(0,(levels[0]+levels[1])/2,-1)));
+ }
+ const socket=fitted.getObjectByName('atari2600-rev16-fitted-J201');
+ const sleeve=socket.getObjectByName('atari2600-power-jack-bushing');
+ const contact=socket.getObjectByName('atari2600-power-jack-recess-contact');
+ assert.ok(contact.position.z>sleeve.position.z);
+ checkOpen(sleeve,socket.localToWorld(new THREE.Vector3(0,contact.position.y,-1)));
+});

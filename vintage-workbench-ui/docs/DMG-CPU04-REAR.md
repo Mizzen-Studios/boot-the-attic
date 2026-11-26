@@ -1,0 +1,5 @@
+# DMG-CPU-04 solder-side view
+
+Detached view of the selected Game Boy board revision (October 1990 Unit #1, stamp 010-0007 W) with its copper shield installed. Approximate fitted shield outline and four shield openings, seven visible board openings, the flex connector housing with 21 exposed contacts and 87 observed solder body candidates including the staggered cartridge connector row. No reverse-facing parts are shown as part of the mounted assembly; this optional service view is separate. The optical tracks around the shield are an approximation of visible solder-mask contrast, not a routing proof. No hidden copper or through-layer net inferred. The photo itself is not displayed.
+
+Source: [DMG Unit #1 by Gekkio](https://gbhwdb.gekkio.fi/consoles/dmg/gekkio-1.html), [rear photograph](https://gbhwdb.gekkio.fi/static/dmg/gekkio-1_04_mainboard_back.jpg), [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). The tracing, optical adaptation and photo-derived coordinates use the same licence. Reproduction: python tools/pack_dmg_cpu04_rear.py rear.jpg src/teardown-pcb/dmg-cpu04-observed-rear.png. The pinned photo digest rejects wrong specimens and faces.

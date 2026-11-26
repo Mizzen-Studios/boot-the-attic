@@ -18,6 +18,58 @@ const proxyHeight = Object.freeze({
   'rf-box':70,dip8:12,'small-board':11,to220:12,trimmer:35,electrolytic:34,to92:16,crystal:18,coil:25,
 });
 
+// Counterclockwise X/Y perimeter opening, narrowed on the lower edge. The
+// rear of the machine is negative Z in the component-side optical frame.
+function addRearRecess({parent,outline,opening,depth,faceZ,material,name}){
+  const path=(Contour,points)=>{
+    const contour=new Contour();
+    points.forEach(([x,y],i)=>contour[i?'lineTo':'moveTo'](x,y));
+    contour.closePath();
+    return contour;
+  };
+  const perimeter=path(THREE.Shape,outline);
+  perimeter.holes.push(path(THREE.Path,[...opening].reverse()));
+  const shell=new THREE.Mesh(new THREE.ExtrudeGeometry(perimeter,{depth,bevelEnabled:false}),material);
+  shell.name=name;
+  shell.position.z=faceZ;
+  parent.add(shell);
+}
+
+function drawControllerSocket({n,w,h,d,dark,contact,block,stack}){
+  const socketWidth=w*.595, centre=h*.52, faceZ=-d*.5, recess=d*.24;
+  const trap=(halfWidth,halfHeight)=>[
+    [-halfWidth*.74,centre-halfHeight],[halfWidth*.74,centre-halfHeight],
+    [halfWidth,centre+halfHeight],[-halfWidth,centre+halfHeight],
+  ];
+  block(w*.94,h*.70,d*.75,0,h*.35,d*.115,dark,n);
+  addRearRecess({parent:n,outline:trap(socketWidth*.5,h*.43),opening:trap(socketWidth*.423,h*.31),
+    depth:recess,faceZ,material:dark,name:'atari2600-controller-mouth'});
+  // Nine metal pins, viewed from the outside: five over four. No guessed
+  // pin labels or nets. Tips stop just behind the socket mouth.
+  for(const [count,row] of [[5,1],[4,-1]])for(let j=0;j<count;j++){
+    const pin=stack(socketWidth*.023,recess*.82,(j-(count-1)/2)*socketWidth*.144,
+      centre+row*h*.143,faceZ+recess*.575,contact,n);
+    pin.rotation.x=Math.PI/2;
+    pin.name='atari2600-controller-contact';
+  }
+}
+
+function drawPowerJack({n,w,h,d,dark,steel,contact,block,stack}){
+  block(w,h*.78,d*.78,0,h*.39,d*.11,dark,n);
+  // The original rear jack has a projecting metal bushing around the plug
+  // opening. Keep it open rather than capping it with a solid cylinder.
+  const radius=w*.33,depth=d*.46,faceZ=-d*.63;
+  const circle=r=>Array.from({length:24},(_,i)=>{
+    const a=i*Math.PI/12;
+    return [r*Math.cos(a),h*.48+r*Math.sin(a)];
+  });
+  addRearRecess({parent:n,outline:circle(radius),opening:circle(radius*.60),
+    depth,faceZ,material:steel,name:'atari2600-power-jack-bushing'});
+  const recessContact=stack(radius*.50,depth*.075,0,h*.48,faceZ+depth*.86,contact,n);
+  recessContact.rotation.x=Math.PI/2;
+  recessContact.name='atari2600-power-jack-recess-contact';
+}
+
 /** Build one static, batched set of photo-located rough packages.
  * No named study component or original copper layer is rebuilt here.
  */
@@ -76,8 +128,7 @@ export function addAtari2600Population({width,depth,boardTop,parent,box,cylinder
       block(w,h*.49,d,0,h*.245,0,dark,n);
       block(w*.25,h*.65,d*.54,0,h*.78,-d*.15,rubber,n);
     }else if(kind==='de9'){
-      block(w,h*.55,d*.59,0,h*.275,-d*.20,dark,n);
-      block(w*.58,h*.86,d*.63,0,h*.43,d*.13,rubber,n);
+      drawControllerSocket({n,w,h,d,dark,contact:tin,block,stack});
     }else if(kind==='dip8'){
       block(w*.88,h,d,0,h/2,0,dark,n);
       for(const side of [-1,1])for(let j=0;j<4;j++)
@@ -86,8 +137,7 @@ export function addAtari2600Population({width,depth,boardTop,parent,box,cylinder
       block(w,h,d,0,h/2,0,steel,n);
       block(w*.98,h*.072,d*.98,0,h*.994,0,tin,n);
     }else if(kind==='power-jack'){
-      block(w,h*.78,d,0,h*.39,0,dark,n);
-      const collar=stack(w*.35,d*.34,0,h*.55,-d*.54,steel,n);collar.rotation.x=Math.PI/2;
+      drawPowerJack({n,w,h,d,dark,steel,contact:tin,block,stack});
     }else if(kind==='rf-jack'||kind==='trimmer'||kind==='coil'||kind==='electrolytic'){
       const radius=Math.min(w,d)*.49;
       if(kind==='trimmer')block(w,h*.40,d,0,h*.2,0,fr4,n);

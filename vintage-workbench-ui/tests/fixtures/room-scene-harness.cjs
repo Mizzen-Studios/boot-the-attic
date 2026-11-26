@@ -13,6 +13,7 @@ module.exports=async function loadSceneHarness(check=assert.ok){
   const {addC64ObservedCassetteTails}=await loadModule('src/room-c64-cassette-tails.mjs');
   const {addSpectrumOpticalFront}=await loadModule('src/room-spectrum-optical-front.mjs');
   const {addSpectrumObservedSupport}=await loadModule('src/room-spectrum-observed-support.mjs');
+  const {buildSpectrumKeyboardMembrane}=await loadModule('src/room-spectrum-keyboard-membrane.mjs');
   const {addSpectrumFittedHardware}=await loadModule('src/room-spectrum-fitted-hardware.mjs');
   const {addDmgCpu04Population}=await loadModule('src/room-dmg-cpu04-population.mjs');
   const {addSpectrumObservedFrontCopper}=await loadModule('src/room-spectrum-front-copper.mjs');
@@ -21,6 +22,7 @@ module.exports=async function loadSceneHarness(check=assert.ok){
   const {buildNesCpu07RearView}=await loadModule('src/room-nes-cpu07-rear.mjs');
   const {buildNesInstalled}=await loadModule('src/room-nes-installed.mjs');
   const {addC64PackageSockets,buildC64HardwareShell}=await loadModule('src/room-c64-fitted-hardware.mjs');
+  const {mountIbm5150Adapter,mountIbm5150Planar}=await loadModule('src/room-ibm5150-installed.mjs');
   const {IBM_FDC_CHIPS,buildIbmFdc}=await loadModule('src/room-ibm-fdc.mjs');
   const {IBM_MDA_CHIPS,buildIbmMda}=await loadModule('src/room-ibm-mda.mjs');
   const {SPECTRUM_RF_CHIPS,buildSpectrumRf,SpectrumRfInstalledAspect,SpectrumRfStudyAspect}=await loadModule('src/room-spectrum-rf.mjs');
@@ -28,7 +30,7 @@ module.exports=async function loadSceneHarness(check=assert.ok){
   const {mountAtariInstalledBoards,atariDuplicateMemoryPhotos}=await loadModule('src/room-atari-installed.mjs');
   const {buildAtariRfBView}=await loadModule('src/room-atari-rf-b.mjs');
   const {addAtari2600OpticalSurface,buildAtari2600RearView}=await loadModule('src/room-atari2600-optical.mjs');
-  const {addIbm5150Fittings}=await loadModule('src/room-ibm5150-fittings.mjs');
+  const {addIbm5150Fittings,ibmIsaSlots,ibmIsaWidthPx,ibmIsaFingersPerSide,ibmIsaHeight}=await loadModule('src/room-ibm5150-fittings.mjs');
   const {addIbm5150Optical}=await loadModule('src/room-ibm5150-optical.mjs');
   const {addAtariMainboardOptical}=await loadModule('src/room-atari-mainboard-optical.mjs');
   const {addAtariCpuOptical,addAtariCardOptical}=await loadModule('src/room-atari-cpu-optical.mjs');
@@ -38,8 +40,10 @@ module.exports=async function loadSceneHarness(check=assert.ok){
   const {buildAtariRamOptical}=await loadModule('src/room-atari-ram-optical.mjs');
   const {buildDmgLcd06Exhibit,attachDmgLcd06ToLid,DMG_LCD06_CHIPS,DMG_LCD06_INSTALLED_CHIPS}=await loadModule('src/room-dmg-lcd06.mjs');
   const {DMG_A2_CHIPS,buildDmgA2Power}=await loadModule('src/room-dmg-a2-power.mjs');
+  const {buildDmgCpu04Rear}=await loadModule('src/room-dmg-cpu04-rear.mjs');
   const {buildDmgCpu06Exhibit,DMG_CPU06_CHIPS}=await loadModule('src/room-dmg-cpu06.mjs');
   const {buildDmgJack03Exhibit,buildDmgJack03Installed,JACK03_CHIPS,JACK03_INSTALLED_CHIP}=await loadModule('src/room-dmg-jack03.mjs');
+  const {addC64ConnectorPanel}=await loadModule('src/room-c64-connector-panel.mjs');
   const {addAtari2600Population,addAtari2600BroadCopper}=await loadModule('src/room-atari2600-population.mjs');
   const {addSpectrumObservedPassives}=await loadModule('src/room-spectrum-observed-passives.mjs');
   const {buildNesCpu07Components}=await loadModule('src/room-nes-cpu07-components.mjs');
@@ -91,7 +95,7 @@ module.exports=async function loadSceneHarness(check=assert.ok){
     const container = { clientWidth: width, clientHeight: height, children: [], appendChild(c) { this.children.push(c); } };
     const queuedPhotos=[];
     const document = { createElement(tag) { if(tag==='img')return {set src(value){this.loaded=value;if(options.delayPhotos)queuedPhotos.push(this);else this.onload?.();}}; assert.equal(tag, 'canvas'); return canvas(); } };
-    const context = vm.createContext({ atob,IBM_FDC_CHIPS,buildIbmFdc,SPECTRUM_RF_CHIPS,buildSpectrumRf,SpectrumRfInstalledAspect,SpectrumRfStudyAspect,DMG_A2_CHIPS,buildDmgA2Power,buildNesInstalled,addC64PackageSockets,buildC64HardwareShell,IBM_MDA_CHIPS,buildIbmMda,ATARI_POWER_CHIPS,buildAtariPowerBoard,mountAtariInstalledBoards,atariDuplicateMemoryPhotos,buildAtariRfBView,addAtariCardOptical,atariOsOutline,atariOsHoles,atariOsSize,atariOsCopperBits,atariOsParts,atariOsFingers,addIbm5150Fittings, buildNesAlpsRF, NES_RF_CHIPS,addAtariMainboardOptical,buildDmgCpu06Exhibit,DMG_CPU06_CHIPS,buildDmgLcd06Exhibit,attachDmgLcd06ToLid,DMG_LCD06_CHIPS,DMG_LCD06_INSTALLED_CHIPS,addNesSwitchPopulation,NES_SWITCH_CHIPS,addAtari2600OpticalSurface,buildAtari2600RearView,addAtariCpuOptical,atariCpuOutline, addSpectrumOpticalFront, addSpectrumObservedSupport, addSpectrumFittedHardware, spectrumPhotoTrunk, spectrumObservedPassives, addNesCpu07OpticalSurface, addC64ReplicaScene, buildC64ReplicaRearView, buildNesCpu07Components, addSpectrumObservedPassives, addAtari2600Population, addAtari2600BroadCopper, buildAtariRamOptical, buildDmgJack03Exhibit, buildDmgJack03Installed, JACK03_CHIPS, JACK03_INSTALLED_CHIP, addIbm5150Optical, ibmSupportPackages, ibmObservedPassives, ibmIsaCopper, buildNesCpu07RearView, buildAtariMemoryGuide, addAtari2600ObservedRearTracks, addC64ObservedTopContacts, addC64ObservedCassetteTails, addSpectrumObservedFrontCopper, addDmgCpu04Population, ATARI800_MACHINE_KEYS:atariMedia.ATARI800_MACHINE_KEYS,C64_KEYS:c64Format.C64_KEYS,SPECTRUM_KEYS:spectrumFormat.SPECTRUM_KEYS,C64_WIDTH:c64Format.C64_WIDTH, C64_HEIGHT:c64Format.C64_HEIGHT, THREE: { ...THREE, WebGLRenderer: Renderer }, document,
+    const context = vm.createContext({ addC64ConnectorPanel, atob,buildSpectrumKeyboardMembrane,IBM_FDC_CHIPS,buildIbmFdc,SPECTRUM_RF_CHIPS,buildSpectrumRf,SpectrumRfInstalledAspect,SpectrumRfStudyAspect,DMG_A2_CHIPS,buildDmgA2Power,buildNesInstalled,addC64PackageSockets,buildC64HardwareShell,IBM_MDA_CHIPS,buildIbmMda,ATARI_POWER_CHIPS,buildAtariPowerBoard,mountAtariInstalledBoards,atariDuplicateMemoryPhotos,buildAtariRfBView,addAtariCardOptical,atariOsOutline,atariOsHoles,atariOsSize,atariOsCopperBits,atariOsParts,atariOsFingers,mountIbm5150Adapter,mountIbm5150Planar,ibmIsaSlots,ibmIsaWidthPx,ibmIsaFingersPerSide,ibmIsaHeight,addIbm5150Fittings, buildNesAlpsRF, NES_RF_CHIPS,addAtariMainboardOptical,buildDmgCpu04Rear,buildDmgCpu06Exhibit,DMG_CPU06_CHIPS,buildDmgLcd06Exhibit,attachDmgLcd06ToLid,DMG_LCD06_CHIPS,DMG_LCD06_INSTALLED_CHIPS,addNesSwitchPopulation,NES_SWITCH_CHIPS,addAtari2600OpticalSurface,buildAtari2600RearView,addAtariCpuOptical,atariCpuOutline, addSpectrumOpticalFront, addSpectrumObservedSupport, addSpectrumFittedHardware, spectrumPhotoTrunk, spectrumObservedPassives, addNesCpu07OpticalSurface, addC64ReplicaScene, buildC64ReplicaRearView, buildNesCpu07Components, addSpectrumObservedPassives, addAtari2600Population, addAtari2600BroadCopper, buildAtariRamOptical, buildDmgJack03Exhibit, buildDmgJack03Installed, JACK03_CHIPS, JACK03_INSTALLED_CHIP, addIbm5150Optical, ibmSupportPackages, ibmObservedPassives, ibmIsaCopper, buildNesCpu07RearView, buildAtariMemoryGuide, addAtari2600ObservedRearTracks, addC64ObservedTopContacts, addC64ObservedCassetteTails, addSpectrumObservedFrontCopper, addDmgCpu04Population, ATARI800_MACHINE_KEYS:atariMedia.ATARI800_MACHINE_KEYS,C64_KEYS:c64Format.C64_KEYS,SPECTRUM_KEYS:spectrumFormat.SPECTRUM_KEYS,C64_WIDTH:c64Format.C64_WIDTH, C64_HEIGHT:c64Format.C64_HEIGHT, THREE: { ...THREE, WebGLRenderer: Renderer }, document,
       window: { devicePixelRatio: 3, matchMedia: query => query.includes('prefers-reduced-motion') ? media : {matches:!!options.compact}, addEventListener:(type,fn)=>windowListeners.set(type,fn), removeEventListener:(type,fn)=>{if(windowListeners.get(type)===fn)windowListeners.delete(type);} },
       ResizeObserver: options.noResizeObserver ? undefined : class { constructor(fn) { this.callback = fn; observer = this; } observe(c) { this.target = c; } disconnect() { this.disconnected = true; } },
       requestAnimationFrame(fn) { const id = ++rafId; callbacks.set(id, fn); return id; },

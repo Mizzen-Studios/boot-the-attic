@@ -4,7 +4,7 @@ import {fdcMaskBits,fdcMaskSize,fdcMaskPixelCount} from './ibm-fdc-route-data.mj
 
 export const IBM_FDC_CHIPS=[
  ['fdc-controller','NEC μPD765A · Diskette controller','Diskette controller','Runs drive commands to seek, read, write and format media. The adapter also supplies the timing and drive selection circuitry.'],
- ['fdc-internal','Internal cable edge','Internal diskette connection','The internal ribbon connects up to two drives. This card is shown separately from the system unit.'],
+ ['fdc-internal','Internal cable edge','Internal diskette connection','The internal ribbon connects up to two drives. IBM recommended the slot nearest the drive to keep the cable run short.'],
  ['fdc-external','External D-sub connector','External diskette connection','The bracket exposes a different connector for external drives. It is not the parallel printer port.'],
 ];
 const outline=[[48,24],[903,13],[908,388],[849,390],[848,419],[542,421],[541,396],[49,400],[49,273],[12,272],[13,100],[47,99]];
@@ -28,6 +28,7 @@ export function buildIbmFdc({parent,mat,mesh,box,cylinder,batch,floor}){
  copper.name='ibm-fdc-optical-front';copper.rotation.x=-Math.PI/2;copper.raycast=()=>{};
  copper.castShadow=copper.receiveShadow=false;
  const details=new THREE.Group();parent.add(details);
+ const rear=new THREE.Group();rear.name='ibm-fdc-rear-hardware';parent.add(rear);
  const C={black:mat('#242b28'),silver:mat('#aea99a',{metalness:.45}),gold:mat('#b99a51',{metalness:.51}),
   cream:mat('#d2c6ac'),amber:mat('#af812a'),red:mat('#a74a37'),steel:mat('#8c8e83',{metalness:.52})};
  const B=(i,j,w,d,h,c,dy=h/2,group=details)=>box(w*u,h,d*v,x(i),top+dy,z(j),C[c],group);
@@ -35,13 +36,13 @@ export function buildIbmFdc({parent,mat,mesh,box,cylinder,batch,floor}){
  const parts=new Map();
  function mark(key,i,j,w,d,h,body){
   body.name='teardown-chip-'+key;body.userData.teardownChip=key;
-  const hit=box(w*u*.72,.002,d*v*.72,x(i),top+h+.002,z(j),mat('#000',{visible:false}),parent);
+  const hit=box(w*u*.72,.002,d*v*.72,x(i),top+h+.002,z(j),mat('#000',{visible:false}),body.parent);
   hit.name='teardown-region-'+key;hit.userData.teardownChip=key;hit.castShadow=hit.receiveShadow=false;
   const a=x(i),b=z(j),a0=w*u*.54,b0=d*v*.54,y=top+h+.006;
   const backing=new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints(
    [[a-a0,y,b-b0],[a+a0,y,b-b0],[a+a0,y,b+b0],[a-a0,y,b+b0]].map(q=>new THREE.Vector3(...q))),
    new THREE.LineBasicMaterial({color:'#ffd77d',depthTest:false,toneMapped:false}));
-  backing.visible=false;backing.raycast=()=>{};parent.add(backing);parts.set(key,{body,backing});
+  backing.visible=false;backing.raycast=()=>{};body.parent.add(backing);parts.set(key,{body,backing});
  }
  for(const [j,row] of dipRows)for(const i of row){
   B(i,j,20,65,.012,'black').userData.fdcFitted='body';
@@ -57,10 +58,11 @@ export function buildIbmFdc({parent,mat,mesh,box,cylinder,batch,floor}){
  for(let i=0;i<17;i++)B(30,109+i*9.65,30,6,.002,'gold',.003).name='ibm-fdc-internal-finger';
  mark('fdc-internal',29,186,29,168,.005,internal);
  for(let i=0;i<31;i++)B(549+i*9.58,402,6.7,24,.001,'gold',.001).name='ibm-fdc-isa-finger';
- for(const [i,j,w,d,h] of [[940,252,14,267,.038],[946,57,17,55,.036],[946,422,13,122,.035],[962,30,45,12,.034]])B(i,j,w,d,h,'steel');
- const external=B(903,253,72,217,.022,'black',.018,parent);external.userData.contactCount=37;
- for(const [row,count] of [[0,19],[1,18]])for(let i=0;i<count;i++)B(886+row*13,158+(i+(row?.5:0))*10.5,6,3,.004,'gold',.031);
+ for(const [i,j,w,d,h] of [[940,252,14,267,.038],[946,57,17,55,.036],[946,422,13,122,.035],[962,30,45,12,.034]])B(i,j,w,d,h,'steel',h/2,rear);
+ const external=B(903,253,72,217,.022,'black',.018,rear);external.userData.contactCount=37;
+ for(const [row,count] of [[0,19],[1,18]])for(let i=0;i<count;i++)B(886+row*13,158+(i+(row?.5:0))*10.5,6,3,.004,'gold',.031,rear);
  mark('fdc-external',903,253,72,217,.033,external);
  batch(details);
- return {plate,width,depth,parts,center:new THREE.Vector3(0,top+.014,-.009)};
+ return {plate,width,depth,parts,center:new THREE.Vector3(0,top+.014,-.009),rear,
+  anchors:{first:x(549),last:x(549+30*9.58),edgeTip:z(421),edgeShoulder:z(390),bracket:x(940),pcbTop:top}};
 }

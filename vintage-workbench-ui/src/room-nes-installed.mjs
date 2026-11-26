@@ -1,5 +1,6 @@
 import * as THREE from './vendor/three.module.js';
 import {buildNesCpu07RearView} from './room-nes-cpu07-rear.mjs';
+import {buildNesLowerShield} from './room-nes-lower-shield.mjs';
 import {buildNesAlpsRF} from './room-nes-rf-optical.mjs';
 
 /** Installed cutaway, referenced to Nintendo's front-loader assembly and CPU-07 donor.
@@ -19,7 +20,7 @@ export function buildNesInstalled({sourceView,parent,mesh,box,cylinder,mat,floor
 
  // The lower shield, separate plate mounting bosses and screws remain fixed
  // in the base. Derive each boss center from the laminate's existing holes.
- box(.56,.004,.346,-.040,floor+.007,-.024,mat('#a5a6a0',{metalness:.40,roughness:.65}),parent).name='nes-installed-lower-shield';
+ buildNesLowerShield({parent,mesh,box,mat,width:fit.width,depth:fit.depth,offsetZ:laminate.position.z,floor});
  const mounts=new THREE.Group();mounts.name='teardown-pcb-mounts';parent.add(mounts);
  const post=mat('#6a6964'),head=mat('#ada99e',{metalness:.59,roughness:.49});
  const stand=top-thickness-floor;

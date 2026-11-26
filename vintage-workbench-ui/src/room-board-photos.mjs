@@ -72,6 +72,12 @@ export const BOARD_PHOTOS={
    note:'Detached rear face shows the bias circuit, contrast wheel, passives and six soldered wire links. Hidden rear copper is not included.',
   },
   {
+   key:'dmg-cpu04-rear',aspect:.514/.503,title:'CPU-04 underside (detached)',heading:'DMG-CPU-04 · Unit #1 underside',
+   source:'https://gbhwdb.gekkio.fi/consoles/dmg/gekkio-1.html',author:'Gekkio · Unit #1',license:SA4,solderFace:true,
+   regions:{},
+   note:'Detached view of the installed board revision. The copper shield stays in place; only visible route fragments, joints and the ribbon socket are modelled.',
+  },
+  {
    key:'dmg-cpu06',aspect:.514/.503,title:'CPU-06 components',heading:'DMG-CPU-06 · Fitted mainboard',
    source:'https://gbhwdb.gekkio.fi/consoles/dmg/G24364283.html',
    author:'Gekkio · G24364283 fitted reference',license:SA4,
@@ -147,16 +153,16 @@ export const BOARD_PHOTOS={
  dos:[{...photo('dos','IBM 5150 16–64 KB planar',960/687,'German','IBM_PC_Motherboard_(1981).jpg',SA3,{
   cpu:[.086,.277,.256,.332],pic:[.147,.378,.252,.427],timer:[.515,.298,.620,.338],
   ram:[.633,.451,.955,.920],rom:[.517,.406,.633,.924],slots:[.065,.485,.355,.975],
- }),note:'IBM 5150 early planar study. Photo-located 3D parts and approximate visible traces on the component face. Solder-side and buried routing are not shown.'},{
-  key:'ibm-mda',aspect:1200/426,title:'Monochrome adapter (detached)',heading:'IBM Monochrome Display and Printer Adapter',
+ }),note:'IBM 5150 early planar, with IBM’s recommended display and diskette card placement. Photo-located 3D parts and approximate visible traces on the component face. Solder-side and buried routing are not shown.'},{
+  key:'ibm-mda',aspect:1200/426,title:'Monochrome adapter · slot 2',heading:'IBM Monochrome Display and Printer Adapter',
   source:'https://commons.wikimedia.org/wiki/File:IBM_PC_Original_Monochrome_Display_and_Parallel_Printer_Adapter.jpg',
   author:'German',license:SA3,regions:{'mda-crtc':[],'mda-bracket':[],'mda-edge':[]},
-  note:'Detached expansion card. Approximate fitted parts and visible front routes follow the original donor. The underside and hidden tracks are not shown.',
+  note:'Installed in IBM’s recommended slot 2. Approximate fitted parts and visible front routes follow the original donor. The underside and hidden tracks are not shown.',
  },{
-  key:'ibm-fdc',aspect:1000/512,title:'Diskette adapter (detached)',heading:'IBM 5¼-inch Diskette Drive Adapter',
+  key:'ibm-fdc',aspect:1000/512,title:'Diskette adapter · slot 5',heading:'IBM 5¼-inch Diskette Drive Adapter',
   source:'https://commons.wikimedia.org/wiki/File:IBM_PC_Original_5.25_Diskette_Drive_Adapter.jpg',
   author:'German',license:SA3,regions:{'fdc-controller':[],'fdc-internal':[],'fdc-external':[]},
-  note:'Detached expansion card. Fitted packages, connectors and visible trace corridors are approximate. Hidden or reverse tracks are not shown.',
+  note:'Installed nearest the IBM diskette drive, in slot 5. Fitted packages, connectors and visible trace corridors are approximate. Hidden or reverse tracks are not shown.',
  }],
  atari:[
   {...photo('atari','Atari 800 motherboard',500/671,evan,'Atari-800-Motherboard-Flat-Top.jpg',PD,{

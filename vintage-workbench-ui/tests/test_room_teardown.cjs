@@ -89,6 +89,20 @@ const assert=require('node:assert/strict');
    const lid=board.getObjectByName('teardown-lifted-shell');
    assert.ok(floor?.isMesh&&walls.geometry.parameters.shapes.holes.length===1,'lower case has a solid floor and an open cavity');
    assert.ok(Math.hypot(lid.position.x,lid.position.z)>.45,'removed cover clears the board instead of hinging at its edge');
+   if(id==='spectrum'){
+    const membrane=lid.getObjectByName('spectrum-keyboard-membrane');
+    assert.ok(membrane?.userData.coverSideOnly,'membrane travels with the removed keyboard shell');
+    assert.equal(pcb.parent.getObjectByName(membrane.name),undefined,'no duplicate membrane mounted on PCB');
+    for(const [part,contacts] of [['kb1',5],['kb2',8]]){
+     const tail=membrane.getObjectByName('spectrum-keyboard-membrane-'+part);
+     const socket=pcb.parent.getObjectByName(tail.userData.socket);
+     assert.ok(tail.userData.isDetached);
+     assert.equal(tail.children.filter(o=>o.name==='spectrum-flex-contact').length,contacts);
+     assert.equal(socket.userData.contactCount,contacts);
+     assert.ok(tail.children.find(o=>o.name==='spectrum-flex-substrate').isMesh);
+     assert.ok(tail.children.every(o=>o.raycast()===undefined));
+    }
+   }
    const installedNes=id==='nes'?board.getObjectByName('nes-cpu07-mounted-laminate'):null;
    const mounts=(installedNes?.parent??pcb.parent).getObjectByName('teardown-pcb-mounts');
    const standoffs=mounts.children.filter(o=>o.name==='teardown-standoff');
@@ -244,7 +258,7 @@ const assert=require('node:assert/strict');
       assert.ok(Math.abs(projected.x)<1&&Math.abs(projected.y)<1&&Math.abs(projected.z)<1,'detached part in view');
       e.api.selectTeardownChip(key);
       assert.equal(changes.at(-1).selected,key,'detached component list selection');
-      assert.ok(((view.key.startsWith('nes-rf-')||view.key==='ibm-mda'||view.key==='ibm-fdc')?plate.parent:view.key.startsWith('dmg-a2-')?plate.parent:view.key==='dmg-jack03-installed'?plate.parent.parent:mesh.parent.parent).children.some(o=>o.isLineLoop&&o.visible),'detached component is highlighted');
+      assert.ok(((view.key.startsWith('nes-rf-')||view.key==='ibm-mda'||view.key==='ibm-fdc')?(view.key.startsWith('ibm-')?mesh.parent:plate.parent):view.key.startsWith('dmg-a2-')?plate.parent:view.key==='dmg-jack03-installed'?plate.parent.parent:mesh.parent.parent).children.some(o=>o.isLineLoop&&o.visible),'detached component is highlighted');
       assert.equal(e.physicalKeys.length,0);
       continue;
      }

@@ -1,3 +1,4 @@
+import { addC64ConnectorPanel } from './room-c64-connector-panel.mjs';
 import { addC64PackageSockets, buildC64HardwareShell } from './room-c64-fitted-hardware.mjs';
 import * as THREE from './vendor/three.module.js';
 import { addAtari2600OpticalSurface } from './room-atari2600-optical.mjs';
@@ -14,7 +15,7 @@ import {atariOsOutline,atariOsHoles,atariOsSize,atariOsCopperBits,atariOsParts,a
 import {atariCpuOutline} from './atari800-cpu-optical-data.mjs';
 import { buildAtariRamOptical } from "./room-atari-ram-optical.mjs";
 import { addAtari2600ObservedRearTracks } from './room-atari2600-rear-tracks.mjs';
-import { addIbm5150Fittings } from './room-ibm5150-fittings.mjs';
+import { addIbm5150Fittings, ibmIsaSlots, ibmIsaWidthPx, ibmIsaFingersPerSide, ibmIsaHeight } from './room-ibm5150-fittings.mjs';
 import { ibmSupportPackages } from './room-ibm5150-population.mjs';
 import { spectrumPhotoTrunk } from './room-spectrum-photo-trunk-data.mjs';
 import { spectrumObservedPassives } from './room-spectrum-observed-passives-data.mjs';
@@ -102,7 +103,7 @@ const ibmBodyPlacements={
   [[881,328],[881,357],[881,386],[881,415],[881,444],[880,474],[880,506],[879,535],[879,614]],
  ],
  roms:[[552,609],[550,530],[551,469],[552,413],[553,357],[552,303]],
- isa:[[204,349],[204,425],[204,501],[204,575],[204,652]],
+ isa:ibmIsaSlots,
 };
 export function buildBoardMesh({key,width,depth,regions,parent,mesh,box,cylinder,mat,materials,batch,boardTop=.067,floor=null}){
  const thickness=Math.min(width,depth)*.027;
@@ -132,6 +133,7 @@ export function buildBoardMesh({key,width,depth,regions,parent,mesh,box,cylinder
  if(key==='c64'){
   addC64ReplicaScene({width,depth,boardTop,parent,materials});
   addC64PackageSockets({width,depth,boardTop,parent,box,mat,batch});
+  addC64ConnectorPanel({width,depth,boardTop,parent,mesh,box,cylinder,mat});
   const enclosure=new THREE.Group();enclosure.name='c64-rear-connector-and-rf';parent.add(enclosure);
   enclosure.position.y=boardTop;
   for(const kind of ['c64-rf-can','c64-expansion-can'])buildC64HardwareShell({kind,width,depth,parent:enclosure,mesh,box,mat});
@@ -198,10 +200,10 @@ export function buildBoardMesh({key,width,depth,regions,parent,mesh,box,cylinder
   }else if(key==='dos'&&Object.hasOwn(ibmBodyPlacements,descriptor)){
    const contact=mat('#343637',{roughness:.84});
    const positions=descriptor==='banks'?ibmBodyPlacements.banks.flat():ibmBodyPlacements[descriptor];
-   const [pixelW,pixelD]=descriptor==='banks'?[62,20]:descriptor==='roms'?[94,39]:[260,31];
+   const [pixelW,pixelD]=descriptor==='banks'?[62,20]:descriptor==='roms'?[94,39]:[ibmIsaWidthPx,31];
    const bw=pixelW*width/960,bd=pixelD*depth/687,isa=descriptor==='isa';
-   const pins=descriptor==='banks'?8:descriptor==='roms'?14:31;
-   const socketHeight=unit*.012,packageHeight=unit*.024,connectorHeight=unit*.054;
+   const pins=descriptor==='banks'?8:descriptor==='roms'?14:ibmIsaFingersPerSide;
+   const socketHeight=unit*.012,packageHeight=unit*.024,connectorHeight=unit*ibmIsaHeight;
    top=isa?connectorHeight:socketHeight+packageHeight;
    for(const [i,[px,py]] of positions.entries()){
     const [wx,wz]=point(px/960,py/687),x=wx-f.x,z=wz-f.z;
@@ -267,9 +269,31 @@ export function buildBoardMesh({key,width,depth,regions,parent,mesh,box,cylinder
    const bw=b/columns*(bank?.78:.84),bd=c/rows*(bank?.79:.84);
    for(let i=0;i<count;i++){
     const x=((i%columns+.5)/columns-.5)*b,z=((Math.floor(i/columns)+.5)/rows-.5)*c;
+    const row=Math.max(2,Math.round(pins/(qfp?4:2))),alongX=bw>=bd||qfp;
+    if(key==='atari-cpu'){
+     const socketHeight=top*.24, chipHeight=top-socketHeight;
+     const socket=mat('#151a17',{roughness:.75});
+     box(bw*1.06,socketHeight,bd*1.06,x,socketHeight/2,z,socket,detail)
+      .name='atari-processor-socket-'+id;
+     const processor=box(bw,chipHeight,bd,x,socketHeight+chipHeight/2,z,black,a);
+     body??=processor;
+     if(id)processor.userData.teardownChip=id;
+     processor.userData.atariProcessorSocket={height:socketHeight,contacts:row*2};
+     for(const side of [-1,1])for(let n=0;n<row;n++){
+      const k=(n+.5)/row-.5;
+      const [lx,lz]=alongX?[x+k*bw,z+side*bd*.54]:[x+side*bw*.54,z+k*bd];
+      const [lw,ld]=alongX?[bw*.025,bd*.105]:[bw*.105,bd*.025];
+      const leg=box(lw,top*.42,ld,lx,top*.29,lz,pin,detail);
+      leg.name='atari-processor-contact-'+id;
+      // A separately raised shoulder traces the visible bend into the
+      // package wall; the darker socket remains beneath the row.
+      const [sx,sz]=alongX?[lx,z+side*bd*.495]:[x+side*bw*.495,lz];
+      box(alongX?lw:lw*1.35,top*.11,alongX?ld*1.35:ld,sx,top*.54,sz,pin,detail);
+     }
+     continue;
+    }
     const packageMesh=box(bw,top,bd,x,top/2,z,black,a);body??=packageMesh;
     if(id)packageMesh.userData.teardownChip=id;
-    const row=Math.max(2,Math.round(pins/(qfp?4:2))),alongX=bw>=bd||qfp;
     if(row<=40)for(const side of [-1,1])for(let n=0;n<row;n++){
      const k=(n+.5)/row-.5;
      if(alongX)box(bw/row*.56,unit*.010,bd*.16,x+k*bw,top*.26,z+side*bd*.55,pin,detail);

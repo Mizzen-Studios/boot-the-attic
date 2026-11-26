@@ -139,10 +139,16 @@ room.querySelector('canvas').addEventListener('webglcontextlost',()=>window.erro
  await page.locator('#teardownClose').tap();
  await page.evaluate(()=>window.room.setMachine('dos'));
  await page.locator('#teardownOpen').tap();
- await page.getByRole('button',{name:'Monochrome adapter (detached)',exact:true}).tap();
+ await page.getByRole('button',{name:'Monochrome adapter · slot 2',exact:true}).tap();
  await page.waitForFunction(()=>window.last?.view==='ibm-mda');
  await page.getByRole('button',{name:/MC6845P/}).tap();
  assert.match(await page.locator('#teardownChipInfo').textContent(),/monochrome text/);
+ await page.getByRole('button',{name:'Diskette adapter · slot 5',exact:true}).tap();
+ await page.waitForFunction(()=>window.last?.view==='ibm-fdc');
+ await page.getByRole('button',{name:/μPD765A/}).tap();
+ assert.match(await page.locator('#teardownChipInfo').textContent(),/seek, read, write and format/);
+ await page.getByRole('button',{name:'Back to assembly',exact:true}).tap();
+ await page.waitForFunction(()=>window.last?.view==='dos'&&window.last?.level==='open');
  assert.deepEqual(errors,[]);
  assert.deepEqual(await page.evaluate(()=>window.errors),[]);
  console.log('PASS Spectrum fitted and comparison RF, plus IBM monochrome adapter');
