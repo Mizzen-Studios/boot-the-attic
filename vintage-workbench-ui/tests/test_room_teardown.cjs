@@ -88,6 +88,7 @@ const assert=require('node:assert/strict');
     assert.ok(vertices>=24, detail+' has real geometry');
    }
    if(id==='dos'){
+    assert.equal(room.getObjectByName('shared-crt').visible,false,'the CRT is set aside before opening the IBM case');
     const positions=[];
     pcb.parent.traverse(object=>{if(object.userData.ibmPart)positions.push(object);});
     const kind=part=>positions.filter(o=>o.userData.ibmPart.kind===part);

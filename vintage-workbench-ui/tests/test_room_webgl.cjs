@@ -1,0 +1,87 @@
+'use strict';
+const assert=require('node:assert/strict');
+const fs=require('node:fs/promises');
+const path=require('node:path');
+const {chromium}=require(process.env.PLAYWRIGHT_MODULE||'playwright-core');
+const root=path.resolve(__dirname,'../src');
+const screenshots=process.env.PCB_SCREENSHOTS;
+const executablePath=process.env.CHROME_FOR_TESTING;
+assert.ok(executablePath,'Point CHROME_FOR_TESTING at a sandbox-capable Chrome for Testing binary.');
+async function snapshot(page,name){
+ if(!screenshots)return;
+ await fs.mkdir(screenshots,{recursive:true});
+ await page.screenshot({path:path.join(screenshots,name+'.png'),timeout:35000});
+}
+const html=`<!doctype html><html><head><meta name="viewport" content="width=device-width, initial-scale=1"><style>html,body,#room {width:100%;height:100%;margin:0;overflow:hidden}canvas{display:block}</style></head><body><div id="room"></div><script type="module" src="/qa.mjs"></script></body></html>`;
+const qa=`
+import {createRoomScene} from './room-scene.js';
+const room=document.getElementById('room');
+// Observe the genuine canvas context without substituting a renderer or a
+// scene object. Input is routed through native browser pointer/touch events.
+window.last=null;window.errors=[];
+const viewport=HTMLCanvasElement.prototype.getContext;
+HTMLCanvasElement.prototype.getContext=function(type,...opts){
+ const ctx=viewport.call(this,type,...opts);
+ if(type==='webgl2'&&ctx){window.gl=ctx;}
+ return ctx;
+};
+const actual=createRoomScene(room,{initialMachine:'nes',onTeardown:state=>window.last=state&&{id:state.id,view:state.view,level:state.level},onMachine:id=>actual.setMachine(id),onError:error=>window.errors.push(error.message)});
+window.room=actual;
+room.querySelector('canvas').addEventListener('webglcontextlost',()=>window.errors.push('WebGL context lost'));
+
+`;
+(async()=>{
+ const browser=await chromium.launch({headless:true,executablePath,chromiumSandbox:true,args:['--use-gl=angle','--use-angle=swiftshader','--disable-background-networking','--disable-component-update']});
+ try {
+ const page=await browser.newPage({viewport:{width:390,height:844},hasTouch:true,isMobile:true,reducedMotion:'reduce',serviceWorkers:'block'});
+ const errors=[];page.on('pageerror',e=>errors.push(e.message));
+ await page.route('**/*',async r=>{
+  const u=new URL(r.request().url());
+  if(u.origin!=='http://scene.qa.test')return r.abort();
+  if(u.pathname==='/')return r.fulfill({body:html,contentType:'text/html'});
+  if(u.pathname==='/qa.mjs')return r.fulfill({body:qa,contentType:'application/javascript'});
+  const file=path.resolve(root,'.'+u.pathname);
+  if(!file.startsWith(root+'/'))return r.abort();
+  try{return await r.fulfill({body:await fs.readFile(file),contentType:'application/javascript'});}catch{return r.fulfill({status:404,body:'test dependency missing: '+u.pathname})}
+ });
+ await page.goto('http://scene.qa.test/');
+ await page.waitForFunction(()=>window.room?.stats.drawCalls>0||window.errors?.length,{},{timeout:30000});
+ assert.deepEqual(errors,[]);
+ assert.deepEqual(await page.evaluate(()=>window.errors),[]);
+ assert.equal(await page.evaluate(()=>window.room.stats.layoutProfile),'portrait');
+ console.log(await page.evaluate(()=>({stats:window.room.stats,webgl:gl.getParameter(gl.getExtension('WEBGL_debug_renderer_info').UNMASKED_RENDERER_WEBGL)})));
+ await snapshot(page,'mobile-overview');
+ for(const [machine,x,y] of [['nes',null,null],['atari2600',194,160],['spectrum',286,160],['dos',69,232],['c64',151,234],['atari',235,234],['gameboy',318,230]]){
+  if(x!==null){
+   await page.touchscreen.tap(x,y);
+   await page.waitForFunction(m=>window.room.stats.machine===m,machine,{timeout:10000});
+  }
+  await page.touchscreen.tap(312,446);
+  await page.waitForFunction(m=>window.last?.id===m&&window.last.level==='open',machine,{timeout:10000});
+  if(['nes','dos'].includes(machine))await snapshot(page,'mobile-'+machine+'-open');
+  if(machine==='dos'){
+   await page.touchscreen.tap(179,356);
+   await page.waitForFunction(()=>window.last?.level==='board',null,{timeout:10000});
+   await snapshot(page,'mobile-dos-board');
+  }
+  await page.touchscreen.tap(5,20);
+  await page.waitForFunction(()=>window.last===null,null,{timeout:10000});
+  console.log('TAP OPEN AND DISMISS',machine);
+ }
+ // Cross the layout breakpoint while the same renderer and machine stay live.
+ await page.setViewportSize({width:844,height:390});
+ await page.waitForFunction(()=>window.room.stats.layoutProfile==='desktop'&&window.room.stats.drawCalls>0,null,{timeout:10000});
+ await snapshot(page,'landscape-overview');
+ await page.setViewportSize({width:390,height:844});
+ await page.waitForFunction(()=>window.room.stats.layoutProfile==='portrait'&&window.room.stats.drawCalls>0,null,{timeout:10000});
+ for(let i=0;i<3;i++){
+  await page.touchscreen.tap(312,446);
+  await page.waitForFunction(()=>window.last?.id==='gameboy'&&window.last.level==='open',null,{timeout:10000});
+  await page.touchscreen.tap(5,20);
+  await page.waitForFunction(()=>window.last===null,null,{timeout:10000});
+ }
+ console.log('PASS landscape round trip and three additional Game Boy teardown cycles');
+ assert.deepEqual(errors,[]);
+ assert.deepEqual(await page.evaluate(()=>window.errors),[]);
+ }finally{await browser.close();}
+})().catch(e=>{console.error(e);process.exitCode=1});

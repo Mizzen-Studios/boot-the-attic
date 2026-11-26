@@ -737,6 +737,9 @@ export function createRoomScene(container, { onMachine = () => {}, onDisks = () 
       }));
       teardown=teardownBoards.get(machine);teardown.syncPose();
       teardownOriginals[machine].visible=false;
+      // The IBM monitor sits on the removable top cover. Set it aside before
+      // exposing the planar, rather than leaving a CRT floating over the board.
+      if(machine==='dos')crt.visible=brand.visible=false;
       teardown.group.visible=true;
       showTeardownView(teardown.views.keys().next().value,false);
       teardownLevel='open';selectedChip=hoveredChip=null;teardownLift=0;
@@ -744,6 +747,7 @@ export function createRoomScene(container, { onMachine = () => {}, onDisks = () 
       teardown.setLift(reducedMotion.matches?1:0);
     }else{
       teardown.group.visible=false;teardownOriginals[machine].visible=true;
+      if(machine==='dos')crt.visible=brand.visible=true;
       teardown=null;
     }
     updateCamera();emitTeardown();
