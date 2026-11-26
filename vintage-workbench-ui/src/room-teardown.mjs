@@ -407,5 +407,80 @@ export function buildTeardownBoard({id,original,controller,keyboardOriginal,box,
       (spec.vertical?-.035:-d*1.12)*clear);
     lid.rotation.set(spec.vertical?-.24*clear:-.43*clear,-.12*clear,0);
   }
-  return {group,board,chassis,chips,lid,syncPose,setLift,spec,views,showView,activeView:first};
+  // Hover highlight: one reusable soft glow quad per board. It is parented to the
+  // hovered chip's exhibit group, so it follows lifts, detached lids and either
+  // face. Depth testing stays on, so closed shells and other parts still hide it.
+  // Legacy per-part yellow outlines stay hidden and never participate in picking.
+  for(const {backing} of chips.values())if(backing){backing.visible=false;backing.raycast=noRaycast;}
+  const glowMaterial=new THREE.MeshBasicMaterial({map:acquireGlowTexture(),color:0xffd98a,transparent:true,opacity:.85,
+    blending:THREE.AdditiveBlending,depthWrite:false,depthTest:true,toneMapped:false,side:THREE.DoubleSide,
+    polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2});
+  const glowGeometry=new THREE.PlaneGeometry(1,1);
+  const glow=new THREE.Mesh(glowGeometry,glowMaterial);
+  glow.name='teardown-hover-glow';glow.visible=false;glow.renderOrder=20;glow.raycast=noRaycast;
+  glow.rotation.x=-Math.PI/2;glow.userData.noPick=true;
+  let glowDisposed=false;
+  const setHighlight=chipId=>{
+    const part=glowDisposed?null:chips.get(chipId);
+    const target=part?.body;
+    const holder=part?.view.group;
+    if(!target?.isObject3D||!holder){glow.visible=false;return;}
+    if(!localBox(target,holder,boxA)){glow.visible=false;return;}
+    let below=false;
+    if(part.view.surface&&localBox(part.view.surface,holder,boxB))below=(boxA.min.y+boxA.max.y)<(boxB.min.y+boxB.max.y);
+    const sx=boxA.max.x-boxA.min.x,sz=boxA.max.z-boxA.min.z;
+    if(glow.parent!==holder)holder.add(glow);
+    glow.position.set((boxA.min.x+boxA.max.x)/2,below?boxA.min.y-.004:boxA.max.y+.004,(boxA.min.z+boxA.max.z)/2);
+    glow.scale.set(Math.max(.05,sx*1.9+.03),Math.max(.05,sz*1.9+.03),1);
+    glow.visible=true;
+  };
+  /** Releases this board's glow geometry, material and its share of the glow texture. Idempotent. */
+  const disposeHighlight=()=>{
+    if(glowDisposed)return;
+    glowDisposed=true;glow.visible=false;glow.parent?.remove(glow);
+    glowGeometry.dispose();glowMaterial.dispose();releaseGlowTexture();
+  };
+  return {group,board,chassis,chips,lid,syncPose,setLift,spec,views,showView,activeView:first,setHighlight,disposeHighlight};
+}
+
+const noRaycast=()=>{};
+const boxA=new THREE.Box3(),boxB=new THREE.Box3(),glowBounds=new THREE.Box3();
+const glowInverse=new THREE.Matrix4(),glowRelative=new THREE.Matrix4();
+/** Bound actual geometry in the mounted view, not a world AABB rotated back. */
+function localBox(obj,holder,out){
+  holder.updateWorldMatrix(true,false);obj.updateWorldMatrix(true,true);
+  glowInverse.copy(holder.matrixWorld).invert();out.makeEmpty();
+  obj.traverseVisible(mesh=>{
+    if(!mesh.geometry)return;
+    if(!mesh.geometry.boundingBox)mesh.geometry.computeBoundingBox();
+    glowRelative.multiplyMatrices(glowInverse,mesh.matrixWorld);
+    out.union(glowBounds.copy(mesh.geometry.boundingBox).applyMatrix4(glowRelative));
+  });
+  return !out.isEmpty();
+}
+
+// One radial falloff texture shared by every board's glow (reference counted).
+let glowTexture=null,glowRefs=0;
+function acquireGlowTexture(){
+  glowRefs++;
+  if(glowTexture)return glowTexture;
+  const N=64,data=new Uint8ClampedArray(N*N*4);
+  for(let y=0;y<N;y++)for(let x=0;x<N;x++){
+    const r=Math.hypot((x+.5)/N-.5,(y+.5)/N-.5)*2,t=Math.min(1,Math.max(0,1-r));
+    const a=Math.round(255*t*t*(3-2*t)*t); // smooth feathered falloff, zero at the quad edge
+    const i=(y*N+x)*4;data[i]=data[i+1]=data[i+2]=255;data[i+3]=a;
+  }
+  try{
+    const canvas=document.createElement('canvas');canvas.width=canvas.height=N;
+    const ctx=canvas.getContext('2d');const image=ctx.createImageData(N,N);
+    image.data.set(data);ctx.putImageData(image,0,0);
+    glowTexture=new THREE.CanvasTexture(canvas);
+  }catch{
+    glowTexture=new THREE.DataTexture(new Uint8Array(data),N,N,THREE.RGBAFormat);glowTexture.needsUpdate=true;
+  }
+  glowTexture.name='teardown-glow';
+  return glowTexture;
+}
+function releaseGlowTexture(){
+  if(--glowRefs<=0&&glowTexture){glowTexture.dispose();glowTexture=null;glowRefs=0;}
 }

@@ -122,3 +122,20 @@ test('pointer events without an ID do not resolve a missing press as active',()=
  assert.doesNotThrow(()=>f.canvasEvent('pointercancel',{}));
  assert.deepEqual(f.taps,[]);
 });
+
+test('normal implicit touch capture release does not discard a component tap',()=>{
+ const picked=[];
+ const f=fixture({canDrag:()=>false,protectTargetPress:()=>true,hit:()=>()=>picked.push(true)});
+ const finger={pointerId:7,clientX:180,clientY:110};
+ f.down(finger);
+ f.canvasEvent('pointerup',finger);
+ // Chrome releases implicit touch capture between pointerup and click.
+ f.canvasEvent('lostpointercapture',finger);
+ assert.equal(f.click(finger).defaultPrevented,false);
+ assert.equal(picked.length,1);
+ f.down(finger);
+ f.canvasEvent('lostpointercapture',finger);
+ f.canvasEvent('pointerup',finger);
+ assert.equal(f.click(finger).defaultPrevented,true,'premature capture loss cancels the hit');
+ assert.equal(picked.length,1);
+});

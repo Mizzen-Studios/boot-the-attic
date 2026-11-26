@@ -73,7 +73,7 @@ export function createRoomPointerControls(canvas, {
     if (keyPointers.size || !primary(event) || (!canDrag() && !canBackgroundTap())) return;
     if (hit(event)) {
       if (protectTargetPress()) {
-        targetPress = {id: event.pointerId, x: event.clientX, y: event.clientY, dragged: false};
+        targetPress = {id: event.pointerId, x: event.clientX, y: event.clientY, dragged: false, released: false};
       }
       return;
     }
@@ -121,7 +121,10 @@ export function createRoomPointerControls(canvas, {
     canvas.style.cursor = keyAt(event) || hit(event) ? 'pointer' : canDrag() ? 'grab' : 'default';
   }
   function up(event) {
-    if (targetPress && targetPress.id === event.pointerId && movedPastThreshold(event, targetPress)) targetPress.dragged = true;
+    if (targetPress && targetPress.id === event.pointerId) {
+      if(movedPastThreshold(event,targetPress))targetPress.dragged=true;
+      targetPress.released=true;
+    }
     const activation=keyPointers.get(event.pointerId)?.activation;
     if (releaseKey(event.pointerId)) {
       if(activation&&!activation.cancelled&&Math.hypot(event.clientX-activation.x,event.clientY-activation.y)<6)
@@ -156,7 +159,9 @@ export function createRoomPointerControls(canvas, {
   listen(canvas, 'pointerleave', () => onHover(null));
   listen(canvas, 'pointerup', up);
   for (const type of ['pointercancel','lostpointercapture']) listen(canvas,type,event => {
-    if (targetPress && targetPress.id === event.pointerId) targetPress.dragged = true;
+    // Chrome's implicit touch capture naturally ends after pointerup, before
+    // click. Only cancellation or *premature* capture loss invalidates a tap.
+    if (targetPress && targetPress.id === event.pointerId && (type==='pointercancel'||!targetPress.released)) targetPress.dragged = true;
     if (!releaseKey(event.pointerId) && gesture && event.pointerId === gesture.id) cancelBackground();
   });
   listen(canvas, 'click', event => {

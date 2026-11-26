@@ -1,103 +1,184 @@
 import { BOARD_PHOTOS, BOARD_REFERENCES } from './room-board-photos.mjs';
 import { TEARDOWNS } from './room-teardown.mjs';
 
+const EDGE=8, POINTER_GAP=14, TOUCH_GAP=56;
+
+// One short sentence for the tooltip. The full text stays in announcements and the flat dialog.
+function brief(text,max=110){
+  const s=String(text||'').replace(/\s+/g,' ').trim();
+  const first=s.match(/^.*?[.!?](?=\s|$)/)?.[0]||s;
+  return first.length>max?first.slice(0,max-1).replace(/\s+\S*$/,'')+'…':first;
+}
+const finite=a=>!!a&&Number.isFinite(a.x)&&Number.isFinite(a.y);
+
 export function bindRoomTeardown({document:doc,getScene,getMachine,beforeOpen}){
   const $=id=>doc.getElementById(id);
   const panel=$('teardownPanel'), open=$('teardownOpen'), close=$('teardownClose'), zoom=$('teardownZoom'), list=$('teardownParts');
   if(!panel||!open||!close||!zoom||!list)return null;
-  let state=null, returnFocus=null;
-  const parts=new Map(),viewButtons=new Map();
-  const views=$('teardownViews'),credit=$('teardownCredit');
-  function update(next){
-    const was=state,restoreFocus=!next&&was&&panel.contains(doc.activeElement);state=next;
-    panel.hidden=!next;
-    doc.body.classList.toggle('teardown-active',!!next);
-    if(!next){
-      if(restoreFocus) (returnFocus?.isConnected?returnFocus:$('roomControlsOpen'))?.focus();
-      returnFocus=null;
-      return;
+  const views=$('teardownViews'),credit=$('teardownCredit'),note=$('teardownAnnouncement');
+  const tip=$('teardownTooltip'),tipName=$('teardownTipName'),tipInfo=$('teardownTipInfo');
+  const browse=$('teardownBrowse'), win=doc.defaultView;
+  let state=null, returnFocus=null, tipAnchor=null, browsing=false, builtViews='',builtParts='';
+  const viewButtons=new Map(), partButtons=new Map();
+
+  function showDialog(){
+    panel.hidden=false;
+    if(panel.open)return false;
+    if(typeof panel.showModal==='function'){try{panel.showModal();}catch{panel.setAttribute('open','');}}
+    else panel.setAttribute('open','');
+    return true;
+  }
+  function hideDialog(){
+    if(panel.open){if(typeof panel.close==='function')panel.close();else panel.removeAttribute('open');}
+    panel.hidden=true;
+  }
+
+  function hideTip(){
+    tipAnchor=null;
+    if(tip)tip.hidden=true;
+  }
+  function placeTip(anchor){
+    if(!tip)return;
+    const root=doc.documentElement;
+    const vw=root?.clientWidth||win?.innerWidth||0, vh=root?.clientHeight||win?.innerHeight||0;
+    const w=tip.offsetWidth,h=tip.offsetHeight;
+    const clampX=x=>Math.min(Math.max(x,EDGE),Math.max(EDGE,vw-w-EDGE));
+    const clampY=y=>Math.min(Math.max(y,EDGE),Math.max(EDGE,vh-h-EDGE));
+    let x,y;
+    if(!finite(anchor)){x=clampX((vw-w)/2);y=clampY(EDGE+16);}
+    else{
+      const coarse=!!win?.matchMedia?.('(pointer: coarse)')?.matches;
+      const gap=coarse?TOUCH_GAP:POINTER_GAP, pad=6;
+      const spots=[
+        [anchor.x-w/2,anchor.y-gap-h],                  // above, preferred
+        [anchor.x-w/2,anchor.y+(coarse?gap/2:gap+10)],  // below (cursor tail / finger)
+        [anchor.x+gap,anchor.y-h/2],                    // right
+        [anchor.x-gap-w,anchor.y-h/2],                  // left
+      ].map(([sx,sy])=>[clampX(sx),clampY(sy)]);
+      const covers=([sx,sy])=>anchor.x>=sx-pad&&anchor.x<=sx+w+pad&&anchor.y>=sy-pad&&anchor.y<=sy+h+pad;
+      [x,y]=spots.find(s=>!covers(s))||spots[0];
     }
-    if(!was){
-      returnFocus=doc.activeElement===$('viewport')?$('viewport'):$('roomControlsOpen');
-    }
-    const flat=!getScene();
-    const catalog=flat?BOARD_PHOTOS[next.id].filter(item=>item.asset):BOARD_PHOTOS[next.id],reference=catalog.find(p=>p.key===next.view)||catalog[0];
-    $('teardownTitle').textContent=reference.heading||(reference.key==='nes-sw-02'?'NES-SW-02 · Power/reset PCB':next.spec.revision);
-    const rebuild=was?.id!==next.id,switched=rebuild||was.view!==next.view;
-    if(rebuild){
-      const manual=$('teardownManual'),reference=BOARD_REFERENCES[next.id];
-      manual.href=reference.url;manual.textContent=reference.label;
-      views.replaceChildren();viewButtons.clear();views.hidden=catalog.length<2;
-      for(const item of catalog){
-        if(catalog.length<2)break;
-        const button=doc.createElement('button');button.type='button';button.textContent=item.title;
-        button.addEventListener('click',()=>{
-          const scene=getScene();
-          if(scene)scene.selectTeardownView(item.key);
-          else update({...state,view:item.key,selected:null,hovered:null});
-        });
-        viewButtons.set(item.key,button);views.appendChild(button);
-      }
-    }
-    if(switched){
-      credit.href=reference.source;credit.textContent=reference.author+' · '+reference.license;
-      for(const [id,button] of viewButtons)button.setAttribute('aria-pressed',String(id===reference.key));
-    }
+    tip.style.left=Math.round(x)+'px';tip.style.top=Math.round(y)+'px';
+  }
+  function showTip(data,anchor){
+    if(!tip)return;
+    if(tipName.textContent!==data.name)tipName.textContent=data.name;
+    if(tipInfo.textContent!==data.info)tipInfo.textContent=data.info;
+    tip.hidden=false;
+    tipAnchor=anchor;
+    placeTip(anchor);
+  }
+  win?.addEventListener?.('resize',()=>{if(state&&tip&&!tip.hidden)placeTip(tipAnchor);});
+
+  function makeButton(label,handler){
+    const button=doc.createElement('button');button.type='button';button.textContent=label;
+    button.addEventListener('click',handler);
+    return button;
+  }
+  function renderCatalog(next,flat,catalog,reference){
+    $('teardownTitle').textContent=reference.heading||next.spec.revision;
     $('teardownPhotoStatus').textContent=flat
       ?'3D is unavailable here. Browse components or open the credited reference.'
       :reference.note||'3D study model. Unverified copper routing is omitted.';
-    zoom.hidden=flat;
-    zoom.textContent=next.level==='board'?'Back to assembly':'Focus circuit board';
-    const inspectable=id=>Object.hasOwn(reference.regions,id);
-    if(switched){
-      list.replaceChildren();parts.clear();
-      for(const [id,label] of next.spec.chips){
-        if(!inspectable(id))continue;
-        const button=doc.createElement('button');button.type='button';button.textContent=label;
-        button.addEventListener('click',()=>select(id));
-        parts.set(id,button);list.appendChild(button);
+    const source=BOARD_REFERENCES[next.id],manual=$('teardownManual');
+    manual.href=source.url;manual.textContent=source.label;
+    credit.href=reference.source;credit.textContent=reference.author+' · '+reference.license;
+    zoom.hidden=true; // zoom and focus belong to the 3D scene, not this reference index
+    const catalogKey=next.id+':'+flat;
+    if(builtViews!==catalogKey){
+      builtViews=catalogKey;
+      views.replaceChildren();viewButtons.clear();views.hidden=catalog.length<2;
+      const available=getScene();
+      if(!views.hidden)for(const item of catalog){
+        const button=makeButton(item.title,()=>{
+          if(available)available.selectTeardownView(item.key);
+          else update({...state,view:item.key,selected:null,hovered:null});
+        });
+        views.appendChild(button);viewButtons.set(item.key,button);
       }
     }
-    const item=next.spec.chips.find(([id])=>inspectable(id)&&id===(next.hovered||next.selected));
-    $('teardownChipName').textContent=item?item[2]:'';
-    $('teardownChipInfo').textContent=item?item[3]:(reference.traceSummary&&!flat?reference.traceSummary:flat?'Choose a component to see what it does.':next.level==='open'?'Click the board for a closer look, or choose a component.':'Hover, tap or choose a component to see what it does.');
-    for(const [id,button] of parts){
-      button.setAttribute('aria-pressed',String(id===next.selected));
-      button.classList.toggle('teardown-hover',id===next.hovered);
+    for(const [id,button] of viewButtons)button.setAttribute('aria-pressed',String(id===reference.key));
+    const partKey=catalogKey+':'+reference.key;
+    if(builtParts!==partKey){
+      builtParts=partKey;list.replaceChildren();partButtons.clear();
+      for(const [id,label] of next.spec.chips)if(Object.hasOwn(reference.regions,id)){
+        const button=makeButton(label,()=>{
+          const scene=getScene();
+          if(scene)scene.selectTeardownChip(id);
+          else update({...state,selected:id,hovered:null});
+        });
+        list.appendChild(button);partButtons.set(id,button);
+      }
     }
-    if(!was)close.focus({preventScroll:true});
-    if(was?.selected!==next.selected&&next.selected){
-      const selected=next.spec.chips.find(([id])=>id===next.selected);
-      if(selected&&inspectable(next.selected))$('teardownAnnouncement').textContent=selected[1]+'. '+selected[3];
-    }else if(!was)$('teardownAnnouncement').textContent=next.spec.revision+' teardown. '+$('teardownChipInfo').textContent;
+    for(const [id,button] of partButtons)button.setAttribute('aria-pressed',String(id===next.selected));
+    const selected=findPart(next,reference,next.selected);
+    $('teardownChipName').textContent=selected?.[2]||'';
+    $('teardownChipInfo').textContent=selected?.[3]||reference.traceSummary||'Choose a component to see what it does.';
+    if(showDialog())close.focus({preventScroll:true});
   }
-  function select(id){
-    if(!state)return;
-    const scene=getScene();
-    if(scene)scene.selectTeardownChip(id);
-    else update({...state,selected:id,hovered:null});
+
+  function findPart(next,reference,id){
+    return id&&reference&&Object.hasOwn(reference.regions,id)?next.spec.chips.find(([key])=>key===id):null;
   }
-  function shut(){
-    const scene=getScene();
-    if(scene)scene.setTeardown(false);
-    else update(null);
+  function update(next){
+    const was=state;state=next;
+    doc.body.classList.toggle('teardown-active',!!next);
+    if(!next){
+      delete doc.body.dataset.teardownMachine;
+      hideTip();hideDialog();browsing=false;builtViews=builtParts='';
+      if(was)(returnFocus?.isConnected?returnFocus:$('roomControlsOpen'))?.focus({preventScroll:true});
+      returnFocus=null;
+      return;
+    }
+    doc.body.dataset.teardownMachine=next.id;
+    if(!was){
+      returnFocus=doc.activeElement===$('viewport')?$('viewport'):$('roomControlsOpen');
+      if(getScene()&&!browsing)$('viewport')?.focus({preventScroll:true});
+    }
+    const flat=!getScene(),catalog=BOARD_PHOTOS[next.id];
+    const reference=catalog.find(p=>p.key===next.view)||catalog[0];
+    const hoverView=catalog.find(p=>p.key===next.hoveredView)||reference;
+    const picked=findPart(next,reference,next.selected);
+    if(flat||browsing){
+      hideTip();
+      renderCatalog(next,flat,catalog,reference);
+    }else{
+      const hovered=findPart(next,hoverView,next.hovered);
+      if(hovered)showTip({name:hovered[2],info:brief(hovered[3])},next.anchor);
+      else if(next.boardAction)showTip({name:hoverView.title,info:next.boardAction},next.anchor);
+      else if(picked)showTip({name:picked[2],info:brief(picked[3])},next.selectedAnchor);
+      else hideTip();
+    }
+    if(!was)note.textContent=next.spec.revision+' teardown. Tap a board or component to inspect it.';
+    else if(was.selected!==next.selected&&picked)note.textContent=picked[1]+'. '+picked[3];
+    else if(was.view!==next.view)note.textContent=reference.heading||reference.title;
   }
-  open.addEventListener('click',()=>{
+  function start(asCatalog){
     const id=getMachine(),spec=TEARDOWNS[id];if(!spec)return;
     beforeOpen();
+    browsing=asCatalog&&!!getScene();
     const scene=getScene();
-    if(scene)scene.setTeardown(true);
-    else update({id,spec,level:'board',selected:null,hovered:null});
-  });
-  close.addEventListener('click',shut);
-  zoom.addEventListener('click',()=>{
-    const scene=getScene();
-    if(state?.level==='board')scene?.showTeardownAssembly();
-    else scene?.focusTeardown();
-  });
+    if(scene){
+      if(state)update(state);else scene.setTeardown(true);
+    }else update({id,spec,level:'board',selected:null,hovered:null});
+  }
+  function shut(){
+    if(getScene())getScene().setTeardown(false);else update(null);
+  }
+  function closeCatalog(){
+    if(!getScene()){shut();return;}
+    hideDialog();browsing=false;
+    $('viewport')?.focus({preventScroll:true});
+    if(state)update({...state,anchor:null,hovered:null,boardAction:null});
+  }
+  open.addEventListener('click',()=>start(false));
+  browse?.addEventListener('click',()=>start(true));
+  close.addEventListener('click',closeCatalog);
+  panel.addEventListener('cancel',event=>{event.preventDefault();closeCatalog();});
   doc.addEventListener('keydown',event=>{
     if(!state||event.key!=='Escape'||event.defaultPrevented||doc.querySelector('dialog[open]'))return;
     event.preventDefault();shut();
   });
-  return {update,useFlatPhoto(){if(state)update({...state,level:'board',hovered:null});},get active(){return !!state;},dismissFlat(){if(state&&!getScene())update(null);}};
+  return {update,useFlatPhoto(){if(state)update({...state,level:'board',hovered:null,hoveredView:null,anchor:null});},
+    get active(){return !!state;},dismissFlat(){if(state&&!getScene())update(null);}};
 }

@@ -38,7 +38,7 @@ export function createRoomScene(container, { onMachine = () => {}, onDisks = () 
   const compact = window.matchMedia('(max-width: 760px), (pointer: coarse)').matches;
   const { renderer, reduced } = createCompatibleRenderer(THREE.WebGLRenderer, compact);
   const canvas = renderer.domElement, scene = new THREE.Scene();
-  const materials = new Set(), textures = new Set();
+  const materials = new Set(), textures = new Set(), releaseTeardownEffects = new Set();
   let observer = null, animation, pointerControls = null, disconnectMotion = () => {}, disconnectResize = () => {}, disconnectContext = () => {};
   let disposed = false;
   // Startup, frame failure and explicit disposal share one idempotent release
@@ -53,6 +53,8 @@ export function createRoomScene(container, { onMachine = () => {}, onDisks = () 
     attempt(() => cancelAnimationFrame(animation));
     attempt(disconnectResize); attempt(disconnectMotion); attempt(disconnectContext);
     attempt(() => pointerControls?.dispose());
+    for(const release of releaseTeardownEffects)attempt(release);
+    releaseTeardownEffects.clear();
     const geometries = new Set();
     attempt(() => scene.traverse(object => { if (object.geometry) geometries.add(object.geometry); }));
     for (const resource of [...geometries, ...materials, ...textures]) attempt(() => resource.dispose());
@@ -733,8 +735,33 @@ export function createRoomScene(container, { onMachine = () => {}, onDisks = () 
   const teardownOriginals={dos:pcBase,nes:consoleBody,gameboy:deskHandheld.group,c64:deskC64,spectrum:deskSpectrum,atari:deskAtari800,atari2600:atariBody};
   const teardownBoards=new Map();
   let teardown=null, teardownLevel='open', selectedChip=null, hoveredChip=null, teardownLift=0;
+  // Hover and pin presentation hints. Anchors are CSS viewport client coordinates.
+  let hoverAction=null, hoverView=null, hoverAnchor=null, selectedAnchor=null, appliedHighlight=null;
   function emitTeardown(){
-    onTeardown(teardown?{id:machine,level:teardownLevel,spec:teardown.spec,selected:selectedChip,hovered:hoveredChip,view:teardown.activeView.photo.key}:null);
+    if(!teardown){onTeardown(null);return;}
+    const activeKey=teardown.activeView.photo.key;
+    const state={id:machine,level:teardownLevel,spec:teardown.spec,selected:selectedChip,hovered:hoveredChip,view:activeKey};
+    const hoveredView=hoveredChip?teardown.chips.get(hoveredChip)?.view.photo.key:hoverView;
+    if(hoveredView)state.hoveredView=hoveredView;
+    if(hoverAction&&!hoveredChip)state.boardAction=hoverAction;
+    if(hoverAnchor&&(hoveredChip||hoverAction))state.anchor={x:hoverAnchor.x,y:hoverAnchor.y};
+    if(selectedChip&&selectedAnchor)state.selectedAnchor={x:selectedAnchor.x,y:selectedAnchor.y};
+    onTeardown(state);
+  }
+  /** The glow lane owns highlight rendering; call it, never the old backing meshes. */
+  function applyHighlight(force=false){
+    const next=teardown?(hoveredChip||selectedChip||null):null;
+    if(!force&&next===appliedHighlight)return;
+    appliedHighlight=next;
+    teardown?.setHighlight(next);
+  }
+  /** Forget hover state without notifying. Callers emit once afterwards. */
+  function resetHover(){hoveredChip=null;hoverAction=null;hoverAnchor=null;hoverView=null;}
+  /** Clear hover, pin and highlight without notifying. */
+  function clearTeardownSelection(){
+    selectedChip=null;selectedAnchor=null;resetHover();
+    applyHighlight();
+    if(teardown)syncChipReveal();
   }
   function syncChipReveal(){
     for(const [id,part] of teardown.chips){
@@ -749,6 +776,7 @@ export function createRoomScene(container, { onMachine = () => {}, onDisks = () 
         id:machine,original:teardownOriginals[machine],controller:machine==='atari2600'?atariStick:null,keyboardOriginal:machine==='dos'?mainKeyboard:null,box,roundBox,cylinder,mesh,mat,materials,batch:batchStaticLoft
       }));
       teardown=teardownBoards.get(machine);teardown.syncPose();
+      releaseTeardownEffects.add(teardown.disposeHighlight);
       teardownOriginals[machine].visible=false;
       if(machine==='atari2600')atariStick.visible=false;
       // The IBM monitor sits on the removable top cover. Set it aside before
@@ -756,11 +784,11 @@ export function createRoomScene(container, { onMachine = () => {}, onDisks = () 
       if(machine==='dos')crt.visible=brand.visible=false;
       teardown.group.visible=true;
       showTeardownView(teardown.views.keys().next().value,false);
-      teardownLevel='open';selectedChip=hoveredChip=null;teardownLift=0;
-      for(const {backing} of teardown.chips.values())backing.visible=false;
-      syncChipReveal();
+      teardownLevel='open';teardownLift=0;
+      appliedHighlight=null;clearTeardownSelection();applyHighlight(true);
       teardown.setLift(reducedMotion.matches?1:0);
     }else{
+      clearTeardownSelection();
       teardown.group.visible=false;teardownOriginals[machine].visible=true;
       if(machine==='atari2600')atariStick.visible=true;
       if(machine==='dos')crt.visible=brand.visible=mainKeyboard.visible=true;
@@ -770,14 +798,12 @@ export function createRoomScene(container, { onMachine = () => {}, onDisks = () 
   }
   function focusTeardown(){
     if(!teardown||teardownLevel==='board')return;
-    resetLook();teardownLevel='board';updateCamera();emitTeardown();
+    resetLook();resetHover();applyHighlight();teardownLevel='board';updateCamera();emitTeardown();
   }
   function showTeardownAssembly(){
     if(!teardown)return;
     showTeardownView(teardown.views.keys().next().value,false);
-    selectedChip=hoveredChip=null;
-    for(const {backing} of teardown.chips.values())backing.visible=false;
-    syncChipReveal();
+    clearTeardownSelection();
     resetLook();teardownLevel='open';updateCamera();emitTeardown();
   }
   function showTeardownView(key,notify=true){
@@ -790,26 +816,45 @@ export function createRoomScene(container, { onMachine = () => {}, onDisks = () 
     teardown.activeView=view;
     teardown.showView(view);
     if(machine==='dos')mainKeyboard.visible=view.photo.key!==IBM_MODEL_F_KEY;
-    selectedChip=hoveredChip=null;
-    for(const {backing} of teardown.chips.values())backing.visible=false;
-    syncChipReveal();
+    clearTeardownSelection();
     if(notify){resetLook();teardownLevel='board';updateCamera();emitTeardown();}
   }
-  function highlightTeardownChip(id,pin=false){
+  function highlightTeardownChip(id,pin=false,anchor=null){
     if(!teardown)return;
     const next=teardown.chips.has(id)?id:null;
-    if(pin&&!next||next===(pin?selectedChip:hoveredChip))return;
-    if(pin){selectedChip=next;syncChipReveal();}else hoveredChip=next;
-    for(const [key,{backing}] of teardown.chips)backing.visible=key===(hoveredChip||selectedChip);
+    if(pin&&!next)return;
+    if(pin){
+      const nextAnchor=next&&anchor?{x:anchor.x,y:anchor.y}:null;
+      if(next===selectedChip&&(selectedAnchor?.x===nextAnchor?.x&&selectedAnchor?.y===nextAnchor?.y))return;
+      selectedChip=next;selectedAnchor=nextAnchor;syncChipReveal();
+    }else{
+      if(next===hoveredChip)return;
+      hoveredChip=next;
+    }
+    applyHighlight();
     emitTeardown();
   }
-  function selectTeardownPart(id){
+  function selectTeardownPart(id,anchor=null){
     const view=teardown?.chips.get(id)?.view;if(!view)return;
     if(view!==teardown.activeView)showTeardownView(view.photo.key);
     else focusTeardown();
-    highlightTeardownChip(id,true);
+    highlightTeardownChip(id,true,anchor);
   }
-  function teardownHit(event,chipOnly=false){
+  // Source-photo views that show the other face of the same board.
+  const TEARDOWN_ALTERNATES=new Map();
+  for(const [a,b] of [['nes','nes-cpu07-solder'],['c64','c64-replica-solder'],['atari2600','atari2600-rev16-solder'],['gameboy','dmg-cpu04-rear'],['gameboy-lcd','gameboy-lcd-rear'],['dmg-a2-front','dmg-a2-rear'],['dmg-jack03','dmg-jack03-rear'],['dmg-cpu06','dmg-cpu06-solder'],['nes-rf-optical','nes-rf-shield'],['nes-sw-02-fitted','nes-sw-02'],['nes-004-register','nes-004-contacts']]){
+    TEARDOWN_ALTERNATES.set(a,b);TEARDOWN_ALTERNATES.set(b,a);
+  }
+  function teardownAlternate(view){
+    const installedStudies={'nes-installed':'nes-cpu07-solder','dmg-lcd06-installed':'gameboy-lcd-rear','dmg-a2-installed':'dmg-a2-rear','dmg-jack03-installed':'dmg-jack03-rear','spectrum-rf-installed':'spectrum-rf-8438'};
+    const key=TEARDOWN_ALTERNATES.get(view.photo.key)||installedStudies[view.photo.key];
+    const other=key&&teardown.views.get(key);
+    if(!other)return null;
+    const label=other.photo.solderFace||/solder|rear/.test(key)?'View solder side':/shield/.test(key)?'View shield side':/comparison|8438/.test(key)?'View comparison board':'View component side';
+    return {key,label};
+  }
+  /** Nearest visible solid under the pointer: the part, its board view and whether it is the lid. */
+  function teardownTarget(event){
     if(!teardown)return null;
     const rect=canvas.getBoundingClientRect();
     if(!(rect.width>0&&rect.height>0))return null;
@@ -820,20 +865,50 @@ export function createRoomScene(container, { onMachine = () => {}, onDisks = () 
       if(!visible(object))continue;
       let part=object;while(part&&part!==teardown.group&&!part.userData.teardownChip)part=part.parent;
       const chip=part?.userData.teardownChip;
-      if(chipOnly)return teardown.chips.get(chip)?.view===teardown.activeView?chip:null;
       let group=object;while(group&&group!==teardown.group&&!group.userData.teardownView)group=group.parent;
-      const key=group?.userData.teardownView;
-      if(key&&key!==teardown.activeView.photo.key)return chip?()=>selectTeardownPart(chip):()=>showTeardownView(key);
-      if(teardownLevel==='open'){
-        // The removed lid is not a PCB; leave its final parked position alone.
-        for(let parent=object;parent;parent=parent.parent)if(parent===teardown.lid)return ()=>{};
-        const view=teardown.chips.get(chip)?.view;
-        const canReveal=teardown.chips.get(chip)?.setRevealed;
-        return (view&&view!==teardown.activeView)||canReveal?()=>selectTeardownPart(chip):focusTeardown;
-      }
-      return chip?()=>selectTeardownPart(chip):()=>{};
+      let lid=false;for(let parent=object;parent;parent=parent.parent)if(parent===teardown.lid){lid=true;break;}
+      return {chip:teardown.chips.has(chip)?chip:null,key:group?.userData.teardownView||null,lid};
     }
     return null;
+  }
+  /** What a press here does and how it reads on hover: {chip, action, run}. */
+  function resolveTeardown(event){
+    const target=teardownTarget(event);
+    if(!target)return null;
+    const {chip,key,lid}=target,activeKey=teardown.activeView.photo.key;
+    // Activation takes the click point from the bound event, or from the pointer helper's argument.
+    const tap=run=>activation=>{
+      const source=activation&&typeof activation.clientX==='number'?activation:event;
+      run({x:source.clientX,y:source.clientY});
+    };
+    if(key&&key!==activeKey){
+      // A visible companion board keeps its own press target.
+      return chip?{chip,run:tap(anchor=>selectTeardownPart(chip,anchor))}
+        :{view:key,action:teardownLevel==='open'?'Zoom in':'View this board',run:tap(()=>showTeardownView(key))};
+    }
+    if(teardownLevel==='open'){
+      // The removed lid is not a PCB; leave its final parked position alone.
+      if(lid)return {chip,run:()=>{}};
+      return chip?{chip,run:tap(anchor=>selectTeardownPart(chip,anchor))}:{view:activeKey,action:'Zoom in',run:tap(()=>focusTeardown())};
+    }
+    if(chip)return {chip,run:tap(anchor=>selectTeardownPart(chip,anchor))};
+    // A traced underside is an observation surface, never a board-turn control.
+    const studyCopper=teardown.activeView.photo.solderFace&&activeKey!=='nes-installed';
+    const alternate=key&&!lid&&!studyCopper?teardownAlternate(teardown.activeView):null;
+    return alternate?{view:alternate.key,action:alternate.label,run:tap(()=>showTeardownView(alternate.key))}:{run:()=>{}};
+  }
+  function teardownHit(event){
+    return resolveTeardown(event)?.run||null;
+  }
+  function updateHover(event){
+    if(!teardown)return;
+    const target=event?resolveTeardown(event):null;
+    const chip=target?.chip||null,action=chip?null:target?.action||null;
+    const anchor=event&&(chip||action)?{x:event.clientX,y:event.clientY}:null;
+    const view=target?.view||null;
+    if(chip===hoveredChip&&action===hoverAction&&view===hoverView&&anchor?.x===hoverAnchor?.x&&anchor?.y===hoverAnchor?.y)return;
+    hoveredChip=chip;hoverAction=action;hoverView=view;hoverAnchor=anchor;
+    applyHighlight();emitTeardown();
   }
   // The original mug is a real raycast target. A tap reveals two quiet steam wisps.
   const mug=new THREE.Group();mug.name='ghost-coffee-mug';mug.position.set(-2.92,.99,.81);scene.add(mug);
@@ -1401,7 +1476,7 @@ export function createRoomScene(container, { onMachine = () => {}, onDisks = () 
   pointerControls = createRoomPointerControls(canvas, {
     hit, canDrag: () => !disposed && !teardown && !reducedMotion.matches,
     protectTargetPress: () => !!teardown,
-    onHover:event=>{if(teardown&&teardownLevel==='board')highlightTeardownChip(event?teardownHit(event,true):null);},
+    onHover:event=>{if(teardown)updateHover(event);},
     canBackgroundTap: () => !disposed && (!!teardown || !!focusedScreen),
     onBackgroundTap: () => {if(teardown)setTeardown(false);else onBackgroundTap();},
     keyAt: physicalKeyAt, onKey: (code,down) => {

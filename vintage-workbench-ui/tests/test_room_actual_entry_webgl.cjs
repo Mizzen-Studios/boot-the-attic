@@ -18,6 +18,69 @@ const PORTRAIT_VIEWPORT = { width: 390, height: 844 };
 const LANDSCAPE_VIEWPORT = { width: 844, height: 390 };
 const REQUIRED_ENTRYPOINTS = ['/room.html', '/room-startup.mjs', '/room.js', '/room-scene.js', '/room-teardown.mjs', '/room-teardown-ui.mjs'];
 
+// Assumptions: opened state is body.teardown-active; #teardownPanel is never visible;
+// #teardownTooltip is visible only with non-empty text and has pointer-events:none;
+// a native tap on canvas background closes teardown on mobile.
+async function tooltipShown(page) {
+  return page.evaluate(() => {
+    const t = document.querySelector('#teardownTooltip');
+    if (!t || !t.textContent.trim()) return false;
+    const s = getComputedStyle(t), r = t.getBoundingClientRect();
+    return s.display !== 'none' && s.visibility !== 'hidden' && Number(s.opacity) > 0 && r.width > 0 && r.height > 0 && !t.hidden;
+  });
+}
+
+async function assertPanelFree(page, label) {
+  assert.equal(await page.evaluate(() => document.body.classList.contains('teardown-active')), true, `${label}: body.teardown-active`);
+  assert.equal(await page.locator('#teardownPanel').isVisible(), false, `${label}: no visible #teardownPanel`);
+  const pe = await page.evaluate(() => {
+    const t = document.querySelector('#teardownTooltip');
+    return t ? getComputedStyle(t).pointerEvents : 'missing';
+  });
+  assert.equal(pe, 'none', `${label}: #teardownTooltip must be pointer-events none`);
+}
+
+// Find a physical part using native hover (not injected scene methods). A board
+// action hint is not enough: a successful hit has a component description.
+async function scanForPart(page, vp) {
+  // CSS pixels for fitted CPU/RAM centers in the default Game Boy assembly.
+  // Scan just around the calibrated physical geometry, then verify real text.
+  const cpuPoints={
+    390:[[186,241],[234,234],[231,280]],
+    844:[[418,112],[440,108],[439,130]],
+    1280:[[632,229],[677,222],[674,266]],
+  };
+  for(const [px,py] of cpuPoints[vp.width]) for(const [dx,dy] of [[0,0],[-4,0],[4,0],[0,-4],[0,4],[-8,0],[8,0],[0,-8],[0,8]]){
+    const x=px+dx,y=py+dy;
+    await page.mouse.move(x,y);
+    const item=await page.evaluate(()=>{
+      const tip=document.getElementById('teardownTooltip'),note=document.getElementById('teardownTipInfo');
+      if(!tip||tip.hidden||!note?.textContent||/^(Zoom in|View )/.test(note.textContent))return null;
+      const bounds=tip.getBoundingClientRect();
+      return {name:document.getElementById('teardownTipName').textContent,
+        box:[bounds.left,bounds.top,bounds.right,bounds.bottom]};
+    });
+    if(item){
+      const [left,top,right,bottom]=item.box;
+      assert.ok(left>=0&&top>=0&&right<=vp.width&&bottom<=vp.height,'tooltip stays on screen');
+      assert.ok(x<left||x>right||y<top||y>bottom,'tooltip leaves the hovered part clear');
+      return {x,y,name:item.name};
+    }
+  }
+  return null;
+}
+
+async function closeByBackgroundTap(page, vp, label) {
+  const points = [[vp.width / 2, vp.height - 6], [6, vp.height / 2], [vp.width - 6, vp.height / 2], [vp.width / 2, 6], [6, vp.height - 6], [vp.width - 6, vp.height - 6]];
+  for (const [x, y] of points) {
+    if (!await page.evaluate(() => document.body.classList.contains('teardown-active'))) break;
+    await page.touchscreen.tap(x, y);
+    await page.waitForTimeout(250);
+  }
+  await page.waitForFunction(() => !document.body.classList.contains('teardown-active'), null, { timeout: 5000 })
+    .catch(() => assert.fail(`${label}: canvas background tap must close teardown`));
+}
+
 async function runPortraitTouch(browser, origin) {
   const context = await browser.newContext({
     viewport: PORTRAIT_VIEWPORT, deviceScaleFactor: 3, hasTouch: true, isMobile: true,
@@ -64,17 +127,28 @@ async function runPortraitTouch(browser, origin) {
     assert.equal(dpr, 3, 'mobile: devicePixelRatio must be 3');
     assert.ok(await liveGl(), 'mobile portrait: live WebGL2 context');
 
-    const openAndClose = async (point, label) => {
+    const openAndClose = async (point, vp, label) => {
       await page.touchscreen.tap(point.x, point.y);
-      await page.waitForSelector('#teardownPanel', { state: 'visible', timeout: 15000 });
-      const title=await page.locator('#teardownTitle').textContent();
-      assert.match(title,/Game Boy|DMG/i,`${label}: physical tap opened the default Game Boy teardown`);
-      await page.locator('#teardownClose').tap({timeout:15000});
-      await page.waitForSelector('#teardownPanel', { state: 'hidden', timeout: 15000 });
-      console.log('PASS real screwdriver first tap and close ('+label+')');
+      await page.waitForFunction(() => document.body.classList.contains('teardown-active'), null, { timeout: 15000 });
+      await assertPanelFree(page, `${label}: physical tap`);
+      assert.equal(await page.locator('body').getAttribute('data-teardown-machine'),'gameboy');
+      const part=await scanForPart(page,vp);
+      assert.ok(part,`${label}: a component is reachable on the real canvas`);
+      await page.touchscreen.tap(part.x,part.y);
+      // Clear hover through real pointer movement; a touched part stays pinned.
+      await page.mouse.move(2,2);
+      await page.waitForFunction(name=>{
+        const tip=document.getElementById('teardownTooltip');
+        return !tip.hidden&&document.getElementById('teardownTipName').textContent===name;
+      },part.name,{timeout:5000});
+      console.log('verified component',label,part.name,part.x,part.y);
+      await assertPanelFree(page, `${label}: pinned`);
+      await closeByBackgroundTap(page, vp, label);
+      assert.equal(await tooltipShown(page), false, `${label}: tooltip cleared on close`);
+      console.log('PASS real screwdriver open, tap pin and background close ('+label+')');
     };
 
-    await openAndClose(PORTRAIT_SCREWDRIVER_TAP, 'portrait');
+    await openAndClose(PORTRAIT_SCREWDRIVER_TAP, PORTRAIT_VIEWPORT, 'portrait');
     assert.ok(await liveGl(), 'mobile portrait: WebGL live after teardown close');
 
     await page.setViewportSize(LANDSCAPE_VIEWPORT);
@@ -86,7 +160,7 @@ async function runPortraitTouch(browser, origin) {
     await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
     assert.ok(await liveGl(), 'mobile landscape: live WebGL2 on the same page');
 
-    await openAndClose(LANDSCAPE_SCREWDRIVER_TAP, 'landscape');
+    await openAndClose(LANDSCAPE_SCREWDRIVER_TAP, LANDSCAPE_VIEWPORT, 'landscape');
     assert.ok(await liveGl(), 'mobile landscape: WebGL live after second close');
 
     assert.equal(await page.evaluate(() => window.__glLost), 0, 'no WebGL context loss');
@@ -235,15 +309,31 @@ async function main() {
 
     await page.focus('#roomControlsDialog #teardownOpen');
     await page.keyboard.press('Enter');
-    await page.waitForFunction(() => document.activeElement && document.activeElement.id === 'teardownClose');
-    assert.equal(await activeId(), 'teardownClose');
-    assert.equal(await page.locator('#teardownPanel').isVisible(), true);
+    await assertPanelFree(page, 'desktop keyboard open');
+    assert.equal(await tooltipShown(page), false, 'desktop: no tooltip before the pointer hovers a component');
+
+    // Native pointer movement over a component shows the tooltip; leaving clears it.
+    const desktopVp = { width: 1280, height: 800 };
+    const hovered = await scanForPart(page, desktopVp);
+    assert.ok(hovered, 'desktop: hovering a component must show #teardownTooltip with text');
+    await assertPanelFree(page, 'desktop hover');
+    const cleared = await (async () => {
+      for (const [x, y] of [[2, desktopVp.height - 2], [desktopVp.width - 2, desktopVp.height - 2], [desktopVp.width - 2, 2], [2, 2]]) {
+        await page.mouse.move(x, y, { steps: 4 });
+        await page.waitForTimeout(250);
+        if (!await tooltipShown(page)) return true;
+      }
+      return false;
+    })();
+    assert.ok(cleared, 'desktop: moving the pointer off the component must clear the tooltip');
 
     await page.keyboard.press('Escape');
+    await page.waitForFunction(() => !document.body.classList.contains('teardown-active'), null, { timeout: 10000 });
     await page.waitForFunction(() => document.activeElement && document.activeElement.id === 'roomControlsOpen');
     assert.equal(await activeId(), 'roomControlsOpen', 'Escape must restore focus to the opener');
 
-    assert.equal(await page.locator('#teardownPanel').isHidden(), true);
+    assert.equal(await page.locator('#teardownPanel').isVisible(), false);
+    assert.equal(await tooltipShown(page), false, 'desktop: tooltip cleared after Escape');
     assert.deepEqual(external, [], 'no external network requests');
     assert.deepEqual(pageErrors, [], 'no uncaught page errors');
     console.log('PASS actual room entry, live WebGL2, and keyboard teardown focus return');

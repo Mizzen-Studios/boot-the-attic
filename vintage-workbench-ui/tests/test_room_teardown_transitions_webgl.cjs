@@ -28,9 +28,11 @@ const actual=createRoomScene(room,{initialMachine:'dos',onTeardown:state=>{
 window.room=actual;
 window.mountTeardown=async()=>{
  const markup=new DOMParser().parseFromString(await(await fetch('/room.html')).text(),'text/html');
- const panel=markup.getElementById('teardownPanel');
- panel.style.cssText='position:fixed;bottom:0;left:0;background:white';
- document.body.append(panel,markup.getElementById('teardownOpen'));
+ const get=id=>{const e=markup.getElementById(id);if(!e)throw new Error('room.html lacks #'+id);return e;};
+ const open=get('teardownOpen'),browse=get('teardownBrowse');
+ open.style.cssText='position:fixed;bottom:0;left:0;z-index:5;background:white';
+ browse.style.cssText='position:fixed;bottom:0;right:0;z-index:5;background:white';
+ document.body.append(get('teardownPanel'),get('teardownAnnouncement'),get('teardownTooltip'),open,browse);
  binder=bindRoomTeardown({document,getScene:()=>actual,getMachine:()=>actual.stats.machine,beforeOpen:()=>{}});
 };
 
@@ -71,26 +73,35 @@ async function run(browser,profile){
   };
   const panel=page.locator('#teardownPanel');
   const assembly=()=>page.waitForFunction(()=>window.last?.view==='dos'&&window.last?.level==='open');
+  const browse=async()=>{
+   await press(page.locator('#teardownBrowse'));
+   await page.waitForFunction(()=>document.getElementById('teardownPanel').open);
+  };
   await clean();
   await page.evaluate(()=>window.mountTeardown());
-  await press(page.locator('#teardownOpen'));
+  assert.ok(await panel.isHidden(),'catalog dialog is suppressed by default');
+  await browse();
   await assembly();
   for(const [key,label] of views){
    await press(page.getByRole('button',{name:label,exact:true}));
    await page.waitForFunction(id=>window.last?.view===id&&window.last?.level==='board',key);
    if(key==='ibm-psu-solder')assert.equal(await page.locator('#teardownParts > button').count(),0);
-   await press(page.getByRole('button',{name:'Back to assembly',exact:true}));
+   await page.evaluate(()=>window.room.showTeardownAssembly());
    await assembly();
-   assert.equal(await page.locator('#teardownZoom').textContent(),'Focus circuit board');
+   assert.ok(await page.locator('#teardownZoom').isHidden(),'no obsolete zoom control in the reference dialog');
    await clean();
   }
   await press(page.getByRole('button',{name:views[0][1],exact:true}));
   await page.waitForFunction(()=>window.last?.view==='ibm-psu-main');
-  if(profile.touch)await press(page.locator('#teardownClose'));else await page.keyboard.press('Escape');
+  await page.keyboard.press('Escape');
+  await page.waitForFunction(()=>!document.getElementById('teardownPanel').open);
+  assert.notEqual(await page.evaluate(()=>window.last),null,'closing the catalog keeps the scene active');
+  assert.equal(await page.evaluate(()=>window.last.view),'ibm-psu-main');
+  await page.evaluate(()=>window.room.setTeardown(false));
   await page.waitForFunction(()=>window.last===null);
   assert.ok(await panel.isHidden());
   assert.equal(await page.evaluate(()=>document.body.classList.contains('teardown-active')),false);
-  await press(page.locator('#teardownOpen'));
+  await browse();
   await assembly();
   await clean();
   console.log('PASS '+profile.name+' WebGL IBM PSU views, Back to assembly, close and reopen');

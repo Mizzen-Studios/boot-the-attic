@@ -12,6 +12,25 @@ async function snapshot(page,name){
  await fs.mkdir(screenshots,{recursive:true});
  await page.screenshot({path:path.join(screenshots,name+'.png'),timeout:35000});
 }
+const tap=l=>l.tap();
+async function openBrowse(page,press=tap){
+ await press(page.locator('#teardownBrowse'));
+ await page.waitForFunction(()=>document.getElementById('teardownPanel').open);
+}
+async function closeBrowse(page){
+ await page.keyboard.press('Escape');
+ await page.waitForFunction(()=>!document.getElementById('teardownPanel').open);
+ assert.notEqual(await page.evaluate(()=>window.last),null,'closing the catalog keeps the scene active');
+}
+async function switchMachine(page,id){
+ if(await page.evaluate(()=>document.getElementById('teardownPanel').open))await closeBrowse(page);
+ await page.evaluate(()=>window.room.setTeardown(false));
+ await page.waitForFunction(()=>window.last===null);
+ await page.evaluate(m=>window.room.setMachine(m),id);
+ await page.waitForFunction(m=>window.room.stats.machine===m,id);
+ await openBrowse(page);
+ await page.waitForFunction(m=>window.last?.id===m&&window.last.level==='open'||window.errors.length,id);
+}
 const html=`<!doctype html><html><head><meta name="viewport" content="width=device-width, initial-scale=1"><style>html,body,#room {width:100%;height:100%;margin:0;overflow:hidden}canvas{display:block;width:100%;height:100%}</style></head><body><div id="room"></div><script type="module" src="/qa.mjs"></script></body></html>`;
 const qa=`
 import {createRoomScene} from './room-scene.js';
@@ -34,9 +53,11 @@ const actual=createRoomScene(room,{initialMachine:'atari',onTeardown:state=>{
 window.room=actual;
 window.mountTeardown=async()=>{
  const markup=new DOMParser().parseFromString(await(await fetch('/room.html')).text(),'text/html');
- const panel=markup.getElementById('teardownPanel');
- panel.style.cssText='position:fixed;bottom:0;left:0;background:white';
- document.body.append(panel,markup.getElementById('teardownOpen'));
+ const get=id=>{const e=markup.getElementById(id);if(!e)throw new Error('room.html lacks #'+id);return e;};
+ const open=get('teardownOpen'),browse=get('teardownBrowse');
+ open.style.cssText='position:fixed;bottom:0;left:0;z-index:5;background:white';
+ browse.style.cssText='position:fixed;bottom:0;right:0;z-index:5;background:white';
+ document.body.append(get('teardownPanel'),get('teardownAnnouncement'),get('teardownTooltip'),open,browse);
  binder=bindRoomTeardown({document,getScene:()=>actual,getMachine:()=>actual.stats.machine,beforeOpen:()=>{}});
 };
 
@@ -67,7 +88,8 @@ room.querySelector('canvas').addEventListener('webglcontextlost',()=>window.erro
 
  await page.evaluate(()=>window.mountTeardown());
  await page.evaluate(()=>window.room.setMachine('atari2600'));
- await page.locator('#teardownOpen').tap();
+ await page.waitForFunction(()=>window.room.stats.machine==='atari2600');
+ await openBrowse(page);
  await page.waitForFunction(()=>window.last?.id==='atari2600'||window.errors.length);
  console.log(await page.evaluate(()=>({last, errors:window.errors,pcbViews:document.querySelector('#teardownViews')?.innerText})));
  await page.getByRole('button',{name:'CX40 joystick PCB',exact:true}).tap();
@@ -76,12 +98,10 @@ room.querySelector('canvas').addEventListener('webglcontextlost',()=>window.erro
  await page.getByRole('button',{name:'Fire dome switch',exact:true}).tap();
  assert.match(await page.locator('#teardownChipInfo').textContent(),/red button presses/);
  await snapshot(page,'atari2600-cx40-open');
- await page.getByRole('button',{name:'Back to assembly',exact:true}).tap();
+ await page.evaluate(()=>window.room.showTeardownAssembly());
  await page.waitForFunction(()=>window.last?.level==='open'&&window.last?.view==='atari2600');
- await page.locator('#teardownClose').tap();
- await page.evaluate(()=>window.room.setMachine('atari'));
+ await switchMachine(page,'atari');
  console.log('PASS native touch Atari 2600 CX40 teardown, fire contact and console assembly return');
- await page.locator('#teardownOpen').tap();
  await page.waitForFunction(()=>window.last?.id==='atari');
  await page.getByRole('button',{name:'Rear 16 KiB RAM card',exact:true}).tap();
  await page.waitForFunction(()=>window.last?.view==='atari-ram-rear');
@@ -115,11 +135,9 @@ room.querySelector('canvas').addEventListener('webglcontextlost',()=>window.erro
  assert.deepEqual(await page.evaluate(()=>window.errors),[]);
  console.log('PASS fitted Atari keyboard, unplugged J106 and mobile inspection');
 
- await page.getByRole('button',{name:'Back to assembly',exact:true}).tap();
+ await page.evaluate(()=>window.room.showTeardownAssembly());
  await page.waitForFunction(()=>window.last?.level==='open'&&window.last?.view==='atari');
- await page.locator('#teardownClose').tap();
- await page.evaluate(()=>window.room.setMachine('gameboy'));
- await page.locator('#teardownOpen').tap();
+ await switchMachine(page,'gameboy');
  await page.waitForFunction(()=>window.last?.view==='gameboy');
  await page.getByRole('button',{name:'Headphone board',exact:true}).tap();
  await page.waitForFunction(()=>window.last?.view==='dmg-jack03-installed');
@@ -132,7 +150,7 @@ room.querySelector('canvas').addEventListener('webglcontextlost',()=>window.erro
  await snapshot(page,'gameboy-mounted-lcd');
  await page.getByRole('button',{name:'Sharp IR3E02 · U1',exact:true}).tap();
  assert.match(await page.locator('#teardownChipInfo').textContent(),/removed front shell/);
- await page.getByRole('button',{name:'Back to assembly',exact:true}).tap();
+ await page.evaluate(()=>window.room.showTeardownAssembly());
  await page.waitForFunction(()=>window.last?.level==='open'&&window.last?.view==='gameboy');
  await snapshot(page,'gameboy-installed-assembly');
  await page.getByRole('button',{name:'Power board in rear shell',exact:true}).tap();
@@ -141,9 +159,7 @@ room.querySelector('canvas').addEventListener('webglcontextlost',()=>window.erro
  await page.getByRole('button',{name:'Power copper (detached)',exact:true}).tap();
  await page.waitForFunction(()=>window.last?.view==='dmg-a2-rear');
 
- await page.locator('#teardownClose').tap();
- await page.evaluate(()=>window.room.setMachine('nes'));
- await page.locator('#teardownOpen').tap();
+ await switchMachine(page,'nes');
  await page.waitForFunction(()=>window.last?.view==='nes-installed');
  assert.match(await page.locator('#teardownPhotoStatus').textContent(),/Solder face up/);
  await page.getByRole('button',{name:'Power/reset PCB',exact:true}).tap();
@@ -152,19 +168,15 @@ room.querySelector('canvas').addEventListener('webglcontextlost',()=>window.erro
  await page.getByRole('button',{name:'NES-CPU-07',exact:true}).tap();
  await page.waitForFunction(()=>window.last?.view==='nes');
  assert.equal(await page.locator('#teardownParts > button').count(),6);
- await page.getByRole('button',{name:'Back to assembly',exact:true}).tap();
+ await page.evaluate(()=>window.room.showTeardownAssembly());
  await page.waitForFunction(()=>window.last?.view==='nes-installed');
  console.log('PASS installed Game Boy power and NES orientation, detached comparisons and back');
- await page.locator('#teardownClose').tap();
- await page.evaluate(()=>window.room.setMachine('spectrum'));
- await page.locator('#teardownOpen').tap();
+ await switchMachine(page,'spectrum');
  await page.getByRole('button',{name:'RF modulator',exact:true}).tap();
  await page.waitForFunction(()=>window.last?.view==='spectrum-rf-installed');
  await page.getByRole('button',{name:'RF interior (comparison)',exact:true}).tap();
  await page.waitForFunction(()=>window.last?.view==='spectrum-rf-8438');
- await page.locator('#teardownClose').tap();
- await page.evaluate(()=>window.room.setMachine('dos'));
- await page.locator('#teardownOpen').tap();
+ await switchMachine(page,'dos');
  await page.getByRole('button',{name:'Monochrome adapter · slot 2',exact:true}).tap();
  await page.waitForFunction(()=>window.last?.view==='ibm-mda');
  await page.getByRole('button',{name:/MC6845P/}).tap();
@@ -173,7 +185,7 @@ room.querySelector('canvas').addEventListener('webglcontextlost',()=>window.erro
  await page.waitForFunction(()=>window.last?.view==='ibm-fdc');
  await page.getByRole('button',{name:/μPD765A/}).tap();
  assert.match(await page.locator('#teardownChipInfo').textContent(),/seek, read, write and format/);
- await page.getByRole('button',{name:'Back to assembly',exact:true}).tap();
+ await page.evaluate(()=>window.room.showTeardownAssembly());
  await page.waitForFunction(()=>window.last?.view==='dos'&&window.last?.level==='open');
  assert.deepEqual(errors,[]);
  assert.deepEqual(await page.evaluate(()=>window.errors),[]);

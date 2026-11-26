@@ -82,6 +82,25 @@ async function topmost(locator,label){
  assert.ok(coverage.width>0&&coverage.height>0,label+' is visible');
  assert.deepEqual(coverage.hits,[],label+' intercepted by another object');
 }
+// Assumptions: opened state is body.teardown-active; no #teardownPanel is visible;
+// #teardownTooltip (if in the DOM) never intercepts pointers; Escape closes the
+// Room Controls dialog; a native tap on canvas background closes teardown.
+async function assertPanelFree(page,label){
+ await page.waitForFunction(()=>document.body.classList.contains('teardown-active'),null,{timeout:15000});
+ assert.equal(await page.locator('#teardownPanel').isVisible(),false,label+' no visible #teardownPanel');
+ const tip=await page.evaluate(()=>{const t=document.querySelector('#teardownTooltip');return t?getComputedStyle(t).pointerEvents:'missing';});
+ assert.equal(tip,'none',label+' #teardownTooltip must not intercept pointers');
+}
+async function closeByBackgroundTap(page,width,height,label){
+ const points=[[width/2,height-6],[6,height/2],[width-6,height/2],[width/2,6],[6,height-6],[width-6,height-6]];
+ for(const [x,y] of points){
+  if(!await page.evaluate(()=>document.body.classList.contains('teardown-active')))break;
+  await page.touchscreen.tap(x,y);
+  await page.waitForTimeout(250);
+ }
+ await page.waitForFunction(()=>!document.body.classList.contains('teardown-active'),null,{timeout:5000})
+  .catch(()=>assert.fail(label+' canvas background tap must close teardown'));
+}
 async function run(browser,origin,[width,height]){
  const context=await browser.newContext({viewport:{width,height},deviceScaleFactor:1,hasTouch:true,isMobile:true,
   reducedMotion:'reduce',serviceWorkers:'block'});
@@ -106,15 +125,18 @@ async function run(browser,origin,[width,height]){
    await page.waitForFunction(id=>document.querySelector('#machineSelector button[aria-pressed="true"]')?.dataset.machine===id,id);
    await page.locator('#roomControlsOpen').tap();
    await page.locator('#teardownOpen').tap();
-   const panel=page.locator('#teardownPanel');
-   await panel.waitFor({state:'visible'});
-   const close=page.locator('#teardownClose');
-   await topmost(close,label+' close');
-   const picker=page.locator('#teardownViews button').first();
-   await topmost(picker,label+' first board picker');
-   // Confirm the UI hit test agrees with the dispatched native touch.
-   await close.tap();
-   await panel.waitFor({state:'hidden'});
+   await assertPanelFree(page,label);
+   assert.equal(await page.locator('body').getAttribute('data-teardown-machine'),id,label+' intended machine');
+   // Room Controls and its machine picker stay reachable while teardown is open.
+   const opener=page.locator('#roomControlsOpen');
+   await topmost(opener,label+' Room Controls opener');
+   await opener.tap();
+   const machinesButton=page.locator('#roomMachines');
+   await topmost(machinesButton,label+' machine picker button');
+   await page.keyboard.press('Escape');
+   await page.locator('#roomControlsDialog').waitFor({state:'hidden'});
+   await closeByBackgroundTap(page,width,height,label);
+   assert.equal(await page.locator('#teardownPanel').isVisible(),false,label+' no #teardownPanel after close');
    console.log('PASS real viewport controls',label);
   }
   assert.deepEqual(errors,[]);assert.deepEqual(external,[]);

@@ -12,6 +12,16 @@ async function snapshot(page,name){
  await fs.mkdir(screenshots,{recursive:true});
  await page.screenshot({path:path.join(screenshots,name+'.png'),timeout:35000});
 }
+const tap=l=>l.tap();
+async function openBrowse(page,press=tap){
+ await press(page.locator('#teardownBrowse'));
+ await page.waitForFunction(()=>document.getElementById('teardownPanel').open);
+}
+async function closeBrowse(page){
+ await page.keyboard.press('Escape');
+ await page.waitForFunction(()=>!document.getElementById('teardownPanel').open);
+ assert.notEqual(await page.evaluate(()=>window.last),null,'closing the catalog keeps the scene active');
+}
 const html=`<!doctype html><html><head><meta name="viewport" content="width=device-width, initial-scale=1"><style>html,body,#room {width:100%;height:100%;margin:0;overflow:hidden}canvas{display:block;width:100%;height:100%}</style></head><body><div id="room"></div><script type="module" src="/qa.mjs"></script></body></html>`;
 const qa=`
 import {createRoomScene} from './room-scene.js';
@@ -34,9 +44,11 @@ const actual=createRoomScene(room,{initialMachine:'nes',onTeardown:state=>{
 window.room=actual;
 window.mountTeardown=async()=>{
  const markup=new DOMParser().parseFromString(await(await fetch('/room.html')).text(),'text/html');
- const panel=markup.getElementById('teardownPanel');
- panel.style.cssText='position:fixed;bottom:0;left:0;background:white';
- document.body.append(panel,markup.getElementById('teardownOpen'));
+ const get=id=>{const e=markup.getElementById(id);if(!e)throw new Error('room.html lacks #'+id);return e;};
+ const open=get('teardownOpen'),browse=get('teardownBrowse');
+ open.style.cssText='position:fixed;bottom:0;left:0;z-index:5;background:white';
+ browse.style.cssText='position:fixed;bottom:0;right:0;z-index:5;background:white';
+ document.body.append(get('teardownPanel'),get('teardownAnnouncement'),get('teardownTooltip'),open,browse);
  binder=bindRoomTeardown({document,getScene:()=>actual,getMachine:()=>actual.stats.machine,beforeOpen:()=>{}});
 };
 
@@ -66,7 +78,7 @@ room.querySelector('canvas').addEventListener('webglcontextlost',()=>window.erro
  assert.equal(await page.evaluate(()=>gl.drawingBufferWidth),390,'ordinary mobile mode has a 1× buffer');
  await snapshot(page,'mobile-overview');
  await page.evaluate(async()=>{window.room.setMachine('atari2600');await window.mountTeardown()});
- await page.locator('#teardownOpen').tap();
+ await openBrowse(page);
  await page.waitForFunction(()=>window.last?.id==='atari2600'&&window.last?.level==='open');
  await page.getByRole('button',{name:'Rev. 16 underside',exact:true}).tap();
  assert.equal(await page.evaluate(()=>window.last?.view),'atari2600-rev16-solder');
@@ -77,6 +89,7 @@ room.querySelector('canvas').addEventListener('webglcontextlost',()=>window.erro
  await page.getByRole('button',{name:'Atari 2600 four-switch Rev. 16',exact:true}).tap();
  assert.equal(await page.evaluate(()=>window.last?.view),'atari2600');
  assert.ok(await page.locator('#teardownParts > button').count()>0);
+ await closeBrowse(page);
  await page.touchscreen.tap(5,20);
  await page.waitForFunction(()=>window.last===null);
  console.log('PASS real mobile WebGL Atari 2600 front to underside and back; no copper controls');

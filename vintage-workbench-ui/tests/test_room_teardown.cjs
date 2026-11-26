@@ -1,6 +1,13 @@
 'use strict';
 // Actual Three geometry and scene routing; fake RAF, canvas and WebGL renderer.
 const assert=require('node:assert/strict');
+function assertGlow(board){
+ const glow=board.getObjectByName('teardown-hover-glow');
+ assert.ok(glow?.visible,'selected component has a feathered glow');
+ assert.equal(glow.material.depthTest,true);
+ assert.equal(glow.material.depthWrite,false);
+ const hits=[];glow.raycast(null,hits);assert.deepEqual(hits,[]);
+}
 (async()=>{
  const {BOARD_PHOTOS,regionPolygon}=await import('../src/room-board-photos.mjs');
  const {THREE,environment}=await require('./fixtures/room-scene-harness.cjs')();
@@ -276,7 +283,7 @@ const assert=require('node:assert/strict');
       assert.ok(Math.abs(projected.x)<1&&Math.abs(projected.y)<1,'C64 lid-mounted part is framed');
       e.api.selectTeardownChip(key);
       assert.equal(changes.at(-1).selected,key);
-      assert.ok(model.children.some(o=>o.name==='c64-keyboard-selection'&&o.visible));
+      assertGlow(opened);
       parts++;continue;
      }
      if(view.key==='atari-keyboard'){
@@ -286,7 +293,7 @@ const assert=require('node:assert/strict');
       assert.ok(Math.abs(projected.x)<1&&Math.abs(projected.y)<1,'lid-mounted part is framed');
       e.api.selectTeardownChip(key);
       assert.equal(changes.at(-1).selected,key);
-      assert.ok(model.children.some(o=>o.name==='atari800-keyboard-selection'&&o.visible));
+      assertGlow(opened);
       parts++;continue;
      }
      if(view.key==='ibm-model-f-type2'||view.key.startsWith('nes-004-')||view.key==='atari2600-cx40'||key==='a8-rf'){
@@ -302,7 +309,7 @@ const assert=require('node:assert/strict');
       assert.ok(Math.abs(point.x)<1&&Math.abs(point.y)<1,'seated drive part is framed');
       e.api.selectTeardownChip(key);
       assert.equal(changes.at(-1).selected,key);
-      assert.ok(plate.parent.children.some(o=>o.isLineLoop&&o.visible));
+      assertGlow(opened);
       parts++;continue;
      }
      if(view.key==='ibm-fdc'||view.key==='ibm-mda'||view.key.startsWith('dmg-a2-')||view.key==='dmg-lcd06-installed'||view.key==='dmg-jack03'||view.key==='dmg-jack03-installed'||view.key==='nes-sw-02-fitted'||view.key.startsWith('dmg-cpu06')||view.key.startsWith('nes-rf-')){
@@ -321,7 +328,7 @@ const assert=require('node:assert/strict');
       assert.ok(Math.abs(projected.x)<1&&Math.abs(projected.y)<1&&Math.abs(projected.z)<1,'detached part in view');
       e.api.selectTeardownChip(key);
       assert.equal(changes.at(-1).selected,key,'detached component list selection');
-      assert.ok(((view.key.startsWith('nes-rf-')||view.key==='ibm-mda'||view.key==='ibm-fdc')?(view.key.startsWith('ibm-')?mesh.parent:plate.parent):view.key.startsWith('dmg-a2-')?plate.parent:view.key==='dmg-jack03-installed'?plate.parent.parent:mesh.parent.parent).children.some(o=>o.isLineLoop&&o.visible),'detached component is highlighted');
+      assertGlow(opened);
       assert.equal(e.physicalKeys.length,0);
       continue;
      }
@@ -333,13 +340,13 @@ const assert=require('node:assert/strict');
       // given camera angle. The parts list intentionally remains accessible.
       e.api.selectTeardownChip(key);
       assert.equal(changes.at(-1).selected,key,'installed Atari part stays available from its panel');
-      assert.ok((view.key==='atari-power'?regionHit.parent:regionHit.parent.parent).children.some(o=>o.isLineLoop&&o.visible));
+      assertGlow(opened);
       parts++;continue;
      }
      const event=eventFor(chip,hitPoint);
      canvas.listeners.pointermove(event);
      assert.equal(changes.at(-1).hovered,key,`${width}×${height} ${id}: hover ${key}`);
-     assert.ok(regionHit.parent.parent.children.some(o=>o.isLineLoop&&o.visible));
+     assertGlow(opened);
      click(chip,hitPoint);
      assert.equal(changes.at(-1).selected,key,`${id}: touch pins ${key}`);
      canvas.listeners.pointerleave({});

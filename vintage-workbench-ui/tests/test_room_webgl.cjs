@@ -12,6 +12,16 @@ async function snapshot(page,name){
  await fs.mkdir(screenshots,{recursive:true});
  await page.screenshot({path:path.join(screenshots,name+'.png'),timeout:35000});
 }
+const tap=l=>l.tap();
+async function openBrowse(page,press=tap){
+ await press(page.locator('#teardownBrowse'));
+ await page.waitForFunction(()=>document.getElementById('teardownPanel').open);
+}
+async function closeBrowse(page){
+ await page.keyboard.press('Escape');
+ await page.waitForFunction(()=>!document.getElementById('teardownPanel').open);
+ assert.notEqual(await page.evaluate(()=>window.last),null,'closing the catalog keeps the scene active');
+}
 const html=`<!doctype html><html><head><meta name="viewport" content="width=device-width, initial-scale=1"><style>html,body,#room {width:100%;height:100%;margin:0;overflow:hidden}canvas{display:block;width:100%;height:100%}</style></head><body><div id="room"></div><script type="module" src="/qa.mjs"></script></body></html>`;
 const qa=`
 import {createRoomScene} from './room-scene.js';
@@ -34,9 +44,11 @@ const actual=createRoomScene(room,{initialMachine:'nes',onTeardown:state=>{
 window.room=actual;
 window.mountTeardown=async()=>{
  const markup=new DOMParser().parseFromString(await(await fetch('/room.html')).text(),'text/html');
- const panel=markup.getElementById('teardownPanel');
- panel.style.cssText='position:fixed;bottom:0;left:0;background:white';
- document.body.append(panel,markup.getElementById('teardownOpen'));
+ const get=id=>{const e=markup.getElementById(id);if(!e)throw new Error('room.html lacks #'+id);return e;};
+ const open=get('teardownOpen'),browse=get('teardownBrowse');
+ open.style.cssText='position:fixed;bottom:0;left:0;z-index:5;background:white';
+ browse.style.cssText='position:fixed;bottom:0;right:0;z-index:5;background:white';
+ document.body.append(get('teardownPanel'),get('teardownAnnouncement'),get('teardownTooltip'),open,browse);
  binder=bindRoomTeardown({document,getScene:()=>actual,getMachine:()=>actual.stats.machine,beforeOpen:()=>{}});
 };
 
@@ -76,7 +88,7 @@ room.querySelector('canvas').addEventListener('webglcontextlost',()=>window.erro
   assert.equal(await page.locator('#room > canvas').evaluate(c=>c.getBoundingClientRect().width),390,'CSS viewport and pointer coordinates do not scale');
   if(['nes','dos'].includes(machine))await snapshot(page,'mobile-'+machine+'-open');
   if(machine==='dos'){
-   await page.touchscreen.tap(179,356);
+   await page.touchscreen.tap(214,302);
    await page.waitForFunction(()=>window.last?.level==='board',null,{timeout:10000});
    await snapshot(page,'mobile-dos-board');
   }
@@ -99,7 +111,8 @@ room.querySelector('canvas').addEventListener('webglcontextlost',()=>window.erro
  }
  console.log('PASS landscape round trip and three additional Game Boy teardown cycles');
  await page.evaluate(async()=>{window.room.setMachine('nes');await window.mountTeardown()});
- await page.locator('#teardownOpen').tap();
+ await openBrowse(page);
+ await page.waitForFunction(()=>window.last?.id==='nes'&&window.last.level==='open');
  await page.getByRole('button',{name:'Power/reset PCB',exact:true}).tap();
  assert.equal(await page.evaluate(()=>window.last?.view),'nes-sw-02-fitted');
  assert.equal(await page.locator('#teardownParts > button').count(),5);

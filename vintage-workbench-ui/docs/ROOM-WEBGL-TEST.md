@@ -20,13 +20,13 @@ Chrome uses ANGLE's [SwiftShader CPU backend](https://chromium.googlesource.com/
 CHROME_FOR_TESTING=/path/to/chrome-headless-shell node tests/test_room_actual_entry_webgl.cjs
 ```
 
-It keeps the desktop keyboard check, then adds a mobile touch pass:
+It verifies desktop keyboard entry and native component hover, then adds a mobile touch pass:
 
 1. Load the page at 390×844, device pixel ratio 3, with touch enabled.
 2. Tap the screwdriver once to open the default Game Boy hardware teardown.
-3. Close it with a native tap on the panel's close button.
+3. Tap a component to pin its tooltip. Tap the background to close the case.
 4. Rotate to 844×390 on the same page and assert the WebGL2 context is still live.
-5. Tap once more and close again.
+5. Open with the physical screwdriver, inspect a component and close again.
 
 The run fails on a lost WebGL context, an uncaught page error, a failed same-origin request, a non-2xx response for `room.html`, `room-startup.mjs`, `room.js`, `room-scene.js`, `room-teardown.mjs` or `room-teardown-ui.mjs`, or any external request. The test adds no production hooks. It only listens for `webglcontextlost` from an init script.
 
@@ -37,5 +37,5 @@ This is local QA of the actual page in emulated mobile Chrome with a software GP
 ### Scene clash regression checks
 
 - `node --test tests/test_room_portrait_console_clashes.cjs tests/test_room_parked_cover_clashes.cjs tests/test_ibm_tandon_clashes.cjs tests/test_atari800_card_clashes.cjs tests/room-pointer-lifecycle.test.cjs` checks real Three.js geometry and pointer handling. These tests do not imply every object pair or every animation frame is collision-free.
-- With the Chrome and Playwright settings above, `node tests/test_room_overlap_webgl.cjs` checks the real room at four viewport sizes. It opens all seven machines through the HUD and confirms native touch reaches the intended picker, board-view and close controls.
+- With the Chrome and Playwright settings above, `node tests/test_room_overlap_webgl.cjs` checks the real room at four viewport sizes. It opens all seven machines through the HUD and confirms native touch reaches the intended picker and that a real background tap closes teardown in every case. The optional reference catalog lives in Room controls, never over the canvas by default.
 - Parallel Kiro CLI development produced the portrait case clearance, Tandon ribbon route, picker clearance and parked-cover work. The merged positions were checked against surrounding geometry rather than treating all bounding-box contacts as faults.
