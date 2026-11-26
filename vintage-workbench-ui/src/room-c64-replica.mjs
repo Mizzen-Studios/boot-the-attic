@@ -64,6 +64,20 @@ export function addC64ReplicaScene({width,depth,boardTop,parent,materials}) {
   const relief=isAxial?Math.min(heightMm*unit,side*1.04):heightMm*unit;
   const physicalFamily=isAxial?'horizontal':type==='disc'?'ellipsoid':vertical.has(type)?'round':'block';
   add(physicalFamily,tint,[x,boardTop+relief*.49,z],direction,span,relief,side,ref);
+  if(ref==='VR2'){
+   // Commodore drawing 250407 Rev B, items 166/173/177: VR2 folded heat
+   // sink with M3 hardware. The visible folded form is independently
+   // corroborated by the component-side donor, not inferred from the pads.
+   const metal=new THREE.Vector3(1,0,0);
+   add('block','silver',[x,boardTop+relief*.32,z+unit*4.0],metal,
+    unit*36,unit*1.45,unit*21,ref);
+   add('block','silver',[x,boardTop+relief*1.28,z-unit*4.8],metal,
+    unit*36,unit*8.5,unit*1.4,ref);
+   add('block','silver',[x,boardTop+relief*2.05,z-unit*6.7],metal,
+    unit*36,unit*1.5,unit*5.1,ref);
+   add('block','pin',[x,boardTop+relief*1.14,z+unit*2],metal,
+    unit*3.4,unit*2.5,unit*3.4,ref);
+  }
   if(type==='header'){
    // The keyboard and LED headers sit lengthwise along the board's Z axis.
    const count=ref==='CN1'?20:3;

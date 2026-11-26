@@ -1,3 +1,4 @@
+import { buildAtariRfBView } from './room-atari-rf-b.mjs';
 import * as THREE from './vendor/three.module.js';
 import { buildAtari2600RearView } from './room-atari2600-optical.mjs';
 import {buildC64ReplicaRearView} from './room-c64-replica.mjs';
@@ -116,6 +117,11 @@ export function buildTeardownBoard({id,original,box,roundBox,cylinder,mesh,mat,m
       const rear=buildC64ReplicaRearView({sourceView:views.get('c64'),parent:exhibit,mesh,materials,floor});
       if(!rear){board.remove(exhibit);continue;}
       const {plate,width,depth,top}=rear;
+      views.set(photo.key,{photo,group:exhibit,width,depth,surface:plate,center:surfacePoint(0,top,0)});
+      continue;
+    }
+    if(photo.key==='atari2600-rf-b'){
+      const {plate,width,depth,top}=buildAtariRfBView({parent:exhibit,mesh,box,cylinder,mat,floor});
       views.set(photo.key,{photo,group:exhibit,width,depth,surface:plate,center:surfacePoint(0,top,0)});
       continue;
     }

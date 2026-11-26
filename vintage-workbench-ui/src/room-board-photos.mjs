@@ -135,6 +135,11 @@ export const BOARD_PHOTOS={
   regions:{},heading:'Atari 2600A · Underside study',
   note:'Detached solder-side view. Approximate visible routing and five checked spans; the EMI shield still obscures central traces.',
   traceSummary:'Copper is shown as a visual reference, not a tested electrical map.'
+ },{
+  key:'atari2600-rf-b',aspect:834/335,title:'RF module (comparison)',author:'Sams Computerfacts CC7',license:'Reference only; original photo not included',
+  source:'https://markfixesstuff.com/wp-content/uploads/2026/10/Sams-Computerfacts-Technical-Service-Data-Atari-Model-800-Computer-1984Sams.pdf#page=39',
+  regions:{},heading:'CA012174 · RF module component face',
+  note:'Detached shared-service module study. Fitted parts are shown; exact console fit and hidden copper are not reconstructed.',
  }],
 };
 

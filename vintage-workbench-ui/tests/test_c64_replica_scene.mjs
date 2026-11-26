@@ -74,6 +74,8 @@ test('scene represents every named placement, preserves measured parts, and labe
  }
  assert.equal(instances('horizontal:silver','F1'),2);
  assert.equal(instances('block:dark','SW1'),2);
+ assert.equal(instances('block:silver','VR2'),3,'folded heat sink');
+ assert.equal(instances('block:pin','VR2'),1,'regulator mounting fastener');
  const front=parent.getObjectByName('teardown-c64-replica-front-copper');
  assert(front.material.map.name.endsWith('-front.png'));
  assert(parent.getObjectByName('teardown-c64-observed-top-cn2'));

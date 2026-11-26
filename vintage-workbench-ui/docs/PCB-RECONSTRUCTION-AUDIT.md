@@ -712,3 +712,16 @@ Four previously duplicated upper-bank memory bodies are removed. The
 18 additional distinct fitted power, discrete and connector components
 rather than overlap with the RAM row. Existing noninteractive approximate
 front copper remains. See [fitted evidence](pcb-evidence/SPECTRUM-ISSUE4B-FITTED-COMPLETENESS.md).
+
+### RF module and C64 factory inventory follow-up
+
+The Atari 2600A teardown now includes a detached CA012174 RF service-module
+comparison with 18 placed 3D packages and their leads. It does not claim the
+exact installed revision or depict routing blocked by shielding. See
+[component study](pcb-evidence/ATARI-RF-B-COMPONENT-STUDY.md).
+
+The C64 Rev. B replica positions were reconciled with 208 identifiable factory
+electrical designators. Positional inclusion does not prove fitted status on a
+given unit. The original form of the folded VR2 heat sink, with its retaining
+head, is modelled. Socket bodies and shield/guide details remain gaps. See
+[factory cross-check](pcb-evidence/C64-OEM-REV-B-COVERAGE.md).
