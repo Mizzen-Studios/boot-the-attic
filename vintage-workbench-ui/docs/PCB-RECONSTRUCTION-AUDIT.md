@@ -264,6 +264,16 @@ This supports aligning visible CPU-07 features and testing revision-specific foo
 
 The original motherboard photograph supplies a reverse-side comparison candidate, but part of the RF corner is hidden by stickers. It does not resolve the seven CAM-only holes. The modulator solder face, copper under parts, shield gauges, PCB seating and component measurements still need confirmation. No third-party image or unverified geometry was added to the app.
 
+### DMG Type A2: the converter in the selected CPU-04 specimen
+
+[Gekkio Unit #1](https://gbhwdb.gekkio.fi/consoles/dmg/gekkio-1.html), assembled in October 1990, has DMG-CPU-04, DMG-LCD-06, a September 1990 Type A2 power board and DMG JACK 03. Two separately documented examples, [G10888299](https://gbhwdb.gekkio.fi/consoles/dmg/G10888299.html) and [G11502649](https://gbhwdb.gekkio.fi/consoles/dmg/G11502649.html), corroborate this combination; their photos are not substituted into Unit #1's asset. Gekkio documents a lower-trace change across A1/A2/A3. Unit #1 has a `223 / H09` transformer and lower rear markings `90` and `D`; the previously pinned A3 shows `91` and `E`. Do not reuse A3 copper as A2.
+
+The [reproducible A2 report](pcb-evidence/dmg-a2-unit-1.json) holds both source hashes and an electrical reference. Run `python tools/check_dmg_a3_registration.py --specimen a2 FRONT REAR` from the UI package. The four perimeter points fit a mirrored homography exactly by construction. Ten independent leads give 6.795 px RMS and 10.838 px worst error. The nine transformer landmarks fit the shared reference footprint locally at 16.906 px/mm, with 2.260 px RMS and 3.628 px worst error. No board-wide scale, drill centres or electrical pin IDs were inferred. Both face order and specimen choice are enforced by hash. The default A3 result was reproduced byte for byte with the updated tool.
+
+[Gekkio's pinned Type A/B schematic](https://github.com/Gekkio/gb-schematics/blob/032eb9c2578125b157ab88048113b2d52663b819/DC-CONV-DMG-AB/schematic/DC-CONV-DMG-AB.pdf) identifies the four-wire connection as regulated +5 V, unregulated approximately −18 V, ground and nominal +6 V input. This establishes function, not exact fitted lead geometry, layer artwork or connectivity of the pictured A2. Its populated rear has component and wiring occlusions. No exact mesh was admitted.
+
+For case assembly, the [iFixit DMG teardown, steps 4–7](https://www.ifixit.com/Teardown/Nintendo+Game+Boy+Teardown/122657) distinguishes the front LCD/control-board assembly from the CPU, converter and jack hardware in the rear shell. The existing scene copies the front assembly with the removed cover; its focused regression checks retain the local positions of the LCD, rocker and face buttons, disable the removed LCD texture and restore the original live screen on closure. This is not yet a dimensional verification of the shell, ribbon or fitted board locations. No scene or deployment changes were made in this evidence pass.
+
 ## Admission criteria for exact board assets
 
 1. **Identify the specimen.** Record region, artwork/silkscreen revision, serial/date where documented, and every populated board and optional assembly in scope. Photo, CAD, BOM and schematic must either agree or have a resolved, documented discrepancy. Record permissions, attribution and immutable source hashes.

@@ -1,0 +1,67 @@
+{
+  "specimen": "Gekkio Unit #1, Type A2 power board (September 1990)",
+  "frontToRearPerimeter": {
+    "count": 4,
+    "rmsPx": 0.0,
+    "maxPx": 0.0
+  },
+  "heldOutFrontToRearLeads": {
+    "count": 10,
+    "rmsPx": 6.795,
+    "maxPx": 10.838
+  },
+  "transformerPitchFit": {
+    "localPxPerMm": 16.906,
+    "count": 9,
+    "rmsPx": 2.26,
+    "maxPx": 3.628
+  },
+  "boardWideMetricCalibrationVerified": false,
+  "pinIdentityVerifiedByPitchAlone": false,
+  "sourcePage": "https://gbhwdb.gekkio.fi/consoles/dmg/gekkio-1.html",
+  "installedBoardSet": [
+    "DMG-CPU-04",
+    "DMG-LCD-06",
+    "Type A2",
+    "DMG JACK 03"
+  ],
+  "images": [
+    {
+      "face": "front",
+      "url": "https://gbhwdb.gekkio.fi/static/dmg/gekkio-1_07_power_board_front.jpg?ts=dkotzaw80v0h",
+      "dimensionsPx": [
+        251,
+        877
+      ],
+      "sha256": "6e788286cfd2ea8b091104fd310912b190fa1334d1390eddd3796cc0cfc8db46"
+    },
+    {
+      "face": "rear",
+      "url": "https://gbhwdb.gekkio.fi/static/dmg/gekkio-1_08_power_board_back.jpg?ts=dkotzb42uhse",
+      "dimensionsPx": [
+        308,
+        1104
+      ],
+      "sha256": "4d046329fcdd5b935d1962af01b2e485f90a02b606beb9e196d1b193f99db387"
+    }
+  ],
+  "observedMarkings": {
+    "transformer": "223 / H09",
+    "rearLowerLegends": [
+      "90",
+      "D"
+    ]
+  },
+  "schematic": {
+    "url": "https://github.com/Gekkio/gb-schematics/blob/032eb9c2578125b157ab88048113b2d52663b819/DC-CONV-DMG-AB/schematic/DC-CONV-DMG-AB.pdf",
+    "sha256": "b8fc496fbb3e8fe9afb9231293c75b0477f69d69c183897edb995c334db5bd72",
+    "j1Labels": [
+      "+",
+      "-",
+      "G",
+      "Vcc"
+    ],
+    "status": "Type A/B electrical baseline, not artwork of Type A2"
+  },
+  "admission": "Reference only. Four perimeter anchors constrain the perspective fit and are not independent validation; lead residuals do not support board-wide metric geometry."
+}
