@@ -1,4 +1,4 @@
-"""Build an offline 3D layout study from measured IBM 5150 body footprints.
+"""Build an offline 3D layout study from IBM 5150 body footprints and package centres.
 
 blender -b -P render_ibm5150_cap_study.py -- dimensions.json study.png study.glb
 Height and carrier thickness are visualization proxies. No traces or leads.
@@ -62,6 +62,79 @@ for i, part in enumerate(data["parts"], start=1):
     body["railV"] = rail
     body["scope"] = "Optical XY; comparison rail; height proxy; no lead model."
     body["bodyCenterPx"] = list(part["bodyCenterPx"])
+
+
+def box(name, m, x, y, z, dx, dy, dz):
+    bpy.ops.mesh.primitive_cube_add(size=1, location=(
+        (x-width/2)*mm, (length/2-y)*mm, z*mm))
+    obj = mesh(name, m)
+    obj.dimensions = (dx*mm, dy*mm, dz*mm)
+    return obj
+
+def join(objects, name, metadata):
+    bpy.ops.object.select_all(action="DESELECT")
+    for obj in objects:
+        obj.select_set(True)
+    main = objects[0]
+    bpy.context.view_layer.objects.active = main
+    if len(objects) > 1:
+        bpy.ops.object.join()
+    main.name = name
+    for key, value in metadata.items():
+        main[key] = value
+    return main
+
+def dual_row(name, center, body_mm, pitch, contacts, fitted, socket, metadata):
+    x,y = center
+    size, body_width, height = body_mm
+    objects = []
+    if socket:
+        # Open recess for the unpopulated ROM, not a black package hiding it.
+        for sy in (-1,1):
+            objects.append(box(name, socket_mat, x,y+body_width*.40*sy,
+                               1.2, size+1.1,body_width*.20,2.4))
+        for sx in (-1,1):
+            objects.append(box(name, socket_mat, x+size*.49*sx,y,1.2,1.0,body_width,2.4))
+    rise = 2.4 if socket else 0
+    if fitted:
+        objects.append(box(name, ic_mat, x,y,rise+height*.57,size,body_width,height))
+    for side in (-1,1):
+        for i in range(contacts//2):
+            offset = (i-(contacts//2-1)/2)*pitch
+            objects.append(box(name, pin_mat, x+offset,y+side*(body_width/2+.16),
+                               rise+.52,.57,1.58,1.04))
+    return join(objects, name, metadata)
+
+if "packages" in data:
+    packages = data["packages"]
+    if tuple(len(packages[k]) for k in ("ram","rom","isa")) != (36,6,5):
+        raise ValueError("Expected 36 memory bodies, six ROM sockets and five expansion slots")
+    ic_mat = material("Nominal moulded IC package", (.035,.031,.024), .6)
+    socket_mat = material("Dark socket polymer", (.018,.019,.019), .67)
+    pin_mat = material("Tin contact proxy", (.35,.33,.25), .32)
+    gold = material("Card-edge contact proxy", (.36,.20,.068), .35)
+    for p in packages["ram"]:
+        n = f"4116 DRAM · bank {p['bank']} · {p['role']}"
+        dual_row(n,p["centerMm"],(19.8,6.35,3.2),2.54,16,True,
+                 p["mount"]=="socketed",{"family":"DRAM", "bank":p["bank"],
+                 "role":p["role"],"mount":p["mount"],"scope":"Optical center, nominal package"})
+    for i,p in enumerate(packages["rom"]):
+        n = "U28 empty ROM socket" if not p["fitted"] else f"Fitted ROM {i}"
+        dual_row(n,p["centerMm"],(31.6,13.4,4.2),2.54,24,p["fitted"],
+                 True,{"family":"ROM socket","fitted":p["fitted"],"scope":"Optical center, nominal package"})
+    for i,p in enumerate(packages["isa"],1):
+        n = f"Expansion socket {i} · 62 contacts"
+        x,y=p["centerMm"]
+        objects = [box(n,socket_mat,x,y,1.9,81,9.2,3.8)]
+        for sy in (-1,1):
+            objects.append(box(n,socket_mat,x,y+3.38*sy,5.0,81,2.44,6.2))
+        for sx in (-1,1):
+            objects.append(box(n,socket_mat,x+39.6*sx,y,5.0,1.8,9.2,6.2))
+        for side in (-1,1):
+            for contact in range(31):
+                objects.append(box(n,gold,x+(contact-15)*2.54,y+2.10*side,5.56,.73,1.39,1.3))
+        join(objects,n,{"family":"expansion socket","contacts":62,
+                        "scope":"Optical center and IBM documented count; nominal contact form."})
 
 # Export the geometry only; inspection lights and camera are render-only.
 bpy.ops.export_scene.gltf(filepath=str(glb), export_format="GLB", export_extras=True)

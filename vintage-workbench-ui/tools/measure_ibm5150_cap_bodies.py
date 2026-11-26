@@ -1,5 +1,5 @@
 """Extract optical tantalum silhouettes from the pinned IBM 5150 donor.
-Usage: python measure_ibm5150_cap_bodies.py dos.webp ibm5150-tantalums.json
+Usage: python measure_ibm5150_cap_bodies.py dos.webp ibm5150-tantalums.json [ibm5150-planar-top.json]
 Uses Pillow and NumPy. Estimates in-plane footprint extents, not height.
 """
 import hashlib
@@ -19,7 +19,18 @@ CORNERS_PX = [(15, 16), (945, 30), (942, 658), (15, 657)]
 CORNERS_MM = [(0, 0), (279.4, 0), (279.4, 215.9), (0, 215.9)]
 
 
-def construct(donor, evidence):
+def board_projection(points):
+    design, targets = [], []
+    for (x, y), (u, v) in zip(CORNERS_PX, CORNERS_MM):
+        design.extend([[x,y,1,0,0,0,-u*x,-u*y], [0,0,0,x,y,1,-v*x,-v*y]])
+        targets.extend([u,v])
+    matrix = np.append(np.linalg.solve(design, targets), 1).reshape(3,3)
+
+    a = np.column_stack([points, np.ones(len(points))]) @ matrix.T
+    return a[:,:2] / a[:,2:]
+
+
+def construct(donor, evidence, planar=None):
     if hashlib.sha1(f"blob {len(donor)}\0".encode("ascii") + donor).hexdigest() != DONOR_BLOB:
         raise ValueError("Not the pinned donor")
     if evidence.get('donor', {}).get('gitBlob') != DONOR_BLOB:
@@ -27,16 +38,6 @@ def construct(donor, evidence):
     image = Image.open(io.BytesIO(donor)).convert('RGB')
     if image.size != DONOR_SIZE:
         raise ValueError("Unexpected image size")
-
-    design, targets = [], []
-    for (x, y), (u, v) in zip(CORNERS_PX, CORNERS_MM):
-        design.extend([[x,y,1,0,0,0,-u*x,-u*y], [0,0,0,x,y,1,-v*x,-v*y]])
-        targets.extend([u,v])
-    matrix = np.append(np.linalg.solve(design, targets), 1).reshape(3,3)
-
-    def mm(points):
-        a = np.column_stack([points, np.ones(len(points))]) @ matrix.T
-        return a[:,:2] / a[:,2:]
 
     def segment(x, y, chroma):
         # Chroma separation rejects green solder mask, while the connected
@@ -63,7 +64,7 @@ def construct(donor, evidence):
                     stack.append(p)
         if len(part) < 90 or any(abs(a-x)>=14 or abs(b-y)>=14 for a,b in part):
             raise ValueError(f"Ambiguous silhouette at {(x,y)}: chroma={chroma}, pixels={len(part)}")
-        return mm(sorted(part))
+        return board_projection(sorted(part))
 
     parts = []
     for part in evidence['parts']:
@@ -73,17 +74,38 @@ def construct(donor, evidence):
         if (np.ptp(spans, axis=0)>1.7).any():
             raise ValueError(f"Threshold-sensitive body at {(x,y)}")
         parts.append(dict(railV=part['railV'], bodyCenterPx=[x,y],
-                          bodyCenterMm=mm([(x,y)])[0].round(2).tolist(),
+                          bodyCenterMm=board_projection([(x,y)])[0].round(2).tolist(),
                           projectedExtentsMm=spans[1].round(2).tolist(),
                           thresholdSpanMm=np.ptp(spans,axis=0).round(2).tolist()))
     if len(parts) != 17 or len({tuple(p['bodyCenterPx']) for p in parts}) != 17:
         raise ValueError("Expected 17 distinct bodies")
-    return dict(schemaVersion=1, donorGitBlob=DONOR_BLOB,
+    result = dict(schemaVersion=1, donorGitBlob=DONOR_BLOB,
                 nominalBoardMm=[279.4,215.9], referenceCornersPx=CORNERS_PX,
                 scope="Optical XY viewing study; body shadows, lens skew, solder, lead pitch, height and clearance are not measured.",
                 parts=parts)
 
 
+    if planar is not None:
+        if planar.get("photo", {}).get("gitBlob") != DONOR_BLOB:
+            raise ValueError("Planar package evidence comes from a different donor")
+        def center(point):
+            return board_projection([point])[0].round(2).tolist()
+        banks = planar["ramBanks"]
+        if [(b["bank"],len(b["parts"])) for b in banks] != [(0,9),(1,9),(2,9),(3,9)]:
+            raise ValueError("Unexpected RAM bank layout")
+        if sum(p["fitted"] for p in planar["romSocketCentres"]) != 5:
+            raise ValueError("Expected five fitted ROMs")
+        result["packages"] = dict(
+            ram=[dict(bank=b["bank"], role=p["role"], mount=b["mount"], centerMm=center(p["px"]))
+                 for b in banks for p in b["parts"]],
+            rom=[dict(fitted=p["fitted"], centerMm=center(p["px"]))
+                 for p in planar["romSocketCentres"]],
+            isa=[dict(contacts=62, centerMm=center(p)) for p in planar["expansionSockets"]],
+            scope="Optical XY centers only. Heights and package geometry in renderer are nominal display proxies.")
+    return result
+
+
 if __name__ == '__main__':
-    photo, ev = map(Path, sys.argv[1:])
-    print(json.dumps(construct(photo.read_bytes(), json.loads(ev.read_text())), indent=2))
+    photo, ev, *optional = map(Path, sys.argv[1:])
+    planar = json.loads(optional[0].read_text()) if optional else None
+    print(json.dumps(construct(photo.read_bytes(), json.loads(ev.read_text()), planar), indent=2))

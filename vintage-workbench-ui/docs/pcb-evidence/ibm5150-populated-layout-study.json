@@ -1,0 +1,762 @@
+{
+  "schemaVersion": 1,
+  "donorGitBlob": "7c5a56011ffd668dd55ddf685384ae6d2b15ea9a",
+  "nominalBoardMm": [
+    279.4,
+    215.9
+  ],
+  "referenceCornersPx": [
+    [
+      15,
+      16
+    ],
+    [
+      945,
+      30
+    ],
+    [
+      942,
+      658
+    ],
+    [
+      15,
+      657
+    ]
+  ],
+  "scope": "Optical XY viewing study; body shadows, lens skew, solder, lead pitch, height and clearance are not measured.",
+  "parts": [
+    {
+      "railV": 5,
+      "bodyCenterPx": [
+        900,
+        297
+      ],
+      "bodyCenterMm": [
+        265.99,
+        91.76
+      ],
+      "projectedExtentsMm": [
+        5.22,
+        5.49
+      ],
+      "thresholdSpanMm": [
+        0.3,
+        0.01
+      ]
+    },
+    {
+      "railV": 5,
+      "bodyCenterPx": [
+        475,
+        436
+      ],
+      "bodyCenterMm": [
+        137.06,
+        140.38
+      ],
+      "projectedExtentsMm": [
+        4.22,
+        5.79
+      ],
+      "thresholdSpanMm": [
+        0.3,
+        0.0
+      ]
+    },
+    {
+      "railV": 5,
+      "bodyCenterPx": [
+        330,
+        315
+      ],
+      "bodyCenterMm": [
+        93.5,
+        99.62
+      ],
+      "projectedExtentsMm": [
+        4.78,
+        5.1
+      ],
+      "thresholdSpanMm": [
+        0.0,
+        0.34
+      ]
+    },
+    {
+      "railV": 5,
+      "bodyCenterPx": [
+        931,
+        70
+      ],
+      "bodyCenterMm": [
+        275.17,
+        13.78
+      ],
+      "projectedExtentsMm": [
+        4.91,
+        5.84
+      ],
+      "thresholdSpanMm": [
+        0.31,
+        0.65
+      ]
+    },
+    {
+      "railV": 5,
+      "bodyCenterPx": [
+        539,
+        35
+      ],
+      "bodyCenterMm": [
+        156.02,
+        3.77
+      ],
+      "projectedExtentsMm": [
+        4.82,
+        5.47
+      ],
+      "thresholdSpanMm": [
+        0.3,
+        0.34
+      ]
+    },
+    {
+      "railV": 5,
+      "bodyCenterPx": [
+        171,
+        59
+      ],
+      "bodyCenterMm": [
+        46.08,
+        13.7
+      ],
+      "projectedExtentsMm": [
+        5.34,
+        4.74
+      ],
+      "thresholdSpanMm": [
+        0.0,
+        0.33
+      ]
+    },
+    {
+      "railV": -5,
+      "bodyCenterPx": [
+        856,
+        637
+      ],
+      "bodyCenterMm": [
+        252.97,
+        208.7
+      ],
+      "projectedExtentsMm": [
+        4.3,
+        4.48
+      ],
+      "thresholdSpanMm": [
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "railV": -5,
+      "bodyCenterPx": [
+        780,
+        636
+      ],
+      "bodyCenterMm": [
+        229.72,
+        208.4
+      ],
+      "projectedExtentsMm": [
+        4.89,
+        4.81
+      ],
+      "thresholdSpanMm": [
+        0.3,
+        0.0
+      ]
+    },
+    {
+      "railV": -5,
+      "bodyCenterPx": [
+        699,
+        635
+      ],
+      "bodyCenterMm": [
+        205.03,
+        208.1
+      ],
+      "projectedExtentsMm": [
+        5.48,
+        5.15
+      ],
+      "thresholdSpanMm": [
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "railV": -5,
+      "bodyCenterPx": [
+        624,
+        636
+      ],
+      "bodyCenterMm": [
+        182.24,
+        208.48
+      ],
+      "projectedExtentsMm": [
+        4.26,
+        6.51
+      ],
+      "thresholdSpanMm": [
+        0.3,
+        0.0
+      ]
+    },
+    {
+      "railV": -5,
+      "bodyCenterPx": [
+        135,
+        61
+      ],
+      "bodyCenterMm": [
+        35.42,
+        14.54
+      ],
+      "projectedExtentsMm": [
+        4.44,
+        5.07
+      ],
+      "thresholdSpanMm": [
+        0.0,
+        0.33
+      ]
+    },
+    {
+      "railV": 12,
+      "bodyCenterPx": [
+        901,
+        638
+      ],
+      "bodyCenterMm": [
+        266.77,
+        209.02
+      ],
+      "projectedExtentsMm": [
+        4.61,
+        4.48
+      ],
+      "thresholdSpanMm": [
+        0.61,
+        0.0
+      ]
+    },
+    {
+      "railV": 12,
+      "bodyCenterPx": [
+        822,
+        638
+      ],
+      "bodyCenterMm": [
+        242.56,
+        209.07
+      ],
+      "projectedExtentsMm": [
+        4.6,
+        5.16
+      ],
+      "thresholdSpanMm": [
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "railV": 12,
+      "bodyCenterPx": [
+        746,
+        635
+      ],
+      "bodyCenterMm": [
+        219.34,
+        208.08
+      ],
+      "projectedExtentsMm": [
+        4.89,
+        5.15
+      ],
+      "thresholdSpanMm": [
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "railV": 12,
+      "bodyCenterPx": [
+        670,
+        633
+      ],
+      "bodyCenterMm": [
+        196.21,
+        207.43
+      ],
+      "projectedExtentsMm": [
+        3.96,
+        4.46
+      ],
+      "thresholdSpanMm": [
+        0.3,
+        0.0
+      ]
+    },
+    {
+      "railV": 12,
+      "bodyCenterPx": [
+        46,
+        76
+      ],
+      "bodyCenterMm": [
+        9.13,
+        20.01
+      ],
+      "projectedExtentsMm": [
+        4.72,
+        5.07
+      ],
+      "thresholdSpanMm": [
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "railV": -12,
+      "bodyCenterPx": [
+        107,
+        66
+      ],
+      "bodyCenterMm": [
+        27.14,
+        16.36
+      ],
+      "projectedExtentsMm": [
+        5.03,
+        4.39
+      ],
+      "thresholdSpanMm": [
+        0.3,
+        0.34
+      ]
+    }
+  ],
+  "packages": {
+    "ram": [
+      {
+        "bank": 0,
+        "role": "data",
+        "mount": "soldered",
+        "centerMm": [
+          189.83,
+          102.44
+        ]
+      },
+      {
+        "bank": 0,
+        "role": "data",
+        "mount": "soldered",
+        "centerMm": [
+          189.86,
+          112.68
+        ]
+      },
+      {
+        "bank": 0,
+        "role": "data",
+        "mount": "soldered",
+        "centerMm": [
+          189.88,
+          122.59
+        ]
+      },
+      {
+        "bank": 0,
+        "role": "data",
+        "mount": "soldered",
+        "centerMm": [
+          189.91,
+          132.84
+        ]
+      },
+      {
+        "bank": 0,
+        "role": "data",
+        "mount": "soldered",
+        "centerMm": [
+          189.94,
+          143.1
+        ]
+      },
+      {
+        "bank": 0,
+        "role": "data",
+        "mount": "soldered",
+        "centerMm": [
+          190.28,
+          153.36
+        ]
+      },
+      {
+        "bank": 0,
+        "role": "data",
+        "mount": "soldered",
+        "centerMm": [
+          190.31,
+          163.28
+        ]
+      },
+      {
+        "bank": 0,
+        "role": "data",
+        "mount": "soldered",
+        "centerMm": [
+          190.64,
+          173.54
+        ]
+      },
+      {
+        "bank": 0,
+        "role": "parity",
+        "mount": "soldered",
+        "centerMm": [
+          188.89,
+          199.91
+        ]
+      },
+      {
+        "bank": 1,
+        "role": "data",
+        "mount": "socketed",
+        "centerMm": [
+          212.9,
+          102.9
+        ]
+      },
+      {
+        "bank": 1,
+        "role": "data",
+        "mount": "socketed",
+        "centerMm": [
+          212.94,
+          113.17
+        ]
+      },
+      {
+        "bank": 1,
+        "role": "data",
+        "mount": "socketed",
+        "centerMm": [
+          212.97,
+          123.43
+        ]
+      },
+      {
+        "bank": 1,
+        "role": "data",
+        "mount": "socketed",
+        "centerMm": [
+          213.0,
+          133.7
+        ]
+      },
+      {
+        "bank": 1,
+        "role": "data",
+        "mount": "socketed",
+        "centerMm": [
+          213.04,
+          143.63
+        ]
+      },
+      {
+        "bank": 1,
+        "role": "data",
+        "mount": "socketed",
+        "centerMm": [
+          213.07,
+          153.91
+        ]
+      },
+      {
+        "bank": 1,
+        "role": "data",
+        "mount": "socketed",
+        "centerMm": [
+          213.1,
+          164.19
+        ]
+      },
+      {
+        "bank": 1,
+        "role": "data",
+        "mount": "socketed",
+        "centerMm": [
+          213.14,
+          174.47
+        ]
+      },
+      {
+        "bank": 1,
+        "role": "parity",
+        "mount": "socketed",
+        "centerMm": [
+          212.61,
+          200.88
+        ]
+      },
+      {
+        "bank": 2,
+        "role": "data",
+        "mount": "socketed",
+        "centerMm": [
+          237.28,
+          103.02
+        ]
+      },
+      {
+        "bank": 2,
+        "role": "data",
+        "mount": "socketed",
+        "centerMm": [
+          237.32,
+          112.95
+        ]
+      },
+      {
+        "bank": 2,
+        "role": "data",
+        "mount": "socketed",
+        "centerMm": [
+          237.35,
+          123.24
+        ]
+      },
+      {
+        "bank": 2,
+        "role": "data",
+        "mount": "socketed",
+        "centerMm": [
+          237.39,
+          133.18
+        ]
+      },
+      {
+        "bank": 2,
+        "role": "data",
+        "mount": "socketed",
+        "centerMm": [
+          237.43,
+          143.48
+        ]
+      },
+      {
+        "bank": 2,
+        "role": "data",
+        "mount": "socketed",
+        "centerMm": [
+          237.16,
+          153.77
+        ]
+      },
+      {
+        "bank": 2,
+        "role": "data",
+        "mount": "socketed",
+        "centerMm": [
+          237.2,
+          163.73
+        ]
+      },
+      {
+        "bank": 2,
+        "role": "data",
+        "mount": "socketed",
+        "centerMm": [
+          237.23,
+          174.03
+        ]
+      },
+      {
+        "bank": 2,
+        "role": "parity",
+        "mount": "socketed",
+        "centerMm": [
+          236.41,
+          200.83
+        ]
+      },
+      {
+        "bank": 3,
+        "role": "data",
+        "mount": "socketed",
+        "centerMm": [
+          260.21,
+          102.46
+        ]
+      },
+      {
+        "bank": 3,
+        "role": "data",
+        "mount": "socketed",
+        "centerMm": [
+          260.25,
+          112.41
+        ]
+      },
+      {
+        "bank": 3,
+        "role": "data",
+        "mount": "socketed",
+        "centerMm": [
+          260.29,
+          122.37
+        ]
+      },
+      {
+        "bank": 3,
+        "role": "data",
+        "mount": "socketed",
+        "centerMm": [
+          260.33,
+          132.33
+        ]
+      },
+      {
+        "bank": 3,
+        "role": "data",
+        "mount": "socketed",
+        "centerMm": [
+          260.37,
+          142.3
+        ]
+      },
+      {
+        "bank": 3,
+        "role": "data",
+        "mount": "socketed",
+        "centerMm": [
+          260.1,
+          152.61
+        ]
+      },
+      {
+        "bank": 3,
+        "role": "data",
+        "mount": "socketed",
+        "centerMm": [
+          260.15,
+          163.61
+        ]
+      },
+      {
+        "bank": 3,
+        "role": "data",
+        "mount": "socketed",
+        "centerMm": [
+          259.88,
+          173.59
+        ]
+      },
+      {
+        "bank": 3,
+        "role": "parity",
+        "mount": "socketed",
+        "centerMm": [
+          259.99,
+          200.77
+        ]
+      }
+    ],
+    "rom": [
+      {
+        "fitted": false,
+        "centerMm": [
+          160.42,
+          199.29
+        ]
+      },
+      {
+        "fitted": true,
+        "centerMm": [
+          159.75,
+          172.31
+        ]
+      },
+      {
+        "fitted": true,
+        "centerMm": [
+          160.0,
+          151.48
+        ]
+      },
+      {
+        "fitted": true,
+        "centerMm": [
+          160.26,
+          132.38
+        ]
+      },
+      {
+        "fitted": true,
+        "centerMm": [
+          160.51,
+          113.28
+        ]
+      },
+      {
+        "fitted": true,
+        "centerMm": [
+          160.16,
+          94.88
+        ]
+      }
+    ],
+    "isa": [
+      {
+        "contacts": 62,
+        "centerMm": [
+          55.96,
+          111.48
+        ]
+      },
+      {
+        "contacts": 62,
+        "centerMm": [
+          55.98,
+          137.2
+        ]
+      },
+      {
+        "contacts": 62,
+        "centerMm": [
+          56.0,
+          162.94
+        ]
+      },
+      {
+        "contacts": 62,
+        "centerMm": [
+          56.02,
+          188.02
+        ]
+      },
+      {
+        "contacts": 62,
+        "centerMm": [
+          56.04,
+          214.13
+        ]
+      }
+    ],
+    "scope": "Optical XY centers only. Heights and package geometry in renderer are nominal display proxies."
+  }
+}
