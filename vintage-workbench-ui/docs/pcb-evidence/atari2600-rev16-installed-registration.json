@@ -1,0 +1,151 @@
+{
+  "schemaVersion": 1,
+  "target": "Domestic Atari 2600A Vader single-board Rev. 16",
+  "donor": {
+    "url": "https://commons.wikimedia.org/wiki/File:Atari-2600-Four-Switch-Motherboard-Flat.jpg",
+    "sha256": "cfc9dd83331a83b62a9ddcb8a6364f1e385e7931578e6dea74efa7bbb08a5273"
+  },
+  "mountedDonor": {
+    "article": "https://chester.me/archives/2019/02/renovating-an-atari-2600-av-mod-capacitors-and-power-adaptor-replacement/",
+    "photo": "https://chester.me/img/2019/02/atari-board-with-mod.jpg",
+    "sha256": "007b840c8de5dae043163b47953bb812330d16f74abc7b30e98b42a6ec8519b1",
+    "dimensionsPx": [
+      700,
+      394
+    ],
+    "revisionEvidence": "Author identifies Rev.16; C015519 and Rev.16 can be read near the left joystick connector.",
+    "exclusions": "Do not copy aftermarket A/V jacks, board, wiring, removed RF box, changed capacitors, or cuts. Read visually preserved lands only."
+  },
+  "coordinateSystem": "Standalone front x/y at 1250 px width; installed x/y in native 700x394 image. Corners are optical planar edge intersections, not exact physical dimensions. Bottom-right extrapolated across nearby wiring and board interruption.",
+  "fittedCorners": [
+    [
+      "top-left",
+      [
+        48,
+        63
+      ],
+      [
+        44,
+        79
+      ]
+    ],
+    [
+      "top-right",
+      [
+        1208,
+        63
+      ],
+      [
+        607,
+        89
+      ]
+    ],
+    [
+      "bottom-right",
+      [
+        1208,
+        685
+      ],
+      [
+        573,
+        330
+      ]
+    ],
+    [
+      "bottom-left",
+      [
+        48,
+        685
+      ],
+      [
+        91,
+        330
+      ]
+    ]
+  ],
+  "independentApertures": [
+    {
+      "name": "outer-upper-left",
+      "bareFrontPx1250": [
+        70.5,
+        156.6
+      ],
+      "installedPx": [
+        62.2,
+        124.8
+      ],
+      "predictedInstalledPx": [
+        63.147,
+        122.283
+      ],
+      "errorPx": 2.69
+    },
+    {
+      "name": "inside-left",
+      "bareFrontPx1250": [
+        247.4,
+        295.6
+      ],
+      "installedPx": [
+        156,
+        185.4
+      ],
+      "predictedInstalledPx": [
+        157.321,
+        183.289
+      ],
+      "errorPx": 2.49
+    },
+    {
+      "name": "outer-upper-right",
+      "bareFrontPx1250": [
+        1184.3,
+        157.2
+      ],
+      "installedPx": [
+        588.5,
+        136
+      ],
+      "predictedInstalledPx": [
+        590.361,
+        130.301
+      ],
+      "errorPx": 5.995
+    },
+    {
+      "name": "inside-right",
+      "bareFrontPx1250": [
+        1005.8,
+        295.3
+      ],
+      "installedPx": [
+        498.5,
+        190.8
+      ],
+      "predictedInstalledPx": [
+        503.611,
+        186.793
+      ],
+      "errorPx": 6.495
+    }
+  ],
+  "independentRmsInstalledPx": 4.784,
+  "frontToInstalledNormalized1250": [
+    [
+      0.516896416647,
+      0.102528569339,
+      0.010866755284
+    ],
+    [
+      0.012033312698,
+      0.503838454394,
+      0.038570789706
+    ],
+    [
+      0.045580729918,
+      0.350270008809,
+      1.0
+    ]
+  ],
+  "scope": "Photographed PCB position and visibly original aperture XY alignment only. Does not establish screw use in these apertures, post types, actual metric coordinates, board height, lower shell supports or closed-case fit. Specimens differ."
+}

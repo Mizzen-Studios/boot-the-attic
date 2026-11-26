@@ -510,3 +510,54 @@ PYTHONPATH=tools python tests/check_atari2600_rev16_rear_tracks_expanded.py rear
 - **Atari 800:** [116 connector contacts, ten housing ears and five mounting axes](pcb-evidence/atari800-motherboard-socket-bank.md), measured on Dale Mahalko’s motherboard. Independent Sams p. 15 corroborates the relative socket arrangement. No per-slot RAM wiring, seat height or clearance is inferred.
 
 This batch is offline evidence, not approval of a complete or fabrication-accurate PCB. No preview changed.
+
+### DMG-01 assembled headphone aperture: exterior projection only
+
+The [original assembled underside image](https://b13rg.icecdn.tech/images/GBDMG/originals/DMG_Bottom.jpg) in the [G06184423 teardown](https://b13rg.icecdn.tech/Gameboy_DMG/) (CPU-03/LCD-05, not Unit #1) provides a check independent of the internal views: the visible aperture centre is **toward the front from the case seam**, not centred on it or behind it. Seven inner-bore boundary marks and five withheld marks in an 1,100 px width working image give 49.31 px projected offset, or 15.20% of the local visible shell-body silhouette height (excluding the battery-cover lip) and 1.091 times the apparent bore diameter. These are image ratios, not mechanical millimetres. The body view does not share a measured datum with the interior photos; standard plug diameter and Nintendo's nominal case thickness must not be used to infer physical jack-axis depth or PCB-seat height. No calibrated same-donor side view or mechanical clearance source was verified.
+
+Reproduce with `python tools/measure_dmg_jack03_side.py dmg-bottom.jpg > dmg-headphone-axis-projection.json` (NumPy). The photograph is an external, digest-pinned reference only. For a later mesh, compare the seated model from an equivalent bottom-camera view and ensure the opening is on the observed side of the seam; exact signed Z and clearance remain blocked on a dimensional source.
+
+### Atari 2600A Rev. 16: two-face mounting-aperture alignment
+
+Pinned the known [component-side original](https://commons.wikimedia.org/wiki/File:Atari-2600-Four-Switch-Motherboard-Flat.jpg) and the separate [solder-side original marked C015519 REV 16](https://commons.wikimedia.org/wiki/File:Atari-2600-Four-Switch-Motherboard-04.jpg). Fit the optical transform using five corresponding mounting aperture centres (three outer, two inner). The fourth outer aperture is not visible in the front image; no anchor was invented there. Rear X is reflected only after applying the existing corner-based rectification. Eleven independently selected visible outer lead/solder landmarks around C223–C225, C233 and A203 were not used in the fit: 4.497 rectified px RMS and 8.661 px maximum error (measured in the 1160-wide plane). This is a photo alignment error, not a metric tolerance or a known factory hole diameter. The checker rejects swapped donor inputs.
+
+Reprojected all five already-verified underside ribbons, including both edges, into the front donor-width plane without adding or extrapolating any trace. The mesh check confirms each transformed XY centreline, original underside winding and noninteractive nodes. The front and rear are separate photographed specimens. No enclosure, original screw stack, installed gap, or laminates' registration marks are asserted by this proof.
+
+```sh
+python tools/register_atari2600_rev16_faces.py front.jpg rear.jpg --tracks docs/pcb-evidence/atari2600-rev16-rear-tracks.json docs/pcb-evidence/atari2600-rev16-rear-tracks-expanded.json > registration.json
+python tools/align_atari2600_rev16_track_glb.py rear-first.glb registration.json first-aligned.glb
+python tools/align_atari2600_rev16_track_glb.py rear-expanded.glb registration.json expanded-aligned.glb
+PYTHONPATH=tools python tests/check_atari2600_rev16_face_registration.py front.jpg rear.jpg registration.json docs/pcb-evidence/atari2600-rev16-rear-tracks.json docs/pcb-evidence/atari2600-rev16-rear-tracks-expanded.json rear-first.glb rear-expanded.glb first-aligned.glb expanded-aligned.glb
+```
+
+### C64 WG A 47284: optically measured CN2 and CN3 connector contacts
+
+The [original component-side donor photograph by Sven Petersen](https://commons.wikimedia.org/wiki/File:0430_-_C64_Mainboard_ASSY250407_RevB.jpg) (CC BY-SA 4.0) shows twelve gold-toned CN2 contacts and six silver-toned CN3 contacts. The source's boundary labels orient both rows right-to-left as numbered in the official comparison frame. The reviewed module replaces the two old 28-contact stylized rows with these 18 body-only contours. The finishes describe visible colour, not laboratory identification of plating composition.
+
+The export detects left/right edges across seven image rows per contact, fits the side lines, and checks three withheld rows (worst edge discrepancies: 4.04 px CN2, 1.50 px CN3). This is a 4,460 × 2,332 image. Whole-contact centres, picked independently from the outline fits, are compared afterwards with the pinned replica Pad XY projected through the four chassis holes of the earlier power study; the maximum residual is 6.00 px at CN2 and 6.17 at CN3. Measured pitch ranges 3.853–4.038 mm and 3.877–3.975 mm, respectively, in the comparison datum. No replica pad polygons are imported. The evidence preserves the darker case-lip and mask-transition margins as deliberately unmodelled. It does not establish contact thickness, covered routes, reverse-side geometry or physical mating tolerances.
+
+```sh
+python tools/export_c64_250407_edge_contacts.py wg.jpg 250407_.kicad_pcb evidence.json contacts.mjs
+node --test tests/test_c64_observed_top_contacts.mjs
+```
+
+The two meshes are placed above the existing board solely by a small render separation, not a physical Z measurement. They are inert, contain two triangles per observed footprint, and have no raw imagery. The Node test verifies true support by the actual plate mesh, the correct face normals/materials and observed counts, no hit targets, and removal of placeholder fingers in the region. No asset from PAL 397220 or a Rev. A donor is allowed; input hashes are checked.
+
+### Third pass: trace mesh and original mounting details
+
+- **IBM 5150:** [13 front-side ISA inter-slot trace spans](pcb-evidence/ibm5150-isa-span.json) from German's 3206×2294 [original photo](https://commons.wikimedia.org/wiki/File:IBM_PC_Motherboard_(1981).jpg), CC BY-SA 3.0. The extractor checks 975 cross-sections, tests three threshold levels and rejects a spurious path in a clearance gap. The GLB has 158 upward-facing triangles, no textures or hit targets. Measurement is optical, limited to visible spans and does not reconstruct pad joints or assign net names. Run `tools/trace_ibm5150_isa_gap.py` on the original JPEG; feed the JSON into `tools/build_ibm5150_isa_gap_mesh.py` (Shapely 2.1+); validate with `tools/verify_ibm5150_isa_gap.py` passing the JPEG, JSON and GLB. The optical surfaces are derived from German's photo, attributed under [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/); the source image is not redistributed.
+- **Spectrum:** [four observed front-facing surfaces](pcb-evidence/ZX-ISSUE4B-FRONT-STUDY.md). The shared `build_pcb_optical_front.py` builder retains the checked ZX output byte-for-byte and is reused for the IBM surfaces.
+- **NES-CPU-07:** [20 visible laminate sections and nine mounting-aperture landmarks](pcb-evidence/nes-cpu07-optical-laminate.json). Both source photos are pinned; gaps between observed boundaries are not closed, and the partially hidden apertures are not treated as drilled specifications. Run `tools/export_nes_cpu07_optical_laminate.py` and `tools/verify_nes_cpu07_optical_laminate.py` with the pinned donors and earlier registration.
+- **Atari 800:** [five-socket offline 3D study](pcb-evidence/atari800-motherboard-socket-bank-study.md) verified with position metadata, 10 housing-ear anchors and 116 contact markers. No height, mating clearance or cage elevation is implied.
+
+The C64 top contacts are the only runtime change in this batch. The other assets and fit evidence are offline studies. No finished-board or preview-deployment claim.
+
+#### Independent Rev. 16 view inside lower housing
+
+[Chester's documented domestic Rev. 16](https://chester.me/archives/2019/02/renovating-an-atari-2600-av-mod-capacitors-and-power-adaptor-replacement/) includes a [board inside its lower shell](https://chester.me/img/2019/02/atari-board-with-mod.jpg). The photo shows the right/left aperture pattern and readable revision near the left joystick connector. In this third specimen, the photographed replacement capacitor, aftermarket video board and wiring, drilled A/V jacks and absent RF box are excluded. A planar transformation from four visible/extrapolated board-edge intersections predicted four independent aperture centres at 4.784 px RMS (6.495 px max in the 700 px-wide photograph). This supports the observed placement and orientation only, not original brackets, screw use, any Z dimensions or closed-case clearance. A straight-on lower-housing survey of the stock Rev. 16 console with the bare supporting bosses visible would be needed for actual in-case geometry.
+
+```sh
+python tools/register_atari2600_rev16_in_case.py front.jpg chester-installed.jpg > installed-registration.json
+```
+
+The script refuses a different installed photo, including the known PAL-M comparison. Media was not redistributed.

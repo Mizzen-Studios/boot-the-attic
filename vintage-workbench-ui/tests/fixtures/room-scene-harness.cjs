@@ -8,6 +8,8 @@ module.exports=async function loadSceneHarness(check=assert.ok){
   const pointerSource=fs.readFileSync(path.join(root,'src/room-pointer-controls.js'),'utf8').replace(/export function /g,'function ');
   const photoSource=fs.readFileSync(path.join(root,'src/room-board-photos.mjs'),'utf8').replace(/^export /gm,'');
   const boardSurface=fs.readFileSync(path.join(root,'src/room-board-surface.mjs'),'utf8').replace(/^import .*;\n/gm,'').replace(/^export /gm,'');
+  const c64ContactsData=fs.readFileSync(path.join(root,'src/room-c64-edge-contacts-data.mjs'),'utf8').replace(/^export /gm,'');
+  const c64Contacts=fs.readFileSync(path.join(root,'src/room-c64-edge-contacts.mjs'),'utf8').replace(/^import .*;\n/gm,'').replace(/^export /gm,'');
   const boardMesh=fs.readFileSync(path.join(root,'src/room-board-mesh.mjs'),'utf8').replace(/^import .*;\n/gm,'').replace(/^export /gm,'');
   const switchShape=fs.readFileSync(path.join(root,'src/nes-switch-shape.mjs'),'utf8').replace(/^export /gm,'');
   const switchBoard=fs.readFileSync(path.join(root,'src/room-nes-switch.mjs'),'utf8').replace(/^import .*;\n/gm,'').replace(/^export /gm,'');
@@ -55,7 +57,7 @@ module.exports=async function loadSceneHarness(check=assert.ok){
       ResizeObserver: options.noResizeObserver ? undefined : class { constructor(fn) { this.callback = fn; observer = this; } observe(c) { this.target = c; } disconnect() { this.disconnected = true; } },
       requestAnimationFrame(fn) { const id = ++rafId; callbacks.set(id, fn); return id; },
       cancelAnimationFrame(id) { callbacks.delete(id); }, console });
-    vm.runInContext(assetSource+'\n'+pointerSource+'\n'+photoSource+'\n'+boardSurface+'\n'+boardMesh+'\n'+caseSource+'\n'+switchShape+'\n'+switchBoard+'\n'+teardownSource+'\n'+source, context, { filename: 'src/room-scene.js' });
+    vm.runInContext(assetSource+'\n'+pointerSource+'\n'+photoSource+'\n'+boardSurface+'\n'+c64ContactsData+'\n'+c64Contacts+'\n'+boardMesh+'\n'+caseSource+'\n'+switchShape+'\n'+switchBoard+'\n'+teardownSource+'\n'+source, context, { filename: 'src/room-scene.js' });
     const selected = [], disks = [], screens = [], layouts=[], workbenches=[], errors=[], physicalKeys=[], physicalActions=[], backgrounds=[], decorations=[], controls=[];
     // The application consumes a projection for the current frame, not a replay.
     // Keeping every native-control array across spring-settle frames makes this

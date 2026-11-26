@@ -1,0 +1,148 @@
+{
+  "schemaVersion": 1,
+  "target": "Original assembled Game Boy DMG-01 bottom view; case serial G06184423 (CPU-03, LCD-05), not Unit #1",
+  "source": "https://b13rg.icecdn.tech/images/GBDMG/originals/DMG_Bottom.jpg",
+  "sourcePage": "https://b13rg.icecdn.tech/Gameboy_DMG/#the-logic-board",
+  "sourceSha256": "3317ab579caad6b8c490b46f24112279ed307b714071f41623f250dd7fc07429",
+  "sourceResolutionPx": [
+    3032,
+    1396
+  ],
+  "workingResolutionPx": [
+    1100,
+    506
+  ],
+  "frame": "1100 px full-image width; x right, y down; front visual silhouette above case seam; back visual silhouette near battery cover below.",
+  "innerBoreFitPx": [
+    [
+      562,
+      147
+    ],
+    [
+      579,
+      155
+    ],
+    [
+      585,
+      170
+    ],
+    [
+      579,
+      185
+    ],
+    [
+      548,
+      187
+    ],
+    [
+      539,
+      170
+    ],
+    [
+      546,
+      155
+    ]
+  ],
+  "innerBoreHeldOutPx": [
+    [
+      552,
+      149
+    ],
+    [
+      584,
+      165
+    ],
+    [
+      583,
+      178
+    ],
+    [
+      542,
+      177
+    ],
+    [
+      541,
+      162
+    ]
+  ],
+  "innerBoreHeldOutResidualPx": [
+    0.637,
+    0.287,
+    0.284,
+    1.145,
+    0.04
+  ],
+  "shellSeamPointsPx": [
+    [
+      299,
+      219
+    ],
+    [
+      419,
+      219
+    ],
+    [
+      503,
+      218
+    ],
+    [
+      616,
+      219
+    ],
+    [
+      717,
+      220
+    ],
+    [
+      815,
+      220
+    ]
+  ],
+  "shellFrontVisualBoundPx": [
+    [
+      401,
+      75
+    ],
+    [
+      478,
+      76
+    ],
+    [
+      637,
+      75
+    ],
+    [
+      709,
+      76
+    ]
+  ],
+  "shellBackVisualBoundExcludingBatteryCoverLipPx": [
+    [
+      400,
+      401
+    ],
+    [
+      480,
+      400
+    ],
+    [
+      638,
+      400
+    ],
+    [
+      707,
+      399
+    ]
+  ],
+  "opticalCentrePx": [
+    562.227,
+    169.86
+  ],
+  "opticalRadiusPx": 22.595,
+  "seamAtAxisXPx": 219.169,
+  "projectedOffsetTowardFrontPx": 49.309,
+  "projectedOffsetOverVisibleLocalShellHeight": 0.152,
+  "projectedOffsetOverApparentBoreDiameter": 1.0911,
+  "verifiedProjection": "The visible bore centre is on the front side of the projected case seam.",
+  "notVerified": "No metric Z, boss height, PCB elevation, jack engagement depth, 3D clearance, or same-Unit-#1 calibration; no substitution of nominal exterior thickness or 3.5 mm plug diameter."
+}

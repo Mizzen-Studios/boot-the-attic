@@ -1,0 +1,503 @@
+{
+  "schemaVersion": 1,
+  "target": "Atari 2600A domestic C015519 Rev 16 two-face alignment",
+  "donors": {
+    "front": {
+      "url": "https://commons.wikimedia.org/wiki/File:Atari-2600-Four-Switch-Motherboard-Flat.jpg",
+      "sha256": "cfc9dd83331a83b62a9ddcb8a6364f1e385e7931578e6dea74efa7bbb08a5273",
+      "nativeSize": [
+        6620,
+        3960
+      ]
+    },
+    "rear": {
+      "url": "https://commons.wikimedia.org/wiki/File:Atari-2600-Four-Switch-Motherboard-04.jpg",
+      "sha256": "896c30e101054ecaed1b8b29381e54ea20a6f1b68576e68f68015acda26e6d7b",
+      "visibleArtworkMark": "C015519 REV 16",
+      "attribution": "Evan-Amos; public domain photograph not included"
+    }
+  },
+  "scope": "Photo-plane alignment across separate nominal-revision specimens. Aperture centres and outer solder landmarks only. No same-specimen, fabrication, chassis-fit, layer or hidden geometry claim.",
+  "frame": {
+    "frontWidth": 1250,
+    "frontDatum": [
+      48,
+      63,
+      1208,
+      685
+    ],
+    "rearShape": [
+      1160,
+      622
+    ],
+    "orientation": "Reflect rear X as 1159-x before fitting. Matrices act on [x/1250,y/1250,1] and return a normalized homogeneous result. Multiply by 1250 after divide.",
+    "frontToReflectedRear": [
+      [
+        1.009703098852,
+        -0.000196988149,
+        -0.040730822305
+      ],
+      [
+        -0.000183129679,
+        1.007488661264,
+        -0.051377348198
+      ],
+      [
+        0.003463396895,
+        0.018652349089,
+        1.0
+      ]
+    ],
+    "reflectedRearToFront": [
+      [
+        0.991332226042,
+        -0.000553186934,
+        0.040349355466
+      ],
+      [
+        5.101457e-06,
+        0.99270571004,
+        0.05100279471
+      ],
+      [
+        -0.003433472108,
+        -0.01851437754,
+        1.0
+      ]
+    ]
+  },
+  "anchorChecks": [
+    {
+      "name": "outer-upper-left",
+      "frontPx": [
+        70.5,
+        156.6
+      ],
+      "rearReflectedPx": [
+        20,
+        94
+      ],
+      "predictedRearReflectedPx": [
+        20.19,
+        93.3
+      ],
+      "residualRearPx": 0.723
+    },
+    {
+      "name": "outer-upper-right",
+      "frontPx": [
+        1184.3,
+        157.2
+      ],
+      "rearReflectedPx": [
+        1139,
+        94
+      ],
+      "predictedRearReflectedPx": [
+        1138.44,
+        93.41
+      ],
+      "residualRearPx": 0.811
+    },
+    {
+      "name": "outer-lower-left",
+      "frontPx": [
+        70.4,
+        637.5
+      ],
+      "rearReflectedPx": [
+        20,
+        573
+      ],
+      "predictedRearReflectedPx": [
+        19.85,
+        572.48
+      ],
+      "residualRearPx": 0.539
+    },
+    {
+      "name": "inside-left",
+      "frontPx": [
+        247.4,
+        295.6
+      ],
+      "rearReflectedPx": [
+        198,
+        231
+      ],
+      "predictedRearReflectedPx": [
+        197.82,
+        232.36
+      ],
+      "residualRearPx": 1.374
+    },
+    {
+      "name": "inside-right",
+      "frontPx": [
+        1005.8,
+        295.3
+      ],
+      "rearReflectedPx": [
+        957,
+        231
+      ],
+      "predictedRearReflectedPx": [
+        957.7,
+        231.44
+      ],
+      "residualRearPx": 0.826
+    }
+  ],
+  "independentChecks": [
+    {
+      "name": "C223.left",
+      "frontPx": [
+        894,
+        178
+      ],
+      "rearReflectedPx": [
+        850,
+        112
+      ],
+      "predictedRearReflectedPx": [
+        847.38,
+        114.36
+      ],
+      "residualRearPx": 3.529
+    },
+    {
+      "name": "C223.right",
+      "frontPx": [
+        953,
+        178
+      ],
+      "rearReflectedPx": [
+        907,
+        112
+      ],
+      "predictedRearReflectedPx": [
+        906.5,
+        114.33
+      ],
+      "residualRearPx": 2.385
+    },
+    {
+      "name": "C224.left",
+      "frontPx": [
+        894,
+        196
+      ],
+      "rearReflectedPx": [
+        850,
+        130
+      ],
+      "predictedRearReflectedPx": [
+        847.15,
+        132.37
+      ],
+      "residualRearPx": 3.708
+    },
+    {
+      "name": "C224.right",
+      "frontPx": [
+        953,
+        197
+      ],
+      "rearReflectedPx": [
+        907,
+        131
+      ],
+      "predictedRearReflectedPx": [
+        906.24,
+        133.34
+      ],
+      "residualRearPx": 2.456
+    },
+    {
+      "name": "C225.left",
+      "frontPx": [
+        894,
+        216
+      ],
+      "rearReflectedPx": [
+        850,
+        149
+      ],
+      "predictedRearReflectedPx": [
+        846.89,
+        152.36
+      ],
+      "residualRearPx": 4.58
+    },
+    {
+      "name": "C225.right",
+      "frontPx": [
+        953,
+        215
+      ],
+      "rearReflectedPx": [
+        907,
+        150
+      ],
+      "predictedRearReflectedPx": [
+        905.99,
+        151.33
+      ],
+      "residualRearPx": 1.668
+    },
+    {
+      "name": "C233.left",
+      "frontPx": [
+        281,
+        361
+      ],
+      "rearReflectedPx": [
+        232,
+        291
+      ],
+      "predictedRearReflectedPx": [
+        231.32,
+        297.6
+      ],
+      "residualRearPx": 6.631
+    },
+    {
+      "name": "C233.right",
+      "frontPx": [
+        342,
+        364
+      ],
+      "rearReflectedPx": [
+        294,
+        292
+      ],
+      "predictedRearReflectedPx": [
+        292.47,
+        300.52
+      ],
+      "residualRearPx": 8.661
+    },
+    {
+      "name": "A203.upper",
+      "frontPx": [
+        95,
+        561
+      ],
+      "rearReflectedPx": [
+        46,
+        495
+      ],
+      "predictedRearReflectedPx": [
+        44.51,
+        496.67
+      ],
+      "residualRearPx": 2.238
+    },
+    {
+      "name": "A203.middle",
+      "frontPx": [
+        95,
+        575
+      ],
+      "rearReflectedPx": [
+        46,
+        507
+      ],
+      "predictedRearReflectedPx": [
+        44.5,
+        510.55
+      ],
+      "residualRearPx": 3.855
+    },
+    {
+      "name": "A203.lower",
+      "frontPx": [
+        95,
+        588
+      ],
+      "rearReflectedPx": [
+        46,
+        519
+      ],
+      "predictedRearReflectedPx": [
+        44.49,
+        523.43
+      ],
+      "residualRearPx": 4.684
+    }
+  ],
+  "independentRmsRearPx": 4.497,
+  "independentMaxRearPx": 8.661,
+  "alignedKnownSpans": [
+    {
+      "id": "outside-rf-1",
+      "centrelineFrontBoardWidths": [
+        [
+          0.945015,
+          0.0455333
+        ],
+        [
+          0.9453272,
+          0.0644709
+        ],
+        [
+          0.983027,
+          0.1041269
+        ],
+        [
+          0.9876563,
+          0.3744402
+        ],
+        [
+          0.9408468,
+          0.4231521
+        ],
+        [
+          0.8741681,
+          0.4230497
+        ],
+        [
+          0.814426,
+          0.4831453
+        ],
+        [
+          0.7711154,
+          0.4830705
+        ]
+      ],
+      "segmentProjectedWidthsFrontBoardWidths": [
+        0.0047339,
+        0.0046975,
+        0.0047501,
+        0.0048201,
+        0.0047947,
+        0.00482,
+        0.0048028
+      ],
+      "interactive": false
+    },
+    {
+      "id": "outside-rf-2",
+      "centrelineFrontBoardWidths": [
+        [
+          0.9107813,
+          0.3839079
+        ],
+        [
+          0.9084458,
+          0.4004484
+        ],
+        [
+          0.9007643,
+          0.4074055
+        ],
+        [
+          0.8696027,
+          0.4073593
+        ],
+        [
+          0.8107397,
+          0.4674261
+        ],
+        [
+          0.7440659,
+          0.4673143
+        ],
+        [
+          0.736364,
+          0.4742821
+        ],
+        [
+          0.7364756,
+          0.4830106
+        ]
+      ],
+      "segmentProjectedWidthsFrontBoardWidths": [
+        0.0043397,
+        0.0043806,
+        0.0043562,
+        0.0043795,
+        0.0043635,
+        0.0043795,
+        0.0043292
+      ],
+      "interactive": false
+    },
+    {
+      "id": "right-wide-bent",
+      "centrelineFrontBoardWidths": [
+        [
+          0.0853031,
+          0.1682293
+        ],
+        [
+          0.0655995,
+          0.1845928
+        ],
+        [
+          0.0656952,
+          0.2588392
+        ],
+        [
+          0.0373783,
+          0.2882136
+        ],
+        [
+          0.0373852,
+          0.2968672
+        ]
+      ],
+      "segmentProjectedWidthsFrontBoardWidths": [
+        0.014985,
+        0.014935,
+        0.0150119,
+        0.0149505
+      ],
+      "interactive": false
+    },
+    {
+      "id": "right-vertical-neck",
+      "centrelineFrontBoardWidths": [
+        [
+          0.0948659,
+          0.2398556
+        ],
+        [
+          0.0949899,
+          0.3090541
+        ]
+      ],
+      "segmentProjectedWidthsFrontBoardWidths": [
+        0.0149513
+      ],
+      "interactive": false
+    },
+    {
+      "id": "right-short-z",
+      "centrelineFrontBoardWidths": [
+        [
+          0.2147595,
+          0.3646934
+        ],
+        [
+          0.2009798,
+          0.3646748
+        ],
+        [
+          0.1871575,
+          0.3516402
+        ],
+        [
+          0.1768267,
+          0.3516267
+        ]
+      ],
+      "segmentProjectedWidthsFrontBoardWidths": [
+        0.0046003,
+        0.0045715,
+        0.0045979
+      ],
+      "interactive": false
+    }
+  ]
+}

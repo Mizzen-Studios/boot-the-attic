@@ -1,5 +1,6 @@
 import * as THREE from './vendor/three.module.js';
 import { buildBoardSurface } from "./room-board-surface.mjs";
+import { addC64ObservedTopContacts } from './room-c64-edge-contacts.mjs';
 import { regionPolygon } from './room-board-photos.mjs';
 
 // Outlines traced in the same normalized first-hand photo frame as the parts.
@@ -46,7 +47,7 @@ const extra={
  nes:[['rf',[.700,.553,.955,.931]],['plug',[.709,.004,.771,.041]],['cap',[.298,.09,.345,.16]],['jack',[.949,.576,.993,.788]]],
  gameboy:[['slot',[.106,.389,.885,.517]],['knob',[.041,.317,.182,.406]],['jack',[.034,.215,.172,.273]],['jack',[.833,.214,.978,.258]],['switch',[.733,.047,.922,.092]],['crystal',[.211,.273,.260,.341]],['cap',[.863,.291,.924,.34]],['jackboard',[.45,.835,.927,.954]],['jack',[.496,.878,.705,.974]],['jack',[.833,.869,.974,.923]]],
  'gameboy-lcd':[['plug',[.404,.066,.657,.128]],['knob',[.83,.304,.964,.395]],['cap',[.68,.50,.753,.56]]],
- c64:[['shield',[.545,.047,.702,.335]],['shield',[.714,.043,.882,.195]],['edge',[.095,.036,.237,.093]],['edge',[.254,.038,.348,.08]],['jack',[.914,.243,.978,.663]],['cap',[.761,.418,.851,.6]]],
+ c64:[['shield',[.545,.047,.702,.335]],['shield',[.714,.043,.882,.195]],['jack',[.914,.243,.978,.663]],['cap',[.761,.418,.851,.6]]],
  spectrum:[['shield',[.314,.044,.822,.275]],['rf',[.083,.062,.249,.254]],['speaker',[.799,.764,.903,.914]],['plug',[.721,.622,.827,.684]],['cap',[.808,.333,.869,.397]],['cap',[.815,.472,.867,.55]]],
  dos:[['plug',[.092,.014,.243,.067]],['switch',[.38,.094,.449,.145]],['switch',[.381,.32,.444,.362]],['jack',[.005,.112,.072,.365]],['crystal',[.329,.039,.367,.123]]],
  atari:[['edge',[.29,.069,.736,.10]],['jack',[.172,.885,.873,.935]],['cap',[.765,.591,.803,.712]]],
@@ -113,6 +114,8 @@ export function buildBoardMesh({key,width,depth,regions,parent,mesh,box,cylinder
  }
  const metal=mat('#b0a99a',{roughness:.37,metalness:.58}),pin=mat('#bfbba5',{roughness:.31,metalness:.45});
  const black=mat('#242523',{roughness:.46}),gold=mat('#caa24f',{metalness:.42,roughness:.32}),shield=mat('#92989a',{metalness:.38,roughness:.42});
+ if(key==='c64')addC64ObservedTopContacts({width,depth,boardTop,parent:details,mesh,
+  materials:{'gold-toned':gold,'silver-toned':metal}});
  const result=new Map();
  function fit(region){
   const points=regionPolygon(region).map(([u,v])=>point(u,v));
