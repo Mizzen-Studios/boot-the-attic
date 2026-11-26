@@ -99,13 +99,14 @@ export function buildNes004({parent,mesh,box,mat,floor,registerFace=false}){
  if(registerFace){
   const tail=mat('#2b2927',{roughness:.84});
   const cx=mappedX(446),cz=mappedZ(446,137);
-  const body=box(.050,.006,.024,cx,top+.0034,cz,chipMat,parent);
+  // The proxy body sits between the donor pad rows instead of covering them.
+  const body=box(.050,.006,.010,cx,top+.0034,cz,chipMat,parent);
   bind('register',body,cx,cz,.029);
-  inactive(box(.050,.0004,.018,cx,top+.00655,cz,tail,parent),'nes-004-register-shoulder');
+  inactive(box(.050,.0004,.008,cx,top+.00655,cz,tail,parent),'nes-004-register-shoulder');
   disk(cx+.021,cz,.0023,.0023,top+.00686,.00022,carbon,'nes-004-register-notch');
   for(const row of solderRows)for(const [x,y] of row){
    const z=mappedZ(x,y),xx=mappedX(x);
-   const bottom=z>cz?cz+.009:cz-.009;
+   const bottom=z>cz?cz+.0045:cz-.0045;
    inactive(box(.0012,.0010,Math.abs(z-bottom)+.001,xx,top+.0015,(z+bottom)/2,solder,parent),'nes-004-register-lead');
    disk(xx,z,.0019,.0019,top+.00042,.00084,solder,'nes-004-register-pad');
   }

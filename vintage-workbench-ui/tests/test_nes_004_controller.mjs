@@ -53,3 +53,19 @@ test('flipped register face retains the same five terminals and has one 16-pin b
  assert.deepEqual(BOARD_PHOTOS.nes.filter(x=>x.key.startsWith('nes-004-')).map(x=>x.key),['nes-004-register','nes-004-contacts']);
  assert.ok(NES_004_CHIPS.every(([key])=>TEARDOWNS.nes.chips.some(entry=>entry[0]===key)));
 });
+
+test('NES-004 register body leaves the two donor pad rows exposed',()=>{
+ const {parent,parts}=fixture(true);
+ const body=new THREE.Box3().setFromObject(parts.get('nes-004-register').body);
+ const pads=all(parent,'nes-004-register-pad');
+ const leads=all(parent,'nes-004-register-lead');
+ assert.equal(pads.length,16);
+ assert.equal(leads.length,16);
+ for(const [i,pad] of pads.entries()){
+  const land=new THREE.Box3().setFromObject(pad);
+  assert.ok(land.max.z<body.min.z||land.min.z>body.max.z,'pad '+i+' touches the package footprint');
+  const lead=new THREE.Box3().setFromObject(leads[i]);
+  assert.ok(lead.max.z>=body.min.z&&lead.min.z<=body.max.z,'lead reaches the package shoulder');
+  assert.ok(lead.min.z<=pad.position.z&&lead.max.z>=pad.position.z,'lead reaches the pad centre');
+ }
+});

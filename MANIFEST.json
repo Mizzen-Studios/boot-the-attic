@@ -5282,7 +5282,7 @@
     "vintage-workbench-ui/src/room-ibm5150-psu-data.mjs": "3e878f4daac0e92047490df80ac7678b6b49de59c6ddb99175d0f07d18b4baef",
     "vintage-workbench-ui/src/room-ibm5150-psu.mjs": "48e6b8553f5a16c5241e242a8e3526094aeee4fa408576b034a12bd429811934",
     "vintage-workbench-ui/src/room-immersive.css": "f1705ab542a0c9ecad2ef86e0f384ecad7b9a6d4972010683b4fc0e3d333c9d0",
-    "vintage-workbench-ui/src/room-nes-004.mjs": "c1c53f3dca79789f1415526900d5838a068ceaec828fa511a309afb00eaeccc2",
+    "vintage-workbench-ui/src/room-nes-004.mjs": "92d168f21d67d7184c01105a5fcaffb242fdc7707491cd70d3fdaa3142e70acd",
     "vintage-workbench-ui/src/room-nes-cpu07-components.mjs": "8f6eaf47c766c2eb20f96023cd24f80de0997c7c6af34b9765c12459055d18d7",
     "vintage-workbench-ui/src/room-nes-cpu07-optical-surface.mjs": "bcadda28d85334272e8d6e008aa9d6be649f5e6c0cf169980ba46485a46c65f6",
     "vintage-workbench-ui/src/room-nes-cpu07-rear.mjs": "9d88edfe2fe058eaeb422258b3b503ede871c4ea0957dcd2ebec03131f3ae340",
@@ -6124,7 +6124,7 @@
     "vintage-workbench-ui/tests/test_native_stage_runner.mjs": "0c70fd956fa7422ec422ccc9d6c9b43a7ab91e62fac074ddc936fb910a117888",
     "vintage-workbench-ui/tests/test_native_tap.mjs": "6501e92ce9b81a2d4b43379cfe775c5b90d8fe00127fec269a43145fb358a187",
     "vintage-workbench-ui/tests/test_native_tap_wasm.mjs": "3dcbdf8315ce84022b6a95a403cfae8cbf43b40e284e5fa3a9c2eb5c82e41265",
-    "vintage-workbench-ui/tests/test_nes_004_controller.mjs": "d981bc393bd98c0bb7fef267bedca08b7cc3955ce27703378e5441bdf1ba2b12",
+    "vintage-workbench-ui/tests/test_nes_004_controller.mjs": "c0811913a638fccc039886d1a0deca330b95866d8d890681f13abc9ecb1d6a9b",
     "vintage-workbench-ui/tests/test_nes_audio_independent.mjs": "cf556843b1b090eaf1ea031a2873dcbd4c4f361b8716b480569d73df5fdd4c1b",
     "vintage-workbench-ui/tests/test_nes_audio_native.mjs": "b9e3909ee6438939b7907801ae790a6bbb1350c738ec2fe8ccfb335e5c6813e4",
     "vintage-workbench-ui/tests/test_nes_cpu07_rear_runtime.mjs": "55895f8428a7ae993a07588b5c34c414d8367b375022bddbe16849627a858637",
@@ -6532,6 +6532,10 @@
     {
       "date": "2026-11-26",
       "scope": "Kiro CLI source-only parallel review on Mac; reproduce and repair IBM PSU grid-estimated PJ3 fit and teardown target drag selection. Add desktop and mobile Chromium transitions and focused regressions; correct Game Boy Type A2/C64 VIC-II evidence counts. Verified full room regression. No deployment."
+    },
+    {
+      "date": "2026-11-26",
+      "scope": "Kiro NES controller geometry review: reproduce hidden lead rows and adjust only the approximate NES-004 register body and formed leads so all 16 registered pads remain visible; focused proof failed at baseline and passed after. Native mobile Chrome on Mac selected both faces and returned to the installed console. No trace or fitted reference positions changed; no deployment."
     }
   ]
 }
