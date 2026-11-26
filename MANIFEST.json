@@ -4698,7 +4698,7 @@
     "vintage-workbench-ui/docs/pcb-evidence/C64-CONNECTOR-PANEL.md": "f7d86e139e29cdf7a29c15c1a2958985d7b93e00c69142a418b1faf11a6603c6",
     "vintage-workbench-ui/docs/pcb-evidence/C64-FITTED-RF-APERTURE-DETAIL.md": "ab837700a68e65e0c77d40d4d6b871321fce159b85d633e91b3e88ea686a44d0",
     "vintage-workbench-ui/docs/pcb-evidence/C64-FITTED-SHIELD-AND-SOCKET-STUDY.md": "f8c647b228387bda0b94ae579e5524ee3acdbd205326bc5f13278593d41cf597",
-    "vintage-workbench-ui/docs/pcb-evidence/C64-MITSUMI-KEYBOARD-ASSEMBLY.md": "18a965c6656f3bf47e5ed90738885a7f6ea5eb48cc73dbe8703d020273832105",
+    "vintage-workbench-ui/docs/pcb-evidence/C64-MITSUMI-KEYBOARD-ASSEMBLY.md": "62b35934a7c53bc4c676bfee6d7ad7c6ea2f3f2ae210e91d9cd1973a898f8b5f",
     "vintage-workbench-ui/docs/pcb-evidence/C64-OBSERVED-CASE-MOUNTS.md": "83d19af9706f5e1eed8447d0966a40bd982eb115bd7467a137f9778d750959cf",
     "vintage-workbench-ui/docs/pcb-evidence/C64-OEM-REV-B-COVERAGE.md": "22832db410135fb21586dfe5b9ea4d9b2546df1f904295584e794c751ac411ae",
     "vintage-workbench-ui/docs/pcb-evidence/DMG-A2-SOLDER-RELIEF.md": "56395ace943a78fcd6c172795dac7d0fb245b7b72d48638228bb84c66ef6adf3",
@@ -5229,7 +5229,7 @@
     "vintage-workbench-ui/src/room-c64-fitted-hardware.mjs": "9b34d0c2e746ad8540212c14b8662498f1c206953bca57622a8bba99a703aa2a",
     "vintage-workbench-ui/src/room-c64-keyboard-board.mjs": "dc0e1fd4a000e6d5939fa6dadd8fdc4b3592f02db944fbb49a214d423836a6c6",
     "vintage-workbench-ui/src/room-c64-replica-data.mjs": "7b2ab5739d8ef259bdbb0d0a7d39abb018a14a9d18ea94fcc6697f0defa41c63",
-    "vintage-workbench-ui/src/room-c64-replica.mjs": "837756518f540f16b761d35fd7c4eb87c320cffc470aa7e9fb85605a595306fc",
+    "vintage-workbench-ui/src/room-c64-replica.mjs": "44cfe4abc6d27b4c2da1780973e20535e26f92e1831edf603628867c0d0fcaf8",
     "vintage-workbench-ui/src/room-controller.js": "357c61e67071feaf7577f23c8eb3a4c346430b0e135c25f3b116ecdacab4dba1",
     "vintage-workbench-ui/src/room-controls.mjs": "5dcf17c61c845488469737dcf195724347db78c1b5c77090d5093f5ec3ba7418",
     "vintage-workbench-ui/src/room-dmg-a2-power.mjs": "3be1c4713403b5a564db2f2df1055539bac9e1dd07f8ec3b1f2498e18ba791d3",
@@ -5938,7 +5938,7 @@
     "vintage-workbench-ui/tests/test_c64_machine_state.mjs": "660c3f33d9638c3d166074aa409569a4ce438e02d07867419595b32e88d656c3",
     "vintage-workbench-ui/tests/test_c64_observed_case_mounts.cjs": "9bf6654d26ed17d15555dc03f55cf9dcdafbf4dbccd070f0e77d49fa59d3917e",
     "vintage-workbench-ui/tests/test_c64_observed_top_contacts.mjs": "3fd73d78fb1067995bf1039a08f8b229eb2017c22177f40df93be7e2102f5340",
-    "vintage-workbench-ui/tests/test_c64_replica_scene.mjs": "8e15efe8a7ba7ce26e0dcd295bcfb8f18e3e114bf712a74c991a506ceaaad076",
+    "vintage-workbench-ui/tests/test_c64_replica_scene.mjs": "f5032f7d0df66d84e651535f5ea36e1ae087c452a914273b5d8613af76c7362a",
     "vintage-workbench-ui/tests/test_c64_t64.mjs": "c17474cb3bdcfaebba5e9b0fdb428df7b5b5f08e54b16634c57f734e55e73043",
     "vintage-workbench-ui/tests/test_c64_vice_core.mjs": "703c6837f267bd5d723028032feb7289b06feb2e74591172580df888fb15cd51",
     "vintage-workbench-ui/tests/test_c64_vice_media.mjs": "55b83ab4a95ce5225083b84dc8bcd895ebab5cb704ce801f12181595c78ac7be",
@@ -6450,6 +6450,10 @@
     {
       "date": "2026-11-26",
       "scope": "Add a representative lid-mounted C64 keyboard PCB and unplugged connector, the Atari 2600 cartridge connector shell, 66 NES connector solder joints, 38 Game Boy CPU04 underside solder reliefs, six visible Atari 800 OS traces, IBM adapter contacts and five discretes, and original Spectrum RF-adjacent fittings. No hidden routing inferred."
+    },
+    {
+      "date": "2026-11-26",
+      "scope": "Keep the original C64 CN1 header pitch and represent its missing pin-2 key correctly."
     }
   ]
 }

@@ -107,7 +107,16 @@ test('scene represents every named placement, preserves measured parts, and labe
  assert(!names.has('C204'),'original donor leaves NC position unpopulated');
  const instances=(kind,ref)=>main.getObjectByName('teardown-c64-placement-'+kind)
   .userData.refs.filter(name=>name===ref).length;
- assert.equal(instances('block:pin','CN1'),20);
+ assert.equal(instances('block:pin','CN1'),19);
+ const pins=main.getObjectByName('teardown-c64-placement-block:pin');
+ const pose=new THREE.Matrix4();
+ const pinZ=pins.userData.refs.flatMap((ref,i)=>{
+  if(ref!=='CN1')return [];
+  pins.getMatrixAt(i,pose);return [pose.elements[14]];
+ }).sort((a,b)=>a-b);
+ const pitch=pinZ[1]-pinZ[0];
+ for(let i=1;i<pinZ.length-1;i++)assert.ok(Math.abs(pinZ[i]-pinZ[i-1]-pitch)<1e-7);
+ assert.ok(Math.abs(pinZ.at(-1)-pinZ.at(-2)-2*pitch)<1e-7,'the key is second from the front pin-1 end');
  assert.equal(instances('block:pin','CN10'),3);
  for(const ref of ['CN8','CN9'])assert.equal(instances('facing:pin',ref),9);
  for(const ref of ['CN4','CN5','CN7']){
@@ -129,6 +138,7 @@ test('scene represents every named placement, preserves measured parts, and labe
  assert(rear&&rear.plate!==plate);
  assert.equal(rearGroup.scale.x,-1);
  assert(rearGroup.getObjectByName('teardown-c64-replica-back-copper').material.map.name.endsWith('-back.png'));
- assert.equal(BOARD_PHOTOS.c64[1].title,'Replica underside');
- assert.match(BOARD_PHOTOS.c64[1].note,/not original/);
+ const rearView=BOARD_PHOTOS.c64.find(view=>view.key==='c64-replica-solder');
+ assert.equal(rearView.title,'Replica underside');
+ assert.match(rearView.note,/not original/);
 });

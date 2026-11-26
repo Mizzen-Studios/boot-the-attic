@@ -82,6 +82,9 @@ export function addC64ReplicaScene({width,depth,boardTop,parent,materials}) {
    // The keyboard and LED headers sit lengthwise along the board's Z axis.
    const count=ref==='CN1'?20:3;
    for(let i=0;i<count;i++){
+    // The original CN1 pin-1 end faces the case front (+Z).
+    // Keep all 20 positions at pitch but omit the pin-2 key.
+    if(ref==='CN1'&&i===18)continue;
     const alongRow=((i+.5)/count-.5)*side*.94;
     add('block','pin',[x,boardTop+relief*1.14,z+alongRow],direction,unit*.50,relief*.46,unit*.50,ref);
    }
