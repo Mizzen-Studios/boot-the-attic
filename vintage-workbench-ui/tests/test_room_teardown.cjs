@@ -16,6 +16,25 @@ const assert=require('node:assert/strict');
  assert.equal(afterClose.at(-1),null,'an empty room click closes the case');
  assert.equal(e2.backgrounds.length,0,'teardown close does not trigger normal room navigation');
  e2.api.dispose();
+ // During a camera transition the screwdriver can still be in view even
+ // though the scene is already handling input as a focused screen.
+ for(const mode of ['machine','controls','screen','laptop']){
+  const states=[];
+  const focus=environment(1440,850,{initialMachine:'nes',reducedMotion:false,onTeardown:s=>states.push(s)});
+  focus.api.focusScreen(mode);
+  focus.step(32);
+  const scr=focus.renderer.scene.getObjectByName('teardown-tool-hit');
+  const pos=scr.getWorldPosition(new THREE.Vector3()).project(focus.renderer.camera);
+  assert.ok(Math.abs(pos.x)<1&&Math.abs(pos.y)<1&&Math.abs(pos.z)<1,mode+' screwdriver is still visible');
+  assert.equal(focus.api.stats.focusedScreen,mode);
+  const listeners=focus.renderer.domElement.listeners;
+  const click={...pointer,clientX:(pos.x+1)*720,clientY:(1-pos.y)*425};
+  listeners.pointerdown(click);listeners.pointerup({...click,buttons:0});listeners.click({...click,buttons:0});
+  assert.equal(states.at(-1)?.id,'nes',mode+' opens teardown on the first click');
+  assert.equal(focus.backgrounds.length,0,mode+' did not zoom out first');
+  assert.deepEqual(focus.physicalKeys,[],'the screwdriver does not press console controls');
+  focus.api.dispose();
+ }
  let scenarios=0,parts=0,traces=0;
  for(const [width,height] of [[1280,800],[320,740],[390,844],[768,1024],[844,390]]){
   const changes=[];

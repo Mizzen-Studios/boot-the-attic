@@ -1199,28 +1199,32 @@ export function createRoomScene(container, { onMachine = () => {}, onDisks = () 
     }
     return nearest;
   }
+  function screwdriverHit() {
+    const padded=raycaster.intersectObject(tools.hit)[0];
+    if(!padded)return false;
+    const first=raycaster.intersectObject(scene,true).find(({object})=>visible(object)&&object.material?.visible&&(!object.material.transparent||object.material.opacity>=.6));
+    for(let ancestor=first?.object;ancestor;ancestor=ancestor.parent)if(ancestor===tools.tool)return true;
+    // A little padding beside the tool is useful; never pick it through
+    // an opaque object in front, in either the overview or a close-up.
+    return !first||first.distance>=padded.distance;
+  }
   function hit(event) {
     if(teardown)return teardownHit(event);
     const rect = canvas.getBoundingClientRect();
     if(!(rect.width>0&&rect.height>0))return null;
     pointer.set((event.clientX - rect.left) / rect.width * 2 - 1, -(event.clientY - rect.top) / rect.height * 2 + 1);
     raycaster.setFromCamera(pointer, camera);
-    const toolHit=!focusedScreen&&raycaster.intersectObject(tools.hit)[0];
+    if(screwdriverHit())return tools.tool.userData.action;
     // Three raycasts include invisible meshes; reject hidden devices explicitly.
     const intersections = raycaster.intersectObjects(clickables, true).filter(({ object }) => {
       if(object===tools.hit)return false;
       for (let node = object; node; node = node.parent) if (!node.visible) return false;
       return true;
     });
-    if(toolHit){
-      const firstSolid=raycaster.intersectObject(scene,true).find(({object})=>visible(object)&&object.material?.visible&&(!object.material.transparent||object.material.opacity>=.6));
-      let ancestor=firstSolid?.object;while(ancestor&&ancestor!==tools.group)ancestor=ancestor.parent;
-      if(ancestor||(!(intersections[0]?.distance<toolHit.distance)&&(!firstSolid||firstSolid.distance>=toolHit.distance)))return tools.tool.userData.action;
-    }
     let object = intersections[0]?.object;
     while (object && !object.userData.action) object = object.parent;
     if(focusedScreen&&object?.userData.decoration)return null;
-    if(object===tools.tool)return focusedScreen?null:object.userData.action;
+    if(object===tools.tool)return null; // Rejected by the solid-geometry target above.
     if(object?.userData.machineId)return object.userData.action;
     return paddedShelfHit(event,rect)||object?.userData.action||null;
   }
@@ -1266,6 +1270,7 @@ export function createRoomScene(container, { onMachine = () => {}, onDisks = () 
     const rect=canvas.getBoundingClientRect(),x=event.clientX-rect.left,y=event.clientY-rect.top;
     if(!(rect.width>0&&rect.height>0))return null;
     pointer.set(x/rect.width*2-1,1-y/rect.height*2);raycaster.setFromCamera(pointer,camera);
+    if(!control&&focusedScreen&&screwdriverHit())return null;
     // A tilted cap can cross its own fire button in projection. Preserve that
     // distinct button's target for a second finger, but never steal an already
     // captured stick's drag when it travels across fire.
