@@ -5,7 +5,7 @@
     "MANIFEST.json"
   ],
   "files": {
-    ".agents/skills/boot-the-attic-3d-qa/SKILL.md": "7d50bccb94167a71a42b39fa0896b4511760d0ab6d9c44ef8e38a6e2ba0821ef",
+    ".agents/skills/boot-the-attic-3d-qa/SKILL.md": "65799a0bc56b9b772fb934dce1cce4e763d07179e25b131a0246382187a2dac3",
     ".github/pull_request_template.md": "14c24eea67ecb3587b745a09d0bd4d1046a893da7969d5812b180f8a863cd8da",
     ".gitignore": "dee393ffba93fdb6a4bdb21471728e6341e5e501e0359df3477ceea3bee0cb94",
     ".kiro/evidence/terminal-provider-login-20261116/cli-3.1-initialize.json": "01183048544e59edc32c2c048dde1da26ff6ecf33134e3543f9fa2cc18aa6360",
@@ -4658,7 +4658,7 @@
     "vintage-workbench-ui/docs/NES-SW-02-ASSET.md": "3e806251bb210da3f3a6c33c01c70324c218cb5c56cb2090a61096d161a48f33",
     "vintage-workbench-ui/docs/PCB-RECONSTRUCTION-AUDIT.md": "2d0a001351deb723084ddd49b8953460521932aaa042b415c35a4f2582c7222f",
     "vintage-workbench-ui/docs/ROOM-TEARDOWN.md": "8d5cce2288759a1fc869c2e66ebfca0eb7948cae205de0df31b016b3c2775897",
-    "vintage-workbench-ui/docs/ROOM-WEBGL-TEST.md": "e44a836e77f95a2230f0556cf004e28d8879d34902ece0841b117ebae9336969",
+    "vintage-workbench-ui/docs/ROOM-WEBGL-TEST.md": "046f43337073d387de0f2c1319aacc0e5f015d5517058e069e28e809fe38e0ba",
     "vintage-workbench-ui/docs/game-library/2048-2600/2048-2600.secondlife.json": "aba1e2c6386fdabe0f76cf8631afeda7012c6d13443aabe077cd150dbd60fb17",
     "vintage-workbench-ui/docs/game-library/2048-2600/RECOVERY.md": "6d9e2ef835b1d72279fca48f6ba84aad8806995b1e7b2575c857e1028c6ee95e",
     "vintage-workbench-ui/docs/game-library/2048-2600/adapt.py": "d3bf08cf12f27bb761bf31ad6322dbdea5b8419180ee97fe7e7fd51ec7f2c231",
@@ -6150,7 +6150,7 @@
     "vintage-workbench-ui/tests/test_release_documentation.py": "da752b136e62010ad9b9a2467803e52f3f031d48d71c5fdb9b5750109bd88df6",
     "vintage-workbench-ui/tests/test_rgbds_resources.mjs": "d005b0c4591a1ae9f32a6ddbf5d29620e90dc433f35769fd5d497c8e70bfa898",
     "vintage-workbench-ui/tests/test_room_accessibility.cjs": "604eb92a559a7084abff08dfd801fd1fa723ddcf3ebc14789f9f8dc8b0b5107e",
-    "vintage-workbench-ui/tests/test_room_actual_entry_webgl.cjs": "866862eada2ebc9a65032b4bbb46064bdc842f5cb5318fc07880dd71203e4576",
+    "vintage-workbench-ui/tests/test_room_actual_entry_webgl.cjs": "d923b200d5d2259777aee941569b28e8cffd256596d074ebdca0a7d4561f5eb1",
     "vintage-workbench-ui/tests/test_room_controller.cjs": "8c686a41294c8a84bacbc964e31578c8e8703ff9a12da8c4d31e1a0d9b694ae1",
     "vintage-workbench-ui/tests/test_room_decorations_ui.cjs": "f8d5c08c2b504feef1736d201ed5625f825436c4f641cb9bf37f39ccba2920c4",
     "vintage-workbench-ui/tests/test_room_dialog_contract_regressions.cjs": "2ba2ae0ed9601b6625f45c0dae6414872f69dcccd5a5de3417fac1cfb48e5338",
@@ -6547,6 +6547,10 @@
     {
       "date": "2026-11-26",
       "scope": "Direct file-editing Kiro CLI working copies for Atari CX40 aperture clipping, Spectrum passive alignment and aimed-ray regression, and actual room.html WebGL2 and keyboard QA. Reviewed and tested exact selected files. Original board openings and donor coordinates preserved; no invented copper or deployment."
+    },
+    {
+      "date": "2026-11-26",
+      "scope": "Kiro direct development extends actual room.html WebGL smoke to first physical touch at 390x844 DPR3 and after rotation to 844x390, with focus and protected network boundaries verified. Update existing QA skill and test evidence only; deployed app source unchanged."
     }
   ]
 }

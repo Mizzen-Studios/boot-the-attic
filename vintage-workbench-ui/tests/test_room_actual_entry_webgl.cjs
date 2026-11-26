@@ -10,6 +10,98 @@ const path = require('node:path');
 
 const SRC_ROOT = path.resolve(__dirname, '..', 'src');
 
+// Calibrated screwdriver tap points (CSS px) for the mobile touch test.
+// Verified against the actual room at each viewport, not the isolated scene.
+const PORTRAIT_SCREWDRIVER_TAP = { x: 312, y: 446 };
+const LANDSCAPE_SCREWDRIVER_TAP = { x: 738, y: 319 };
+const PORTRAIT_VIEWPORT = { width: 390, height: 844 };
+const LANDSCAPE_VIEWPORT = { width: 844, height: 390 };
+const REQUIRED_ENTRYPOINTS = ['/room.html', '/room-startup.mjs', '/room.js', '/room-scene.js', '/room-teardown.mjs', '/room-teardown-ui.mjs'];
+
+async function runPortraitTouch(browser, origin) {
+  const context = await browser.newContext({
+    viewport: PORTRAIT_VIEWPORT, deviceScaleFactor: 3, hasTouch: true, isMobile: true,
+    reducedMotion: 'reduce', serviceWorkers: 'block',
+  });
+  try {
+    const external = [];
+    await context.route('**/*', (route) => {
+      const u = route.request().url();
+      if (u.startsWith(origin + '/') || u.startsWith('data:') || u.startsWith('blob:') || u === 'about:blank') {
+        return route.continue();
+      }
+      external.push(u);
+      return route.abort();
+    });
+    // Test-side listener only; records context loss without touching production code.
+    await context.addInitScript(() => {
+      window.__glLost = 0;
+      window.addEventListener('webglcontextlost', () => { window.__glLost++; }, true);
+    });
+
+    const page = await context.newPage();
+    const pageErrors = [];
+    const failed = [];
+    const statuses = new Map();
+    page.on('pageerror', (e) => pageErrors.push(String(e && e.stack || e)));
+    page.on('requestfailed', (r) => {
+      if (r.url().startsWith(origin + '/')) failed.push(r.url());
+    });
+    page.on('response', (r) => {
+      if (r.url().startsWith(origin + '/')) statuses.set(new URL(r.url()).pathname, r.status());
+    });
+
+    const resp = await page.goto(`${origin}/room.html`, { waitUntil: 'load' });
+    assert.ok(resp && resp.ok(), 'mobile: room.html must load with 2xx');
+    await page.waitForFunction(() => document.body.classList.contains('scene-ready'), null, { timeout: 30000 });
+
+    const liveGl = () => page.evaluate(() => {
+      const canvas = document.querySelector('#viewport > canvas');
+      const gl = canvas?.getContext('webgl2');
+      return !!gl && !gl.isContextLost() && gl.drawingBufferWidth > 0 && gl.drawingBufferHeight > 0;
+    });
+    const dpr = await page.evaluate(() => window.devicePixelRatio);
+    assert.equal(dpr, 3, 'mobile: devicePixelRatio must be 3');
+    assert.ok(await liveGl(), 'mobile portrait: live WebGL2 context');
+
+    const openAndClose = async (point, label) => {
+      await page.touchscreen.tap(point.x, point.y);
+      await page.waitForSelector('#teardownPanel', { state: 'visible', timeout: 15000 });
+      const title=await page.locator('#teardownTitle').textContent();
+      assert.match(title,/Game Boy|DMG/i,`${label}: physical tap opened the default Game Boy teardown`);
+      await page.locator('#teardownClose').tap({timeout:15000});
+      await page.waitForSelector('#teardownPanel', { state: 'hidden', timeout: 15000 });
+      console.log('PASS real screwdriver first tap and close ('+label+')');
+    };
+
+    await openAndClose(PORTRAIT_SCREWDRIVER_TAP, 'portrait');
+    assert.ok(await liveGl(), 'mobile portrait: WebGL live after teardown close');
+
+    await page.setViewportSize(LANDSCAPE_VIEWPORT);
+    await page.waitForFunction(() => window.innerWidth === 844 && window.innerHeight === 390, null, { timeout: 15000 });
+    await page.waitForFunction(() => {
+      const c=document.querySelector('#viewport > canvas');
+      return c?.getBoundingClientRect().width===844;
+    }, null, {timeout:15000});
+    await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+    assert.ok(await liveGl(), 'mobile landscape: live WebGL2 on the same page');
+
+    await openAndClose(LANDSCAPE_SCREWDRIVER_TAP, 'landscape');
+    assert.ok(await liveGl(), 'mobile landscape: WebGL live after second close');
+
+    assert.equal(await page.evaluate(() => window.__glLost), 0, 'no WebGL context loss');
+    assert.deepEqual(pageErrors, [], 'mobile: no uncaught page errors');
+    assert.deepEqual(failed, [], 'mobile: no failed same-origin requests');
+    for (const p of REQUIRED_ENTRYPOINTS) {
+      const s = statuses.get(p);
+      assert.ok(s >= 200 && s < 300, `mobile: required entrypoint ${p} must return 2xx (got ${s})`);
+    }
+    assert.deepEqual(external, [], 'mobile: no external network requests');
+  } finally {
+    await context.close().catch(() => {});
+  }
+}
+
 const MIME = {
   '.html': 'text/html; charset=utf-8',
   '.js': 'text/javascript; charset=utf-8',
@@ -155,6 +247,11 @@ async function main() {
     assert.deepEqual(external, [], 'no external network requests');
     assert.deepEqual(pageErrors, [], 'no uncaught page errors');
     console.log('PASS actual room entry, live WebGL2, and keyboard teardown focus return');
+
+    await context.close();
+    context=null;
+    await runPortraitTouch(browser, origin);
+    console.log('PASS actual room 390x844 DPR3 touch teardown, rotation to 844x390, live WebGL2');
   } finally {
     await context?.close().catch(() => {});
     await browser?.close().catch(() => {});
