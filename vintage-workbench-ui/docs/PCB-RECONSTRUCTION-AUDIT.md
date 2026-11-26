@@ -1,6 +1,6 @@
 # PCB reconstruction source audit
 
-**Status: 0 of 7 systems verified as complete.** Most current teardown views are illustrative cutaways. The separately documented NES-SW-02 exhibit has seven scan-derived, selectable rear copper regions; no full system is certified. It is suitable for locating the major parts it labels, not for learning exact routing, fault-finding, or inferring that an unmodeled part does not exist. Photo-derived path bundles are not verified electrical nets. Do not publish new approximations as a completed reconstruction.
+**Status: 0 of 7 systems verified as complete.** Most current teardown views are illustrative cutaways. The separately documented NES-SW-02 exhibit has seven scan-derived rear copper regions shown as static geometry; no full system is certified. It is suitable for locating the major parts it labels, not for learning exact routing, fault-finding, or inferring that an unmodeled part does not exist. Unverified path bundles are intentionally omitted from the current display. Do not publish new approximations as a completed reconstruction.
 
 ## The seven targets
 

@@ -20,9 +20,9 @@ export function bindRoomTeardown({document:doc,getScene,getMachine,beforeOpen}){
     if(!was){
       returnFocus=doc.activeElement===$('viewport')?$('viewport'):$('roomControlsOpen');
     }
-    $('teardownTitle').textContent=next.spec.revision;
     const flat=!getScene();
     const catalog=flat?BOARD_PHOTOS[next.id].filter(item=>item.asset):BOARD_PHOTOS[next.id],reference=catalog.find(p=>p.key===next.view)||catalog[0];
+    $('teardownTitle').textContent=reference.traceSummary?'NES-SW-02 · Power/reset PCB':next.spec.revision;
     const rebuild=was?.id!==next.id,switched=rebuild||was.view!==next.view;
     if(rebuild){
       const manual=$('teardownManual'),reference=BOARD_REFERENCES[next.id];
@@ -45,9 +45,9 @@ export function bindRoomTeardown({document:doc,getScene,getMachine,beforeOpen}){
     }
     $('teardownPhotoStatus').textContent=flat
       ?'3D is unavailable here. Browse components or open the credited reference.'
-      :reference.note||'3D study model. Trace artwork is illustrative, not a verified wiring map.';
+      :reference.note||'3D study model. Unverified copper routing is omitted.';
     zoom.hidden=next.level==='board'||flat;
-    const inspectable=id=>Object.hasOwn(reference.regions,id)||(!flat&&reference.traces?.includes(id));
+    const inspectable=id=>Object.hasOwn(reference.regions,id);
     if(switched){
       list.replaceChildren();parts.clear();
       for(const [id,label] of next.spec.chips){
@@ -59,7 +59,7 @@ export function bindRoomTeardown({document:doc,getScene,getMachine,beforeOpen}){
     }
     const item=next.spec.chips.find(([id])=>inspectable(id)&&id===(next.hovered||next.selected));
     $('teardownChipName').textContent=item?item[2]:'';
-    $('teardownChipInfo').textContent=item?item[3]:(reference.note&&!flat?'Tap a copper region, or select a route below, to follow its connections.':flat?'Choose a component to see what it does.':next.level==='open'?'Click the board for a closer look, or choose a component.':'Hover, tap or choose a component to see what it does.');
+    $('teardownChipInfo').textContent=item?item[3]:(reference.traceSummary&&!flat?reference.traceSummary:flat?'Choose a component to see what it does.':next.level==='open'?'Click the board for a closer look, or choose a component.':'Hover, tap or choose a component to see what it does.');
     for(const [id,button] of parts){
       button.setAttribute('aria-pressed',String(id===next.selected));
       button.classList.toggle('teardown-hover',id===next.hovered);

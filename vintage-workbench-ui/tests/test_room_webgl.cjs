@@ -12,7 +12,7 @@ async function snapshot(page,name){
  await fs.mkdir(screenshots,{recursive:true});
  await page.screenshot({path:path.join(screenshots,name+'.png'),timeout:35000});
 }
-const html=`<!doctype html><html><head><meta name="viewport" content="width=device-width, initial-scale=1"><style>html,body,#room {width:100%;height:100%;margin:0;overflow:hidden}canvas{display:block}</style></head><body><div id="room"></div><script type="module" src="/qa.mjs"></script></body></html>`;
+const html=`<!doctype html><html><head><meta name="viewport" content="width=device-width, initial-scale=1"><style>html,body,#room {width:100%;height:100%;margin:0;overflow:hidden}canvas{display:block;width:100%;height:100%}</style></head><body><div id="room"></div><script type="module" src="/qa.mjs"></script></body></html>`;
 const qa=`
 import {createRoomScene} from './room-scene.js';
 import {bindRoomTeardown} from './room-teardown-ui.mjs';
@@ -46,7 +46,7 @@ room.querySelector('canvas').addEventListener('webglcontextlost',()=>window.erro
 (async()=>{
  const browser=await chromium.launch({headless:true,executablePath,chromiumSandbox:true,args:['--use-gl=angle','--use-angle=swiftshader','--disable-background-networking','--disable-component-update']});
  try {
- const page=await browser.newPage({viewport:{width:390,height:844},hasTouch:true,isMobile:true,reducedMotion:'reduce',serviceWorkers:'block'});
+ const page=await browser.newPage({viewport:{width:390,height:844},deviceScaleFactor:3,hasTouch:true,isMobile:true,reducedMotion:'reduce',serviceWorkers:'block'});
  const errors=[];page.on('pageerror',e=>errors.push(e.message));
  await page.route('**/*',async r=>{
   const u=new URL(r.request().url());
@@ -63,6 +63,7 @@ room.querySelector('canvas').addEventListener('webglcontextlost',()=>window.erro
  assert.deepEqual(await page.evaluate(()=>window.errors),[]);
  assert.equal(await page.evaluate(()=>window.room.stats.layoutProfile),'portrait');
  console.log(await page.evaluate(()=>({stats:window.room.stats,webgl:gl.getParameter(gl.getExtension('WEBGL_debug_renderer_info').UNMASKED_RENDERER_WEBGL)})));
+ assert.equal(await page.evaluate(()=>gl.drawingBufferWidth),390,'ordinary mobile mode has a 1× buffer');
  await snapshot(page,'mobile-overview');
  for(const [machine,x,y] of [['nes',null,null],['atari2600',194,160],['spectrum',286,160],['dos',69,232],['c64',151,234],['atari',235,234],['gameboy',318,230]]){
   if(x!==null){
@@ -71,6 +72,8 @@ room.querySelector('canvas').addEventListener('webglcontextlost',()=>window.erro
   }
   await page.touchscreen.tap(312,446);
   await page.waitForFunction(m=>window.last?.id===m&&window.last.level==='open',machine,{timeout:10000});
+  assert.equal(await page.evaluate(()=>gl.drawingBufferWidth),780,'teardown uses a 2× buffer');
+  assert.equal(await page.locator('#room > canvas').evaluate(c=>c.getBoundingClientRect().width),390,'CSS viewport and pointer coordinates do not scale');
   if(['nes','dos'].includes(machine))await snapshot(page,'mobile-'+machine+'-open');
   if(machine==='dos'){
    await page.touchscreen.tap(179,356);
@@ -79,6 +82,7 @@ room.querySelector('canvas').addEventListener('webglcontextlost',()=>window.erro
   }
   await page.touchscreen.tap(5,20);
   await page.waitForFunction(()=>window.last===null,null,{timeout:10000});
+  assert.equal(await page.evaluate(()=>gl.drawingBufferWidth),390,'closing case restores 1×');
   console.log('TAP OPEN AND DISMISS',machine);
  }
  // Cross the layout breakpoint while the same renderer and machine stay live.
@@ -97,14 +101,12 @@ room.querySelector('canvas').addEventListener('webglcontextlost',()=>window.erro
  await page.evaluate(async()=>{window.room.setMachine('nes');await window.mountTeardown()});
  await page.locator('#teardownOpen').tap();
  await page.getByRole('button',{name:'Power/reset PCB',exact:true}).tap();
- const trace=page.getByRole('button',{name:'P6.3 → reset + LED anode',exact:true});
- await trace.tap();
- assert.equal(await trace.getAttribute('aria-pressed'),'true');
- assert.match(await page.locator('#teardownChipInfo').textContent(),/reset-switch land and the LED anode/);
- await snapshot(page,'mobile-nes-verified-trace');
+ assert.equal(await page.locator('#teardownParts > button').count(),0,'copper has no clickable controls');
+ assert.match(await page.locator('#teardownChipInfo').textContent(),/pin 3 to reset and LED anode/);
+ await snapshot(page,'mobile-nes-static-copper');
  await page.getByRole('button',{name:'NES-CPU-07',exact:true}).tap();
- assert.equal(await trace.count(),0,'solder-face controls do not persist on the mainboard');
- console.log('PASS scan-derived copper selection and route explanation');
+ assert.match(await page.locator('#teardownPhotoStatus').textContent(),/Unverified copper routing is omitted/);
+ console.log('PASS non-interactive copper and explicit routing limits');
  assert.deepEqual(errors,[]);
  assert.deepEqual(await page.evaluate(()=>window.errors),[]);
  }finally{await browser.close();}

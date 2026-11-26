@@ -60,7 +60,14 @@ export function createRoomScene(container, { onMachine = () => {}, onDisks = () 
     return errors;
   }
   try {
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, reduced ? 1 : 1.7));
+  // Keep the ordinary mobile room lightweight. A close PCB inspection needs
+  // denser edges and fine pads, but cap the extra buffer on large displays.
+  let renderScale=0;
+  function updateRenderScale(inspecting,w=container.clientWidth,h=container.clientHeight){
+    const dpr=window.devicePixelRatio||1,normal=Math.min(dpr,reduced?1:1.7);
+    const scale=inspecting&&compact?Math.min(dpr,2,Math.sqrt(1_800_000/Math.max(1,w*h))):normal;
+    if(scale!==renderScale){renderer.setPixelRatio(scale);renderScale=scale;}
+  }
   renderer.shadowMap.enabled = !reduced;
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   renderer.outputColorSpace = THREE.SRGBColorSpace;
@@ -750,7 +757,7 @@ export function createRoomScene(container, { onMachine = () => {}, onDisks = () 
       if(machine==='dos')crt.visible=brand.visible=true;
       teardown=null;
     }
-    updateCamera();emitTeardown();
+    updateRenderScale(!!teardown);updateCamera();emitTeardown();
   }
   function focusTeardown(){
     if(!teardown||teardownLevel==='board')return;
@@ -1157,7 +1164,7 @@ export function createRoomScene(container, { onMachine = () => {}, onDisks = () 
       return {x:(p.x+1)*container.clientWidth/2,y:(1-p.y)*container.clientHeight/2,z:p.z};
     });
   }
-  const resize = () => { resetLook(); const w = container.clientWidth, h = container.clientHeight; if (!w || !h) return; renderer.setSize(w, h, false); updateCamera(); };
+  const resize = () => { resetLook(); const w = container.clientWidth, h = container.clientHeight; if (!w || !h) return; updateRenderScale(!!teardown,w,h); renderer.setSize(w, h, false); updateCamera(); };
   observer = typeof ResizeObserver === 'function' ? new ResizeObserver(resize) : null;
   disconnectResize = () => { if (observer) observer.disconnect(); else window.removeEventListener('resize', resize); };
   if (observer) observer.observe(container); else window.addEventListener('resize', resize);

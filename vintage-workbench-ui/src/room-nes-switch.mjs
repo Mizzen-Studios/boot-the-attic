@@ -38,22 +38,16 @@ export function buildNesSwitchBoard({ parent, mat, mesh, box, floor }) {
   plate.userData.referenceDrills=15;
 
   const material=mat('#cab776',{roughness:.47,metalness:.36,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1});
-  const highlighted=mat('#ffe192',{emissive:'#8b4f0c',emissiveIntensity:.6,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2});
-  const traces=new Map();
   if(traceKeys.length!==ringsPerIsland.length||new Set(traceKeys).size!==traceKeys.length)throw Error('Incomplete NES trace labels');
   let first=16;
   for(const [index,count] of ringsPerIsland.entries()){
-    const key=traceKeys[index];
     const island=mesh(new THREE.ShapeGeometry(shape(first,count)),material,0,top+.00015,0,parent);
     island.rotation.x=-Math.PI/2;
     island.castShadow=false;
     island.name='nes-switch-rear-copper';
-    island.userData.teardownChip=key;
-    const backing=mesh(island.geometry,highlighted,0,top+.00030,0,parent);
-    backing.rotation.x=island.rotation.x;backing.visible=false;
-    backing.castShadow=false;backing.receiveShadow=false;backing.raycast=()=>{};
-    traces.set(key,{body:island,backing});
+    island.userData.copperRegion=traceKeys[index];
+    island.raycast=()=>{};
     first+=count;
   }
-  return {plate,width,depth,top,traces};
+  return {plate,width,depth,top};
 }

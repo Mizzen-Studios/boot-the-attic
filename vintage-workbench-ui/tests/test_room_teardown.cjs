@@ -19,7 +19,8 @@ const assert=require('node:assert/strict');
  let scenarios=0,parts=0,traces=0;
  for(const [width,height] of [[1280,800],[320,740],[390,844],[768,1024],[844,390]]){
   const changes=[];
-  const e=environment(width,height,{onTeardown:state=>changes.push(state)});
+  const e=environment(width,height,{compact:width/height<.90,onTeardown:state=>changes.push(state)});
+  const ordinaryRatio=e.renderer.ratio;
   const canvas=e.renderer.domElement, room=e.renderer.scene;
   function eventFor(object,worldPoint=null,pointerType='mouse'){
    const p=(worldPoint?.clone()||object.getWorldPosition(new THREE.Vector3())).project(e.renderer.camera);
@@ -58,6 +59,8 @@ const assert=require('node:assert/strict');
    click(screwdriver,toolSpot);
    assert.equal(changes.at(-1)?.id,id,`${width}×${height}: screwdriver opens ${id}`);
    assert.equal(changes.at(-1).level,'open');
+   if(portrait)assert.ok(e.renderer.ratio>ordinaryRatio&&e.renderer.ratio<=2&&e.renderer.ratio**2*width*height<=1_800_001,'inspection buffer is bounded');
+   else assert.equal(e.renderer.ratio,ordinaryRatio,'desktop rendering is unchanged');
    e.step();
    const opened=room.getObjectByName('teardown-'+id), board=opened.getObjectByName('teardown-board'),pcb=board.getObjectByName('teardown-pcb');
    const shell=shells[i]?room.getObjectByName(shells[i]):room.getObjectByName('teardown-atari2600').parent.children.find(o=>o!==opened&&o.position.x>1&&o.userData.action&&!o.userData.physicalJoystick&&Math.abs(o.position.z-opened.position.z)<.01);
@@ -77,16 +80,15 @@ const assert=require('node:assert/strict');
     assert.ok(Math.abs(top-pcb.position.y)<1e-8,'boss touches underside of PCB');
    }
    const oldPosition=pcb.getWorldPosition(new THREE.Vector3());
-   for(const detail of ['teardown-visible-traces','teardown-passive-components']) {
-    const surface=pcb.parent.getObjectByName(detail);
-    assert.ok(surface, id+' includes visible traces and modeled passives');
-    let vertices=0;
-    surface.traverse(object=>{if(object.isMesh){
-     assert.equal(object.material.map,null,'board artwork is geometry, not a photo');
-     vertices+=object.geometry.attributes.position.count;
-    }});
-    assert.ok(vertices>=24, detail+' has real geometry');
-   }
+   assert.equal(pcb.parent.getObjectByName('teardown-visible-traces'),undefined,'unverified routing is not drawn');
+   const passives=pcb.parent.getObjectByName('teardown-passive-components');
+   assert.ok(passives,id+' includes modeled passives');
+   let vertices=0;
+   passives.traverse(object=>{if(object.isMesh){
+    assert.equal(object.material.map,null,'passives are geometry, not a photo');
+    vertices+=object.geometry.attributes.position.count;
+   }});
+   assert.ok(vertices>=24,'passives have real geometry');
    if(id==='dos'){
     assert.equal(room.getObjectByName('shared-crt').visible,false,'the CRT is set aside before opening the IBM case');
     const positions=[];
@@ -147,7 +149,9 @@ const assert=require('node:assert/strict');
     if(view.key==='nes-sw-02'){
      assert.equal(plate.geometry.parameters.shapes.holes.length,15);
      const copper=plate.parent.children.filter(n=>n.name==='nes-switch-rear-copper');
-     assert.deepEqual(copper.map(o=>o.userData.teardownChip).sort(),[...view.traces].sort());
+     assert.deepEqual(copper.map(o=>o.userData.copperRegion).sort(),
+       ['net-p6-1','net-p6-2','net-p6-3','net-p6-4','net-p6-5','net-shield-left','net-shield-right']);
+     assert.ok(copper.every(o=>o.userData.teardownChip===undefined),'copper is never registered as a selectable part');
      for(const island of copper){
       const {index,attributes:{position}}=island.geometry;
       const a=new THREE.Vector3(),b=a.clone(),c=a.clone(),centre=a.clone();
@@ -161,15 +165,12 @@ const assert=require('node:assert/strict');
       }
       assert.ok(biggest>0);
       const target=island.localToWorld(centre);
-      const key=island.userData.teardownChip;
+      const ray=new THREE.Raycaster(target.clone().add(new THREE.Vector3(0,1,0)),new THREE.Vector3(0,-1,0));
+      assert.equal(ray.intersectObject(island).length,0,'copper does not receive raycasts');
       canvas.listeners.pointermove(eventFor(island,target));
-      assert.equal(changes.at(-1).hovered,key,`${width}×${height} copper geometry is independently pickable`);
       click(island,target);
-      assert.equal(changes.at(-1).selected,key);
-      const lit=copper.filter(o=>plate.parent.children.some(m=>m!==o&&m.visible&&m.geometry===o.geometry));
-      assert.deepEqual(lit,[island],'only the selected copper region glows');
-      canvas.listeners.pointerleave({});
-      assert.equal(changes.at(-1).selected,key);
+      assert.equal(changes.at(-1).hovered,null);
+      assert.equal(changes.at(-1).selected,null,'touching copper does not select it');
       traces++;
      }
      e.api.selectTeardownView('nes');e.step();
@@ -200,11 +201,12 @@ const assert=require('node:assert/strict');
    }
    e.api.setTeardown(false);e.step();
    assert.equal(changes.at(-1),null);assert.equal(opened.visible,false);
+   assert.equal(e.renderer.ratio,ordinaryRatio,'normal room resolution restored');
    if(shell)assert.equal(shell.visible,true);
    assert.ok(e.layouts.at(-1).machine,'normal surface projection restored');
    scenarios++;
   }
   e.api.setTeardown(true);e.api.setMachine('nes');assert.equal(changes.at(-1),null,'switch clears teardown');e.api.dispose();
  }
- console.log(`PASS ${scenarios} machine/viewport scenarios and ${parts} visible component hover/tap checks plus ${traces} copper selections (genuine Three.js, mocked renderer/DOM)`);
+ console.log(`PASS ${scenarios} machine/viewport scenarios and ${parts} visible component hover/tap checks plus ${traces} non-interactive copper checks (genuine Three.js, mocked renderer/DOM)`);
 })().catch(error=>{console.error(error);process.exitCode=1;});

@@ -14,13 +14,6 @@ export const TEARDOWNS = {
     ['vram','Nametable RAM','Background map','Stores the tile numbers and attributes that arrange a background on screen.'],
     ['cart','Game Pak connection','Cartridge interface','The removable 72-pin connector joins the front-loading Game Pak tray to the mainboard.'],
     ['expansion','Expansion connector','Bottom expansion port','This separate connector is reached from underneath the console; it is not where the Game Pak plugs in.'],
-    ['net-p6-1','P6.1 → power switch','Rear copper · power switch','P6.1 and the left and lower power-switch pads share this rear copper. The switch contacts and wiring are not part of this model.'],
-    ['net-p6-2','P6.2 → power switch','Rear copper · power switch','P6.2 and the right and upper power-switch pads share this separate rear copper route.'],
-    ['net-p6-3','P6.3 → reset + LED anode','Rear copper · reset / LED','This region connects P6.3 to one reset-switch land and the LED anode.'],
-    ['net-p6-4','P6.4 → reset switch','Rear copper · reset switch','P6.4 shares copper with the other reset-switch land. The two reset lands are separate on the bare board.'],
-    ['net-p6-5','P6.5 → LED cathode','Rear copper · LED return','P6.5 and the LED cathode share this copper. It does not join the adjacent P6.2 region.'],
-    ['net-shield-left','Shield tab 1','Rear copper · shield land','This shielding land is isolated on the stripped PCB. The installed metal shield is not reconstructed.'],
-    ['net-shield-right','Shield tab 2','Rear copper · shield land','A separate shielding land on the stripped PCB. No copper connection to the other tab is visible on the board.'],
   ]},
   gameboy:{name:'Game Boy',revision:'Original Game Boy · DMG-CPU-04',size:[.70,1.16,.18],shell:'#a9aaa3',board:'#2d6748',vertical:true,chips:[
     ['cpu','DMG-CPU B · U1','System chip','Runs the game and contains the logic for the LCD picture and sound. The graphics and sound units aren’t separate chips.'],
@@ -105,9 +98,8 @@ export function buildTeardownBoard({id,original,box,roundBox,cylinder,mesh,mat,m
     const exhibit=new THREE.Group();board.add(exhibit);exhibit.visible=false;
     if(photo.key==='nes-sw-02'){
       exhibit.position.set(-.19,0,.115);
-      const {plate,width,depth,top,traces}=buildNesSwitchBoard({parent:exhibit,mat,mesh,box,floor});
+      const {plate,width,depth,top}=buildNesSwitchBoard({parent:exhibit,mat,mesh,box,floor});
       const view={photo,group:exhibit,width,depth,surface:plate,center:surfacePoint(0,top,0)};
-      for(const [key,part] of traces)chips.set(key,{...part,view});
       views.set(photo.key,view);
       continue;
     }
