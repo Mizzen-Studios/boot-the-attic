@@ -17,10 +17,15 @@ test('parked C64 and Atari 800 lids clear nearby props and restore the bench',as
  function size([w,h]){
   e.container.clientWidth=w;e.container.clientHeight=h;e.observer.callback();e.step();
  }
- const positions=()=>props.map(p=>p.position.toArray());
+ const stick=root.getObjectByName('computer-joystick');
+ const positions=()=>[...props,stick].map(p=>p.position.toArray());
  function clear(id){
   const shell=root.getObjectByName('teardown-'+id)?.getObjectByName('teardown-lifted-shell');
   assert.ok(shell?.visible,'cover is parked');
+  if(e.container.clientWidth/e.container.clientHeight>=.90){
+   assert.ok(fitsApart(stick,shell),`${id}: parked cover clears the joystick`);
+   assert.deepEqual(stick.position.toArray(),[2.70,1,-.12]);
+  }else assert.ok(stick.position.x<0,'portrait keeps the joystick on the left');
   for(const p of props){
    assert.ok(fitsApart(p,shell),`${id}: ${p.name} intersects cover at ${e.container.clientWidth}×${e.container.clientHeight}`);
    for(const o of nearby) if(o?.visible) assert.ok(fitsApart(p,o),`${p.name} intersects ${o.name} at ${e.container.clientWidth}×${e.container.clientHeight}`);

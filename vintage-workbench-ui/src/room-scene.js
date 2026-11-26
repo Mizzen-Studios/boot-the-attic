@@ -959,7 +959,7 @@ export function createRoomScene(container, { onMachine = () => {}, onDisks = () 
   const responsiveObjects=[mainComputer,mainKeyboard,laptop,editorKeyboard,deskC64,deskAtari800,deskHandheld.group,consoleBody,controllerBody,atariBody,atariStick,computerStick,deskSpectrum,disks,mug,lantern,tools.group,...Object.values(shelfMachines)];
   const desktopPoses=new Map(responsiveObjects.map(object=>[object,{position:object.position.clone(),scale:object.scale.clone()}]));
   let layoutProfile='desktop',layoutKey='',portraitStretch=1;
-  const benchRest={tool:tools.group.position.clone(),jar:lantern.position.clone()};
+  const benchRest={tool:tools.group.position.clone(),jar:lantern.position.clone(),stick:computerStick.position.clone()};
   function applyBaseLayout(aspect) {
     const portrait=aspect<.90,stretch=portrait?Math.min(1.30,Math.max(1,.5/aspect)):1,key=portrait?'portrait:'+stretch.toFixed(3):'desktop';
     mainKeyboard.scale.setScalar(portrait?1.45:machine==='dos'?1.65:1.5);
@@ -993,12 +993,13 @@ export function createRoomScene(container, { onMachine = () => {}, onDisks = () 
   // layout positions on close, machine switch or viewport change.
   function applyResponsiveLayout(aspect) {
     const changed=applyBaseLayout(aspect);
-    if(changed){benchRest.tool.copy(tools.group.position);benchRest.jar.copy(lantern.position);}
-    tools.group.position.copy(benchRest.tool);lantern.position.copy(benchRest.jar);
+    if(changed){benchRest.tool.copy(tools.group.position);benchRest.jar.copy(lantern.position);benchRest.stick.copy(computerStick.position);}
+    tools.group.position.copy(benchRest.tool);lantern.position.copy(benchRest.jar);computerStick.position.copy(benchRest.stick);
     if(teardown&&(machine==='c64'||machine==='atari')){
       if(layoutProfile==='portrait'){if(machine==='c64')tools.group.position.set(-1.26,benchRest.tool.y,-.32);}
       else{
         lantern.position.set(-3.44,benchRest.jar.y,.25);
+        computerStick.position.set(2.70,benchRest.stick.y,-.12);
         if(machine==='c64')tools.group.position.set(3.33,benchRest.tool.y,-.32);
       }
     }

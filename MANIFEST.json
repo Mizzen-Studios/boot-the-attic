@@ -5293,7 +5293,7 @@
     "vintage-workbench-ui/src/room-nes-switch-fitted.mjs": "ff465c99f86a96ba1f1076acde6dc9e489cf763681e68545e2e29971d74f7c14",
     "vintage-workbench-ui/src/room-nes-switch.mjs": "0b3ef1a340fdab9060b35ba009f3377f895d2d87a9b662c9ad29d03f1fc7956f",
     "vintage-workbench-ui/src/room-pointer-controls.js": "be7b1b85f0db08a07734c9022ccc7d85ad3a45989bdd82137401c210ed18927d",
-    "vintage-workbench-ui/src/room-scene.js": "28bfbb32acde21d0ea77e81e6ad687e61d7e83c8c4e0d3f235a3dbc1a5cd9ea1",
+    "vintage-workbench-ui/src/room-scene.js": "c94b7c0732be213a715a1394725fe519ec8b2956fe4ead5d71ed096f51cc2134",
     "vintage-workbench-ui/src/room-spectrum-fitted-hardware.mjs": "18a929646f815e976f35632d215953f5d82afcf5a244fe3890f3dfc27284a821",
     "vintage-workbench-ui/src/room-spectrum-front-copper-data.mjs": "9d7e1ef3e0502e84d64a5d233fb5eb62c638201fdcdee88e2ae979dc4fcbf96a",
     "vintage-workbench-ui/src/room-spectrum-front-copper.mjs": "845685c54da716359b74c8800be5b02122b6b58ab5e19a3196c0a77fdcb5c488",
@@ -6162,8 +6162,9 @@
     "vintage-workbench-ui/tests/test_room_frame_lifecycle.cjs": "bce2d94477753d942fdf2c79e354975cef3b47b92e4db0a683cb5db7e18e1643",
     "vintage-workbench-ui/tests/test_room_installed_assembly.cjs": "a414ddda23a48d64537dbef2a45d7fd6ec7307847c5bfffbf28831fabd125d0c",
     "vintage-workbench-ui/tests/test_room_installed_webgl.cjs": "f213873513d2b44c19af3ecb496db1e4ea98802e8ad0c1bb13df0133d1451add",
+    "vintage-workbench-ui/tests/test_room_lid_surfaces.cjs": "7bc2da3f94bc3e23c5390a285401176ab1474d18ac16b8a8029b9cd49103dba0",
     "vintage-workbench-ui/tests/test_room_overlap_webgl.cjs": "03fdefe4c00114db1a5888b731c0feb0f4ed0ea8189dc4153293e4c0bab445f1",
-    "vintage-workbench-ui/tests/test_room_parked_cover_clashes.cjs": "fac1c89c5915bedda60f03aee368fa276325c99649dade9babac001973fbaeee",
+    "vintage-workbench-ui/tests/test_room_parked_cover_clashes.cjs": "83a9968ba41d8186edd808e6785e87b0fce8b738bff4479917d0b45823b54f06",
     "vintage-workbench-ui/tests/test_room_pointer_controls.cjs": "dfaabb3177879f4dabc625fb141df14b1e2daf960a29c3ef596c8aeb3a780499",
     "vintage-workbench-ui/tests/test_room_portrait_console_clashes.cjs": "b5e0619b074ec1db7390f7590baddab59303cc3472f3fc05e94923db7eb4773d",
     "vintage-workbench-ui/tests/test_room_presentation.cjs": "4bd79df4204c0877a120e0c1b77a7432b894956a3302d22109218e16ed3b28d5",
@@ -6560,6 +6561,10 @@
     {
       "date": "2026-11-26",
       "scope": "Parallel Kiro CLI scene development and independent integration: give the portrait NES and Atari 2600 cases screwdriver clearance, reroute the seated IBM Tandon ribbon away from the fitted servo PCBs, move nearby props out of the parked C64 and Atari 800 covers, prevent the mobile Room button covering the machine picker, and guard incomplete pointer events. Add real geometry and browser interaction regression tests."
+    },
+    {
+      "date": "2026-11-26",
+      "scope": "Kiro joystick clearance after independent triangle-level confirmation: keep the C64 and Atari 800 joystick clear of the desktop parked lids and restore the original placement on closure, switch or resize. The same surface test distinguishes false-positive Game Boy bounding boxes from actual clipping."
     }
   ]
 }
