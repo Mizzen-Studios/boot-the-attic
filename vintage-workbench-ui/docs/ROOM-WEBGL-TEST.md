@@ -28,7 +28,7 @@ It verifies desktop keyboard entry and native component hover, then adds a mobil
 4. Rotate to 844×390 on the same page and assert the WebGL2 context is still live.
 5. Open with the physical tool pot, inspect a component and close again.
 
-The run fails on a lost WebGL context, an uncaught page error, a failed same-origin request, a non-2xx response for `room.html`, `room-startup.mjs`, `room.js`, `room-scene.js`, `room-teardown.mjs` or `room-teardown-ui.mjs`, or any external request. The test adds no production hooks. It only listens for `webglcontextlost` from an init script.
+The run fails on a lost WebGL context, an uncaught page error, a WebGL shader error, a failed same-origin request, a non-2xx response for `room.html`, `room-startup.mjs`, `room.js`, `room-scene.js`, `room-teardown.mjs` or `room-teardown-ui.mjs`, or any external request. The test adds no production hooks. It only listens for `webglcontextlost` from an init script.
 
 Tool pot and component tap points come from the actual Three.js scene geometry in the test fixture, then are checked with real mouse/touch events on the full page. Two small native PCB-side buttons are tested with mouse, touch and keyboard. They appear only when the focused board has a real counterpart; clicking bare board material does not switch sides. Revalidate projected positions after scene or camera updates; do not use a panel shortcut for the physical interaction.
 
@@ -44,7 +44,14 @@ This is local QA of the actual page in emulated mobile Chrome with a software GP
 
 - `node --test tests/test_room_screwdriver_clearance.cjs` checks that a solid ray can reach the seated tool pot and toggle teardown directly in all seven machines, both open and closed, at four viewport sizes. The closer chip inspection camera still favors the board rather than framing the entire table.
 - `node --test tests/test_room_pcb_camera.cjs tests/test_room_pcb_flip.cjs tests/test_atari800_key_seating.cjs` checks the fitted camera, bounded drag and wheel zoom, native two-way side controls, and seated Atari key travel. The actual-page browser check also makes a native front/back/front round trip without a teardown panel.
-- `node tests/test_room_initial_graph.mjs` guards the initial import graph against pulling in PCB meshes, unrelated runtime frontends and the NES proof engine. Teardown preparation starts after the first scene frames and prepares at most one board in idle time; Save-Data keeps it on demand. The first use of a machine still loads its runtime as needed.
-- Set `PLAYWRIGHT_MODULE` and `CHROME_FOR_TESTING`, then run `node tests/bench_room_startup.cjs` for three isolated room loads. It serves the same uncompressed local assets, uses 390×844 Chrome emulation with cache disabled and a fixed 65 ms latency / 1.5 MB/s throughput, and prints payload, request count and room-ready time. Add `POT_DELAY_MS=1000` to time a native Game Boy teardown tap one second after the paint proxy. The double-animation-frame marker is a paint proxy, not a measured GPU presentation timestamp.
+- `node tests/test_room_initial_graph.mjs` guards the initial import graph against pulling in PCB meshes, the optional Library and Learning catalogs, unrelated runtime frontends and the NES proof engine. Teardown preparation starts after the first scene frames and prepares at most one board in idle time; Save-Data keeps it on demand. The first use of a machine still loads its runtime as needed.
+- With `PLAYWRIGHT_MODULE` and `CHROME_FOR_TESTING` set, run both startup profiles:
 
-On the Mac test runner, comparing the November 26 previous preview with this build: median room-ready 5.14 s → 3.19 s, median paint proxy 6.82 s → 4.99 s, 301 → 142 completed startup requests, and 4.93 → 2.89 MB of uncompressed startup assets. These are controlled local measurements, not guaranteed hosted or phone timings.
+  ```sh
+  BENCH_PROFILE=desktop BENCH_GPU=default POT_DELAY_MS=1000 node tests/bench_room_startup.cjs
+  BENCH_PROFILE=mobile POT_DELAY_MS=1000 node tests/bench_room_startup.cjs
+  ```
+
+  Each profile runs three isolated, no-cache page loads with uncompressed local assets and fixed 65 ms latency / 1.5 MB/s throughput. Desktop uses a 1280×800 mouse viewport with the browser's default GPU; mobile uses 390×844, DPR 2 and touch with SwiftShader. The reported renderer confirms which backend actually ran. `POT_DELAY_MS` optionally times a native Game Boy teardown tap after the room paint proxy. That double-animation-frame proxy is not a GPU presentation timestamp or a guarantee for a physical phone.
+
+Startup requests now defer Library and Learning until needed. The renderer queues the initially visible shaders without waiting on hidden devices; it keeps the full-size shadow map and settled scene detail. The same pinned Three.js r160 release is delivered as the [official minified npm build](https://registry.npmjs.org/three/-/three-0.160.0.tgz), with the integrity and licence inventory updated.

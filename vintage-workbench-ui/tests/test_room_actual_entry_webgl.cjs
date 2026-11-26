@@ -100,6 +100,10 @@ async function runPortraitTouch(browser, origin) {
     const failed = [];
     const statuses = new Map();
     page.on('pageerror', (e) => pageErrors.push(String(e && e.stack || e)));
+    page.on('console',message=>{
+      if(message.type()==='error'&&/WebGLProgram.*Shader Error|VALIDATE_STATUS/.test(message.text()))
+        pageErrors.push(message.text());
+    });
     page.on('requestfailed', (r) => {
       if (r.url().startsWith(origin + '/')) failed.push(r.url());
     });
@@ -270,6 +274,10 @@ async function main() {
     const pageErrors = [];
     const requested = [];
     page.on('pageerror', (e) => pageErrors.push(String(e && e.stack || e)));
+    page.on('console',message=>{
+      if(message.type()==='error'&&/WebGLProgram.*Shader Error|VALIDATE_STATUS/.test(message.text()))
+        pageErrors.push(message.text());
+    });
     page.on('request', (r) => requested.push(r.url()));
 
     const wasmTypes = [];
@@ -344,6 +352,20 @@ async function main() {
 
     assert.equal(await page.locator('#teardownPanel').isVisible(), false);
     assert.equal(await tooltipShown(page), false, 'desktop: tooltip cleared after Escape');
+    assert.ok(!paths.some(p=>p.endsWith('/learning-catalog.mjs')||p.endsWith('/game-library-art.mjs')),
+      'lesson and library payloads are absent until the user opens the panel');
+    await page.locator('#roomStartLearning').click();
+    await page.locator('#learningPanel').waitFor({state:'visible'});
+    await page.waitForFunction(()=>document.getElementById('learningMachine').options.length>1);
+    assert.equal(await activeId(),'learningTitle','first Learning click focuses the initialized panel');
+    await page.keyboard.press('Escape');
+    assert.equal(await page.locator('#learningPanel').isVisible(),false);
+    await page.locator('#libraryOpen').focus();
+    await page.keyboard.press('Enter');
+    await page.locator('#gameLibraryPanel').waitFor({state:'visible'});
+    assert.equal(await activeId(),'librarySearch','first Library keyboard activation focuses search');
+    console.log('PASS lazy Learning and Library open on first real user action');
+
     assert.deepEqual(external, [], 'no external network requests');
     assert.deepEqual(pageErrors, [], 'no uncaught page errors');
     console.log('PASS actual room entry, live WebGL2, and keyboard teardown focus return');

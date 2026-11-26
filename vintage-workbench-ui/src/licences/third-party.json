@@ -3,7 +3,7 @@
   "components": [
     {
       "id": "three",
-      "name": "Three.js 0.160.1",
+      "name": "Three.js 0.160.0 (r160)",
       "scope": "3D rendering",
       "terms": "MIT",
       "notices": [
@@ -15,7 +15,7 @@
       "provenance": [
         "README.txt"
       ],
-      "limits": "Recovered bundled module; original acquisition provenance has not been independently reconstructed."
+      "limits": "Official npm distribution, minified ESM build. The previous readable module matched the same package byte for byte; matching source and provenance are listed in the vendor README."
     },
     {
       "id": "rgbds",

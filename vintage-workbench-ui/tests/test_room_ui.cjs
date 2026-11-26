@@ -122,6 +122,8 @@ function environment({worldPlaybackPrepare,worldNativeProofRunner,coordinateProo
  './live-nes-debug.mjs':{createNesDebugSourceMap,resolveNesBreakpoints},
  './live-gameboy-debug.mjs':{createLiveGameBoyLineMap},
  './world-native-playback.mjs':{prepareWorldNativeCartridge},
+ './game-library.mjs':{createGameLibrary},
+ './learning-workbench.mjs':{createLearningWorkbench},
 }));\nasync function loadRoomFixtureModule(spec){if(!roomFixtureModules.has(spec))throw new Error('Unexpected deferred room module: '+spec);return roomFixtureModules.get(spec);}\n${strip(read('room-teardown-ui.mjs'))+'\nconst actualBindTeardown=bindRoomTeardown; bindRoomTeardown=opts=>actualBindTeardown({...opts,initialCatalog:{BOARD_PHOTOS,BOARD_REFERENCES,TEARDOWNS}});\n'+strip(read('room.js')).replaceAll('import.meta.url', '"http://local/room.js"').replaceAll('import(', 'loadRoomFixtureModule(')}`,ctx,{filename:'room-ui-combined.js'});
  return {indexedDB,authority:key=>indexedDB.document(key)?.value,setC64StateStartError:value=>c64StateStartError=value,setC64StateStartGate:value=>c64StateStartGate=value,diskRecords,diskSaves,setDiskStoreError:error=>diskStoreError=error,setDiskReadGate:gate=>diskReadGate=gate,setDiskCaptureGate:gate=>diskCaptureGate=gate,e:elements,document,window,requests,frames,draws,bitmaps,storage,timers,ctx,instances,builds,scene,validatedNes,validatedC64,
   setConfirmHandler:fn=>window.confirm=fn,machine:id=>all.find(e=>e.dataset.machine===id),setStorageError:v=>{storageError=v;indexedDB.failure=v?{stage:'request',name:'QuotaExceededError'}:null;},setConfirm:v=>confirm=v,failScene:error=>sceneCallbacks.onError(error),physicalKey:(code,down)=>sceneCallbacks.onPhysicalKey(code,down),backgroundTap:()=>sceneCallbacks.onBackgroundTap(),emitDecoration:event=>sceneCallbacks.onDecoration(event),
@@ -1126,6 +1128,7 @@ test('Library opening requests its own search focus while activating the laptop 
  const e=await ready();const calls=[];e.ctx.recordSurfaceFocus=(...args)=>calls.push(args);
  e.value('roomSurfaces={focus:(...args)=>recordSurfaceFocus(...args),refresh:()=>{}}');
  e.e.libraryOpen.click();
+ await new Promise(resolve=>setImmediate(resolve));
  assert.equal(calls.length,1);assert.equal(calls[0][0],'laptop');
  assert.equal(calls[0][3],e.e.librarySearch);
 });

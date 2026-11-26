@@ -1,7 +1,16 @@
 'use strict';
 const http=require('node:http'),fs=require('node:fs'),path=require('node:path');
 const {chromium}=require(process.env.PLAYWRIGHT_MODULE);
-const root=path.resolve(__dirname,'../src');
+const appRoot=path.resolve(__dirname,'..');
+const root=path.join(appRoot,'src');
+const profile=process.env.BENCH_PROFILE||'mobile';
+if(!['desktop','mobile'].includes(profile))throw new Error('BENCH_PROFILE must be desktop or mobile');
+const gpu=process.env.BENCH_GPU||'swiftshader';
+if(!['swiftshader','default'].includes(gpu))throw new Error('BENCH_GPU must be swiftshader or default');
+const mobile=profile==='mobile';
+const viewport=mobile?{width:390,height:844}:{width:1280,height:800};
+const runs=Number(process.env.BENCH_RUNS||3);
+if(!Number.isInteger(runs)||runs<1)throw new Error('BENCH_RUNS must be a positive integer');
 const toolDelay=process.env.POT_DELAY_MS;
 if(toolDelay!==undefined&&(!Number.isFinite(Number(toolDelay))||Number(toolDelay)<0))throw new Error('POT_DELAY_MS must be a non-negative number');
 const types={'.html':'text/html','.js':'text/javascript','.mjs':'text/javascript','.css':'text/css','.wasm':'application/wasm','.svg':'image/svg+xml','.png':'image/png','.json':'application/json'};
@@ -14,10 +23,10 @@ const server=http.createServer((req,res)=>{
 (async()=>{
  await new Promise(r=>server.listen(0,'127.0.0.1',r));
  const origin='http://127.0.0.1:'+server.address().port;
- const browser=await chromium.launch({executablePath:process.env.CHROME_FOR_TESTING,headless:true,chromiumSandbox:true,args:['--use-gl=angle','--use-angle=swiftshader','--disable-background-networking','--disable-component-update']});
+ const browser=await chromium.launch({executablePath:process.env.CHROME_FOR_TESTING,headless:true,chromiumSandbox:true,args:[...(gpu==='default'?[]:['--use-gl=angle','--use-angle=swiftshader']),'--disable-background-networking','--disable-component-update']});
  try{
-  for(let i=0;i<3;i++){
-   const context=await browser.newContext({viewport:{width:390,height:844},deviceScaleFactor:2,isMobile:true,hasTouch:true,reducedMotion:'reduce',serviceWorkers:'block'});
+  for(let i=0;i<runs;i++){
+   const context=await browser.newContext({viewport,deviceScaleFactor:mobile?2:1,isMobile:mobile,hasTouch:mobile,reducedMotion:'reduce',serviceWorkers:'block'});
    await context.route('**/*',r=>r.request().url().startsWith(origin+'/')?r.continue():r.abort());
    const page=await context.newPage(), cdp=await context.newCDPSession(page);
    await cdp.send('Network.enable');await cdp.send('Network.emulateNetworkConditions',{offline:false,latency:65,downloadThroughput:1500000,uploadThroughput:650000});
@@ -35,9 +44,14 @@ const server=http.createServer((req,res)=>{
    });
    await page.goto(origin+'/room.html',{waitUntil:'commit'});
    await page.waitForFunction(()=>!!window.loadBench,null,{timeout:45000});
-   console.log(JSON.stringify(await page.evaluate(()=>window.loadBench)));
+   const graphics=await page.locator('#viewport canvas').evaluate(canvas=>{
+    const gl=canvas.getContext('webgl2'),ext=gl?.getExtension('WEBGL_debug_renderer_info');
+    if(!gl||gl.isContextLost())throw new Error('Expected the live WebGL room');
+    return ext?gl.getParameter(ext.UNMASKED_RENDERER_WEBGL):null;
+   });
+   console.log(JSON.stringify({profile,graphics,...await page.evaluate(()=>window.loadBench)}));
    if(toolDelay!==undefined){
-    const {gameboy:{tool}}=await require('./fixtures/room-teardown-points.cjs')(390,844);
+    const {gameboy:{tool}}=await require(path.join(appRoot,'tests/fixtures/room-teardown-points.cjs'))(viewport.width,viewport.height);
     await page.evaluate(()=>{
      let pressed;
      addEventListener('pointerdown',event=>{pressed=event.timeStamp;},{capture:true,once:true});
@@ -52,7 +66,7 @@ const server=http.createServer((req,res)=>{
      watch.observe(document.body,{attributes:true,attributeFilter:['class']});
     });
     await page.waitForTimeout(Number(toolDelay));
-    await page.touchscreen.tap(tool.x,tool.y);
+    if(mobile)await page.touchscreen.tap(tool.x,tool.y);else await page.mouse.click(tool.x,tool.y);
     await page.waitForFunction(()=>!!window.openBench,null,{timeout:30000});
     console.log(JSON.stringify({pot:await page.evaluate(()=>window.openBench)}));
    }

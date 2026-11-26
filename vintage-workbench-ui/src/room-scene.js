@@ -1097,7 +1097,9 @@ export function createRoomScene(container, { onMachine = () => {}, onDisks = () 
   // A small ghost candle in a bell jar catches a restrained amber edge light.
   const lantern=new THREE.Group();lantern.name='ghost-candle-jar';lantern.position.set(3.12,.99,.88);scene.add(lantern);
   cylinder(.22,.025,0,.015,0,edgeWood,lantern);cylinder(.19,.015,0,.035,0,brass,lantern);
-  const glass=new THREE.MeshPhysicalMaterial({color:'#ddccb0',transparent:true,opacity:.19,roughness:.15,metalness:.12,side:THREE.DoubleSide,depthWrite:false});materials.add(glass);
+  // No clearcoat, sheen or transmission is used, so the standard BRDF renders the
+  // same pixels and shares the already-linked standard program on the first frame.
+  const glass=new THREE.MeshStandardMaterial({color:'#ddccb0',transparent:true,opacity:.19,roughness:.15,metalness:.12,side:THREE.DoubleSide,depthWrite:false});materials.add(glass);
   const glassBody=mesh(new THREE.CylinderGeometry(.18,.19,.40,28,1,true),glass,0,.245,0,lantern);glassBody.name='bell-jar-glass';glassBody.castShadow=false;
   const glassDome=mesh(new THREE.SphereGeometry(.18,24,12,0,Math.PI*2,0,Math.PI/2),glass,0,.445,0,lantern);glassDome.name='bell-jar-dome';glassDome.castShadow=false;
   const ghostMaterial=mat('#f5f2ee',{emissive:'#aba0cf',emissiveIntensity:.06,roughness:.61});
@@ -1482,7 +1484,8 @@ export function createRoomScene(container, { onMachine = () => {}, onDisks = () 
       return {group,corners};
     });
   }
-  refreshShelfHitBounds();
+  // resize() already measured them when the container had a size.
+  if(!shelfHitBounds.length)refreshShelfHitBounds();
   function paddedShelfHit(event,rect) {
     if(focusedScreen)return null;
     const x=event.clientX-rect.left,y=event.clientY-rect.top;
@@ -1572,7 +1575,11 @@ export function createRoomScene(container, { onMachine = () => {}, onDisks = () 
     if(machine==='gameboy')return gameboyControlPoints();
     if(!physicalControlsEnabled)return [];
     const all=focusedScreen==='controls'||focusedScreen==='machine';
-    return controlRegions.filter(({object})=>visible(object)&&(all||(joystickInputVisible()&&joystickControls.some(({group})=>group===object.parent)))).map(({object,code,point,size,kind})=>{
+    // Test the cheap condition first: the parent-chain visibility walk over every
+    // key region would otherwise run on every room frame.
+    const joystickOnly=!all&&joystickInputVisible();
+    if(!all&&!joystickOnly)return [];
+    return controlRegions.filter(({object})=>(all||joystickControls.some(({group})=>group===object.parent))&&visible(object)).map(({object,code,point,size,kind})=>{
       const center=point.clone().applyMatrix4(object.matrixWorld).project(camera);
       const scale=object.getWorldScale(new THREE.Vector3()),distance=camera.position.distanceTo(object.getWorldPosition(new THREE.Vector3()));
       const radius=Math.max(5,size*Math.max(scale.x,scale.y,scale.z)*container.clientHeight/(2*distance*Math.tan(THREE.MathUtils.degToRad(camera.fov/2))));
@@ -1751,7 +1758,18 @@ export function createRoomScene(container, { onMachine = () => {}, onDisks = () 
   };
   canvas.addEventListener('webglcontextlost', contextLost);
   disconnectContext = () => canvas.removeEventListener('webglcontextlost', contextLost);
-  setMachine(shelfMachines[initialMachine]?initialMachine:'dos');basePosition.copy(desiredPosition);camera.position.copy(desiredPosition);target.copy(desiredTarget);camera.lookAt(target);animation=requestAnimationFrame(animate);
+  setMachine(shelfMachines[initialMachine]?initialMachine:'dos');basePosition.copy(desiredPosition);camera.position.copy(desiredPosition);target.copy(desiredTarget);camera.lookAt(target);// Queue the initially visible programs together before the renderer waits for
+  // any one of them. Use the real room as the lighting/environment target;
+  // hidden devices and teardown materials still link only when opened.
+  if(typeof renderer.compile==='function'){
+    const visibleOnly=new THREE.Object3D();
+    visibleOnly.traverse=visit=>scene.traverseVisible(node=>{
+      if(node.material&&node.material.visible!==false)visit(node);
+    });
+    visibleOnly.traverseVisible=()=>{}; // avoid registering the room lights twice
+    renderer.compile(visibleOnly,camera,scene);
+  }
+  animation=requestAnimationFrame(animate);
   return {
     setTeardown,focusTeardown,showTeardownAssembly,selectTeardownView:showTeardownView,selectTeardownChip:selectTeardownPart,
     setPresentationEnabled, setMachine, setOverview, setFrame, setScreenMessage, focusScreen, setKey, releaseKeys, triggerDecoration, setAmbientMotion,

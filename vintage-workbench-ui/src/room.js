@@ -12,12 +12,10 @@ import {captureMountedDisk, saveMountedDisk, sameDiskBytes} from './atari-disk-s
 import { createNativeTapController, createNativeClickGuard } from './native-tap.mjs';
 import {createLibraryRemixGuide} from './library-remix-guide.mjs';
 import {createLibraryBridge} from './game-library-bridge.mjs';
-import {createGameLibrary} from './game-library.mjs';
 import { createRoomControls } from './room-controls.mjs';
 import { createModernWorkbench } from './modern-workbench.mjs';
 import { createWorkspaceWorkbench } from './workspace-workbench.mjs';
 import { createSpriteFoundry } from './sprite-foundry.mjs';
-import { createLearningWorkbench } from './learning-workbench.mjs';
 import { createFirstCreationGuide } from './first-creation-guide.mjs';
 import { startXToken } from './first-creation-state.mjs';
 import { createRoomController } from './room-controller.js';
@@ -55,6 +53,50 @@ function loadDebugTools(){
 }
 // Static assets only. Source documents are not emulator snapshots or disk images.
 const $ = id => document.getElementById(id);
+// The game library (catalog, cartridge art) and learning workbench (lesson
+// catalog, state) are optional panels. Their modules load on first intent
+// (pointer/touch/focus on the toggle, or a click) and are never fetched before
+// the room is interactive. Until then this stand-in owns the toggle's click
+// handler. The real module attaches its own handler when constructed, so the
+// stand-in removes its listeners first and no click is handled twice.
+// A failed load is reported in the status line and the next click retries.
+function createLazyPanel({toggleId,importModule,construct,show,failure}){
+  const toggle=$(toggleId),intents=['pointerdown','focus','pointerenter'];
+  let real=null,loading=null,wanted=false,revision=0;
+  const detach=()=>{toggle.removeEventListener('click',onClick);for(const name of intents)toggle.removeEventListener(name,preload);};
+  const attach=()=>{toggle.addEventListener('click',onClick);for(const name of intents)toggle.addEventListener(name,preload,{passive:true});};
+  const ensure=()=>loading??=importModule().then(module=>{
+    detach();
+    try{real=construct(module);}catch(error){attach();throw error;}
+    return real;
+  }).catch(error=>{loading=null;throw error;});
+  function preload(){void ensure().catch(()=>{});}
+  function setOpen(value,options){
+    wanted=!!value;
+    const intent=++revision;
+    if(real)return real.setOpen(value,options);
+    toggle.removeAttribute('aria-busy');
+    if(!wanted)return;
+    toggle.setAttribute('aria-busy','true');
+    return ensure().then(panel=>{
+      if(revision===intent)show(panel);
+    }).catch(()=>{
+      if(revision===intent){wanted=false;message(failure);}
+    }).finally(()=>{if(revision===intent)toggle.removeAttribute('aria-busy');});
+  }
+  function onClick(){void setOpen(!wanted);}
+  attach();
+  return {
+    get real(){return real;},setOpen,
+    // Runs now when loaded, otherwise after the pending open is applied.
+    whenOpen(action){
+      if(real){action();return;}
+      const intent=revision;
+      ensure().then(()=>{if(wanted&&intent===revision)action();},()=>{});
+    },
+  };
+}
+
 const STORE_KEY = PROJECT_STORAGE_KEY;
 // Browser privacy/site settings may reject the localStorage property itself.
 // Resolve it only inside persistence operations, where the existing save/list
@@ -1465,7 +1507,7 @@ firstCreationGuide=createFirstCreationGuide({document,
       if(firstUseEntryBusy()||!libraryCtrl)return;
       // Library records a visible opener for Close/Escape. Selection reads the
       // pinned local source; copying it still requires the existing copy action.
-      $('libraryOpen').focus();libraryCtrl.setOpen(true);$('libraryRemixStart').click();
+      $('libraryOpen').focus();libraryCtrl.setOpen(true);libraryCtrl.whenOpen(()=>$('libraryRemixStart').click());
     },
     releaseKeyboard,chooseMachine:requestMachine,loadSample,focusSource:()=>{workspaceWorkbench?.openEntry();modernWorkbench?.showCode();},
     revealSource:range=>modernWorkbench?.revealSelection(range.start,range.end),
@@ -1505,7 +1547,7 @@ modernWorkbench=createModernWorkbench({document,onScmOpen:()=>sourceControl.open
   // Library setOpen(false,{restoreFocus:false}) from showSource must not cancel
   // an in-flight guided copy. The committing flag in the controller prevents that.
 });
-learningWorkbench=createLearningWorkbench({document,
+const learningOptions={document,
   storage:{getItem:key=>localStorage.getItem(key)},
   getState:()=>{let source='';try{source=prepareWorkspaceBuild(controller.project,MACHINES[controller.current].file).source;}catch{source=buildEntry().source;}
     return {machineId:controller.current,source,build:lastBuild,buildCurrent:buildIsCurrent(lastBuild),busy:starting||stopping||diskBusy||!!diskGuard};},
@@ -1533,6 +1575,29 @@ learningWorkbench=createLearningWorkbench({document,
     prepareKiro:(instruction,isCurrent)=>kiroWorkbench?.prepareContextRequest({mode:'learn',instruction,isCurrent},text=>window.confirm(text)),
   },
   onOpen:()=>{supportWindows.opening('learningPanel');modernWorkbench?.supportOpened();},
+};
+// Lesson evidence is recorded from builds made while the panel is closed, so
+// events seen before the module loads are kept (bounded) and replayed in order.
+const learningBacklog=[];
+const lazyLearning=createLazyPanel({toggleId:'learningToggle',
+  importModule:()=>import('./learning-workbench.mjs'),
+  construct:module=>{
+    const panel=module.createLearningWorkbench(learningOptions);
+    for(const [type,event] of learningBacklog.splice(0))panel.observe(type,event);
+    return panel;
+  },
+  show:panel=>panel.setOpen(true),
+  failure:'Learning challenges could not load. Select Learn again to retry. Your source and build are unchanged.'});
+learningWorkbench=Object.freeze({
+  setOpen:(value,options)=>lazyLearning.setOpen(value,options),
+  refresh:()=>lazyLearning.real?.refresh(),
+  refreshStorage:()=>lazyLearning.real?.refreshStorage(),
+  snapshot:()=>lazyLearning.real?.snapshot(),
+  observe(type,event){
+    if(lazyLearning.real){lazyLearning.real.observe(type,event);return;}
+    learningBacklog.push([type,event]);
+    if(learningBacklog.length>32)learningBacklog.shift();
+  },
 });
 spriteFoundry=createSpriteFoundry({document,
   getState:()=>({machineId:controller.current,entryPath:buildEntry().path,busy:starting||stopping||diskBusy||!!diskGuard||controller.saving||!!controller.pendingSwitch}),
@@ -1550,9 +1615,20 @@ spriteFoundry=createSpriteFoundry({document,
   },
   onOpen:()=>{supportWindows.opening('foundryPanel');modernWorkbench?.supportOpened();},
 });
-libraryCtrl=createGameLibrary({document,
-  onOpen:()=>{supportWindows.opening('gameLibraryPanel');modernWorkbench?.supportOpened();roomSurfaces?.focus('laptop',false,false,$('librarySearch'));},
-  onClose:()=>{},
+const lazyLibrary=createLazyPanel({toggleId:'libraryOpen',
+  importModule:()=>import('./game-library.mjs'),
+  construct:module=>module.createGameLibrary({document,
+    onOpen:()=>{supportWindows.opening('gameLibraryPanel');modernWorkbench?.supportOpened();roomSurfaces?.focus('laptop',false,false,$('librarySearch'));},
+    onClose:()=>{},
+  }),
+  show:panel=>panel.open(),
+  failure:'The game library could not load. Select Library again to retry. Your source and build are unchanged.'});
+libraryCtrl=Object.freeze({
+  open:()=>lazyLibrary.setOpen(true),
+  close:()=>lazyLibrary.setOpen(false),
+  setOpen:(value,options)=>lazyLibrary.setOpen(value,options),
+  select:(id,options)=>{lazyLibrary.whenOpen(()=>lazyLibrary.real.select(id,options));},
+  whenOpen:action=>lazyLibrary.whenOpen(action),
 });
 modernWorkbench?.setLibraryController(libraryCtrl);
 libraryRemixGuide=createLibraryRemixGuide({document,

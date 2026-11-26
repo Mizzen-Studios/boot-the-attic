@@ -547,8 +547,8 @@
     },
     {
       "path": "vendor/README.txt",
-      "bytes": 323,
-      "sha256": "ca91ccd21392c182f03fd78fed254acf31ad60dea8eb680142d5216c0f0fb5f5"
+      "bytes": 534,
+      "sha256": "c5cf9d0a9ee4409fdc12e0405ff64d6ebce15b7592640a24d9325cfdba600c6c"
     },
     {
       "path": "vendor/atari800/DEBUG-BUILD.md",
@@ -1942,8 +1942,8 @@
     },
     {
       "path": "vendor/three.module.js",
-      "bytes": 1272972,
-      "sha256": "76dea8151bc9352aef3528b4262e249b2604f62543828328db978d060d61a495"
+      "bytes": 670681,
+      "sha256": "3e690ac7d180b0aadf0891bea39eec643e29e2d3e75c99b18689518665f69ba6"
     },
     {
       "path": "vendor/v86/DEBUG-BUILD.md",
