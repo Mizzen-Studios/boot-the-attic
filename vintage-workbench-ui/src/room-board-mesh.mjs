@@ -72,6 +72,19 @@ const visibleMetal={
  atari:[['jack',[.167,.452,.232,.575]],['plug',[.800,.546,.859,.731]],['plug',[.424,.895,.641,.929]]],
  atari2600:[['fuse',[.090,.533,.224,.615]],['crystal',[.326,.688,.367,.745]],['plug',[.876,.646,.92,.706]]],
 };
+// Body centres traced on the 960×687 crop of German's 16–64 KiB 5150 specimen.
+// Package envelopes, pin pitch, heights and hidden layers are not measured here.
+// Keep banks 1–3 socketed and U28 empty as shown on the photographed specimen.
+const ibmBodyPlacements={
+ banks:[
+  [[650,326],[650,356],[650,385],[650,415],[650,445],[651,475],[651,504],[652,534],[646,611]],
+  [[726,328],[726,358],[726,388],[726,418],[726,447],[726,477],[726,507],[726,537],[724,614]],
+  [[806,329],[806,358],[806,388],[806,417],[806,447],[805,477],[805,506],[805,536],[802,614]],
+  [[881,328],[881,357],[881,386],[881,415],[881,444],[880,474],[880,506],[879,535],[879,614]],
+ ],
+ roms:[[552,609],[550,530],[551,469],[552,413],[553,357],[552,303]],
+ isa:[[204,349],[204,425],[204,501],[204,575],[204,652]],
+};
 export function buildBoardMesh({key,width,depth,regions,parent,mesh,box,cylinder,mat,materials,batch,boardTop=.067,floor=null}){
  const thickness=Math.min(width,depth)*.027;
  const point=(u,v)=>[(u-.5)*width,(v-.5)*depth];
@@ -112,7 +125,40 @@ export function buildBoardMesh({key,width,depth,regions,parent,mesh,box,cylinder
   const unit=Math.min(width,depth),b=f.w,c=f.d;let top=unit*.045;
   const detail=new THREE.Group();a.add(detail);
   let body;
-  if(descriptor==='r234'){
+  if(key==='dos'&&Object.hasOwn(ibmBodyPlacements,descriptor)){
+   const contact=mat('#343637',{roughness:.84});
+   const positions=descriptor==='banks'?ibmBodyPlacements.banks.flat():ibmBodyPlacements[descriptor];
+   const [pixelW,pixelD]=descriptor==='banks'?[62,20]:descriptor==='roms'?[94,39]:[260,31];
+   const bw=pixelW*width/960,bd=pixelD*depth/687,isa=descriptor==='isa';
+   const pins=descriptor==='banks'?8:descriptor==='roms'?14:31;
+   const socketHeight=unit*.012,packageHeight=unit*.024,connectorHeight=unit*.054;
+   top=isa?connectorHeight:socketHeight+packageHeight;
+   for(const [i,[px,py]] of positions.entries()){
+    const [wx,wz]=point(px/960,py/687),x=wx-f.x,z=wz-f.z;
+    const mounted=isa||descriptor==='roms'||i>=9,empty=descriptor==='roms'&&i===0;
+    const bottom=mounted?socketHeight:0;
+    let part;
+    if(isa||empty){
+     const tall=isa?connectorHeight:socketHeight;
+     for(const side of [-1,1]){
+      const sideWall=box(bw,tall,bd*.19,x,tall/2,z+side*bd*.39,black,a);
+      part??=sideWall;
+     }
+     box(bw,tall*.22,bd*.75,x,tall*.11,z,contact,detail);
+    }else{
+     if(mounted)box(bw*1.05,socketHeight,bd*1.17,x,socketHeight/2,z,contact,detail);
+     part=box(bw,packageHeight,bd,x,bottom+packageHeight/2,z,black,a);
+    }
+    part.name='ibm-5150-'+descriptor+'-'+i;
+    part.userData.ibmPart={kind:descriptor,index:i,socketed:mounted,fitted:!empty};
+    if(id)part.userData.teardownChip=id;
+    body??=part;
+    for(const side of [-1,1])for(let j=0;j<pins;j++){
+     const dx=((j+.5)/pins-.5)*bw*.91;
+     box(bw*.42/pins,unit*.006,bd*(isa||empty?.16:.15),x+dx,isa?top*.40:bottom+unit*.003,z+side*bd*(isa||empty?.28:.54),isa?gold:pin,detail);
+    }
+   }
+  }else if(descriptor==='r234'){
    const radius=b*.37, length=c*.52;
    top=radius*2.25;
    const lay=(object)=>{object.rotation.x=Math.PI/2;return object;};
@@ -131,13 +177,13 @@ export function buildBoardMesh({key,width,depth,regions,parent,mesh,box,cylinder
    const radius=Math.min(b,c)*.48;top=unit*(descriptor==='cap'?.09:.067);
    body=cylinder(radius,top,0,top/2,0,descriptor==='cap'?shield:black,a);
    cylinder(radius*.62,top*.07,0,top*1.02,0,descriptor==='speaker'?metal:black,detail);
-  }else if(typeof descriptor==='number'||String(descriptor).startsWith('qfp')||Array.isArray(descriptor)||['banks','roms'].includes(descriptor)){
-   const bank=Array.isArray(descriptor)?descriptor:descriptor==='banks'?[4,16]:descriptor==='roms'?[5,28]:null;
+  }else if(typeof descriptor==='number'||String(descriptor).startsWith('qfp')||Array.isArray(descriptor)){
+   const bank=Array.isArray(descriptor)?descriptor:null;
    const longX=b>=c,qfp=typeof descriptor==='string'&&descriptor.startsWith('qfp');
    top=unit*(qfp?.026:.039);
-   const count=descriptor==='banks'?36:bank?.[0]||1,pins=bank?.[1]||(qfp?Number(descriptor.slice(3)):descriptor);
-   const spreadX=bank?(descriptor==='roms'?false:descriptor==='banks'?true:longX):false;
-   const columns=descriptor==='banks'?4:spreadX?count:1, rows=count/columns;
+   const count=bank?.[0]||1,pins=bank?.[1]||(qfp?Number(descriptor.slice(3)):descriptor);
+   const spreadX=!!bank&&longX;
+   const columns=spreadX?count:1, rows=count/columns;
    const bw=b/columns*(bank?.78:.84),bd=c/rows*(bank?.79:.84);
    for(let i=0;i<count;i++){
     const x=((i%columns+.5)/columns-.5)*b,z=((Math.floor(i/columns)+.5)/rows-.5)*c;

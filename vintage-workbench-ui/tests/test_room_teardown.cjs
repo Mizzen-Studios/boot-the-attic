@@ -87,6 +87,28 @@ const assert=require('node:assert/strict');
     }});
     assert.ok(vertices>=24, detail+' has real geometry');
    }
+   if(id==='dos'){
+    const positions=[];
+    pcb.parent.traverse(object=>{if(object.userData.ibmPart)positions.push(object);});
+    const kind=part=>positions.filter(o=>o.userData.ibmPart.kind===part);
+    const banks=kind('banks'),roms=kind('roms'),isa=kind('isa');
+    assert.equal(banks.length,36,'all 36 DRAM packages are represented');
+    assert.equal(banks.filter(o=>o.userData.ibmPart.socketed).length,27,'only banks 1–3 have sockets');
+    assert.equal(roms.length,6,'all six ROM sockets are represented');
+    assert.deepEqual(roms.filter(o=>!o.userData.ibmPart.fitted).map(o=>o.userData.ibmPart.index),[0],'U28 remains empty');
+    assert.equal(isa.length,5,'five physical expansion connectors');
+    const edge=pcb.geometry.parameters.shapes.getPoints();
+    const width=(Math.max(...edge.map(p=>p.x))-Math.min(...edge.map(p=>p.x)))/.97;
+    const depth=width/pcb.userData.photoAspect;
+    const actual=banks.map(o=>[
+     Math.round(((o.position.x+o.parent.position.x)/width+.5)*960),
+     Math.round(((o.position.z+o.parent.position.z)/depth+.5)*687)
+    ]);
+    // The first data package and last parity package of each bank anchor the
+    // photographed spacing, rather than an evenly distributed placeholder grid.
+    assert.deepEqual(actual.filter((p,i)=>i%9===0||i%9===8),
+     [[650,326],[646,611],[726,328],[724,614],[806,329],[802,614],[881,328],[879,614]]);
+   }
    if(id==='gameboy'){
     const originalFace=shell.getObjectByName('gameboy-front-assembly');
     const liftedFace=lid.getObjectByName('gameboy-front-assembly');

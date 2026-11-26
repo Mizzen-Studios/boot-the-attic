@@ -34,7 +34,7 @@ export const BOARD_PHOTOS={
  })],
  dos:[photo('dos','IBM 5150 16–64 KB planar',960/687,'German','IBM_PC_Motherboard_(1981).jpg',SA3,{
   cpu:[.086,.277,.256,.332],pic:[.147,.378,.252,.427],timer:[.515,.298,.620,.338],
-  ram:[.725,.449,.951,.829],rom:[.528,.406,.625,.745],slots:[.08,.49,.35,.97],
+  ram:[.633,.451,.955,.920],rom:[.517,.406,.633,.924],slots:[.065,.485,.355,.975],
  })],
  atari:[
   photo('atari','Atari 800 motherboard',500/671,evan,'Atari-800-Motherboard-Flat-Top.jpg',PD,{
