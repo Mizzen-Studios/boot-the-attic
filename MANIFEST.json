@@ -4651,7 +4651,7 @@
     "vintage-workbench-ui/check_kiro_setup.py": "ed3cf302dad9ec3904c5f93f7ab7df3802bb8216aff535e696ed00d4fe478ee0",
     "vintage-workbench-ui/docs/KIRO-PREVIEW.md": "c3aade1b8d7e2686f6bb3abbd9d914311b281686d57d4b5b434b1ca6ecae60eb",
     "vintage-workbench-ui/docs/NES-SW-02-ASSET.md": "3466aeea7f67373ca3c8158eef06efd6505f144676c18b627d38fe3c76ef90e9",
-    "vintage-workbench-ui/docs/PCB-RECONSTRUCTION-AUDIT.md": "7eec88a6b9ee664cafe85e021aafab32eef6bd6799dddef999d45b4d8562e05e",
+    "vintage-workbench-ui/docs/PCB-RECONSTRUCTION-AUDIT.md": "64d1708a238e53d1cb59ea75555f01b0f1763625ce01771b0983c6406601059a",
     "vintage-workbench-ui/docs/ROOM-TEARDOWN.md": "8d5cce2288759a1fc869c2e66ebfca0eb7948cae205de0df31b016b3c2775897",
     "vintage-workbench-ui/docs/ROOM-WEBGL-TEST.md": "e44a836e77f95a2230f0556cf004e28d8879d34902ece0841b117ebae9336969",
     "vintage-workbench-ui/docs/game-library/2048-2600/2048-2600.secondlife.json": "aba1e2c6386fdabe0f76cf8631afeda7012c6d13443aabe077cd150dbd60fb17",
@@ -4682,6 +4682,7 @@
     "vintage-workbench-ui/docs/pcb-evidence/c64-250407-modulator-397220.json": "2f226b9038a9863a136b482b7550f8253496eb7860d3442b7f55a95dbb8ca194",
     "vintage-workbench-ui/docs/pcb-evidence/c64-250407-pal-397220.json": "cf501e194f3d900d5527814ffef96801b7be8f8162116afb762ed4a52d8944a1",
     "vintage-workbench-ui/docs/pcb-evidence/dmg-a2-unit-1.json": "adf161d5a189fbafb58f51262df9d0ac4a858e91c2553d694034fcfb564ec452",
+    "vintage-workbench-ui/docs/pcb-evidence/dmg-jack-03-fitted-study.json": "54db4cb7cb34dc77a6304b417e11f2b246f02685ad594f060749567c93fa55fb",
     "vintage-workbench-ui/docs/pcb-evidence/dmg-jack-03-registration.json": "a34be234d0456fdf25727eb20b8713a605b251f84c679971783a89100293f2c2",
     "vintage-workbench-ui/docs/pcb-evidence/ibm5150-planar-top.json": "aaf2f03c1fa5677241d4d61ca1b0fc69f18ad3db7a496a892a474ee751ed05ee",
     "vintage-workbench-ui/docs/pcb-evidence/nes-cpu07-registration.json": "014cc1a1d04c67a993e76594208825b8e9d33b1b41313ec5ce75cd70f6bf6ebe",
@@ -5999,6 +6000,8 @@
     "vintage-workbench-ui/tools/nes-sw-02/make_body.py": "56b3c4a30b263761c6238330a85629744b340ffcc4ade9b0a852eca51948f99b",
     "vintage-workbench-ui/tools/nes-sw-02/pack_nes_switch.py": "9c067ed7dec84715a68fd0d893000a93d419bd0f002bba1bfdb4bdb59174054d",
     "vintage-workbench-ui/tools/nes-sw-02/trace_copper.py": "4b7ab1ba6442d5501e72222c0d00d1e93441a8b7bf30cba485dae5b8dc696e42",
+    "vintage-workbench-ui/tools/register_dmg_jack_03_parts.py": "1da3a746cf83b2cb3a76a23497d53b14bbf1ae92331c34df7652e5fbe72a0bfd",
+    "vintage-workbench-ui/tools/render_dmg_jack_03_parts.py": "358f0c8b9d4ffd36c87e4f7a3e1646cdd877ad22566634f0e7c7e9640e73a88f",
     "vintage-workbench-ui/vercel.json": "5af4d204807c727bba3375f1db763c974543a5df0d2a81e9a49fbf90cca39a80"
   },
   "integrationUpdates": [

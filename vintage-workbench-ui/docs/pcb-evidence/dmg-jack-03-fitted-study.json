@@ -1,0 +1,410 @@
+{
+  "schema": "dmg-jack-03-fitted-optical-study-v1",
+  "photo": "https://gbhwdb.gekkio.fi/static/dmg/gekkio-1_09_jack_board_front.jpg",
+  "photoSha256": "239ba3f28f709c9a7b17b2f9720bf4b14f0e26b8c0607c11d623cf92549d4157",
+  "tracedBoardSha256": "2064da2a734cb52ede6f0c6de3dc5296f1abc5fd28558db51da139b0c8e91e3f",
+  "manual": "https://markfixesstuff.com/wp-content/uploads/2026/11/Nintendo-Game-Boy-Technical-Manual-World-Class-Service.pdf",
+  "manualPages": [
+    "2-13",
+    "2-14"
+  ],
+  "fitAnchors": {
+    "upper chamfer start": [
+      [
+        69,
+        42
+      ],
+      [
+        66,
+        18
+      ]
+    ],
+    "upper right corner": [
+      [
+        526,
+        44
+      ],
+      [
+        974,
+        18
+      ]
+    ],
+    "lower right corner": [
+      [
+        501,
+        244
+      ],
+      [
+        927,
+        389
+      ]
+    ],
+    "lower left edge": [
+      [
+        33,
+        246
+      ],
+      [
+        18,
+        388
+      ]
+    ],
+    "L3 upper": [
+      [
+        335,
+        103
+      ],
+      [
+        599,
+        136
+      ]
+    ],
+    "L1 lower": [
+      [
+        398,
+        172
+      ],
+      [
+        716,
+        265
+      ]
+    ],
+    "C1 lower": [
+      [
+        510,
+        132
+      ],
+      [
+        944,
+        183
+      ]
+    ]
+  },
+  "heldOutAnchors": {
+    "L3 lower": [
+      [
+        338,
+        213
+      ],
+      [
+        601,
+        328
+      ]
+    ],
+    "L1 upper": [
+      [
+        397,
+        69
+      ],
+      [
+        716,
+        73
+      ]
+    ],
+    "L2 upper": [
+      [
+        435,
+        70
+      ],
+      [
+        794,
+        74
+      ]
+    ],
+    "L2 lower": [
+      [
+        438,
+        172
+      ],
+      [
+        794,
+        266
+      ]
+    ],
+    "C1 upper": [
+      [
+        510,
+        64
+      ],
+      [
+        945,
+        57
+      ]
+    ],
+    "C2 upper": [
+      [
+        475,
+        157
+      ],
+      [
+        871,
+        234
+      ]
+    ],
+    "C2 lower": [
+      [
+        477,
+        224
+      ],
+      [
+        873,
+        358
+      ]
+    ]
+  },
+  "heldOutErrorPx": {
+    "L3 lower": 8.839,
+    "L1 upper": 4.284,
+    "L2 upper": 4.271,
+    "L2 lower": 11.737,
+    "C1 upper": 7.568,
+    "C2 upper": 4.786,
+    "C2 lower": 9.902
+  },
+  "fitTransform": [
+    [
+      1.962491898,
+      0.004394358
+    ],
+    [
+      0.053194586,
+      1.834979337
+    ],
+    [
+      -66.188722818,
+      -59.601158011
+    ]
+  ],
+  "cadOriginNm": [
+    36230159,
+    14722222
+  ],
+  "scope": "Approximate optical XY placement only; no measured heights, bore depth, solder, or case clearance.",
+  "parts": {
+    "L1": {
+      "kind": "axial choke",
+      "value": "3.3 \u00b5H",
+      "axisNm": [
+        [
+          28169108,
+          3907922
+        ],
+        [
+          28337753,
+          7039211
+        ]
+      ],
+      "opticalWidthNm": 2178998,
+      "leadLocationsNm": [
+        [
+          27857143,
+          2182540
+        ],
+        [
+          27857143,
+          9801587
+        ]
+      ]
+    },
+    "L2": {
+      "kind": "axial choke",
+      "value": "3.3 \u00b5H",
+      "axisNm": [
+        [
+          31284175,
+          3914897
+        ],
+        [
+          31379165,
+          7191646
+        ]
+      ],
+      "opticalWidthNm": 2180552,
+      "leadLocationsNm": [
+        [
+          30952381,
+          2222222
+        ],
+        [
+          30952381,
+          9841270
+        ]
+      ]
+    },
+    "L3": {
+      "kind": "axial choke",
+      "value": "3.3 \u00b5H",
+      "axisNm": [
+        [
+          23332538,
+          6299885
+        ],
+        [
+          23587503,
+          9722616
+        ]
+      ],
+      "opticalWidthNm": 2255371,
+      "leadLocationsNm": [
+        [
+          23214286,
+          4682540
+        ],
+        [
+          23293651,
+          12301587
+        ]
+      ]
+    },
+    "C1": {
+      "kind": "radial electrolytic",
+      "value": "100 \u00b5F / 6.3 V",
+      "axisNm": [
+        [
+          39854829,
+          4079712
+        ],
+        [
+          47337321,
+          4314902
+        ]
+      ],
+      "opticalWidthNm": 4439359,
+      "leadLocationsNm": [
+        [
+          36944444,
+          1547619
+        ],
+        [
+          36904762,
+          6547619
+        ]
+      ]
+    },
+    "C2": {
+      "kind": "radial electrolytic",
+      "value": "100 \u00b5F / 6.3 V",
+      "axisNm": [
+        [
+          37243361,
+          10699748
+        ],
+        [
+          45184670,
+          10644718
+        ]
+      ],
+      "opticalWidthNm": 4736652,
+      "leadLocationsNm": [
+        [
+          34007937,
+          8571429
+        ],
+        [
+          34087302,
+          13492063
+        ]
+      ]
+    }
+  },
+  "jack": {
+    "ref": "18395 assembly: small jack 18400",
+    "silhouetteNm": [
+      [
+        3991457,
+        2615981
+      ],
+      [
+        15746612,
+        2496679
+      ],
+      [
+        16121672,
+        7375917
+      ],
+      [
+        21183655,
+        7387252
+      ],
+      [
+        21327196,
+        12338783
+      ],
+      [
+        16187336,
+        12327274
+      ],
+      [
+        16305546,
+        16405006
+      ],
+      [
+        4001033,
+        16377454
+      ],
+      [
+        3882823,
+        12299722
+      ],
+      [
+        -554036,
+        12362599
+      ],
+      [
+        -775453,
+        7410893
+      ],
+      [
+        3895036,
+        7348540
+      ]
+    ],
+    "socketNoseNm": [
+      [
+        6257346,
+        16309695
+      ],
+      [
+        13569535,
+        18728861
+      ]
+    ],
+    "mountingBoreCentersNm": [
+      [
+        2177754,
+        9893111
+      ],
+      [
+        19001224,
+        10003594
+      ]
+    ]
+  },
+  "harness": {
+    "ref": "4C-64L",
+    "wireOrder": [
+      "white",
+      "black",
+      "black",
+      "black"
+    ],
+    "boardTerminalsNm": [
+      [
+        17500000,
+        1468254
+      ],
+      [
+        19841270,
+        1547619
+      ],
+      [
+        22380952,
+        1468254
+      ],
+      [
+        24841270,
+        1468254
+      ]
+    ]
+  }
+}
