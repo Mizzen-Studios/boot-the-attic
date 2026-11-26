@@ -1,0 +1,414 @@
+{
+  "specimen": "PAL 397220, ASSY 250407 / 251137 Rev B, Mitsumi MD6-UE3603",
+  "sources": [
+    {
+      "id": "397220-installed-rear",
+      "source": "https://assets.zyrosite.com/cdn-cgi/image/format=auto,w=1024,h=530,fit=crop/mjEkB0VJBocKoqE0/pcb_02-mP4X7kD3KJtrbzWZ.jpeg",
+      "sha256": "e403c5df159d0550fcf645d495453c0dc274caf7474e173c6cb5cf872cbee58e",
+      "dimensionsPx": [
+        1024,
+        530
+      ]
+    },
+    {
+      "id": "397220-removed-front",
+      "source": "https://assets.zyrosite.com/mjEkB0VJBocKoqE0/desolder02-YleLMgbDK3iENbl5.jpeg",
+      "sha256": "c81def4952df062ca3d09c5843c3102e47b50a5bc4f6e128243e64ecefdbac1f",
+      "dimensionsPx": [
+        2632,
+        2160
+      ]
+    },
+    {
+      "id": "397220-opened-before-recap",
+      "source": "https://assets.zyrosite.com/mjEkB0VJBocKoqE0/oldcaps-AwvLrg42BetGJ6px.jpeg",
+      "sha256": "9d0d7c64b6d399d453558c5ae12e66bd2f1755c88d06e23bca570f04cc49e728",
+      "dimensionsPx": [
+        2135,
+        2160
+      ]
+    },
+    {
+      "id": "wg-a-47284-front",
+      "source": "https://commons.wikimedia.org/wiki/File:0430_-_C64_Mainboard_ASSY250407_RevB.jpg",
+      "sha256": "f0c06ee54082545fc553f99477e182439f4c1e3748cb0d5c80fe5c11751baf04",
+      "dimensionsPx": [
+        4460,
+        2332
+      ]
+    }
+  ],
+  "candidateCad": {
+    "repository": "https://github.com/bwack/C64-250407-Replica-KiCad",
+    "commit": "9bf17bb868248b12fb12210d66be3a37ec4ab832",
+    "sha256": "77a929c5f9506e355429bd419ba7c7db1057dd6a577b0631bda4fe4b49c10ed7"
+  },
+  "registration": {
+    "fitCadXYmm": [
+      [
+        24.5872,
+        71.75
+      ],
+      [
+        398.6,
+        59.75
+      ],
+      [
+        398.6,
+        223.75
+      ],
+      [
+        24.5872,
+        223.75
+      ]
+    ],
+    "fitPhotoPx": [
+      [
+        976,
+        97
+      ],
+      [
+        62,
+        66
+      ],
+      [
+        67,
+        458
+      ],
+      [
+        964,
+        472
+      ]
+    ],
+    "checkCadXYmm": [
+      [
+        105.156,
+        71.75
+      ],
+      [
+        196.6,
+        71.75
+      ],
+      [
+        216.4,
+        223.75
+      ]
+    ],
+    "checkPhotoPx": [
+      [
+        774,
+        96
+      ],
+      [
+        545,
+        97
+      ],
+      [
+        495,
+        464
+      ]
+    ],
+    "note": "Optical centroids in the 1024 × 530 comparison image. Identifiers G and T are local measurement labels, not Commodore nomenclature. The fit used only chassis screw holes outside the modulator, as in the original 397220 comparison. This comparison tests positions, not exact outlines or dimensions."
+  },
+  "features": [
+    {
+      "id": "1",
+      "functionClass": "M1 electrical pin",
+      "candidateCadXYmm": [
+        281.051,
+        112.014
+      ],
+      "projectedPhotoPx": [
+        342.81,
+        194.15
+      ],
+      "observedPhotoPx": [
+        342.5,
+        193.5
+      ],
+      "distancePx": 0.72
+    },
+    {
+      "id": "2",
+      "functionClass": "M1 electrical pin",
+      "candidateCadXYmm": [
+        278.511,
+        112.014
+      ],
+      "projectedPhotoPx": [
+        348.91,
+        194.18
+      ],
+      "observedPhotoPx": [
+        349.0,
+        193.5
+      ],
+      "distancePx": 0.69
+    },
+    {
+      "id": "3",
+      "functionClass": "M1 electrical pin",
+      "candidateCadXYmm": [
+        275.971,
+        112.014
+      ],
+      "projectedPhotoPx": [
+        355.01,
+        194.22
+      ],
+      "observedPhotoPx": [
+        354.75,
+        193.75
+      ],
+      "distancePx": 0.54
+    },
+    {
+      "id": "4",
+      "functionClass": "M1 electrical pin",
+      "candidateCadXYmm": [
+        273.431,
+        112.014
+      ],
+      "projectedPhotoPx": [
+        361.11,
+        194.25
+      ],
+      "observedPhotoPx": [
+        360.75,
+        194.0
+      ],
+      "distancePx": 0.44
+    },
+    {
+      "id": "5",
+      "functionClass": "M1 electrical pin",
+      "candidateCadXYmm": [
+        249.571,
+        112.014
+      ],
+      "projectedPhotoPx": [
+        418.58,
+        194.58
+      ],
+      "observedPhotoPx": [
+        418.75,
+        194.75
+      ],
+      "distancePx": 0.24
+    },
+    {
+      "id": "6",
+      "functionClass": "M1 electrical pin",
+      "candidateCadXYmm": [
+        247.031,
+        112.014
+      ],
+      "projectedPhotoPx": [
+        424.71,
+        194.61
+      ],
+      "observedPhotoPx": [
+        424.25,
+        195.0
+      ],
+      "distancePx": 0.6
+    },
+    {
+      "id": "7",
+      "functionClass": "M1 electrical pin",
+      "candidateCadXYmm": [
+        244.491,
+        112.014
+      ],
+      "projectedPhotoPx": [
+        430.85,
+        194.64
+      ],
+      "observedPhotoPx": [
+        431.0,
+        195.0
+      ],
+      "distancePx": 0.39
+    },
+    {
+      "id": "8",
+      "functionClass": "M1 electrical pin",
+      "candidateCadXYmm": [
+        241.951,
+        112.014
+      ],
+      "projectedPhotoPx": [
+        436.98,
+        194.68
+      ],
+      "observedPhotoPx": [
+        436.5,
+        195.25
+      ],
+      "distancePx": 0.75
+    },
+    {
+      "id": "G1",
+      "functionClass": "can ground solder",
+      "candidateCadXYmm": [
+        276.225,
+        54.61
+      ],
+      "projectedPhotoPx": [
+        354.62,
+        53.58
+      ],
+      "observedPhotoPx": [
+        354.25,
+        53.25
+      ],
+      "distancePx": 0.5
+    },
+    {
+      "id": "G2",
+      "functionClass": "can ground solder",
+      "candidateCadXYmm": [
+        292.1,
+        99.695
+      ],
+      "projectedPhotoPx": [
+        316.31,
+        164.03
+      ],
+      "observedPhotoPx": [
+        316.0,
+        163.5
+      ],
+      "distancePx": 0.61
+    },
+    {
+      "id": "G3",
+      "functionClass": "can ground solder",
+      "candidateCadXYmm": [
+        247.015,
+        115.57
+      ],
+      "projectedPhotoPx": [
+        424.71,
+        203.28
+      ],
+      "observedPhotoPx": [
+        424.25,
+        203.25
+      ],
+      "distancePx": 0.46
+    },
+    {
+      "id": "G4",
+      "functionClass": "can ground solder",
+      "candidateCadXYmm": [
+        231.14,
+        70.485
+      ],
+      "projectedPhotoPx": [
+        463.84,
+        92.87
+      ],
+      "observedPhotoPx": [
+        462.25,
+        91.75
+      ],
+      "distancePx": 1.95
+    },
+    {
+      "id": "T1",
+      "functionClass": "locking tab",
+      "candidateCadXYmm": [
+        246.915,
+        54.555
+      ],
+      "projectedPhotoPx": [
+        425.7,
+        53.48
+      ],
+      "observedPhotoPx": [
+        424.75,
+        53.0
+      ],
+      "distancePx": 1.06
+    },
+    {
+      "id": "T2",
+      "functionClass": "locking tab",
+      "candidateCadXYmm": [
+        231.3686,
+        99.66645
+      ],
+      "projectedPhotoPx": [
+        462.79,
+        164.62
+      ],
+      "observedPhotoPx": [
+        461.5,
+        163.75
+      ],
+      "distancePx": 1.56
+    },
+    {
+      "id": "T3",
+      "functionClass": "locking tab",
+      "candidateCadXYmm": [
+        276.125,
+        115.515
+      ],
+      "projectedPhotoPx": [
+        354.63,
+        202.73
+      ],
+      "observedPhotoPx": [
+        354.0,
+        202.75
+      ],
+      "distancePx": 0.63
+    },
+    {
+      "id": "T4",
+      "functionClass": "locking tab",
+      "candidateCadXYmm": [
+        292.1972,
+        70.095
+      ],
+      "projectedPhotoPx": [
+        316.05,
+        91.64
+      ],
+      "observedPhotoPx": [
+        314.0,
+        91.0
+      ],
+      "distancePx": 2.15
+    },
+    {
+      "id": "spare",
+      "functionClass": "nearby joint, excluded",
+      "candidateCadXYmm": [
+        294.3681,
+        81.7697
+      ],
+      "projectedPhotoPx": [
+        310.84,
+        120.24
+      ],
+      "observedPhotoPx": [
+        310.25,
+        120.0
+      ],
+      "distancePx": 0.64
+    }
+  ],
+  "exhibitPhoto": {
+    "serialReference": "S/N WG A 47284 (XMP keyword in the original photo)",
+    "comparedVisibleFeatures": [
+      "rear RCA position",
+      "one rounded rectangle over blue wire",
+      "four circular accesses",
+      "one rectangular opening over raised shield"
+    ],
+    "result": "The exterior and visually accessible parts are compatible with the 397220 module, but the pictured lid has no legible exact part number and the interior board marking is hidden."
+  }
+}
