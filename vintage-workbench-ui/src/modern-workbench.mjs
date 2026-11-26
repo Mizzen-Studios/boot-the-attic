@@ -47,12 +47,34 @@ export class SourceHistory {
   }
 }
 
-export function createModernWorkbench({ onScmOpen=()=>{},document: doc = document, snapshot, editSource, chooseMachine, showSource, report, refreshWorkspaceSearch=()=>{}}) {
+/** Rank workspace paths for Quick Open. Every whitespace-separated term must
+ * match as a substring, or the whole query as an in-order subsequence. Returns
+ * matching files, best first; an empty query returns all files by path. */
+export function quickOpenMatches(files, query = '') {
+  const q = String(query).toLowerCase().trim(), terms = q.split(/\s+/).filter(Boolean), compact = terms.join('');
+  const scored = [];
+  for (const file of files || []) {
+    const path = file.path.toLowerCase(), base = path.slice(path.lastIndexOf('/') + 1);
+    let score;
+    if (!terms.length) score = 0;
+    else if (terms.every(term => path.includes(term))) score = base === q ? 1 : base.startsWith(terms[0]) ? 2 : terms.every(term => base.includes(term)) ? 3 : 4;
+    else {
+      let at = 0;
+      for (const char of compact) { at = path.indexOf(char, at) + 1; if (!at) break; }
+      if (at) score = 5;
+    }
+    if (score !== undefined) scored.push({file, score});
+  }
+  return scored.sort((a, b) => a.score - b.score || a.file.path.localeCompare(b.file.path)).map(item => item.file);
+}
+
+export function createModernWorkbench({ onScmOpen=()=>{},document: doc = document, snapshot, editSource, openWorkspaceFile=()=>false, chooseMachine, showSource, report, refreshWorkspaceSearch=()=>{}}) {
   const $ = id => doc.getElementById(id), root = $('workbenchScreen'), primarySource = $('source'), secondarySource = $('ideSecondarySource');
   let source=primarySource, fileId=snapshot().activeFileId||'main', history=new SourceHistory(source.value);
   const histories=new Map([[fileId,history]]);
   const lineNumbers=()=>$(source===secondarySource?'ideSecondaryLines':'ideLineNumbers');
   let restoring = false, compact = false, filesVisible = true, lastSource = null, commandReturn = null;
+  let paletteMode = 'commands';
   let findIndex = -1, currentMatches = [], searchSelection = null, observedBuildError = null, commandSignature = null;
   const changeClass = (name, value) => root.classList[value ? 'add' : 'remove'](name);
   const setText = (id, text) => { if ($(id).textContent !== text) $(id).textContent = text; };
@@ -225,7 +247,7 @@ export function createModernWorkbench({ onScmOpen=()=>{},document: doc = documen
     if (focus) (open ? $('ideOutputClose') : $('ideOutputToggle')).focus();
   }
   const commandItems = [
-    ['Show GitHub Source Control', openScm], ['Edit current source', openSource], ['Find and replace in source', openFind], ['Go to line', openGo],
+    ['Show GitHub Source Control', openScm], ['Edit current source', openSource], ['Find and replace in source', openFind], ['Go to line', openGo], ['Open file by name (Quick Open)', () => openCommands('files')],
     ['Save project in this browser', () => $('saveBtn').click(), 'saveBtn'],
     ['Build & run entry file', () => $('startBtn').click(), 'startBtn'],
     ['Stop current build or program', () => $('stopBtn').click(), 'stopBtn'],
@@ -248,12 +270,17 @@ export function createModernWorkbench({ onScmOpen=()=>{},document: doc = documen
   ];
   function closeCommands(restore = true) {
     $('ideCommands').hidden = true; $('ideCommandsToggle').setAttribute('aria-expanded', 'false');
-    if (restore) (commandReturn || source).focus();
+    if (restore) (commandReturn?.isConnected && !commandReturn.disabled ? commandReturn : source).focus();
+    paletteMode = 'commands';
   }
   function renderCommands() {
-    const query = $('ideCommandQuery').value.toLowerCase().trim();
-    const commands = commandItems.filter(([label]) => label.toLowerCase().includes(query));
-    const signature = JSON.stringify(commands.map(([label]) => label));
+    const query = $('ideCommandQuery').value.toLowerCase().trim(), quick = paletteMode === 'files';
+    // Quick Open reuses this list. Selecting a file only opens it through the
+    // workspace API; it never edits source or touches clipboard/auth/navigation.
+    const commands = quick
+      ? quickOpenMatches(snapshot().files, query).map(file => [file.path, () => openWorkspaceFile(file.id)])
+      : commandItems.filter(([label]) => label.toLowerCase().includes(query));
+    const signature = JSON.stringify([paletteMode, commands.map(([label]) => label)]);
     if (signature !== commandSignature) {
       commandSignature = signature;
       $('ideCommandList').replaceChildren(...commands.map(([label, run]) => {
@@ -265,9 +292,19 @@ export function createModernWorkbench({ onScmOpen=()=>{},document: doc = documen
       const disabledId = commands[index][2]; button.disabled = !!disabledId && $(disabledId).disabled;
       if (button.disabled && doc.activeElement === button) $('ideCommandQuery').focus();
     });
-    setText('ideCommandStatus', commands.length ? `${commands.length} commands. Tab to choose, Enter to run, Escape to close.` : 'No matching commands.');
+    setText('ideCommandStatus', quick
+      ? (commands.length ? `${commands.length} file${commands.length === 1 ? '' : 's'}. Enter opens the first match, Down arrow to choose, Escape to close.` : 'No matching files.')
+      : (commands.length ? `${commands.length} commands. Tab to choose, Enter to run, Escape to close.` : 'No matching commands.'));
   }
-  function openCommands() { commandReturn = doc.activeElement; root.scrollTop = 0; $('ideCommands').hidden = false; $('ideCommandsToggle').setAttribute('aria-expanded', 'true'); $('ideCommandQuery').value = ''; renderCommands(); $('ideCommandQuery').focus(); }
+  function openCommands(mode = 'commands') {
+    const switching = !$('ideCommands').hidden && commandReturn;
+    paletteMode = mode === 'files' ? 'files' : 'commands'; commandSignature = null;
+    const openingFile=paletteMode==='files';
+    setText('idePaletteLabel',openingFile?'OPEN A FILE':'RUN A COMMAND');
+    $('ideCommandQuery').setAttribute('placeholder',openingFile?'Find a workspace file…':'Find a workbench command…');
+    $('ideCommands').setAttribute('aria-label',openingFile?'Open a workspace file':'Workbench commands');
+    if (!switching) commandReturn = doc.activeElement;
+    root.scrollTop = 0; $('ideCommands').hidden = false; $('ideCommandsToggle').setAttribute('aria-expanded', 'true'); $('ideCommandQuery').value = ''; renderCommands(); $('ideCommandQuery').focus(); }
   function refresh() {
     const state = snapshot(), project = state.project, built = state.build;
     setText('ideFileName', $('sourceLabel').textContent); $('ideMachine').value = project.machineId;
@@ -316,7 +353,7 @@ export function createModernWorkbench({ onScmOpen=()=>{},document: doc = documen
     }
     history=histories.get(fileId)||history;refresh();
   }
-  for (const [id, action] of Object.entries({ideRunToggle:openRun,ideScmToggle:openScm,ideFilesToggle:toggleFiles,ideSourceFile:openSource,ideFindToggle:openFind,ideFindClose:()=>closeFind(),ideFindNext:()=>findNext(),ideFindPrevious:()=>findNext(-1),ideReplace:replaceOne,ideReplaceAll:replaceAll,ideGoToggle:openGo,ideCaret:openGo,ideGoClose:()=>closeGo(),ideUndo:()=>travel(-1),ideRedo:()=>travel(1),ideIndent:()=>indent(),ideOutdent:()=>indent(true),ideOutputToggle:()=>setOutput(!outputIsVisible(),true),ideOutputClose:()=>setOutput(false,true),ideSave:()=>$('saveBtn').click(),ideViewRun:()=>$('screenBtn').click(),ideProjectsOpen:()=>$('disksOpen').click(),ideCommandsToggle:openCommands,ideCommandsClose:()=>closeCommands(),ideKiroClose:()=>{if(!$('kiroPanel').hidden)$('kiroToggle').click();}})) $(id).addEventListener('click', action);
+  for (const [id, action] of Object.entries({ideRunToggle:openRun,ideScmToggle:openScm,ideFilesToggle:toggleFiles,ideSourceFile:openSource,ideFindToggle:openFind,ideFindClose:()=>closeFind(),ideFindNext:()=>findNext(),ideFindPrevious:()=>findNext(-1),ideReplace:replaceOne,ideReplaceAll:replaceAll,ideGoToggle:openGo,ideCaret:openGo,ideGoClose:()=>closeGo(),ideUndo:()=>travel(-1),ideRedo:()=>travel(1),ideIndent:()=>indent(),ideOutdent:()=>indent(true),ideOutputToggle:()=>setOutput(!outputIsVisible(),true),ideOutputClose:()=>setOutput(false,true),ideSave:()=>$('saveBtn').click(),ideViewRun:()=>$('screenBtn').click(),ideProjectsOpen:()=>$('disksOpen').click(),ideCommandsToggle:()=>openCommands(),ideCommandsClose:()=>closeCommands(),ideKiroClose:()=>{if(!$('kiroPanel').hidden)$('kiroToggle').click();}})) $(id).addEventListener('click', action);
   $('idePrimaryAction').addEventListener('click', () => {
     if ($('idePrimaryAction').disabled) return;
     const state=snapshot(),active=!state.demo&&!state.atDesk&&['running','paused'].includes(state.runtime);
@@ -333,6 +370,14 @@ export function createModernWorkbench({ onScmOpen=()=>{},document: doc = documen
     const first = [...$('ideCommandList').children].find(button => !button.disabled);
     if (!first) return; event.preventDefault(); event.key === 'Enter' ? first.click() : first.focus();
   });
+  $('ideCommandList').addEventListener('keydown', event => {
+    if (event.isComposing || !['ArrowDown', 'ArrowUp', 'Home', 'End'].includes(event.key)) return;
+    const buttons = [...$('ideCommandList').children].filter(button => !button.disabled), index = buttons.indexOf(event.target);
+    if (index < 0) return;
+    event.preventDefault(); event.stopPropagation();
+    if (event.key === 'ArrowUp' && index === 0) { $('ideCommandQuery').focus(); return; }
+    buttons[event.key === 'Home' ? 0 : event.key === 'End' ? buttons.length - 1 : Math.max(0, Math.min(buttons.length - 1, index + (event.key === 'ArrowDown' ? 1 : -1)))].focus();
+  });
   for(const editor of [primarySource,secondarySource]){
     editor.addEventListener('scroll',()=>{$(editor===secondarySource?'ideSecondaryLines':'ideLineNumbers').scrollTop=editor.scrollTop;});
     for(const type of ['click','keyup','select'])editor.addEventListener(type,()=>{if(editor===source)rememberSelection();});
@@ -341,6 +386,10 @@ export function createModernWorkbench({ onScmOpen=()=>{},document: doc = documen
       if(['historyUndo','historyRedo'].includes(event.inputType)){event.preventDefault();travel(event.inputType==='historyUndo'?-1:1);}else rememberSelection();
     });
   }
+  // Quick Open is available from the editors and non-text workbench chrome. Other
+  // inputs (account pairing, prompts, find fields) keep their native shortcuts.
+  const quickOpenTarget = target => target === primarySource || target === secondarySource || target === $('ideCommandQuery') ||
+    !target?.closest?.('input,textarea,select,[contenteditable],dialog');
   root.addEventListener('keydown', event => {
     if (event.isComposing || event.defaultPrevented) return;
     const key = event.key || event.code, modifier = event.ctrlKey || event.metaKey;
@@ -365,7 +414,8 @@ export function createModernWorkbench({ onScmOpen=()=>{},document: doc = documen
     const lower = key.toLowerCase();
     let action;
     if (lower === 's') action = () => $('saveBtn').click();
-    else if (lower === 'p' && event.shiftKey) action = openCommands;
+    else if (lower === 'p' && event.shiftKey) action = () => openCommands();
+    else if (lower === 'p' && quickOpenTarget(event.target)) action = () => openCommands('files');
     else if (inSource && lower === 'f') action = openFind;
     else if (inSource && lower === 'g') action = openGo;
     else if (inSource && lower === 'z') action = () => travel(event.shiftKey ? 1 : -1);

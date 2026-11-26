@@ -1,4 +1,5 @@
-import { MACHINE_MODULES, TEARDOWN_SPECS, createTeardownBuilder } from './room-teardown-load.mjs';
+import { TEARDOWN_SPECS, createTeardownBuilder } from './room-teardown-load.mjs';
+import { MACHINE_MODULES } from './room-teardown-entry.mjs';
 import { prepareAllBoardMeshes } from './room-board-mesh-core.mjs';
 
 // The complete catalog: every machine's spec and builders. The room scene does not

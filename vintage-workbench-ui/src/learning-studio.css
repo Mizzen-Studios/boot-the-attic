@@ -1,6 +1,6 @@
 /* One experiment, one next action. Reflow follows the monitor's compact state. */
-.immersive-room .modern-workbench:is(.learning-open,.creation-guide-open,.kiro-open){grid-template-columns:56px 175px minmax(220px,1fr) 390px}
-.immersive-room .modern-workbench.explorer-hidden:not(.ide-compact):is(.learning-open,.creation-guide-open,.kiro-open){grid-template-columns:56px minmax(220px,1fr) 390px}
+.immersive-room .modern-workbench:is(.learning-open,.creation-guide-open,.kiro-open){grid-template-columns:var(--ide-rail-width,56px) 175px minmax(220px,1fr) 390px}
+.immersive-room .modern-workbench.explorer-hidden:not(.ide-compact):is(.learning-open,.creation-guide-open,.kiro-open){grid-template-columns:var(--ide-rail-width,56px) minmax(220px,1fr) 390px}
 .immersive-room .modern-workbench>:is(.learning-panel,.creation-guide,:where(#kiroPanel)){padding:22px;background:#172329;color:#e6f0ed;font:14px/1.5 system-ui,sans-serif;overflow-wrap:anywhere;scrollbar-gutter:stable;overscroll-behavior:contain;border-left:1px solid #425c61}
 .modern-workbench :is(.learning-panel,.creation-guide,:where(#kiroPanel)) [hidden]{display:none!important}
 .modern-workbench :is(.learning-panel,.creation-guide,:where(#kiroPanel)) h2,.modern-workbench #kiroPanel h3{font:650 26px/1.16 system-ui,sans-serif;letter-spacing:-.035em;margin:9px 0 18px;color:#f4f8ef}

@@ -783,7 +783,9 @@ export function createRoomScene(container, { onMachine = () => {}, onDisks = () 
     const ready=builderFor(id);
     if(ready)return Promise.resolve(ready);
     if(!teardownImports.has(id))teardownImports.set(id,
-      import('./room-teardown-load.mjs').then(module=>module.loadTeardownBuilder(id)).then(
+      // The dependency-free entry starts the machine modules and the builder shell together.
+      (compact ? import('./room-teardown-load.mjs') : import('./room-teardown-entry.mjs'))
+        .then(module=>module.loadTeardownBuilder(id)).then(
         builder=>{teardownBuilders.set(id,builder);return builder;},
         error=>{teardownImports.delete(id);throw error;},
       ));

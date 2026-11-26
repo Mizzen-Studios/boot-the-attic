@@ -16,7 +16,7 @@ await visit(new URL('room.js',root));
 for(const path of [
   'learning-workbench.mjs','learning-catalog.mjs','game-library.mjs','game-library-art.mjs',
   'world-native-playback.mjs','live-gameboy-debug.mjs','live-nes-debug.mjs',
-  'room-teardown.mjs','room-teardown-load.mjs','room-board-mesh-core.mjs','room-board-photos.mjs','dmg-jack03-exhibit-data.mjs',
+  'room-teardown.mjs','room-teardown-entry.mjs','room-teardown-load.mjs','room-board-mesh-core.mjs','room-board-photos.mjs','dmg-jack03-exhibit-data.mjs',
   'emulators/nes-core.mjs','emulators/browser-nes.js','emulators/browser-dos.js',
   'emulators/browser-gameboy.js','compilers/browser-rgbds.js',
 ]){

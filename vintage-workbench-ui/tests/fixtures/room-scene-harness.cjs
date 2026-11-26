@@ -70,10 +70,11 @@ module.exports=async function loadSceneHarness(check=assert.ok){
   const switchBoard=fs.readFileSync(path.join(root,'src/room-nes-switch.mjs'),'utf8').replace(/^import .*;\n/gm,'').replace(/^export /gm,'');
   const caseSource=fs.readFileSync(path.join(root,'src/room-teardown-case.mjs'),'utf8').replace(/^import .*;\n/gm,'').replace(/^export /gm,'');
   const teardownToolSource=fs.readFileSync(path.join(root,'src/room-teardown-tools.mjs'),'utf8').replace(/^import .*;\n/gm,'').replace(/^export /gm,'');
+  const entry=fs.readFileSync(path.join(root,'src/room-teardown-entry.mjs'),'utf8').split('/** Static dependencies')[0].replace(/^export /gm,'');
   const loader=fs.readFileSync(path.join(root,'src/room-teardown-load.mjs'),'utf8').replace(/^import .*;\n/gm,'').replace(/^export /gm,'');
   const builders=loader.match(/const \{(buildAtariCx40Board[\s\S]*?)\}=m;/)[1];
   const specNames=[...new Set([...loader.matchAll(/\bm\.([A-Z][A-Z_0-9]+)/g)].map(m=>m[1]))];
-  const teardownSource=loader+'\nconst fullFixtureExports={'+builders+','+specNames.join(',')+'};\n'+
+  const teardownSource=entry+'\n'+loader.replace(/^export \{ MACHINE_MODULES \};\n/gm,'').replace(/^\{ MACHINE_MODULES \};\n/gm,'')+'\nconst fullFixtureExports={'+builders+','+specNames.join(',')+'};\n'+
     'const TEARDOWNS=Object.fromEntries(Object.entries(TEARDOWN_SPECS).map(([id,factory])=>[id,factory(fullFixtureExports)]));\n'+
     'const fullFixtureBuilder=createTeardownBuilder(TEARDOWNS,fullFixtureExports);\nfunction buildTeardownBoard(args){return fullFixtureBuilder(args);}';
 

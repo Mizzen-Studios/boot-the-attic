@@ -101,7 +101,7 @@ test('CSS gives Library the shared support column and bounds Output in docked an
  const css=fs.readFileSync(new URL('../src/ide-refinements.css',import.meta.url),'utf8');
  const columns=[...css.matchAll(/grid-template-columns:[^;}]*var\(--ide-support-width,390px\)/g)];
  assert(columns.length>=2);
- assert.match(css,/:is\([^)]*\.library-open[^)]*\)\{grid-template-columns:56px minmax\(220px,1fr\) var\(--ide-support-width/);
+ assert.match(css,/:is\([^)]*\.library-open[^)]*\)\{grid-template-columns:var\(--ide-rail-width,56px\) minmax\(220px,1fr\) var\(--ide-support-width/);
  assert.match(css,/flex:0 0 var\(--ide-output-height,190px\);min-height:0;max-height:none;overflow:auto/);
  // Compact: one bounded Output row that stays reachable, panes scroll inside the single remaining grid row.
  assert.match(css,/ide-compact \.ide-workspace>\.ide-output\{flex:0 0 var\(--ide-compact-output,160px\);position:sticky;bottom:0;[^}]*min-height:0\}/);

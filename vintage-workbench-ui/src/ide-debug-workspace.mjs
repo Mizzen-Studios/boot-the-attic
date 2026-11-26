@@ -186,6 +186,9 @@ export function bindIdeDebug({document:doc,context,getFileId,getFile,follow,buil
     if(!getFileId(activePane.editor.id))activePane=panes[0];
     const ready=c.ready && c.stop==='paused' && !c.waiting && !walking;
     const paused=c.stop==='paused';
+    // Idle toolbars show only start, breakpoint and inspector; CSS keys off this.
+    const live=!!c.ready;
+    if(editorBar.dataset.debugState!==(live?'live':'idle'))editorBar.dataset.debugState=live?'live':'idle';
     const label=!c.ready?'Start debugging':paused?'Continue':'Pause';
     buttons.Toggle.dataset.debugIcon=!c.ready?'start':paused?'continue':'pause';
     buttons.Toggle.setAttribute('aria-label',label);buttons.Toggle.title=label+' (F5)';

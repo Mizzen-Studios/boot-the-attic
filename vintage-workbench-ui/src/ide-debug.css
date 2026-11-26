@@ -60,7 +60,7 @@
 }
 /* Original 16 px vector toolbar glyphs; text remains as the accessible fallback. */
 .modern-workbench :is(#ideOutputDebugBody,#ideEditorDebug) button[data-debug-icon] {
-  position:relative;display:inline-block;box-sizing:border-box;width:32px;height:32px;min-height:32px;padding:0;line-height:0;
+  position:relative;display:inline-block;box-sizing:border-box;width:44px;height:44px;min-height:44px;padding:0;line-height:0;
   font-size:0;background:transparent;border-color:transparent;color:#bbd0ec;
 }
 .modern-workbench :is(#ideOutputDebugBody,#ideEditorDebug) button[data-debug-icon]:hover:not(:disabled){
@@ -89,6 +89,15 @@
  border:1px solid #455268;border-radius:5px;background:#10151c;box-shadow:0 2px 4px #0005;
 }
 .ide-editor-debug-capability{color:#b8c6d8;font:11px/1.35 system-ui,sans-serif}
+/* Idle: one compact row with Start, breakpoint and inspector. Step controls
+   return as soon as the adapter reports a live session (data-debug-state=live). */
+#workbenchScreen .ide-editor-debug[data-debug-state=idle]{flex-wrap:nowrap;gap:2px 6px;padding:0 4px;overflow:hidden}
+#workbenchScreen .ide-editor-debug[data-debug-state=idle]>*{flex:0 0 auto;min-width:0}
+#workbenchScreen .ide-editor-debug[data-debug-state=idle] .ide-editor-debug-actions{flex-wrap:nowrap;padding:0;border:0;background:transparent;box-shadow:none}
+#workbenchScreen .ide-editor-debug[data-debug-state=idle] :is(#ideEditorDebugLine,#ideEditorDebugOver,#ideEditorDebugOut,#ideEditorDebugCursor,#ideEditorDebugStop){display:none!important}
+#workbenchScreen .ide-editor-debug[data-debug-state=idle] #ideEditorDebugCapability{flex:1 1 0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#workbenchScreen #ideEditorDebug[data-debug-state=idle] button[data-debug-icon]{width:28px;height:28px;min-height:28px}
+#workbenchScreen .ide-editor-debug[data-debug-state=idle] .ide-editor-debug-pick{min-height:24px;padding:0 4px}
 #workbenchScreen .ide-editor-debug-pick{
  border:0;background:transparent;color:#b7d1ff;padding:3px 6px;min-height:28px;font-size:11px;text-decoration:underline;
 }
@@ -108,6 +117,7 @@
 [data-debug-icon=cursor] {--debug-icon:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M1 4h5v1H1zm0 3h5v1H1zm0 3h5v1H1zm7-6 7 4-7 4z'/%3E%3C/svg%3E")}
 @media(pointer:coarse){
  #workbenchScreen #ideEditorDebug button[data-debug-icon]{width:44px;height:44px;min-height:44px}
+ #workbenchScreen #ideEditorDebug[data-debug-state=idle] button[data-debug-icon]{width:44px;height:44px;min-height:44px}
  #workbenchScreen .ide-debug-tabs > [role=tab]{min-height:44px;padding:0 12px}
  .modern-workbench :is(#ideOutputDebugBody .ide-debug-tools,#ideOutputDebugBody .kiro-actions) button{min-height:44px}
  .modern-workbench .ide-debug-breakpoint-row button{min-height:44px;font-size:13px}
@@ -138,11 +148,12 @@
  #workbenchScreen .ide-inspector-controls>*{flex:0 0 auto}
  #workbenchScreen .ide-inspector-controls button{min-height:26px}
 }
-/* Keep touch targets at 32px or more on short coarse screens instead of 44px. */
+/* Keep touch controls at the same size in landscape; compact by hiding idle-only controls. */
 @media(max-height:520px) and (pointer:coarse){
- #workbenchScreen #ideEditorDebug button[data-debug-icon]{width:32px;height:32px;min-height:32px}
+ #workbenchScreen #ideEditorDebug button[data-debug-icon]{width:44px;height:44px;min-height:44px}
+ #workbenchScreen #ideEditorDebug[data-debug-state=idle] button[data-debug-icon]{width:44px;height:44px;min-height:44px}
  .modern-workbench :is(#ideOutputDebugBody .ide-debug-tools,#ideOutputDebugBody .kiro-actions) button,
- .modern-workbench .ide-debug-breakpoint-row button,#workbenchScreen .ide-inspector-controls button,.ide-debug-tools label{min-height:32px}
+ .modern-workbench .ide-debug-breakpoint-row button,#workbenchScreen .ide-inspector-controls button,.ide-debug-tools label{min-height:44px}
  #workbenchScreen .ide-debug-tabs > [role=tab]{min-height:0}
 }
 @media(prefers-reduced-motion:reduce){

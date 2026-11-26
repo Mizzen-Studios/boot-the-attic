@@ -401,6 +401,23 @@ async function main() {
     await page.locator('#gameLibraryPanel').waitFor({state:'visible'});
     assert.equal(await activeId(),'librarySearch','first Library keyboard activation focuses search');
     console.log('PASS lazy Learning and Library open on first real user action');
+    await page.locator('#libraryClose').click();
+    const editor=page.locator('#source');
+    await editor.focus();
+    await page.keyboard.press('Control+p');
+    const query=page.locator('#ideCommandQuery');
+    await query.waitFor({state:'visible'});
+    assert.equal(await page.locator('#idePaletteLabel').textContent(),'OPEN A FILE');
+    await query.fill('grdn.asm');
+    await page.keyboard.press('Enter');
+    assert.equal(await query.isVisible(),false);
+    assert.match(await editor.getAttribute('aria-label'),/garden.asm/i);
+    await page.keyboard.press('Control+Shift+p');
+    assert.equal(await page.locator('#idePaletteLabel').textContent(),'RUN A COMMAND');
+    await page.keyboard.press('Escape');
+    assert.equal(await activeId(),'source');
+    console.log('PASS real Quick Open, fuzzy match, separate command palette and focus return');
+
 
     assert.deepEqual(external, [], 'no external network requests');
     assert.deepEqual(pageErrors, [], 'no uncaught page errors');

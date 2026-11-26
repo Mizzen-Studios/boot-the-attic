@@ -1542,7 +1542,7 @@ modernWorkbench=createModernWorkbench({document,onScmOpen:()=>sourceControl.open
       savedInBrowser:savedProjectContents.get(projectSlot(project))===projectContent(project),
       demo:startupDemo,atDesk:roomSurfaces?.atDesk,language:machine.language,runtime:starting?'building':stopping?'stopping':adapter?.status.state||'idle'};
   },
-  editSource:(source,fileId)=>controller.editFile(fileId||controller.project.activeFileId||'main',source,MACHINES[controller.current].file),chooseMachine:id=>requestMachine(id,{keepEditor:true,autoPlay:!!roomSurfaces}),report:message,
+  editSource:(source,fileId)=>controller.editFile(fileId||controller.project.activeFileId||'main',source,MACHINES[controller.current].file),openWorkspaceFile:id=>workspaceWorkbench?.openFile(id),chooseMachine:id=>requestMachine(id,{keepEditor:true,autoPlay:!!roomSurfaces}),report:message,
   showSource:()=>{libraryCtrl?.setOpen(false,{restoreFocus:false});libraryRemixGuide?.setOpen(false);spriteFoundry?.setOpen(false);kiroWorkbench?.setOpen(false);firstCreationGuide?.setOpen(false);learningWorkbench?.setOpen(false);},
   // Library setOpen(false,{restoreFocus:false}) from showSource must not cancel
   // an in-flight guided copy. The committing flag in the controller prevents that.

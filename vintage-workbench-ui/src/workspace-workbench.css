@@ -1,6 +1,6 @@
 /* Real source workspace. Controls remain inside the existing screen transform. */
-.immersive-room .workbench.modern-workbench{grid-template-columns:56px 250px minmax(0,1fr);border-radius:0!important}
-.immersive-room .modern-workbench:is(.kiro-open,.creation-guide-open){grid-template-columns:56px 215px minmax(240px,1fr) 300px}
+.immersive-room .workbench.modern-workbench{grid-template-columns:var(--ide-rail-width,56px) 250px minmax(0,1fr);border-radius:0!important}
+.immersive-room .modern-workbench:is(.kiro-open,.creation-guide-open){grid-template-columns:var(--ide-rail-width,56px) 215px minmax(240px,1fr) 300px}
 .modern-workbench .ide-titlebar{display:grid;grid-template-columns:minmax(0,1fr) minmax(180px,400px) minmax(0,1fr);gap:12px;align-items:center}
 .modern-workbench .ide-titlebar strong{justify-self:start;overflow:hidden;text-overflow:ellipsis;max-width:100%}
 .modern-workbench .ide-titlebar #ideCommandsToggle{justify-self:center;margin:0;width:100%;min-width:0;display:flex;align-items:center;justify-content:space-between;gap:8px;text-align:left}

@@ -57,3 +57,5 @@ This is local QA of the actual page in emulated mobile Chrome with a software GP
 Startup requests now defer Library and Learning until needed. The renderer queues the initially visible shaders without waiting on hidden devices; it keeps the full-size shadow map and settled scene detail. The same pinned Three.js r160 release is delivered as the [official minified npm build](https://registry.npmjs.org/three/-/three-0.160.0.tgz), with the integrity and licence inventory updated.
 
 Normal 3D teardown loads the selected machine’s board modules and a lightweight reference index; the full catalog remains available for the non-WebGL reference view. The native browser test checks that opening Game Boy does not pull the full catalog or other machines’ geometry.
+
+The desktop teardown entry starts the selected machine's downloads alongside the shared builder shell. The compact renderer keeps the previous load path: the parallel warm-up did not improve the mobile median in the controlled run. The desktop benchmark measured 0.97 s from immediate click to active teardown, versus 1.16 s for the prior release in the same test setup.
