@@ -32,6 +32,42 @@ const copper=[
 // Only include paths with unambiguous endpoints in the photo. A broad diagonal
 // reflection/foil-like band was left out because it does not resolve to a pad.
 
+// Board holes as 24-sided polygons in board (x,z) coordinates. Preserve the original circle tessellation.
+// The same points cut the PCB
+// outline and clip the copper strips, so foil never spans an opening.
+const holePolys=[[482,285,.023],[393,68,.0062],[395,161,.0062],[592,187,.0058],[325,289,.0050],[421,422,.0063],[556,421,.0056]]
+ .map(([x,y,r])=>{
+  const n=24;
+  const cx=u(x),cz=v(y),pts=[];
+  for(let i=0;i<n;i++){const a=Math.PI*2*i/n;pts.push([cx+r*Math.cos(a),cz+r*Math.sin(a)]);}
+  return pts;
+ });
+
+const polyArea=p=>{let s=0;for(let i=0;i<p.length;i++){const a=p[i],b=p[(i+1)%p.length];s+=a[0]*b[1]-b[0]*a[1];}return s/2;};
+const edgeSide=(a,b,p)=>(b[0]-a[0])*(p[1]-a[1])-(b[1]-a[1])*(p[0]-a[0]);
+// Sutherland-Hodgman against one edge line; keeps the inside (area>0 polygon) or outside half.
+const cutEdge=(poly,a,b,inside)=>{
+ const k=inside?1:-1,out=[];
+ for(let i=0;i<poly.length;i++){
+  const c=poly[i],d=poly[(i+1)%poly.length],fc=k*edgeSide(a,b,c),fd=k*edgeSide(a,b,d);
+  if(fc>=0)out.push(c);
+  if((fc>=0)!==(fd>=0)){const t=fc/(fc-fd);out.push([c[0]+(d[0]-c[0])*t,c[1]+(d[1]-c[1])*t]);}
+ }
+ return out;
+};
+// Convex polygon minus convex hole -> convex pieces, original winding kept.
+const subtractHole=(poly,hole)=>{
+ const pieces=[];let rest=poly;
+ for(let i=0;i<hole.length&&rest.length>=3;i++){
+  const a=hole[i],b=hole[(i+1)%hole.length];
+  const outside=cutEdge(rest,a,b,false);
+  if(outside.length>=3&&Math.abs(polyArea(outside))>1e-10)pieces.push(outside);
+  rest=cutEdge(rest,a,b,true);
+ }
+ if(rest.length<3||Math.abs(polyArea(rest))<1e-10)return [poly];
+ return pieces;
+};
+
 export const ATARI_CX40_CHIPS=[
  ...switches.map(([id,label,pin])=>['cx40-'+id,label+' dome switch','Normally open · pin '+pin,
    id==='fire'?'The red button presses this metal dome. The switch connects fire to the common return.':
@@ -52,9 +88,11 @@ export function buildAtariCx40Board({parent,mesh,box,cylinder,mat}){
  for(const sx of [-1,1])for(const sz of [-1,1])cylinder(.010,.017,.124*sx,.018,.125*sz,dark,group);
  const outline=new THREE.Shape();
  outline.moveTo(-width/2,depth/2);outline.lineTo(width/2,depth/2);outline.lineTo(width/2,-depth/2);outline.lineTo(-width/2,-depth/2);outline.closePath();
- for(const [x,y,r] of [[482,285,.023],[393,68,.0062],[395,161,.0062],[592,187,.0058],[325,289,.0050],[421,422,.0063],[556,421,.0056]]){
-  const hole=new THREE.Path();hole.absarc(u(x),-v(y),r,0,Math.PI*2,true);outline.holes.push(hole);
+ for(const pts of holePolys){
+  outline.holes.push(new THREE.Path(pts.map(([x,z])=>new THREE.Vector2(x,-z))));
  }
+ // Orient clip holes so the interior is on the positive side of each edge.
+ const clipHoles=holePolys.map(p=>polyArea(p)>0?p:[...p].reverse());
  const plate=mesh(new THREE.ExtrudeGeometry(outline,{depth:.003,bevelEnabled:false,curveSegments:12}),board,0,bottom,0,group);
  plate.name='atari-cx40-c017025-pcb';plate.rotation.x=-Math.PI/2;
  plate.userData.installedStudy=true;plate.userData.photoAspect=width/depth;
@@ -68,8 +106,10 @@ export function buildAtariCx40Board({parent,mesh,box,cylinder,mat}){
    const a=[u(ax),v(az)],b=[u(bx),v(bz)];
    const l=Math.hypot(b[0]-a[0],b[1]-a[1]),nx=-(b[1]-a[1])*half/l,nz=(b[0]-a[0])*half/l;
    const ay=top+.00018;
-   const p=[a[0]+nx,ay,a[1]+nz],q=[b[0]+nx,ay,b[1]+nz],r=[b[0]-nx,ay,b[1]-nz],s=[a[0]-nx,ay,a[1]-nz];
-   paths.push(...p,...q,...r,...p,...r,...s);
+   let pieces=[[[a[0]+nx,a[1]+nz],[b[0]+nx,b[1]+nz],[b[0]-nx,b[1]-nz],[a[0]-nx,a[1]-nz]]];
+   for(const hole of clipHoles)pieces=pieces.flatMap(pc=>subtractHole(pc,hole));
+   for(const pc of pieces)for(let k=1;k<pc.length-1;k++)
+    for(const t of [pc[0],pc[k],pc[k+1]])paths.push(t[0],ay,t[1]);
   }
  }
  const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(paths,3));geo.computeVertexNormals();

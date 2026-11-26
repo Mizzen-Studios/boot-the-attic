@@ -4728,7 +4728,7 @@
     "vintage-workbench-ui/docs/pcb-evidence/IBM5150-FITTED-CONNECTORS.md": "b63a99a3eba80075f0ab64860a15d9017eec6412e35edb87d576b01b843bf139",
     "vintage-workbench-ui/docs/pcb-evidence/IBM5150-MDA-DETACHED.md": "591454d231fcce56d516272f11ef3b62d19a01f79640ef4fa8d7eb8887aa51cd",
     "vintage-workbench-ui/docs/pcb-evidence/IBM5150-TOP-OPTICAL-COPPER.md": "f2bbf825711066fc16ca8966e816d6de4d640bafa1ba221633e8813f9e11b224",
-    "vintage-workbench-ui/docs/pcb-evidence/KIRO-CLI-TEARDOWN-VALIDATION.md": "418a1177967b71d25cb7e27310e072a371503e7fd561ad5b11a241bff5a84fe2",
+    "vintage-workbench-ui/docs/pcb-evidence/KIRO-CLI-TEARDOWN-VALIDATION.md": "834fee7424caab00c3e575f54dfc48f37e9ae96f4a2f982730ee557b4d4d3ef9",
     "vintage-workbench-ui/docs/pcb-evidence/NES-004-CONTROLLER.md": "230ce5f38ae17fa51343dd79e34cbe33b8e193c2018903c8c0922d41c79ec08e",
     "vintage-workbench-ui/docs/pcb-evidence/NES-CPU-07-VISIBLE-COVERAGE.md": "2d20c0b687b4a1f53eaebc0abb10a37793a61dc79dc0eca1ab440be5c3522019",
     "vintage-workbench-ui/docs/pcb-evidence/NES-CPU07-PASSIVE-FITTINGS.md": "7497dbab9c4159ef1c09170f49828bd9b0c04da3c82a6e71805d95fe87f3dabb",
@@ -5233,7 +5233,7 @@
     "vintage-workbench-ui/src/replay-progress.mjs": "2f07b696e90c93430b0cae349d5b5009dc275a8d93c684b21219248e49df63be",
     "vintage-workbench-ui/src/replay-worker-client.mjs": "f78ea90ca34cf7b1a22ffe30e853eec1fc68d88238b5787aa99763810c3429c1",
     "vintage-workbench-ui/src/room-atari-cpu-optical.mjs": "c330e403010c6077eca61bb9b914b6d1e2669e8f1b2b55aaff5756d6897a9be2",
-    "vintage-workbench-ui/src/room-atari-cx40-board.mjs": "12a3fd6a005ad529cd1268e561e92f325f3a7b98eb6be6d603ed0683c0e4314d",
+    "vintage-workbench-ui/src/room-atari-cx40-board.mjs": "26f0912e63e7914b43e1edfa6685cdddb4472af7428da2121df761945a2f1b38",
     "vintage-workbench-ui/src/room-atari-installed.mjs": "c2e80e1c496128cbb4090e11326e10cfdee1a1835c52a7f8ef140d2ffc5ae3b4",
     "vintage-workbench-ui/src/room-atari-keyboard.mjs": "2b83323a166086802d15dba0ab23d2a529693eef9e823daffcfdc159d6a0d2ee",
     "vintage-workbench-ui/src/room-atari-mainboard-connectors.mjs": "c54670e3f8b3b5013470ad9775389f71fb42043a94333a0efd68f9c0be630da3",
@@ -5300,7 +5300,7 @@
     "vintage-workbench-ui/src/room-spectrum-keyboard-membrane.mjs": "bcb3880f294e15ce7217fec6055435e4267e2e4760ab7675d88237b4062a6a58",
     "vintage-workbench-ui/src/room-spectrum-major-ics.mjs": "f2d7c783ef8ae832b45f455a7877c67d14d2e129a700c2a99f851ad4b16d8f7e",
     "vintage-workbench-ui/src/room-spectrum-observed-passives-data.mjs": "057b00f34d0b79d202ec6aca93a5fc2234018909d42aa5e01a67f906431739f1",
-    "vintage-workbench-ui/src/room-spectrum-observed-passives.mjs": "a1226c7421aa866bebda0f32c69add05f7ea5411b47f71c17b4c7c1463a192b4",
+    "vintage-workbench-ui/src/room-spectrum-observed-passives.mjs": "a32433065b5d8502bd8c74a074d5ceb29dfc9431898b055a0df46a92672419d4",
     "vintage-workbench-ui/src/room-spectrum-observed-support.mjs": "1ecb50a42b65800bfa2f2e582991e59505ba477fe3bda2e1d02d82d39891c345",
     "vintage-workbench-ui/src/room-spectrum-optical-front.mjs": "ea13de4e1fda947643dbe7b023bcd1bd7f4bae6ac28643b2863138d55f97e641",
     "vintage-workbench-ui/src/room-spectrum-passive-terminations-data.mjs": "d8886fdda2a61b86079bcafefc2176ee47f7233ef96b8a73996b3ff39ca5ebfc",
@@ -5946,6 +5946,7 @@
     "vintage-workbench-ui/tests/test_atari800_power_optical.mjs": "4b6276704b9ce3d0ab64c03d3606edece8edebb4bd770e27a0a806898cee8fe4",
     "vintage-workbench-ui/tests/test_atari800_ram_optical.cjs": "9a271930aa4c62d5c7d4c9f080d63e56ba83e99250e9d2f7f70b6e3bc465381b",
     "vintage-workbench-ui/tests/test_atari800_workers.mjs": "14768d45d6af7b9af466dbee2da270c0023c7da2a183e086ced4449c0a0276a1",
+    "vintage-workbench-ui/tests/test_atari_cx40_board.mjs": "6eea5ed3d89b46f922dad5b641b7de7f246990dbb398b9b9f183c7de431c0b8f",
     "vintage-workbench-ui/tests/test_atari_rf_b.mjs": "fe7a68269ca52a4b06fd7fa88a3c8b1c7762a2ef5a634c38e435889e13baaa34",
     "vintage-workbench-ui/tests/test_atari_rf_b_browser.cjs": "4bd084f8b356fb45a14bdaa4a9c06d9545416d26ccfd8e1f07ec64df7c6b787f",
     "vintage-workbench-ui/tests/test_browser_atari2600.mjs": "f457c7283e5d9d29c986fc407076eb95f4d552e211d70bc16b5b45fa7c441919",
@@ -6149,6 +6150,7 @@
     "vintage-workbench-ui/tests/test_release_documentation.py": "da752b136e62010ad9b9a2467803e52f3f031d48d71c5fdb9b5750109bd88df6",
     "vintage-workbench-ui/tests/test_rgbds_resources.mjs": "d005b0c4591a1ae9f32a6ddbf5d29620e90dc433f35769fd5d497c8e70bfa898",
     "vintage-workbench-ui/tests/test_room_accessibility.cjs": "604eb92a559a7084abff08dfd801fd1fa723ddcf3ebc14789f9f8dc8b0b5107e",
+    "vintage-workbench-ui/tests/test_room_actual_entry_webgl.cjs": "866862eada2ebc9a65032b4bbb46064bdc842f5cb5318fc07880dd71203e4576",
     "vintage-workbench-ui/tests/test_room_controller.cjs": "8c686a41294c8a84bacbc964e31578c8e8703ff9a12da8c4d31e1a0d9b694ae1",
     "vintage-workbench-ui/tests/test_room_decorations_ui.cjs": "f8d5c08c2b504feef1736d201ed5625f825436c4f641cb9bf37f39ccba2920c4",
     "vintage-workbench-ui/tests/test_room_dialog_contract_regressions.cjs": "2ba2ae0ed9601b6625f45c0dae6414872f69dcccd5a5de3417fac1cfb48e5338",
@@ -6179,7 +6181,7 @@
     "vintage-workbench-ui/tests/test_spectrum_keyboard_membrane.mjs": "d7f102f165291e82e819e2aefeb862e9c8df437a15c95672f49c05989e191be1",
     "vintage-workbench-ui/tests/test_spectrum_observed_front_copper.mjs": "647215ae382361767fe4bd945ab2780e79ed4ee407fa4b5f0a12a7241a346df4",
     "vintage-workbench-ui/tests/test_spectrum_optical_front.mjs": "6f2175a688e923afbb875a18f842693a791f2c55a4a0a2d6d6e31bb83890b334",
-    "vintage-workbench-ui/tests/test_spectrum_photo_passives.mjs": "58d7d66a6d920bda2b3f4f327cc982ec59813e0cdfe96985724d46b1e56f256b",
+    "vintage-workbench-ui/tests/test_spectrum_photo_passives.mjs": "850ecbfd2037fb61337626a14244b11268de579b48b1c27ab1ac9969ef41dcd2",
     "vintage-workbench-ui/tests/test_spectrum_rf_module.mjs": "45428865e6ee3ea8d8aff022135cb79552024fbae9084e2f05c9e0464b35656d",
     "vintage-workbench-ui/tests/test_spectrum_workers.mjs": "6d04d86b76e0e27b26ab2693787d3a5bbb5571bd8d6ede3b7ed66fe6badbfccf",
     "vintage-workbench-ui/tests/test_sprite_foundry_core.mjs": "63c247e6c92e19cafb89d3605cf67ff805fb6a4bc56e89aceb56c2c843c68b4f",
@@ -6541,6 +6543,10 @@
     {
       "date": "2026-11-26",
       "scope": "Kiro Game Boy fit audit: verify against the real Three.js scene batcher that the A2 solder-side mask regained default raycast behavior. Keep the single visual mask outside the hardware batch and lock in inert mask, copper and solder relief by aimed rays with positive mesh-hit controls across all three modes. No routing or geometry claim changed."
+    },
+    {
+      "date": "2026-11-26",
+      "scope": "Direct file-editing Kiro CLI working copies for Atari CX40 aperture clipping, Spectrum passive alignment and aimed-ray regression, and actual room.html WebGL2 and keyboard QA. Reviewed and tested exact selected files. Original board openings and donor coordinates preserved; no invented copper or deployment."
     }
   ]
 }

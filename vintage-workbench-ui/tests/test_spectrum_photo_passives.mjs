@@ -164,3 +164,25 @@ test('left axial row replaces 30 proxy stubs with seated inert metal',()=>{
  assert.equal(ids.size,15);
  assert.equal(pips.size,30);
 });
+
+test('left axial solder feet are hit by raw instance rays, not public rays, and misses off-board',()=>{
+ const {parent,width,depth,plate}=build('spectrum');
+ const formed=parent.getObjectByName('spectrum-left-axial-fitted-terminations');
+ const feet=formed.getObjectByName('spectrum-left-axial-solder-feet');
+ const [,u,v,,,lx,lz]=spectrumLeftAxialFittings[0];
+ assert(Number.isFinite(u)&&Number.isFinite(v));
+ const m=new THREE.Matrix4(),pad=new THREE.Vector3();
+ feet.getMatrixAt(0,m);pad.setFromMatrixPosition(m);
+ assert(Math.abs(pad.x-(lx/960-.5)*width)<1e-7&&Math.abs(pad.z-(lz/578-.5)*depth)<1e-7);
+ const ray=new THREE.Raycaster(new THREE.Vector3(pad.x,1,pad.z),new THREE.Vector3(0,-1,0));
+ const raw=[];
+ THREE.InstancedMesh.prototype.raycast.call(feet,ray,raw);
+ assert(raw.length>0,'raw instance ray hits registered foot');
+ assert.equal(raw[0].instanceId,0);
+ assert.equal(ray.intersectObject(formed,true).length,0,'public ray ignores fitted metal');
+ const off=new THREE.Raycaster(new THREE.Vector3(width,1,depth),new THREE.Vector3(0,-1,0));
+ const miss=[];
+ THREE.InstancedMesh.prototype.raycast.call(feet,off,miss);
+ assert.equal(miss.length,0);
+ assert.equal(off.intersectObject(plate).length,0,'out-of-board ray misses plate');
+});

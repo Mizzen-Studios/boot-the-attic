@@ -118,13 +118,14 @@ function addSpectrumLeftAxialTerminations({width,depth,boardTop,parent,mat}){
  const feet=new THREE.InstancedMesh(new THREE.SphereGeometry(.5,10,6),mat('#b7ac94',{metalness:.53,roughness:.44}),group.userData.leadCount);
  leads.name='spectrum-left-axial-formed-leads';
  feet.name='spectrum-left-axial-solder-feet';
- const o=new THREE.Object3D(),xPx=width/960,zPx=depth/578;
+ const [pw,ph]=data.framePx;
+ const o=new THREE.Object3D(),xPx=width/pw,zPx=depth/ph;
  let i=0;
  for(const [,u,v,w,d,lx,lz,rx,rz] of spectrumLeftAxialFittings){
   const h=d*zPx*.54;
   for(const [sign,px,pz] of [[-1,lx,lz],[1,rx,rz]]){
-   const ax=(u+w*.48*sign-480)*xPx, az=(v-289)*zPx;
-   const bx=(px-480)*xPx,bz=(pz-289)*zPx;
+   const ax=(u+w*.48*sign-pw/2)*xPx, az=(v-ph/2)*zPx;
+   const bx=(px-pw/2)*xPx,bz=(pz-ph/2)*zPx;
    o.position.set(ax,boardTop,az);
    o.scale.set(Math.hypot(bx-ax,bz-az),h,d*zPx*.16);
    o.rotation.y=-Math.atan2(bz-az,bx-ax);

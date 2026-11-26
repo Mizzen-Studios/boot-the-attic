@@ -8,3 +8,9 @@ Baseline: `0701fcfffbe2bac6f49c89168268bae87fb67ea0`. Five independent headless 
 - Game Boy Type A2 and C64 VIC-II evidence copy now matches the existing trace-excerpt and rendered-lead counts. These corrections do not alter their geometry.
 
 The Mac ran the seven-machine baseline WebGL teardown pass. The combined fix passed all 35 Three.js machine/viewport scenarios, 445 component hover/tap checks and 35 inert copper checks (renderer/DOM fixtures), as well as the new desktop and mobile Chromium transition tests. This does not establish a hosted preview release or exact PCB fidelity.
+
+## Direct Kiro editing loop
+
+Three Kiro CLI 3.6.2 V3 jobs edited their assigned files in separate temporary, source-only worktrees: the Atari CX40 PCB, the Spectrum passive builder and its regression, and a real-room Playwright test. Each job had file tools scoped to its own paths, with shell and MCP tools disabled. The orchestration pass reviewed those edits, retained the CX40's original hole tessellation, corrected the real-room assertions against the actual boot flow, and ran the tests. This is code authored in the Kiro worktrees, not a report of Kiro running the tests itself.
+
+The CX40 fix clips visible foil at all seven holes without adding any alternate trace path. Positive raw rays hit the remaining foil, negative rays miss the openings, and regular picking ignores the foil. The Spectrum refactor uses the donor frame shared with the fitted bodies and adds a positive raw ray test. The real-room test serves the checked-out assets on a loopback port with external requests blocked; desktop Chrome loads the actual entrypoints and renders WebGL2, and keyboard focus opens and closes the teardown. No private account data is recorded.
