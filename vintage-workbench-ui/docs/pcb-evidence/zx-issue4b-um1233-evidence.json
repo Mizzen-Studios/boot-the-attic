@@ -1,0 +1,251 @@
+{
+  "assembly": "Astec International UM1233 E36 UK UHF modulator",
+  "status": "Optical comparison only. The lid, PCB, and shield are not validated 3D geometry.",
+  "sources": [
+    {
+      "id": "issue4b-8438-interior",
+      "url": "https://retrorepairsandrefurbs.com/wp-content/uploads/2021/07/img_4191.jpg",
+      "sha256": "380dc20e5f6513feed518eb7a33cf7b0a9560af139ca7435ee633b3e5a54cca0",
+      "nativeImageSizePx": [
+        3264,
+        2448
+      ]
+    },
+    {
+      "id": "issue4b-8438-cover",
+      "url": "https://retrorepairsandrefurbs.com/wp-content/uploads/2021/07/img_6432.jpg",
+      "sha256": "679305789a1364369d889bffcec29a2b53fc574594a795213b2226f81a5ab200",
+      "nativeImageSizePx": [
+        3264,
+        2448
+      ]
+    },
+    {
+      "id": "issue4b-solder-side",
+      "url": "https://retrorepairsandrefurbs.com/wp-content/uploads/2021/07/img_6481.jpg",
+      "sha256": "58368a983a2c023e60b6beb832fe83f9cde2c77e75fe95ada23e44661addb43b",
+      "nativeImageSizePx": [
+        3264,
+        2448
+      ]
+    },
+    {
+      "id": "issue3b-interior",
+      "url": "https://www.quantum-bits.org/wp-content/uploads/2022/02/speccy8.png",
+      "sha256": "c341c85ddb68f933048f7181c8842a7ac0469b092b09b3ddab5e8e07c2dfc204",
+      "nativeImageSizePx": [
+        3024,
+        4032
+      ]
+    }
+  ],
+  "issue4bDonor": {
+    "marking": "ASTEC INTERNATIONAL UM1233 E36 MALAYSIA 8438",
+    "context": "Restorer identifies Issue 4B. Interior photo is before composite modification. The system shows evidence of prior work, so untouched factory provenance is not established."
+  },
+  "measurement": {
+    "method": "Manually picked annotations, in top-left-origin image pixels. Each set of can-rim corners maps projectively, in the specified order, to (0,0),(1,0),(1,1),(0,1). The interior sits at varying depths below that plane. These are not calibrated distances.",
+    "cornerOrder": [
+      "rear-rf-side corner",
+      "rear opposite corner",
+      "front opposite corner",
+      "front rf-side corner"
+    ],
+    "views": [
+      {
+        "source": "issue4b-8438-interior",
+        "annotationImageSizePx": [
+          850,
+          638
+        ],
+        "rotationCounterclockwiseDeg": 0,
+        "rimCornerPixels": [
+          [
+            122,
+            128
+          ],
+          [
+            670,
+            133
+          ],
+          [
+            667,
+            503
+          ],
+          [
+            119,
+            502
+          ]
+        ],
+        "features": [
+          {
+            "id": "divider_at_rear_wall",
+            "imagePixel": [
+              492,
+              138
+            ],
+            "projectedRimFrameXY": [
+              0.673,
+              0.018
+            ]
+          },
+          {
+            "id": "divider_first_bend",
+            "imagePixel": [
+              488,
+              257
+            ],
+            "projectedRimFrameXY": [
+              0.667,
+              0.338
+            ]
+          },
+          {
+            "id": "divider_second_bend",
+            "imagePixel": [
+              395,
+              360
+            ],
+            "projectedRimFrameXY": [
+              0.499,
+              0.617
+            ]
+          },
+          {
+            "id": "divider_at_front_wall",
+            "imagePixel": [
+              386,
+              489
+            ],
+            "projectedRimFrameXY": [
+              0.484,
+              0.964
+            ]
+          },
+          {
+            "id": "tuning_core_center",
+            "imagePixel": [
+              582,
+              415
+            ],
+            "projectedRimFrameXY": [
+              0.842,
+              0.763
+            ]
+          },
+          {
+            "id": "rf_socket_shaft_entry",
+            "imagePixel": [
+              235,
+              168
+            ],
+            "projectedRimFrameXY": [
+              0.205,
+              0.104
+            ]
+          }
+        ]
+      },
+      {
+        "source": "issue3b-interior",
+        "annotationImageSizePx": [
+          800,
+          600
+        ],
+        "rotationCounterclockwiseDeg": 90,
+        "rimCornerPixels": [
+          [
+            164,
+            198
+          ],
+          [
+            512,
+            189
+          ],
+          [
+            521,
+            426
+          ],
+          [
+            170,
+            433
+          ]
+        ],
+        "features": [
+          {
+            "id": "divider_at_rear_wall",
+            "imagePixel": [
+              404,
+              198
+            ],
+            "projectedRimFrameXY": [
+              0.691,
+              0.026
+            ]
+          },
+          {
+            "id": "divider_first_bend",
+            "imagePixel": [
+              403,
+              278
+            ],
+            "projectedRimFrameXY": [
+              0.68,
+              0.366
+            ]
+          },
+          {
+            "id": "divider_second_bend",
+            "imagePixel": [
+              357,
+              341
+            ],
+            "projectedRimFrameXY": [
+              0.543,
+              0.628
+            ]
+          },
+          {
+            "id": "divider_at_front_wall",
+            "imagePixel": [
+              348,
+              420
+            ],
+            "projectedRimFrameXY": [
+              0.51,
+              0.96
+            ]
+          },
+          {
+            "id": "tuning_core_center",
+            "imagePixel": [
+              462,
+              365
+            ],
+            "projectedRimFrameXY": [
+              0.839,
+              0.739
+            ]
+          },
+          {
+            "id": "rf_socket_shaft_entry",
+            "imagePixel": [
+              233,
+              209
+            ],
+            "projectedRimFrameXY": [
+              0.199,
+              0.055
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "evidenceLimits": [
+    "Interior references have different populated parts. Use Issue 3B only as a topology and handedness cross-check, not a parts donor.",
+    "Period article gives 40 × 27 × 16 mm folded enclosure; the drawing for the article authors’ replacement PCB is not original copper.",
+    "The Issue 4B solder-side photo has visible assembly landmarks; its sticker-covered mounting area cannot prove the exact set of board holes.",
+    "Missing data include original modulator underside, divider section and elevation, seating and shell gauges, obscured copper, exact component packages and independent connectivity."
+  ]
+}
