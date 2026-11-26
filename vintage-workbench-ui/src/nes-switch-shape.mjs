@@ -2,6 +2,7 @@
 // Optical NES-SW-02 contours, derived from deiol/NES-PCB scans. See docs/NES-SW-02-ASSET.md.
 export const ringLengths = [2730, 54, 32, 58, 52, 56, 82, 86, 48, 48, 74, 68, 70, 68, 72, 74, 1948, 54, 48, 1668, 54, 70, 68, 1450, 58, 72, 74, 468, 74, 52, 2038, 48, 68, 56, 608, 82, 1006, 86];
 export const ringsPerIsland = [3, 4, 4, 3, 4, 2, 2];
+export const traceKeys = ["net-p6-5", "net-p6-2", "net-p6-1", "net-p6-4", "net-p6-3", "net-shield-left", "net-shield-right"];
 export const packed =
   "1ygQAN8oBwDwKAcAASkHABIpBwAjKQcALCkQADQpGABFKRgAVikYAGcpGAB4KRgAiSkYAJopGACrKRgAvCkYAM0pGADeKRgA7ykYAPgpDwAAKgcACSoPABEq" +
   "GAAiKhcAMyoXAEQqFwBVKhcAZioXAHcqFwCIKhcAmSoXAKoqFwC7KhcAzCoXAN0qFwDuKhcA/yoXABArFwAhKxcAMisXADorDgBDKwYAVCsGAGUrBgB2KwYA" +

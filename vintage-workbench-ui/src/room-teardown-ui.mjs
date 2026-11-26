@@ -45,20 +45,21 @@ export function bindRoomTeardown({document:doc,getScene,getMachine,beforeOpen}){
     }
     $('teardownPhotoStatus').textContent=flat
       ?'3D is unavailable here. Browse components or open the credited reference.'
-      :reference.note||'3D reconstruction. Hidden assemblies are omitted; heights are approximate.';
+      :reference.note||'3D study model. Trace artwork is illustrative, not a verified wiring map.';
     zoom.hidden=next.level==='board'||flat;
+    const inspectable=id=>Object.hasOwn(reference.regions,id)||(!flat&&reference.traces?.includes(id));
     if(switched){
       list.replaceChildren();parts.clear();
       for(const [id,label] of next.spec.chips){
-        if(!Object.hasOwn(reference.regions,id))continue;
+        if(!inspectable(id))continue;
         const button=doc.createElement('button');button.type='button';button.textContent=label;
         button.addEventListener('click',()=>select(id));
         parts.set(id,button);list.appendChild(button);
       }
     }
-    const item=next.spec.chips.find(([id])=>id===(next.hovered||next.selected));
+    const item=next.spec.chips.find(([id])=>inspectable(id)&&id===(next.hovered||next.selected));
     $('teardownChipName').textContent=item?item[2]:'';
-    $('teardownChipInfo').textContent=item?item[3]:(reference.note&&!flat?'Inspect the rear traces and mounting holes. Select NES-CPU-07 to return to the mainboard.':flat?'Choose a component to see what it does.':next.level==='open'?'Click the board for a closer look, or choose a component.':'Hover, tap or choose a component to see what it does.');
+    $('teardownChipInfo').textContent=item?item[3]:(reference.note&&!flat?'Tap a copper region, or select a route below, to follow its connections.':flat?'Choose a component to see what it does.':next.level==='open'?'Click the board for a closer look, or choose a component.':'Hover, tap or choose a component to see what it does.');
     for(const [id,button] of parts){
       button.setAttribute('aria-pressed',String(id===next.selected));
       button.classList.toggle('teardown-hover',id===next.hovered);
@@ -66,7 +67,7 @@ export function bindRoomTeardown({document:doc,getScene,getMachine,beforeOpen}){
     if(!was)close.focus({preventScroll:true});
     if(was?.selected!==next.selected&&next.selected){
       const selected=next.spec.chips.find(([id])=>id===next.selected);
-      $('teardownAnnouncement').textContent=selected[1]+'. '+selected[3];
+      if(selected&&inspectable(next.selected))$('teardownAnnouncement').textContent=selected[1]+'. '+selected[3];
     }else if(!was)$('teardownAnnouncement').textContent=next.spec.revision+' teardown. '+$('teardownChipInfo').textContent;
   }
   function select(id){

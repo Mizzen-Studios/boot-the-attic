@@ -14,7 +14,8 @@ export const BOARD_PHOTOS={
  }),{
   key:'nes-sw-02',aspect:2.332241943822161,title:'Power/reset PCB',author:'deiol / NES-PCB',license:'GPL-3.0',
   source:'https://github.com/deiol/NES-PCB/tree/0d014476acfeefaa9e0e9559e2c1207f99e02d09/Images',
-  regions:{},note:'NES-SW-02 · Rear copper and 15 openings reconstructed from original scans. Shown on a cradle; fitted switches, plating and exact thickness are not modelled.',
+  regions:{},traces:['net-p6-1','net-p6-2','net-p6-3','net-p6-4','net-p6-5','net-shield-left','net-shield-right'],
+  note:'NES-SW-02 · Rear copper traced from original scans. Select a route to see its connected pads. Fitted switches, plating and exact thickness are not modelled.',
  }],
  gameboy:[
   photo('gameboy','DMG-CPU-04 mainboard',500/820,evan,'Nintendo-Game-Boy-Original-Motherboard-1-Top.jpg',PD,{

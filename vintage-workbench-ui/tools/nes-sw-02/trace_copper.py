@@ -1,4 +1,3 @@
-# SPDX-License-Identifier: GPL-3.0-only
 """Local, scan-specific optical proof. Do not interpret as physical continuity."""
 import hashlib
 import json
@@ -58,6 +57,7 @@ holes = map_coordinates(front_holes.astype(np.uint8), front_xy[:, ::-1].T,
                         order=0).reshape(red.shape) > 0
 holes |= ((xx-92.5)/6.5)**2 + ((yy-228)/7)**2 <= 1
 polygons = []
+trace_keys = []
 combined = np.zeros(red.shape, dtype=bool)
 def contours(mask):
     rings = origin.contour_generator(z=mask.astype(float)).lines(.5)
@@ -85,12 +85,16 @@ for group, pads in groups.items():
         rings.append(contours(opening))
     assert len(rings) == len(pads) + 1, (pads, len(rings))
     polygons.append(rings)
+    named = [pad for pad in pads if pad.startswith(("P6.", "shield-"))]
+    assert len(named) == 1
+    trace_keys.append("net-" + named[0].lower().replace(".", "-"))
     print(pads, int(filled.sum()), "px")
 assert sum(len(p)-1 for p in polygons) == len(centres)
 # One component per conductor after photographic cleanup, without bridges between them.
 assert label(combined)[1] == 7
 data = json.loads(Path("body.json").read_text())
 data["surfaces"]["backCopper"] = polygons
+data["backCopperTraceKeys"] = trace_keys
 data["sourceSha256"] = hashlib.sha256(Path("front.png").read_bytes() + Path("back.png").read_bytes()).hexdigest()
 data["sourceNotes"] = "Optical proof: inset rear regions, estimated boundaries, donor-calibrated XY, provisional thickness; no plating or components."
 Path("body-and-copper.json").write_text(json.dumps(data, separators=(',',':'))+'\n')

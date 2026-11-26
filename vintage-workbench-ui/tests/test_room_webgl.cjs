@@ -15,6 +15,7 @@ async function snapshot(page,name){
 const html=`<!doctype html><html><head><meta name="viewport" content="width=device-width, initial-scale=1"><style>html,body,#room {width:100%;height:100%;margin:0;overflow:hidden}canvas{display:block}</style></head><body><div id="room"></div><script type="module" src="/qa.mjs"></script></body></html>`;
 const qa=`
 import {createRoomScene} from './room-scene.js';
+import {bindRoomTeardown} from './room-teardown-ui.mjs';
 const room=document.getElementById('room');
 // Observe the genuine canvas context without substituting a renderer or a
 // scene object. Input is routed through native browser pointer/touch events.
@@ -25,8 +26,20 @@ HTMLCanvasElement.prototype.getContext=function(type,...opts){
  if(type==='webgl2'&&ctx){window.gl=ctx;}
  return ctx;
 };
-const actual=createRoomScene(room,{initialMachine:'nes',onTeardown:state=>window.last=state&&{id:state.id,view:state.view,level:state.level},onMachine:id=>actual.setMachine(id),onError:error=>window.errors.push(error.message)});
+let binder;
+const actual=createRoomScene(room,{initialMachine:'nes',onTeardown:state=>{
+ window.last=state&&{id:state.id,view:state.view,level:state.level};
+ binder?.update(state);
+},onMachine:id=>actual.setMachine(id),onError:error=>window.errors.push(error.message)});
 window.room=actual;
+window.mountTeardown=async()=>{
+ const markup=new DOMParser().parseFromString(await(await fetch('/room.html')).text(),'text/html');
+ const panel=markup.getElementById('teardownPanel');
+ panel.style.cssText='position:fixed;bottom:0;left:0;background:white';
+ document.body.append(panel,markup.getElementById('teardownOpen'));
+ binder=bindRoomTeardown({document,getScene:()=>actual,getMachine:()=>actual.stats.machine,beforeOpen:()=>{}});
+};
+
 room.querySelector('canvas').addEventListener('webglcontextlost',()=>window.errors.push('WebGL context lost'));
 
 `;
@@ -42,7 +55,7 @@ room.querySelector('canvas').addEventListener('webglcontextlost',()=>window.erro
   if(u.pathname==='/qa.mjs')return r.fulfill({body:qa,contentType:'application/javascript'});
   const file=path.resolve(root,'.'+u.pathname);
   if(!file.startsWith(root+'/'))return r.abort();
-  try{return await r.fulfill({body:await fs.readFile(file),contentType:'application/javascript'});}catch{return r.fulfill({status:404,body:'test dependency missing: '+u.pathname})}
+  try{return await r.fulfill({body:await fs.readFile(file),contentType:u.pathname.endsWith('.html')?'text/html':'application/javascript'});}catch{return r.fulfill({status:404,body:'test dependency missing: '+u.pathname})}
  });
  await page.goto('http://scene.qa.test/');
  await page.waitForFunction(()=>window.room?.stats.drawCalls>0||window.errors?.length,{},{timeout:30000});
@@ -81,6 +94,17 @@ room.querySelector('canvas').addEventListener('webglcontextlost',()=>window.erro
   await page.waitForFunction(()=>window.last===null,null,{timeout:10000});
  }
  console.log('PASS landscape round trip and three additional Game Boy teardown cycles');
+ await page.evaluate(async()=>{window.room.setMachine('nes');await window.mountTeardown()});
+ await page.locator('#teardownOpen').tap();
+ await page.getByRole('button',{name:'Power/reset PCB',exact:true}).tap();
+ const trace=page.getByRole('button',{name:'P6.3 → reset + LED anode',exact:true});
+ await trace.tap();
+ assert.equal(await trace.getAttribute('aria-pressed'),'true');
+ assert.match(await page.locator('#teardownChipInfo').textContent(),/reset-switch land and the LED anode/);
+ await snapshot(page,'mobile-nes-verified-trace');
+ await page.getByRole('button',{name:'NES-CPU-07',exact:true}).tap();
+ assert.equal(await trace.count(),0,'solder-face controls do not persist on the mainboard');
+ console.log('PASS scan-derived copper selection and route explanation');
  assert.deepEqual(errors,[]);
  assert.deepEqual(await page.evaluate(()=>window.errors),[]);
  }finally{await browser.close();}

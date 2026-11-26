@@ -16,7 +16,7 @@ const assert=require('node:assert/strict');
  assert.equal(afterClose.at(-1),null,'an empty room click closes the case');
  assert.equal(e2.backgrounds.length,0,'teardown close does not trigger normal room navigation');
  e2.api.dispose();
- let scenarios=0,parts=0;
+ let scenarios=0,parts=0,traces=0;
  for(const [width,height] of [[1280,800],[320,740],[390,844],[768,1024],[844,390]]){
   const changes=[];
   const e=environment(width,height,{onTeardown:state=>changes.push(state)});
@@ -146,7 +146,34 @@ const assert=require('node:assert/strict');
     assert.ok(Math.abs(plate.userData.photoAspect-view.aspect)<1e-10);
     if(view.key==='nes-sw-02'){
      assert.equal(plate.geometry.parameters.shapes.holes.length,15);
-     assert.equal(plate.parent.children.filter(n=>n.name==='nes-switch-rear-copper').length,7);
+     const copper=plate.parent.children.filter(n=>n.name==='nes-switch-rear-copper');
+     assert.deepEqual(copper.map(o=>o.userData.teardownChip).sort(),[...view.traces].sort());
+     for(const island of copper){
+      const {index,attributes:{position}}=island.geometry;
+      const a=new THREE.Vector3(),b=a.clone(),c=a.clone(),centre=a.clone();
+      let biggest=0;
+      for(let j=0;j<index.count;j+=3){
+       a.fromBufferAttribute(position,index.getX(j));
+       b.fromBufferAttribute(position,index.getX(j+1));
+       c.fromBufferAttribute(position,index.getX(j+2));
+       const area=b.clone().sub(a).cross(c.clone().sub(a)).lengthSq();
+       if(area>biggest){biggest=area;centre.copy(a).add(b).add(c).multiplyScalar(1/3);}
+      }
+      assert.ok(biggest>0);
+      const target=island.localToWorld(centre);
+      const key=island.userData.teardownChip;
+      canvas.listeners.pointermove(eventFor(island,target));
+      assert.equal(changes.at(-1).hovered,key,`${width}×${height} copper geometry is independently pickable`);
+      click(island,target);
+      assert.equal(changes.at(-1).selected,key);
+      const lit=copper.filter(o=>plate.parent.children.some(m=>m!==o&&m.visible&&m.geometry===o.geometry));
+      assert.deepEqual(lit,[island],'only the selected copper region glows');
+      canvas.listeners.pointerleave({});
+      assert.equal(changes.at(-1).selected,key);
+      traces++;
+     }
+     e.api.selectTeardownView('nes');e.step();
+     assert.equal(changes.at(-1).selected,null,'leaving the solder face clears its selection');
      const support=plate.parent.children.filter(n=>n.name==='nes-switch-display-cradle');
      assert.equal(support.length,2);
      for(const stand of support){
@@ -179,5 +206,5 @@ const assert=require('node:assert/strict');
   }
   e.api.setTeardown(true);e.api.setMachine('nes');assert.equal(changes.at(-1),null,'switch clears teardown');e.api.dispose();
  }
- console.log(`PASS ${scenarios} machine/viewport scenarios and ${parts} visible component hover/tap checks (genuine Three.js, mocked renderer/DOM)`);
+ console.log(`PASS ${scenarios} machine/viewport scenarios and ${parts} visible component hover/tap checks plus ${traces} copper selections (genuine Three.js, mocked renderer/DOM)`);
 })().catch(error=>{console.error(error);process.exitCode=1;});
