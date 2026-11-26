@@ -82,3 +82,29 @@ test('all 256 formed DIP leads seat on their matching solder feet without steali
   }
  }
 });
+
+test('four observed logic DIPs have 62 formed leads seated on visible pad rows',()=>{
+ const {parent,width,depth,boardTop}=build('spectrum');
+ const group=parent.getObjectByName('spectrum-logic-fitted-terminations');
+ const leads=group.getObjectByName('spectrum-logic-formed-leads');
+ const feet=group.getObjectByName('spectrum-logic-solder-feet');
+ assert.equal(leads.count,62);
+ assert.equal(feet.count,62);
+ assert(leads.isInstancedMesh&&feet.isInstancedMesh);
+ const a=new THREE.Matrix4(),b=new THREE.Matrix4(),tip=new THREE.Vector3(),pad=new THREE.Vector3();
+ const locations=[[9,165,207,204,281],[8,436,466,194,259],[7,487,516,193,251],[7,545,577,193,252]];
+ const ray=new THREE.Raycaster(new THREE.Vector3(0,1,0),new THREE.Vector3(0,-1,0));
+ let j=0;
+ for(const [n,l,r,p,q] of locations)for(const x of [l,r])for(let i=0;i<n;i++){
+  leads.getMatrixAt(j,a);feet.getMatrixAt(j++,b);
+  tip.set(1,.02,0).applyMatrix4(a);
+  pad.setFromMatrixPosition(b);
+  const z=p+i*(q-p)/(n-1);
+  assert(Math.abs(tip.x-pad.x)<1e-7&&Math.abs(tip.z-pad.z)<1e-7);
+  assert(Math.abs(pad.x-(x/960-.5)*width)<1e-7);
+  assert(Math.abs(pad.z-(z/578-.5)*depth)<1e-7);
+  assert(pad.y>boardTop);
+  ray.ray.origin.set(pad.x,1,pad.z);
+  assert.equal(ray.intersectObject(group,true).length,0);
+ }
+});

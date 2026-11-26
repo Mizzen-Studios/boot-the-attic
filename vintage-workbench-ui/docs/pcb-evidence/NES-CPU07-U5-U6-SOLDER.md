@@ -35,3 +35,13 @@ checks keep the IC rows unchanged, verify all connector counts, axes and
 plausible adjacent spacing, and verify laminate backing under every rendered
 joint. Sizes are illustrations of the observed solder, not drill geometry,
 pin numbering, or electrical continuity.
+
+The CPU-07 reverse now includes another 32 isolated visible solder joints,
+bringing the modeled donor total to 323. The additions are Q1–Q3 (three each),
+X2 (three), TC1 (two), and the single-row RA1/RA2 arrays (13 and five).
+Their fitted-side bodies indicate the approximate search area; the geometry is
+placed from independently thresholded metal in the original registered rear
+photo. RA2 stops at its fifth fitted contact, not the offset neighboring metal.
+These are isolated, non-interactive solder bodies, not inferred routing or
+electrical pin numbers. Front and reverse optical evidence does not establish
+the location of obscured joints or the board's full connectivity.

@@ -201,11 +201,35 @@ export function addAtari2600Population({width,depth,boardTop,parent,box,cylinder
       for(const side of [-1,1])for(let j=0;j<4;j++)
         block(w*.09,h*.36,d*.32,(-.33+j*.22)*w,h*.31,side*d*.59,tin,n);
     }else if(kind==='rf-box'){
-      block(w,h,d,0,h/2,0,steel,n);
-      block(w*.98,h*.072,d*.98,0,h*.994,0,tin,n);
+      block(w,h*.92,d,0,h*.46,0,steel,n).name='atari2600-a204-can-body';
+      block(w*.98,h*.074,d*.90,0,h*.954,d*.035,tin,n).name='atari2600-a204-lid';
+      // The donor shows five narrow fold tabs where the cover turns down.
+      const seam=block(w*.95,h*.09,d*.12,0,h*.948,-d*.422,steel,n);
+      seam.name='atari2600-a204-folded-seam';seam.rotation.x=.21;
+      for(let i=0;i<5;i++){
+        const tab=block(w*.165,h*.05,d*.064,w*(i-2)*.19,h*.996,-d*.466,tin,n);
+        tab.name='atari2600-a204-visible-fold-tab';tab.rotation.x=.14;
+      }
     }else if(kind==='power-jack'){
       drawPowerJack({n,w,h,d,dark,steel,contact:tin,block,stack});
-    }else if(kind==='rf-jack'||kind==='trimmer'||kind==='coil'||kind==='electrolytic'){
+    }else if(kind==='rf-jack'){
+      // Concentric metal/insulator walls give the upward-facing phono jack
+      // a genuine entrance. Only the terminal relief visible beside it is
+      // represented; the hidden contact profile remains unspecified.
+      const radius=Math.min(w,d)*.46;
+      block(w*.79,h*.58,d*.71,0,h*.29,0,steel,n).name='atari2600-j204-jack-base';
+      const sleeve=(inner,outer,height,y,material,name)=>{
+        const profile=new THREE.Shape();profile.absarc(0,0,outer,0,Math.PI*2,false);
+        const hole=new THREE.Path();hole.absarc(0,0,inner,0,Math.PI*2,true);profile.holes.push(hole);
+        const shell=new THREE.Mesh(new THREE.ExtrudeGeometry(profile,{depth:height,bevelEnabled:false,curveSegments:12}),material);
+        shell.rotation.x=-Math.PI/2;shell.position.y=y;shell.name=name;n.add(shell);
+      };
+      sleeve(radius*.74,radius,h*.54,h*.46,tin,'atari2600-j204-metal-mouth');
+      sleeve(radius*.48,radius*.75,h*.28,h*.49,colored('#503830'),'atari2600-j204-insulator');
+      for(const side of [-1,1]){
+        stack(radius*.37,h*.13,side*w*.40,h*.08,0,tin,n).name='atari2600-j204-side-terminal';
+      }
+    }else if(kind==='trimmer'||kind==='coil'||kind==='electrolytic'){
       const radius=Math.min(w,d)*.49;
       if(kind==='trimmer')block(w,h*.40,d,0,h*.2,0,fr4,n);
       const skin=kind==='trimmer'?colored('#dedccc'):kind==='coil'?red:kind==='electrolytic'?colored('#304857'):steel;

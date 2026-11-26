@@ -172,3 +172,21 @@ test('A203 is flat-mounted to the observed metal land with a screw and three ine
  assert.ok(leads.every(o=>o.position.x<0&&o.position.y>land.position.y));
  assert.equal(new THREE.Raycaster().intersectObject(node,true).length,0);
 });
+
+test('fitted RF connector mouth is open, adjacent A204 retains five visible fold tabs',()=>{
+ const parent=new THREE.Group(),g=addAtari2600Population({...base,parent});
+ const j=g.getObjectByName('atari2600-rev16-fitted-J204');
+ const can=g.getObjectByName('atari2600-rev16-fitted-A204');
+ parent.updateMatrixWorld(true);
+ const m=j.getObjectByName('atari2600-j204-metal-mouth');
+ const insulator=j.getObjectByName('atari2600-j204-insulator');
+ const centre=new THREE.Raycaster(j.localToWorld(new THREE.Vector3(0,.22,0)),new THREE.Vector3(0,-1,0));
+ for(const mesh of [m,insulator]){
+  const hit=[];THREE.Mesh.prototype.raycast.call(mesh,centre,hit);
+  assert.equal(hit.length,0);
+  assert.equal(mesh.geometry.parameters.shapes.holes.length,1);
+ }
+ assert.equal(j.children.filter(n=>n.name==='atari2600-j204-side-terminal').length,2);
+ assert.equal(can.children.filter(n=>n.name==='atari2600-a204-visible-fold-tab').length,5);
+ assert.equal(centre.intersectObject(j,true).length,0);
+});

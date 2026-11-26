@@ -107,7 +107,7 @@ test('guard refuses missing spans, out-of-outline points, wrong donor and covere
  assert.equal(parent.children.length,0);
 });
 
-test('the installed and detached CPU-07 reverse show 291 isolated donor solder bodies seated on laminate',()=>{
+test('the installed and detached CPU-07 reverse show 323 isolated donor solder bodies seated on laminate',()=>{
  const sourceView=board();
  for(const mounted of [true,false]){
   const parent=new THREE.Group();
@@ -115,8 +115,8 @@ test('the installed and detached CPU-07 reverse show 291 isolated donor solder b
   parent.updateMatrixWorld(true);
   const silver=parent.getObjectByName('nes-cpu07-observed-solder-relief');
   assert.ok(silver.isInstancedMesh);
-  assert.equal(silver.count,291);
-  assert.deepEqual(silver.userData.packageCounts,{U1:24,U2:20,U3:15,U4:24,U5:40,U6:40,U7:16,U8:16,U9:14,U10:16,P2:48,P4:6,P5:7,P6:5});
+  assert.equal(silver.count,323);
+  assert.deepEqual(silver.userData.packageCounts,{U1:24,U2:20,U3:15,U4:24,U5:40,U6:40,U7:16,U8:16,U9:14,U10:16,P2:48,P4:6,P5:7,P6:5,Q1:3,Q2:3,Q3:3,X2:3,TC1:2,RA1:13,RA2:5});
   assert.equal(silver.userData.teardownChip,undefined);
   const joints=[];
   for(let i=0;i<silver.count;i++){
@@ -143,7 +143,10 @@ test('the installed and detached CPU-07 reverse show 291 isolated donor solder b
   }
   assert.equal(offset,225,'IC geometry and order unchanged');
   const connectorRows=[['P2',24,'x',.006,.009],['P2',24,'x',.006,.009],
-   ['P4',6,'x',.004,.007],['P5',7,'z',.004,.007],['P6',5,'z',.012,.026]];
+   ['P4',6,'x',.004,.007],['P5',7,'z',.004,.007],['P6',5,'z',.012,.026],
+   ['Q1',3,'x',.006,.009],['Q2',3,'x',.006,.009],['Q3',3,'x',.006,.009],
+   ['X2',3,'z',.006,.009],['TC1',2,'z',.012,.021],
+   ['RA1',13,'x',.006,.009],['RA2',5,'x',.006,.009]];
   for(const [ref,count,axis,min,max] of connectorRows){
    const across=axis==='x'?'z':'x';
    const row=joints.slice(offset,offset+count);

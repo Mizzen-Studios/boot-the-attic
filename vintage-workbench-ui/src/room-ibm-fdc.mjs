@@ -74,6 +74,29 @@ export function buildIbmFdc({parent,mat,mesh,box,cylinder,batch,floor}){
   }
  }
 
+ // Four separately visible upright/tilted bodies beside U19. Leads end
+ // at the two donor-visible lands; no connections beyond lands are assigned.
+ for(const [ref,i,j,a,b,c,d,isBand] of [
+  ['R2',60,322,57,298,57,343,true],['C11',67,318,65,294,66,349,false],
+  ['C12',77,322,75,295,76,342,false],['R3',90,325,87,296,89,341,true],
+ ]){
+  const fitted=new THREE.Group();fitted.name='ibm-fdc-observed-'+ref;details.add(fitted);
+  fitted.userData.donorPosition=[i,j];
+  const profile=cylinder(isBand?.0028:.0034,.011,x(i),top+.007,z(j),isBand?resistor:C.black,fitted);
+  profile.rotation.x=isBand?.28:.12;
+  if(isBand)for(const [delta,color] of [[-.003,'#773b27'],[.001,'#af4a36'],[.003,'#777d69']]){
+   const band=cylinder(.00284,.001,x(i),top+.007+delta,z(j)+delta*.29,mat(color),fitted);
+   band.rotation.copy(profile.rotation);
+  }
+  for(const [ii,jj,sign] of [[a,b,-1],[c,d,1]]){
+   const from=new THREE.Vector3(x(i),top+.007+sign*.004,z(j)+sign*.001);
+   const seat=new THREE.Vector3(x(ii),top+.001,z(jj));
+   const path=new THREE.CatmullRomCurve3([from,new THREE.Vector3(seat.x,top+.004,seat.z),seat]);
+   mesh(new THREE.TubeGeometry(path,5,.00072,5,false),C.silver,0,0,0,fitted);
+   cylinder(.0018,.001,x(ii),top+.0005,z(jj),C.silver,fitted);
+  }
+  fitted.traverse(o=>{if(o.isMesh)o.raycast=()=>{};});
+ }
  const internal=B(29,186,29,168,.002,'cream',-.001,parent);
  internal.userData.contactCount=34;
  internal.userData.contactsBySide={component:17,solder:17};
@@ -93,9 +116,27 @@ export function buildIbmFdc({parent,mat,mesh,box,cylinder,batch,floor}){
  addIbmIsaCardEdge({box,parent:details,mat:C.gold,name:'ibm-fdc-isa-finger',x,z:z(402),
   top,thickness,step:9.58,first:549,width:6.7*u,depth:24*v});
  for(const [i,j,w,d,h] of [[940,252,14,267,.038],[946,57,17,55,.036],[946,422,13,122,.035],[962,30,45,12,.034]])B(i,j,w,d,h,'steel',h/2,rear);
- const external=B(903,253,72,217,.022,'black',.018,rear);external.userData.contactCount=37;
- for(const [row,count] of [[0,19],[1,18]])for(let i=0;i<count;i++)B(886+row*13,158+(i+(row?.5:0))*10.5,6,3,.004,'gold',.031,rear);
- mark('fdc-external',903,253,72,217,.033,external);
+ const j1=new THREE.Group();j1.name='ibm-fdc-j1-observed-interposer';rear.add(j1);
+ B(873,254,30,263,.002,'amber',.002,j1).name='ibm-fdc-j1-terminal-carrier';
+ for(const j of [132,373]){
+  B(898,j,56,18,.006,'steel',.006,j1).name='ibm-fdc-j1-retainer-tab';
+  cylinder(.0062,.005,x(875),top+.008,z(j),C.silver,j1).name='ibm-fdc-j1-retainer-head';
+ }
+ const external=B(910,253,36,218,.022,'black',.018,rear);external.userData.contactCount=37;
+ external.userData.observedRearTerminalRow=19;
+ for(let i=0;i<19;i++){
+  const j=158.5+i*10.63;
+  const path=new THREE.CatmullRomCurve3([
+   new THREE.Vector3(x(896),top+.014,z(j)),
+   new THREE.Vector3(x(875),top+.014,z(j)),
+   new THREE.Vector3(x(868),top+.003,z(j+1)),
+  ]);
+  mesh(new THREE.TubeGeometry(path,5,.001,6,false),C.gold,0,0,0,j1).name='ibm-fdc-j1-observed-formed-terminal';
+ }
+ j1.traverse(o=>{if(o.isMesh)o.raycast=()=>{};});
+ // Existing educational mouth positions stay separate from the one exposed rear row.
+ for(const [row,count] of [[0,19],[1,18]])for(let i=0;i<count;i++)B(928+row*7,158+(i+(row?.5:0))*10.5,6,3,.004,'gold',.031,rear).raycast=()=>{};
+ mark('fdc-external',910,253,54,217,.033,external);
  batch(details);
  return {plate,width,depth,parts,center:new THREE.Vector3(0,top+.014,-.009),rear,
   anchors:{first:x(549),last:x(549+30*9.58),edgeTip:z(421),edgeShoulder:z(390),bracket:x(940),pcbTop:top}};

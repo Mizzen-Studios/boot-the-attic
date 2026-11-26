@@ -33,6 +33,12 @@ const routes=[
  [7,[[100,984],[144,980],[144,900],[129,884]]],
  [8,[[103,1024],[127,1023],[127,1005]]],
  [5,[[103,1064],[144,1064]]],
+ // Additional unobscured optical fragments from Unit #1 (rear, 308×1104).
+ // Stop before the neighbouring pads and body shadows; do not join nets.
+ [6,[[73,242],[69,247],[69,331]]],
+ [6,[[105,361],[105,391],[107,415]]],
+ [6,[[201,364],[201,411],[196,423],[186,435]]],
+ [6,[[199,755],[200,732],[208,722],[243,721]]],
 ];
 // Exposed ends read directly from Gekkio's Type A2 solder-face photo
 // (308 × 1104 px). Tuples contain base and visible tip, not a net map.

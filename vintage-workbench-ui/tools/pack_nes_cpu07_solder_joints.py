@@ -50,6 +50,24 @@ CONNECTOR_SEEDS = {
 }
 
 
+# Fitted-side body projections locate these groups, but the coordinates
+# below are seeded exclusively on metal actually visible on the rear photo.
+# RA2 has five fitted contacts; the offset neighboring spot is not part of it.
+SUPPORT_SEEDS = {
+    'Q1': (22, (120, 140, 160), 65, 5, 9, (42, 59), [[(1424, 1276), (1473, 1276), (1523, 1276)]]),
+    'Q2': (22, (120, 140, 160), 65, 5, 9, (42, 59), [[(4039, 763), (4090, 763), (4140, 763)]]),
+    'Q3': (22, (120, 140, 160), 65, 5, 9, (42, 59), [[(4041, 953), (4091, 953), (4142, 953)]]),
+    'X2': (22, (120, 140, 160), 65, 5, 9, (42, 59), [[(1424, 1911), (1424, 1960), (1424, 2010)]]),
+    'TC1': (29, (120, 140, 160), 65, 6, 15, (95, 122), [[(3773, 742), (3773, 850)]]),
+    'RA1': (19, (120, 140, 160), 65, 5, 9, (42, 59), [
+        np.linspace((2279, 808), (2886, 806), 13),
+    ]),
+    'RA2': (18, (120, 140, 160), 65, 5, 9, (42, 59), [
+        np.linspace((3295, 1487), (3499, 1486), 5),
+    ]),
+}
+
+
 def observed_connector_row(rgb, seeds, limits, ref):
     radius, thresholds, min_pixels, drift_limit, shift_limit, pitch_range = limits
     dy, dx = np.ogrid[-radius:radius + 1, -radius:radius + 1]
@@ -62,7 +80,7 @@ def observed_connector_row(rgb, seeds, limits, ref):
             patch = rgb[y-radius:y+radius+1, x-radius:x+radius+1]
             ys, xs = np.where(footprint & (np.min(patch, axis=2) >= threshold))
             if len(xs) < min_pixels:
-                raise ValueError(f'{ref}: connector joint has insufficient observed metal at {(x, y)}')
+                raise ValueError(f'{ref}: joint has insufficient observed metal at {(x, y)}')
             row.append((x-radius+xs.mean(), y-radius+ys.mean()))
         estimates.append(row)
     median_threshold = np.array(estimates[1])
@@ -71,7 +89,7 @@ def observed_connector_row(rgb, seeds, limits, ref):
     pitches = np.linalg.norm(np.diff(median_threshold, axis=0), axis=1)
     if not (drift < drift_limit and shift < shift_limit and
             pitches.min() > pitch_range[0] and pitches.max() < pitch_range[1]):
-        raise ValueError(f'{ref}: connector optical centroid changed or failed pitch check')
+        raise ValueError(f'{ref}: optical centroid changed or failed pitch check')
     return median_threshold
 
 
@@ -149,7 +167,7 @@ def pack(rear, register):
         groups[chip] = [
             observed_dip_row(rgb, chip, i, count, line) for i, line in enumerate(endpoints)
         ]
-    for ref, (*limits, rows) in CONNECTOR_SEEDS.items():
+    for ref, (*limits, rows) in (CONNECTOR_SEEDS | SUPPORT_SEEDS).items():
         groups[ref] = [observed_connector_row(rgb, row, limits, ref) for row in rows]
     for chip, rows in groups.items():
         groups[chip] = []
@@ -161,7 +179,7 @@ def pack(rear, register):
                 raise ValueError('Joint escaped face UV range')
             groups[chip].append(uv.tolist())
     return ("// Generated from pinned Evan-Amos rear donor + board registration.\n"
-            "// Visible IC and connector optical centres in component UV; row order is not electrical pin numbering.\n"
+            "// Visible solder joint optical centres in component UV; row order is not electrical pin numbering.\n"
             f"export const nesCpu07SolderUvScale={UV_SCALE};\n"
             f"export const nesCpu07SolderRows={json.dumps(groups, separators=(',',':'))};\n")
 

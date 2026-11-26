@@ -1,0 +1,3 @@
+# Atari 2600A Rev. 16 A204/J204 fitted RF detail
+
+The [public-domain component-side Evan-Amos C015519 Rev. 16 donor](https://commons.wikimedia.org/wiki/File:Atari-2600-Four-Switch-Motherboard-Flat.jpg) shows a round open J204 RF jack with a brown insulating ring, two exposed side terminals and the RF can's visible folded lip and five tabs. These are represented by separate inert 3D solids. The aperture is open at the top and stops before the unknown interior. The exact fold angles, heights, inside contact profile and hidden routing are not known. This exterior does not identify the donor can's internal variant or replace the separately labeled CA012174 service comparison.

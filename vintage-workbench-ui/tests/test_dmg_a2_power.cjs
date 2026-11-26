@@ -20,7 +20,7 @@ test('DMG Type A2 is seated edge-on and detached faces do not replace the assemb
   assert.ok(mounted.parent.parent.visible);
   assert.ok(board.parent.visible);
   const copper=board.parent.getObjectByName('dmg-a2-observed-rear-copper');
-  assert.equal(copper.userData.segmentCount,18);
+  assert.equal(copper.userData.segmentCount,22);
   assert.equal(new THREE.Raycaster().intersectObject(copper,true).length,0);
   const assertRelief=root=>{
    const relief=root.getObjectByName('dmg-a2-solder-relief');

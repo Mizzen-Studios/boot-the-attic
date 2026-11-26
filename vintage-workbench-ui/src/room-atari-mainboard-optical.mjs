@@ -1,4 +1,5 @@
 import * as THREE from './vendor/three.module.js';
+import {atariLeftFrags} from './atari800-mainboard-left-routes.mjs';
 import {ATARI_J106} from './room-atari-keyboard.mjs';
 import {a8BoardCopper,a8BoardParts,a8BoardPixels,a8BoardSize} from './atari800-mainboard-optical-data.mjs';
 export function addAtariMainboardOptical({plate,width,depth,boardTop,parent,mesh,box,cylinder,mat,batch}){
@@ -28,6 +29,24 @@ export function addAtariMainboardOptical({plate,width,depth,boardTop,parent,mesh
  const layer=mesh(geometry,material,0,boardTop+.000065,0,parent);
  layer.rotation.copy(plate.rotation);layer.name='atari-mainboard-apparent-front-copper';
  layer.castShadow=layer.receiveShadow=false;layer.raycast=()=>{};
+ // The narrow left edge beside the card guide is outside the lower optical
+ // mask. Give the seven clear donor ridges physical, non-pickable geometry.
+ const points=[],indices=[];
+ for(const line of atariLeftFrags){
+  const base=points.length/3;
+  for(let i=0;i<line.length;i++){
+   const [u,v]=line[i],a=line[Math.max(0,i-1)],b=line[Math.min(i+1,line.length-1)];
+   const normal=new THREE.Vector2(a[1]-b[1],b[0]-a[0]).normalize().multiplyScalar(.72);
+   for(const sign of [-1,1])points.push((u/w-.5+sign*normal.x/w)*width,boardTop+.00014,(v/h-.5+sign*normal.y/h)*depth);
+   if(i){const k=base+i*2;indices.push(k-2,k,k-1,k-1,k,k+1);}
+  }
+ }
+ const routes=new THREE.BufferGeometry();
+ routes.setAttribute('position',new THREE.Float32BufferAttribute(points,3));
+ routes.setIndex(indices);routes.computeVertexNormals();
+ const strips=mesh(routes,mat('#6abda0',{roughness:.68,metalness:.15,side:THREE.DoubleSide}),0,0,0,parent);
+ strips.name='atari-mainboard-left-edge-copper';strips.userData.observedFragments=atariLeftFrags.length;
+ strips.castShadow=strips.receiveShadow=false;strips.raycast=()=>{};
  const group=new THREE.Group();group.name='atari-mainboard-fitted-parts';parent.add(group);
  group.userData.scope={bodies:a8BoardParts.length,apparentCopperPixels:lit};
  const finish={};for(const [k,c] of Object.entries({

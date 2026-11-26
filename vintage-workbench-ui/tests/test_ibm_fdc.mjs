@@ -42,6 +42,17 @@ test('IBM diskette adapter shows real fitted bodies, both edges and inert routin
   assert.ok(Math.abs(part.position.y-part.geometry.parameters.radiusTop-boardTop)<1e-10);
   assert.equal(part.raycast(),undefined);
  }
+ for(const [ref,i,j] of [['R2',60,322],['C11',67,318],['C12',77,322],['R3',90,325]]){
+  const fitted=parent.getObjectByName('ibm-fdc-observed-'+ref);
+  assert.deepEqual(fitted.userData.donorPosition,[i,j]);
+  assert.equal(fitted.children.filter(o=>o.geometry.type==='TubeGeometry').length,2);
+  assert.ok(fitted.children.every(o=>o.isMesh&&o.raycast()===undefined));
+ }
+ const j1=parent.getObjectByName('ibm-fdc-j1-observed-interposer');
+ assert.equal(j1.children.filter(o=>o.name==='ibm-fdc-j1-observed-formed-terminal').length,19);
+ assert.equal(j1.children.filter(o=>o.name==='ibm-fdc-j1-retainer-head').length,2);
+ assert.equal(parts.get('fdc-external').body.userData.observedRearTerminalRow,19);
+ assert.ok(j1.children.every(o=>o.raycast()===undefined));
  const {width,height,rgba}=decodeFdcCopper();let lit=0;
  for(let i=3;i<rgba.length;i+=4)lit+=rgba[i]===255;
  assert.deepEqual([width,height,lit],[1000,512,4483]);

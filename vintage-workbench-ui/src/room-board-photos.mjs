@@ -35,7 +35,7 @@ export const BOARD_PHOTOS={
   key:'nes-cpu07-solder',aspect:960/700,title:'CPU-07 underside',author:evan,license:PD,solderFace:true,
   source:'https://commons.wikimedia.org/wiki/File:Nintendo-NES-Mk1-Motherboard-Bottom.jpg',
   regions:{},heading:'NES-CPU-07 · Underside study',
-  note:'15 observed rear paths and 291 visible solder joints from the original donor. Complete routing is not reconstructed.',
+  note:'15 observed rear paths and 323 visible solder joints from the original donor. Complete routing is not reconstructed.',
   traceSummary:'The highlighted copper shows photographed paths, not tested electrical continuity or inferred connections.',
  },{
   key:'nes-sw-02-fitted',aspect:2.332241943822161,title:'Power/reset PCB',author:'deiol / NES-PCB; Nintendo service photos',license:'GPL-3.0 board geometry',

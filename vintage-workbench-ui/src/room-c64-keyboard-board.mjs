@@ -3,7 +3,7 @@ import * as THREE from './vendor/three.module.js';
 export const C64_KEYBOARD_ASPECT=1.30/.415;
 export const C64_KEYBOARD_CHIPS=[
  ['c64-key-matrix','Mitsumi key contacts','Conductive rubber and carbon pads','A plunger bridges a pair of contacts when pressed. The CIA scans the keyboard matrix. The separate Shift Lock switch has two hard-wired leads.'],
- ['c64-key-cable','Keyboard cable · CN1','20 positions, keyed','The loose keyboard plug fits the single-row CN1 connector on the motherboard. It is left disconnected so the top case can be set aside.'],
+ ['c64-key-cable','Keyboard cable · CN1','20 positions, 18 wired','The loose keyboard plug fits the single-row CN1 header. Eighteen wires serve the keyboard; pin 2 is the key and the keyboard does not use the +5 V position. The plug stays disconnected in this teardown.'],
 ];
 const dead=()=>{};
 
@@ -88,11 +88,28 @@ export function mountC64Keyboard({lid,box,mesh,cylinder,mat,batch}){
  shell.name='c64-keyboard-plug-body';shell.userData.teardownChip='c64-key-cable';
  shell.userData.keyedPosition=18;
  const back=box(.202,.021,.017,0,0,.003,body,plug);back.userData.teardownChip='c64-key-cable';
- const end=plug.position.clone();
- for(let i=0;i<5;i++){
-  const a=(i-2)*.014;
-  curve([[-.436+a,-.001,-.146],[-.407+a,-.049,-.169],[-.337+a,-.113,-.086],[end.x+a,end.y,end.z+.014]],
-   .0027,wire,group,'c64-keyboard-harness-strand');
+ const harness=new THREE.Group();harness.name='c64-keyboard-harness';group.add(harness);
+ const terminations=new THREE.Group();terminations.name='c64-keyboard-harness-terminations';group.add(terminations);
+ const end=plug.position.clone(),activePositions=[];
+ // There are 16 matrix lines, the RESTORE line and ground. The plus-five
+ // position (4) is not wired on this representative passive keyboard and
+ // pin 2 is the physical key. Pin 1 is the positive-X end of the plug.
+ for(let i=0;i<20;i++){
+  const pin=20-i;
+  if(pin===2||pin===4)continue;
+  activePositions.push(pin);
+  const separation=(activePositions.length-9.5)*.0054;
+  const plugX=(i-9.5)*.0094;
+  const startX=-.436+separation;
+  cylinder(.003,.0015,startX,-.0008,-.146,solder,terminations);
+  curve([[startX,-.001,-.146],[-.407+separation,-.049,-.169],
+   [-.337+separation,-.113,-.086],[end.x+plugX,end.y+.0008,end.z+.0115]],
+   .0018,wire,harness,'c64-keyboard-harness-strand');
+ }
+ harness.userData.wiredPins=activePositions;
+ terminations.userData.solderLands=activePositions.length;
+ for(const assembly of [harness,terminations]){
+  batch(assembly);assembly.traverse(o=>{if(o.isMesh)o.raycast=dead;});
  }
  const highlight=part=>{
   const backing=new THREE.LineSegments(new THREE.EdgesGeometry(part.geometry),new THREE.LineBasicMaterial({color:'#fbc97f'}));

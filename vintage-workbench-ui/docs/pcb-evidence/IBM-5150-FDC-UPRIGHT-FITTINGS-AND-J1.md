@@ -1,0 +1,5 @@
+# IBM 5150 diskette adapter: upright parts and J1 interposer
+
+The [original German donor](https://commons.wikimedia.org/wiki/File:IBM_PC_Original_5.25_Diskette_Drive_Adapter.jpg), CC BY-SA 3.0, SHA-256 `cb4e49bd38c01c1d2523fb09d8955a9cebe2d5245804275723fc23ab22db641d`, shows four separate upright/tilted bodies at the lower left of U19. Its silkscreen labels them R2, C11, C12 and R3. Their approximate exposed lead terminations and body locations are modeled separately, without assigning values from indistinct body markings.
+
+The photo also shows the AMP J1 shell, insulating terminal carrier, two retainer tabs and heads, and one unobstructed row of 19 formed metal terminals above the carrier. These now have solid 3D geometry behind the 37-position external connector, with no claimed reconstruction of the obscured row, hidden circuitry or paths beyond the photographed contacts. The illustration remains paired with the original donor in the slot 5 inspection. No donor raster is bundled; donor-derived geometry is CC BY-SA 3.0.

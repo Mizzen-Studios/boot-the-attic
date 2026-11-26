@@ -27,7 +27,15 @@ test('Mitsumi keyboard board and unplugged cable stay with the lid; motherboard 
   assert.equal(probe(plugMouth.userData.keyedPosition)>0,true,'key blocks the vacant position');
   for(let i=0;i<20;i++)if(i!==plugMouth.userData.keyedPosition)assert.equal(probe(i),0,'position has a real opening');
   assert.equal(keyboard.children.filter(o=>o.name==='c64-shift-lock-lead').length,2);
-  assert.ok(keyboard.children.filter(o=>o.name==='c64-keyboard-harness-strand').every(o=>o.raycast()===undefined));
+  const harness=keyboard.getObjectByName('c64-keyboard-harness');
+  const ends=keyboard.getObjectByName('c64-keyboard-harness-terminations');
+  assert.deepEqual(harness.userData.wiredPins,Array.from({length:20},(_,i)=>20-i).filter(n=>n!==2&&n!==4));
+  assert.equal(ends.userData.solderLands,18);
+  for(const group of [harness,ends]){
+   let actualMeshes=0;
+   group.traverse(o=>{if(o.isMesh){actualMeshes++;assert.equal(o.raycast(),undefined);}});
+   assert.ok(actualMeshes>0&&actualMeshes<=18,'physical cable geometry can batch without adding hit targets');
+  }
   const showing=o=>{for(;o;o=o.parent)if(!o.visible)return false;return true;};
   for(const [view,chip] of [['c64-keyboard','c64-key-matrix'],['c64-keyboard','c64-key-cable'],['c64','cpu']]){
    e.api.selectTeardownView(view);e.step();

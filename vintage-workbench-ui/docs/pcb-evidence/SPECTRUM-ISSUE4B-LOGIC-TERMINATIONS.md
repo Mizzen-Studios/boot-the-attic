@@ -1,0 +1,5 @@
+# ZX Spectrum Issue 4B fitted logic DIP terminations
+
+The exact [Fernando Sáenz / AUIC Issue 4B component-face donor](https://commons.wikimedia.org/wiki/File:Sinclair_ZX_Spectrum_Issue_4B_Motherboard.jpg) (Public Domain Mark, original SHA-256 `7353106cd19f60e50dcca532f4932a610405ca0784690b32934fa382b2fad378`) shows both termination rows on the LM1889N video encoder and on logic IC25, IC24 and IC23. The two outer solder rows were read in the established unrotated 960 × 578 image frame. The visually distinct row ends bound the intermediate lead pitch, rather than positioning metal just below the body edge. The model replaces all 62 floating rectangles with continuous formed shoulders and matching solder feet, drawn in two non-pickable instances. The three central bodies are also refitted inside the observed rows; the video encoder and five existing learning targets remain.
+
+Dimensions are approximate image-space registration, not measured package dimensions. This represents only visible shoulders and pads; neither holes, circuit connectivity, nor hidden or solder-side routes are inferred. No source image is bundled.
