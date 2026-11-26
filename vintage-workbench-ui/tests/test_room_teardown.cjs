@@ -225,15 +225,17 @@ const assert=require('node:assert/strict');
     for(const [key,region] of Object.entries(view.regions)){
      const part=changes.at(-1).spec.chips.find(row=>row[0]===key);
      assert.ok(part?.[3].length>30,key+' explained');
-     if(view.key==='dmg-jack03'||view.key==='nes-sw-02-fitted'||view.key.startsWith('dmg-cpu06')){
-      const mesh=board.getObjectByName('teardown-chip-'+key);
+     if(view.key==='dmg-jack03'||view.key==='nes-sw-02-fitted'||view.key.startsWith('dmg-cpu06')||view.key.startsWith('nes-rf-')){
+      const bodyNames={'nes-alps-rf-face':'teardown-pcb','nes-alps-rf-io':'teardown-chip-nes-alps-rf-io','nes-alps-rf-cap':'teardown-chip-nes-alps-rf-cap'};
+      const lookInside=view.key.startsWith('nes-rf-')?plate.parent:board;
+      const mesh=lookInside.getObjectByName(bodyNames[key]||'teardown-chip-'+key);
       assert.ok(mesh?.isMesh&&mesh.material.visible&&mesh.userData.teardownChip===key);
       const target=new THREE.Box3().setFromObject(mesh).getCenter(new THREE.Vector3());
       const projected=target.project(e.renderer.camera);
       assert.ok(Math.abs(projected.x)<1&&Math.abs(projected.y)<1&&Math.abs(projected.z)<1,'detached part in view');
       e.api.selectTeardownChip(key);
       assert.equal(changes.at(-1).selected,key,'detached component list selection');
-      assert.ok(mesh.parent.parent.children.some(o=>o.isLineLoop&&o.visible),'detached component is highlighted');
+      assert.ok((view.key.startsWith('nes-rf-')?plate.parent:mesh.parent.parent).children.some(o=>o.isLineLoop&&o.visible),'detached component is highlighted');
       assert.equal(e.physicalKeys.length,0);
       continue;
      }

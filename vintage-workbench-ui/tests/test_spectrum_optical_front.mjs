@@ -6,6 +6,7 @@ import { BOARD_PHOTOS } from '../src/room-board-photos.mjs';
 import { batchInertHardware } from '../src/loft-assets.js';
 import { decodeSpectrumOpticalFront } from '../src/room-spectrum-optical-front.mjs';
 import { spectrumIssue4bOpticalFront } from '../src/spectrum-issue4b-optical-front-data.mjs';
+import { spectrumObservedPassives } from '../src/room-spectrum-observed-passives-data.mjs';
 import { spectrumObservedSupport } from '../src/room-spectrum-observed-support.mjs';
 
 test('optical copper has broad coverage and no image colours',()=>{
@@ -50,7 +51,17 @@ test('installed Spectrum optical layer is clipped, inert, and below verified cop
  assert.equal(ray.intersectObject(layer).length,0);
  assert.deepEqual([...chips.keys()],['cpu','ula','lowram','highram','rom']);
  const support=parent.getObjectByName('spectrum-photo-support-components');
- assert.equal(support.userData.observedBodyCount,10);
+ assert.equal(support.userData.observedBodyCount,24);
+ assert.equal(new Set(spectrumObservedSupport.map(row=>row[0])).size,24);
+ const assigned=[...Object.values(spectrumObservedPassives.memoryBodies).flat()
+  .map(([,x,y,w,h])=>[x,y,w,h]),...spectrumObservedPassives.population
+  .map(([, ,x,y,w,h])=>[x,y,w,h])];
+ for(const [id,x,y,w,h] of spectrumObservedSupport){
+  assert(!assigned.some(([otherX,otherY,otherW,otherH])=>
+    Math.abs(x-otherX)<Math.min(w,otherW)*.5 && Math.abs(y-otherY)<Math.min(h,otherH)*.5),
+    id+' is not an existing fitted passive or DRAM centre');
+ }
+ assert.equal(spectrumObservedSupport.find(x=>x[0]==='video-dip').at(-1),'dip18');
  for(const [,x,z] of spectrumObservedSupport){
   ray.ray.origin.set((x/960-.5)*width,1,(z/578-.5)*depth);
   assert(ray.intersectObject(plate).length,'each support body sits on the modeled board');

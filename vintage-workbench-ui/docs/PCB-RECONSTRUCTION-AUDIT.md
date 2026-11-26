@@ -676,3 +676,39 @@ Component coordinates are estimates derived from [Gekkio's Game Boy Hardware Dat
 Both copper faces use [Gekkio's DMG-CPU-06 traced SVG after scans by Alex (ArcadeTV)](https://github.com/gekkio/gb-schematics/blob/032eb9c2578125b157ab88048113b2d52663b819/DMG-CPU-06/DMG-CPU-06.svg), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) and source SHA-256 `527d2cc66b8b3bf4deea930e731985b27c2767ebc3f3d66facf33c7b7dc7040c`. Converter verifies the pinned input, removes the raster layer, recolours traced SVG layers, crops to the two board faces, flips the rear into solder viewing orientation, and emits two palette PNG masks. These depict the routes from the original artist's vector study, not photos, inferred nets, measured wire gauge or continuity certification. Comparison only: [Natalie the Nerd's stripped PCB scans](https://github.com/nataliethenerd/boardscans/tree/main/DMG-CPU-06) also show the four-sided CPU fanout, two memory fanouts, large ground fill and the staggered cartridge pad geometry. No Natalie scan pixels or derivatives are used; no explicit reuse grant was found in that repository. The solid PCB clips the masks around selected physical openings, and each copper object rejects raycasts.
 
 Reproduce: `python tools/pack_dmg_cpu06_copper.py <pinned-SVG> src/teardown-pcb` (Python/Pillow and Inkscape). No raster background is retained.
+
+## Follow-up: connectors and RF assembly
+
+- The IBM 5150 planar now separates both power headers, both eight-lever
+  switch banks, the keyboard and cassette connectors, the speaker header,
+  and the empty coprocessor socket into distinct fitted bodies.
+- The NES CPU-07 donor's ALPS RF module has an installed 3D frame and fitted
+  package bodies plus two detached views (visible solder face and shield).
+  Its visible etched isolation artwork is approximate, not a continuity
+  map. The shielded circuitry is not made up.
+
+
+### Game Boy detached DMG-LCD-06 display and control board
+
+The front assembly display replaces two generic shapes with approximate geometry from [Gekkio's March 1992 G24364283, stamped 203-19](https://gbhwdb.gekkio.fi/consoles/dmg/G24364283.html). It includes LCD frame/panel, driver packages and flexes, mounted passives and LED, round speaker, and tactile D-pad/A/B/Select/Start contact patterns. The rear view shows the fitted 18-pin Sharp IR3E02 bias package and its surrounding capacitors, resistors, diodes, transistor and contrast wheel, along with the six J1–J6 exposed physical jumper wires, contact clips and speaker harness. There are 15 front object groups and 33 rear body/position groups; do not count these as 48 unique electrical components because the visible sides of packages and contacts can be physically related, and some groups model board features. The exact rear electrical labels and 21-position main flex were checked against [Gekkio's measured DMG-LCD-06 schematic](https://github.com/Gekkio/gb-schematics/blob/032eb9c2578125b157ab88048113b2d52663b819/DMG-LCD-06/schematic/DMG-LCD-06.pdf) (CC BY 4.0). Contact and lead geometry is visual, not a pinout.
+
+The front PCB has a noninteractive optical tint mask of selected exposed track areas, built from dark contrast and green hue in the original revision-matched front photograph, restricted to hand-inspected observable corridors and clipped at the 3D plate cutouts. No photographic background or colours are reused. Apparent edge/annular fragments and incomplete or occluded trails are not an electrical map. Copper hidden under the display, fitment and rear soldermask remains unverified and is not supplied from a different revision. The exact-revision [HDR stripped images](https://github.com/HDR/Nintendo-Scans/tree/main/DMG-LCD-06) are licensed CC BY-NC-SA 4.0; none of their images or derivatives are used here.
+
+Fitted donor-derived placements and the optical front mask are adapted from Gekkio's G24364283 Game Boy Hardware Database photographs, licensed [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/), and made available under that same license. Original front SHA-256 `8944809a9e8d8cf291f885c590bb19c21114b5e98af485b88dbc587ad3509679`, rear SHA-256 `64585e9cffe971c14dd2c85cfd9bb182a8745d6f9193d965038553f5ded2a5ac`. The donor photos are references and not distributed as runtime assets. Reproduce: `python tools/pack_dmg_lcd06_optical.py <G24364283_05_lcd_board_front.jpg> src/teardown-pcb/dmg-lcd06-observed-front.png` (Python/NumPy/Pillow/SciPy).
+
+### Atari 800 OS personality card
+
+The original C012989 Rev E card now has 23 observed fitted bodies, 22 front
+edge contacts, two apertures, and visible front copper represented as an
+approximate noninteractive appearance layer. The three OS/floating-point
+ROM explanations are selectable. The donor's hidden and reverse routing is
+not supplied. See the linked source and reproducibility instructions in
+[the personality card evidence](pcb-evidence/ATARI800-OS-PERSONALITY-OPTICAL.md).
+
+### ZX Spectrum Issue 4B fitted inventory correction
+
+Four previously duplicated upper-bank memory bodies are removed. The
+16 original DRAM positions are unchanged. The support set now includes
+18 additional distinct fitted power, discrete and connector components
+rather than overlap with the RAM row. Existing noninteractive approximate
+front copper remains. See [fitted evidence](pcb-evidence/SPECTRUM-ISSUE4B-FITTED-COMPLETENESS.md).

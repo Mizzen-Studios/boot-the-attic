@@ -1,0 +1,126 @@
+import * as THREE from './vendor/three.module.js';
+import {LCD06_FRONT,LCD06_REAR} from './dmg-lcd06-placement-data.mjs';
+
+export const DMG_LCD06_CHIPS=[
+ ['dmg-lcd06-display','LCD panel','Dot-matrix display','The film and glass form the 160 × 144-pixel display. The board also carries the physical controls.'],
+ ['dmg-lcd06-column-driver','LH5077 AF','LCD column driver','Drives the vertical columns of pixels in the LCD matrix.'],
+ ['dmg-lcd06-row-driver','LH5076 AF','LCD row driver','Selects one horizontal row of pixels at a time for the LCD matrix.'],
+ ['dmg-lcd06-main-flex','Main flex ribbon','Motherboard connection','Carries display data, system power, controller signals and speaker audio between the two boards.'],
+ ['dmg-lcd06-contrast','VR1 · 30 kΩ','Contrast adjustment','Changes the LCD bias reference to make pixels more or less visible.'],
+ ['dmg-lcd06-button-dpad','D-pad contacts','Directional controls','The conductive rubber closes these contact pairs when you press a direction.'],
+];
+const W=.435,D=.638;
+const OUTLINE=[[23,95],[383,102],[383,144],[357,144],[357,198],[383,201],[383,228],[357,228],[357,249],[383,251],[383,564],[323,565],[289,575],[271,603],[257,623],[115,623],[115,593],[104,573],[69,575],[46,562],[25,534]];
+const HOLES=[[41,133,8.4],[369,139,9.4],[43,356,9.3],[365,359,8.5],[43,455,4],[373,433,4.2],[372,530,4.1],[44,419,4],[323,548,9.5],[136,548,4.8],[203,521,4.5],[98,565,3.2]];
+let copper;
+function optical(){
+ if(typeof document==='undefined')return null;
+ if(!copper){
+  copper=new THREE.TextureLoader().load('/teardown-pcb/dmg-lcd06-observed-front.png');
+  copper.colorSpace=THREE.SRGBColorSpace;copper.anisotropy=4;
+ }
+ return copper;
+}
+export function buildDmgLcd06Exhibit({parent,mat,mesh,box,cylinder,floor,solderFace}){
+ const group=new THREE.Group();
+ group.name='dmg-lcd06-'+(solderFace?'rear':'front');parent.add(group);
+ const pcbTop=floor+.056;
+ const shape=new THREE.Shape();
+ const xy=(x,y)=>[(solderFace?-1:1)*((x-23)/360-.5)*W,(.5-(y-95)/528)*D];
+ OUTLINE.forEach(([x,y],i)=>shape[i?'lineTo':'moveTo'](...xy(x,y)));shape.closePath();
+ for(const [x,y,r] of HOLES){
+  const p=new THREE.Path();p.absarc(...xy(x,y),r*W/360,0,Math.PI*2,true);shape.holes.push(p);
+ }
+ const board=mesh(new THREE.ExtrudeGeometry(shape,{depth:.008,bevelEnabled:false,curveSegments:12}),mat('#2e6747'),0,pcbTop-.008,0,group);
+ board.name='teardown-pcb';board.rotateX(-Math.PI/2);
+ board.userData.photoAspect=W/D;board.userData.detachedStudy=true;
+ box(.284,.045,.38,0,floor+.0225,-.06,mat('#28272a'),parent).name='dmg-lcd06-display-plinth';
+ if(!solderFace){
+  const artwork=new THREE.ShapeGeometry(shape,12),{position,uv}=artwork.attributes;
+  for(let i=0;i<position.count;i++)uv.setXY(i,position.getX(i)/W+.5,position.getY(i)/D+.5);
+  const map=optical();
+  const visible=mesh(artwork,mat(map?'#fff0bd':'#376549',{...map&&{map,alphaTest:.4},polygonOffset:true,polygonOffsetFactor:-1}),0,pcbTop+.00008,0,group);
+  visible.name='dmg-lcd06-optical-routes';visible.rotateX(-Math.PI/2);visible.raycast=()=>{};visible.castShadow=false;
+ }
+ const parts=new Map(),hotspots=new Set(['bias','speaker',...DMG_LCD06_CHIPS.map(x=>x[0])]);
+ const black=mat('#252724'),silk=mat('#b6ad84'),glass=mat('#69662b',{roughness:.26,metalness:.21}),rim=mat('#826942'),metal=mat('#c5bdab',{roughness:.35,metalness:.51}),graphite=mat('#1c302a'),amber=mat('#985a36'),gold=mat('#ba9853'),pin=mat('#abaf83'),invisible=mat('#000000',{visible:false});
+ function wire(container,points,radius,material){
+  return mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(points.map(x=>new THREE.Vector3(...x))),18,radius,6),material,0,0,0,container);
+ }
+ for(const [ref,kind,x,y,wPx,dPx] of solderFace?LCD06_REAR:LCD06_FRONT){
+  const id=['bias','speaker'].includes(ref)?ref:'dmg-lcd06-'+ref;
+  const body=new THREE.Group();body.name='dmg-lcd06-part-'+ref;body.userData.componentRef=ref;group.add(body);
+  const x0=solderFace?26:23,y0=solderFace?103:95;
+  body.position.set(((x-x0)/360-.5)*W,pcbTop,((y-y0)/528-.5)*D);
+  const w=wPx/360*W,d=dPx/528*D;
+  let h=.014,hot;
+  const add=(a,b,c,x,y,z,m)=>box(a,b,c,x,y,z,m,body);
+  const cyl=(r,h,x,y,z,m)=>cylinder(r,h,x,y,z,m,body);
+  const solid=(a,b,c,m)=>add(a,b,c,0,b/2,0,m);
+  if(kind==='screen'){
+   h=.043;hot=solid(w,h*.51,d,silk);
+   add(w*.93,h*.47,d*.91,0,h*.55,0,rim);
+   add(w*.884,h*.18,d*.859,0,h*.85,0,glass);
+   for(const [px,pz] of [[-.45,-.45],[.45,-.45],[-.46,.36],[.46,.36]])cyl(.007,.004,w*px,h*.6,d*pz,metal);
+  }else if(kind==='film'||kind==='ribbon'){
+   h=.003;hot=solid(w,h,d,kind==='film'?rim:silk);
+   const n=kind==='ribbon'?21:40;
+   for(let i=0;i<n;i++)add(w/n*.48,.001,d*.93,w*((i+.5)/n-.5),h,0,kind==='film'?amber:pin);
+  }else if(kind==='speaker'){
+   h=.025;const radius=Math.min(w,d)*.496;
+   hot=cyl(radius,h,0,h/2,0,black);
+   cyl(radius*.94,h*.47,0,h*.86,0,metal);
+   cyl(radius*.78,h*.19,0,h*1.10,0,graphite);
+   cyl(radius*.30,h*.22,0,h*1.23,0,rim);
+   wire(body,[[-radius*.24,.006,-radius*.79],[-radius*.62,.009,-radius*1.25],[-radius*.8,.008,-radius*1.46]],.0021,gold);
+  }else if(kind==='cap'||kind==='disc'){
+   const r=Math.min(w,d)*.38;
+   h=kind==='cap'?.024:.012;
+   hot=cyl(r,h,0,h*.51,0,kind==='cap'?black:amber);
+   if(kind==='cap')cyl(r*.86,.0015,0,h*1.025,0,metal);
+   for(const t of [-1,1])cyl(.003,.002,t*w*.47,.002,0,metal);
+  }else if(kind==='contact'||kind==='dpad'||kind==='start'){
+   h=.0018;const a=kind==='dpad'?[[.29,0],[-.29,0],[0,.29],[0,-.29]]:[[0,0]];
+   for(const [dx,dz] of a){
+    const n=7,q=kind==='dpad'?3:1;
+    const plate=cyl(Math.min(w,d)*.46/q,h,dx*w,.001,dz*d,graphite);
+    hot??=plate;
+    for(let i=0;i<n;i++)add(w*.077/q,.0008,d*((i%2?.28:.38)/q),dx*w+((i+.5)/n-.5)*w*.73/q,.0022,dz*d+((i%2?1:-1)*.09*d/q),gold);
+   }
+  }else if(kind==='ic'||kind==='array'||kind==='transistor'){
+   const n=kind==='array'?3:kind==='transistor'?3:ref==='bias'?18:ref==='row-driver'?40:45;
+   h=kind==='ic'?.012:.008;
+   hot=solid(w*.82,h,d*.82,black);
+   for(let i=0;i<n;i++){
+    const a=(i>>1)/Math.ceil(n/2)-.5, side=i%2?1:-1;
+    add(.005,.002,Math.max(.0008,d*.6/(n/2)),w*.48*side,.002,d*a*.84,metal);
+   }
+  }else if(kind==='knob'){
+   h=.024;hot=cyl(Math.min(w,d)*.49,h,0,h/2,0,black);
+   for(let i=0;i<8;i++){const a=i*Math.PI/4;cyl(.002,.001,Math.cos(a)*w*.24,h+.001,Math.sin(a)*d*.24,gold);}
+  }else if(kind==='link'||kind==='wire'||kind==='resistor'||kind==='diode'){
+   const inline=w>=d;
+   const ends=inline?[[-w/2,.002,0],[0,.004,0],[w/2,.002,0]]:[[0,.002,-d/2],[0,.004,0],[0,.002,d/2]];
+   hot=wire(body,ends,.0018,kind==='wire'?gold:metal);
+   if(kind==='diode'||kind==='resistor'){
+    const piece=cyl(.004,Math.max(w,d)*.57,0,.005,0,kind==='diode'?amber:silk);piece.rotation[inline?'z':'x']=Math.PI/2;
+    for(const x of [-1,1]){
+     const band=cyl(.0041,.0014,inline?x*w*.12:0,.005,inline?0:x*d*.12,rim);band.rotation[inline?'z':'x']=Math.PI/2;
+    }
+   }else hot.raycast=()=>{};
+  }else{
+   h=kind==='led'?.017:.010;hot=solid(w,h,d,kind==='led'?amber:silk);
+   if(kind==='clip'){add(w*.72,.003,d*.72,0,h+.001,0,metal);add(w*.24,.012,d*.58,0,h+.006,.001,metal);}
+  }
+  if(hotspots.has(id) && hot){
+   const target=add(w*.43,.003,d*.43,0,h+.007,0,invisible);
+   target.name='teardown-region-'+id;target.userData.teardownChip=id;target.castShadow=target.receiveShadow=false;
+   hot.name='teardown-chip-'+id;hot.userData.teardownChip=id;
+   const {x:cx,z:cz}=body.position;
+   const p=[[-.5,-.5],[.5,-.5],[.5,.5],[-.5,.5]].map(([a,b])=>new THREE.Vector3(cx+a*w,pcbTop+h+.009,cz+b*d));
+   const backing=new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints(p),new THREE.LineBasicMaterial({color:'#ffd77d',toneMapped:false,depthTest:false}));
+   backing.raycast=()=>{};backing.visible=false;group.add(backing);parts.set(id,{body:hot,backing});
+  }
+ }
+ return {plate:board,width:W,depth:D,parts,center:new THREE.Vector3(0,pcbTop+.015,0)};
+}

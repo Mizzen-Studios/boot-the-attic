@@ -38,8 +38,9 @@ test('renders the photographed donor’s 89 inventoried main-board bodies withou
  });
  for(const [ref,,x,y] of nesCpu07Components){
   const o=opticalBodies.get(ref);
-  assert.ok(o&&Math.abs(o.position.x-(x*cw/(vw*iw)-.5)*width)<1e-12
-              &&Math.abs(o.position.z-(y*ch/(vh*ih)-.5)*depth)<1e-12,ref+' uses the donor XY');
+  const centre=o?.getWorldPosition(new THREE.Vector3());
+  assert.ok(centre&&Math.abs(centre.x-(x*cw/(vw*iw)-.5)*width)<1e-12
+              &&Math.abs(centre.z-(y*ch/(vh*ih)-.5)*depth)<1e-12,ref+' uses the donor XY');
  }
  assert.equal(id.size,89);
  assert.deepEqual([...chips.keys()].sort(),['cart','cpu','expansion','ppu','ram','vram']);

@@ -12,6 +12,17 @@ export const BOARD_PHOTOS={
   cpu:[.073,.386,.301,.466],ppu:[.408,.311,.641,.389],ram:[.14,.554,.30,.596],
   vram:[.409,.57,.545,.607],expansion:[.199,.174,.512,.263],cart:[.065,.671,.652,.795],
  }),{
+  key:'nes-rf-optical',aspect:572/663,title:'ALPS RF board',heading:'ALPS RF module · Exposed solder face',
+  author:evan,license:PD,source:'https://commons.wikimedia.org/wiki/File:Nintendo-NES-Mk1-Motherboard-Top.jpg',
+  regions:Object.fromEntries(['face','io'].map(k=>['nes-alps-rf-'+k,[]])),
+  note:'Detached study. The exposed RF board shows its 3D packages, solder and photographed isolation gaps. The hidden face is not inferred.',
+  traceSummary:'Dark grooves outline visible solder-side routing. Geometry is approximate and does not establish continuity.',
+ },{
+  key:'nes-rf-shield',aspect:572/663,title:'RF shield side',heading:'ALPS RF module · Shield side',
+  author:evan,license:PD,rfShield:true,source:'https://commons.wikimedia.org/wiki/File:Nintendo-NES-Mk1-Motherboard-Bottom.jpg',
+  regions:Object.fromEntries(['cap'].map(k=>['nes-alps-rf-'+k,[]])),
+  note:'Detached shield study. The capacitor protrudes through a round opening; circuitry under the shield is not shown.',
+ },{
   key:'nes-cpu07-solder',aspect:960/700,title:'CPU-07 underside',author:evan,license:PD,solderFace:true,
   source:'https://commons.wikimedia.org/wiki/File:Nintendo-NES-Mk1-Motherboard-Bottom.jpg',
   regions:{},heading:'NES-CPU-07 · Underside study',
@@ -33,9 +44,19 @@ export const BOARD_PHOTOS={
   photo('gameboy','DMG-CPU-04 mainboard',500/820,evan,'Nintendo-Game-Boy-Original-Motherboard-1-Top.jpg',PD,{
    cpu:[.33,.162,.565,.262],vram:[.649,.129,.761,.236],wram:[.604,.308,.787,.361],amp:[.808,.270,.886,.316],
   }),
-  photo('gameboy-lcd','DMG-LCD-06 display assembly',500/772,evan,'Nintendo-Game-Boy-Original-Top-Casing-Back-Flat.jpg',PD,{
-   bias:[.404,.208,.518,.294],speaker:[.135,.738,.399,.902],
-  }),
+  {
+   key:'gameboy-lcd',aspect:.435/.638,title:'LCD-06 display',heading:'DMG-LCD-06 · Front assembly',
+   source:'https://gbhwdb.gekkio.fi/consoles/dmg/G24364283.html',
+   author:'Gekkio · G24364283 front reference',license:SA4,
+   regions:{speaker:[],...Object.fromEntries(['display','column-driver','row-driver','main-flex','button-dpad'].map(k=>['dmg-lcd06-'+k,[]]))},
+   note:'Detached 3D display, speaker and keypad. Copper appearance follows the visible donor routes; traces under fitted hardware are not reconstructed.',
+  },{
+   key:'gameboy-lcd-rear',aspect:.435/.638,title:'LCD-06 rear',heading:'DMG-LCD-06 · Fitted rear face',
+   source:'https://gbhwdb.gekkio.fi/consoles/dmg/G24364283.html',
+   author:'Gekkio · G24364283 rear reference',license:SA4,solderFace:true,
+   regions:{bias:[],'dmg-lcd06-contrast':[]},
+   note:'Detached rear face shows the bias circuit, contrast wheel, passives and six soldered wire links. Hidden rear copper is not included.',
+  },
   {
    key:'dmg-cpu06',aspect:.514/.503,title:'CPU-06 components',heading:'DMG-CPU-06 · Fitted mainboard',
    source:'https://gbhwdb.gekkio.fi/consoles/dmg/G24364283.html',
@@ -91,6 +112,17 @@ export const BOARD_PHOTOS={
    antic:[[.192,.107],[.28,.15],[.175,.465],[.087,.424]],gtia:[[.358,.218],[.45,.253],[.35,.563],[.259,.519]],
    cpu:[[.659,.351],[.74,.397],[.64,.73],[.554,.684]],
   }),note:'AB612981 processor card with GTIA and 6502B: fitted bodies and front copper appearance follow the original donor. Hidden tracks and underside are not reconstructed.'},
+  {
+   key:'atari-os',title:'Atari 800 OS personality card',aspect:1120/804,author:evan,license:PD,
+   source:'https://commons.wikimedia.org/wiki/File:Atari-800-Expansion-Board-10K-ROM.jpg',
+   heading:'C012989 Rev E · 10 KiB OS personality card',
+   regions:{
+    atariOs1:[[.249,.114],[.318,.148],[.244,.359],[.167,.324]],
+    atariOs2:[[.376,.152],[.443,.187],[.371,.400],[.300,.365]],
+    atariFp:[[.494,.239],[.560,.273],[.494,.486],[.420,.455]],
+   },
+   note:'AK414300 donor: six ICs, fitted passives, 22 contacts and approximate visible front routing. Not the underside or a tested net map.',
+  },
   {...photo('atari-ram','Atari 800 16 KiB RAM card',960/672,evan,'Atari-800-Expansion-Board-16K-RAM.jpg',PD,{
    ram:[[.183,.14],[.835,.517],[.796,.648],[.152,.27]],
   }),note:'C014700 Rev F optical study: fitted parts, 22 visible edge fingers and six photographed trace fragments. Unverified hidden routing is omitted.'},

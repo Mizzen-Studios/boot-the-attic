@@ -7,8 +7,10 @@ import { buildTeardownCase, buildRemovedCover } from './room-teardown-case.mjs';
 import { buildBoardMesh } from './room-board-mesh.mjs';
 import { NES_SWITCH_CHIPS } from './room-nes-switch-fitted.mjs';
 import { buildNesSwitchBoard } from './room-nes-switch.mjs';
+import {buildDmgLcd06Exhibit, DMG_LCD06_CHIPS} from './room-dmg-lcd06.mjs';
 import {buildDmgCpu06Exhibit, DMG_CPU06_CHIPS} from './room-dmg-cpu06.mjs';
 import { buildDmgJack03Exhibit, JACK03_CHIPS } from './room-dmg-jack03.mjs';
+import { buildNesAlpsRF, NES_RF_CHIPS } from './room-nes-rf-optical.mjs';
 import { buildNesCpu07RearView } from './room-nes-cpu07-rear.mjs';
 
 /** Chip explanations for the photographed board revisions. */
@@ -21,6 +23,7 @@ export const TEARDOWNS = {
     ['cart','Game Pak connection','Cartridge interface','The removable 72-pin connector joins the front-loading Game Pak tray to the mainboard.'],
     ['expansion','Expansion connector','Bottom expansion port','This separate connector is reached from underneath the console; it is not where the Game Pak plugs in.'],
     ...NES_SWITCH_CHIPS,
+    ...NES_RF_CHIPS,
   ]},
   gameboy:{name:'Game Boy',revision:'Original Game Boy · DMG-CPU-04',size:[.70,1.16,.18],shell:'#a9aaa3',board:'#2d6748',vertical:true,chips:[
     ['cpu','DMG-CPU B · U1','System chip','Runs the game and contains the logic for the LCD picture and sound. The graphics and sound units aren’t separate chips.'],
@@ -31,6 +34,7 @@ export const TEARDOWNS = {
     ['speaker','Speaker','Sound output','Turns the amplified electrical signal into sound.'],
     ...JACK03_CHIPS,
     ...DMG_CPU06_CHIPS,
+    ...DMG_LCD06_CHIPS,
   ]},
   spectrum:{name:'ZX Spectrum',revision:'ZX Spectrum 48K · Issue 4B',size:[.92,.56,.07],shell:'#292c33',board:'#286443',chips:[
     ['cpu','NEC D780C-1 · IC2','Z80-compatible CPU','Runs BASIC or machine code and reads and writes the computer’s memory.'],
@@ -60,6 +64,9 @@ export const TEARDOWNS = {
     ['antic','ANTIC · C012296','Display list processor','Reads a list of display instructions and fetches graphics data so the CPU doesn’t have to draw every line.'],
     ['gtia','GTIA · C014805','TV graphics chip','Turns ANTIC data into the TV picture and combines colour, player/missile graphics and collision information.'],
     ['pokey','POKEY · C012294','Sound and input','Generates four sound channels, reads the keyboard and paddles, and handles serial I/O.'],
+    ['atariOs1','A401 · 4 KiB ROM','Atari OS firmware','Holds one half of the 8 KiB operating system ROM.'],
+    ['atariOs2','A403 · 4 KiB ROM','Atari OS firmware','Holds the other half of the 8 KiB operating system ROM.'],
+    ['atariFp','A402 · 2 KiB ROM','Floating-point library','Contains reusable routines for working with fractional numbers, used by Atari BASIC.'],
     ['ram','16 KiB RAM card','Working memory','Stores programs, graphics data and the ANTIC display list. Additional cards expanded total RAM.'],
     ['pia','PIA · C014795','Peripheral interface','Reads digital joystick directions and provides control lines for the Atari serial interface.'],
     ['slots','Memory and OS card sockets','Memory and firmware','Three rear sockets accept removable RAM cards. The front socket, nearest the keyboard, accepts the 10 KiB OS personality card.'],
@@ -119,11 +126,26 @@ export function buildTeardownBoard({id,original,box,roundBox,cylinder,mesh,mat,m
       views.set(photo.key,{photo,group:exhibit,width,depth,surface:plate,center:surfacePoint(0,top,0)});
       continue;
     }
+    if(photo.key==='nes-rf-optical' || photo.key==='nes-rf-shield'){
+      const width=.22,depth=width/photo.aspect;
+      const {plate,top,parts}=buildNesAlpsRF({parent:exhibit,mesh,box,mat,width,depth,bottom:floor,detached:true,shieldFace:photo.rfShield});
+      const view={photo,group:exhibit,width,depth,surface:plate,center:surfacePoint(0,top,0)};
+      for(const [key,part] of parts)chips.set(key,{...part,view});
+      views.set(photo.key,view);
+      continue;
+    }
     if(photo.key==='nes-cpu07-solder'){
       const rear=buildNesCpu07RearView({sourceView:views.get('nes'),parent:exhibit,mesh,mat,floor});
       if(!rear){board.remove(exhibit);continue;}
       const {plate,width,depth,top}=rear;
       views.set(photo.key,{photo,group:exhibit,width,depth,surface:plate,center:surfacePoint(0,top,0)});
+      continue;
+    }
+    if(photo.key==='gameboy-lcd' || photo.key==='gameboy-lcd-rear'){
+      const {plate,width,depth,center,parts}=buildDmgLcd06Exhibit({parent:exhibit,mat,mesh,box,cylinder,floor,solderFace:photo.solderFace});
+      const view={photo,group:exhibit,width,depth,surface:plate,center};
+      for(const [key,part] of parts)chips.set(key,{...part,view});
+      views.set(photo.key,view);
       continue;
     }
     if(photo.key==='dmg-cpu06' || photo.key==='dmg-cpu06-solder'){

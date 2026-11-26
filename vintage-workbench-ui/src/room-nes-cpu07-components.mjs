@@ -1,4 +1,5 @@
 import * as THREE from './vendor/three.module.js';
+import {buildNesAlpsRF} from './room-nes-rf-optical.mjs';
 import { nesCpu07Crop,nesCpu07Donor,nesCpu07Components } from './nes-cpu07-component-data.mjs';
 
 const chipCodes={U1:'ram',U4:'vram',U5:'ppu',U6:'cpu',P1:'cart',P2:'expansion'};
@@ -54,10 +55,8 @@ export function buildNesCpu07Components({width,depth,boardTop,parent,mesh,box,cy
    }
   }else if(type==='rf'){
    top=h*.079;
-   // Only the visible metal module envelope. Its internal board is outside
-   // the verified fitted-mainboard inventory.
-   body=b(w,top,d,0,top*.5,0,rfMetal,bodyParent);
-   b(w*.91,top*.12,d*.90,0,top*.98,0,black);
+   const module=new THREE.Group();module.position.set(x,0,z);bodyParent.add(module);
+   ({plate:body}=buildNesAlpsRF({parent:module,mesh,box,mat,width:w*.82,depth:d*.86,bottom:boardTop}));
   }else if(type==='socket'||type==='power'){
    top=h*.057;
    const color=type==='power'?blue:cream;

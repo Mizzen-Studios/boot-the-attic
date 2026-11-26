@@ -8,10 +8,12 @@ import { buildBoardSurface } from "./room-board-surface.mjs";
 import { addC64ObservedTopContacts } from './room-c64-edge-contacts.mjs';
 import { buildAtariMemoryGuide } from './room-atari-memory-guide.mjs';
 import {addAtariMainboardOptical} from './room-atari-mainboard-optical.mjs';
-import {addAtariCpuOptical} from './room-atari-cpu-optical.mjs';
+import {addAtariCpuOptical,addAtariCardOptical} from './room-atari-cpu-optical.mjs';
+import {atariOsOutline,atariOsHoles,atariOsSize,atariOsCopperBits,atariOsParts,atariOsFingers} from './atari800-os-optical-data.mjs';
 import {atariCpuOutline} from './atari800-cpu-optical-data.mjs';
 import { buildAtariRamOptical } from "./room-atari-ram-optical.mjs";
 import { addAtari2600ObservedRearTracks } from './room-atari2600-rear-tracks.mjs';
+import { addIbm5150Fittings } from './room-ibm5150-fittings.mjs';
 import { ibmSupportPackages } from './room-ibm5150-population.mjs';
 import { spectrumPhotoTrunk } from './room-spectrum-photo-trunk-data.mjs';
 import { spectrumObservedPassives } from './room-spectrum-observed-passives-data.mjs';
@@ -32,6 +34,7 @@ const outlines={
  dos:[[.015,.025],[.985,.025],[.985,.948],[.015,.948]],
  atari:[[.128,.084],[.859,.084],[.859,.503],[.842,.526],[.873,.558],[.873,.915],[.165,.915],[.165,.741],[.129,.721]],
  'atari-cpu':atariCpuOutline,
+ 'atari-os':atariOsOutline,
  'atari-ram':[[.189,.066],[.898,.419],[.838,.910],[.763,.882],[.748,.918],[.120,.596],[.118,.513],[.051,.476]],
  atari2600:[[.04,.086],[.969,.083],[.964,.774],[.885,.915],[.038,.919]],
 };
@@ -44,6 +47,7 @@ const holes={
  dos:[[.055,.043,.010],[.033,.553,.007],[.038,.918,.007],[.959,.934,.008],[.959,.068,.008]],
  atari:[[.236,.066,.010],[.831,.077,.011],[.887,.188,.011],[.886,.50,.009]],
  'atari-cpu':[],
+ 'atari-os':atariOsHoles,
  'atari-ram':[[0.3483368, 0.4530372, 0.0169643], [0.7537384, 0.6668471, 0.0178571]],
  atari2600:[[.057,.166,.009],[.946,.196,.008],[.055,.855,.009]],
 };
@@ -57,10 +61,12 @@ const packages={
  dos:{cpu:40,pic:28,timer:24,ram:'banks',rom:'roms',slots:'isa'},
  atari:{pokey:40,pia:40,slots:'atariInstalledGuide',cart:'twoslots'},
  'atari-cpu':{antic:40,gtia:40,cpu:40},
+ 'atari-os':{atariOs1:24,atariOs2:24,atariFp:24},
  'atari-ram':{ram:'atariRamOptical'},
  atari2600:{cpu:28,tia:40,riot:40,r234:'r234',cart:'vcs24'},
 };
-const boardColor={nes:'#256b4d',gameboy:'#326747','gameboy-lcd':'#507347',c64:'#255443',spectrum:'#3b4940',dos:'#2c674e',atari:'#256855','atari-cpu':'#46774e','atari-ram':'#537749',atari2600:'#1e8e77'};
+const atariOsAppearance={key:'atari-os',size:atariOsSize,bits:atariOsCopperBits,parts:atariOsParts,fingers:atariOsFingers};
+const boardColor={nes:'#256b4d',gameboy:'#326747','gameboy-lcd':'#507347',c64:'#255443',spectrum:'#3b4940',dos:'#2c674e',atari:'#256855','atari-cpu':'#46774e','atari-ram':'#537749','atari-os':'#647d4e',atari2600:'#1e8e77'};
 // Additional landmarks traced directly from the photo. Format: [family, bounds].
 const extra={
  nes:[['rf',[.700,.553,.955,.931]],['plug',[.709,.004,.771,.041]],['cap',[.298,.09,.345,.16]],['jack',[.949,.576,.993,.788]]],
@@ -68,7 +74,7 @@ const extra={
  'gameboy-lcd':[['plug',[.404,.066,.657,.128]],['knob',[.83,.304,.964,.395]],['cap',[.68,.50,.753,.56]]],
  c64:[['shield',[.545,.047,.702,.335]],['shield',[.714,.043,.882,.195]]],
  spectrum:[['shield',[.314,.044,.822,.275]],['rf',[.083,.062,.249,.254]],['speaker',[.799,.764,.903,.914]],['plug',[.721,.622,.827,.684]],['cap',[.808,.333,.869,.397]],['cap',[.815,.472,.867,.55]]],
- dos:[['plug',[.092,.014,.243,.067]],['switch',[.38,.094,.449,.145]],['switch',[.381,.32,.444,.362]],['jack',[.005,.112,.072,.365]],['crystal',[.329,.039,.367,.123]]],
+ dos:[['crystal',[.329,.039,.367,.123]]],
  atari:[['edge',[.29,.069,.736,.10]]],
 };
 // Hand-traced package footprints, separate from the interactive named parts.
@@ -109,13 +115,15 @@ export function buildBoardMesh({key,width,depth,regions,parent,mesh,box,cylinder
  }
  const plate=mesh(new THREE.ExtrudeGeometry(shape,{depth:thickness,bevelEnabled:false,curveSegments:12}),mat(boardColor[key],{roughness:.57}),0,boardTop-thickness,0,parent);
  plate.rotation.x=-Math.PI/2;plate.name='teardown-pcb';plate.userData.photoAspect=width/depth;
- if(key!=='spectrum'&&key!=='nes'&&key!=='atari-cpu'&&key!=='atari')buildBoardSurface({key,width,depth,boardTop,parent,mesh,box,cylinder,mat,batch});
+ if(key!=='spectrum'&&key!=='nes'&&key!=='atari-cpu'&&key!=='atari-os'&&key!=='atari')buildBoardSurface({key,width,depth,boardTop,parent,mesh,box,cylinder,mat,batch});
  else if(key==='spectrum'){
   addSpectrumOpticalFront({width,depth,plate,parent,mesh,mat});
   addSpectrumObservedPassives({width,depth,boardTop,parent,mat});
   addSpectrumObservedSupport({width,depth,boardTop,parent,box,cylinder,mat,batch});
  }
+ if(key==='dos')addIbm5150Fittings({width,depth,boardTop,parent,box,cylinder,mat,batch});
  if(key==='atari')addAtariMainboardOptical({plate,width,depth,boardTop,parent,mesh,box,cylinder,mat,batch});
+ if(key==='atari-os')addAtariCardOptical({plate,width,depth,boardTop,parent,mesh,box,cylinder,mat,batch},atariOsAppearance);
  if(key==='atari-cpu')addAtariCpuOptical({plate,width,depth,boardTop,parent,mesh,box,cylinder,mat,batch});
  if(key==='c64')addC64ReplicaScene({width,depth,boardTop,parent,materials});
  if(key==='atari2600'){
