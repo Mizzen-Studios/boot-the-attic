@@ -1,5 +1,6 @@
 import * as THREE from './vendor/three.module.js';
 import { addAtari2600BroadCopper } from './room-atari2600-population.mjs';
+import { addIbm5150Optical } from './room-ibm5150-optical.mjs';
 import { ibmObservedPassives, ibmIsaCopper } from './room-ibm5150-population.mjs';
 import { addC64ObservedCassetteTails } from './room-c64-cassette-tails.mjs';
 
@@ -48,6 +49,7 @@ export function buildBoardSurface({key,width,depth,boardTop,parent,box,cylinder,
  }
  if(key==='c64'){addC64ObservedCassetteTails({width,depth,boardTop,layer,mat});return;}
  if(key==='dos'){
+  addIbm5150Optical({width,depth,boardTop,layer,mat});
   const material=mat('#68a99b',{roughness:.52,metalness:.27});
   const shapes=ibmIsaCopper.map(ring=>{
    const shape=new THREE.Shape();

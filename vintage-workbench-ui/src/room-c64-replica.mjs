@@ -2,7 +2,7 @@ import * as THREE from './vendor/three.module.js';
 import {c64ReplicaPlacements} from './room-c64-replica-data.mjs';
 
 const COLOR={dark:'#212626',cream:'#e7d4a6',orange:'#be7446',red:'#a24435',sand:'#cdb07c',
- silver:'#b5b5a8',glass:'#abae9b',pin:'#b8b9a7'};
+ socket:'#090c0b',silver:'#b5b5a8',glass:'#abae9b',pin:'#b8b9a7'};
 const horizontal=new Set(['axial','resistor','ferrite','diode','large-cap','red-film','fuse']);
 const vertical=new Set(['can','disc','crystal','adjuster']);
 const Y=new THREE.Vector3(0,1,0);
@@ -64,7 +64,49 @@ export function addC64ReplicaScene({width,depth,boardTop,parent,materials}) {
   const relief=isAxial?Math.min(heightMm*unit,side*1.04):heightMm*unit;
   const physicalFamily=isAxial?'horizontal':type==='disc'?'ellipsoid':vertical.has(type)?'round':'block';
   add(physicalFamily,tint,[x,boardTop+relief*.49,z],direction,span,relief,side,ref);
-  if(type==='dip'&&pins) {
+  if(type==='header'){
+   // The keyboard and LED headers sit lengthwise along the board's Z axis.
+   const count=ref==='CN1'?20:3;
+   for(let i=0;i<count;i++){
+    const alongRow=((i+.5)/count-.5)*side*.94;
+    add('block','pin',[x,boardTop+relief*1.14,z+alongRow],direction,unit*.50,relief*.46,unit*.50,ref);
+   }
+  }else if(type==='connector'){
+   const rear=ref==='CN4'||ref==='CN5';
+   const face=rear?direction.clone().negate():transverse;
+   const diameter=rear?span:side;
+   const reach=rear?side/2:span/2;
+   const at=(offset,y,extra=0)=>[x+face.x*offset+(rear?0:reach+extra),boardTop+y,
+    z+face.z*offset+(rear?-reach-extra:0)];
+   if(ref==='CN8'||ref==='CN9'){
+    // Side-facing DE-9 control sockets: a steel rim and insulating insert.
+    add('block','silver',at(0,relief*.56),direction,unit*1.7,relief*.83,diameter*1.04,ref);
+    add('block','socket',at(0,relief*.56,unit*.92),direction,unit*.4,relief*.62,diameter*.75,ref);
+    for(const [row,count] of [[0,5],[1,4]])for(let i=0;i<count;i++)
+     add('facing','pin',at(((i-(count-1)/2)/5)*diameter*.66,relief*(.44+row*.24),unit*1.2),
+      transverse,unit*.58,unit*.58,unit*.83,ref);
+    for(const sign of [-1,1])add('block','pin',at(sign*diameter*.47,relief*.56,unit*.91),
+     direction,unit*.4,unit*2,unit*2,ref);
+   }else{
+    // DINs: separate circular shell and recessed black mating face.
+    const d=Math.min(diameter*.91,relief*.89);
+    const faceAxis=rear?direction:transverse;
+    add('facing','silver',at(0,relief*.51,unit*.34),faceAxis,d,d,unit*1.8,ref);
+    add('facing','socket',at(0,relief*.51,unit*1.26),faceAxis,d*.85,d*.85,unit*.24,ref);
+   }
+  }else if(type==='switch'){
+   const q=span*.52;
+   add('block','silver',[x+q,boardTop+relief*.60,z],direction,unit*1.7,relief*.67,side*.74,ref);
+   add('block','dark',[x+q+unit*2.0,boardTop+relief*.60,z],direction,unit*3.4,relief*.36,side*.38,ref);
+  }else if(type==='fuse'){
+   for(const sideSign of [-1,1]){
+    const q=sideSign*span*.39;
+    add('horizontal','silver',[x+direction.x*q,boardTop+relief*.53,z+direction.z*q],
+     direction,span*.20,relief*1.14,side*1.07,ref);
+    add('block','pin',[x+direction.x*q,boardTop+relief*.20,z+direction.z*q],
+     direction,span*.12,relief*.40,side*1.24,ref);
+   }
+  }else if(type==='dip'&&pins) {
    // Replica nominal pin count; approximate body/pin heights are visual only.
    for(let i=0;i<pins/2;i++)for(const sign of [-1,1]) {
     const q=((i+.5)/(pins/2)-.5)*span*.86, t=sign*side*.475;
@@ -81,6 +123,7 @@ export function addC64ReplicaScene({width,depth,boardTop,parent,materials}) {
  }
  const geometries={block:new THREE.BoxGeometry(1,1,1),
   round:new THREE.CylinderGeometry(.5,.5,1,10),
+  facing:new THREE.CylinderGeometry(.5,.5,1,16).rotateX(Math.PI/2),
   horizontal:new THREE.CylinderGeometry(.5,.5,1,10).rotateZ(Math.PI/2),
   ellipsoid:new THREE.SphereGeometry(.5,10,7)};
  const modelMaterials=new Map();
@@ -100,6 +143,7 @@ export function addC64ReplicaScene({width,depth,boardTop,parent,materials}) {
  }
  addRouting({face:'front',width,depth,top:boardTop,parent:root,materials});
  root.userData.wgOverrides=c64ReplicaPlacements.filter(p=>p[4]!=='replica').map(p=>p[0]);
+ root.userData.detailedFittings=['CN1','CN4','CN5','CN7','CN8','CN9','CN10','F1','SW1'];
  root.userData.replicaPlacements=c64ReplicaPlacements.length;
  root.userData.scope='Replica-derived routing and generic component bodies; original contacts and measured XY overrides take priority.';
  return root;

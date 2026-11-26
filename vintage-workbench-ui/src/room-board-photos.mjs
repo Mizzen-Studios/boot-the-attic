@@ -18,9 +18,15 @@ export const BOARD_PHOTOS={
   note:'15 observed rear paths on the turned-over display board, with a faint approximation from the original photo. Complete routing and original mounting are not reconstructed here.',
   traceSummary:'The highlighted copper shows photographed paths, not tested electrical continuity or inferred connections.',
  },{
-  key:'nes-sw-02',aspect:2.332241943822161,title:'Power/reset PCB',author:'deiol / NES-PCB',license:'GPL-3.0',
+  key:'nes-sw-02-fitted',aspect:2.332241943822161,title:'Power/reset PCB',author:'deiol / NES-PCB; Nintendo service photos',license:'GPL-3.0 board geometry',
   source:'https://github.com/deiol/NES-PCB/tree/0d014476acfeefaa9e0e9559e2c1207f99e02d09/Images',
-  regions:{},note:'NES-SW-02 · Rear copper traced from original scans. Plating and fitted switches are not shown.',
+  heading:'NES-SW-02 · Fitted power/reset board',solderFace:false,
+  regions:Object.fromEntries(['power','reset','led','harness','bracket'].map(k=>['nes-sw02-'+k,[]])),
+  note:'Detached study. The switches, LED, light guide, harness and bracket are modelled from service references. Switch housings vary.',
+ },{
+  key:'nes-sw-02',aspect:2.332241943822161,title:'Power/reset copper',heading:'NES-SW-02 · Rear copper',solderFace:true,author:'deiol / NES-PCB',license:'GPL-3.0',
+  source:'https://github.com/deiol/NES-PCB/tree/0d014476acfeefaa9e0e9559e2c1207f99e02d09/Images',
+  regions:{},note:'Rear copper traced from original scans. The seven regions are shown without solder, plating or fitted parts.',
   traceSummary:'P6 pins 1–2 go to power, pin 3 to reset and LED anode, pin 4 to reset, pin 5 to LED cathode.',
  }],
  gameboy:[
@@ -30,6 +36,19 @@ export const BOARD_PHOTOS={
   photo('gameboy-lcd','DMG-LCD-06 display assembly',500/772,evan,'Nintendo-Game-Boy-Original-Top-Casing-Back-Flat.jpg',PD,{
    bias:[.404,.208,.518,.294],speaker:[.135,.738,.399,.902],
   }),
+  {
+   key:'dmg-cpu06',aspect:.514/.503,title:'CPU-06 components',heading:'DMG-CPU-06 · Fitted mainboard',
+   source:'https://gbhwdb.gekkio.fi/consoles/dmg/G24364283.html',
+   author:'Gekkio · G24364283 fitted reference',license:SA4,
+   regions:Object.fromEntries(['u1','u2','u3','u4','x1','p1','p2'].map(k=>['dmg06-'+k,[]])),
+   note:'Detached later revision, not the installed CPU-04. Package sizes and positions are approximate. Component-face copper: Gekkio and Alex (ArcadeTV), CC BY 4.0.',
+  },{
+   key:'dmg-cpu06-solder',aspect:.514/.503,title:'CPU-06 copper',heading:'DMG-CPU-06 · Solder-side copper',
+   source:'https://github.com/Gekkio/gb-schematics/blob/032eb9c2578125b157ab88048113b2d52663b819/DMG-CPU-06/DMG-CPU-06.svg',
+   author:'Gekkio · based on scans by Alex (ArcadeTV)',license:'CC BY 4.0',solderFace:true,
+   regions:{'dmg06-p4':[]},
+   note:'Detached view with the shield hidden to reveal the routes. Both copper faces use traced artwork; colours, mounting holes and plating are not exact.',
+  },
   {
    key:'dmg-jack03',aspect:2.3882538674353566,title:'Headphone board',heading:'DMG JACK 03 · Fitted components',
    source:'https://gbhwdb.gekkio.fi/consoles/dmg/gekkio-1.html',
@@ -59,26 +78,32 @@ export const BOARD_PHOTOS={
  spectrum:[{...photo('spectrum','Issue 4B',960/578,'Fernando Sáenz / AUIC Oficial','Sinclair_ZX_Spectrum_Issue_4B_Motherboard.jpg',PD,{
   cpu:[.630,.276,.682,.482],ula:[.343,.305,.387,.642],lowram:[.09,.705,.397,.841],
   highram:[.539,.705,.666,.842],rom:[.728,.212,.774,.397],
- }),note:'Issue 4B study model. Photo-located passives, memory packages, and twelve visible original front trace fragments. Unverified routing is omitted.'}],
- dos:[photo('dos','IBM 5150 16–64 KB planar',960/687,'German','IBM_PC_Motherboard_(1981).jpg',SA3,{
+ }),note:'Photo-located 3D parts with approximate visible component-side copper. Twelve separately checked spans remain distinct. Hidden routing and the solder-side pattern are not reconstructed.'}],
+ dos:[{...photo('dos','IBM 5150 16–64 KB planar',960/687,'German','IBM_PC_Motherboard_(1981).jpg',SA3,{
   cpu:[.086,.277,.256,.332],pic:[.147,.378,.252,.427],timer:[.515,.298,.620,.338],
   ram:[.633,.451,.955,.920],rom:[.517,.406,.633,.924],slots:[.065,.485,.355,.975],
- })],
+ }),note:'IBM 5150 early planar study. Photo-located 3D parts and approximate visible traces on the component face. Solder-side and buried routing are not shown.'}],
  atari:[
-  photo('atari','Atari 800 motherboard',500/671,evan,'Atari-800-Motherboard-Flat-Top.jpg',PD,{
+  {...photo('atari','Atari 800 motherboard',500/671,evan,'Atari-800-Motherboard-Flat-Top.jpg',PD,{
    pokey:[.205,.549,.401,.584],pia:[.18,.666,.38,.704],slots:[.297,.164,.735,.351],cart:[.239,.432,.835,.478],
-  }),
-  photo('atari-cpu','Atari 800 processor card',960/679,evan,'Atari-800-Expansion-Board-CPU.jpg',PD,{
+  }),note:'Original donor study: 3D fitted parts and approximate visible front copper. Routing under the card guide, fitted packages and on the reverse is not shown.'},
+  {...photo('atari-cpu','Atari 800 processor card',960/679,evan,'Atari-800-Expansion-Board-CPU.jpg',PD,{
    antic:[[.192,.107],[.28,.15],[.175,.465],[.087,.424]],gtia:[[.358,.218],[.45,.253],[.35,.563],[.259,.519]],
    cpu:[[.659,.351],[.74,.397],[.64,.73],[.554,.684]],
-  }),
+  }),note:'AB612981 processor card with GTIA and 6502B: fitted bodies and front copper appearance follow the original donor. Hidden tracks and underside are not reconstructed.'},
   {...photo('atari-ram','Atari 800 16 KiB RAM card',960/672,evan,'Atari-800-Expansion-Board-16K-RAM.jpg',PD,{
    ram:[[.183,.14],[.835,.517],[.796,.648],[.152,.27]],
   }),note:'C014700 Rev F optical study: fitted parts, 22 visible edge fingers and six photographed trace fragments. Unverified hidden routing is omitted.'},
  ],
  atari2600:[{...photo('atari2600','Atari 2600 four-switch Rev. 16',960/574,evan,'Atari-2600-Four-Switch-Motherboard-Flat.jpg',PD,{
   cpu:[.393,.638,.541,.725],tia:[.346,.783,.541,.857],riot:[.383,.512,.623,.574],r234:[.552,.778,.567,.873],cart:[.324,.313,.673,.495],
- }),note:'Rev. 16 study model. Fitted packages and visible front copper follow the original board; dimensions and hidden routes are not asserted. Five original rear copper spans are recorded but not visible while the board is mounted.'}],
+ }),note:'Rev. 16 study. Fitted packages and approximate front routing follow the original board; hidden routes are not shown.'},{
+  key:'atari2600-rev16-solder',aspect:960/574,title:'Rev. 16 underside',author:evan,license:PD,solderFace:true,
+  source:'https://commons.wikimedia.org/wiki/File:Atari-2600-Four-Switch-Motherboard-04.jpg',
+  regions:{},heading:'Atari 2600A · Underside study',
+  note:'Detached solder-side view. Approximate visible routing and five checked spans; the EMI shield still obscures central traces.',
+  traceSummary:'Copper is shown as a visual reference, not a tested electrical map.'
+ }],
 };
 
 export const regionPolygon=region=>Array.isArray(region[0])?region:[

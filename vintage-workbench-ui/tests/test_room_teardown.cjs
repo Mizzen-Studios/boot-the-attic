@@ -100,7 +100,7 @@ const assert=require('node:assert/strict');
    }
    const oldPosition=pcb.getWorldPosition(new THREE.Vector3());
    assert.equal(pcb.parent.getObjectByName('teardown-visible-traces'),undefined,'unverified routing is not drawn');
-   const passives=pcb.parent.getObjectByName(id==='atari2600'?'atari2600-rev16-fitted-population':id==='c64'?'teardown-c64-replica-study':id==='spectrum'?'spectrum-original-photo-passives':'teardown-passive-components');
+   const passives=pcb.parent.getObjectByName(id==='atari2600'?'atari2600-rev16-fitted-population':id==='c64'?'teardown-c64-replica-study':id==='spectrum'?'spectrum-original-photo-passives':id==='atari'?'atari-mainboard-fitted-parts':'teardown-passive-components');
    assert.ok(passives,id+' includes modeled passives');
    let vertices=0;
    passives.traverse(object=>{if(object.isMesh&&!object.userData.routeArtwork){
@@ -180,6 +180,13 @@ const assert=require('node:assert/strict');
     }else assert.ok(plate.geometry.isBufferGeometry&&plate.geometry.parameters.options.depth>0,'PCB is an extruded 3D solid');
     assert.equal(plate.material.map,null,'PCB does not render a photograph');
     assert.ok(Math.abs(plate.userData.photoAspect-view.aspect)<1e-10);
+    if(view.key==='nes-sw-02-fitted'){
+     assert.equal(plate.geometry.parameters.shapes.holes.length,15);
+     assert.equal(plate.parent.children.filter(o=>o.name==='nes-switch-rear-copper').length,0);
+     const harness=plate.parent.getObjectByName('nes-sw02-harness');
+     assert.deepEqual(harness.children.filter(o=>o.name.startsWith('P6-wire')).map(o=>o.name),
+       ['P6-wire-5','P6-wire-2','P6-wire-1','P6-wire-4','P6-wire-3']);
+    }
     if(view.key==='nes-sw-02'){
      assert.equal(plate.geometry.parameters.shapes.holes.length,15);
      const copper=plate.parent.children.filter(n=>n.name==='nes-switch-rear-copper');
@@ -218,7 +225,7 @@ const assert=require('node:assert/strict');
     for(const [key,region] of Object.entries(view.regions)){
      const part=changes.at(-1).spec.chips.find(row=>row[0]===key);
      assert.ok(part?.[3].length>30,key+' explained');
-     if(view.key==='dmg-jack03'){
+     if(view.key==='dmg-jack03'||view.key==='nes-sw-02-fitted'||view.key.startsWith('dmg-cpu06')){
       const mesh=board.getObjectByName('teardown-chip-'+key);
       assert.ok(mesh?.isMesh&&mesh.material.visible&&mesh.userData.teardownChip===key);
       const target=new THREE.Box3().setFromObject(mesh).getCenter(new THREE.Vector3());

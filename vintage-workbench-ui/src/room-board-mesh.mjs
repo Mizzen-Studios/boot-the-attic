@@ -1,4 +1,5 @@
 import * as THREE from './vendor/three.module.js';
+import { addAtari2600OpticalSurface } from './room-atari2600-optical.mjs';
 import { addAtari2600Population } from './room-atari2600-population.mjs';
 import { addNesCpu07OpticalSurface } from './room-nes-cpu07-optical-surface.mjs';
 import { buildNesCpu07Components } from './room-nes-cpu07-components.mjs';
@@ -6,6 +7,9 @@ import { addC64ReplicaScene } from './room-c64-replica.mjs';
 import { buildBoardSurface } from "./room-board-surface.mjs";
 import { addC64ObservedTopContacts } from './room-c64-edge-contacts.mjs';
 import { buildAtariMemoryGuide } from './room-atari-memory-guide.mjs';
+import {addAtariMainboardOptical} from './room-atari-mainboard-optical.mjs';
+import {addAtariCpuOptical} from './room-atari-cpu-optical.mjs';
+import {atariCpuOutline} from './atari800-cpu-optical-data.mjs';
 import { buildAtariRamOptical } from "./room-atari-ram-optical.mjs";
 import { addAtari2600ObservedRearTracks } from './room-atari2600-rear-tracks.mjs';
 import { ibmSupportPackages } from './room-ibm5150-population.mjs';
@@ -13,6 +17,8 @@ import { spectrumPhotoTrunk } from './room-spectrum-photo-trunk-data.mjs';
 import { spectrumObservedPassives } from './room-spectrum-observed-passives-data.mjs';
 import { addSpectrumObservedPassives } from './room-spectrum-observed-passives.mjs';
 import { regionPolygon } from './room-board-photos.mjs';
+import { addSpectrumOpticalFront } from './room-spectrum-optical-front.mjs';
+import { addSpectrumObservedSupport } from './room-spectrum-observed-support.mjs';
 import { addSpectrumObservedFrontCopper } from './room-spectrum-front-copper.mjs';
 
 // Outlines traced in the same normalized first-hand photo frame as the parts.
@@ -25,7 +31,7 @@ const outlines={
  spectrum:[[.073,.097],[.181,.097],[.211,.063],[.892,.070],[.915,.123],[.927,.882],[.887,.927],[.083,.912],[.061,.867]],
  dos:[[.015,.025],[.985,.025],[.985,.948],[.015,.948]],
  atari:[[.128,.084],[.859,.084],[.859,.503],[.842,.526],[.873,.558],[.873,.915],[.165,.915],[.165,.741],[.129,.721]],
- 'atari-cpu':[[.176,.074],[.946,.435],[.817,.922],[.721,.896],[.710,.928],[.118,.609],[.121,.544],[.052,.493]],
+ 'atari-cpu':atariCpuOutline,
  'atari-ram':[[.189,.066],[.898,.419],[.838,.910],[.763,.882],[.748,.918],[.120,.596],[.118,.513],[.051,.476]],
  atari2600:[[.04,.086],[.969,.083],[.964,.774],[.885,.915],[.038,.919]],
 };
@@ -63,13 +69,11 @@ const extra={
  c64:[['shield',[.545,.047,.702,.335]],['shield',[.714,.043,.882,.195]]],
  spectrum:[['shield',[.314,.044,.822,.275]],['rf',[.083,.062,.249,.254]],['speaker',[.799,.764,.903,.914]],['plug',[.721,.622,.827,.684]],['cap',[.808,.333,.869,.397]],['cap',[.815,.472,.867,.55]]],
  dos:[['plug',[.092,.014,.243,.067]],['switch',[.38,.094,.449,.145]],['switch',[.381,.32,.444,.362]],['jack',[.005,.112,.072,.365]],['crystal',[.329,.039,.367,.123]]],
- atari:[['edge',[.29,.069,.736,.10]],['jack',[.172,.885,.873,.935]],['cap',[.765,.591,.803,.712]]],
- 'atari-cpu':[['edge',[[.125,.557],[.711,.875],[.689,.926],[.103,.606]]],['knob',[.791,.386,.887,.513]]],
+ atari:[['edge',[.29,.069,.736,.10]]],
 };
 // Hand-traced package footprints, separate from the interactive named parts.
 const logic={
  nes:[[14,.151,.123,.203,.150],[16,.582,.104,.654,.152],[16,.582,.195,.655,.237],[20,.407,.443,.520,.487],[16,.562,.476,.665,.525],[16,.684,.373,.767,.405]],
- spectrum:[[16,.152,.382,.183,.506],[16,.461,.338,.491,.45],[16,.507,.338,.542,.450],[16,.561,.316,.595,.444],[16,.542,.521,.574,.650],[16,.582,.522,.613,.650],[16,.618,.523,.655,.649],[16,.661,.525,.695,.651]],
  dos:ibmSupportPackages,
  atari:[[14,.44,.524,.535,.556],[16,.446,.565,.539,.598],[16,.407,.677,.446,.734],[16,.447,.670,.49,.734]],
 };
@@ -78,7 +82,6 @@ const visibleMetal={
  gameboy:[['spring',[.213,.514,.272,.616]],['plug',[.665,.498,.806,.563]],['cap',[.069,.051,.176,.106]]],
  spectrum:[['cap',[.808,.577,.868,.604]],['crystal',[.29,.241,.329,.274]],['plug',[.735,.831,.779,.898]]],
  dos:[],
- atari:[['jack',[.167,.452,.232,.575]],['plug',[.800,.546,.859,.731]],['plug',[.424,.895,.641,.929]]],
 };
 // Body centres traced on the 960×687 crop of German's 16–64 KiB 5150 specimen.
 // Package envelopes, pin pitch, heights and hidden layers are not measured here.
@@ -106,10 +109,19 @@ export function buildBoardMesh({key,width,depth,regions,parent,mesh,box,cylinder
  }
  const plate=mesh(new THREE.ExtrudeGeometry(shape,{depth:thickness,bevelEnabled:false,curveSegments:12}),mat(boardColor[key],{roughness:.57}),0,boardTop-thickness,0,parent);
  plate.rotation.x=-Math.PI/2;plate.name='teardown-pcb';plate.userData.photoAspect=width/depth;
- if(key!=='spectrum'&&key!=='nes')buildBoardSurface({key,width,depth,boardTop,parent,mesh,box,cylinder,mat,batch});
- else if(key==='spectrum')addSpectrumObservedPassives({width,depth,boardTop,parent,mat});
+ if(key!=='spectrum'&&key!=='nes'&&key!=='atari-cpu'&&key!=='atari')buildBoardSurface({key,width,depth,boardTop,parent,mesh,box,cylinder,mat,batch});
+ else if(key==='spectrum'){
+  addSpectrumOpticalFront({width,depth,plate,parent,mesh,mat});
+  addSpectrumObservedPassives({width,depth,boardTop,parent,mat});
+  addSpectrumObservedSupport({width,depth,boardTop,parent,box,cylinder,mat,batch});
+ }
+ if(key==='atari')addAtariMainboardOptical({plate,width,depth,boardTop,parent,mesh,box,cylinder,mat,batch});
+ if(key==='atari-cpu')addAtariCpuOptical({plate,width,depth,boardTop,parent,mesh,box,cylinder,mat,batch});
  if(key==='c64')addC64ReplicaScene({width,depth,boardTop,parent,materials});
- if(key==='atari2600')addAtari2600Population({width,depth,boardTop,parent,box,cylinder,mat,batch});
+ if(key==='atari2600'){
+  addAtari2600Population({width,depth,boardTop,parent,box,cylinder,mat,batch});
+  addAtari2600OpticalSurface({face:'front',plate,width,depth,parent,mesh,mat});
+ }
  if(key==='atari2600')addAtari2600ObservedRearTracks({width,depth,boardBottom:boardTop-thickness,parent,mat});
  const details=new THREE.Group();parent.add(details);
  if(floor!==null){
@@ -303,7 +315,6 @@ export function buildBoardMesh({key,width,depth,regions,parent,mesh,box,cylinder
   buildPart(kind,region);
  }
  for(const [pins,...region] of logic[key]||[]){
-  if(key==='spectrum'&&region[1]>=.52)continue;
   buildPart(pins,region);
  }
  if(key==='gameboy'){

@@ -60,9 +60,20 @@ test('scene represents every named placement, preserves measured parts, and labe
    assert(transform.elements[13]>=boardTop);
   }
  }
- assert(drawCalls<=14, `Too many replica draws: ${drawCalls}`);
+ assert(drawCalls<=16, `Too many replica draws: ${drawCalls}`);
  assert.deepEqual([...names].sort(),c64ReplicaPlacements.filter(x=>!x.at(-1)).map(x=>x[0]).sort());
  assert.equal(names.size,195);
+ const instances=(kind,ref)=>main.getObjectByName('teardown-c64-placement-'+kind)
+  .userData.refs.filter(name=>name===ref).length;
+ assert.equal(instances('block:pin','CN1'),20);
+ assert.equal(instances('block:pin','CN10'),3);
+ for(const ref of ['CN8','CN9'])assert.equal(instances('facing:pin',ref),9);
+ for(const ref of ['CN4','CN5','CN7']){
+  assert.equal(instances('facing:silver',ref),1);
+  assert.equal(instances('facing:socket',ref),1);
+ }
+ assert.equal(instances('horizontal:silver','F1'),2);
+ assert.equal(instances('block:dark','SW1'),2);
  const front=parent.getObjectByName('teardown-c64-replica-front-copper');
  assert(front.material.map.name.endsWith('-front.png'));
  assert(parent.getObjectByName('teardown-c64-observed-top-cn2'));

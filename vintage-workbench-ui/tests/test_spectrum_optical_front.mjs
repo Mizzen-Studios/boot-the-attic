@@ -1,0 +1,63 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import * as THREE from '../src/vendor/three.module.js';
+import { buildBoardMesh } from '../src/room-board-mesh.mjs';
+import { BOARD_PHOTOS } from '../src/room-board-photos.mjs';
+import { batchInertHardware } from '../src/loft-assets.js';
+import { decodeSpectrumOpticalFront } from '../src/room-spectrum-optical-front.mjs';
+import { spectrumIssue4bOpticalFront } from '../src/spectrum-issue4b-optical-front-data.mjs';
+import { spectrumObservedSupport } from '../src/room-spectrum-observed-support.mjs';
+
+test('optical copper has broad coverage and no image colours',()=>{
+ const { width, height, rgba }=decodeSpectrumOpticalFront();
+ assert.equal(width,1920); assert.equal(height,1156);
+ let nonzero=0; for(let i=0;i<rgba.length;i+=4){
+  if(rgba[i+3])nonzero++;
+  if(rgba[i]!==255||rgba[i+1]!==255||rgba[i+2]!==255)assert.fail('not a binary optical mask');
+ }
+ assert.equal(nonzero,spectrumIssue4bOpticalFront.pixels);
+ assert.equal(spectrumIssue4bOpticalFront.regions,364);
+ for(const [u,v] of [[440,224],[650,220],[540,340],[799,208],[856,510],[384,80],[143,88]]) {
+  assert.equal(rgba[(v*2*width+u*2)*4+3],0,'suppressed foreground');
+ }
+ const boxes=[[110,155,250,374],[427,259,599,291],[690,236,865,355],[80,376,673,408],[102,486,392,513]];
+ for(const [l,t,r,b] of boxes){
+  let present=0;
+  for(let y=t*2;y<b*2;y++)for(let x=l*2;x<r*2;x++)present+=rgba[(y*width+x)*4+3]>0;
+  assert(present>1000, 'coverage is visible in each route corridor');
+ }
+ assert.throws(()=>decodeSpectrumOpticalFront({width:1,height:1,rle:'gA=='}),/Truncated/);
+ assert.throws(()=>decodeSpectrumOpticalFront({width:-1,height:1,rle:''}),/size/);
+ assert.throws(()=>decodeSpectrumOpticalFront({width:1,height:1,rle:'BA=='}),/Invalid.*run/);
+});
+
+test('installed Spectrum optical layer is clipped, inert, and below verified copper',()=>{
+ const parent=new THREE.Group(), width=.87, depth=.52, boardTop=.032;
+ const mat=(color,p)=>new THREE.MeshStandardMaterial({color,...p});
+ const mesh=(g,m,x,y,z,p)=>{const o=new THREE.Mesh(g,m);o.position.set(x,y,z);p.add(o);return o;};
+ const box=(w,h,d,x,y,z,m,p)=>mesh(new THREE.BoxGeometry(w,h,d),m,x,y,z,p);
+ const cylinder=(r,h,x,y,z,m,p)=>mesh(new THREE.CylinderGeometry(r,r,h,12),m,x,y,z,p);
+ const {plate,chips}=buildBoardMesh({key:'spectrum',regions:BOARD_PHOTOS.spectrum[0].regions,parent,width,depth,boardTop,mat,mesh,box,cylinder,materials:new Set(),batch:batchInertHardware});
+ parent.updateMatrixWorld(true);
+ const layer=parent.getObjectByName('teardown-spectrum-front-optical');
+ assert.equal(layer.geometry.parameters.shapes,plate.geometry.parameters.shapes);
+ assert.equal(layer.rotation.x,plate.rotation.x);
+ assert.equal(layer.userData.apparentRegions,364);
+ assert.equal(layer.userData.noVerifiedNetlist,true);
+ assert(layer.position.y<parent.getObjectByName('teardown-spectrum-observed-ic6-front').position.y);
+ assert(!layer.castShadow&&!layer.receiveShadow);
+ const ray=new THREE.Raycaster(new THREE.Vector3(0,1,0),new THREE.Vector3(0,-1,0));
+ assert.equal(ray.intersectObject(layer).length,0);
+ assert.deepEqual([...chips.keys()],['cpu','ula','lowram','highram','rom']);
+ const support=parent.getObjectByName('spectrum-photo-support-components');
+ assert.equal(support.userData.observedBodyCount,10);
+ for(const [,x,z] of spectrumObservedSupport){
+  ray.ray.origin.set((x/960-.5)*width,1,(z/578-.5)*depth);
+  assert(ray.intersectObject(plate).length,'each support body sits on the modeled board');
+  assert.equal(ray.intersectObject(support,true).length,0);
+ }
+ let disposed=false;
+ layer.material.map.addEventListener('dispose',()=>{disposed=true;});
+ layer.material.dispose();
+ assert(disposed);
+});

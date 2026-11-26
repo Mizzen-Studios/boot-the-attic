@@ -1,0 +1,97 @@
+"""Reconstruct appearance-only front copper and observed fitted parts of Atari 800 AB612981."""
+import argparse, base64, hashlib, json
+from pathlib import Path
+import numpy as np
+from PIL import Image, ImageDraw
+from scipy.ndimage import gaussian_filter, label, binary_erosion
+
+# Coordinates measured in source photo pixels; nominal displayed package widths.
+# The three existing named processors are rendered by the scene's learning hotspots.
+parts = [
+ ["Z304","dip",572,211,526,331,37,20],["Z303","dip",716,373,668,498,34,20],
+ ["Z302","dip",806,394,770,484,31,14],["Z301","dip",765,497,732,586,31,14],
+ ["R-top-left","resistor",176,105,169,128,8],["C-top-left","amber",252,77,278,93,12],
+ ["R-top-1","resistor",279,132,263,174,11],["R-top-2","resistor",294,138,278,179,11],
+ ["R-top-3","resistor",309,144,293,185,11],["R-top-4","resistor",324,151,306,189,11],
+ ["C-top-centre","amber",391,167,414,176,10],["R-centre-left","resistor",299,225,285,264,9],
+ ["R-centre-top","resistor",461,188,447,228,11],["D-centre-top","diode",544,217,527,249,13],
+ ["R-centre-right","resistor",613,244,594,297,11],["R-upper-right","resistor",749,295,733,342,11],
+ ["C-right-1","amber",851,346,838,388,12],["C-right-2","amber",877,349,858,399,13],
+ ["D-lower","diode",650,504,697,524,17],["R-edge-1","resistor",652,528,694,545,10],
+ ["R-edge-2","resistor",640,539,681,557,10],["R-edge-3","resistor",628,554,678,575,10],
+ ["R-far-edge","resistor",707,586,757,607,10],
+ ["Adjuster","trimmer",772,291,826,312,70],
+]
+# Limit retained geometry to plausible bare board areas. Mask non-copper optical marks,
+# coarse obscured package silhouettes, and hard transitions at connector/fitted part edges.
+occluded = [
+ [(191,63),(282,94),(180,339),(75,294)],
+ [(352,119),(437,148),(351,398),(242,352)],
+ [(625,220),(733,248),(630,514),(518,472)],
+ [(411,365),(548,409),(532,451),(397,405)],
+ [(177,266),(229,276),(217,354),(171,341)],
+ [(401,254),(508,267),(483,330),(406,339)],
+ [(118,370),(682,573),(664,640),(112,421)]
+]
+outline = [[199,50],[908,309],[777,627],[686,595],[663,629],[117,414],[129,377],[49,345]]
+
+def main():
+ p=argparse.ArgumentParser(description=__doc__)
+ p.add_argument("source",type=Path);p.add_argument("module",type=Path);p.add_argument("--preview",type=Path)
+ a=p.parse_args(); raw=a.source.read_bytes()
+ if hashlib.sha1(f"blob {len(raw)}\0".encode()+raw).hexdigest()!='db27ce66033d002cc9fd213279326bccd98a616d':
+  p.error("Expected pinned original Evan-Amos CPU WebP.")
+ img=Image.open(a.source).convert("RGB")
+ W,H=img.size
+ rgb=np.asarray(img,dtype=float)
+ r,g,b=np.moveaxis(rgb,2,0)
+ gray=(r+g*2+b)/4
+ # Bright narrow ridges with a coherent tangent. Stronger where copper/land is lit;
+ # the extraction is not a continuity, net or surface-finish assertion.
+ ridge=np.zeros((H,W))
+ for sigma in (.8,1.25,1.8):
+  yy=gaussian_filter(gray,sigma,order=(2,0));xx=gaussian_filter(gray,sigma,order=(0,2));xy=gaussian_filter(gray,sigma,order=(1,1))
+  disc=np.sqrt((xx-yy)**2+4*xy**2)
+  low=(xx+yy-disc)/2;hi=(xx+yy+disc)/2
+  response=np.maximum(-low,0)*sigma**2*np.maximum(0,1-np.abs(hi)/np.maximum(np.abs(low),.01))
+  ridge=np.maximum(ridge,response)
+ window=Image.new("L",(W,H));draw=ImageDraw.Draw(window);draw.polygon([tuple(q) for q in outline],fill=255)
+ for polygon in occluded:draw.polygon(polygon,fill=0)
+ for _,kind,x1,y1,x2,y2,w,*_ in parts:
+  draw.line((x1,y1,x2,y2),fill=0,width=w+9)
+  for x,y in [(x1,y1),(x2,y2)]:
+   radius=(w+6)/2;draw.ellipse((x-radius,y-radius,x+radius,y+radius),fill=0)
+ green=(g>r-3)&(g>b+14)&(g<215)
+ mask=binary_erosion(np.asarray(window)>0,iterations=3)&green&(ridge>3.1)&(gray-gaussian_filter(gray,3)>1.4)
+ labels,_=label(mask,np.ones((3,3)))
+ mask&=np.bincount(labels.ravel())[labels]>=16
+ flat=mask.ravel(); cuts=np.r_[0,np.flatnonzero(flat[:-1]!=flat[1:])+1,flat.size]
+ raster=bytearray()
+ for start,stop in zip(cuts[:-1],cuts[1:]):
+  word=(int(stop-start)<<1)|int(flat[start])
+  while word>127:raster.append((word&127)|128);word>>=7
+  raster.append(word)
+ fingers_path=a.source.parent/"j101-optical-proof.json"
+ # The published contact landmark extraction is in a rotated photo frame.
+ data=json.loads(fingers_path.read_text())
+ if data["sourceGitBlob"]!="db27ce66033d002cc9fd213279326bccd98a616d" or len(data["contacts"])!=28:
+  p.error("Expected verified 28 original front J101 contacts.")
+ angle=np.deg2rad(data['rotationDegCounterClockwise'])
+ c,s=np.cos(angle),np.sin(angle)
+ w,h=data["alignedImagePx"]
+ def unrotate(point):
+  x,y=point;return [round((x-w/2)*c-(y-h/2)*s+W/2,3),round((x-w/2)*s+(y-h/2)*c+H/2,3)]
+ fingers=[]
+ for contact in data["contacts"]:
+  contour=np.array(contact["outlinePx"])
+  fingers.append([*unrotate([contour[:,0].mean(),contour[:,1].min()+2]),
+                  *unrotate([contour[:,0].mean(),contour[:,1].max()-2]),round(float(np.ptp(contour[:,0])*.8),2)])
+ def decl(name,value):return f"export const {name}="+json.dumps(value,separators=(',',':'))+";\n"
+ a.module.write_text("// Generated by pack_atari800_cpu_optical.py. Appearance-only trace mask.\n"+
+  decl("atariCpuSize",[W,H])+decl("atariCpuOutline",[[round(x/W,7),round(y/H,7)] for x,y in outline])+
+  decl("atariCpuParts",parts)+decl("atariCpuFingers",fingers)+
+  decl("atariCpuCopperBits",base64.b64encode(raster).decode()))
+ if a.preview:
+  arr=rgb.copy();arr[mask]=[255,170,0];Image.fromarray(arr.astype(np.uint8)).save(a.preview)
+ print(f"{len(parts)} additional fitted bodies; {len(fingers)} contacts; {int(mask.sum())} approximate route-mask pixels.")
+if __name__=="__main__":main()

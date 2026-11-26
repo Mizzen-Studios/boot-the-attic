@@ -1,10 +1,13 @@
 import * as THREE from './vendor/three.module.js';
+import { buildAtari2600RearView } from './room-atari2600-optical.mjs';
 import {buildC64ReplicaRearView} from './room-c64-replica.mjs';
 
 import { BOARD_PHOTOS } from './room-board-photos.mjs';
 import { buildTeardownCase, buildRemovedCover } from './room-teardown-case.mjs';
 import { buildBoardMesh } from './room-board-mesh.mjs';
+import { NES_SWITCH_CHIPS } from './room-nes-switch-fitted.mjs';
 import { buildNesSwitchBoard } from './room-nes-switch.mjs';
+import {buildDmgCpu06Exhibit, DMG_CPU06_CHIPS} from './room-dmg-cpu06.mjs';
 import { buildDmgJack03Exhibit, JACK03_CHIPS } from './room-dmg-jack03.mjs';
 import { buildNesCpu07RearView } from './room-nes-cpu07-rear.mjs';
 
@@ -17,6 +20,7 @@ export const TEARDOWNS = {
     ['vram','Nametable RAM','Background map','Stores the tile numbers and attributes that arrange a background on screen.'],
     ['cart','Game Pak connection','Cartridge interface','The removable 72-pin connector joins the front-loading Game Pak tray to the mainboard.'],
     ['expansion','Expansion connector','Bottom expansion port','This separate connector is reached from underneath the console; it is not where the Game Pak plugs in.'],
+    ...NES_SWITCH_CHIPS,
   ]},
   gameboy:{name:'Game Boy',revision:'Original Game Boy · DMG-CPU-04',size:[.70,1.16,.18],shell:'#a9aaa3',board:'#2d6748',vertical:true,chips:[
     ['cpu','DMG-CPU B · U1','System chip','Runs the game and contains the logic for the LCD picture and sound. The graphics and sound units aren’t separate chips.'],
@@ -26,6 +30,7 @@ export const TEARDOWNS = {
     ['bias','Sharp IR3E02','LCD bias generator','Supplies the bias voltages the LCD needs to display the picture.'],
     ['speaker','Speaker','Sound output','Turns the amplified electrical signal into sound.'],
     ...JACK03_CHIPS,
+    ...DMG_CPU06_CHIPS,
   ]},
   spectrum:{name:'ZX Spectrum',revision:'ZX Spectrum 48K · Issue 4B',size:[.92,.56,.07],shell:'#292c33',board:'#286443',chips:[
     ['cpu','NEC D780C-1 · IC2','Z80-compatible CPU','Runs BASIC or machine code and reads and writes the computer’s memory.'],
@@ -107,11 +112,25 @@ export function buildTeardownBoard({id,original,box,roundBox,cylinder,mesh,mat,m
       views.set(photo.key,{photo,group:exhibit,width,depth,surface:plate,center:surfacePoint(0,top,0)});
       continue;
     }
+    if(photo.key==='atari2600-rev16-solder'){
+      const rear=buildAtari2600RearView({sourceView:views.get('atari2600'),parent:exhibit,mesh,box,mat,floor});
+      if(!rear){board.remove(exhibit);continue;}
+      const {plate,width,depth,top}=rear;
+      views.set(photo.key,{photo,group:exhibit,width,depth,surface:plate,center:surfacePoint(0,top,0)});
+      continue;
+    }
     if(photo.key==='nes-cpu07-solder'){
       const rear=buildNesCpu07RearView({sourceView:views.get('nes'),parent:exhibit,mesh,mat,floor});
       if(!rear){board.remove(exhibit);continue;}
       const {plate,width,depth,top}=rear;
       views.set(photo.key,{photo,group:exhibit,width,depth,surface:plate,center:surfacePoint(0,top,0)});
+      continue;
+    }
+    if(photo.key==='dmg-cpu06' || photo.key==='dmg-cpu06-solder'){
+      const {plate,width,depth,center,parts}=buildDmgCpu06Exhibit({parent:exhibit,mat,mesh,box,cylinder,floor,solderFace:photo.solderFace});
+      const view={photo,group:exhibit,width,depth,surface:plate,center};
+      for(const [key,part] of parts)chips.set(key,{...part,view});
+      views.set(photo.key,view);
       continue;
     }
     if(photo.key==='dmg-jack03' || photo.key==='dmg-jack03-rear'){
@@ -121,10 +140,11 @@ export function buildTeardownBoard({id,original,box,roundBox,cylinder,mesh,mat,m
       views.set(photo.key,view);
       continue;
     }
-    if(photo.key==='nes-sw-02'){
+    if(photo.key==='nes-sw-02' || photo.key==='nes-sw-02-fitted'){
       exhibit.position.set(-.19,0,.115);
-      const {plate,width,depth,top}=buildNesSwitchBoard({parent:exhibit,mat,mesh,box,floor});
+      const {plate,width,depth,top,parts}=buildNesSwitchBoard({parent:exhibit,mat,mesh,box,floor,solderFace:photo.solderFace});
       const view={photo,group:exhibit,width,depth,surface:plate,center:surfacePoint(0,top,0)};
+      for(const [key,part] of parts)chips.set(key,{...part,view});
       views.set(photo.key,view);
       continue;
     }

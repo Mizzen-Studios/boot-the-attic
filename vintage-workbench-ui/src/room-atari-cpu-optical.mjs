@@ -1,0 +1,87 @@
+import * as THREE from './vendor/three.module.js';
+import {atariCpuCopperBits,atariCpuFingers,atariCpuParts,atariCpuSize} from './atari800-cpu-optical-data.mjs';
+
+export function decodeAtariCpuCopper(){
+ const packed=atob(atariCpuCopperBits),[width,height]=atariCpuSize;
+ const pixels=new Uint8Array(width*height);
+ let cursor=0;
+ for(let i=0;i<packed.length;){
+  let word=0,shift=0,byte;
+  do{
+   if(i>=packed.length||shift>21)throw Error('Truncated Atari processor card artwork');
+   byte=packed.charCodeAt(i++);word+=(byte&127)*2**shift;shift+=7;
+  }while(byte&128);
+  const end=cursor+(word>>1);
+  if(end<=cursor||end>pixels.length)throw Error('Invalid Atari processor card artwork run');
+  if(word&1)pixels.fill(1,cursor,end);
+  cursor=end;
+ }
+ if(cursor!==pixels.length)throw Error('Incomplete Atari processor card artwork');
+ return {pixels,width,height};
+}
+
+// A detached optical study. The surface is appearance-only, not an electrical connectivity model.
+export function addAtariCpuOptical({plate,width,depth,boardTop,parent,mesh,box,cylinder,mat,batch}){
+ const {pixels,width:w,height:h}=decodeAtariCpuCopper();
+ const geometry=new THREE.ShapeGeometry(plate.geometry.parameters.shapes,12);
+ const position=geometry.attributes.position, uv=geometry.attributes.uv;
+ for(let i=0;i<position.count;i++)uv.setXY(i,position.getX(i)/width+.5,.5-position.getY(i)/depth);
+ const rgba=new Uint8Array(pixels.length*4);rgba.fill(255);
+ for(let i=0;i<pixels.length;i++)if(!pixels[i])rgba[i*4+3]=0;
+ const map=new THREE.DataTexture(rgba,w,h,THREE.RGBAFormat);
+ map.magFilter=map.minFilter=THREE.LinearFilter;map.needsUpdate=true;
+ const material=mat('#a2a16c',{map,alphaTest:.47,roughness:.72,metalness:.1});
+ material.addEventListener('dispose',()=>map.dispose());
+ const layer=mesh(geometry,material,0,boardTop+.00006,0,parent);
+ layer.rotation.copy(plate.rotation);layer.name='atari-cpu-apparent-front-copper';
+ layer.castShadow=layer.receiveShadow=false;layer.raycast=()=>{};
+ const group=new THREE.Group();group.name='atari-cpu-fitted-parts';parent.add(group);
+ const metal=mat('#b9ad93',{roughness:.52,metalness:.4}),gold=mat('#c4a14c',{roughness:.44,metalness:.43});
+ const black=mat('#222522',{roughness:.75}), tan=mat('#b28e60',{roughness:.67}), stripe=mat('#584136',{roughness:.62});
+ const amber=mat('#bf831c',{roughness:.48}), green=mat('#2b5547',{roughness:.77});
+ const size=width/w;
+ const pt=(x,y)=>[(x/w-.5)*width,(y/h-.5)*depth];
+ function partFrame(x1,y1,x2,y2,parentFrame){
+  const [x,z]=pt(x1,y1),[u,v]=pt(x2,y2);
+  const node=new THREE.Group();node.position.set((x+u)/2,boardTop,(z+v)/2);
+  node.rotation.y=-Math.atan2(v-z,u-x);parentFrame.add(node);
+  return [node,Math.hypot(u-x,v-z)];
+ }
+ const ornamental=new THREE.Group();group.add(ornamental);
+ for(const [x1,y1,x2,y2,b] of atariCpuFingers){
+  const [node,l]=partFrame(x1,y1,x2,y2,ornamental);
+  box(l,.35*size,b*size,0,.18*size,0,gold,node);
+ }
+ for(const [ref,type,x1,y1,x2,y2,b,pins] of atariCpuParts){
+  const [node,l]=partFrame(x1,y1,x2,y2,group),d=b*size;
+  const trim=new THREE.Group();node.add(trim);
+  let body;
+  if(type==='dip'){
+   body=box(l,6*size,d,0,5*size,0,black,node);
+   for(const sign of [-1,1])for(let i=0;i<pins/2;i++){
+    const x=((i+.5)/(pins/2)-.5)*l;
+    box(l*.36/(pins/2),3*size,d*.23,x,1.5*size,sign*d*.51,metal,trim);
+   }
+  }else if(type==='trimmer'){
+   box(l*.79,1.7*size,d*.6,0,.85*size,0,metal,trim);
+   body=cylinder(d*.48,8*size,0,5.7*size,0,green,node);
+   box(d*.34,1.5*size,d*.055,0,9.45*size,0,black,trim);
+   for(let i=-1;i<=1;i++)box(l*.17,1.7*size,d*.19,i*l*.3,1.4*size,d*.37,metal,trim);
+  }else{
+   const round=(r,len,x,y,finish,p)=>{const c=cylinder(r,len,x,y,0,finish,p);c.rotation.z=Math.PI/2;return c;};
+   const radius=d*.38;
+   round(size*1.05,l*1.23,0,1.6*size,metal,trim);
+   body=round(radius,l*.66,0,radius+size,type==='resistor'?tan:type==='diode'?black:amber,node);
+   if(type==='resistor'||type==='diode'){
+    for(const off of type==='resistor'?[-.22,-.11,.11]:[.18])
+     round(radius*1.035,l*.065,off*l,radius+size,type==='resistor'?stripe:metal,trim);
+   }
+  }
+  body.name='atari-cpu-fitted-'+ref;
+  body.userData.packageProxy=type;
+  batch(trim);trim.traverse(o=>{if(o.isMesh)o.raycast=()=>{};});
+ }
+ batch(ornamental);ornamental.traverse(o=>{if(o.isMesh)o.raycast=()=>{};});
+ group.userData.scope='24 additional observed fitted bodies and 28 J101 contacts; dimensions approximate.';
+ return {layer,group};
+}

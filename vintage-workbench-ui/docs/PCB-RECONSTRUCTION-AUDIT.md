@@ -636,3 +636,43 @@ The C64 scene data is kept separate under CERN-OHL-1.2, with upstream source/ver
 ### Completeness-first scene batch
 
 This batch expands layout coverage without claiming complete original artwork. On the NES CPU-07, 89 photo-located fitted bodies replace most generic entries; a separate faint optical mask on each face is an **appearance approximation**, alongside the 15 explicitly checked rear spans. Mask gaps do not establish missing or present connections. The Spectrum Issue 4B gains 120 fitted passives and 16 DRAMs from original imagery; a more comprehensive external CAD comparison remains local-only pending reuse permission. The Atari 800 Rev F RAM card adds 12 IC bodies, 23 full visible passives, one partly seen body, 22 edge fingers and six observed trace fragments. The C64 replica view represents 215 named positions and source CAD copper on both faces with an in-preview native-source archive and licence, while measured donor portions remain distinct. The Game Boy JACK 03 is clearly detached; the seated case is unchanged. Heights, occluded bodies and incomplete original routing remain qualified in each exhibit.
+
+## Completeness-first batch: component bodies and visible trace breadth
+
+This batch prioritizes filling positions and route corridors before dimensional
+refinement. Component envelopes are approximate. Optical copper follows visible
+donor evidence, not guessed continuity; optical appearance is not a netlist.
+
+- **IBM 5150:** component-face original-photo routing across 36 manually bounded
+  corridors, preserving the 13 independently measured ISA spans. Back and
+  internal planes remain unrepresented.
+- **Atari 2600A:** Rev. 16 original-donor copper on both visible faces, with a
+  detached underside preserving five checked paths and an opaque lower EMI
+  shield. No routes inferred underneath the shield.
+- **Atari 800:** the AB612981 processor card now uses 27 fitted bodies
+  including the retained named parts, 28 measured J101 contacts, and a
+  noninteractive front optical routing pass. The installed motherboard also
+  replaces placeholder parts with 195 photo-located 3D bodies and adds
+  approximate front routing. Both rear faces remain unrepresented.
+- **NES:** the detached NES-SW-02 component face uses actual mounting and lead
+  positions with approximate 3D switches, LED/light guide, bracket and harness.
+  The separate solder face still shows only its seven observed copper regions.
+- **ZX Spectrum:** Issue 4B board has 364 apparent front copper regions with
+  the 12 previously checked fragments kept separate, plus fitted support
+  packages, socket and coil. No revision-matched rear released.
+- **C64:** upgraded nine Rev. B fitted connectors, fuse/switch assemblies and
+  headers from proxy blocks. Replica copper and placement geometry are
+  unchanged; RF internals remain unrepresented.
+
+Exact enclosure travel, part dimensions, hidden tracks and some variant-specific
+mechanical details remain open. This batch is not an all-board closure claim.
+
+### Game Boy detached DMG-CPU-06 completeness pass
+
+The fitted component exhibit models 47 visible donor bodies on the front (including four ICs, crystal, fitted cartridge/link/DC/harness connectors, volume wheel, switch, battery contacts and visible passives/filters), plus the rear display ribbon socket. The approximately positioned donor bodies are real 3D geometries. Eight major parts have the existing interactive teaching cards. The model is expressly a **DMG-CPU-06 detached study** and does not replace or imply the mounted CPU-04 board. Parts outside the motherboard, obscured body ends and unpopulated footprints are not counted. Heights, packages, through-holes and outlines are approximate; minor passives behind connectors, drill plating and the solder-side shield assembly are not claimed. The rear shield is intentionally hidden in the copper view.
+
+Component coordinates are estimates derived from [Gekkio's Game Boy Hardware Database, unit G24364283](https://gbhwdb.gekkio.fi/consoles/dmg/G24364283.html) (CC BY-SA 4.0). The placement data is made available under the same license. Component-face donor SHA-256 `ceb4a843f07671bcc70275f2d2aee54927b7bb278f3b371df19c6c48914c340e` and solder-side donor SHA-256 `0906df78fff1a43c36f040cbd53f73fe80707c6a54fb10e73983b61008f58299`. The donors are not distributed as part of the runtime.
+
+Both copper faces use [Gekkio's DMG-CPU-06 traced SVG after scans by Alex (ArcadeTV)](https://github.com/gekkio/gb-schematics/blob/032eb9c2578125b157ab88048113b2d52663b819/DMG-CPU-06/DMG-CPU-06.svg), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) and source SHA-256 `527d2cc66b8b3bf4deea930e731985b27c2767ebc3f3d66facf33c7b7dc7040c`. Converter verifies the pinned input, removes the raster layer, recolours traced SVG layers, crops to the two board faces, flips the rear into solder viewing orientation, and emits two palette PNG masks. These depict the routes from the original artist's vector study, not photos, inferred nets, measured wire gauge or continuity certification. Comparison only: [Natalie the Nerd's stripped PCB scans](https://github.com/nataliethenerd/boardscans/tree/main/DMG-CPU-06) also show the four-sided CPU fanout, two memory fanouts, large ground fill and the staggered cartridge pad geometry. No Natalie scan pixels or derivatives are used; no explicit reuse grant was found in that repository. The solid PCB clips the masks around selected physical openings, and each copper object rejects raycasts.
+
+Reproduce: `python tools/pack_dmg_cpu06_copper.py <pinned-SVG> src/teardown-pcb` (Python/Pillow and Inkscape). No raster background is retained.

@@ -101,6 +101,11 @@ room.querySelector('canvas').addEventListener('webglcontextlost',()=>window.erro
  await page.evaluate(async()=>{window.room.setMachine('nes');await window.mountTeardown()});
  await page.locator('#teardownOpen').tap();
  await page.getByRole('button',{name:'Power/reset PCB',exact:true}).tap();
+ assert.equal(await page.evaluate(()=>window.last?.view),'nes-sw-02-fitted');
+ assert.equal(await page.locator('#teardownParts > button').count(),5);
+ await page.getByRole('button',{name:'Reset switch',exact:true}).tap();
+ assert.match(await page.locator('#teardownChipInfo').textContent(),/Returns when the button is released/);
+ await page.getByRole('button',{name:'Power/reset copper',exact:true}).tap();
  assert.equal(await page.locator('#teardownParts > button').count(),0,'copper has no clickable controls');
  assert.match(await page.locator('#teardownChipInfo').textContent(),/pin 3 to reset and LED anode/);
  await snapshot(page,'mobile-nes-static-copper');
