@@ -107,6 +107,24 @@ export function addDmgCpu04Population({shape,width,depth,boardTop,parent,box,mes
  tongue.scale.z=.43;
  tongue.name='dmg-cpu04-battery-positive-tongue';
  battery.traverse(o=>{if(o.isMesh){o.raycast=()=>{};o.castShadow=false;}});
+ // Front-facing solder/test lands visible above the CPU in the same
+ // photograph; leave each centre isolated rather than assigning a net.
+ const lands=new THREE.Group();lands.name='dmg-cpu04-front-observed-lands';group.add(lands);
+ const pads=[
+  [315,59,9],[337,59,9],[359,59,9],[315,80,8],[337,80,8],[359,80,8],
+  [286,77,3],[297,81,3],[301,107,4],[315,108,4],[330,112,4],[347,101,4],
+ ];
+ const tin=mat('#b7b3a0',{metalness:.55,roughness:.40});
+ for(const [px,py,r] of pads){
+  const x=(photoU(px)-.5)*width,z=(photoV(py)-.5)*depth;
+  const radius=r*.00094*width;
+  const geo=new THREE.SphereGeometry(radius,9,6,0,Math.PI*2,0,Math.PI*.58);
+  const relief=mesh(geo,tin,x,boardTop+.0004,z,lands);
+  relief.name='dmg-cpu04-front-land-solder';
+  relief.userData.photoCentre=[px,py];
+  relief.scale.set(1,.57,1);
+  relief.raycast=()=>{};relief.castShadow=false;
+ }
  batch(details);
  const art=new THREE.ShapeGeometry(shape,12),{position,uv}=art.attributes;
  for(let i=0;i<position.count;i++){

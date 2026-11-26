@@ -4,6 +4,7 @@ import * as THREE from '../src/vendor/three.module.js';
 import {buildBoardMesh} from '../src/room-board-mesh.mjs';
 import {BOARD_PHOTOS} from '../src/room-board-photos.mjs';
 import {spectrumObservedPassives as study} from '../src/room-spectrum-observed-passives-data.mjs';
+import {spectrumLeftAxialFittings} from '../src/room-spectrum-passive-terminations-data.mjs';
 import {batchInertHardware} from '../src/loft-assets.js';
 function build(key){
  const parent=new THREE.Group(), width=.87, depth=.524, boardTop=.032;
@@ -126,4 +127,40 @@ test('major ICs follow donor positions, keep their hotspots, and do not invent c
   assert(detail.children.length<6,'decorative feet and shoulders are batched');
  }
  assert(parent.getObjectByName('spectrum-ula-visible-socket'));
+});
+
+test('left axial row replaces 30 proxy stubs with seated inert metal',()=>{
+ const {parent,width,depth,boardTop,plate}=build('spectrum');
+ const formed=parent.getObjectByName('spectrum-left-axial-fitted-terminations');
+ const [leads,feet]=formed.children;
+ assert.equal(leads.count,30);
+ assert.equal(feet.count,30);
+ assert(leads.isInstancedMesh&&feet.isInstancedMesh);
+ const proxy=parent.getObjectByName('spectrum-visible-lead');
+ assert.equal(proxy.count,2*study.population.filter(([id,type])=>type!=='ceramic'&&!spectrumLeftAxialFittings.some(([f])=>f===id)).length);
+ const a=new THREE.Matrix4(),b=new THREE.Matrix4(),tip=new THREE.Vector3(),pad=new THREE.Vector3();
+ const scale=new THREE.Vector3();
+ const ray=new THREE.Raycaster(new THREE.Vector3(0,1,0),new THREE.Vector3(0,-1,0));
+ const ids=new Set(),pips=new Set();
+ let j=0;
+ for(const [id,u,v,w,d,lx,lz,rx,rz] of spectrumLeftAxialFittings){
+  ids.add(id);
+  for(const [sign,x,z] of [[-1,lx,lz],[1,rx,rz]]){
+   pips.add(x+','+z);
+   assert(sign<0?x<u-w/2:x>u+w/2);
+   leads.getMatrixAt(j,a);feet.getMatrixAt(j++,b);
+   tip.set(1,.37,0).applyMatrix4(a);
+   pad.setFromMatrixPosition(b);
+   scale.setFromMatrixScale(b);
+   assert(Math.abs(tip.x-pad.x)<1e-7&&Math.abs(tip.z-pad.z)<1e-7);
+   assert(tip.y>boardTop&&tip.y<pad.y+scale.y*.5);
+   assert(Math.abs(pad.x-(x/960-.5)*width)<1e-7);
+   assert(Math.abs(pad.z-(z/578-.5)*depth)<1e-7);
+   ray.ray.origin.set(pad.x,1,pad.z);
+   assert(ray.intersectObject(plate).length>0);
+   assert.equal(ray.intersectObject(formed,true).length,0);
+  }
+ }
+ assert.equal(ids.size,15);
+ assert.equal(pips.size,30);
 });

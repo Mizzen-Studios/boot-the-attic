@@ -2,8 +2,9 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import * as THREE from '../src/vendor/three.module.js';
 import {buildBoardMesh} from '../src/room-board-mesh.mjs';
+import {ibmDonorPassives} from '../src/room-ibm5150-donor-passives.mjs';
 import {ibmSupportPackages,ibmObservedPassives,ibmIsaCopper} from '../src/room-ibm5150-population.mjs';
-test('places 51 support packages and 63 passives, and draws 13 inert original IBM ISA spans',()=>{
+test('places 51 support packages and 32 generic passives and 43 donor-profile passives, and draws 13 inert original IBM ISA spans',()=>{
  const width=1.1,depth=width*687/960,boardTop=.067,parent=new THREE.Group(),materials=new Set();
  const mat=(color,extra={})=>new THREE.MeshStandardMaterial({color,...extra});
  const mesh=(geometry,material,x,y,z,g)=>{
@@ -15,7 +16,24 @@ test('places 51 support packages and 63 passives, and draws 13 inert original IB
  parent.updateMatrixWorld(true);
  const parts=parent.getObjectByName('teardown-passive-components');
  assert.equal(parts.children.length,ibmObservedPassives.length);
- assert.equal(parts.children.length,63);
+ assert.equal(parts.children.length,32);
+ const fitted=parent.getObjectByName('ibm5150-donor-passive-details');
+ assert.equal(fitted.children.filter(p=>p.userData.observedPassive).length,43);
+ const bulk=fitted.children[0];
+ const fittedBounds=new THREE.Box3().setFromObject(bulk);
+ assert.ok(fittedBounds.min.y>=boardTop-1e-7&&fittedBounds.max.y>boardTop+.008);
+ assert.equal(new Set(ibmDonorPassives.map(([id])=>id)).size,43);
+ for(const [id,x,y,length,angle,kind] of ibmDonorPassives){
+  const anchor=fitted.getObjectByName('ibm5150-donor-'+id);
+  assert.equal(anchor.userData.observedPassive,kind);
+  assert.ok(Math.abs(anchor.position.x-(x/3206-.5)*width)<1e-9);
+  assert.ok(Math.abs(anchor.position.z-(y/2294-.5)*depth)<1e-9);
+  for(const [,u,v] of ibmObservedPassives)assert.ok(Math.hypot(x-u*3206,y-v*2294)>20,'must not duplicate generic passives');
+  const lookingDown=new THREE.Vector3(0,-1,0);
+  const origin=anchor.getWorldPosition(new THREE.Vector3()).add(new THREE.Vector3(0,.1,0));
+  assert.equal(new THREE.Raycaster(origin,lookingDown).intersectObject(bulk,true).length,0);
+ }
+ assert.deepEqual(ibmDonorPassives.filter(d=>d[5]==='moulded').map(d=>d[0]),['c8','c9','c5']);
  assert.ok(parts.children.every(p=>p.children.length>=2&&p.children.every(x=>x.isMesh)));
  assert.equal(ibmSupportPackages.length,51);
  assert.equal(new Set(ibmSupportPackages.map(p=>JSON.stringify(p.slice(1)))).size,51);

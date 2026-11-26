@@ -1,5 +1,6 @@
 import * as THREE from './vendor/three.module.js';
 import {atariLeftFrags} from './atari800-mainboard-left-routes.mjs';
+import {addAtariMainboardJ114,addAtariMainboardJ115} from './room-atari-mainboard-connectors.mjs';
 import {ATARI_J106} from './room-atari-keyboard.mjs';
 import {a8BoardCopper,a8BoardParts,a8BoardPixels,a8BoardSize} from './atari800-mainboard-optical-data.mjs';
 export function addAtariMainboardOptical({plate,width,depth,boardTop,parent,mesh,box,cylinder,mat,batch}){
@@ -31,8 +32,9 @@ export function addAtariMainboardOptical({plate,width,depth,boardTop,parent,mesh
  layer.castShadow=layer.receiveShadow=false;layer.raycast=()=>{};
  // The narrow left edge beside the card guide is outside the lower optical
  // mask. Give the seven clear donor ridges physical, non-pickable geometry.
+ const renderFrags=(lines,name)=>{
  const points=[],indices=[];
- for(const line of atariLeftFrags){
+ for(const line of lines){
   const base=points.length/3;
   for(let i=0;i<line.length;i++){
    const [u,v]=line[i],a=line[Math.max(0,i-1)],b=line[Math.min(i+1,line.length-1)];
@@ -45,8 +47,23 @@ export function addAtariMainboardOptical({plate,width,depth,boardTop,parent,mesh
  routes.setAttribute('position',new THREE.Float32BufferAttribute(points,3));
  routes.setIndex(indices);routes.computeVertexNormals();
  const strips=mesh(routes,mat('#6abda0',{roughness:.68,metalness:.15,side:THREE.DoubleSide}),0,0,0,parent);
- strips.name='atari-mainboard-left-edge-copper';strips.userData.observedFragments=atariLeftFrags.length;
+ strips.name=name;strips.userData.observedFragments=lines.length;
  strips.castShadow=strips.receiveShadow=false;strips.raycast=()=>{};
+ };
+ renderFrags(atariLeftFrags,'atari-mainboard-left-edge-copper');
+ // Cyan centerlines seen in donor rows 125–135 beneath the rear contact
+ // tab; stop at the socket edge rather than follow imagined hidden foil.
+ const rearTails=[
+  [[315,125],[314,131],[313,135]],[[346,125],[346,129],[344,131],[338,135]],
+  [[395,125],[395,135]],[[417,125],[418,135]],
+  [[456,125],[456,135]],[[472,125],[472,135]],
+  [[528,125],[528,135]],[[544,125],[544,135]],
+  [[607,125],[606,135]],[[622,125],[622,135]],
+  [[638,125],[637,135]],[[653,125],[653,135]],
+  [[669,125],[669,135]],[[684,125],[684,135]],
+  [[700,125],[700,135]],[[730,125],[731,135]],
+ ];
+ renderFrags(rearTails,'atari-mainboard-rear-edge-copper');
  const group=new THREE.Group();group.name='atari-mainboard-fitted-parts';parent.add(group);
  group.userData.scope={bodies:a8BoardParts.length,apparentCopperPixels:lit};
  const finish={};for(const [k,c] of Object.entries({
@@ -67,6 +84,12 @@ export function addAtariMainboardOptical({plate,width,depth,boardTop,parent,mesh
    box(l*.55,13*s,d*.04,0,16*s,d*.63,finish.inset,n);
    for(const [rows,y] of [[5,18],[4,13.5]])for(let i=0;i<rows;i++)box(3*s,1.5*s,s,(i-(rows-1)/2)*l*.09,y*s,d*.653,finish.wire,n);
   }else if(kind==='connector'){
+   if(axis==='v'&&px===854&&py===886){
+    // J115 silk is beside an observed 22-contact side-facing socket.
+    n.position.set((849/w-.5)*width,boardTop,(869/h-.5)*depth);
+    addAtariMainboardJ115({node:n,s,box,mat,finish});
+    continue;
+   }
    box(l,14*s,d,0,7*s,0,f,n);
    const keyboard=axis==='h'&&px===548&&py===1146; // Visible J106 silkscreen and connector on the donor.
    const pins=keyboard?ATARI_J106.positions:Math.round(len/9);
@@ -98,6 +121,11 @@ export function addAtariMainboardOptical({plate,width,depth,boardTop,parent,mesh
     tube(radius*1.035,l*.05,l*v,radius+s*.45,finish.stripe);
   }
  }
+ addAtariMainboardJ114({parent,width,depth,boardTop,mesh,box,mat});
+ // Leave the named contact assembly intact for inspection and tests.
+ const j115=group.getObjectByName('atari800-mainboard-j115');
+ group.remove(j115);parent.add(j115);
+ j115.traverse(o=>{if(o.isMesh)o.raycast=()=>{};});
  batch(group);group.traverse(o=>{if(o.isMesh)o.raycast=()=>{};});
  return {group,layer};
 }

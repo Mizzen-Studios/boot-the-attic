@@ -68,6 +68,64 @@ SUPPORT_SEEDS = {
 }
 
 
+# Original-revision through-hole passives: individual optical search seeds
+# from explicit front terminal projections or matched front/rear photo crops.
+# X1 includes both terminals and the two observed retaining-wire anchors.
+PASSIVE_SEEDS = {
+    'R6': ((1324, 1382), (1518, 1378)),
+    'R2': ((1211, 1747), (1397, 1744)),
+    'C41': ((3671, 740), (3674, 804)),
+    'C42': ((4076, 845), (4141, 844)),
+    'C43': ((3900, 757), (3966, 756)),
+    'C44': ((4202, 1013), (4265, 1013)),
+    'C45': ((3889, 1131), (3952, 1131)),
+    'C25': ((4223, 1422), (4323, 1418)),
+    'C-near-U3': ((4212, 1496), (4313, 1490)),
+    'C-at-WRAM': ((4028, 2084), (4030, 2172)),
+    'C32': ((3167, 1542), (3167, 1636)),
+    'C22': ((3133, 2173), (3130, 2272)),
+    'C-near-U5-left': ((2926, 1790), (2929, 1898)),
+    'C40': ((1728, 909), (1830, 906)),
+    'C37-row': ((1388, 535), (1388, 600)),
+    'C36-row': ((1337, 531), (1337, 599)),
+    'C35-row': ((1288, 531), (1287, 596)),
+    'C34-row': ((1239, 531), (1232, 600)),
+    'C33-row': ((1183, 534), (1183, 603)),
+    'C-near-P5-inner': ((1002, 1019), (1008, 1115)),
+    'C18': ((993, 1280), (1094, 1281)),
+    'C17': ((991, 1376), (1093, 1377)),
+    'C16': ((991, 1479), (1093, 1478)),
+    'C15': ((993, 1578), (1095, 1574)),
+    'C14': ((995, 1679), (1093, 1684)),
+    'C20': ((1472, 1442), (1539, 1444)),
+    'C21': ((1323, 1445), (1387, 1446)),
+    'C-near-U2': ((2155, 1863), (2153, 1958)),
+    'C5': ((1276, 2161), (1360, 2160)),
+    'C4': ((1209, 2074), (1209, 2182)),
+    'R9': ((3473, 1278), (3270, 1277)),
+    'R7': ((3473, 1330), (3269, 1332)),
+    'R8': ((3472, 1385), (3268, 1384)),
+    'R13': ((4269, 750), (4269, 956)),
+    'R12': ((4202, 752), (4204, 954)),
+    'R11': ((3939, 855), (3938, 1054)),
+    'R10': ((3870, 854), (3877, 1055)),
+    'C2': ((2077, 2075), (2066, 2259)),
+    'X1': ((3472, 723), (3471, 823), (3269, 650), (3265, 906)),
+    'R-at-ram-a': ((4281, 1991), (4284, 2195)),
+    'R-at-ram-b': ((4206, 1991), (4206, 2195)),
+    'R5': ((1248, 1257), (1248, 1463)),
+    'R1': ((1574, 1859), (1578, 2061)),
+    'FC1': ((1199, 1817), (1205, 2011)),
+    'FC2': ((1282, 1814), (1281, 2016)),
+}
+
+
+def observed_passive_row(rgb, seeds, ref):
+    # A small circle separates near-neighbor pads and clips protruding leads.
+    return observed_connector_row(rgb, seeds, (16, (110, 130, 150),
+                                  20, 6, 12, (40, 290)), ref)
+
+
 def observed_connector_row(rgb, seeds, limits, ref):
     radius, thresholds, min_pixels, drift_limit, shift_limit, pitch_range = limits
     dy, dx = np.ogrid[-radius:radius + 1, -radius:radius + 1]
@@ -169,6 +227,8 @@ def pack(rear, register):
         ]
     for ref, (*limits, rows) in (CONNECTOR_SEEDS | SUPPORT_SEEDS).items():
         groups[ref] = [observed_connector_row(rgb, row, limits, ref) for row in rows]
+    for ref, seeds in PASSIVE_SEEDS.items():
+        groups[ref] = [observed_passive_row(rgb, seeds, ref)]
     for chip, rows in groups.items():
         groups[chip] = []
         for row in rows:

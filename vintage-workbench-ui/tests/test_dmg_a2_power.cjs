@@ -20,7 +20,7 @@ test('DMG Type A2 is seated edge-on and detached faces do not replace the assemb
   assert.ok(mounted.parent.parent.visible);
   assert.ok(board.parent.visible);
   const copper=board.parent.getObjectByName('dmg-a2-observed-rear-copper');
-  assert.equal(copper.userData.segmentCount,22);
+  assert.equal(copper.userData.segmentCount,37);
   assert.equal(new THREE.Raycaster().intersectObject(copper,true).length,0);
   const assertRelief=root=>{
    const relief=root.getObjectByName('dmg-a2-solder-relief');
@@ -50,4 +50,26 @@ test('DMG Type A2 is seated edge-on and detached faces do not replace the assemb
   assert.equal(states.at(-1).view,'gameboy');
   assert.ok(board.parent.visible);
  }finally{e.api.dispose();}
+});
+
+test('A2 fitted optical bodies retain package profiles and photographed lead dress',async()=>{
+ const THREE=await import('../src/vendor/three.module.js');
+ const {buildDmgA2Power}=await import('../src/room-dmg-a2-power.mjs');
+ const parent=new THREE.Group();
+ const mat=(color,opts)=>new THREE.MeshStandardMaterial({color,...opts});
+ const mesh=(g,m,x,y,z,p)=>{const o=new THREE.Mesh(g,m);o.position.set(x,y,z);p.add(o);return o};
+ const box=(w,h,d,x,y,z,m,p)=>mesh(new THREE.BoxGeometry(w,h,d),m,x,y,z,p);
+ const cylinder=(r,h,x,y,z,m,p)=>mesh(new THREE.CylinderGeometry(r,r,h,12),m,x,y,z,p);
+ buildDmgA2Power({parent,mat,mesh,box,cylinder,batch(){},floor:0,w:.65,d:1.13,mode:'front'});
+ const fitted=parent.getObjectByName('dmg-a2-fitted-geometry');
+ const bodies=fitted.children.filter(o=>o.name.startsWith('dmg-a2-observed-front-'));
+ assert.equal(bodies.length,5);
+ assert.equal(bodies.filter(o=>o.name.endsWith('-diode')).length,3);
+ assert.ok(bodies.every(o=>o.geometry.type==='LatheGeometry'&&o.userData.photoCentre.length===2));
+ assert.equal(fitted.children.filter(o=>o.name==='dmg-a2-front-lead'&&o.geometry.type==='TubeGeometry').length,10);
+ assert.equal(fitted.children.filter(o=>o.name==='dmg-a2-front-band').length,7);
+ const copper=parent.getObjectByName('dmg-a2-observed-rear-copper');
+ assert.equal(copper.userData.segmentCount,37);
+ const hits=[];copper.traverse(o=>{if(o.isMesh)o.raycast(new THREE.Raycaster(),hits);});
+ assert.deepEqual(hits,[]);
 });

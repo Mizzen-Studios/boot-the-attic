@@ -4,6 +4,8 @@ import { c64ReplicaPlacements } from './room-c64-replica-data.mjs';
 // Commodore P/N 990439, 250407 Rev B assembly drawing sheet 7.
 const SOCKET_REFS=new Set(['U1','U2','U3','U4','U5','U7','U17','U18','U19']);
 const BOARD_W=1100, BOARD_H=575;
+const vicPlacement=c64ReplicaPlacements.find(([ref])=>ref==='U19');
+const vicPackageTop=width=>width*.0042*2.07;
 // Centers of the openings lightly quantized from the WG installed photo.
 // Central pattern uses three larger openings in lieu of the grid.
 const vicHoles=[];
@@ -32,6 +34,9 @@ export function buildC64HardwareShell({kind,width,depth,parent,mesh,box,mat}){
  const metal=mat('#b6b7af',{metalness:.47,roughness:.42});
  const lip=mat('#8a8e87',{metalness:.41,roughness:.58});
  const group=new THREE.Group();group.name=kind;parent.add(group);
+ const isVic=kind==='c64-vic-shield';
+ const cap=isVic?new THREE.Group():group;
+ if(isVic){cap.name='c64-vic-cap-251024-01';group.add(cap);}
  const points=[[xL,zT],[xR,zT],[xR,zB],[xL,zB]];
  const shape=new THREE.Shape();points.forEach(([x,z],i)=>shape[i?'lineTo':'moveTo'](x,-z));shape.closePath();
  for(const [xp,zp,r] of holes){
@@ -42,7 +47,7 @@ export function buildC64HardwareShell({kind,width,depth,parent,mesh,box,mat}){
   hole.lineTo(x(x0),-z(y1));hole.closePath();shape.holes.push(hole);
  }
  const thickness=.0018;
- const cover=mesh(new THREE.ExtrudeGeometry(shape,{depth:thickness,bevelEnabled:false,curveSegments:6}),metal,0,h,0,group);
+ const cover=mesh(new THREE.ExtrudeGeometry(shape,{depth:thickness,bevelEnabled:false,curveSegments:6}),metal,0,h,0,cap);
  cover.rotation.x=-Math.PI/2;
  cover.name=kind+'-cover';
  cover.userData.observedCover=true;
@@ -55,6 +60,33 @@ export function buildC64HardwareShell({kind,width,depth,parent,mesh,box,mat}){
  sideFrame(xR-thickness/2,zT+thickness,zB-thickness);
  sideFrame(xL+thickness/2,zT+thickness,zB-thickness);
  for(const xp of ribs)box(w*.024,.0018,d*.68,x(xp),h+thickness,(zT+zB)/2,metal,group).name=kind+'-rib';
+ let setRevealed;
+ if(isVic){
+  // The cap lifts independently from the soldered shield frame. The
+  // installed WG photo locates the roof; a Rev. B service specimen shows
+  // the thermal contact, but details beneath the WG cap are not measured.
+  const [u,v]=vicPlacement[5];
+  const cx=(u-.5)*width,cz=(v-.5)*depth;
+  const y=vicPackageTop(width);
+  const upright=box(.0018,h-y,d*.17,cx+w*.105,(h+y)/2,cz,metal,cap);
+  upright.name='c64-vic-cap-thermal-fold';
+  const contact=box(w*.105,.0018,d*.17,cx+w*.0525,y+.0009,cz,metal,cap);
+  contact.name='c64-vic-cap-thermal-contact';
+  for(const xp of [xL+thickness*2,xR-thickness*2])for(const zp of [zT+d*.19,zB-d*.19]){
+   const grip=box(thickness,.007,d*.09,xp,h-.0035,zp,lip,cap);
+   grip.name='c64-vic-cap-retainer';
+  }
+  for(const fitting of cap.children)if(fitting!==cover)fitting.raycast=()=>{};
+  setRevealed=open=>{
+   cap.position.set(open?width*.235:0,open?.117:0,open?depth*.20:0);
+   cap.userData.revealed=!!open;
+   // Don't let the detached cap mask the exposed board's hit targets.
+   cover.userData.detached=!!open;
+  };
+  setRevealed(false);
+  const cast=cover.raycast.bind(cover);
+  cover.raycast=(...args)=>{if(!cover.userData.detached)cast(...args);};
+ }
  if(kind==='c64-rf-can'){
   const fitted=new THREE.Group();fitted.name='c64-rf-visible-fittings';group.add(fitted);
   const dark=mat('#292a28',{roughness:.86});
@@ -134,7 +166,7 @@ export function buildC64HardwareShell({kind,width,depth,parent,mesh,box,mat}){
   }
   group.traverse(o=>{if(o.isMesh)o.raycast=()=>{};});
  }
- return {group,cover,top:h+thickness};
+ return {group,cover,top:h+thickness,setRevealed};
 }
 
 // The nine named socket bodies sit on the board under their fitted packages.
@@ -154,11 +186,26 @@ export function addC64PackageSockets({width,depth,boardTop,parent,box,mat,batch}
   for(const edge of [-1,1])box(span*.064,h,side*.80,edge*span*.48,h/2,0,black,a);
   if(ref==='U19'){
    const cp=mat('#303537',{roughness:.68});
-   box(span*.89,h*1.4,side*.74,0,h*1.37,0,cp,a).name='c64-vic-ii-socketed-package';
+   const body=box(span*.89,h*1.4,side*.74,0,h*1.37,0,cp,a);
+   body.name='c64-vic-ii-socketed-package';
+   body.userData.teardownChip='vic';
+   body.userData.keepUnbatched=true;
+   const leads=new THREE.InstancedMesh(new THREE.BoxGeometry(1,1,1),
+    mat('#bcb8a9',{metalness:.58,roughness:.48}),pins);
+   leads.name='c64-vic-ii-package-leads';
+   const transform=new THREE.Matrix4();
+   for(let row=0;row<2;row++)for(let i=0;i<pins/2;i++){
+    transform.makeScale(span*.026,h*.79,side*.17);
+    transform.setPosition(((i+.5)/(pins/2)-.5)*span*.85,h*.89,(row*2-1)*side*.393);
+    leads.setMatrixAt(row*pins/2+i,transform);
+   }
+   leads.instanceMatrix.needsUpdate=true;
+   leads.userData.keepUnbatched=true;
+   a.add(leads);
   }
  }
  batch(group);
- group.traverse(o=>{if(o.isMesh)o.raycast=()=>{};});
+ group.traverse(o=>{if(o.isMesh&&o.userData.teardownChip!=='vic')o.raycast=()=>{};});
  return group;
 }
 

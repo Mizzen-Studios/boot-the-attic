@@ -1,0 +1,7 @@
+# C64 250407 Rev. B VIC-II shield cap
+
+Select **VIC-II shield** in motherboard teardown to lift the perforated cap. The soldered lower frame and socketed U19 remain on the board. Selecting another part, going back to the assembly, changing exhibits or reopening the C64 restores the cap.
+
+- [Commodore service manual 314001-02, 250407-04 parts list](https://markfixesstuff.com/wp-content/uploads/2026/11/Commodore-64-Service-Manual-314001-02-Sep-1985.pdf) distinguishes the shield box (251023-01) and removable cap (251024-01). The WG A 47284 installed roof and slots retain the established optical registration in [the shield study](C64-FITTED-SHIELD-AND-SOCKET-STUDY.md).
+- [Original 250407 / artwork 251137 Rev. B specimen 86104](https://refurbished-commodore.com/c64-s-no-86104) is a separate physical comparison, not the WG donor. Its restoration shows and describes the heat-sinking cap and thermal paste on the VIC-II. The simplified fold and thermal contact represent that construction; their dimensions, exact profile and transfer compound are not inferred for WG.
+- The 40 individually spaced lead meshes, modelled in two instanced rows of 20, represent the nominal U19 DIP. Existing replica placements for U29–U32, Y1, C107/C108 and the other passives are exposed rather than duplicated. The model does not assign a regional chip marking or claim that those footprints are measured on WG. Copper is unchanged, labelled replica and non-selectable. No restoration-photo bytes are distributed.

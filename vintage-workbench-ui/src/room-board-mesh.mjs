@@ -182,11 +182,11 @@ export function buildBoardMesh({key,width,depth,regions,parent,mesh,box,cylinder
   const f=fit(region),a=new THREE.Group();if(id)a.userData.teardownChip=id;parent.add(a);a.position.set(f.x,boardTop,f.z);a.rotation.y=f.angle;
   const unit=Math.min(width,depth),b=f.w,c=f.d;let top=unit*.045;
   const detail=new THREE.Group();a.add(detail);
-  let body;
+  let body,setRevealed;
   if(key==='c64'&&id==='vic'){
    const posed=new THREE.Group();a.add(posed);posed.position.set(-f.x,0,-f.z);
    const fitted=buildC64HardwareShell({kind:'c64-vic-shield',width,depth,parent:posed,mesh,box,mat});
-   body=fitted.cover;top=fitted.top;
+   body=fitted.cover;top=fitted.top;setRevealed=fitted.setRevealed;
   }else if(key==='spectrum'&&Object.hasOwn(spectrumMajorIcs,id)){
    ({body,top}=addSpectrumMajorIc({id,point,f,unit,parent:a,detail,box,mat,black,pin}));
   }else if(key==='spectrum'&&spectrumObservedPassives.memoryBodies[id]){
@@ -383,7 +383,7 @@ export function buildBoardMesh({key,width,depth,regions,parent,mesh,box,cylinder
    const points=regionPolygon(region).map(([u,v])=>{const [x,z]=point(u,v);return new THREE.Vector3(x,boardTop+top+.004,z);});
    const material=new THREE.LineBasicMaterial({color:'#ffd77d',depthTest:false,toneMapped:false});materials.add(material);
    const backing=new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints(points),material);backing.visible=false;
-   backing.raycast=()=>{};parent.add(backing);result.set(id,{body,backing});
+   backing.raycast=()=>{};parent.add(backing);result.set(id,{body,backing,setRevealed});
    // Invisible top hit area is only used for verified multi-package bank regions.
    const target=box(b,unit*.002,c,0,top+.002,0,mat('#000',{visible:false}),a);
    target.name='teardown-region-'+id;target.userData.teardownChip=id;target.castShadow=target.receiveShadow=false;

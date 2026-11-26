@@ -163,12 +163,6 @@ export const BOARD_PHOTOS={
  source:'https://refurbished-commodore.com/c64-s-no-397220',author:'Refurbished Commodore',license:'Original 3D model from observations; no photo distributed',
  regions:{},note:'Detached PAL comparison from serial 397220. It is not a confirmed match to the fitted WG A 47284 can. The inner shield stays in place.',
  traceSummary:'The visible component-side routing is approximate and non-interactive. Concealed areas and the reverse are not inferred.',
- },{
- key:'c64-replica-solder',aspect:960/502,title:'Replica underside',
- author:'bwack and contributors',license:'CERN-OHL-1.2',solderFace:true,
- source:'/teardown-pcb/C64-REPLICA-NOTICE.md',
- regions:{},heading:'C64 Rev. B · Replica underside',note:'Detached replica comparison surface, not original WG A 47284 rear artwork or factory mounting.',
- traceSummary:'Solder-side routing is from the pinned replica, presented separately from the original-photo evidence.'
  }],
  spectrum:[{...photo('spectrum','Issue 4B',960/578,'Fernando Sáenz / AUIC Oficial','Sinclair_ZX_Spectrum_Issue_4B_Motherboard.jpg',PD,{
   cpu:[.630,.276,.682,.482],ula:[.343,.305,.387,.642],lowram:[.09,.705,.397,.841],

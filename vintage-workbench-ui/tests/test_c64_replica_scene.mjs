@@ -52,8 +52,34 @@ test('scene represents every named placement, preserves measured parts, and labe
   assert.equal(part.userData.socketPins,count);
   assert(part.children.length>=4);
  }
- assert(fitted.getObjectByName('c64-vic-ii-socketed-package'));
- const cover=chips.get('vic').body;
+ const vic=fitted.getObjectByName('c64-vic-ii-socketed-package');
+ assert.equal(vic.userData.teardownChip,'vic');
+ const leads=fitted.getObjectByName('c64-vic-ii-package-leads');
+ assert(leads.isInstancedMesh);
+ assert.equal(leads.count,40);
+ const rows=new Map(),poseLead=new THREE.Matrix4();
+ for(let i=0;i<40;i++){
+  leads.getMatrixAt(i,poseLead);
+  const loc=new THREE.Vector3().setFromMatrixPosition(poseLead);
+  if(!rows.has(loc.z))rows.set(loc.z,new Set());
+  rows.get(loc.z).add(loc.x);
+ }
+ assert.deepEqual([...rows.values()].map(p=>p.size),[20,20]);
+ const {body:cover,setRevealed}=chips.get('vic');
+ const cap=cover.parent,shield=cap.parent;
+ assert.equal(cap.name,'c64-vic-cap-251024-01');
+ assert(cap.getObjectByName('c64-vic-cap-thermal-contact'));
+ assert.equal(cap.children.filter(p=>p.name==='c64-vic-cap-retainer').length,4);
+ const closed=cap.position.clone();
+ const vicSeat=vic.getWorldPosition(new THREE.Vector3());
+ setRevealed(true);
+ assert(cap.position.y>.11&&cap.position.z>.12);
+ assert(cover.userData.detached);
+ assert.equal(shield.position.y,0,'shield frame stays seated');
+ assert(vicSeat.equals(vic.getWorldPosition(new THREE.Vector3())));
+ setRevealed(false);
+ assert(closed.equals(cap.position));
+ assert(!cover.userData.detached);
  assert.equal(cover.name,'teardown-chip-vic','VIC roof remains selectable');
  assert.equal(cover.geometry.parameters.shapes.holes.length,147);
  assert(cover.parent.children.length>=5,'perforated roof and folded walls');
@@ -146,4 +172,11 @@ test('scene represents every named placement, preserves measured parts, and labe
  const rearView=BOARD_PHOTOS.c64.find(view=>view.key==='c64-replica-solder');
  assert.equal(rearView.title,'Replica underside');
  assert.match(rearView.note,/not original/);
+});
+
+test('machine board-picker IDs are unique, including the C64 replica underside',()=>{
+ for(const [machine,photos] of Object.entries(BOARD_PHOTOS)){
+  assert.equal(new Set(photos.map(photo=>photo.key)).size,photos.length,machine);
+ }
+ assert.equal(BOARD_PHOTOS.c64.filter(photo=>photo.key==='c64-replica-solder').length,1);
 });

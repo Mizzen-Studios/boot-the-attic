@@ -736,6 +736,11 @@ export function createRoomScene(container, { onMachine = () => {}, onDisks = () 
   function emitTeardown(){
     onTeardown(teardown?{id:machine,level:teardownLevel,spec:teardown.spec,selected:selectedChip,hovered:hoveredChip,view:teardown.activeView.photo.key}:null);
   }
+  function syncChipReveal(){
+    for(const [id,part] of teardown.chips){
+      part.setRevealed?.(id===selectedChip&&part.view===teardown.activeView);
+    }
+  }
   function setTeardown(open){
     if(disposed||!!teardown===open)return;
     resetLook();
@@ -753,6 +758,7 @@ export function createRoomScene(container, { onMachine = () => {}, onDisks = () 
       showTeardownView(teardown.views.keys().next().value,false);
       teardownLevel='open';selectedChip=hoveredChip=null;teardownLift=0;
       for(const {backing} of teardown.chips.values())backing.visible=false;
+      syncChipReveal();
       teardown.setLift(reducedMotion.matches?1:0);
     }else{
       teardown.group.visible=false;teardownOriginals[machine].visible=true;
@@ -771,6 +777,7 @@ export function createRoomScene(container, { onMachine = () => {}, onDisks = () 
     showTeardownView(teardown.views.keys().next().value,false);
     selectedChip=hoveredChip=null;
     for(const {backing} of teardown.chips.values())backing.visible=false;
+    syncChipReveal();
     resetLook();teardownLevel='open';updateCamera();emitTeardown();
   }
   function showTeardownView(key,notify=true){
@@ -785,13 +792,14 @@ export function createRoomScene(container, { onMachine = () => {}, onDisks = () 
     if(machine==='dos')mainKeyboard.visible=view.photo.key!==IBM_MODEL_F_KEY;
     selectedChip=hoveredChip=null;
     for(const {backing} of teardown.chips.values())backing.visible=false;
+    syncChipReveal();
     if(notify){resetLook();teardownLevel='board';updateCamera();emitTeardown();}
   }
   function highlightTeardownChip(id,pin=false){
     if(!teardown)return;
     const next=teardown.chips.has(id)?id:null;
     if(pin&&!next||next===(pin?selectedChip:hoveredChip))return;
-    if(pin)selectedChip=next;else hoveredChip=next;
+    if(pin){selectedChip=next;syncChipReveal();}else hoveredChip=next;
     for(const [key,{backing}] of teardown.chips)backing.visible=key===(hoveredChip||selectedChip);
     emitTeardown();
   }
@@ -820,7 +828,8 @@ export function createRoomScene(container, { onMachine = () => {}, onDisks = () 
         // The removed lid is not a PCB; leave its final parked position alone.
         for(let parent=object;parent;parent=parent.parent)if(parent===teardown.lid)return ()=>{};
         const view=teardown.chips.get(chip)?.view;
-        return view&&view!==teardown.activeView?()=>selectTeardownPart(chip):focusTeardown;
+        const canReveal=teardown.chips.get(chip)?.setRevealed;
+        return (view&&view!==teardown.activeView)||canReveal?()=>selectTeardownPart(chip):focusTeardown;
       }
       return chip?()=>selectTeardownPart(chip):()=>{};
     }

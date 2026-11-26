@@ -45,3 +45,21 @@ photo. RA2 stops at its fifth fitted contact, not the offset neighboring metal.
 These are isolated, non-interactive solder bodies, not inferred routing or
 electrical pin numbers. Front and reverse optical evidence does not establish
 the location of obscured joints or the board's full connectivity.
+
+## Passive and crystal anchor relief
+
+The fitted passives now contribute **92 more independently observable contacts**
+(44 two-terminal parts, plus X1's two terminals and two retaining-wire
+anchors), for **415** solder bodies in both installed and detached views.
+This includes the distinctive five paired capacitor positions next to P4,
+the C14–C18 vertical bank, the crystal fittings, axial resistors, and FC1/FC2
+filter parts. The source is the same exact-revision rear donor. These points
+were matched against front-donor terminal projections and cropped same-board
+photos, not a generic pad field. Each seed is checked in a small optical
+window at three separate brightness thresholds; package orientation and
+approximate pitch are preserved. Existing DIP, connector and support
+coordinates are unchanged.
+
+Not a continuity map: residue, obscured copper, and uncertain pad identity
+are left unresolved. No synthetic links, vias or clickable targets were
+added. Fitting widths/heights are still illustrative.

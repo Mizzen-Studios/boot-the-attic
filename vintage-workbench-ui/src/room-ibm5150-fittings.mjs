@@ -1,4 +1,5 @@
 import * as THREE from './vendor/three.module.js';
+import {addIbm5150DonorPassives} from './room-ibm5150-donor-passives.mjs';
 
 // Optical centres from the original early planar. Image y increases leftward
 // after installation; IBM numbers slots 1–5 from left when viewed from front.
@@ -125,6 +126,7 @@ export function addIbm5150Fittings({width,depth,boardTop,parent,box,cylinder,mat
   // Omit indistinct lead positions instead of fitting a full generic DIP.
   batch(delay);
  }
+ addIbm5150DonorPassives({width,depth,boardTop,parent:base,mat,box,cylinder,batch});
  base.traverse(item=>{if(item.isMesh)item.raycast=()=>{};});
  return base;
 }

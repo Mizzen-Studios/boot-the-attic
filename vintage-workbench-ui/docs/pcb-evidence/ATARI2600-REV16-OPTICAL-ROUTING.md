@@ -33,3 +33,12 @@ Rebuild with NumPy and Pillow:
 python tools/pack_atari2600_rev16_optical_surface.py front.jpg rear.jpg src/atari2600-rev16-optical-data.mjs
 node --test tests/test_atari2600_optical.mjs
 ```
+
+The Rev. 16 underside now adds 197 observed silver relief positions (joints
+and plated lands) in one instanced 3D mesh. These were marked in the
+1000 × 598 reduction of the same solder donor, after the above registration
+and reflection, so the relief aligns with the existing optical artwork. Four
+rough diameter classes indicate relative size; they are not pad-stack
+dimensions. The stamped lower shield has a separate modelled fold; its face
+remains opaque. Neither the joints nor the lower shield are inspection
+hotspots. No concealed relief or copper is inferred.

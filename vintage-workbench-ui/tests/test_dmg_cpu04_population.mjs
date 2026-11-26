@@ -23,6 +23,12 @@ test('installed CPU-04 carries 34 unique solid photographed bodies and passive f
   assert.ok(Math.abs(part.position.y-part.geometry.parameters.height/2-boardTop)<1e-10);
   assert.ok(part.userData.photoBodyCentre.every(Number.isFinite));
  }
+ const lands=study.getObjectByName('dmg-cpu04-front-observed-lands');
+ assert.equal(lands.children.length,12);
+ assert.equal(lands.children.filter(o=>o.geometry.type==='SphereGeometry').length,12);
+ const landHits=[];lands.traverse(o=>{if(o.isMesh)o.raycast(new THREE.Raycaster(),landHits);});
+ assert.deepEqual(landHits,[]);
+ for(const land of lands.children)assert.ok(land.userData.photoCentre.every(Number.isFinite));
  const art=study.getObjectByName('dmg-cpu04-visible-optical-routes');
  assert.equal(art.geometry.parameters.shapes.holes.length,4);
  assert.equal(art.castShadow,false);

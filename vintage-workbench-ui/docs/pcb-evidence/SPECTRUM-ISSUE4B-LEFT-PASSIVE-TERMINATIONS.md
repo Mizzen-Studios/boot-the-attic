@@ -1,0 +1,5 @@
+# ZX Spectrum Issue 4B: left axial row
+
+The original [Fernando Sáenz / AUIC Issue 4B donor](https://commons.wikimedia.org/wiki/File:Sinclair_ZX_Spectrum_Issue_4B_Motherboard.jpg) (Public Domain Mark; original SHA-256 `7353106cd19f60e50dcca532f4932a610405ca0784690b32934fa382b2fad378`) shows 15 fitted axial bodies between the left edge and the video encoder. Their body centres and both visible fillet centres were read in the unrotated 960 × 578 reference frame. The row has a gap between its four upper and eleven lower parts. The upper red/clear body and the lower pink body are visibly unlike the surrounding tan resistors; these render as distinct package families without values or polarity claims.
+
+Thirty formed leads replace the low horizontal stubs on this row and seat on 30 separate fillets. Body placement and lead height are approximate. Neither row segment is connected across its gap by this model. No new copper, through-holes, hidden routes, image pixels or reference designators are inferred. The fittings are inert and share two instanced draws.

@@ -64,7 +64,7 @@ export const TEARDOWNS = {
   ]},
   c64:{name:'Commodore 64',revision:'Commodore 64 · ASSY 250407 Rev. B',size:[1.42,.65,.18],shell:'#b4a385',board:'#35663b',chips:[
     ['cpu','MOS 6510','CPU','Runs 6502-family instructions. Its built-in I/O port helps decide which ROM or RAM is visible to programs.'],
-    ['vic','VIC-II shield','Video chip underneath','The metal shield covers the VIC-II. The chip underneath draws character graphics or a bitmap and overlays hardware sprites.'],
+    ['vic','VIC-II shield','Video chip underneath','Select to lift the cap and expose the socketed VIC-II, its clock circuit and nearby passives. The cap also helps carry heat away from the chip. Positions and routing are a Rev. B replica comparison.'],
     ['sid','SID','Sound synthesizer','Makes sound with three voices, waveform controls and a filter.'],
     ['cia','6526 CIA pair','I/O and timers','Scans the keyboard and joysticks, handles ports and provides timers.'],
     ['ram','DRAM bank','Working memory','Stores the program and its working data. The VIC-II also reads graphics data from RAM.'],

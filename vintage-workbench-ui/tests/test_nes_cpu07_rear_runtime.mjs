@@ -107,7 +107,7 @@ test('guard refuses missing spans, out-of-outline points, wrong donor and covere
  assert.equal(parent.children.length,0);
 });
 
-test('the installed and detached CPU-07 reverse show 323 isolated donor solder bodies seated on laminate',()=>{
+test('the installed and detached CPU-07 reverse show 415 isolated donor solder bodies seated on laminate',()=>{
  const sourceView=board();
  for(const mounted of [true,false]){
   const parent=new THREE.Group();
@@ -115,8 +115,9 @@ test('the installed and detached CPU-07 reverse show 323 isolated donor solder b
   parent.updateMatrixWorld(true);
   const silver=parent.getObjectByName('nes-cpu07-observed-solder-relief');
   assert.ok(silver.isInstancedMesh);
-  assert.equal(silver.count,323);
-  assert.deepEqual(silver.userData.packageCounts,{U1:24,U2:20,U3:15,U4:24,U5:40,U6:40,U7:16,U8:16,U9:14,U10:16,P2:48,P4:6,P5:7,P6:5,Q1:3,Q2:3,Q3:3,X2:3,TC1:2,RA1:13,RA2:5});
+  assert.equal(silver.count,415);
+  const {packageCounts}=silver.userData;
+  assert.deepEqual(Object.fromEntries(Object.entries(packageCounts).slice(0,21)),{U1:24,U2:20,U3:15,U4:24,U5:40,U6:40,U7:16,U8:16,U9:14,U10:16,P2:48,P4:6,P5:7,P6:5,Q1:3,Q2:3,Q3:3,X2:3,TC1:2,RA1:13,RA2:5});
   assert.equal(silver.userData.teardownChip,undefined);
   const joints=[];
   for(let i=0;i<silver.count;i++){
@@ -161,7 +162,26 @@ test('the installed and detached CPU-07 reverse show 323 isolated donor solder b
    assert.ok(Math.abs(ratio-(ref==='P6'?1.62:ref==='P4'||ref==='P5'?.76:1))<1e-6);
    offset+=count;
   }
+  // Distinctive observed axial, ceramic-bank, and X1 positions are expected.
+  const passiveRefs=['R6','R2','C41','C42','C43','C44','C45','C25','C-near-U3','C-at-WRAM','C32','C22','C-near-U5-left','C40','C37-row','C36-row','C35-row','C34-row','C33-row','C-near-P5-inner','C18','C17','C16','C15','C14','C20','C21','C-near-U2','C5','C4','R9','R7','R8','R13','R12','R11','R10','C2','X1','R-at-ram-a','R-at-ram-b','R5','R1','FC1','FC2'];
+  assert.deepEqual(Object.keys(packageCounts).slice(21),passiveRefs);
+  const passiveCentres=new Map();
+  for(const ref of passiveRefs){
+   const count=ref==='X1'?4:2;
+   assert.equal(packageCounts[ref],count);
+   passiveCentres.set(ref,joints.slice(offset,offset+count));
+   const pitch=joints[offset].distanceTo(joints[offset+1]);
+   assert.ok(pitch>.007&&pitch<.043,ref+' observed first terminal pair');
+   offset+=count;
+  }
   assert.equal(offset,joints.length);
+  const [x1a,x1b,x1c,x1d]=passiveCentres.get('X1');
+  assert.ok(Math.abs(x1a.x-x1b.x)<.003&&Math.abs(x1c.x-x1d.x)<.003);
+  assert.ok(Math.abs(x1a.x-x1c.x)>.025,'separate X1 leads and strap anchors');
+  for(const ref of ['C33-row','C34-row','C35-row','C36-row','C37-row']){
+   const [a,b]=passiveCentres.get(ref);
+   assert.ok(Math.abs(a.x-b.x)<.003&&Math.abs(a.z-b.z)>.008,ref+' fitted pair');
+  }
   for(let i=0;i<joints.length;i++)for(let j=0;j<i;j++)
    assert.ok(joints[i].distanceToSquared(joints[j])>.005**2,'no duplicate or overlapping solder bodies');
   assert.equal(Math.abs(joints[0].x-joints[19].x)>.10,true);

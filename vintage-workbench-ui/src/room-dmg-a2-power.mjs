@@ -39,6 +39,23 @@ const routes=[
  [6,[[105,361],[105,391],[107,415]]],
  [6,[[201,364],[201,411],[196,423],[186,435]]],
  [6,[[199,755],[200,732],[208,722],[243,721]]],
+ // Exact-donor follow-up, registered from dark copper-shaped corridors on
+ // the exposed solder face. Gaps at package shadows are intentional.
+ [7,[[56,153],[56,202],[67,221],[90,221]]],
+ [7,[[70,273],[70,311],[76,330]]],
+ [6,[[124,266],[149,282],[162,296]]],
+ [6,[[146,306],[155,314],[156,327]]],
+ [8,[[210,327],[210,315],[225,302],[244,286],[246,246]]],
+ [6,[[111,365],[111,432],[116,437]]],
+ [7,[[205,361],[205,434],[197,451],[196,467]]],
+ [7,[[220,471],[231,485],[245,503],[249,518]]],
+ [7,[[81,514],[102,514],[118,521],[132,526]]],
+ [7,[[204,527],[204,556],[196,575]]],
+ [7,[[124,655],[135,644],[147,636]]],
+ [8,[[102,710],[127,712],[144,706],[156,693],[160,679],[161,659]]],
+ [8,[[128,731],[145,726],[160,714],[167,700],[171,679]]],
+ [7,[[98,854],[110,878],[109,917]]],
+ [8,[[64,946],[64,1029],[77,1047],[92,1047]]],
 ];
 // Exposed ends read directly from Gekkio's Type A2 solder-face photo
 // (308 × 1104 px). Tuples contain base and visible tip, not a net map.
@@ -129,15 +146,36 @@ export function buildDmgA2Power({parent,mesh,box,cylinder,mat,batch,floor,w,d,mo
  cyl(tx,tz,.020,.0012,T/2+.0236,'dark');
  const cap=cyl(cx,cz,.019,.023,T/2+.0115,'dark',parent);
  cyl(cx,cz,.016,.002,T/2+.024,'tin');
- for(const [x,z,r,h,colour] of [[107,47,.0065,.018,'green'],[110,352,.0054,.014,'amber'],[113,407,.0062,.013,'red'],[115,481,.0053,.017,'amber'],[116,542,.0044,.017,'dark']]){
+ // Shape the five individually observed front bodies, not just their
+ // centres. Colour bands reproduce appearance, not component value.
+ const fired=mat('#9c1829',{roughness:.26});
+ const glass=mat('#ad502e',{roughness:.32});
+ const bands={purple:mat('#674c57'),black:mat('#222925'),gold:mat('#c4a264',{metalness:.43}),blue:mat('#557e9a')};
+ function axial(x,z,r,span,kind,marks=[]){
   const [a,bv]=front(x,z);
   const centre=T/2+r;
-  cyl(a,bv,r,h,centre,colour).rotation.z=Math.PI/2;
+  const material=kind==='resistor'?m.green:kind==='bead'?fired:glass;
+  const profile=kind==='bead'?[[0,-.50],[.65,-.48],[.94,-.26],[1,0],[.94,.25],[.66,.47],[0,.50]]:
+    [[0,-.50],[.52,-.50],[.82,-.42],[1,-.28],[1,.28],[.82,.42],[.52,.50],[0,.50]];
+  const part=mesh(new THREE.LatheGeometry(profile.map(([radius,p])=>new THREE.Vector2(radius*r,p*span)),16),material,a,centre,bv,g);
+  part.rotation.z=Math.PI/2;
+  part.name='dmg-a2-observed-front-'+kind;
+  part.userData.photoCentre=[x,z];
+  for(const [offset,colour] of marks){
+   const ring=mesh(new THREE.CylinderGeometry(r*1.018,r*1.018,.0019,16,1,true),bands[colour],a+offset*span,centre,bv,g);
+   ring.rotation.z=Math.PI/2;ring.name='dmg-a2-front-band';
+  }
   for(const sign of [-1,1]) {
-   cyl(a+sign*(h/2+.003),bv,.0012,.007,centre,'tin').rotation.z=Math.PI/2;
-   cyl(a+sign*(h/2+.006),bv,.0012,r,T/2+r/2,'tin');
+   const from=new THREE.Vector3(a+sign*span*.45,centre,bv),to=new THREE.Vector3(a+sign*(span*.50+.010),T/2+.0006,bv+.0012);
+   const control=from.clone().lerp(to,.72);control.y=centre-.0005;
+   mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([from,control,to]),8,.001,5),m.tin,0,0,0,g).name='dmg-a2-front-lead';
   }
  }
+ axial(107,47,.0065,.020,'resistor',[[-.27,'purple'],[-.08,'black'],[.08,'black'],[.26,'gold']]);
+ axial(110,352,.0051,.013,'diode',[[-.21,'blue']]);
+ axial(113,407,.0068,.016,'bead');
+ axial(115,481,.0042,.019,'diode',[[-.23,'black']]);
+ axial(116,542,.0035,.012,'diode',[[-.20,'black']]);
  const j1=new THREE.Group(); j1.name='dmg-a2-j1-harness';parent.add(j1);
  for(const [i,colour] of [0x99382d,0x53564c,0x4b6849,0x587f5d].entries()){
   const [a,bv]=p(102,942+i*40);

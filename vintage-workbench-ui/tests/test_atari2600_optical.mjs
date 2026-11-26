@@ -50,3 +50,31 @@ test('turn-over retains five downward-facing paths plus an opaque shield, all in
  let disposed=false;top.material.map.addEventListener('dispose',()=>{disposed=true;});
  top.material.dispose();assert.ok(disposed);
 });
+test('visible solder relief matches its registered physical position and cannot consume taps',()=>{
+ const parent=new THREE.Group(),sourceView=makePlate();
+ buildAtari2600RearView({sourceView,parent,mesh,mat,box,floor:.02});
+ const relief=parent.getObjectByName('atari2600-rev16-observed-solder-relief');
+ const fold=parent.getObjectByName('atari2600-rev16-lower-emi-shield-fold');
+ assert.ok(relief.isInstancedMesh);
+ assert.equal(relief.count,197);
+ const matrix=new THREE.Matrix4(),position=new THREE.Vector3();
+ const coords=new Set();
+ for(let i=0;i<relief.count;i++){
+  relief.getMatrixAt(i,matrix);
+  position.setFromMatrixPosition(matrix);
+  if(i===0){
+   assert.ok(Math.abs(position.x-(376/1000-.5))<1e-6);
+   assert.ok(Math.abs(position.z-(78/598-.5)*sourceView.depth)<1e-6);
+  }
+  assert.ok(position.y<0);
+  assert.ok(Math.abs(position.x)>.205 || position.z<-.25*sourceView.depth || position.z>.40*sourceView.depth,
+   'do not put inferred joints beneath the fitted shield');
+  coords.add(position.toArray().join(','));
+ }
+ assert.equal(coords.size,relief.count);
+ for(const item of [relief,fold]){
+  const hits=[];
+  item.raycast(new THREE.Raycaster(),hits);
+  assert.deepEqual(hits,[]);
+ }
+});
