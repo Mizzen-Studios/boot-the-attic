@@ -38,7 +38,7 @@ const packages={
  atari:{pokey:40,pia:40,slots:'cardstack',cart:'twoslots'},
  'atari-cpu':{antic:40,gtia:40,cpu:40},
  'atari-ram':{ram:[8,16]},
- atari2600:{cpu:28,tia:40,riot:40,cart:'vcs24'},
+ atari2600:{cpu:28,tia:40,riot:40,r234:'r234',cart:'vcs24'},
 };
 const boardColor={nes:'#256b4d',gameboy:'#326747','gameboy-lcd':'#507347',c64:'#255443',spectrum:'#3b4940',dos:'#2c674e',atari:'#256855','atari-cpu':'#46774e','atari-ram':'#537749',atari2600:'#1e8e77'};
 // Additional landmarks traced directly from the photo. Format: [family, bounds].
@@ -112,7 +112,22 @@ export function buildBoardMesh({key,width,depth,regions,parent,mesh,box,cylinder
   const unit=Math.min(width,depth),b=f.w,c=f.d;let top=unit*.045;
   const detail=new THREE.Group();a.add(detail);
   let body;
-  if(descriptor==='speaker'||descriptor==='knob'||descriptor==='cap'){
+  if(descriptor==='r234'){
+   const radius=b*.37, length=c*.52;
+   top=radius*2.25;
+   const lay=(object)=>{object.rotation.x=Math.PI/2;return object;};
+   for(const sign of [-1,1]){
+    const z=sign*c*.424;
+    cylinder(b*.27,.0008,0,.0004,z,pin,detail);
+    lay(cylinder(radius*.18,c*.22,0,top*.52,sign*c*.34,pin,detail));
+    cylinder(radius*.18,top*.50,0,top*.26,z,pin,detail);
+   }
+   body=lay(cylinder(radius,length,0,top*.53,0,mat('#ddbd8c',{roughness:.67}),a));
+   for(const [i,color] of ['#747783','#bd3038','#794020','#aa8a42'].entries()){
+    const z=[-.31,-.12,.07,.34][i]*length;
+    lay(cylinder(radius*1.015,length*.085,0,top*.53,z,mat(color),detail));
+   }
+  }else if(descriptor==='speaker'||descriptor==='knob'||descriptor==='cap'){
    const radius=Math.min(b,c)*.48;top=unit*(descriptor==='cap'?.09:.067);
    body=cylinder(radius,top,0,top/2,0,descriptor==='cap'?shield:black,a);
    cylinder(radius*.62,top*.07,0,top*1.02,0,descriptor==='speaker'?metal:black,detail);

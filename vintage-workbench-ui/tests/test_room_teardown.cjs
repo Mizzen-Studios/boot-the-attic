@@ -109,6 +109,15 @@ const assert=require('node:assert/strict');
     assert.ok(plate.geometry.isBufferGeometry&&plate.geometry.parameters.options.depth>0,'PCB is an extruded 3D solid');
     assert.equal(plate.material.map,null,'PCB does not render a photograph');
     assert.ok(Math.abs(plate.userData.photoAspect-view.aspect)<1e-10);
+    if(view.key==='nes-sw-02'){
+     assert.equal(plate.geometry.parameters.shapes.holes.length,15);
+     assert.equal(plate.parent.children.filter(n=>n.name==='nes-switch-rear-copper').length,7);
+     const support=plate.parent.children.filter(n=>n.name==='nes-switch-display-cradle');
+     assert.equal(support.length,2);
+     for(const stand of support){
+      assert.ok(Math.abs(stand.position.y+stand.geometry.parameters.height/2-plate.position.y)<1e-8);
+     }
+    }
     for(const [key,region] of Object.entries(view.regions)){
      const part=changes.at(-1).spec.chips.find(row=>row[0]===key);
      assert.ok(part?.[3].length>30,key+' explained');

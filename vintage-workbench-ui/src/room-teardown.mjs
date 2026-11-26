@@ -3,6 +3,7 @@ import * as THREE from './vendor/three.module.js';
 import { BOARD_PHOTOS } from './room-board-photos.mjs';
 import { buildTeardownCase, buildRemovedCover } from './room-teardown-case.mjs';
 import { buildBoardMesh } from './room-board-mesh.mjs';
+import { buildNesSwitchBoard } from './room-nes-switch.mjs';
 
 /** Chip explanations for the photographed board revisions. */
 export const TEARDOWNS = {
@@ -59,6 +60,7 @@ export const TEARDOWNS = {
     ['cpu','MOS 6507','CPU','Runs 6502-family instructions. The game must time its writes to the video chip as the TV draws each scanline.'],
     ['tia','TIA','Video and sound','Creates the TV picture and sound, detects collisions and reads some controller signals.'],
     ['riot','MOS 6532 RIOT','RAM, I/O and timer','Provides 128 bytes of RAM, a timer and digital I/O for joysticks and console switches.'],
+    ['r234','R234 · 820 Ω','TIA blanking resistor','The Rev. 16 board has this resistor between TIA pins 6 and 9. It is the grey, red, brown and gold axial part beside the TIA.'],
     ['cart','Cartridge connector','Game connection','Connects the cartridge ROM and any extra cartridge hardware to the console.'],
   ]},
 };
@@ -94,6 +96,12 @@ export function buildTeardownBoard({id,original,box,roundBox,cylinder,mesh,mat,m
   const views=new Map(),chips=new Map();
   for(const photo of BOARD_PHOTOS[id]){
     const exhibit=new THREE.Group();board.add(exhibit);exhibit.visible=false;
+    if(photo.key==='nes-sw-02'){
+      exhibit.position.set(-.19,0,.115);
+      const {plate,width,depth,top}=buildNesSwitchBoard({parent:exhibit,mat,mesh,box,floor});
+      views.set(photo.key,{photo,group:exhibit,width,depth,surface:plate,center:surfacePoint(0,top,0)});
+      continue;
+    }
     // The hand-held reference includes the disconnected power/audio boards
     // and the Atari photo includes white margins. Fit the occupied extents,
     // not the raw image, preserving the photographed relative dimensions.

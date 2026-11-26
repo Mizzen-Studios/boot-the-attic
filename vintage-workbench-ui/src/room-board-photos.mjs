@@ -11,7 +11,11 @@ export const BOARD_PHOTOS={
  nes:[photo('nes','NES-CPU-07',960/700,evan,'Nintendo-NES-Mk1-Motherboard-Top.jpg',PD,{
   cpu:[.073,.386,.301,.466],ppu:[.408,.311,.641,.389],ram:[.14,.554,.30,.596],
   vram:[.409,.57,.545,.607],expansion:[.199,.174,.512,.263],cart:[.065,.671,.652,.795],
- })],
+ }),{
+  key:'nes-sw-02',aspect:2.332241943822161,title:'Power/reset PCB',author:'deiol / NES-PCB',license:'GPL-3.0',
+  source:'https://github.com/deiol/NES-PCB/tree/0d014476acfeefaa9e0e9559e2c1207f99e02d09/Images',
+  regions:{},note:'NES-SW-02 · Rear copper and 15 openings reconstructed from original scans. Shown on a cradle; fitted switches, plating and exact thickness are not modelled.',
+ }],
  gameboy:[
   photo('gameboy','DMG-CPU-04 mainboard',500/820,evan,'Nintendo-Game-Boy-Original-Motherboard-1-Top.jpg',PD,{
    cpu:[.33,.162,.565,.262],vram:[.649,.129,.761,.236],wram:[.604,.308,.787,.361],amp:[.808,.270,.886,.316],
@@ -45,7 +49,7 @@ export const BOARD_PHOTOS={
   }),
  ],
  atari2600:[photo('atari2600','Atari 2600 four-switch Rev. 16',960/574,evan,'Atari-2600-Four-Switch-Motherboard-Flat.jpg',PD,{
-  cpu:[.393,.638,.541,.725],tia:[.346,.783,.541,.857],riot:[.383,.512,.623,.574],cart:[.324,.313,.673,.495],
+  cpu:[.393,.638,.541,.725],tia:[.346,.783,.541,.857],riot:[.383,.512,.623,.574],r234:[.552,.778,.567,.873],cart:[.324,.313,.673,.495],
  })],
 };
 

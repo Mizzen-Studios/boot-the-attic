@@ -9,6 +9,8 @@ module.exports=async function loadSceneHarness(check=assert.ok){
   const photoSource=fs.readFileSync(path.join(root,'src/room-board-photos.mjs'),'utf8').replace(/^export /gm,'');
   const boardSurface=fs.readFileSync(path.join(root,'src/room-board-surface.mjs'),'utf8').replace(/^import .*;\n/gm,'').replace(/^export /gm,'');
   const boardMesh=fs.readFileSync(path.join(root,'src/room-board-mesh.mjs'),'utf8').replace(/^import .*;\n/gm,'').replace(/^export /gm,'');
+  const switchShape=fs.readFileSync(path.join(root,'src/nes-switch-shape.mjs'),'utf8').replace(/^export /gm,'');
+  const switchBoard=fs.readFileSync(path.join(root,'src/room-nes-switch.mjs'),'utf8').replace(/^import .*;\n/gm,'').replace(/^export /gm,'');
   const caseSource=fs.readFileSync(path.join(root,'src/room-teardown-case.mjs'),'utf8').replace(/^import .*;\n/gm,'').replace(/^export /gm,'');
   const teardownSource = fs.readFileSync(path.join(root,'src/room-teardown.mjs'),'utf8').replace(/^import .*;\n/gm,'').replace(/^export /gm,'');
   const source = fs.readFileSync(path.join(root, 'src/room-scene.js'), 'utf8')
@@ -48,12 +50,12 @@ module.exports=async function loadSceneHarness(check=assert.ok){
     const container = { clientWidth: width, clientHeight: height, children: [], appendChild(c) { this.children.push(c); } };
     const queuedPhotos=[];
     const document = { createElement(tag) { if(tag==='img')return {set src(value){this.loaded=value;if(options.delayPhotos)queuedPhotos.push(this);else this.onload?.();}}; assert.equal(tag, 'canvas'); return canvas(); } };
-    const context = vm.createContext({ ATARI800_MACHINE_KEYS:atariMedia.ATARI800_MACHINE_KEYS,C64_KEYS:c64Format.C64_KEYS,SPECTRUM_KEYS:spectrumFormat.SPECTRUM_KEYS,C64_WIDTH:c64Format.C64_WIDTH, C64_HEIGHT:c64Format.C64_HEIGHT, THREE: { ...THREE, WebGLRenderer: Renderer }, document,
+    const context = vm.createContext({ atob, ATARI800_MACHINE_KEYS:atariMedia.ATARI800_MACHINE_KEYS,C64_KEYS:c64Format.C64_KEYS,SPECTRUM_KEYS:spectrumFormat.SPECTRUM_KEYS,C64_WIDTH:c64Format.C64_WIDTH, C64_HEIGHT:c64Format.C64_HEIGHT, THREE: { ...THREE, WebGLRenderer: Renderer }, document,
       window: { devicePixelRatio: 3, matchMedia: query => query.includes('prefers-reduced-motion') ? media : {matches:!!options.compact}, addEventListener:(type,fn)=>windowListeners.set(type,fn), removeEventListener:(type,fn)=>{if(windowListeners.get(type)===fn)windowListeners.delete(type);} },
       ResizeObserver: options.noResizeObserver ? undefined : class { constructor(fn) { this.callback = fn; observer = this; } observe(c) { this.target = c; } disconnect() { this.disconnected = true; } },
       requestAnimationFrame(fn) { const id = ++rafId; callbacks.set(id, fn); return id; },
       cancelAnimationFrame(id) { callbacks.delete(id); }, console });
-    vm.runInContext(assetSource+'\n'+pointerSource+'\n'+photoSource+'\n'+boardSurface+'\n'+boardMesh+'\n'+caseSource+'\n'+teardownSource+'\n'+source, context, { filename: 'src/room-scene.js' });
+    vm.runInContext(assetSource+'\n'+pointerSource+'\n'+photoSource+'\n'+boardSurface+'\n'+boardMesh+'\n'+caseSource+'\n'+switchShape+'\n'+switchBoard+'\n'+teardownSource+'\n'+source, context, { filename: 'src/room-scene.js' });
     const selected = [], disks = [], screens = [], layouts=[], workbenches=[], errors=[], physicalKeys=[], physicalActions=[], backgrounds=[], decorations=[], controls=[];
     // The application consumes a projection for the current frame, not a replay.
     // Keeping every native-control array across spring-settle frames makes this

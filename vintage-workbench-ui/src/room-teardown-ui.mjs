@@ -21,7 +21,8 @@ export function bindRoomTeardown({document:doc,getScene,getMachine,beforeOpen}){
       returnFocus=doc.activeElement===$('viewport')?$('viewport'):$('roomControlsOpen');
     }
     $('teardownTitle').textContent=next.spec.revision;
-    const catalog=BOARD_PHOTOS[next.id],reference=catalog.find(p=>p.key===next.view)||catalog[0];
+    const flat=!getScene();
+    const catalog=flat?BOARD_PHOTOS[next.id].filter(item=>item.asset):BOARD_PHOTOS[next.id],reference=catalog.find(p=>p.key===next.view)||catalog[0];
     const rebuild=was?.id!==next.id,switched=rebuild||was.view!==next.view;
     if(rebuild){
       const manual=$('teardownManual'),reference=BOARD_REFERENCES[next.id];
@@ -42,10 +43,9 @@ export function bindRoomTeardown({document:doc,getScene,getMachine,beforeOpen}){
       credit.href=reference.source;credit.textContent=reference.author+' · '+reference.license;
       for(const [id,button] of viewButtons)button.setAttribute('aria-pressed',String(id===reference.key));
     }
-    const flat=!getScene();
     $('teardownPhotoStatus').textContent=flat
       ?'3D is unavailable here. Browse components or open the credited reference.'
-      :'3D reconstruction. Hidden assemblies are omitted; heights are approximate.';
+      :reference.note||'3D reconstruction. Hidden assemblies are omitted; heights are approximate.';
     zoom.hidden=next.level==='board'||flat;
     if(switched){
       list.replaceChildren();parts.clear();
@@ -58,7 +58,7 @@ export function bindRoomTeardown({document:doc,getScene,getMachine,beforeOpen}){
     }
     const item=next.spec.chips.find(([id])=>id===(next.hovered||next.selected));
     $('teardownChipName').textContent=item?item[2]:'';
-    $('teardownChipInfo').textContent=item?item[3]:(flat?'Choose a component to see what it does.':next.level==='open'?'Click the board for a closer look, or choose a component.':'Hover, tap or choose a component to see what it does.');
+    $('teardownChipInfo').textContent=item?item[3]:(reference.note&&!flat?'Inspect the rear traces and mounting holes. Select NES-CPU-07 to return to the mainboard.':flat?'Choose a component to see what it does.':next.level==='open'?'Click the board for a closer look, or choose a component.':'Hover, tap or choose a component to see what it does.');
     for(const [id,button] of parts){
       button.setAttribute('aria-pressed',String(id===next.selected));
       button.classList.toggle('teardown-hover',id===next.hovered);
