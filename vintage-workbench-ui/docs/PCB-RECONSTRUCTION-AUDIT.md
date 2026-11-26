@@ -390,3 +390,17 @@ Pinned Game Boy front photo SHA-256 `128c08dfa35fae6acf9c7de5419ccb085e3dc6199bd
 The [Mouse Bite Labs v2.1 replacement](https://github.com/MouseBiteLabs/Game-Boy-DMG-Color/tree/main/DMGC-HDP-01) reuses the original jack. Read only its `DMG_HP` package for scale, pinned board blob `b457747dcc67488474b16cbdc54c7ea0305d7276`. Across three original closed slots and two original locator holes, leaving one out at a time gives 25.151–25.326 px/mm in the explicitly downsampled 1000 px composite frame and up to 4.90 px held-out error. The two lower tabs open to the edge on the original, so replacement milling and outline dimensions cannot substitute for them. Do not use the replacement's component values or routing.
 
 Nintendo's [Game Boy service manual](https://markfixesstuff.com/wp-content/uploads/2026/11/Nintendo-Game-Boy-Technical-Manual-World-Class-Service.pdf) distinguishes populated assembly 18395 from PCB 18396, jack 18400, two 100 µF 6.3 V capacitors, three 3.3 µH chokes and harness 18399. It is a check on installed components/harness, not original copper artwork. Original maximum body dimensions, plated-slot details, board thickness and chassis-mounted clearance are still unresolved. This pass does not render a mesh or change the protected preview. No source image or third-party CAD is distributed.
+
+### JACK 03: rear copper mesh proof
+
+The [optical exporter](../tools/export_dmg_jack_03.py) now turns Gekkio's pinned JACK 03 SVG into a 3D-ready rear layer. It ignores the background photograph, applies the source SVG transform/winding, and checks the 19 previously mapped samples across the nine source copper groups. It clips copper to the observed laminate outline and openings, then checks that the exported rings still comprise nine distinct connected islands. The study retains 20 enclosed openings and the two tabs cut into the lower edge, plus the side notch. Opening contours and scale are estimates from the registered optics; the 1.6 mm solid thickness is a visual proxy, not a measurement. There are no invented front traces, plated walls, mask details, fitted components or chassis mounts in this file.
+
+From `vintage-workbench-ui`, with Python `svgpathtools` and Shapely installed:
+
+```sh
+python tools/export_dmg_jack_03.py /path/to/DMG-JACK-03.svg > /tmp/jack03-contours.json
+node tools/build_pcb_mesh.mjs /tmp/jack03-contours.json /tmp/jack03.glb
+node --test tests/test_build_pcb_mesh.mjs
+```
+
+Use [Gekkio's pinned original drawing](https://github.com/Gekkio/gb-schematics/blob/032eb9c2578125b157ab88048113b2d52663b819/DMG-JACK/DMG-JACK-03.svg), SHA-256 `2064da2a734cb52ede6f0c6de3dc5296f1abc5fd28558db51da139b0c8e91e3f`. The derived copper geometry carries Gekkio attribution and [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) in the mesh metadata. No original image is distributed. The proof generated a 162,544-byte two-mesh GLB, SHA-256 `1b5c6b4124fbc0fb33d040d7ecc5f112741470504608924ed2915990a753aa21`, with 2,636 laminate triangles and 1,020 copper triangles. Repeated exports and the existing C64/Spectrum outputs were byte-identical; the resulting GLB was imported and rendered in Blender. This is an offline proof, not a deployed preview change or a verified assembled board.

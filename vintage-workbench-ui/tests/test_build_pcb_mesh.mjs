@@ -68,3 +68,23 @@ test('refuses a hole extending beyond its contour rather than exporting lost geo
   data.surfaces.body[0][1] = square(9800000, 10300000);
   assert.throws(() => build(data), /Triangulated area mismatch/);
 });
+
+test('optical study emits only observed rear copper with attribution', () => {
+  const cad = input();
+  const data = { ...cad, schema: 'pcb-optical-contours-v1',
+    opticalScope: 'Optical study; no front copper', opticalCredit: 'Optical source author',
+    opticalSource: 'https://example.com/rear.svg',
+    opticalLicense: 'https://creativecommons.org/licenses/by/4.0/',
+    surfaces: { body: cad.surfaces.body, backCopper: cad.surfaces.backCopper } };
+  const proof = build(data);
+  const { json } = decode(proof);
+  assert.deepEqual(json.meshes.map(mesh=>mesh.name), ['body','backCopper']);
+  assert.equal(json.extras.modelScope, data.opticalScope);
+  assert.equal(json.asset.copyright, data.opticalCredit);
+  assert.equal(json.extras.source, data.opticalSource);
+  assert.equal(json.extras.license, data.opticalLicense);
+  assert.ok(proof.glb.equals(build(data).glb));
+  assert.throws(() => build({...data, opticalCredit:''}), /require provenance/);
+  assert.throws(() => build({...data, surfaces:cad.surfaces}), /exactly the observed rear copper/);
+  assert.throws(() => build({...data, schema:cad.schema}), /Missing frontCopper/);
+});

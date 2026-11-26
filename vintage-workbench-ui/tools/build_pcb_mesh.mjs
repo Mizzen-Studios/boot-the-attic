@@ -105,17 +105,28 @@ function chunk(content, type) {
 }
 
 export function build(data) {
-  if (data?.schema !== 'pcb-contours-v1' || data.coordinateUnit !== 'nm'
+  const optical = data?.schema === 'pcb-optical-contours-v1';
+  if ((!optical && data?.schema !== 'pcb-contours-v1') || data.coordinateUnit !== 'nm'
     || !Number.isSafeInteger(data.thicknessNm) || data.thicknessNm <= 0 || data.thicknessNm > 1e7
     || !Number.isSafeInteger(data.curveToleranceNm) || data.curveToleranceNm <= 0 || data.curveToleranceNm > 50000
     || !/^[0-9a-f]{64}$/.test(data.sourceSha256 ?? '') || !data.surfaces) throw Error('Unsupported input');
+  if (optical && (typeof data.opticalScope !== 'string' || !data.opticalScope.trim()
+    || ![data.opticalCredit, data.opticalSource, data.opticalLicense].every(s => typeof s === 'string' && s.trim())
+    || Object.keys(data.surfaces).sort().join(',') !== 'backCopper,body')) {
+    throw Error('Optical studies require provenance, a scope note and exactly the observed rear copper and laminate');
+  }
   polygonRings(data.surfaces.body?.[0], 0, 0);
   const [ox, oy] = data.surfaces.body[0][0][0];
   const gltf = { asset: { version: '2.0', generator: 'Boot the Attic PCB mesh proof' }, scene: 0,
     scenes: [{ nodes: [] }], nodes: [], meshes: [], materials: [], accessors: [], bufferViews: [],
     extras: { sourceSha256: data.sourceSha256, curveToleranceNm: data.curveToleranceNm,
       cadOriginNm: [ox, oy],
-      modelScope: 'Unfitted bare-board geometry from CAD; not an original-hardware certification' } };
+      modelScope: optical ? data.opticalScope
+        : 'Unfitted bare-board geometry from CAD; not an original-hardware certification' } };
+  if (optical) {
+    gltf.asset.copyright = data.opticalCredit;
+    Object.assign(gltf.extras, { source: data.opticalSource, license: data.opticalLicense });
+  }
   const binaries = [], report = {};
   let byteLength = 0;
   function accessor(input, integer, type, range = {}) {
@@ -133,6 +144,7 @@ export function build(data) {
       count: input.length / (type === 'SCALAR' ? 1 : 3), type, ...range }) - 1;
   }
   for (const [kind, baseColorFactor] of Object.entries(SURFACES)) {
+    if (optical && kind !== 'body' && kind !== 'backCopper') continue;
     const g = geometry(data.surfaces[kind], kind, data.thicknessNm / NM_PER_METRE,
       ox, oy);
     const bounds = bounds3(g.positions);
