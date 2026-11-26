@@ -62,6 +62,11 @@
 .immersive-room .modern-workbench.ide-compact>:is(#kiroPanel,.creation-guide){grid-column:1;grid-row:3;border-left:0;overflow:auto;padding:12px}.modern-workbench.ide-compact .ide-statusbar{grid-column:1;grid-row:4;gap:10px;padding:0 8px;min-height:28px}.modern-workbench.ide-compact .ide-statusbar #ideLanguage,.modern-workbench.ide-compact .ide-statusbar>span:last-child{display:none}.immersive-room .modern-workbench.ide-compact>#status{grid-column:1;grid-row:5;max-height:56px;min-height:32px;font-size:11px}
 .modern-workbench.ide-compact .ide-toolbar{padding:5px 7px;gap:5px;min-height:calc(var(--ide-tap) + 10px)}.modern-workbench.ide-compact .ide-toolbar button{min-height:var(--ide-tap);font-size:12px}.modern-workbench.ide-compact .ide-edit-tools{min-height:var(--ide-tap)}.modern-workbench.ide-compact .ide-edit-tools button{min-height:36px;font-size:11px}.modern-workbench.ide-compact .ide-edit-tools>span{display:none}.modern-workbench.ide-compact .editor-bar{min-height:32px;font-size:11px;gap:8px}.modern-workbench.ide-compact .editor-bar span:nth-child(2){display:none}
 .immersive-room .modern-workbench.ide-compact #source{min-height:var(--ide-code-min);height:100%;font:16px/1.6 ui-monospace,SFMono-Regular,Consolas,monospace;padding:10px}.modern-workbench.ide-compact .ide-code{min-height:var(--ide-code-min)}.modern-workbench.ide-compact .ide-code>pre{font-size:16px;padding-top:10px;width:42px;flex-basis:42px}.modern-workbench.ide-compact :is(.ide-find,.ide-go) input{font-size:16px}.modern-workbench.ide-compact :is(.ide-find,.ide-go) button{min-height:var(--ide-tap)}.modern-workbench.ide-compact :is(.ide-explorer,#kiroPanel,.creation-guide) button{min-height:var(--ide-tap)}.modern-workbench.ide-compact :is(.ide-explorer,#kiroPanel) input:not([type=checkbox]),.modern-workbench.ide-compact #kiroPanel textarea,.modern-workbench.ide-compact select{font-size:16px}.modern-workbench.ide-compact .ide-commands{left:6px;right:6px;top:48px}.modern-workbench.ide-compact .ide-commands input{font-size:16px}.modern-workbench.ide-compact .ide-commands button{min-height:44px}
+.modern-workbench .ide-palette-modes{display:flex;gap:4px;margin:0 0 8px}
+.modern-workbench .ide-palette-modes button{flex:1 1 0;min-height:36px;font-size:12px}
+.modern-workbench .ide-palette-modes button[aria-pressed=true]{background:#b4cffa;border-color:#b4cffa;color:#162339;font-weight:650}
+.modern-workbench .ide-palette-modes button[aria-pressed=true]:hover:not(:disabled){background:#d1e2ff;color:#162339}
+.modern-workbench .ide-commands #ideCommandList button[aria-current=true]{background:#35445a;border-color:#a8c6f7;color:#fff}
 .modern-workbench [hidden]{display:none!important}
 @media(prefers-reduced-motion:reduce){.modern-workbench *{scroll-behavior:auto}}
 
@@ -97,7 +102,7 @@ body.readable-screens .modern-workbench .ide-code>pre,body.flat-room .modern-wor
 .modern-workbench:not(.ide-compact) .ide-titlebar{padding:2px 8px;gap:8px;align-items:center}
 .modern-workbench:not(.ide-compact) .ide-titlebar button{min-height:26px;padding:3px 10px}
 .modern-workbench:not(.ide-compact) .ide-titlebar #ideCommandsToggle{min-width:200px;max-width:320px;flex:0 1 260px}
-.modern-workbench:not(.ide-compact) .ide-explorer{padding:8px 10px}
+.modern-workbench:not(.ide-compact) .ide-explorer{--ide-explorer-pad-y:8px;--ide-explorer-pad-x:10px;padding:var(--ide-explorer-pad-y) var(--ide-explorer-pad-x)}
 .modern-workbench:not(.ide-compact) .ide-toolbar{padding:4px 8px}
 .modern-workbench:not(.ide-compact) .ide-toolbar button{min-height:28px;padding:3px 9px}
 .modern-workbench:not(.ide-compact) .editor-bar{min-height:30px;padding:4px 12px}

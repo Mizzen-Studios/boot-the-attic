@@ -63,6 +63,15 @@ async function scanForPart(page, vp) {
   return null;
 }
 
+// Visible, enabled key controls only; tiny inline actions are not passed here.
+async function assertTouchTarget(locator, label) {
+  await locator.first().waitFor({ state: 'visible', timeout: 5000 });
+  const box = await locator.first().boundingBox();
+  assert.ok(box, `${label}: has a box`);
+  assert.ok(box.width >= 43.5 && box.height >= 43.5,
+    `${label}: touch target must be at least 44x44 CSS px (got ${box.width.toFixed(1)}x${box.height.toFixed(1)})`);
+}
+
 async function closeByBackgroundTap(page, vp, label) {
   const points = [[vp.width / 2, vp.height - 6], [6, vp.height / 2], [vp.width - 6, vp.height / 2], [vp.width / 2, 6], [6, vp.height - 6], [vp.width - 6, vp.height - 6]];
   for (const [x, y] of points) {
@@ -142,6 +151,8 @@ async function runPortraitTouch(browser, origin) {
       await assertPanelFree(page, `${label}: pinned`);
       const back=page.getByRole('button',{name:'Back',exact:true});
       const front=page.getByRole('button',{name:'Front',exact:true});
+      await assertTouchTarget(back, `${label}: Back view button`);
+      await assertTouchTarget(front, `${label}: Front view button`);
       await back.tap();assert.equal(await back.getAttribute('aria-pressed'),'true');
       await front.tap();assert.equal(await front.getAttribute('aria-pressed'),'true');
       await closeByBackgroundTap(page, vp, label);
@@ -163,9 +174,12 @@ async function runPortraitTouch(browser, origin) {
 
     await openAndClose((await anchors(LANDSCAPE_VIEWPORT)).tool, LANDSCAPE_VIEWPORT, 'landscape');
     assert.ok(await liveGl(), 'mobile landscape: WebGL live after second close');
+    await assertTouchTarget(page.locator('#roomStartLearning'), 'landscape: Start Learning');
     await page.locator('#roomStartLearning').tap();
     await page.locator('#learningPanel').waitFor({state:'visible'});
+    await assertTouchTarget(page.locator('#learningClose'), 'landscape: Learning close');
     await page.locator('#learningClose').tap();
+    await assertTouchTarget(page.locator('#ideOutputToggle'), 'landscape: Output toggle');
     await page.locator('#ideOutputToggle').tap();
     await page.waitForFunction(()=>{
       const tabs=document.getElementById('ideOutputDebugTab');
@@ -173,6 +187,9 @@ async function runPortraitTouch(browser, origin) {
       return !!r&&r.height>0&&r.top>=0&&r.bottom<=innerHeight&&document.querySelector('#workbenchScreen').scrollTop===0;
     },null,{timeout:5000});
     assert.ok(await page.locator('#ideOutputClose').isVisible());
+    await assertTouchTarget(page.locator('#ideOutputClose'), 'landscape: Output close');
+    await assertTouchTarget(page.locator('#ideOutputDebugTab'), 'landscape: Output Debug tab');
+    await assertTouchTarget(page.locator('#ideOutputInspectorTab'), 'landscape: Output Inspector tab');
     await page.locator('#ideOutputDebugTab').tap();
     await page.locator('#ideOutputDebugBody').waitFor({state:'visible'});
     await page.locator('#ideOutputInspectorTab').tap();
@@ -185,14 +202,35 @@ async function runPortraitTouch(browser, origin) {
 
     await page.locator('#ideOutputClose').tap();
     console.log('PASS landscape Output tabs and maximize/restore work without scrolling the IDE');
+    await assertTouchTarget(page.locator('#libraryOpen'), 'landscape: Library open');
     await page.locator('#libraryOpen').tap();
     await page.locator('#gameLibraryPanel').waitFor({state:'visible'});
     assert.equal(await page.evaluate(()=>document.activeElement?.id),'gameLibraryHeading');
+    await assertTouchTarget(page.locator('#libraryClose'), 'landscape: Library close');
     await page.locator('#libraryClose').tap();
+    await assertTouchTarget(page.locator('#kiroToggle'), 'landscape: Kiro toggle');
     await page.locator('#kiroToggle').tap();
     await page.locator('#kiroPanel').waitFor({state:'visible'});
     assert.equal(await page.evaluate(()=>document.activeElement?.id),'kiroPaneTitle');
     console.log('PASS touch Library and Kiro opens do not focus editable fields');
+
+    // Touch-only command discovery: a visible, touch-sized control whose accessible
+    // name mentions commands must open the command palette without a keyboard and
+    // leave browser focus in the palette query field.
+    const commandsButton = page.locator('#ideCommandsToggle');
+    assert.ok(await commandsButton.count(), 'touch: a visible Commands button is discoverable without a keyboard');
+    await assertTouchTarget(commandsButton, 'touch: Commands button');
+    await commandsButton.tap();
+    await page.locator('#ideCommandQuery').waitFor({ state: 'visible', timeout: 5000 });
+    assert.equal(await page.locator('#idePaletteLabel').textContent(), 'OPEN A FILE');
+    await assertTouchTarget(page.locator('#ideModeCommands'), 'touch: Commands mode');
+    await page.locator('#ideModeCommands').tap();
+    assert.equal(await page.locator('#idePaletteLabel').textContent(), 'RUN A COMMAND');
+    assert.equal(await page.locator('#ideModeCommands').getAttribute('aria-pressed'), 'true');
+    assert.equal(await page.evaluate(() => document.activeElement?.id), 'ideCommandQuery', 'touch: palette query holds browser focus');
+    await page.keyboard.press('Escape');
+    await page.locator('#ideCommandQuery').waitFor({ state: 'hidden', timeout: 5000 });
+    console.log('PASS touch-only Commands discovery, 44px target and browser focus');
 
 
     assert.equal(await page.evaluate(() => window.__glLost), 0, 'no WebGL context loss');
@@ -417,6 +455,27 @@ async function main() {
     await page.keyboard.press('Escape');
     assert.equal(await activeId(),'source');
     console.log('PASS real Quick Open, fuzzy match, separate command palette and focus return');
+
+    // Keyboard sidebar resizing, only when the page exposes a focusable ARIA
+    // separator with a numeric value (the standard splitter pattern).
+    const splitter = page.locator('#ideExplorerResize');
+    await splitter.waitFor({ state: 'visible', timeout: 5000 });
+    {
+      await splitter.focus();
+      const readValue = () => splitter.getAttribute('aria-valuenow');
+      const before = Number(await readValue());
+      assert.ok(Number.isFinite(before), 'sidebar splitter exposes aria-valuenow');
+      const widthBefore = (await splitter.boundingBox()).x;
+      await page.keyboard.press('ArrowRight');
+      await page.waitForFunction(v => document.activeElement?.getAttribute('aria-valuenow') !== String(v), before, { timeout: 5000 });
+      assert.notEqual(Number(await readValue()), before, 'ArrowRight changes the sidebar size');
+      assert.notEqual((await splitter.boundingBox()).x, widthBefore, 'splitter moved with the sidebar');
+      const grown = Number(await readValue());
+      await page.keyboard.press('ArrowLeft');
+      await page.waitForFunction(v => Number(document.activeElement?.getAttribute('aria-valuenow')) < v, grown, { timeout: 5000 });
+      assert.equal(await splitter.evaluate(el => el === document.activeElement), true, 'splitter keeps focus while resizing');
+      console.log('PASS keyboard sidebar resize keeps focus');
+    }
 
 
     assert.deepEqual(external, [], 'no external network requests');

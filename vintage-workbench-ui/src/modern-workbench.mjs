@@ -292,19 +292,29 @@ export function createModernWorkbench({ onScmOpen=()=>{},document: doc = documen
       const disabledId = commands[index][2]; button.disabled = !!disabledId && $(disabledId).disabled;
       if (button.disabled && doc.activeElement === button) $('ideCommandQuery').focus();
     });
+    // Enter always runs the marked item: the focused one, else the first enabled one.
+    const items = [...$('ideCommandList').children], focused = items.find(button => button === doc.activeElement && !button.disabled);
+    markActiveCommand(focused || items.find(button => !button.disabled));
     setText('ideCommandStatus', quick
-      ? (commands.length ? `${commands.length} file${commands.length === 1 ? '' : 's'}. Enter opens the first match, Down arrow to choose, Escape to close.` : 'No matching files.')
-      : (commands.length ? `${commands.length} commands. Tab to choose, Enter to run, Escape to close.` : 'No matching commands.'));
+      ? (commands.length ? `${commands.length} file${commands.length === 1 ? '' : 's'}. Enter opens the selected file, Down arrow to choose, Escape to close.` : 'No matching files.')
+      : (commands.length ? `${commands.length} commands. Enter runs the selected command, Down arrow to choose, Escape to close.` : 'No matching commands.'));
   }
-  function openCommands(mode = 'commands') {
+  function markActiveCommand(target) {
+    for (const button of $('ideCommandList').children) {
+      if (button === target) button.setAttribute('aria-current', 'true'); else button.removeAttribute('aria-current');
+    }
+  }
+  function openCommands(mode = 'commands', keepQuery = false) {
     const switching = !$('ideCommands').hidden && commandReturn;
+    const previousQuery = keepQuery ? $('ideCommandQuery').value : '';
     paletteMode = mode === 'files' ? 'files' : 'commands'; commandSignature = null;
     const openingFile=paletteMode==='files';
     setText('idePaletteLabel',openingFile?'OPEN A FILE':'RUN A COMMAND');
-    $('ideCommandQuery').setAttribute('placeholder',openingFile?'Find a workspace file…':'Find a workbench command…');
+    $('ideCommandQuery').setAttribute('placeholder',openingFile?'Find a workspace file… (type > for commands)':'Find a workbench command…');
     $('ideCommands').setAttribute('aria-label',openingFile?'Open a workspace file':'Workbench commands');
+    $('ideModeFiles').setAttribute('aria-pressed', String(openingFile)); $('ideModeCommands').setAttribute('aria-pressed', String(!openingFile));
     if (!switching) commandReturn = doc.activeElement;
-    root.scrollTop = 0; $('ideCommands').hidden = false; $('ideCommandsToggle').setAttribute('aria-expanded', 'true'); $('ideCommandQuery').value = ''; renderCommands(); $('ideCommandQuery').focus(); }
+    root.scrollTop = 0; $('ideCommands').hidden = false; $('ideCommandsToggle').setAttribute('aria-expanded', 'true'); $('ideCommandQuery').value = previousQuery; renderCommands(); $('ideCommandQuery').focus(); }
   function refresh() {
     const state = snapshot(), project = state.project, built = state.build;
     setText('ideFileName', $('sourceLabel').textContent); $('ideMachine').value = project.machineId;
@@ -353,7 +363,7 @@ export function createModernWorkbench({ onScmOpen=()=>{},document: doc = documen
     }
     history=histories.get(fileId)||history;refresh();
   }
-  for (const [id, action] of Object.entries({ideRunToggle:openRun,ideScmToggle:openScm,ideFilesToggle:toggleFiles,ideSourceFile:openSource,ideFindToggle:openFind,ideFindClose:()=>closeFind(),ideFindNext:()=>findNext(),ideFindPrevious:()=>findNext(-1),ideReplace:replaceOne,ideReplaceAll:replaceAll,ideGoToggle:openGo,ideCaret:openGo,ideGoClose:()=>closeGo(),ideUndo:()=>travel(-1),ideRedo:()=>travel(1),ideIndent:()=>indent(),ideOutdent:()=>indent(true),ideOutputToggle:()=>setOutput(!outputIsVisible(),true),ideOutputClose:()=>setOutput(false,true),ideSave:()=>$('saveBtn').click(),ideViewRun:()=>$('screenBtn').click(),ideProjectsOpen:()=>$('disksOpen').click(),ideCommandsToggle:()=>openCommands(),ideCommandsClose:()=>closeCommands(),ideKiroClose:()=>{if(!$('kiroPanel').hidden)$('kiroToggle').click();}})) $(id).addEventListener('click', action);
+  for (const [id, action] of Object.entries({ideRunToggle:openRun,ideScmToggle:openScm,ideFilesToggle:toggleFiles,ideSourceFile:openSource,ideFindToggle:openFind,ideFindClose:()=>closeFind(),ideFindNext:()=>findNext(),ideFindPrevious:()=>findNext(-1),ideReplace:replaceOne,ideReplaceAll:replaceAll,ideGoToggle:openGo,ideCaret:openGo,ideGoClose:()=>closeGo(),ideUndo:()=>travel(-1),ideRedo:()=>travel(1),ideIndent:()=>indent(),ideOutdent:()=>indent(true),ideOutputToggle:()=>setOutput(!outputIsVisible(),true),ideOutputClose:()=>setOutput(false,true),ideSave:()=>$('saveBtn').click(),ideViewRun:()=>$('screenBtn').click(),ideProjectsOpen:()=>$('disksOpen').click(),ideCommandsToggle:()=>{if($('ideCommands').hidden)openCommands('files');else closeCommands();},ideModeFiles:()=>openCommands('files',true),ideModeCommands:()=>openCommands('commands',true),ideCommandsClose:()=>closeCommands(),ideKiroClose:()=>{if(!$('kiroPanel').hidden)$('kiroToggle').click();}})) $(id).addEventListener('click', action);
   $('idePrimaryAction').addEventListener('click', () => {
     if ($('idePrimaryAction').disabled) return;
     const state=snapshot(),active=!state.demo&&!state.atDesk&&['running','paused'].includes(state.runtime);
@@ -364,7 +374,14 @@ export function createModernWorkbench({ onScmOpen=()=>{},document: doc = documen
   $('ideFindText').addEventListener('input', () => { findIndex = -1; updateMatches(); });
   $('ideFindCase').addEventListener('change', () => { findIndex = -1; updateMatches(); });
   $('ideFindText').addEventListener('keydown', event => { if (!event.isComposing && event.key === 'Enter') { event.preventDefault(); if($('ideFindScope').value==='workspace'){const results=[...$('ideWorkspaceResults').children];(event.shiftKey?results.at(-1):results[0])?.click();}else findNext(event.shiftKey ? -1 : 1); } });
-  $('ideCommandQuery').addEventListener('input', renderCommands);
+  // A leading ">" switches the file palette to commands, keeping the rest of the text.
+  $('ideCommandQuery').addEventListener('input', () => {
+    const input = $('ideCommandQuery');
+    if (paletteMode === 'files' && input.value.startsWith('>')) { input.value = input.value.slice(1).trimStart(); openCommands('commands', true); return; }
+    renderCommands();
+  });
+  $('ideCommandList').addEventListener('focusin', event => { if (event.target.parentElement === $('ideCommandList') && !event.target.disabled) markActiveCommand(event.target); });
+  $('ideCommandQuery').addEventListener('focus', () => { const first = [...$('ideCommandList').children].find(button => !button.disabled); markActiveCommand(first); });
   $('ideCommandQuery').addEventListener('keydown', event => {
     if (event.isComposing || !['Enter', 'ArrowDown'].includes(event.key)) return;
     const first = [...$('ideCommandList').children].find(button => !button.disabled);
