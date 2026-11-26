@@ -136,6 +136,10 @@ async function runPortraitTouch(browser, origin) {
       },part.name,{timeout:5000});
       console.log('verified component',label,part.name,part.x,part.y);
       await assertPanelFree(page, `${label}: pinned`);
+      const back=page.getByRole('button',{name:'Back',exact:true});
+      const front=page.getByRole('button',{name:'Front',exact:true});
+      await back.tap();assert.equal(await back.getAttribute('aria-pressed'),'true');
+      await front.tap();assert.equal(await front.getAttribute('aria-pressed'),'true');
       await closeByBackgroundTap(page, vp, label);
       assert.equal(await tooltipShown(page), false, `${label}: tooltip cleared on close`);
       console.log('PASS real screwdriver open, tap pin and background close ('+label+')');
@@ -322,16 +326,16 @@ async function main() {
     })();
     assert.ok(cleared, 'desktop: moving the pointer off the component must clear the tooltip');
     await page.mouse.click(hovered.x,hovered.y); // focus the real PCB via a component
-    const flip=(await anchors(desktopVp)).flip;
-    assert.ok(flip,'the board exposes its physical flip tab');
-    // Check actual hover/click on the tab in both directions.
-    for(const [hint,title] of [[/View solder side/,/Unit #1 underside/],[/View component side/,/DMG-CPU-04 mainboard/]]){
-      await page.mouse.move(flip.x,flip.y);
-      await page.waitForFunction(source=>new RegExp(source).test(document.getElementById('teardownTipInfo').textContent),hint.source,{timeout:5000});
-      await page.mouse.click(flip.x,flip.y);
-      await page.waitForFunction(source=>new RegExp(source).test(document.getElementById('teardownAnnouncement').textContent),title.source,{timeout:5000});
-    }
-
+    const front=page.getByRole('button',{name:'Front',exact:true});
+    const back=page.getByRole('button',{name:'Back',exact:true});
+    assert.equal(await front.getAttribute('aria-pressed'),'true');
+    await back.click();
+    assert.equal(await back.getAttribute('aria-pressed'),'true');
+    await page.waitForFunction(()=>/Unit #1 underside/.test(document.getElementById('teardownAnnouncement').textContent));
+    await front.focus();
+    await page.keyboard.press('Enter');
+    assert.equal(await front.getAttribute('aria-pressed'),'true');
+    await page.waitForFunction(()=>/DMG-CPU-04 mainboard/.test(document.getElementById('teardownAnnouncement').textContent));
 
     await page.keyboard.press('Escape');
     await page.waitForFunction(() => !document.body.classList.contains('teardown-active'), null, { timeout: 10000 });

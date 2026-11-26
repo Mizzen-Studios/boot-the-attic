@@ -235,7 +235,8 @@ export function bindRoomTeardown({document:doc,getScene,getMachine,beforeOpen,lo
   close.addEventListener('click',closeCatalog);
   panel.addEventListener('cancel',event=>{event.preventDefault();closeCatalog();});
   doc.addEventListener('keydown',event=>{
-    if(!state||event.key!=='Escape'||event.defaultPrevented||doc.querySelector('dialog[open]'))return;
+    const pending=$('viewport')?.getAttribute?.('aria-busy')==='true';
+    if((!state&&!pending)||event.key!=='Escape'||event.defaultPrevented||doc.querySelector('dialog[open]'))return;
     event.preventDefault();shut();
   });
   return {update,reportError:showError,useFlatPhoto(){if(state)update({...state,level:'board',hovered:null,hoveredView:null,anchor:null});},

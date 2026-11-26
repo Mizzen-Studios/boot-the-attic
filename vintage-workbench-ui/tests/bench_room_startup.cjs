@@ -2,6 +2,8 @@
 const http=require('node:http'),fs=require('node:fs'),path=require('node:path');
 const {chromium}=require(process.env.PLAYWRIGHT_MODULE);
 const root=path.resolve(__dirname,'../src');
+const toolDelay=process.env.POT_DELAY_MS;
+if(toolDelay!==undefined&&(!Number.isFinite(Number(toolDelay))||Number(toolDelay)<0))throw new Error('POT_DELAY_MS must be a non-negative number');
 const types={'.html':'text/html','.js':'text/javascript','.mjs':'text/javascript','.css':'text/css','.wasm':'application/wasm','.svg':'image/svg+xml','.png':'image/png','.json':'application/json'};
 const server=http.createServer((req,res)=>{
  const p=path.resolve(root,'.'+new URL(req.url,'http://localhost').pathname);
@@ -34,6 +36,26 @@ const server=http.createServer((req,res)=>{
    await page.goto(origin+'/room.html',{waitUntil:'commit'});
    await page.waitForFunction(()=>!!window.loadBench,null,{timeout:45000});
    console.log(JSON.stringify(await page.evaluate(()=>window.loadBench)));
+   if(toolDelay!==undefined){
+    const {gameboy:{tool}}=await require('./fixtures/room-teardown-points.cjs')(390,844);
+    await page.evaluate(()=>{
+     let pressed;
+     addEventListener('pointerdown',event=>{pressed=event.timeStamp;},{capture:true,once:true});
+     const watch=new MutationObserver(()=>{
+      if(!document.body.classList.contains('teardown-active'))return;
+      watch.disconnect();
+      const active=performance.now()-pressed;
+      requestAnimationFrame(()=>requestAnimationFrame(()=>{
+       window.openBench={active:Math.round(active),paint:Math.round(performance.now()-pressed)};
+      }));
+     });
+     watch.observe(document.body,{attributes:true,attributeFilter:['class']});
+    });
+    await page.waitForTimeout(Number(toolDelay));
+    await page.touchscreen.tap(tool.x,tool.y);
+    await page.waitForFunction(()=>!!window.openBench,null,{timeout:30000});
+    console.log(JSON.stringify({pot:await page.evaluate(()=>window.openBench)}));
+   }
    await context.close();
   }
  }finally{await browser.close();server.closeAllConnections();server.close();}

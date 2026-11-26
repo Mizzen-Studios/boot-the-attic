@@ -368,6 +368,16 @@ body.flat-room.fit-game-active #machineControls button{min-height:44px;min-width
 /* Keep the focus outline inside both horizontal key strips and the deck. */
 body.flat-room.fit-game-active #machineControls button{scroll-margin:4px}
 
+/* Small native PCB controls; no extra scene meshes or bottom panel. */
+.immersive-room .teardown-sides{position:fixed;left:max(16px,env(safe-area-inset-left));bottom:calc(70px + env(safe-area-inset-bottom,0px));z-index:13;display:flex;gap:8px}
+.immersive-room .teardown-sides[hidden]{display:none}
+.immersive-room .teardown-sides button{box-sizing:border-box;min-width:66px;min-height:44px;padding:6px 9px 10px;color:#e6ecdb;background:#1d382c;border:1px solid #80967f;border-radius:6px;box-shadow:0 3px 8px #0009;position:relative;cursor:pointer;font:650 13px/1.2 system-ui,sans-serif}
+.immersive-room .teardown-sides button::after{content:"";position:absolute;inset:auto 14px 4px;height:4px;border-radius:1px;background:repeating-linear-gradient(90deg,#c3a069 0 3px,transparent 3px 5px);pointer-events:none}
+.immersive-room .teardown-sides button[aria-pressed="true"]{color:#fff6de;background:#2f6b45;border-color:#efb875;text-decoration:underline;text-underline-offset:3px}
+.immersive-room .teardown-sides button:focus-visible{outline:2px solid #eee3ae;outline-offset:2px}
+.teardown-loading{display:none}
+#viewport[aria-busy="true"]~.teardown-loading{display:block;position:fixed;z-index:13;left:50%;bottom:max(24px,env(safe-area-inset-bottom));transform:translateX(-50%);pointer-events:none;padding:8px 12px;border-radius:8px;background:#15231ff7;border:1px solid #91896b;color:#fff6de;font:650 13px/1.2 system-ui,sans-serif}
+
 /* The 3D scene shows a compact tooltip only. This native dialog is the flat (non-WebGL) route. */
 .immersive-room dialog.teardown-panel[hidden]{display:none}
 .immersive-room dialog.teardown-panel{width:min(640px,calc(100% - 24px));max-height:85dvh;overflow:auto;overscroll-behavior:contain;box-sizing:border-box;padding:12px 16px;border:1px solid #91896b;border-radius:14px;background:#15231ff7;color:#f3efdf;box-shadow:0 12px 36px #0008}

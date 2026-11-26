@@ -41,6 +41,8 @@ export function createRoomScene(container, { onMachine = () => {}, onDisks = () 
   const materials = new Set(), textures = new Set(), releaseTeardownEffects = new Set();
   let observer = null, animation, pointerControls = null, disconnectMotion = () => {}, disconnectResize = () => {}, disconnectContext = () => {};
   let disposed = false;
+  // Cancels the idle teardown preparation. Replaced once the teardown section is built.
+  let cancelTeardownPrep = () => {}, hideSideControls = () => {};
   // Startup, frame failure and explicit disposal share one idempotent release
   // path. A broken resource must not strand the remaining independent owners.
   /** @returns {unknown[]} */
@@ -51,6 +53,9 @@ export function createRoomScene(container, { onMachine = () => {}, onDisks = () 
     /** @param {()=>void} action */
     const attempt = action => { try { action(); } catch (error) { errors.push(error); } };
     attempt(() => cancelAnimationFrame(animation));
+    attempt(() => cancelTeardownPrep());
+    attempt(() => container.removeAttribute?.('aria-busy'));
+    attempt(() => hideSideControls());
     attempt(disconnectResize); attempt(disconnectMotion); attempt(disconnectContext);
     attempt(() => pointerControls?.dispose());
     for(const release of releaseTeardownEffects)attempt(release);
@@ -730,14 +735,14 @@ export function createRoomScene(container, { onMachine = () => {}, onDisks = () 
   tools.group.position.set(3.22,.99,-.88);
   // The pot opens the teardown and, only on a direct solid hit on the pot or any
   // tool in it (see toolSolidHit), closes it again.
-  interactive(tools.tool,()=>{if(teardown){setTeardown(false);return;}onTeardownRequest();setTeardown(true);});
+  interactive(tools.tool,()=>{if(teardown||pendingTeardown){setTeardown(false);return;}onTeardownRequest();setTeardown(true);});
   const teardownOriginals={dos:pcBase,nes:consoleBody,gameboy:deskHandheld.group,c64:deskC64,spectrum:deskSpectrum,atari:deskAtari800,atari2600:atariBody};
   const teardownBoards=new Map();
   let teardown=null, teardownLevel='open', selectedChip=null, hoveredChip=null, teardownLift=0;
   // Hover and pin presentation hints. Anchors are CSS viewport client coordinates.
   let hoverAction=null, hoverView=null, hoverAnchor=null, selectedAnchor=null, appliedHighlight=null, flipBack=null;
   function emitTeardown(){
-    syncFlipTab();
+    syncSideControls();
     if(!teardown){onTeardown(null);return;}
     const activeKey=teardown.activeView.photo.key;
     const state={id:machine,level:teardownLevel,spec:teardown.spec,selected:selectedChip,hovered:hoveredChip,view:activeKey};
@@ -770,35 +775,104 @@ export function createRoomScene(container, { onMachine = () => {}, onDisks = () 
   }
   // Keep the board data and mesh builders out of the cold room graph.
   let teardownBuilder=initialTeardownBuilder, teardownImport=null, teardownIntent=0, pendingTeardown=null;
-  function setTeardown(open) {
-    if(disposed)return;
-    if(!open){teardownIntent++;pendingTeardown=null;container.removeAttribute?.('aria-busy');return displayTeardown(false);}
-    if(teardownBuilder)return displayTeardown(true);
-    if(pendingTeardown)return pendingTeardown;
-    const intent=++teardownIntent;
-    container.setAttribute?.('aria-busy','true');
-    const load=teardownImport??=import('./room-teardown.mjs').then(
+  function loadTeardownBuilder(){
+    if(teardownBuilder)return Promise.resolve(teardownBuilder);
+    return teardownImport??=import('./room-teardown.mjs').then(
       module=>{teardownBuilder=module.buildTeardownBoard;return teardownBuilder;},
       error=>{teardownImport=null;throw error;},
     );
-    pendingTeardown=load.then(()=>{
-      if(disposed||intent!==teardownIntent)return;
-      pendingTeardown=null;container.removeAttribute?.('aria-busy');displayTeardown(true);
-    }).catch(error=>{
-      if(disposed||intent!==teardownIntent)return;
-      pendingTeardown=null;container.removeAttribute?.('aria-busy');onTeardownError(error);
+  }
+  function buildTeardownBoardFor(id){
+    if(!teardownBoards.has(id)){
+      const instance=teardownBuilder({
+              id,original:teardownOriginals[id],controller:id==='atari2600'?atariStick:null,keyboardOriginal:id==='dos'?mainKeyboard:null,box,roundBox,cylinder,mesh,mat,materials,batch:batchStaticLoft
+      });
+      teardownBoards.set(id,instance);
+      releaseTeardownEffects.add(instance.disposeHighlight);
+    }
+    return teardownBoards.get(id);
+  }
+  /** Let the browser paint the busy state before synchronous board construction. */
+  function yieldToPaint(){
+    return new Promise(resolve=>{
+      let done=false;const finish=()=>{if(!done){done=true;resolve();}};
+      // The timer also covers hidden tabs, where animation frames are paused.
+      setTimeout(finish,80);
+      if(typeof requestAnimationFrame==='function')requestAnimationFrame(()=>setTimeout(finish,0));else setTimeout(finish,0);
     });
+  }
+  function setTeardown(open) {
+    if(disposed)return;
+    if(!open){teardownIntent++;pendingTeardown=null;container.removeAttribute?.('aria-busy');return displayTeardown(false);}
+    if(initialTeardownBuilder||teardownBoards.has(machine))return displayTeardown(true);
+    if(pendingTeardown)return pendingTeardown;
+    const intent=++teardownIntent,requested=machine;
+    // Announce busy synchronously in the tap handler, before any import or build.
+    container.setAttribute?.('aria-busy','true');
+    pendingTeardown=loadTeardownBuilder()
+      .then(()=>teardownBoards.has(requested)?undefined:yieldToPaint())
+      .then(()=>{
+        if(disposed||intent!==teardownIntent)return;
+        pendingTeardown=null;container.removeAttribute?.('aria-busy');
+        // The user switched machines while loading: do not open an unrelated board.
+        if(machine!==requested)return;
+        displayTeardown(true);
+      }).catch(error=>{
+        if(disposed||intent!==teardownIntent)return;
+        pendingTeardown=null;container.removeAttribute?.('aria-busy');onTeardownError(error);
+      });
     return pendingTeardown;
   }
+  // After the first frames, quietly fetch the module and build one hidden board
+  // for the current machine. Never on hover, never for every machine, and never
+  // while a tap, an open board, a switch or disposal is in progress.
+  (()=>{
+    if(initialTeardownBuilder||(typeof navigator!=='undefined'&&navigator.connection?.saveData))return;
+    let cancelled=false,frame=0,idle=null,timer=null,frames=0;
+    const cancelIdle=()=>{
+      if(idle!==null&&typeof cancelIdleCallback==='function')cancelIdleCallback(idle);
+      if(timer!==null)clearTimeout(timer);
+      idle=timer=null;
+    };
+    const whenIdle=task=>{
+      const run=()=>{idle=timer=null;if(!cancelled&&!disposed)task();};
+      if(typeof requestIdleCallback==='function')idle=requestIdleCallback(run,{timeout:350});
+      else timer=setTimeout(run,300);
+    };
+    const busy=()=>!!teardown||!!pendingTeardown;
+    const buildStep=()=>{
+      if(busy()||!teardownBuilder||teardownBoards.has(machine)||!teardownOriginals[machine])return;
+      const id=machine;
+      try{
+        const board=buildTeardownBoardFor(id);
+        // Keep the speculative board invisible until the user opens it.
+        if(board?.group)board.group.visible=false;
+      }catch{teardownBoards.delete(id);}
+    };
+    const importStep=()=>{
+      if(busy())return;
+      loadTeardownBuilder().then(()=>{if(!cancelled&&!disposed)whenIdle(buildStep);},()=>{});
+    };
+    const tick=()=>{
+      frame=0;
+      if(cancelled||disposed)return;
+      if(++frames<3){frame=requestAnimationFrame(tick);return;}
+      whenIdle(importStep);
+    };
+    if(typeof requestAnimationFrame==='function')frame=requestAnimationFrame(tick);
+    else timer=setTimeout(()=>whenIdle(importStep),300);
+    cancelTeardownPrep=()=>{
+      cancelled=true;
+      if(frame&&typeof cancelAnimationFrame==='function')cancelAnimationFrame(frame);
+      cancelIdle();
+    };
+  })();
   function displayTeardown(open){
     if(disposed||!!teardown===open)return;
     resetLook();
     if(open){
-      if(!teardownBoards.has(machine))teardownBoards.set(machine,teardownBuilder({
-        id:machine,original:teardownOriginals[machine],controller:machine==='atari2600'?atariStick:null,keyboardOriginal:machine==='dos'?mainKeyboard:null,box,roundBox,cylinder,mesh,mat,materials,batch:batchStaticLoft
-      }));
+      buildTeardownBoardFor(machine);
       teardown=teardownBoards.get(machine);teardown.syncPose();
-      releaseTeardownEffects.add(teardown.disposeHighlight);
       teardownOriginals[machine].visible=false;
       if(machine==='atari2600')atariStick.visible=false;
       // The IBM monitor sits on the removable top cover. Set it aside before
@@ -876,58 +950,42 @@ export function createRoomScene(container, { onMachine = () => {}, onDisks = () 
     const label=other.photo.solderFace||/solder|rear/.test(key)?'View solder side':/shield/.test(key)?'View shield side':/comparison|8438/.test(key)?'View comparison board':'View component side';
     return {key,label};
   }
-  // The brass specimen tab stays just inside the camera frame, even when
-  // a tight zoom crops the board's edges. It never uses copper as a hit target.
-  let flipTab=null;
-  const flipTabOrientation=new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1,0,0),Math.PI/2);
-  const flipTabCameraPoint=new THREE.Vector3();
+  const INSTALLED_BOARD_VIEWS=new Set(['nes-installed','dmg-lcd06-installed','dmg-a2-installed','dmg-jack03-installed','spectrum-rf-installed']);
+  let sideDomKey='';
+  /** Which face the view shows and the keys of both faces, or null with no true counterpart. */
+  function teardownSides(view){
+    if(!teardown||!view)return null;
+    const alternate=teardownAlternate(view);
+    // A comparison board is a different board, not the other face of this one.
+    if(!alternate||alternate.label==='View comparison board')return null;
+    const key=view.photo.key;
+    const back=!INSTALLED_BOARD_VIEWS.has(key)&&(!!view.photo.solderFace||/solder|rear|shield|contacts/.test(key));
+    return {current:back?'back':'front',front:back?alternate.key:key,back:back?key:alternate.key,alternate};
+  }
+  // Native buttons are the only board-side controls, for pointer and keyboard alike.
+  const sideDom=typeof document.getElementById==='function'?document.getElementById('teardownSides')||null:null;
+  const sideDomButtons=sideDom&&typeof sideDom.querySelectorAll==='function'?[...sideDom.querySelectorAll('button[data-side]')]:[];
+  const onSideDomClick=event=>{
+    const button=event.currentTarget,side=button?.getAttribute?.('data-side');
+    const sides=teardown&&teardownLevel==='board'?teardownSides(teardown.activeView):null;
+    if(sides&&side&&side!==sides.current)flipTo(sides.alternate);
+  };
+  hideSideControls=()=>syncSideDom(null);
+  for(const button of sideDomButtons)button.addEventListener('click',onSideDomClick);
+  if(sideDomButtons.length)releaseTeardownEffects.add(()=>{for(const button of sideDomButtons)button.removeEventListener('click',onSideDomClick);});
+  function syncSideDom(sides){
+    if(!sideDom)return;
+    const key=sides?sides.current+':'+sides.front+':'+sides.back:'';
+    if(key===sideDomKey)return;
+    sideDomKey=key;sideDom.hidden=!sides;
+    for(const button of sideDomButtons)button.setAttribute('aria-pressed',String(!!sides&&sides.current===button.getAttribute('data-side')));
+  }
   function flipTo(alternate){
     flipBack={view:alternate.key,from:teardown.activeView.photo.key};
     showTeardownView(alternate.key,true,true);
   }
-  function createFlipTab(){
-    const group=new THREE.Group();group.name='board-flip-tab';group.visible=false;scene.add(group);
-    const body=new THREE.Mesh(new THREE.BoxGeometry(1,1,1),brass);body.castShadow=true;body.name='board-flip-tab-body';group.add(body);
-    const glyph=document.createElement('canvas');glyph.width=256;glyph.height=96;
-    const ctx=glyph.getContext('2d');ctx.fillStyle='#29352a';ctx.fillRect(0,0,256,96);
-    ctx.fillStyle='#e6dcb8';ctx.textAlign='center';ctx.textBaseline='middle';
-    ctx.font='bold 54px sans-serif';ctx.fillText('↶  FLIP',128,49,210);
-    const map=new THREE.CanvasTexture(glyph);map.colorSpace=THREE.SRGBColorSpace;textures.add(map);
-    const glyphMaterial=new THREE.MeshBasicMaterial({map,toneMapped:false});materials.add(glyphMaterial);
-    const face=new THREE.Mesh(new THREE.PlaneGeometry(.86,.80),glyphMaterial);face.rotation.x=-Math.PI/2;face.position.y=.505;face.name='board-flip-tab-glyph';group.add(face);
-    // Invisible padding keeps the tab easy to hit; it never renders.
-    const padMaterial=new THREE.MeshBasicMaterial({visible:false,side:THREE.DoubleSide});materials.add(padMaterial);
-    const pad=new THREE.Mesh(new THREE.BoxGeometry(1.3,3,1.6),padMaterial);pad.name='board-flip-tab-pick';group.add(pad);
-    return {group};
-  }
-  function syncFlipTab(){
-    const show=teardown&&!disposed&&teardownLevel==='board'&&teardownAlternate(teardown.activeView);
-    if(!show){if(flipTab)flipTab.group.visible=false;return;}
-    flipTab??=createFlipTab();
-    const tab=flipTab.group;
-    const height=Math.max(1,container.clientHeight),width=Math.max(1,container.clientWidth);
-    const distance=Math.max(camera.near+.12,camera.position.distanceTo(target)*.53);
-    const span=distance*Math.tan(THREE.MathUtils.degToRad(camera.fov*.5));
-    const pixel=2*span/height;
-    // 16 CSS px inset, plus half the label. Keep separate from edge and room chrome.
-    flipTabCameraPoint.set((width*.5-46)*pixel,(height*.5-53)*pixel,-distance);
-    camera.updateMatrixWorld(true);
-    tab.position.copy(camera.localToWorld(flipTabCameraPoint));
-    tab.quaternion.copy(camera.quaternion).multiply(flipTabOrientation);
-    tab.scale.set(60*pixel,3*pixel,28*pixel);
-    tab.visible=true;tab.updateMatrixWorld(true);
-  }
-  /** True when the pointer is on the flip tab and no solid part of the board is in front of it. */
-  function flipTabHit(event){
-    if(!teardown||!flipTab?.group.visible)return false;
-    const rect=canvas.getBoundingClientRect();
-    if(!(rect.width>0&&rect.height>0))return false;
-    pointer.set((event.clientX-rect.left)/rect.width*2-1,1-(event.clientY-rect.top)/rect.height*2);
-    raycaster.setFromCamera(pointer,camera);
-    const hit=raycaster.intersectObject(flipTab.group,true)[0];
-    if(!hit)return false;
-    const front=raycaster.intersectObject(teardown.group,true).find(({object})=>visible(object)&&object.material?.visible!==false);
-    return !front||front.distance>=hit.distance-1e-4;
+  function syncSideControls(){
+    syncSideDom(!disposed&&teardownLevel==='board'?teardownSides(teardown?.activeView):null);
   }
   /** Nearest visible solid under the pointer: the part, its board view and whether it is the lid. */
   function teardownTarget(event){
@@ -957,11 +1015,6 @@ export function createRoomScene(container, { onMachine = () => {}, onDisks = () 
       const source=activation&&typeof activation.clientX==='number'?activation:event;
       run({x:source.clientX,y:source.clientY});
     };
-    // The flip tab is the one control that turns the board over from either face.
-    if(flipTabHit(event)){
-      const alternate=teardownAlternate(teardown.activeView);
-      if(alternate)return {view:alternate.key,action:alternate.label,run:tap(()=>flipTo(alternate))};
-    }
     const target=teardownTarget(event);
     if(!target)return null;
     const {chip,key,lid}=target,activeKey=teardown.activeView.photo.key;
@@ -976,10 +1029,8 @@ export function createRoomScene(container, { onMachine = () => {}, onDisks = () 
       return chip?{chip,run:tap(anchor=>selectTeardownPart(chip,anchor))}:{view:activeKey,action:'Zoom in',run:tap(()=>focusTeardown())};
     }
     if(chip)return {chip,run:tap(anchor=>selectTeardownPart(chip,anchor))};
-    // A traced underside is an observation surface, never a board-turn control.
-    const studyCopper=teardown.activeView.photo.solderFace&&activeKey!=='nes-installed';
-    const alternate=key&&!lid&&!studyCopper?teardownAlternate(teardown.activeView):null;
-    return alternate?{view:alternate.key,action:alternate.label,run:tap(()=>flipTo(alternate))}:{run:()=>{}};
+    // Bare boards and traces are never side-switch targets.
+    return {run:()=>{}};
   }
   function teardownHit(event){
     return resolveTeardown(event)?.run||null;
@@ -1457,11 +1508,18 @@ export function createRoomScene(container, { onMachine = () => {}, onDisks = () 
     raycaster.setFromCamera(pointer,camera);
     return toolRayHit();
   }
+  // Three's recursive raycast traverses invisible geometry too. Exclude hidden
+  // console shells and cached PCBs before testing any of their meshes.
+  function raycastVisible(root) {
+    const hits=[];
+    root.traverseVisible(object=>{if(object.layers.test(raycaster.layers))object.raycast(raycaster,hits);});
+    return hits.sort((a,b)=>a.distance-b.distance);
+  }
   /** Room-scale pick of the pot or any tool in it: nearest visible opaque surface only, no padding. */
   function toolRayHit() {
     if(!tools.group.visible)return false;
     if(!raycaster.intersectObject(tools.tool,true).some(({object})=>visible(object)))return false;
-    const first=raycaster.intersectObject(scene,true).find(({object})=>visible(object)&&object.material?.visible&&(!object.material.transparent||object.material.opacity>=.6));
+    const first=raycastVisible(scene).find(({object})=>object.material?.visible&&(!object.material.transparent||object.material.opacity>=.6));
     for(let ancestor=first?.object;ancestor;ancestor=ancestor.parent)if(ancestor===tools.tool)return true;
     return false;
   }
@@ -1666,7 +1724,6 @@ export function createRoomScene(container, { onMachine = () => {}, onDisks = () 
       teardown.setLift(1-(1-teardownLift)**3);
       if(teardownLevel==='board'&&teardown.activeView.followLift)updateCamera();
     }
-    if(teardownLevel==='board'&&teardown)syncFlipTab();
     renderer.render(scene, camera);
     const active=activeScreen();
     const aspectOf=surface=>{const size=surface.getWorldScale(new THREE.Vector3());return surface.geometry.parameters.width*size.x/(surface.geometry.parameters.height*size.y);};

@@ -1,16 +1,11 @@
 import { bindRoomTeardown } from './room-teardown-ui.mjs';
 import {bindWorkspaceSourceControl} from './workspace-source-control-ui.mjs';
 import {bindConsoleInspector} from './console-inspector.mjs';
-import {DOS_DEBUG_FORMAT} from './compilers/nasm-com-debug.mjs';
-import {ATARI800_DEBUG_FORMAT} from './compilers/cc65-debug.mjs';
-import {createDebugSourceMap} from './live-debug-source.mjs';
 import {bindC64Debug} from './live-c64-debug.mjs';
 import {bindWorkspaceSync} from './workspace-sync-ui.mjs';
 import {bindAtari2600Debug} from './live-atari2600-debug.mjs';
 import {bindIdeDebug} from './ide-debug-workspace.mjs';
 import {bindSpectrumDebug} from './live-spectrum-debug.mjs';
-import {createNesDebugSourceMap,resolveNesBreakpoints} from './live-nes-debug.mjs';
-import {createLiveGameBoyLineMap} from './live-gameboy-debug.mjs';
 import {releaseRuntime} from './runtime-release.mjs';
 import {createSupportWindowCoordinator} from './ide-support-windows.mjs';
 import {captureMountedDisk, saveMountedDisk, sameDiskBytes} from './atari-disk-session.mjs';
@@ -22,7 +17,6 @@ import { createRoomControls } from './room-controls.mjs';
 import { createModernWorkbench } from './modern-workbench.mjs';
 import { createWorkspaceWorkbench } from './workspace-workbench.mjs';
 import { createSpriteFoundry } from './sprite-foundry.mjs';
-import {prepareWorldNativeCartridge} from './world-native-playback.mjs';
 import { createLearningWorkbench } from './learning-workbench.mjs';
 import { createFirstCreationGuide } from './first-creation-guide.mjs';
 import { startXToken } from './first-creation-state.mjs';
@@ -45,6 +39,20 @@ import {C64_VICE_MAX_MEDIA_BYTES,C64_VICE_DISK_WRITES_SUPPORTED} from './emulato
 import {C64_MAX_NATIVE_PRG_BYTES} from './emulators/c64-media.mjs';
 import { C64_WIDTH, C64_HEIGHT, C64_MAX_PRG_BYTES } from './emulators/c64-format.mjs';
 
+// Source-line mapping is needed only after a build, not to show the room. These
+// modules load on demand (and once more at idle) so they stay off the startup
+// critical path. A failed load is reported where the mapping is requested.
+let debugToolsPromise=null;
+function loadDebugTools(){
+  return debugToolsPromise??=Promise.all([
+    import('./compilers/nasm-com-debug.mjs'),import('./compilers/cc65-debug.mjs'),
+    import('./live-debug-source.mjs'),import('./live-nes-debug.mjs'),import('./live-gameboy-debug.mjs'),
+  ]).then(([dos,atari,source,nes,gameboy])=>({
+    DOS_DEBUG_FORMAT:dos.DOS_DEBUG_FORMAT,ATARI800_DEBUG_FORMAT:atari.ATARI800_DEBUG_FORMAT,
+    createDebugSourceMap:source.createDebugSourceMap,createNesDebugSourceMap:nes.createNesDebugSourceMap,
+    resolveNesBreakpoints:nes.resolveNesBreakpoints,createLiveGameBoyLineMap:gameboy.createLiveGameBoyLineMap,
+  })).catch(error=>{debugToolsPromise=null;throw error;});
+}
 // Static assets only. Source documents are not emulator snapshots or disk images.
 const $ = id => document.getElementById(id);
 const STORE_KEY = PROJECT_STORAGE_KEY;
@@ -578,6 +586,8 @@ async function startSession(preferNative=false, bootFirmware=false, c64State=nul
     // A rejection is reported where it is awaited below.
     const adapterLoad=preparedC64?null:adapterLoaders[id]?.()??null;
     adapterLoad?.catch(()=>{});
+    const debugLoad=!autoDemo&&['nes','gameboy','atari','dos'].includes(id)?loadDebugTools():null;
+    debugLoad?.catch(()=>{});
     let build;
     if(c64State) {
       build={program:undefined,source:null,kind:'machine-state',filename:c64Workbench.engine==='vice'?'C64-machine.slvice':'C64-machine.slc64'};
@@ -604,21 +614,24 @@ async function startSession(preferNative=false, bootFirmware=false, c64State=nul
     if(demoSource!==null){build={...build,source:null,lineMap:null,workspaceIdentity:null,entryPath:null,dependencies:[]};}
     // Finish loading before the epoch check so adapter creation stays synchronous with it.
     const createAdapter=adapterLoad?await adapterLoad:null;
+    // Fail open: a missing debug helper only disables source-line mapping.
+    const debugTools=debugLoad?await debugLoad.catch(()=>null):null;
     if(epoch!==runtimeEpoch || controller.current!==id || !launchCurrent())return;
     if(!bootFirmware && !c64State)lastBuild=build;else if(!['atari','c64'].includes(id))lastBuild=null;
     $('diagnostics').textContent=JSON.stringify({machineId:id,nativeFormat:c64State?(c64Workbench.engine==='vice'?'.SLVICE':'.SLC64'):bootFirmware?(id==='atari'?'Built-in Altirra replacement BASIC':id==='c64'?(c64Workbench.engine==='vice'?'VICE local firmware':'C64 firmware'):'16K firmware'):'.'+(['spectrum','atari','c64'].includes(id)?build.filename.split('.').at(-1):MACHINES[id].extension).toUpperCase(),kind:build.kind,filename:build.filename,cartridgeBoard:id==='atari2600'?(build.board||'4k'):undefined,bytes:build.program?.length || 0,binarySha256:build.binarySha256,sourceSha256:build.sourceSha256,workspaceSha256:build.workspaceSha256||null,entryPath:build.entryPath||null,dependencies:build.dependencies||[],diagnostics:build.diagnostics || [],compilerVersion:build.compilerVersion || null,foundryProof:build.foundryProof||null,worldProof:build.worldProof||null,note:build.worldProof?'Exact route-verified NES cartridge, not editor source. Live play starts from reset and does not replay the recorded route. The unsigned local proof describes only its captured route.':build.foundryProof?'Exact measured Foundry cartridge, not the editor source. Proof hashes describe the captured no-input experiment, not the evolving live frame.':build.source===null?'Native file not built from editor source.':'Source hash identifies the exact expanded assembler input. Workspace hash identifies the entry and captured included files; later dependency edits require rebuilding.'},null,2);
+    if((debugAtari800||debugDos)&&!debugTools)throw new Error('Debug tools could not load. Reload and try again, or use regular Build & Run.');
     atari800DebugBuild=debugAtari800&&id==='atari'&&build.kind==='compiled'?build:null;
-    atari800DebugLines=atari800DebugBuild?createDebugSourceMap(build,{format:ATARI800_DEBUG_FORMAT,min:0x2000,max:0xbfff}):null;
+    atari800DebugLines=atari800DebugBuild?debugTools.createDebugSourceMap(build,{format:debugTools.ATARI800_DEBUG_FORMAT,min:0x2000,max:0xbfff}):null;
     dosDebugBuild=debugDos&&id==='dos'&&build.kind==='compiled'?build:null;
-    dosDebugLines=dosDebugBuild?createDebugSourceMap(build,{format:DOS_DEBUG_FORMAT,min:0x100,max:0xffff}):null;
+    dosDebugLines=dosDebugBuild?debugTools.createDebugSourceMap(build,{format:debugTools.DOS_DEBUG_FORMAT,min:0x100,max:0xffff}):null;
     if(debugDos&&!dosDebugLines?.size)throw new Error('DOS debugging requires a flat 8086 COM with ORG 100h and an instruction at entry. Use regular Build & Run for other NASM sources.');
     if(id==='spectrum')spectrumDebug.reset(build);
     if(id==='atari2600')atari2600Debug.reset(build);
     if(id==='c64')c64Debug.reset(debugC64?build:null);
     nesDebugBuild=id==='nes'&&build.kind==='compiled'?build:null;
-    nesDebugLines=nesDebugBuild?createNesDebugSourceMap(nesDebugBuild):null;
+    nesDebugLines=nesDebugBuild&&debugTools?debugTools.createNesDebugSourceMap(nesDebugBuild):null;
     debugBuild=id==='gameboy'&&build.kind==='compiled'?build:null;
-    debugLines=debugBuild?createLiveGameBoyLineMap(build):null;debugSampleAt=0;
+    debugLines=debugBuild&&debugTools?debugTools.createLiveGameBoyLineMap(build):null;debugSampleAt=0;
     startupDemo=autoDemo;
     let guideFrameSeen=false, visibleRuntimeStatus=null;
     const callbacks={
@@ -738,7 +751,7 @@ async function playVerifiedWorldCartridge(candidate,{signal,isCurrent=()=>true}=
   try{
     // The production validator snapshots before await, checks exact hashes and
     // generated source/checkpoints, and returns a separate immutable identity.
-    const checked=await prepareWorldNativeCartridge(candidate,{signal});
+    const checked=await (await import('./world-native-playback.mjs')).prepareWorldNativeCartridge(candidate,{signal});
     if(!current()||runtimeEpoch!==initialEpoch)return {status:'cancelled'};
     if((nativePrograms.has('nes')||(adapter&&!startupDemo))&&!window.confirm(`Play verified NES cartridge ${checked.proof.binarySha256.slice(0,12)}? This replaces the selected NES native file and stops the current run. Export the old native file first if needed. Editor source, drawing and saved projects stay unchanged. Live play starts from reset, not the recorded route.`))return {status:'cancelled'};
     if(!current()||runtimeEpoch!==initialEpoch)return {status:'cancelled'};
@@ -1097,9 +1110,11 @@ $('nesDebugApplyWatches')?.addEventListener('click',()=>{
   }
 });
 $('nesDebugInspect')?.addEventListener('click',()=>nesDebugCommand('inspect'));
-$('nesDebugArm')?.addEventListener('click',()=>{
+$('nesDebugArm')?.addEventListener('click',async()=>{
   if(controller.current!=='nes'||$('nesDebugArm').disabled)return;
   try{
+    const {resolveNesBreakpoints}=await loadDebugTools();
+    if(controller.current!=='nes')return;
     const current=nesDebugBuild&&buildIsCurrent(nesDebugBuild);
     const addresses=resolveNesBreakpoints($('nesDebugBreakpoints').value,current?nesDebugLines:new Map());
     if(ideDebug.setManual(addresses))

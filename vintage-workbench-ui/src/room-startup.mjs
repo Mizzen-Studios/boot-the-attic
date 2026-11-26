@@ -1,6 +1,12 @@
 // Load the app through a small independent entry so a failed dependency
 // cannot leave an apparently loading but inert screen.
-import('./room.js').catch(error=>{
+// User Timing marks make startup cost measurable: performance.getEntriesByName('room:module-graph').
+const mark=name=>{try{performance.mark(name);}catch{}};
+mark('room:import-start');
+import('./room.js').then(()=>{
+  mark('room:ready');
+  try{performance.measure('room:module-graph','room:import-start','room:ready');}catch{}
+}).catch(error=>{
   const fallback=document.getElementById('webglFallback');
   const details=document.getElementById('webglError');
   const status=document.getElementById('status');
