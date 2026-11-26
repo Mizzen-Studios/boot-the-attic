@@ -1,0 +1,135 @@
+{
+  "schemaVersion": 1,
+  "donor": {
+    "url": "https://commons.wikimedia.org/wiki/File:Atari-2600-Four-Switch-Motherboard-04.jpg",
+    "sha256": "896c30e101054ecaed1b8b29381e54ea20a6f1b68576e68f68015acda26e6d7b",
+    "visibleArtworkMark": "C015519 REV 16",
+    "attribution": "Evan-Amos; public domain photograph not included"
+  },
+  "datum": {
+    "view": "Solder side, X right and Y down. Reflect X for the component-side view. Not measured in millimetres.",
+    "rectifiedPixels": [
+      1160,
+      622
+    ],
+    "cornerPixelsAt1250Wide": [
+      [
+        277,
+        33
+      ],
+      [
+        1214,
+        330
+      ],
+      [
+        997,
+        754
+      ],
+      [
+        36,
+        428
+      ]
+    ],
+    "transformToOriginalNativePixels": [
+      2.98480055,
+      -1.52287313,
+      1081.408,
+      0.95382691,
+      2.39055594,
+      128.832,
+      -3.617e-05,
+      -5.546e-05
+    ]
+  },
+  "scope": "Two visible masked traces near the outer RF side. The drawn widths are approximate; no net names, pad interiors, plating, shielding layers, hidden copper or continuity claimed.",
+  "tracks": [
+    {
+      "id": "outside-rf-1",
+      "centerlinePx": [
+        [
+          60,
+          52
+        ],
+        [
+          60,
+          74
+        ],
+        [
+          17,
+          120
+        ],
+        [
+          17,
+          432
+        ],
+        [
+          72,
+          488
+        ],
+        [
+          149,
+          488
+        ],
+        [
+          219,
+          557
+        ],
+        [
+          269,
+          557
+        ]
+      ],
+      "widthPx": 5.5
+    },
+    {
+      "id": "outside-rf-2",
+      "centerlinePx": [
+        [
+          106,
+          443
+        ],
+        [
+          109,
+          462
+        ],
+        [
+          118,
+          470
+        ],
+        [
+          154,
+          470
+        ],
+        [
+          223,
+          539
+        ],
+        [
+          300,
+          539
+        ],
+        [
+          309,
+          547
+        ],
+        [
+          309,
+          557
+        ]
+      ],
+      "widthPx": 5.0
+    }
+  ],
+  "contrastCheck": [
+    {
+      "id": "outside-rf-1",
+      "contrastMatched": 36,
+      "samples": 36
+    },
+    {
+      "id": "outside-rf-2",
+      "contrastMatched": 14,
+      "samples": 15
+    }
+  ]
+}

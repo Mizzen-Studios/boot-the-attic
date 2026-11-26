@@ -465,3 +465,7 @@ PYTHONPATH=tools python tests/check_atari2600_rev16_axials.py donor.jpg evidence
 - **Atari 800:** [23 passive bodies and 45 solder landmarks](pcb-evidence/atari800-ram-rev-f-passives.md) from original RAM card C014700 REV F, AJ163851. Unseen junctions are not filled in, and the resulting GLB is an offline placement study.
 
 These are donor-specific offline additions across six systems, not acceptance of any complete console PCB. Work on original hidden copper, measured Z and installed mechanical fit remains open. The protected preview was not changed.
+
+### Atari 2600A Rev. 16 solder side: two verified visible paths
+
+The separately photographed [Rev. 16 solder-side donor](https://commons.wikimedia.org/wiki/File:Atari-2600-Four-Switch-Motherboard-04.jpg) adds two observed optical paths, stopping at the edges of the solder-covered ends. Contrast tests passed at 36/36 and 14/15 section samples, and the pinned extractor rejects the unrelated PAL-M image. The deterministic export generates two underside surfaces totalling 28 triangles. No identified nets, continuity claims or hidden copper; the rear donor is not assumed to be paired with the component-side donor. Reproduce with `python tools/measure_atari2600_rev16_rear_tracks.py donor.jpg > tracks.json` (Pillow, NumPy), then `python tools/mesh_atari2600_rev16_rear_tracks.py tracks.json tracks.glb`. This is offline; no preview change.
