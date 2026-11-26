@@ -1,0 +1,141 @@
+{
+  "schemaVersion": 1,
+  "specimen": {
+    "serial": "397220",
+    "assembly": "250407",
+    "artwork": "251137 Rev. B",
+    "videoFamily": "PAL",
+    "source": "https://refurbished-commodore.com/c64-s-no-397220",
+    "condition": "Photographed before the documented refurbishment; not evidence of original factory fit or the current exhibit specimen."
+  },
+  "sources": {
+    "front": {
+      "url": "https://assets.zyrosite.com/mjEkB0VJBocKoqE0/pcb_01-mk3LyO74VEfNxpLN.jpeg",
+      "width": 1170,
+      "height": 596,
+      "sha256": "918275e915bb88373b1ff4a1c022e20cae9b53e04dd0784f6aa6b4a88816bb7b"
+    },
+    "rear": {
+      "url": "https://assets.zyrosite.com/cdn-cgi/image/format=auto,w=1024,h=530,fit=crop/mjEkB0VJBocKoqE0/pcb_02-mP4X7kD3KJtrbzWZ.jpeg",
+      "width": 1024,
+      "height": 530,
+      "sha256": "e403c5df159d0550fcf645d495453c0dc274caf7474e173c6cb5cf872cbee58e"
+    },
+    "commodoreDrawing": {
+      "url": "https://retrotechwiki.com/images/7/78/C64_computer_technical_manual.pdf",
+      "sha256": "db9da29fab1d02876fc0964622e11da2524dbf57a67cc095c62ba9f84443385f",
+      "part": "990439",
+      "assemblySheetPdfPage": 6
+    },
+    "replica": {
+      "url": "https://github.com/bwack/C64-250407-Replica-KiCad/tree/9bf17bb868248b12fb12210d66be3a37ec4ab832",
+      "gitBlob": "bd4355dc7ec7cf56d472fe21215ea3969cdc7f8f"
+    }
+  },
+  "registration": {
+    "method": "Projective reflection fitted from four replica-CAD mounting-hole centres to hand-picked rear photo centres. Three other holes were withheld. Values are approximate, not drill tolerances.",
+    "landmarks": [
+      {
+        "replicaMm": [
+          24.5872,
+          71.75
+        ],
+        "rearPx": [
+          976,
+          97
+        ],
+        "usedForFit": true
+      },
+      {
+        "replicaMm": [
+          398.6,
+          59.75
+        ],
+        "rearPx": [
+          62,
+          66
+        ],
+        "usedForFit": true
+      },
+      {
+        "replicaMm": [
+          398.6,
+          223.75
+        ],
+        "rearPx": [
+          67,
+          458
+        ],
+        "usedForFit": true
+      },
+      {
+        "replicaMm": [
+          24.5872,
+          223.75
+        ],
+        "rearPx": [
+          964,
+          472
+        ],
+        "usedForFit": true
+      },
+      {
+        "replicaMm": [
+          105.156,
+          71.75
+        ],
+        "rearPx": [
+          774,
+          96
+        ],
+        "usedForFit": false,
+        "residualPx": 0.607
+      },
+      {
+        "replicaMm": [
+          196.6,
+          71.75
+        ],
+        "rearPx": [
+          545,
+          97
+        ],
+        "usedForFit": false,
+        "residualPx": 3.248
+      },
+      {
+        "replicaMm": [
+          216.4,
+          223.75
+        ],
+        "rearPx": [
+          495,
+          464
+        ],
+        "usedForFit": false,
+        "residualPx": 1.697
+      }
+    ]
+  },
+  "fittedParts": [
+    {
+      "ref": "C88",
+      "body": "Black axial electrolytic",
+      "captionValue": "1000 µF / 25 V",
+      "commodoreAssemblySheet": "470 µF / 50 V",
+      "replica": "1000 µF"
+    },
+    {
+      "ref": "C90",
+      "body": "Silver axial electrolytic",
+      "captionValue": "470 µF / 50 V",
+      "commodoreAssemblySheet": "470 µF / 50 V",
+      "replica": "470 µF"
+    }
+  ],
+  "unresolved": [
+    "Exact cap bodies and lead geometries on the current exhibit donor",
+    "C12, C70 and C203 fitted values",
+    "Complete copper topology, contours and inaccessible copper"
+  ]
+}
