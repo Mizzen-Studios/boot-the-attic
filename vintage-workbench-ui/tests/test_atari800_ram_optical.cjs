@@ -1,6 +1,7 @@
 'use strict';
 const {test}=require('node:test');
 const assert=require('node:assert/strict');
+const reference=require('../docs/pcb-evidence/atari800-ram-runtime.json');
 
 test('Rev F RAM card renders the optical set and preserves inspection',async()=>{
  const {THREE,environment}=await require('./fixtures/room-scene-harness.cjs')();
@@ -21,6 +22,22 @@ test('Rev F RAM card renders the optical set and preserves inspection',async()=>
   assert.equal(ram.length,8);
   const detail=card.children.find(n=>n.isGroup&&n.children.some(c=>c.isMesh&&c.geometry.type==='BufferGeometry')&&!ram.includes(n));
   assert.ok(detail,'the visual evidence set is batched');
+  const leads=detail.userData.atariRamLeads;
+  const expected=reference.passives.flatMap(({ref,fillets})=>fillets.flatMap((terminal,end)=>terminal?[{ref,end,terminal}]:[]));
+  assert.equal(leads.length,45,'only measured termination points are represented');
+  for(const [i,lead] of leads.entries()){
+   assert.equal(lead.ref,expected[i].ref);
+   assert.equal(lead.end,expected[i].end);
+   assert.deepEqual(Array.from(lead.terminal),expected[i].terminal);
+  }
+  card.updateWorldMatrix(true,true);
+  laminate.updateWorldMatrix(true,true);
+  for(const {pad:[x,z]} of leads){
+   const origin=card.localToWorld(new THREE.Vector3(x,.018,z));
+   const intoCard=new THREE.Vector3(0,-1,0).transformDirection(card.matrixWorld);
+   assert.ok(new THREE.Raycaster(origin,intoCard).intersectObject(laminate).length,'observed solder termination is seated on laminate');
+  }
+
   let visible=0;
   detail.traverse(n=>{
    if(n.isMesh){

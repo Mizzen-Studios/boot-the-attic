@@ -55,7 +55,6 @@ export function addSpectrumFittedHardware({width,depth,boardTop,parent,box,cylin
   batch(slot);
  }
 
- // Two visibly fitted stand-up links beside KB2. No names or electrical nets inferred.
  // Only the exposed portion of the cassette socket is visible beside the RF can.
  const cassette = new THREE.Group();
  cassette.name='spectrum-fitted-cassette-socket';
@@ -122,6 +121,40 @@ export function addSpectrumFittedHardware({width,depth,boardTop,parent,box,cylin
   mesh(new THREE.TubeGeometry(path,10,w(1.35),6,false),contacts,0,0,0,c80).name='spectrum-c80-lead';
  }
  batch(c80);
+
+ // Issue 4B donor converter hardware: D19 and two raised wire links
+ // to the left of the coil, using independently visible pad endpoints.
+ const converter=new THREE.Group();
+ converter.name='spectrum-fitted-converter-coil-and-d19';
+ group.add(converter);
+ const route=(name,points,r,material)=>{
+  const path=new THREE.CatmullRomCurve3(points.map(([u,v,lift])=>new THREE.Vector3(x(u),boardTop+lift,z(v))));
+  const part=mesh(new THREE.TubeGeometry(path,14,w(r),6,false),material,0,0,0,converter);
+  part.name=name;
+  return part;
+ };
+ for(const points of [
+  [[812,140,0],[813,142,unit*.015],[819,161,unit*.015],[818,164,0]],
+  [[807,154,0],[809,156,unit*.015],[814,176,unit*.015],[812,179,0]],
+ ])route('spectrum-converter-raised-link',points,1.35,contacts);
+
+ const spool=(name,r,h,lift,material)=>{
+  const item=cylinder(w(r),h,x(856),boardTop+lift+h/2,z(152),material,converter);
+  item.name=name;
+  return item;
+ };
+ box(w(45),unit*.010,d(47),x(849),boardTop+unit*.005,z(152),plastic,converter).name='spectrum-converter-coil-base';
+ const enamel=mat('#b8693e',{metalness:.48,roughness:.54});
+ spool('spectrum-converter-coil-winding',18.1,unit*.035,unit*.010,enamel);
+ spool('spectrum-converter-coil-cap',16.7,unit*.013,unit*.045,grille);
+ route('spectrum-converter-coil-visible-tail',[[840,154,unit*.023],[835,161,unit*.013],[832,165,0]],.7,enamel);
+
+ const diodeY=w(4.4)*1.22;
+ const diode=cylinder(w(4.4),w(15),x(846.5),boardTop+diodeY,z(325),plastic,converter);
+ diode.name='spectrum-d19-body';diode.rotation.z=Math.PI/2;
+ route('spectrum-d19-lead',[[839,325,diodeY],[830,325,diodeY*.72],[823,326,0]],.9,contacts);
+ route('spectrum-d19-lead',[[854,325,diodeY],[863,324,diodeY*.75],[871,323,0]],.9,contacts);
+ batch(converter);
 
  const speaker=new THREE.Group();
  speaker.name='spectrum-fitted-speaker';

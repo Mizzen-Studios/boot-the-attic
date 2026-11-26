@@ -73,6 +73,58 @@ export function addIbm5150Fittings({width,depth,boardTop,parent,box,cylinder,mat
  box(unit*.018,unit*.012,depth*.047,0,unit*.006,0,colors.dark,speaker);
  for(let i=0;i<4;i++)box(unit*.020,unit*.015,depth*.003,unit*.009,unit*.012,(i-1.5)*depth*.010,colors.brass,speaker);
  pinCount(speaker,4);batch(speaker);
+ // German's early planar. Centres use the full 1400 × 1002 registered
+ // photo frame; no contours are reused as electrical routing.
+ const donor=(name,x,y)=>group(name,x/1400,y/1002);
+ {
+  const p4=donor('cassette-p4',1347,468);
+  const pitch=width*.0115,h=unit*.017;
+  box(pitch*1.8,h*.25,pitch*1.92,0,h*.125,0,colors.dark,p4);
+  for(const x of [-.5,.5])for(const z of [-.5,.5]) {
+   const pin=box(pitch*.16,h,pitch*.16,x*pitch,h*.60,z*pitch,colors.brass,p4);
+   pin.name='ibm-p4-post';
+  }
+  const cap=mat('#225d9c',{roughness:.72});
+  const shunt=box(pitch*1.8,h*.76,pitch*.81,0,h*.84,pitch*.50,cap,p4);
+  shunt.name='ibm-p4-fitted-shunt';
+  box(pitch,unit*.0005,pitch*.30,0,h*1.23,pitch*.50,colors.well,p4);
+  pinCount(p4,4);
+  batch(p4);
+ }
+ {
+  const tuner=donor('clock-trimmer-t1',402,73);
+  const r=width*.022,h=unit*.014,porcelain=mat('#d1c9ad',{roughness:.8});
+  box(r*2.35,h*.39,r*1.65,r*.13,h*.195,0,porcelain,tuner);
+  for(const z of [-.81,.81])box(r*.55,h*.22,r*.38,0,h*.13,r*z,colors.tin,tuner);
+  const screw=cylinder(r,h,0,h*.87,0,colors.brass,tuner);
+  screw.name='ibm-t1-adjustment';
+  cylinder(r*.69,h*.14,0,h*1.44,0,colors.tin,tuner);
+  const recess=box(r*1.13,h*.03,r*.20,0,h*1.52,0,colors.well,tuner);
+  recess.rotation.y=-.56;
+  batch(tuner);
+ }
+ {
+  const relay=donor('cassette-motor-relay',66,434);
+  const w=width*.034,d=depth*.097,h=unit*.030;
+  const housing=mat('#d1b982',{roughness:.37,transparent:true,opacity:.47,depthWrite:false});
+  const metal=mat('#947c58',{roughness:.64,metalness:.34});
+  box(w,h*.23,d,0,h*.115,0,colors.cream,relay).name='ibm-relay-base';
+  for(const x of [-1,1])box(w*.12,h*.49,d*.79,x*w*.30,h*.53,0,colors.brass,relay);
+  box(w*.24,h*.34,d*.45,0,h*.42,0,metal,relay);
+  box(w,h*.82,d,0,h*.64,0,housing,relay).name='ibm-relay-clear-cover';
+  // Do not merge the transparent cover into opaque details.
+ }
+ {
+  const delay=donor('delay-pe21199',1277,285);
+  const w=width*.066,d=depth*.049,h=unit*.023;
+  const packageBody=box(w,h,d,0,h*.5,0,colors.dark,delay);
+  packageBody.name='ibm-pe21199-package';
+  delay.parent.userData.marking='PE-21199 · 100 ns';
+  delay.parent.userData.totalDelayNs=100;
+  // The donor confirms the package outline and marking, not every contact.
+  // Omit indistinct lead positions instead of fitting a full generic DIP.
+  batch(delay);
+ }
  base.traverse(item=>{if(item.isMesh)item.raycast=()=>{};});
  return base;
 }

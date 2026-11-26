@@ -114,3 +114,24 @@ test('exact Rev. 16 donor carrier adds five exposed terminals and two elevated b
  assert.ok(bodies.every(n=>n.position.y<laminate.position.y&&n.position.z>0
   &&n.geometry.parameters.radiusTop>0&&n.userData.teardownChip===undefined));
 });
+
+test('Rev. 16 shield landing is fitted plate geometry without blocking its window',()=>{
+ const parent=new THREE.Group();
+ addAtari2600Population({...base,parent});
+ parent.updateMatrixWorld(true);
+ const root=parent.getObjectByName('atari2600-rev16-shield-landing');
+ const tabs=root.children.filter(o=>o.name==='atari2600-observed-shield-tab');
+ assert.equal(tabs.length,4);
+ assert.ok(tabs.every(o=>o.position.y>boardTop+.002));
+ const metal=root.getObjectByName('atari2600-rev16-shield-landing-metal');
+ assert.equal(metal.geometry.parameters.shapes.holes.length,16);
+ const [pw,ph]=ATARI2600_POPULATION_SOURCE.documentedPhotoPlane;
+ const ray=(x,z)=>new THREE.Raycaster(new THREE.Vector3((x/pw-.5)*width,.22,(z/ph-.5)*depth),
+  new THREE.Vector3(0,-1,0));
+ const centre=ray(615,450),edge=ray(380,510),empty=[],inside=[];
+ THREE.Mesh.prototype.raycast.call(metal,centre,empty);
+ THREE.Mesh.prototype.raycast.call(metal,edge,inside);
+ assert.equal(empty.length,0,'central component window is actually open');
+ assert.ok(inside.length>0,'edge has real fitted material');
+ assert.equal(edge.intersectObject(root,true).length,0,'plating and tabs do not pick');
+});

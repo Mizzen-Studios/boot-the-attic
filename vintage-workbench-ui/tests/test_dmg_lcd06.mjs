@@ -1,7 +1,7 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import * as THREE from '../src/vendor/three.module.js';
-import {buildDmgLcd06Exhibit} from '../src/room-dmg-lcd06.mjs';
+import {attachDmgLcd06ToLid,buildDmgLcd06Exhibit} from '../src/room-dmg-lcd06.mjs';
 import {LCD06_FRONT,LCD06_REAR} from '../src/dmg-lcd06-placement-data.mjs';
 const mesh=(g,m,x,y,z,p)=>{const o=new THREE.Mesh(g,m);o.position.set(x,y,z);p.add(o);return o};
 const mat=(color,opts)=>new THREE.MeshStandardMaterial({color,...opts});
@@ -17,7 +17,7 @@ test('opposite LCD-06 faces show the measured population subset on solid boards'
   assert.equal(plate.geometry.parameters.shapes.holes.length,12);
   assert.deepEqual({isExtruded:plate.geometry.type==='ExtrudeGeometry',map:plate.material.map},{isExtruded:true,map:null});
   const rows=side?LCD06_REAR:LCD06_FRONT;
-  assert.equal(rows.length,side?33:15);
+  assert.equal(rows.length,side?32:15);
   for(const [name] of rows){
    const o=parent.getObjectByName('dmg-lcd06-part-'+name);
    assert.ok(o?.children.length,name);
@@ -38,4 +38,30 @@ test('opposite LCD-06 faces show the measured population subset on solid boards'
    assert.deepEqual(hits,[]);
   }
  }
+});
+
+test('LCD speaker stays under the grille and the two leads terminate at their own physical lugs',()=>{
+ const lid=new THREE.Group();
+ const mounted=attachDmgLcd06ToLid({lid,mat,mesh,box,cylinder});
+ for(const [root,isFitted] of [[lid,true],[build(true).parent,false]]){
+  root.updateMatrixWorld(true);
+  const audio=root.getObjectByName('dmg-lcd06-speaker-assembly');
+  assert.equal(audio.userData.fittedUnderGrille,isFitted);
+  assert.ok(audio.getObjectByName('dmg-lcd06-speaker-back-frame')?.isMesh);
+  assert.ok(audio.getObjectByName('dmg-lcd06-speaker-magnet')?.isMesh);
+  assert.equal(audio.children.filter(o=>o.name==='dmg-lcd06-observed-clipped-lead').length,2);
+  for(const label of ['SP1','SP2']){
+   const lead=audio.getObjectByName('dmg-lcd06-harness-'+label);
+   const [pad,lug]=lead.userData.endpoints.map(name=>audio.getObjectByName(name));
+   assert.equal(lead.geometry.type,'TubeGeometry');
+   assert.ok(lead.geometry.parameters.path.getPoint(0).distanceTo(pad.position)<.002);
+   assert.ok(lead.geometry.parameters.path.getPoint(1).distanceTo(lug.position)<.002);
+   assert.notEqual(pad,lug);
+   assert.equal(new THREE.Raycaster().intersectObject(lead).length,0);
+  }
+ }
+ const grilleBacking=lid.getObjectByName('dmg-lcd06-speaker-back-frame').getWorldPosition(new THREE.Vector3());
+ assert.ok(grilleBacking.x>.17&&grilleBacking.x<.22&&grilleBacking.z>.44&&grilleBacking.z<.49,
+  'rear speaker sits behind the modeled front vents');
+ assert.ok(lid.getObjectByName(mounted.plate.name));
 });

@@ -7,7 +7,6 @@ export const spectrumObservedSupport = [
  ['centre-dip-ic25',447,224,34,69,'dip16'],
  ['centre-dip-ic24',493,222,28,69,'dip14'],
  ['centre-dip-ic23',556,224,29,69,'dip14'],
- ['power-coil',851,151,40,43,'coil'],
  ['video-transistor-left',119,177,15,15,'transistor'],
  ['video-transistor-right',153,179,17,18,'transistor'],
  ['video-transistor-centre',214,242,14,16,'transistor'],
@@ -32,7 +31,7 @@ export function addSpectrumObservedSupport({ width, depth, boardTop, parent, box
  group.name='spectrum-photo-support-components'; parent.add(group);
  group.userData.observedBodyCount=spectrumObservedSupport.length;
  const black=mat('#242523'), leg=mat('#c5c2b1',{metalness:.35,roughness:.47});
- const coil=mat('#5d4334',{roughness:.74}), tan=mat('#a68653'), ceramic=mat('#aa692d'), stripe=mat('#bd923f');
+ const tan=mat('#a68653'), ceramic=mat('#aa692d'), stripe=mat('#bd923f');
  const makeBox=(...args)=>box(...args,group);
  const makeCylinder=(...args)=>cylinder(...args,group);
  for(const [id,x,z,w,d,family] of spectrumObservedSupport){
@@ -44,11 +43,6 @@ export function addSpectrumObservedSupport({ width, depth, boardTop, parent, box
    for(const sign of [-1,1])for(let i=0;i<count;i++){
     makeBox(bw*.18,tall*.23,bd*.54/count,px+sign*bw*.53,boardTop+tall*.25,pz+((i+.5)/count-.5)*bd,leg);
    }
-  }else if(family==='coil'){
-   const rad=Math.min(bw,bd)*.42;
-   makeBox(bw,tall*.24,bd,px,boardTop+tall*.12,pz,black);
-   makeCylinder(rad,tall*.8,px,boardTop+tall*.58,pz,coil);
-   makeCylinder(rad*.9,tall*.19,px,boardTop+tall,pz,black);
   }else if(family==='crystal'||family==='regulator'){
    const tab=family==='regulator';
    makeBox(bw,tall*(tab?.32:.15),bd,px,boardTop+tall*.14,pz,leg);

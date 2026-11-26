@@ -97,6 +97,16 @@ export function buildAtariRamOptical({group,detail,box,cylinder,mesh,mat,point,p
   const s=new THREE.Shape();s.moveTo(a[0],-a[1]);for(const [x,z] of rest)s.lineTo(x,-z);s.closePath();
   const p=mesh(new THREE.ShapeGeometry(s),material,0,y,0,parent);p.rotation.x=-Math.PI/2;p.raycast=()=>{};return p;
  }
+ const axialWire=new THREE.CylinderGeometry(.85*pixel,.85*pixel,1,8);
+ const up=new THREE.Vector3(0,1,0);
+ const leadFits=[];
+ function segment(a,b,parent){
+  const middle=a.clone().lerp(b,.5), span=b.clone().sub(a);
+  if(span.lengthSq()<=1e-12)return;
+  const piece=mesh(axialWire,pin,middle.x,middle.y,middle.z,parent);
+  piece.quaternion.setFromUnitVectors(up,span.clone().normalize());
+  piece.scale.y=span.length();
+ }
  const partHeights={socket:6.0*pixel,ic:10.0*pixel};
  let body=null;
  for(const [i,p] of atariRamIcs.entries()){
@@ -124,9 +134,15 @@ export function buildAtariRamOptical({group,detail,box,cylinder,mesh,mat,point,p
   const part=cylinder(f.w*.48,f.l,0,thick*.68,0,finishes[p.finish],n);
   part.rotation.z=Math.PI/2;
   part.scale.x=thick/f.w;
-  for(const q of p.fillets)if(q){
-   const [x,z]=point(q);
+  for(const [i,q] of p.fillets.entries())if(q){
+   const [x,z]=point(q),[u,v]=point(p.body[i]);
    cylinder(3.5*pixel,1.15*pixel,x,.575*pixel,z,solder,detail);
+   // Each lead terminates at an observed same-side fillet. The bends and
+   // heights are approximations; retain the unseen C504 end as absent.
+   const a=new THREE.Vector3(u,thick*.68,v),b=new THREE.Vector3(x,pixel*.95,z);
+   const knee=a.clone().lerp(b,.72);knee.y=a.y*.96;
+   segment(a,knee,detail);segment(knee,b,detail);
+   leadFits.push({ref:p.ref,end:i,terminal:q,pad:[x,z]});
   }
  }
  patchPoly(atariRamFragment.polygon,1.1*pixel,finishes.ochre,detail);
@@ -140,6 +156,7 @@ export function buildAtariRamOptical({group,detail,box,cylinder,mesh,mat,point,p
   const [f,n]=mount([path[i],path[i+1],1.35],detail);
   box(f.l+pixel,.20*pixel,f.w,0,.10*pixel,0,trace,n);
  }
+ detail.userData.atariRamLeads=leadFits;
  group.userData.atariRamOptical={
   fittedIcs:atariRamIcs.length,fittedPassives:atariRamPassives.length,
   partialPassives:1,edgeFingers:atariRamEdgeFingers.length,visibleTraceFragments:atariRamTraces.length

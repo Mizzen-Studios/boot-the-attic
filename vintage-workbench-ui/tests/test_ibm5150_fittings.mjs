@@ -27,6 +27,30 @@ test('IBM renders independent fitted connectors, seats and eight-lever switch ba
  assert.ok(outlines[0].max.x<outlines[1].min.x,'PSU sockets don’t overlap');
  assert.ok(outlines[4].max.z<outlines[5].min.z,'DIN sockets don’t overlap');
  assert.equal(base.getObjectByName('ibm5150-fitting-coprocessor-socket').userData.fittedChip,false);
+ for(const [name,dx,dy] of [
+  ['cassette-p4',1347,468],['clock-trimmer-t1',402,73],
+  ['cassette-motor-relay',66,434],['delay-pe21199',1277,285],
+ ]){
+  const part=base.getObjectByName('ibm5150-fitting-'+name);
+  assert.ok(part);
+  assert.ok(Math.abs(part.position.x-(dx/1400-.5))<1e-9);
+  assert.ok(Math.abs(part.position.z-(dy/1002-.5)*.715)<1e-9);
+  const bounds=new Box3().setFromObject(part);
+  assert.ok(Math.abs(bounds.min.y-.03)<1e-8&&bounds.max.y>.03,'body sits on early planar');
+  assert.ok(bounds.min.x>-.5&&bounds.max.x<.5,'body stays within planar edges');
+  const ray=new Raycaster(new Vector3(part.position.x,.9,part.position.z),new Vector3(0,-1,0));
+  assert.deepEqual(ray.intersectObject(part,true),[]);
+ }
+ const p4=base.getObjectByName('ibm5150-fitting-cassette-p4');
+ assert.equal(p4.userData.contacts,4);
+ const shunt=p4.getObjectByName('ibm-p4-fitted-shunt');
+ const pins=p4.children[0].children.filter(o=>o.name==='ibm-p4-post');
+ const bounds=new Box3().setFromObject(shunt);
+ const capPosts=pins.filter(o=>bounds.containsPoint(o.getWorldPosition(new Vector3())));
+ assert.equal(pins.length,4);
+ assert.equal(capPosts.length,2,'the shunt straddles exactly one two-pin row');
+ assert.equal(base.getObjectByName('ibm5150-fitting-delay-pe21199').userData.totalDelayNs,100);
+ assert.equal(base.getObjectByName('ibm-relay-clear-cover').material.transparent,true);
  const center=outlines[0].getCenter(new Vector3());
  const ray=new Raycaster(new Vector3(center.x,center.y+1,center.z),new Vector3(0,-1,0));
  assert.equal(ray.intersectObject(base,true).length,0,'non-teaching parts do not steal chip picks');

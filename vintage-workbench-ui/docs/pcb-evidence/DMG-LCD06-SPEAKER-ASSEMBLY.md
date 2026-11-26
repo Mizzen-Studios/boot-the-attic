@@ -1,0 +1,6 @@
+# DMG-LCD-06 fitted speaker and exposed lead relief
+The [October 1990 Unit #1 rear LCD photo](https://gbhwdb.gekkio.fi/static/dmg/gekkio-1_06_lcd_board_back.jpg) (948 × 1624; SHA-256 `07c11629bbc508f5161c0b61d2743825f0f6c9ae2e66ea63d30117d2fb329355`) shows two yellow wires between SP1/SP2 pads and separate speaker solder lugs. The [matching front](https://gbhwdb.gekkio.fi/static/dmg/gekkio-1_05_lcd_board_front.jpg) shows the same bundle turning around the cutout. The Unit #1 rear also shows two exposed clipped lead ends near E3, not second-pad connections. The alternate [G24364283 rear reference](https://gbhwdb.gekkio.fi/consoles/dmg/G24364283.html) corroborates these parts for the already-detached LCD-06 comparison.
+
+The rear mesh now keeps the 3D speaker behind the shell openings, with a visible frame, magnet, terminal carrier and both ends of both leads. Detached mode puts the speaker outside the board near its photographed service position; neither view claims an exact harness drape or net continuity beyond the visible point-to-point leads. All wire and solder relief is passive. No hidden artwork, extra routes or board-profile changes are included.
+
+The source donor and its derived coordinate observations are attributed to Gekkio under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). Original photos are not included.

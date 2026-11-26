@@ -21,5 +21,4 @@ export const LCD06_REAR=Object.freeze([
  ['J1','link',239,214,5,67],['J2','link',339,403,68,4],['J3','link',206,570,79,5],
  ['J4','link',256,511,5,75],['J5','link',228,515,5,77],['J6','link',106,413,6,80],
  ['left-filter','block',63,297,11,22],['upper-left-filter','block',47,175,18,31],['upper-right-filter','block',326,220,11,23],
- ['speaker-wires','wire',49,577,35,44],
 ]);

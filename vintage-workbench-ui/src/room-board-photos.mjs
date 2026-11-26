@@ -57,7 +57,7 @@ export const BOARD_PHOTOS={
    key:'dmg-lcd06-installed',aspect:.435/.638,title:'LCD board in front shell',heading:'DMG-LCD-06 · In the front shell',
    source:'https://gbhwdb.gekkio.fi/consoles/dmg/gekkio-1.html',author:'Gekkio · Unit #1',license:SA4,
    regions:{'dmg-mounted-bias':[],'dmg-mounted-dmg-lcd06-contrast':[]},
-   note:'The back of the LCD board stays attached to the removed front shell. The two case halves stay in the scene.',
+   note:'The LCD board, speaker and its two yellow leads stay in the removed front shell. Both case halves stay in the scene.',
   },{
    key:'gameboy-lcd',aspect:.435/.638,title:'LCD-06 display (detached)',heading:'DMG-LCD-06 · Front assembly',
    source:'https://gbhwdb.gekkio.fi/consoles/dmg/G24364283.html',
@@ -69,7 +69,7 @@ export const BOARD_PHOTOS={
    source:'https://gbhwdb.gekkio.fi/consoles/dmg/G24364283.html',
    author:'Gekkio · G24364283 rear reference',license:SA4,solderFace:true,
    regions:{bias:[],'dmg-lcd06-contrast':[]},
-   note:'Detached rear face shows the bias circuit, contrast wheel, passives and six soldered wire links. Hidden rear copper is not included.',
+   note:'Detached rear face shows the bias circuit, contrast wheel, passives, speaker wiring and six soldered links. Hidden rear copper is not included.',
   },
   {
    key:'dmg-cpu04-rear',aspect:.514/.503,title:'CPU-04 underside (detached)',heading:'DMG-CPU-04 · Unit #1 underside',

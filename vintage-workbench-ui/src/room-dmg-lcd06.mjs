@@ -47,6 +47,49 @@ export function buildDmgLcd06Exhibit({parent,mat,mesh,box,cylinder,floor,solderF
  function wire(container,points,radius,material){
   return mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(points.map(x=>new THREE.Vector3(...x))),18,radius,6),material,0,0,0,container);
  }
+ // Approximate SP1/SP2 coordinates from the exposed ends in the donor
+ // photos, not an assumed PCB route. The fitted speaker is shifted from
+ // the loose photo position to sit directly behind the case grille.
+ if(solderFace){
+  const audio=new THREE.Group();audio.name='dmg-lcd06-speaker-assembly';
+  audio.userData.fittedUnderGrille=mounted;
+  group.add(audio);
+  const [sx,sz]=mounted?[-.173,.484]:[-.145,.385],r=.060;
+  const shroud=cylinder(r,.014,sx,pcbTop+.002,sz,black,audio);
+  shroud.name='dmg-lcd06-speaker-back-frame';
+  cylinder(r*.73,.005,sx,pcbTop+.010,sz,graphite,audio);
+  cylinder(r*.55,.016,sx,pcbTop+.018,sz,metal,audio).name='dmg-lcd06-speaker-magnet';
+  const terminalPlate=box(.014,.003,.039,sx-r*.70,pcbTop+.010,sz,graphite,audio);
+  terminalPlate.name='dmg-lcd06-speaker-terminal-carrier';
+  const insulation=mat('#c7a94d',{roughness:.72});
+  for(const [i,label] of ['SP1','SP2'].entries()){
+   const [px,pz]=i===0?[-.192,.236]:[-.172,.231];
+   const terminalX=sx-r*.70,terminalZ=sz+(i===0?-.015:.015);
+   const pad=cylinder(.0038,.0013,px,pcbTop+.0007,pz,metal,audio);
+   pad.name='dmg-lcd06-board-'+label;
+   const lug=box(.009,.002,.007,terminalX,pcbTop+.012,terminalZ,metal,audio);
+   lug.name='dmg-lcd06-speaker-'+label;
+   const slack=mounted?-.022:-.031;
+   const lead=wire(audio,[
+    [px,pcbTop+.002,pz],[px-.013,pcbTop+.007,pz+.021],
+    [terminalX+slack,pcbTop+.008,(pz+terminalZ)/2],
+    [terminalX+slack*.53,pcbTop+.012,terminalZ-.009],
+    [terminalX,pcbTop+.013,terminalZ],
+   ],.0018,insulation);
+   lead.name='dmg-lcd06-harness-'+label;
+   lead.userData.endpoints=[pad.name,lug.name];
+  }
+  // Two raised clipped wire ends next to E3 are visible on both donors.
+  // They stop at their exposed tips, not at an imagined second pad.
+  for(const [[x1,z1],[x2,z2]] of [
+   [[-.111,.017],[-.148,.024]],
+   [[-.120,.106],[-.140,.065]],
+  ]){
+   const lead=wire(audio,[[x1,pcbTop+.001,z1],[(x1+x2)/2,pcbTop+.004,(z1+z2)/2],[x2,pcbTop+.004,z2]],.0015,metal);
+   lead.name='dmg-lcd06-observed-clipped-lead';
+  }
+  audio.traverse(o=>{if(o.isMesh){o.raycast=()=>{};o.castShadow=false;}});
+ }
  for(const [ref,kind,x,y,wPx,dPx] of solderFace?LCD06_REAR:LCD06_FRONT){
   const originalId=['bias','speaker'].includes(ref)?ref:'dmg-lcd06-'+ref;
   const id=chipPrefix+originalId;

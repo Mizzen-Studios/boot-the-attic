@@ -13,6 +13,23 @@ REGISTRATION_HASH = '014cc1a1d04c67a993e76594208825b8e9d33b1b41313ec5ce75cd70f6b
 UV_SCALE = 1_000_000
 U5_ROWS = (((1777, 1315), (2737, 1312)), ((1778, 1617), (2738, 1617)))
 
+# Number of positions and two optical windows per named package. Coordinates
+# follow the actual solder rows (not a generic DIP grid) on this pinned photo.
+ADDITIONAL_DIP_ROWS = {
+    'U1': (12, ((3297, 2118), (3858, 2120)), ((3294, 2269), (3854, 2267))),
+    'U2': (10, ((2282, 1767), (2737, 1766)), ((2282, 1919), (2737, 1918))),
+    'U3': (8, ((3900, 1204), (4253, 1202)), ((3900, 1357), (4253, 1354))),
+    'U4': (12, ((2176, 2173), (2735, 2172)), ((2176, 2325), (2735, 2323))),
+    'U7': (8, ((1724, 709), (2078, 709)), ((1724, 861), (2078, 860))),
+    'U8': (8, ((1724, 962), (2078, 962)), ((1724, 1113), (2078, 1113))),
+    'U9': (7, ((1297, 1515), (1600, 1517)), ((1297, 1666), (1600, 1668))),
+    'U10': (8, ((1654, 1871), (2005, 1869)), ((1648, 2023), (2005, 2021))),
+}
+# Optical row, position (zero-based; never electrical pin numbering).
+# U3's rear-left tip is partly hidden by dark residue; do not extrapolate it.
+OBSCURED_POSITIONS = {('U3', 0, 0)}
+
+
 
 def expect(path, digest):
     data = path.read_bytes()
@@ -42,6 +59,33 @@ def observed_row(rgb, endpoints):
     return mid
 
 
+def observed_dip_row(rgb, chip, row_index, count, endpoints):
+    radius = 20
+    dy, dx = np.ogrid[-radius:radius + 1, -radius:radius + 1]
+    window = dx**2 + dy**2 <= radius**2
+    seeds = [
+        (x, y) for i, (x, y) in enumerate(np.linspace(*endpoints, count).round().astype(int))
+        if (chip, row_index, i) not in OBSCURED_POSITIONS
+    ]
+    estimates = []
+    for threshold in (166, 179, 192):
+        row = []
+        for x, y in seeds:
+            patch = rgb[y-radius:y+radius+1, x-radius:x+radius+1]
+            ys, xs = np.where(window & (np.min(patch, axis=2) >= threshold))
+            if len(xs) < 120:
+                raise ValueError(f'{chip} row {row_index}: unresolved joint near {(x, y)}')
+            row.append((x-radius+xs.mean(), y-radius+ys.mean()))
+        estimates.append(row)
+    mid = np.array(estimates[1])
+    drift = np.linalg.norm(np.array(estimates)-mid, axis=2).max()
+    shift = np.linalg.norm(mid-np.array(seeds), axis=1).max()
+    distances = np.linalg.norm(np.diff(mid, axis=0), axis=1)
+    if drift >= 2 or shift >= 10 or distances.min() < 47 or distances.max() > 55:
+        raise ValueError(f'{chip} row {row_index}: light centroid or pitch check failed')
+    return mid
+
+
 def pack(rear, register):
     expect(rear, REAR_HASH)
     report = json.loads(expect(register, REGISTRATION_HASH))
@@ -57,19 +101,22 @@ def pack(rear, register):
         'U5': [observed_row(rgb, endpoints) for endpoints in U5_ROWS],
         'U6': [np.array(row['solderPixels']) for row in report['u6SolderJointRows']],
     }
+    for chip, (count, *endpoints) in ADDITIONAL_DIP_ROWS.items():
+        groups[chip] = [
+            observed_dip_row(rgb, chip, i, count, line) for i, line in enumerate(endpoints)
+        ]
     for chip, rows in groups.items():
         assert len(rows) == 2
         groups[chip] = []
         for row in rows:
-            assert row.shape == (20, 2)
-            xyw = np.column_stack((row/scale, np.ones(20))) @ inverse.T
+            xyw = np.column_stack((row/scale, np.ones(len(row)))) @ inverse.T
             component = xyw[:, :2]*scale/xyw[:, 2, None]
             uv = np.round(component / [4570, 3330] * UV_SCALE).astype(int)
             if not ((uv > 0)&(uv < UV_SCALE)).all():
                 raise ValueError('Joint escaped face UV range')
             groups[chip].append(uv.tolist())
     return ("// Generated from pinned Evan-Amos rear donor + board registration.\n"
-            "// U5/U6 optical centres in component UV; row order is not electrical pin numbering.\n"
+            "// U1–U10 visible optical centres in component UV; row order is not electrical pin numbering.\n"
             f"export const nesCpu07SolderUvScale={UV_SCALE};\n"
             f"export const nesCpu07SolderRows={json.dumps(groups, separators=(',',':'))};\n")
 

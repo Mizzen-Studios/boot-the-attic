@@ -5,7 +5,8 @@ export function addNesCpu07SolderJoints({parent,mat,width,depth}){
  const rows=Object.values(nesCpu07SolderRows).flat();
  const geometry=new THREE.SphereGeometry(1,10,6);
  const solder=new THREE.InstancedMesh(geometry,mat('#aaaa9d',{metalness:.48,roughness:.46}),rows.reduce((total,row)=>total+row.length,0));
- solder.name='nes-cpu07-u5-u6-solder-relief';
+ solder.name='nes-cpu07-observed-solder-relief';
+ solder.userData.packageCounts=Object.fromEntries(Object.entries(nesCpu07SolderRows).map(([ref,pair])=>[ref,pair.reduce((total,row)=>total+row.length,0)]));
  solder.userData.scope='Optically registered solder joint centres; visual dimensions, not drill data or pinout.';
  const pose=new THREE.Object3D(),rx=width*.0028,rz=depth*.0040;
  // Board near face is local y=0. Both uses turn it over; the half of

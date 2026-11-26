@@ -107,15 +107,16 @@ test('guard refuses missing spans, out-of-outline points, wrong donor and covere
  assert.equal(parent.children.length,0);
 });
 
-test('the installed and detached CPU-07 reverse show eighty isolated donor solder bodies seated on laminate',()=>{
+test('the installed and detached CPU-07 reverse show 225 isolated donor solder bodies seated on laminate',()=>{
  const sourceView=board();
  for(const mounted of [true,false]){
   const parent=new THREE.Group();
   const rear=buildNesCpu07RearView({sourceView,parent,mesh,mat,floor:.02,mounted});
   parent.updateMatrixWorld(true);
-  const silver=parent.getObjectByName('nes-cpu07-u5-u6-solder-relief');
+  const silver=parent.getObjectByName('nes-cpu07-observed-solder-relief');
   assert.ok(silver.isInstancedMesh);
-  assert.equal(silver.count,80);
+  assert.equal(silver.count,225);
+  assert.deepEqual(silver.userData.packageCounts,{U1:24,U2:20,U3:15,U4:24,U5:40,U6:40,U7:16,U8:16,U9:14,U10:16});
   assert.equal(silver.userData.teardownChip,undefined);
   const joints=[];
   for(let i=0;i<silver.count;i++){
@@ -130,10 +131,19 @@ test('the installed and detached CPU-07 reverse show eighty isolated donor solde
    joints.push(joint);
   }
   // One continuous row at consistent pitch, with no coincident bodies.
-  for(let i=1;i<joints.length;i++){
-   const distance=joints[i].distanceTo(joints[i-1]);
-   if(i%20!==0)assert.ok(distance>.006&&distance<.009);
+  let offset=0;
+  for(const lengths of [[20,20],[20,20],[12,12],[10,10],[7,8],[12,12],[8,8],[8,8],[7,7],[8,8]]){
+   for(const count of lengths){
+    for(let i=1;i<count;i++){
+     const distance=joints[offset+i].distanceTo(joints[offset+i-1]);
+     assert.ok(distance>.006&&distance<.009);
+    }
+    offset+=count;
+   }
   }
+  assert.equal(offset,joints.length);
+  for(let i=0;i<joints.length;i++)for(let j=0;j<i;j++)
+   assert.ok(joints[i].distanceToSquared(joints[j])>.005**2,'no duplicate or overlapping solder bodies');
   assert.equal(Math.abs(joints[0].x-joints[19].x)>.10,true);
   // Optical handedness: mounted orientation looks from the other edge.
   assert.equal(joints[0].x>joints[19].x,mounted);

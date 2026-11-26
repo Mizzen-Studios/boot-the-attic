@@ -58,7 +58,16 @@ test('scene represents every named placement, preserves measured parts, and labe
  assert.equal(cover.geometry.parameters.shapes.holes.length,147);
  assert(cover.parent.children.length>=5,'perforated roof and folded walls');
  const rf=parent.getObjectByName('c64-rf-can-cover');
- assert.equal(rf.geometry.parameters.shapes.holes.length,6,'no false internal circuitry');
+ assert.equal(rf.geometry.parameters.shapes.holes.length,6,'lid keeps its six real apertures');
+ const rfDetails=rf.parent.getObjectByName('c64-rf-visible-fittings');
+ const namesRF=['c64-rf-recessed-head-0','c64-rf-recessed-head-1','c64-rf-recessed-head-2','c64-rf-violet-body',
+  'c64-rf-blue-link','c64-rf-red-body','c64-rf-insulating-collar','c64-rf-raised-tongue','c64-rf-rear-outlet'];
+ assert(namesRF.every(n=>rfDetails.getObjectByName(n)?.isMesh));
+ for(const name of namesRF.slice(0,7))assert.ok(rfDetails.getObjectByName(name).position.y<rf.position.y);
+ assert.equal(rfDetails.getObjectByName('c64-rf-rear-outlet').geometry.parameters.shapes.holes.length,1);
+ rf.geometry.computeBoundingBox();
+ assert(rfDetails.getObjectByName('c64-rf-rear-outlet').position.z<-rf.geometry.boundingBox.max.y);
+ assert(rfDetails.children.every(o=>o.raycast()===undefined&&o.material.map===null));
  const cn6=parent.getObjectByName('c64-expansion-can');
  assert.equal(cn6.children.filter(n=>n.name.endsWith('-rib')).length,2);
  assert.equal(cn6.children.filter(n=>n.name==='c64-cartridge-guide-326116-01-foot').length,4);

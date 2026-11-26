@@ -90,11 +90,34 @@ test('installed Spectrum optical layer is clipped, inert, and below verified cop
   assert(Math.abs(min.y-boardTop)<.003);
   assert.equal(ray.intersectObject(lead).length,0);
  }
+ const converter=fittings.getObjectByName('spectrum-fitted-converter-coil-and-d19');
+ assert(converter.getObjectByName('spectrum-converter-coil-winding').isMesh);
+ assert(converter.getObjectByName('spectrum-converter-coil-cap').isMesh);
+ assert.equal(converter.getObjectByName('spectrum-converter-coil-visible-tail').geometry.type,'TubeGeometry');
+ const links=converter.children.filter(o=>o.name==='spectrum-converter-raised-link');
+ assert.equal(links.length,2);
+ const diode=converter.getObjectByName('spectrum-d19-body');
+ assert.equal(diode.rotation.z,Math.PI/2);
+ const diodeLeads=converter.children.filter(o=>o.name==='spectrum-d19-lead');
+ assert.equal(diodeLeads.length,2);
+ for(const [i,path] of diodeLeads.entries()){
+  const points=path.geometry.parameters.path.points;
+  assert(i===0?points.at(-1).x<diode.position.x:points.at(-1).x>diode.position.x);
+  assert.equal(points.at(-1).y,boardTop);
+  assert.equal(ray.intersectObject(path).length,0);
+ }
+ for(const link of links){
+  const points=link.geometry.parameters.path.points;
+  assert.equal(points[0].y,boardTop);
+  assert.equal(points.at(-1).y,boardTop);
+  assert(points[1].y>boardTop && points[2].y>boardTop);
+  assert.equal(ray.intersectObject(link).length,0);
+ }
  ray.ray.direction.set(0,-1,0);
  assert.deepEqual([...chips.keys()],['cpu','ula','lowram','highram','rom']);
  const support=parent.getObjectByName('spectrum-photo-support-components');
- assert.equal(support.userData.observedBodyCount,22);
- assert.equal(new Set(spectrumObservedSupport.map(row=>row[0])).size,22);
+ assert.equal(support.userData.observedBodyCount,21);
+ assert.equal(new Set(spectrumObservedSupport.map(row=>row[0])).size,21);
  const assigned=[...Object.values(spectrumObservedPassives.memoryBodies).flat()
   .map(([,x,y,w,h])=>[x,y,w,h]),...spectrumObservedPassives.population
   .map(([, ,x,y,w,h])=>[x,y,w,h])];

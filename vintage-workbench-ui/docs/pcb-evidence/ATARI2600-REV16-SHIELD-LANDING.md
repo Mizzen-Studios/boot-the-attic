@@ -1,0 +1,5 @@
+# Atari 2600A Rev. 16 shield landing and exposed tabs
+
+The [Evan-Amos populated front donor](https://commons.wikimedia.org/wiki/File:Atari-2600-Four-Switch-Motherboard-Flat.jpg) (public domain, SHA-256 `cfc9dd83331a83b62a9ddcb8a6364f1e385e7931578e6dea74efa7bbb08a5273`) shows the tinned metal perimeter around the central ICs and cartridge connector, and four shiny tabs at the top, left, right and bottom. The model reproduces that observed perimeter and raised relief using an optical registration to the original image, not an added shield lid or an opaque rectangle across the chips. Fifteen visible dark pits interrupt the rendered plating, not the PCB laminate.
+
+This does not establish copper connectivity, a production drill pattern, the detailed shape of the rear shield, or anything under it. No selectable targets are attached to these surfaces. [Atari's first-party field service manual](https://www.atarimania.com/2600/files/vcs_domestic_field_service_manual.pdf) is the board/revision reference; the fitted shapes above are from the donor.

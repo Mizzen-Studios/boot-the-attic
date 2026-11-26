@@ -93,6 +93,49 @@ function drawObservedRfCarrier({n,w,h,d,tin,fr4,board,colored,block,stack}){
   }
 }
 
+// Exposed shield landing, 1250 px field of the original C015519 Rev. 16
+// populated donor. This is thin observed surface metal, not the removed
+// shield lid, a continuity map, or licensed donor imagery.
+const shieldLandingOutline=[[359,185],[879,188],[880,684],[359,687]];
+const shieldLandingWindow=[[388,215],[851,217],[851,662],[389,664]];
+const visibleShieldTabs=[[698,205,18,8],[375,438,8,18],[866,439,8,17],[617,678,17,7]];
+const landingPits=[[397,206,2.3],[419,206,2.4],[490,205,2.4],[544,205,2.4],
+ [767,205,2.8],[820,205,2.6],[866,209,2.2],[373,261,2.8],[864,262,2.1],
+ [373,526,2.3],[866,575,2.2],[864,636,2.3],[869,665,3.0],[517,673,2.2],[467,675,2.2]];
+
+function addExposedShieldLanding({parent,box,mat,sx,sz,width,depth,boardTop}){
+ const root=new THREE.Group();root.name='atari2600-rev16-shield-landing';parent.add(root);
+ const x=p=>p*sx-width/2,z=p=>p*sz-depth/2;
+ const path=(Contour,points)=>{
+  const p=new Contour();
+  points.forEach(([u,v],i)=>p[i?'lineTo':'moveTo'](x(u),-z(v)));
+  p.closePath();return p;
+ };
+ const shape=path(THREE.Shape,shieldLandingOutline);
+ shape.holes.push(path(THREE.Path,shieldLandingWindow));
+ // Small dark discontinuities are cut only through the modeled plating;
+ // the source does not establish the depth or diameter of a laminate drill.
+ for(const [u,v,r] of landingPits){
+  const opening=new THREE.Path();opening.absellipse(x(u),-z(v),r*sx,r*sz,0,Math.PI*2,true);
+  shape.holes.push(opening);
+ }
+ const tin=mat('#a9a99d',{metalness:.58,roughness:.63});
+ const edge=mat('#c1c2b8',{metalness:.63,roughness:.48});
+ const surface=new THREE.Mesh(new THREE.ExtrudeGeometry(shape,{depth:.00038,bevelEnabled:false,curveSegments:6}),tin);
+ surface.name='atari2600-rev16-shield-landing-metal';surface.rotation.x=-Math.PI/2;
+ surface.position.y=boardTop+.00056;
+ root.add(surface);
+ for(const [u,v,a,b] of visibleShieldTabs){
+  const w=a*sx,d=b*sz;
+  const base=box(w*1.17,.0013,d*1.25,x(u),boardTop+.00145,z(v),tin,root);
+  base.name='atari2600-visible-shield-tab-seat';
+  const tab=box(w,.0021,d,x(u),boardTop+.0027,z(v),edge,root);
+  tab.name='atari2600-observed-shield-tab';tab.rotation.y=.045;
+ }
+ root.traverse(o=>{if(o.isMesh)o.raycast=()=>{};});
+ return root;
+}
+
 /** Build one static, batched set of photo-located rough packages.
  * No named study component or original copper layer is rebuilt here.
  */
@@ -100,6 +143,7 @@ export function addAtari2600Population({width,depth,boardTop,parent,box,cylinder
   const root=new THREE.Group();root.name='atari2600-rev16-fitted-population';parent.add(root);
   const [imageWidth,imageHeight]=ATARI2600_POPULATION_SOURCE.documentedPhotoPlane;
   const sx=width/imageWidth,sz=depth/imageHeight,sy=Math.min(sx,sz);
+  addExposedShieldLanding({parent,box,mat,sx,sz,width,depth,boardTop});
   const finish = (color,opts={})=>mat(color,{roughness:.55,...opts});
   const tin=finish('#afa99e',{metalness:.61}),steel=finish('#909184',{metalness:.69,roughness:.41});
   const dark=finish('#262725'),rubber=finish('#464846');

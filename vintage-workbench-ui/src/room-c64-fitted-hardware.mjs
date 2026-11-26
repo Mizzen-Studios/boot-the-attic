@@ -55,6 +55,55 @@ export function buildC64HardwareShell({kind,width,depth,parent,mesh,box,mat}){
  sideFrame(xR-thickness/2,zT+thickness,zB-thickness);
  sideFrame(xL+thickness/2,zT+thickness,zB-thickness);
  for(const xp of ribs)box(w*.024,.0018,d*.68,x(xp),h+thickness,(zT+zB)/2,metal,group).name=kind+'-rib';
+ if(kind==='c64-rf-can'){
+  const fitted=new THREE.Group();fitted.name='c64-rf-visible-fittings';group.add(fitted);
+  const dark=mat('#292a28',{roughness:.86});
+  const adjustment=mat('#434747',{metalness:.27,roughness:.48});
+  const blue=mat('#087ca4',{roughness:.5});
+  const amber=mat('#99752d',{metalness:.28,roughness:.47});
+  const solder=mat('#a7a99d',{metalness:.61,roughness:.52});
+  const red=mat('#a83429',{roughness:.53});
+  const violet=mat('#392752',{roughness:.64});
+  const disk=(xp,zp,r,top,material,name)=>{
+   const body=mesh(new THREE.CylinderGeometry(r*width/BOARD_W,r*width/BOARD_W,.003,16),
+    material,x(xp),top-.0015,z(zp),fitted);
+   body.name=name;return body;
+  };
+  // Visible items only: monochrome/blue adjustment heads, a recessed
+  // terminal, and a violet body partly behind the right-hand opening.
+  for(const [j,[xp,zp,r]] of holes.entries()){
+   const top=h-(j===2?.011:.006);
+   disk(xp,zp,r*.94,top-.003,dark,'c64-rf-aperture-shadow');
+   if(j===3){
+    disk(xp+2.2,zp+2.1,r*.49,top,violet,'c64-rf-violet-body');
+    continue;
+   }
+   disk(xp,zp,r*.72,top,j===1?blue:j===2?solder:adjustment,'c64-rf-recessed-head-'+j);
+   const marker=j===1?mat('#5baec6',{roughness:.52}):dark;
+   for(let k=0;k<(j===1?2:1);k++){
+    const groove=box(r*1.31*width/BOARD_W,.00042,.00084,x(xp),top+.00021,z(zp),marker,fitted);
+    groove.rotation.y=.32+k*Math.PI/2;
+   }
+  }
+  // First rectangular opening: oblique blue insulated link and red end.
+  const link=mesh(new THREE.TubeGeometry(new THREE.LineCurve3(
+   new THREE.Vector3(x(654),h-.014,z(80)),new THREE.Vector3(x(668),h-.008,z(66))
+  ),4,.00105,8,false),blue,0,0,0,fitted);
+  link.name='c64-rf-blue-link';
+  disk(660,80,2,h-.009,red,'c64-rf-red-body');
+  // Second rectangle shows a metal tongue rising through amber insulation.
+  disk(718,101,6.35,h-.002,amber,'c64-rf-insulating-collar');
+  const tongue=box(7.8*width/BOARD_W,.008,5.5*depth/BOARD_H,x(718),h+.001,z(101),solder,fitted);
+  tongue.name='c64-rf-raised-tongue';tongue.rotation.x=-.19;
+  // Rear outlet has an open circular collar rather than a solid plug.
+  const outletX=x(655),outletY=h*.63;
+  const rim=new THREE.Shape();rim.absarc(0,0,w*.057,0,Math.PI*2,false);
+  const bore=new THREE.Path();bore.absarc(0,0,w*.041,0,Math.PI*2,true);rim.holes.push(bore);
+  const outlet=mesh(new THREE.ExtrudeGeometry(rim,{depth:d*.108,bevelEnabled:false,curveSegments:12}),
+   metal,outletX,outletY,zT-d*.108,fitted);
+  outlet.name='c64-rf-rear-outlet';
+  fitted.traverse(o=>{if(o.isMesh)o.raycast=()=>{};});
+ }
  if(isCartridgeGuide){
   const socket=new THREE.Group();socket.name='c64-CN6-socket';
   group.add(socket);
