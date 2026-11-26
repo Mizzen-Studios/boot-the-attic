@@ -1,0 +1,345 @@
+{
+  "schemaVersion": 1,
+  "target": "IBM 5150 16–64 KiB planar, pictured specimen",
+  "donor": {
+    "source": "https://commons.wikimedia.org/wiki/File:IBM_PC_Motherboard_(1981).jpg",
+    "gitBlob": "7c5a56011ffd668dd55ddf685384ae6d2b15ea9a",
+    "sizePx": [
+      960,
+      687
+    ]
+  },
+  "coordinateSystem": "Unrotated donor pixel centres, x right, y down. Visible package bodies only.",
+  "referenceFrames": {
+    "+5": {
+      "url": "https://minuszerodegrees.net/5150/misc/5150_5volt_caps_plus_16_64KB.jpg",
+      "sha256": "2e829fe225bba7451c3f2e28572dbedfa08bdcb11ccd4b1c8ab8da851cde681f"
+    },
+    "-5": {
+      "url": "https://minuszerodegrees.net/5150/misc/5150_5volt_caps_minus_16_64KB.jpg",
+      "sha256": "a98d417ecf2e591f07dc32af6f2ad904b26957fd85b7ce65cfdf0ae0355499f4"
+    },
+    "+12": {
+      "url": "https://minuszerodegrees.net/5150/misc/5150_12volt_caps_plus_16_64KB.jpg",
+      "sha256": "fb60ac71fee7a9b384ee22534f694520049a2fbb5b3ec45ee9e91829804a1171"
+    },
+    "-12": {
+      "url": "https://minuszerodegrees.net/5150/misc/5150_12volt_caps_minus_16_64KB.jpg",
+      "sha256": "9ed954617be5661f6fdafb583b2bf913a3151e29093fbfed5cc7b1eed426b784"
+    }
+  },
+  "separateCountAndParityPairsSource": "https://retrocmp.de/ibm/5150/16-64.htm",
+  "comparisonSystem": "Fit, holdout and comparison positions use a donor rotated 180° to match the annotated whole-board photo, a different specimen. Retain body centres picked directly from the donor, not transformed guesses.",
+  "scope": "Optical identity and approximate body centre. No asserted pin locations, polarity, capacitance, package heights, hidden copper or same-specimen electrical continuity.",
+  "fit": [
+    [
+      [
+        42,
+        68
+      ],
+      [
+        30,
+        81
+      ]
+    ],
+    [
+      [
+        735,
+        61
+      ],
+      [
+        914,
+        79
+      ]
+    ],
+    [
+      [
+        46,
+        534
+      ],
+      [
+        27,
+        659
+      ]
+    ],
+    [
+      [
+        742,
+        523
+      ],
+      [
+        919,
+        662
+      ]
+    ]
+  ],
+  "holdouts": [
+    {
+      "referencePx": [
+        398,
+        247
+      ],
+      "donorRotatedPx": [
+        478,
+        310
+      ],
+      "residualPx": 2.2
+    },
+    {
+      "referencePx": [
+        397,
+        62
+      ],
+      "donorRotatedPx": [
+        480,
+        83
+      ],
+      "residualPx": 6.09
+    },
+    {
+      "referencePx": [
+        400,
+        529
+      ],
+      "donorRotatedPx": [
+        477,
+        656
+      ],
+      "residualPx": 5.26
+    },
+    {
+      "referencePx": [
+        737,
+        241
+      ],
+      "donorRotatedPx": [
+        912,
+        307
+      ],
+      "residualPx": 3.36
+    }
+  ],
+  "parts": [
+    {
+      "railV": 5,
+      "bodyCenterPx": [
+        900,
+        297
+      ],
+      "comparisonPx": [
+        57,
+        312
+      ],
+      "residualPx": 15.47,
+      "comparisonRailAnnotation": "+5"
+    },
+    {
+      "railV": 5,
+      "bodyCenterPx": [
+        475,
+        436
+      ],
+      "comparisonPx": [
+        397,
+        196
+      ],
+      "residualPx": 8.9,
+      "comparisonRailAnnotation": "+5"
+    },
+    {
+      "railV": 5,
+      "bodyCenterPx": [
+        330,
+        315
+      ],
+      "comparisonPx": [
+        519,
+        295
+      ],
+      "residualPx": 3.72,
+      "comparisonRailAnnotation": "+5"
+    },
+    {
+      "railV": 5,
+      "bodyCenterPx": [
+        931,
+        70
+      ],
+      "comparisonPx": [
+        43,
+        507
+      ],
+      "residualPx": 10.25,
+      "comparisonRailAnnotation": "+5"
+    },
+    {
+      "railV": 5,
+      "bodyCenterPx": [
+        539,
+        35
+      ],
+      "comparisonPx": [
+        357,
+        519
+      ],
+      "residualPx": 3.85,
+      "comparisonRailAnnotation": "+5"
+    },
+    {
+      "railV": 5,
+      "bodyCenterPx": [
+        171,
+        59
+      ],
+      "comparisonPx": [
+        643,
+        506
+      ],
+      "residualPx": 11.36,
+      "comparisonRailAnnotation": "+5"
+    },
+    {
+      "railV": -5,
+      "bodyCenterPx": [
+        856,
+        637
+      ],
+      "comparisonPx": [
+        95,
+        41
+      ],
+      "residualPx": 6.07,
+      "comparisonRailAnnotation": "-5"
+    },
+    {
+      "railV": -5,
+      "bodyCenterPx": [
+        780,
+        636
+      ],
+      "comparisonPx": [
+        156,
+        41
+      ],
+      "residualPx": 5.4,
+      "comparisonRailAnnotation": "-5"
+    },
+    {
+      "railV": -5,
+      "bodyCenterPx": [
+        699,
+        635
+      ],
+      "comparisonPx": [
+        218,
+        39
+      ],
+      "residualPx": 9.0,
+      "comparisonRailAnnotation": "-5"
+    },
+    {
+      "railV": -5,
+      "bodyCenterPx": [
+        624,
+        636
+      ],
+      "comparisonPx": [
+        281,
+        42
+      ],
+      "residualPx": 3.36,
+      "comparisonRailAnnotation": "-5"
+    },
+    {
+      "railV": -5,
+      "bodyCenterPx": [
+        135,
+        61
+      ],
+      "comparisonPx": [
+        672,
+        500
+      ],
+      "residualPx": 7.45,
+      "comparisonRailAnnotation": "-5"
+    },
+    {
+      "railV": 12,
+      "bodyCenterPx": [
+        901,
+        638
+      ],
+      "comparisonPx": [
+        64,
+        40
+      ],
+      "residualPx": 1.37,
+      "comparisonRailAnnotation": "+12"
+    },
+    {
+      "railV": 12,
+      "bodyCenterPx": [
+        822,
+        638
+      ],
+      "comparisonPx": [
+        126,
+        40
+      ],
+      "residualPx": 1.3,
+      "comparisonRailAnnotation": "+12"
+    },
+    {
+      "railV": 12,
+      "bodyCenterPx": [
+        746,
+        635
+      ],
+      "comparisonPx": [
+        189,
+        40
+      ],
+      "residualPx": 4.06,
+      "comparisonRailAnnotation": "+12"
+    },
+    {
+      "railV": 12,
+      "bodyCenterPx": [
+        670,
+        633
+      ],
+      "comparisonPx": [
+        249,
+        41
+      ],
+      "residualPx": 4.16,
+      "comparisonRailAnnotation": "+12"
+    },
+    {
+      "railV": 12,
+      "bodyCenterPx": [
+        46,
+        76
+      ],
+      "comparisonPx": [
+        744,
+        490
+      ],
+      "residualPx": 13.56,
+      "comparisonRailAnnotation": "+12"
+    },
+    {
+      "railV": -12,
+      "bodyCenterPx": [
+        107,
+        66
+      ],
+      "comparisonPx": [
+        699,
+        497
+      ],
+      "residualPx": 13.83,
+      "comparisonRailAnnotation": "Macro (234,137), located in the whole-board frame using the adjacent power connector and composite connector"
+    }
+  ]
+}
