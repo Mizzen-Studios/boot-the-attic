@@ -56,6 +56,7 @@ room.querySelector('canvas').addEventListener('webglcontextlost',()=>window.erro
 
 `;
 (async()=>{
+ const anchors=await require('./fixtures/room-teardown-points.cjs')(390,844,['nes','atari2600','spectrum','dos','c64','atari','gameboy']);
  const browser=await chromium.launch({headless:true,executablePath,chromiumSandbox:true,args:['--use-gl=angle','--use-angle=swiftshader','--disable-background-networking','--disable-component-update']});
  try {
  const page=await browser.newPage({viewport:{width:390,height:844},deviceScaleFactor:3,hasTouch:true,isMobile:true,reducedMotion:'reduce',serviceWorkers:'block'});
@@ -82,13 +83,13 @@ room.querySelector('canvas').addEventListener('webglcontextlost',()=>window.erro
    await page.touchscreen.tap(x,y);
    await page.waitForFunction(m=>window.room.stats.machine===m,machine,{timeout:10000});
   }
-  await page.touchscreen.tap(312,446);
+  await page.touchscreen.tap(anchors[machine].tool.x,anchors[machine].tool.y);
   await page.waitForFunction(m=>window.last?.id===m&&window.last.level==='open',machine,{timeout:10000});
   assert.equal(await page.evaluate(()=>gl.drawingBufferWidth),780,'teardown uses a 2× buffer');
   assert.equal(await page.locator('#room > canvas').evaluate(c=>c.getBoundingClientRect().width),390,'CSS viewport and pointer coordinates do not scale');
   if(['nes','dos'].includes(machine))await snapshot(page,'mobile-'+machine+'-open');
   if(machine==='dos'){
-   await page.touchscreen.tap(214,302);
+   await page.touchscreen.tap(anchors.dos.parts[0].x,anchors.dos.parts[0].y);
    await page.waitForFunction(()=>window.last?.level==='board',null,{timeout:10000});
    await snapshot(page,'mobile-dos-board');
   }
@@ -104,7 +105,7 @@ room.querySelector('canvas').addEventListener('webglcontextlost',()=>window.erro
  await page.setViewportSize({width:390,height:844});
  await page.waitForFunction(()=>window.room.stats.layoutProfile==='portrait'&&window.room.stats.drawCalls>0,null,{timeout:10000});
  for(let i=0;i<3;i++){
-  await page.touchscreen.tap(312,446);
+  await page.touchscreen.tap(anchors.gameboy.tool.x,anchors.gameboy.tool.y);
   await page.waitForFunction(()=>window.last?.id==='gameboy'&&window.last.level==='open',null,{timeout:10000});
   await page.touchscreen.tap(5,20);
   await page.waitForFunction(()=>window.last===null,null,{timeout:10000});

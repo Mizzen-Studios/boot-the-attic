@@ -40,7 +40,8 @@ export function attachAtariKeyboardToLid({lid,mesh,box,cylinder,mat,batch,mainbo
  function switchAt(x,z){
   const n=new THREE.Group();n.name='atari800-key-switch';n.position.set(x,0,z);details.add(n);
   box(.031,.033,.033,0,.024,0,switchBody,n);
-  box(.020,.016,.020,0,.047,0,slider,n);
+  // Slider reaches the keycap plunger (bottom at group-local y .083 at rest).
+  box(.020,.046,.020,0,.062,0,slider,n);
   // Short terminal relief only; no undocumented inter-switch PCB tracks.
   for(const sign of [-1,1]){
    cylinder(.0061,.0006,sign*.014,-.0005,0,copper,n);

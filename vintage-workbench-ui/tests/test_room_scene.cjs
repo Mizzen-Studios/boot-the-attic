@@ -259,7 +259,8 @@ function check(condition, message) { assertions++; assert.ok(condition, message)
   const shelfC64=e.renderer.scene.children.find(o=>o.userData.machineId==='c64');check(shelfC64.userData.model.rotation.x>=.65,'C64 shelf cradle tilts farther forward to expose its keyboard');
   const mug=e.renderer.scene.getObjectByName('ghost-coffee-mug'),jar=e.renderer.scene.getObjectByName('ghost-candle-jar'),steam=e.renderer.scene.getObjectByName('mug-steam'),spirit=e.renderer.scene.getObjectByName('jar-spirit');
   check(mug.userData.hollow&&mug.getObjectByName('hollow-ceramic-mug').geometry.type==='LatheGeometry'&&mug.getObjectByName('recessed-coffee-surface').position.y<.25,'Mug has an actual open ceramic shell and recessed coffee');
-  check(e.renderer.scene.getObjectByName('cloth-repair-manuals').userData.bookCount===4,'Four layered cloth manuals retain an original title atlas');
+  check(e.renderer.scene.getObjectByName('teardown-tool-pot')?.children.filter(o=>o.name==='teardown-screwdriver').length===5,'Five screwdrivers sit in the tool pot');
+  check(!e.renderer.scene.getObjectByName('cloth-repair-manuals'),'The pot replaces the books');
   for(const name of ['project-floppy','blank-floppy']){const form=e.renderer.scene.getObjectByName(name).userData.form;check(form.chamfer&&form.shutterOpening&&form.width/form.height>.90,'Floppy has near-square body, clipped corner and real shutter aperture');}
   check(!!mug&&!!jar&&!!steam&&!!spirit,'Two real physical easter eggs retain independent movable geometry');
   clickAt(mug,new THREE.Vector3(0,.15,.1));check(e.api.stats.decorations.mug&&steam.visible,'Real projected mug hit reveals steam');

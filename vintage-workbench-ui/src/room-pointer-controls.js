@@ -2,7 +2,7 @@
  * deliberately outside this controller. Browser pinch zoom remains available. */
 export function createRoomPointerControls(canvas, {
   hit, canDrag, onLook, onHover = () => {}, canBackgroundTap = () => false, onBackgroundTap = () => {},
-  protectTargetPress = () => false, keyAt = () => null, onKey = () => {}, onAction = () => {}, onActionPress = () => {}, document: ownerDocument = canvas.ownerDocument,
+  protectTargetPress = () => false, canLookOverTarget = () => false, onWheel = () => false, keyAt = () => null, onKey = () => {}, onAction = () => {}, onActionPress = () => {}, document: ownerDocument = canvas.ownerDocument,
   window: ownerWindow = ownerDocument?.defaultView,
 }) {
   const dragThreshold = 6;
@@ -71,18 +71,25 @@ export function createRoomPointerControls(canvas, {
       event.preventDefault(); event.stopPropagation?.(); return;
     }
     if (keyPointers.size || !primary(event) || (!canDrag() && !canBackgroundTap())) return;
+    let overTarget = false;
     if (hit(event)) {
       if (protectTargetPress()) {
         targetPress = {id: event.pointerId, x: event.clientX, y: event.clientY, dragged: false, released: false};
       }
-      return;
+      // A drag that starts on the model may still look around. Moving past the
+      // threshold marks targetPress dragged, so the part is never activated.
+      if (!canLookOverTarget()) return;
+      overTarget = true;
     }
     const rect = canvas.getBoundingClientRect();
     if (!(rect.width > 0 && rect.height > 0)) return;
     gesture = { id: event.pointerId, x: event.clientX, y: event.clientY,
-      scale: Math.max(80, Math.min(rect.width, rect.height) * .4), dragged: false, look: canDrag() };
+      scale: Math.max(80, Math.min(rect.width, rect.height) * .4), dragged: false, look: canDrag(), target: overTarget };
     // Capture only our background. A gesture starting on native UI is never ours.
-    try { canvas.setPointerCapture?.(event.pointerId); } catch { cancelBackground(); }
+    try { canvas.setPointerCapture?.(event.pointerId); } catch {
+      // Without capture a model press stays an ordinary click.
+      if (overTarget) gesture = null; else cancelBackground();
+    }
   }
   function movedPastThreshold(event, press) {
     return Math.hypot(event.clientX - press.x, event.clientY - press.y) >= dragThreshold;
@@ -108,6 +115,7 @@ export function createRoomPointerControls(canvas, {
         (event.pointerType === 'mouse' && !(event.buttons & 1))) { cancelBackground(); return; }
       const dx = event.clientX - gesture.x, dy = event.clientY - gesture.y;
       if (!gesture.dragged && Math.hypot(dx, dy) < 6) return;
+      if (!gesture.dragged && gesture.target) onHover(null);
       gesture.dragged = true;
       if (event.cancelable) event.preventDefault();
       if (gesture.look) {
@@ -135,7 +143,7 @@ export function createRoomPointerControls(canvas, {
     // Browsers may coalesce or omit the final move before pointerup.
     if (Math.hypot(event.clientX-gesture.x,event.clientY-gesture.y)>=6) gesture.dragged=true;
     if (gesture.dragged) suppressedClicks.add(gesture.id);
-    else if (canBackgroundTap()) pendingTap = gesture.id;
+    else if (!gesture.target && canBackgroundTap()) pendingTap = gesture.id;
     release();
   }
   function consumeClick(event) {
@@ -158,6 +166,13 @@ export function createRoomPointerControls(canvas, {
   listen(canvas, 'pointermove', move);
   listen(canvas, 'pointerleave', () => onHover(null));
   listen(canvas, 'pointerup', up);
+  // Wheel and trackpad pinch (ctrl+wheel) zoom only while the owner handles it.
+  listen(canvas, 'wheel', event => {
+    if (disposed || event.defaultPrevented) return;
+    const unit = event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? (canvas.clientHeight || 800) : 1;
+    const delta = Math.max(-240, Math.min(240, event.deltaY * unit * (event.ctrlKey ? 6 : 1)));
+    if (delta && onWheel(delta, event)) event.preventDefault();
+  }, {passive: false});
   for (const type of ['pointercancel','lostpointercapture']) listen(canvas,type,event => {
     // Chrome's implicit touch capture naturally ends after pointerup, before
     // click. Only cancellation or *premature* capture loss invalidates a tap.

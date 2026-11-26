@@ -87,6 +87,9 @@ export function createRoomScene(container, { onMachine = () => {}, onDisks = () 
   camera.position.copy(desiredPosition);
   const basePosition = desiredPosition.clone(), look = new THREE.Vector2(), desiredLook = new THREE.Vector2();
   const lookOffset = new THREE.Vector3(), lookRight = new THREE.Vector3(), worldUp = new THREE.Vector3(0,1,0);
+  // Teardown wheel zoom: 1 is the fitted shot, smaller moves the camera closer.
+  const TEARDOWN_ZOOM_MIN=.3;
+  let teardownZoom=1, desiredZoom=1, zoomKey='';
   const raycaster = new THREE.Raycaster();
   const pointer = new THREE.Vector2();
   const clickables = [];
@@ -400,18 +403,29 @@ export function createRoomScene(container, { onMachine = () => {}, onDisks = () 
     roundBox(1.48,.20,.32,0,.195,-.22,shell,g,.035);
     box(1.37,.018,.025,0,.13,.378,trim,g);
     box(1.29,.012,.40,-.065,.161,.12,black,g);
+    // Keycaps slide around real dark switch guides. Batch the guides together
+    // so seating the 57 keys does not add a draw call per key.
+    const stemMat=mat('#2e2e2b',{roughness:.7});
+    const guides=new THREE.Group();guides.name='atari800-key-guides';guides.position.y=.14;g.add(guides);
+    const seatedKey=(w,h,d,x,y,z,code,style)=>{
+      const key=keycap(w,h,d,x,y,z,code,style,g);
+      const stem=box(Math.min(w*.5,.034),.040,Math.min(d*.5,.030),x,y-h/2-.020+.002-guides.position.y,z,stemMat,guides);
+      stem.castShadow=false;
+      return key;
+    };
     const rows=[['Escape','Digit1','Digit2','Digit3','Digit4','Digit5','Digit6','Digit7','Digit8','Digit9','Digit0','Minus','Equal','Backspace'],['Tab','KeyQ','KeyW','KeyE','KeyR','KeyT','KeyY','KeyU','KeyI','KeyO','KeyP','BracketLeft','BracketRight','Enter'],['ControlLeft','KeyA','KeyS','KeyD','KeyF','KeyG','KeyH','KeyJ','KeyK','KeyL','Semicolon','Quote','Backslash'],['ShiftLeft','KeyZ','KeyX','KeyC','KeyV','KeyB','KeyN','KeyM','Comma','Period','Slash','ShiftRight']];
     rows.forEach((codes,row)=>{let x=-.66;const unit=(1.18-(codes.length-1)*.008)/codes.reduce((n,c)=>n+(['ControlLeft','ShiftLeft','ShiftRight','Enter'].includes(c)?1.5:1),0);
-      for(const code of codes){const w=unit*(['ControlLeft','ShiftLeft','ShiftRight','Enter'].includes(code)?1.5:1),key=keycap(w,.032,.071,x+w/2,.19,-.02+row*.082,code,true,g);x+=w+.008;if(live){registerKey(key,code);const arrow={Minus:'ArrowUp',Equal:'ArrowDown',BracketLeft:'ArrowLeft',BracketRight:'ArrowRight'}[code];if(arrow)registerKey(key,arrow);}}
+      for(const code of codes){const w=unit*(['ControlLeft','ShiftLeft','ShiftRight','Enter'].includes(code)?1.5:1),key=seatedKey(w,.032,.071,x+w/2,.19,-.02+row*.082,code,true);x+=w+.008;if(live){registerKey(key,code);const arrow={Minus:'ArrowUp',Equal:'ArrowDown',BracketLeft:'ArrowLeft',BracketRight:'ArrowRight'}[code];if(arrow)registerKey(key,arrow);}}
     });
-    const space=keycap(.65,.031,.05,-.08,.19,.305,'Space',true,g);if(live)registerKey(space,'Space');
+    const space=seatedKey(.65,.031,.05,-.08,.19,.305,'Space',true);if(live)registerKey(space,'Space');
     for(let i=0;i<22;i++)box(.011,.006,.20,-.65+i*.060,.299,-.235,trim,g);
     box(1.31,.006,.009,0,.302,-.115,trim,g);
     roundBox(.75,.008,.10,-.12,.301,-.08,shell,g,.012);
     for(const [i,text] of ['SYSTEM RESET','OPTION','SELECT','START'].entries()){
-      const key=keycap(.13,.030,.066,.637,.191,-.02+i*.082,text,'amber',g);key.name='atari800-system-key';
+      const key=seatedKey(.13,.030,.066,.637,.191,-.02+i*.082,text,'amber');key.name='atari800-system-key';
       if(live)registerKey(key,['AtariSystemReset','F2','F3','F4'][i]);
     }
+    batchStaticLoft(guides);guides.userData.staticBatch=true;guides.userData.keepUnbatched=true;
     hardwareMark('8-BIT COMPUTER',.40,.035,-.37,.315,-.09,g,'#514632',true);
     for(let i=0;i<4;i++)roundBox(.095,.030,.012,-.52+i*.15,.071,.391,black,g,.005);
     g.userData.hardwareDesign={systemKeyColumn:['SYSTEM RESET','OPTION','SELECT','START'],rearCover:'vented',controllerPorts:4};
@@ -710,36 +724,20 @@ export function createRoomScene(container, { onMachine = () => {}, onDisks = () 
   interactive(disks,onDisks);
   const lampAssembly=buildLoftLamp({root:loft,mesh,box,cylinder,segment,mat,materials,loftMaterials}),lamp=lampAssembly.light;scene.add(lamp);
   interactive(lampAssembly.switchGroup,()=>triggerDecoration('lamp'));lampAssembly.switchGroup.userData.decoration='lamp';
-  // Cloth-bound repair manuals: separate page blocks, overhanging covers,
-  // rounded spines and one shared original foil-title atlas.
-  const bookColors=['#4d3428','#645039','#394b3e','#795b36'],bookPrint=document.createElement('canvas');bookPrint.width=1024;bookPrint.height=512;
-  const bookContext=bookPrint.getContext('2d');bookContext.fillStyle='#ead4a0';bookContext.textAlign='center';bookContext.textBaseline='middle';
-  ['6502','FIELD','CODE','1989'].forEach((title,i)=>{bookContext.font='bold 62px serif';bookContext.fillText(title,i*256+128,150,230);bookContext.font='32px serif';bookContext.fillText(['MANUAL','GUIDE','NOTES','ARCHIVE'][i],i*256+128,260,220);});
-  const bookTexture=new THREE.CanvasTexture(bookPrint);bookTexture.name='original-book-spine-titles';bookTexture.colorSpace=THREE.SRGBColorSpace;bookTexture.anisotropy=4;textures.add(bookTexture);
-  const titleMaterial=new THREE.MeshStandardMaterial({map:bookTexture,transparent:true,alphaTest:.1,depthWrite:false,roughness:.8});materials.add(titleMaterial);
-  const manuals=new THREE.Group();manuals.name='cloth-repair-manuals';manuals.userData.bookCount=4;loft.add(manuals);
-  for(let i=0;i<4;i++) {
-    const x=2.93+i*.15,h=.76+(i%3)*.14,w=.135,book=new THREE.Group();book.position.set(x,1,-.91);book.rotation.z=(i-1.5)*-.014;manuals.add(book);
-    const cloth=mat(bookColors[i],{map:paper.map,bumpMap:paper.map,bumpScale:.001,roughness:.89});
-    box(w-.025,h-.036,.366,0,h/2,-.006,paper,book);
-    for(const side of [-1,1])box(.013,h,.414,side*(w/2-.006),h/2,0,cloth,book);
-    roundBox(w,h,.050,0,h/2,.195,cloth,book,.012);
-    for(const dy of [.072,.11,h-.082,h-.12])box(w-.017,.006,.002,0,dy,.222,brass,book);
-    for(let line=0;line<7;line++)box(w-.03,.0015,.365,0,h-.020-line*.0028,-.006,cloth,book);
-    const titleGeo=new THREE.PlaneGeometry(w-.026,.218),uv=titleGeo.attributes.uv;for(let j=0;j<uv.count;j++)uv.setX(j,(uv.getX(j)+i)/4);
-    mesh(titleGeo,titleMaterial,0,h*.60,.222,book).castShadow=false;
-  }
-  const tools=buildTeardownTools({box,cylinder,mat,parent:scene,batch:batchStaticLoft});
-  tools.group.position.set(3.39,.99,.03);
-  // The same real tool opens the teardown and, only on a direct solid hit
-  // (see toolSolidHit), closes it again.
+  // The old cloth-bound repair manuals stood at the back right of the desk.
+  // A pot of screwdrivers now takes that spot: it rests entirely on the desk top.
+  const tools=buildTeardownTools({box,mat,parent:scene,batch:batchStaticLoft});
+  tools.group.position.set(3.22,.99,-.88);
+  // The pot opens the teardown and, only on a direct solid hit on the pot or any
+  // tool in it (see toolSolidHit), closes it again.
   interactive(tools.tool,()=>{if(teardown){setTeardown(false);return;}onTeardownRequest();setTeardown(true);});
   const teardownOriginals={dos:pcBase,nes:consoleBody,gameboy:deskHandheld.group,c64:deskC64,spectrum:deskSpectrum,atari:deskAtari800,atari2600:atariBody};
   const teardownBoards=new Map();
   let teardown=null, teardownLevel='open', selectedChip=null, hoveredChip=null, teardownLift=0;
   // Hover and pin presentation hints. Anchors are CSS viewport client coordinates.
-  let hoverAction=null, hoverView=null, hoverAnchor=null, selectedAnchor=null, appliedHighlight=null;
+  let hoverAction=null, hoverView=null, hoverAnchor=null, selectedAnchor=null, appliedHighlight=null, flipBack=null;
   function emitTeardown(){
+    syncFlipTab();
     if(!teardown){onTeardown(null);return;}
     const activeKey=teardown.activeView.photo.key;
     const state={id:machine,level:teardownLevel,spec:teardown.spec,selected:selectedChip,hovered:hoveredChip,view:activeKey};
@@ -830,7 +828,8 @@ export function createRoomScene(container, { onMachine = () => {}, onDisks = () 
     clearTeardownSelection();
     resetLook();teardownLevel='open';updateCamera();emitTeardown();
   }
-  function showTeardownView(key,notify=true){
+  function showTeardownView(key,notify=true,flipped=false){
+    if(!flipped)flipBack=null;
     const view=teardown?.views.get(key);
     if(!view)return;
     if(view===teardown.activeView){
@@ -871,11 +870,64 @@ export function createRoomScene(container, { onMachine = () => {}, onDisks = () 
   }
   function teardownAlternate(view){
     const installedStudies={'nes-installed':'nes-cpu07-solder','dmg-lcd06-installed':'gameboy-lcd-rear','dmg-a2-installed':'dmg-a2-rear','dmg-jack03-installed':'dmg-jack03-rear','spectrum-rf-installed':'spectrum-rf-8438'};
-    const key=TEARDOWN_ALTERNATES.get(view.photo.key)||installedStudies[view.photo.key];
+    const key=flipBack?.view===view.photo.key?flipBack.from:TEARDOWN_ALTERNATES.get(view.photo.key)||installedStudies[view.photo.key];
     const other=key&&teardown.views.get(key);
     if(!other)return null;
     const label=other.photo.solderFace||/solder|rear/.test(key)?'View solder side':/shield/.test(key)?'View shield side':/comparison|8438/.test(key)?'View comparison board':'View component side';
     return {key,label};
+  }
+  // The brass specimen tab stays just inside the camera frame, even when
+  // a tight zoom crops the board's edges. It never uses copper as a hit target.
+  let flipTab=null;
+  const flipTabOrientation=new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1,0,0),Math.PI/2);
+  const flipTabCameraPoint=new THREE.Vector3();
+  function flipTo(alternate){
+    flipBack={view:alternate.key,from:teardown.activeView.photo.key};
+    showTeardownView(alternate.key,true,true);
+  }
+  function createFlipTab(){
+    const group=new THREE.Group();group.name='board-flip-tab';group.visible=false;scene.add(group);
+    const body=new THREE.Mesh(new THREE.BoxGeometry(1,1,1),brass);body.castShadow=true;body.name='board-flip-tab-body';group.add(body);
+    const glyph=document.createElement('canvas');glyph.width=256;glyph.height=96;
+    const ctx=glyph.getContext('2d');ctx.fillStyle='#29352a';ctx.fillRect(0,0,256,96);
+    ctx.fillStyle='#e6dcb8';ctx.textAlign='center';ctx.textBaseline='middle';
+    ctx.font='bold 54px sans-serif';ctx.fillText('↶  FLIP',128,49,210);
+    const map=new THREE.CanvasTexture(glyph);map.colorSpace=THREE.SRGBColorSpace;textures.add(map);
+    const glyphMaterial=new THREE.MeshBasicMaterial({map,toneMapped:false});materials.add(glyphMaterial);
+    const face=new THREE.Mesh(new THREE.PlaneGeometry(.86,.80),glyphMaterial);face.rotation.x=-Math.PI/2;face.position.y=.505;face.name='board-flip-tab-glyph';group.add(face);
+    // Invisible padding keeps the tab easy to hit; it never renders.
+    const padMaterial=new THREE.MeshBasicMaterial({visible:false,side:THREE.DoubleSide});materials.add(padMaterial);
+    const pad=new THREE.Mesh(new THREE.BoxGeometry(1.3,3,1.6),padMaterial);pad.name='board-flip-tab-pick';group.add(pad);
+    return {group};
+  }
+  function syncFlipTab(){
+    const show=teardown&&!disposed&&teardownLevel==='board'&&teardownAlternate(teardown.activeView);
+    if(!show){if(flipTab)flipTab.group.visible=false;return;}
+    flipTab??=createFlipTab();
+    const tab=flipTab.group;
+    const height=Math.max(1,container.clientHeight),width=Math.max(1,container.clientWidth);
+    const distance=Math.max(camera.near+.12,camera.position.distanceTo(target)*.53);
+    const span=distance*Math.tan(THREE.MathUtils.degToRad(camera.fov*.5));
+    const pixel=2*span/height;
+    // 16 CSS px inset, plus half the label. Keep separate from edge and room chrome.
+    flipTabCameraPoint.set((width*.5-46)*pixel,(height*.5-53)*pixel,-distance);
+    camera.updateMatrixWorld(true);
+    tab.position.copy(camera.localToWorld(flipTabCameraPoint));
+    tab.quaternion.copy(camera.quaternion).multiply(flipTabOrientation);
+    tab.scale.set(60*pixel,3*pixel,28*pixel);
+    tab.visible=true;tab.updateMatrixWorld(true);
+  }
+  /** True when the pointer is on the flip tab and no solid part of the board is in front of it. */
+  function flipTabHit(event){
+    if(!teardown||!flipTab?.group.visible)return false;
+    const rect=canvas.getBoundingClientRect();
+    if(!(rect.width>0&&rect.height>0))return false;
+    pointer.set((event.clientX-rect.left)/rect.width*2-1,1-(event.clientY-rect.top)/rect.height*2);
+    raycaster.setFromCamera(pointer,camera);
+    const hit=raycaster.intersectObject(flipTab.group,true)[0];
+    if(!hit)return false;
+    const front=raycaster.intersectObject(teardown.group,true).find(({object})=>visible(object)&&object.material?.visible!==false);
+    return !front||front.distance>=hit.distance-1e-4;
   }
   /** Nearest visible solid under the pointer: the part, its board view and whether it is the lid. */
   function teardownTarget(event){
@@ -900,14 +952,19 @@ export function createRoomScene(container, { onMachine = () => {}, onDisks = () 
     // The tool is a real object on the bench. Only its own nearest opaque surface
     // closes the teardown; a chip, copper or lid in front of it keeps its meaning.
     if(toolSolidHit(event))return {run:()=>setTeardown(false)};
-    const target=teardownTarget(event);
-    if(!target)return null;
-    const {chip,key,lid}=target,activeKey=teardown.activeView.photo.key;
     // Activation takes the click point from the bound event, or from the pointer helper's argument.
     const tap=run=>activation=>{
       const source=activation&&typeof activation.clientX==='number'?activation:event;
       run({x:source.clientX,y:source.clientY});
     };
+    // The flip tab is the one control that turns the board over from either face.
+    if(flipTabHit(event)){
+      const alternate=teardownAlternate(teardown.activeView);
+      if(alternate)return {view:alternate.key,action:alternate.label,run:tap(()=>flipTo(alternate))};
+    }
+    const target=teardownTarget(event);
+    if(!target)return null;
+    const {chip,key,lid}=target,activeKey=teardown.activeView.photo.key;
     if(key&&key!==activeKey){
       // A visible companion board keeps its own press target.
       return chip?{chip,run:tap(anchor=>selectTeardownPart(chip,anchor))}
@@ -922,7 +979,7 @@ export function createRoomScene(container, { onMachine = () => {}, onDisks = () 
     // A traced underside is an observation surface, never a board-turn control.
     const studyCopper=teardown.activeView.photo.solderFace&&activeKey!=='nes-installed';
     const alternate=key&&!lid&&!studyCopper?teardownAlternate(teardown.activeView):null;
-    return alternate?{view:alternate.key,action:alternate.label,run:tap(()=>showTeardownView(alternate.key))}:{run:()=>{}};
+    return alternate?{view:alternate.key,action:alternate.label,run:tap(()=>flipTo(alternate))}:{run:()=>{}};
   }
   function teardownHit(event){
     return resolveTeardown(event)?.run||null;
@@ -1091,16 +1148,16 @@ export function createRoomScene(container, { onMachine = () => {}, onDisks = () 
     updateNesCable();return true;
   }
   // Seats were measured against the fitted shells, controllers and parked lids.
-  // Rotate the entire bundle in narrow gaps so the screws remain on the table.
+  // The pot is rotationally symmetric; it only needs a clear spot on the same table.
   const portraitTools={
     closed:{dos:[1.22,.43,Math.PI/2],atari:[1.30,.40,0]},
     opened:{gameboy:[1,.40,0],nes:[-.70,-.24,-Math.PI/2],dos:[1.22,.43,Math.PI/2],
-      c64:[1.24,-.44,0],atari:[1.22,.43,Math.PI/2],spectrum:[1.24,-.80,0]},
+      c64:[1.24,-.44,0],atari:[.88,-.59,0],spectrum:[1.36,-.65,0]},
   };
   const desktopTools={
     closed:{nes:[3.35,.01,Math.PI/2],atari2600:[3.35,.01,Math.PI/2]},
-    opened:{nes:[.67,1.09,-Math.PI/2],dos:[3.19,-.35,0],c64:[3.32,-.32,0],atari:[2.89,1.09,Math.PI/2],
-      spectrum:[3.32,-.20,0]},
+    opened:{nes:[.67,1.09,-Math.PI/2],dos:[3.19,-.35,0],c64:[3.32,-.32,0],atari:[3.25,-.89,0],
+      spectrum:[3.25,-.89,0]},
   };
   function applyResponsiveLayout(aspect) {
     const changed=applyBaseLayout(aspect);
@@ -1260,17 +1317,23 @@ export function createRoomScene(container, { onMachine = () => {}, onDisks = () 
       const w=teardownLevel==='open'?teardown.chassis.w:(teardown.activeView.frameWidth??teardown.activeView.width);
       const d=teardownLevel==='open'?teardown.chassis.d:(teardown.activeView.frameDepth??teardown.activeView.depth);
       const tangent=Math.tan(THREE.MathUtils.degToRad(camera.fov/2));
-      const distance=Math.max(w/(aspect*.82),d/.57)*scale/(2*tangent)*(teardownLevel==='board'?1:1.38);
+      // No bottom panel: fill the viewport and keep the board centred. Width
+      // dominates in portrait, depth in landscape, so large boards still fit.
+      const board_=teardownLevel==='board';
+      const distance=Math.max(w/(aspect*(board_ ? .91 : .88)),d/(board_ ? .76 : .70))*scale/(2*tangent)*(board_?1:1.38);
       const up=new THREE.Vector3().crossVectors(normal,new THREE.Vector3().crossVectors(worldUp,normal)).normalize();
-      desiredTarget.copy(center).addScaledVector(up,-distance*tangent*.22);
+      // A new framing (board, view or level) starts from the fitted shot.
+      const framingKey=machine+':'+teardown.activeView.photo.key+':'+teardownLevel;
+      if(framingKey!==zoomKey){zoomKey=framingKey;teardownZoom=desiredZoom=1;}
+      desiredTarget.copy(center);
       desiredPosition.copy(desiredTarget).addScaledVector(normal,distance);
       if(teardownLevel==='open'){
-        // Keep the physical tool in the assembly shot without changing the
-        // close PCB/part shot. Fit its visible mesh, not the invisible pick pad.
+        // Keep the physical pot in the assembly shot without changing the
+        // close PCB/part shot.
         const direction=normal.clone().normalize(),right=new THREE.Vector3().crossVectors(up,direction).normalize();
         const bench=new THREE.Box3();
         tools.tool.traverse(mesh=>{
-          if(mesh.isMesh&&mesh!==tools.hit)bench.union(new THREE.Box3().setFromObject(mesh));
+          if(mesh.isMesh)bench.union(new THREE.Box3().setFromObject(mesh));
         });
         const grip=bench.getCenter(new THREE.Vector3()),delta=grip.clone().sub(desiredTarget);
         const horizontal=delta.dot(right);
@@ -1392,19 +1455,15 @@ export function createRoomScene(container, { onMachine = () => {}, onDisks = () 
     if(!(rect.width>0&&rect.height>0))return false;
     pointer.set((event.clientX-rect.left)/rect.width*2-1,1-(event.clientY-rect.top)/rect.height*2);
     raycaster.setFromCamera(pointer,camera);
-    if(!raycaster.intersectObject(tools.tool,true).some(({object})=>visible(object)))return false;
-    const first=raycaster.intersectObject(scene,true).find(({object})=>object!==tools.hit&&visible(object)&&object.material?.visible&&(!object.material.transparent||object.material.opacity>=.6));
-    for(let ancestor=first?.object;ancestor;ancestor=ancestor.parent)if(ancestor===tools.tool)return true;
-    return false;
+    return toolRayHit();
   }
-  function screwdriverHit() {
-    const padded=raycaster.intersectObject(tools.hit)[0];
-    if(!padded)return false;
+  /** Room-scale pick of the pot or any tool in it: nearest visible opaque surface only, no padding. */
+  function toolRayHit() {
+    if(!tools.group.visible)return false;
+    if(!raycaster.intersectObject(tools.tool,true).some(({object})=>visible(object)))return false;
     const first=raycaster.intersectObject(scene,true).find(({object})=>visible(object)&&object.material?.visible&&(!object.material.transparent||object.material.opacity>=.6));
     for(let ancestor=first?.object;ancestor;ancestor=ancestor.parent)if(ancestor===tools.tool)return true;
-    // A little padding beside the tool is useful; never pick it through
-    // an opaque object in front, in either the overview or a close-up.
-    return !first||first.distance>=padded.distance;
+    return false;
   }
   function hit(event) {
     if(teardown)return teardownHit(event);
@@ -1412,10 +1471,9 @@ export function createRoomScene(container, { onMachine = () => {}, onDisks = () 
     if(!(rect.width>0&&rect.height>0))return null;
     pointer.set((event.clientX - rect.left) / rect.width * 2 - 1, -(event.clientY - rect.top) / rect.height * 2 + 1);
     raycaster.setFromCamera(pointer, camera);
-    if(screwdriverHit())return tools.tool.userData.action;
+    if(toolRayHit())return tools.tool.userData.action;
     // Three raycasts include invisible meshes; reject hidden devices explicitly.
     const intersections = raycaster.intersectObjects(clickables, true).filter(({ object }) => {
-      if(object===tools.hit)return false;
       for (let node = object; node; node = node.parent) if (!node.visible) return false;
       return true;
     });
@@ -1468,7 +1526,7 @@ export function createRoomScene(container, { onMachine = () => {}, onDisks = () 
     const rect=canvas.getBoundingClientRect(),x=event.clientX-rect.left,y=event.clientY-rect.top;
     if(!(rect.width>0&&rect.height>0))return null;
     pointer.set(x/rect.width*2-1,1-y/rect.height*2);raycaster.setFromCamera(pointer,camera);
-    if(!control&&focusedScreen&&screwdriverHit())return null;
+    if(!control&&focusedScreen&&toolRayHit())return null;
     // A tilted cap can cross its own fire button in projection. Preserve that
     // distinct button's target for a second finger, but never steal an already
     // captured stick's drag when it travels across fire.
@@ -1540,9 +1598,17 @@ export function createRoomScene(container, { onMachine = () => {}, onDisks = () 
     }
     return nearest;
   }
+  function zoomTeardown(deltaY) {
+    if(disposed||!teardown)return false;
+    desiredZoom=Math.min(1,Math.max(TEARDOWN_ZOOM_MIN,desiredZoom*Math.exp(deltaY*.0012)));
+    if(reducedMotion.matches)teardownZoom=desiredZoom;
+    return true;
+  }
   pointerControls = createRoomPointerControls(canvas, {
-    hit, canDrag: () => !disposed && !teardown && !reducedMotion.matches,
+    hit, canDrag: () => !disposed && (!!teardown || !reducedMotion.matches),
     protectTargetPress: () => !!teardown,
+    canLookOverTarget: () => !disposed && !!teardown,
+    onWheel: deltaY => zoomTeardown(deltaY),
     onHover:event=>{if(teardown)updateHover(event);},
     canBackgroundTap: () => !disposed && (!!teardown || !!focusedScreen),
     onBackgroundTap: () => {if(teardown)setTeardown(false);else onBackgroundTap();},
@@ -1577,13 +1643,18 @@ export function createRoomScene(container, { onMachine = () => {}, onDisks = () 
     basePosition.lerp(desiredPosition, alpha); target.lerp(desiredTarget, alpha);
     // A separate bounded offset never accumulates into the fitted camera pose.
     // Exponential spring return is frame-rate independent and does not overshoot.
-    if(reducedMotion.matches)look.set(0,0);
+    if(reducedMotion.matches&&!teardown)look.set(0,0);
+    else if(reducedMotion.matches)look.copy(desiredLook); // Direct response, no easing.
     else look.lerp(desiredLook,1-Math.exp(-10*delta));
     if(look.lengthSq()<1e-10 && desiredLook.lengthSq()===0)look.set(0,0);
-    lookOffset.copy(basePosition).sub(target).applyAxisAngle(worldUp,-look.x*.04);
+    if(!teardown){teardownZoom=desiredZoom=1;zoomKey='';}
+    else if(reducedMotion.matches)teardownZoom=desiredZoom;
+    else{teardownZoom+=(desiredZoom-teardownZoom)*(1-Math.exp(-12*delta));if(Math.abs(desiredZoom-teardownZoom)<1e-4)teardownZoom=desiredZoom;}
+    // PCB inspection allows a larger, still bounded, look-around than the room.
+    lookOffset.copy(basePosition).sub(target).multiplyScalar(teardownZoom).applyAxisAngle(worldUp,-look.x*(teardown?.30:.04));
     lookRight.crossVectors(worldUp,lookOffset).normalize();
     // Positive pointer Y means look down, matching the horizontal look direction.
-    lookOffset.applyAxisAngle(lookRight,-look.y*.025);
+    lookOffset.applyAxisAngle(lookRight,-look.y*(teardown?.20:.025));
     camera.position.copy(target).add(lookOffset);camera.lookAt(target);
     for(const pivot of joystickPivots){
       const alpha=reducedMotion.matches?1:1-Math.exp(-22*delta);
@@ -1595,6 +1666,7 @@ export function createRoomScene(container, { onMachine = () => {}, onDisks = () 
       teardown.setLift(1-(1-teardownLift)**3);
       if(teardownLevel==='board'&&teardown.activeView.followLift)updateCamera();
     }
+    if(teardownLevel==='board'&&teardown)syncFlipTab();
     renderer.render(scene, camera);
     const active=activeScreen();
     const aspectOf=surface=>{const size=surface.getWorldScale(new THREE.Vector3());return surface.geometry.parameters.width*size.x/(surface.geometry.parameters.height*size.y);};

@@ -7,13 +7,12 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const http = require('node:http');
 const path = require('node:path');
+const teardownPoints=require('./fixtures/room-teardown-points.cjs');
+const anchorCache=new Map();
+function anchors({width,height}){const key=width+'×'+height;if(!anchorCache.has(key))anchorCache.set(key,teardownPoints(width,height).then(p=>p.gameboy));return anchorCache.get(key);}
 
 const SRC_ROOT = path.resolve(__dirname, '..', 'src');
 
-// Calibrated screwdriver tap points (CSS px) for the mobile touch test.
-// Verified against the actual room at each viewport, not the isolated scene.
-const PORTRAIT_SCREWDRIVER_TAP = { x: 312, y: 446 };
-const LANDSCAPE_SCREWDRIVER_TAP = { x: 738, y: 319 };
 const PORTRAIT_VIEWPORT = { width: 390, height: 844 };
 const LANDSCAPE_VIEWPORT = { width: 844, height: 390 };
 const REQUIRED_ENTRYPOINTS = ['/room.html', '/room-startup.mjs', '/room.js', '/room-scene.js', '/room-teardown.mjs', '/room-teardown-ui.mjs'];
@@ -43,14 +42,8 @@ async function assertPanelFree(page, label) {
 // Find a physical part using native hover (not injected scene methods). A board
 // action hint is not enough: a successful hit has a component description.
 async function scanForPart(page, vp) {
-  // CSS pixels for fitted CPU/RAM centers in the default Game Boy assembly.
-  // Scan just around the calibrated physical geometry, then verify real text.
-  const cpuPoints={
-    390:[[181,292],[215,286],[214,320]],
-    844:[[418,112],[440,108],[439,130]],
-    1280:[[632,229],[677,222],[674,266]],
-  };
-  for(const [px,py] of cpuPoints[vp.width]) for(const [dx,dy] of [[0,0],[-4,0],[4,0],[0,-4],[0,4],[-8,0],[8,0],[0,-8],[0,8]]){
+  const {parts}=await anchors(vp);
+  for(const {x:px,y:py} of parts) for(const [dx,dy] of [[0,0],[-4,0],[4,0],[0,-4],[0,4],[-8,0],[8,0],[0,-8],[0,8]]){
     const x=px+dx,y=py+dy;
     await page.mouse.move(x,y);
     const item=await page.evaluate(()=>{
@@ -148,7 +141,7 @@ async function runPortraitTouch(browser, origin) {
       console.log('PASS real screwdriver open, tap pin and background close ('+label+')');
     };
 
-    await openAndClose(PORTRAIT_SCREWDRIVER_TAP, PORTRAIT_VIEWPORT, 'portrait');
+    await openAndClose((await anchors(PORTRAIT_VIEWPORT)).tool, PORTRAIT_VIEWPORT, 'portrait');
     assert.ok(await liveGl(), 'mobile portrait: WebGL live after teardown close');
 
     await page.setViewportSize(LANDSCAPE_VIEWPORT);
@@ -160,7 +153,7 @@ async function runPortraitTouch(browser, origin) {
     await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
     assert.ok(await liveGl(), 'mobile landscape: live WebGL2 on the same page');
 
-    await openAndClose(LANDSCAPE_SCREWDRIVER_TAP, LANDSCAPE_VIEWPORT, 'landscape');
+    await openAndClose((await anchors(LANDSCAPE_VIEWPORT)).tool, LANDSCAPE_VIEWPORT, 'landscape');
     assert.ok(await liveGl(), 'mobile landscape: WebGL live after second close');
 
     assert.equal(await page.evaluate(() => window.__glLost), 0, 'no WebGL context loss');
@@ -328,6 +321,17 @@ async function main() {
       return false;
     })();
     assert.ok(cleared, 'desktop: moving the pointer off the component must clear the tooltip');
+    await page.mouse.click(hovered.x,hovered.y); // focus the real PCB via a component
+    const flip=(await anchors(desktopVp)).flip;
+    assert.ok(flip,'the board exposes its physical flip tab');
+    // Check actual hover/click on the tab in both directions.
+    for(const [hint,title] of [[/View solder side/,/Unit #1 underside/],[/View component side/,/DMG-CPU-04 mainboard/]]){
+      await page.mouse.move(flip.x,flip.y);
+      await page.waitForFunction(source=>new RegExp(source).test(document.getElementById('teardownTipInfo').textContent),hint.source,{timeout:5000});
+      await page.mouse.click(flip.x,flip.y);
+      await page.waitForFunction(source=>new RegExp(source).test(document.getElementById('teardownAnnouncement').textContent),title.source,{timeout:5000});
+    }
+
 
     await page.keyboard.press('Escape');
     await page.waitForFunction(() => !document.body.classList.contains('teardown-active'), null, { timeout: 10000 });

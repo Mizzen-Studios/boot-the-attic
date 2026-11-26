@@ -1,6 +1,7 @@
 'use strict';
 // Actual Three geometry and scene routing; fake RAF, canvas and WebGL renderer.
 const assert=require('node:assert/strict');
+const solidTarget=require('./fixtures/room-solid-target.cjs');
 function assertGlow(board){
  const glow=board.getObjectByName('teardown-hover-glow');
  assert.ok(glow?.visible,'selected component has a feathered glow');
@@ -30,12 +31,12 @@ function assertGlow(board){
   const focus=environment(1440,850,{initialMachine:'nes',reducedMotion:false,onTeardown:s=>states.push(s)});
   focus.api.focusScreen(mode);
   focus.step(32);
-  const scr=focus.renderer.scene.getObjectByName('teardown-screwdriver');
-  const pos=new THREE.Vector3(-.15,.052,0).applyMatrix4(scr.matrixWorld).project(focus.renderer.camera);
-  assert.ok(Math.abs(pos.x)<1&&Math.abs(pos.y)<1&&Math.abs(pos.z)<1,mode+' screwdriver is still visible');
+  const scr=focus.renderer.scene.getObjectByName('teardown-tool-pot');
+  const potPoint=solidTarget(THREE,focus.renderer.scene,focus.renderer.camera,scr,1440,850);
+  assert.ok(potPoint,mode+' tool pot is still visible during the transition');
   assert.equal(focus.api.stats.focusedScreen,mode);
   const listeners=focus.renderer.domElement.listeners;
-  const click={...pointer,clientX:(pos.x+1)*720,clientY:(1-pos.y)*425};
+  const click={...pointer,clientX:potPoint.x,clientY:potPoint.y};
   listeners.pointerdown(click);listeners.pointerup({...click,buttons:0});listeners.click({...click,buttons:0});
   assert.equal(states.at(-1)?.id,'nes',mode+' opens teardown on the first click');
   assert.equal(focus.backgrounds.length,0,mode+' did not zoom out first');
@@ -56,8 +57,8 @@ function assertGlow(board){
   }
   const click=(object,point)=>canvas.listeners.click(eventFor(object,point,'touch'));
   const area=room.getObjectByName('teardown-tools');
-  const screws=area.children.filter(n=>n.name==='teardown-screw');
-  assert.equal(screws.length,3);
+  const pot=area.getObjectByName('teardown-tool-pot');
+  assert.equal(pot.children.filter(n=>n.name==='teardown-screwdriver').length,5);
   const portrait=width/height<.90;
   if(portrait){
    const table=room.getObjectByName('portrait-vintage-tabletop');
@@ -67,22 +68,13 @@ function assertGlow(board){
    assert.ok(tools.min.x>0&&tools.max.x<surface.max.x,'tools stay on the right, inside the table edge');
    assert.ok(tools.min.z>=surface.min.z&&tools.max.z<=surface.max.z,`tools stay within tabletop depth ${tools.min.z}..${tools.max.z} vs ${surface.min.z}..${surface.max.z}`);
   }else{
-   assert.deepEqual(area.position.toArray(),[3.39,.99,.03],'desktop tool placement is unchanged');
+   assert.deepEqual(area.position.toArray(),[3.22,.99,-.88],'desktop pot rests at the back of the table');
   }
-  const screwdriver=area.getObjectByName('teardown-screwdriver');
   for(const [i,id] of machineIds.entries()){
    e.api.setMachine(id);e.step();
-   const toolSpot=new THREE.Vector3(-.15,.052,0).applyMatrix4(screwdriver.matrixWorld);
-   const origin=toolSpot.clone().project(e.renderer.camera);
-   const ray=new THREE.Raycaster();ray.setFromCamera(new THREE.Vector2(origin.x,origin.y),e.renderer.camera);
-   const first=ray.intersectObject(room,true).find(({object})=>{
-    if(!object.material?.visible||object.material.transparent&&object.material.opacity<.6)return false;
-    for(let node=object;node;node=node.parent)if(!node.visible)return false;
-    return true;
-   });
-   let front=first?.object;const names=[];while(front&&front!==area){names.push(front.name);front=front.parent;}
-   assert.equal(front?.name,area.name,`${width}×${height} ${id}: screwdriver not hidden behind other hardware (${names.join(' / ')})`);
-   click(screwdriver,toolSpot);
+   const potPoint=solidTarget(THREE,room,e.renderer.camera,pot,width,height);
+   assert.ok(potPoint,`${width}×${height} ${id}: pot not hidden behind other hardware`);
+   click(pot,potPoint.world);
    assert.equal(changes.at(-1)?.id,id,`${width}×${height}: screwdriver opens ${id}`);
    assert.equal(changes.at(-1).level,'open');
    if(portrait)assert.ok(e.renderer.ratio>ordinaryRatio&&e.renderer.ratio<=2&&e.renderer.ratio**2*width*height<=1_800_001,'inspection buffer is bounded');
