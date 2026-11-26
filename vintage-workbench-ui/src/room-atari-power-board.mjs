@@ -1,7 +1,10 @@
 import * as THREE from './vendor/three.module.js';
 import {addAtariPowerOpticalSpans} from './room-atari-power-copper.mjs';
 
+import {buildAtariRfBView} from './room-atari-rf-b.mjs';
+
 export const ATARI_POWER_CHIPS=[
+ ['a8-rf','A203 · RF modulator','TV signal','Blends the Atari’s picture and sound into a TV antenna signal. This cutaway uses the documented CA012174 service module; the factory-fitted subrevision is unverified.'],
  ['a8-j201','J201 · 22-pin mainboard connector','Mainboard interconnect','Takes the regulated supplies and other signals between the right-hand power/I/O board and the Atari 800 motherboard.'],
  ['a8-j202','J202 · four-pin connector','Separate four-pin interconnect','This connector and its cable are separate from J201; the sideboard is connected to the motherboard by both.'],
  ['a8-s204','S204 · Reset','Reset switch','The uppermost of the four board-mounted switches under the front-right console keys requests a system reset.'],
@@ -59,7 +62,25 @@ export function buildAtariPowerBoard({parent,mesh,box,cylinder,mat,batch,floor})
  // Folded metal rail and shielded RF can, separate from the board itself.
  B(781,290,10,416,.050,'silver').name='atari-power-side-rail';
  B(570,240,13,327,.044,'silver');
- B(635,324,63,113,.035,'silver').name='atari-power-rf-can';
+ // Leave the can's footprint and walls in place with its lid removed.
+ // This is the service-listed module, not an identification of the closed
+ // photo donor's exact internal variant.
+ const rfX=635,rfZ=324,rfW=63,rfD=113,rfWall=3,rfH=.026;
+ const rfCan=new THREE.Group();rfCan.name='atari-power-rf-can';parent.add(rfCan);
+ B(rfX,rfZ,rfW,rfD,.004,'silver',.002,rfCan);
+ for(const sign of [-1,1]){
+  B(rfX+sign*(rfW-rfWall)/2,rfZ,rfWall,rfD,rfH,'silver',rfH/2,rfCan);
+  B(rfX,rfZ+sign*(rfD-rfWall)/2,rfW-2*rfWall,rfWall,rfH,'silver',rfH/2,rfCan);
+ }
+ const rf=new THREE.Group();rfCan.add(rf);
+ const rfScale=.25;
+ const {plate:rfPlate,top:rfTop}=buildAtariRfBView({parent:rf,mesh,box,cylinder,mat,floor:0,mounted:true});
+ rf.position.set(px(rfX),top+.006-rfTop*rfScale,pz(rfZ));
+ rf.rotation.y=Math.PI/2;rf.scale.setScalar(rfScale);
+ const rfParts=rf.getObjectByName('atari-ca012174-fitted-components');
+ batch(rfParts);rfParts.traverse(o=>{if(o.isMesh)o.raycast=()=>{}});
+ target('a8-rf',rfX,rfZ,rfW-2*rfWall,rfD-2*rfWall,rfH,rfPlate);
+ rfPlate.name='atari-ca012174-installed-pcb';
  for(const [x,y,r,h,m] of [[629,128,.037,.043,'black'],[697,140,.039,.045,'dark']]){
   cylinderAt(x,y,r,h,m);cylinderAt(x,y,r*.90,.002,x===697?'silver':'dark',h);
  }

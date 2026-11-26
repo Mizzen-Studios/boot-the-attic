@@ -23,6 +23,7 @@ import { addSpectrumObservedPassives } from './room-spectrum-observed-passives.m
 import { addDmgCpu04Population } from './room-dmg-cpu04-population.mjs';
 import { regionPolygon } from './room-board-photos.mjs';
 import { addSpectrumOpticalFront } from './room-spectrum-optical-front.mjs';
+import { addSpectrumMajorIc,spectrumMajorIcs } from './room-spectrum-major-ics.mjs';
 import { addSpectrumObservedSupport } from './room-spectrum-observed-support.mjs';
 import { addSpectrumFittedHardware } from "./room-spectrum-fitted-hardware.mjs";
 import { addSpectrumObservedFrontCopper } from './room-spectrum-front-copper.mjs';
@@ -186,6 +187,8 @@ export function buildBoardMesh({key,width,depth,regions,parent,mesh,box,cylinder
    const posed=new THREE.Group();a.add(posed);posed.position.set(-f.x,0,-f.z);
    const fitted=buildC64HardwareShell({kind:'c64-vic-shield',width,depth,parent:posed,mesh,box,mat});
    body=fitted.cover;top=fitted.top;
+  }else if(key==='spectrum'&&Object.hasOwn(spectrumMajorIcs,id)){
+   ({body,top}=addSpectrumMajorIc({id,point,f,unit,parent:a,detail,box,mat,black,pin}));
   }else if(key==='spectrum'&&spectrumObservedPassives.memoryBodies[id]){
    top=unit*.034;
    for(const [ref,px,py,pw,pd] of spectrumObservedPassives.memoryBodies[id]){
@@ -386,6 +389,7 @@ export function buildBoardMesh({key,width,depth,regions,parent,mesh,box,cylinder
    target.name='teardown-region-'+id;target.userData.teardownChip=id;target.castShadow=target.receiveShadow=false;
   }
   if(!['atariInstalledGuide','atariRamOptical'].includes(descriptor))batch(detail);
+  if(key==='spectrum'&&Object.hasOwn(spectrumMajorIcs,id))detail.traverse(o=>{if(o.isMesh)o.raycast=()=>{};});
   if(!id)batch(a);
  }
  for(const [id,region] of Object.entries(regions))buildPart(packages[key][id],region,id);

@@ -1,3 +1,6 @@
+import {C64_RF_ASPECT} from './room-c64-rf-study.mjs';
+import {IBM_MODEL_F_PHOTO} from './room-ibm-model-f.mjs';
+import { NES_004_ASPECT } from './room-nes-004.mjs';
 import {IBM_TANDON_PHOTOS} from './room-ibm-tandon-drive.mjs';
 import {C64_KEYBOARD_ASPECT} from './room-c64-keyboard-board.mjs';
 import {SpectrumRfInstalledAspect,SpectrumRfStudyAspect} from './room-spectrum-rf.mjs';
@@ -49,6 +52,19 @@ export const BOARD_PHOTOS={
   source:'https://github.com/deiol/NES-PCB/tree/0d014476acfeefaa9e0e9559e2c1207f99e02d09/Images',
   regions:{},note:'Rear copper traced from original scans. The seven regions are shown without solder, plating or fitted parts.',
   traceSummary:'P6 pins 1–2 go to power, pin 3 to reset and LED anode, pin 4 to reset, pin 5 to LED cathode.',
+ },{
+  key:'nes-004-register',aspect:NES_004_ASPECT,title:'Controller PCB',heading:'NES-004 · Controller register face',
+  author:'Michael Rodriguez (reference only)',license:'Original 3D geometry',
+  source:'https://mrod.space/2021/01/06/nes-controller-teardown',
+  regions:{'nes-004-register':[]},
+  note:'Detached North American controller study. The 16-pin register and five wired terminals are modeled. Not the PAL NES-004E variant.',
+ },{
+  key:'nes-004-contacts',aspect:NES_004_ASPECT,title:'Controller contacts',heading:'NES-004 · Controller contact face',
+  author:'Michael Rodriguez (reference only)',license:'Original 3D geometry',
+  source:'https://mrod.space/2021/01/06/nes-controller-teardown',
+  regions:{'nes-004-direction':[],'nes-004-actions':[]},
+  note:'Eight contact patterns, observed route spans and solder relief. Layout is approximate; this is not a verified connectivity map.',
+  traceSummary:'Routes are visible but cannot be selected. The D-pad and action contact groups have explanations.',
  }],
  gameboy:[
   {...photo('gameboy','DMG-CPU-04 mainboard',500/820,evan,'Nintendo-Game-Boy-Original-Motherboard-1-Top.jpg',PD,{
@@ -142,6 +158,17 @@ export const BOARD_PHOTOS={
  source:'/teardown-pcb/C64-REPLICA-NOTICE.md',
  regions:{},heading:'C64 Rev. B · Replica underside',note:'Detached replica comparison surface, not original WG A 47284 rear artwork or factory mounting.',
  traceSummary:'Solder-side routing is from the pinned replica, presented separately from the original-photo evidence.'
+ },{
+ key:'c64-rf-comparison',aspect:C64_RF_ASPECT,title:'PAL RF board',heading:'C64 · PAL Mitsumi MD6-UE3603',
+ source:'https://refurbished-commodore.com/c64-s-no-397220',author:'Refurbished Commodore',license:'Original 3D model from observations; no photo distributed',
+ regions:{},note:'Detached PAL comparison from serial 397220. It is not a confirmed match to the fitted WG A 47284 can. The inner shield stays in place.',
+ traceSummary:'The visible component-side routing is approximate and non-interactive. Concealed areas and the reverse are not inferred.',
+ },{
+ key:'c64-replica-solder',aspect:960/502,title:'Replica underside',
+ author:'bwack and contributors',license:'CERN-OHL-1.2',solderFace:true,
+ source:'/teardown-pcb/C64-REPLICA-NOTICE.md',
+ regions:{},heading:'C64 Rev. B · Replica underside',note:'Detached replica comparison surface, not original WG A 47284 rear artwork or factory mounting.',
+ traceSummary:'Solder-side routing is from the pinned replica, presented separately from the original-photo evidence.'
  }],
  spectrum:[{...photo('spectrum','Issue 4B',960/578,'Fernando Sáenz / AUIC Oficial','Sinclair_ZX_Spectrum_Issue_4B_Motherboard.jpg',PD,{
   cpu:[.630,.276,.682,.482],ula:[.343,.305,.387,.642],lowram:[.09,.705,.397,.841],
@@ -170,7 +197,7 @@ export const BOARD_PHOTOS={
   source:'https://commons.wikimedia.org/wiki/File:IBM_PC_Original_5.25_Diskette_Drive_Adapter.jpg',
   author:'German',license:SA3,regions:{'fdc-controller':[],'fdc-internal':[],'fdc-external':[]},
   note:'Installed nearest the IBM diskette drive, in slot 5. Fitted packages, connectors and visible trace corridors are approximate. Hidden or reverse tracks are not shown.',
- },...IBM_TANDON_PHOTOS],
+ },...IBM_TANDON_PHOTOS,IBM_MODEL_F_PHOTO],
  atari:[
   {...photo('atari','Atari 800 motherboard',500/671,evan,'Atari-800-Motherboard-Flat-Top.jpg',PD,{
    pokey:[.205,.549,.401,.584],pia:[.18,.666,.38,.704],slots:[.297,.164,.735,.351],cart:[.239,.432,.835,.478],
@@ -202,13 +229,18 @@ export const BOARD_PHOTOS={
   {key:'atari-power',aspect:282/652,title:'Power and I/O',heading:'Atari 800 · Power and I/O',
    source:'https://commons.wikimedia.org/wiki/File:Atari-800-Powerboard-Flat.jpg',
    author:evan,license:PD,
-   regions:Object.fromEntries(['a8-j201','a8-j202','a8-s204','a8-s205','a8-s206','a8-s207'].map(key=>[key,[]])),
-   note:'The fitted power/I/O sideboard stays beside the motherboard. Component locations and mounting are approximate; hidden traces are not shown.'},
+   regions:Object.fromEntries(['a8-rf','a8-j201','a8-j202','a8-s204','a8-s205','a8-s206','a8-s207'].map(key=>[key,[]])),
+   note:'The fitted power/I/O sideboard stays beside the motherboard. The open RF can shows a documented service-module cutaway. Mounting is approximate; hidden traces are not shown.'},
 
  ],
  atari2600:[{...photo('atari2600','Atari 2600 four-switch Rev. 16',960/574,evan,'Atari-2600-Four-Switch-Motherboard-Flat.jpg',PD,{
   cpu:[.393,.638,.541,.725],tia:[.346,.783,.541,.857],riot:[.383,.512,.623,.574],r234:[.552,.778,.567,.873],cart:[.324,.313,.673,.495],
  }),note:'Rev. 16 study. Fitted packages and approximate front routing follow the original board; hidden routes are not shown.'},{
+  key:'atari2600-cx40',aspect:.228/.233,title:'CX40 joystick PCB',author:'Atari service reference + Atari2600PAL donor',license:'Reference only; original photo not included',
+  source:'https://ates.dev/posts/2025-01-20-joystick-hack/',heading:'CX40 · C017025 Rev. 1',
+  regions:Object.fromEntries(['fire','up','left','right','down','wires'].map(key=>['cx40-'+key,[]])),
+  note:'Five metal domes and six slide-on terminals sit inside the open joystick. Visible front tracks are approximate; no hidden copper is shown.',
+ },{
   key:'atari2600-rev16-solder',aspect:960/574,title:'Rev. 16 underside',author:evan,license:PD,solderFace:true,
   source:'https://commons.wikimedia.org/wiki/File:Atari-2600-Four-Switch-Motherboard-04.jpg',
   regions:{},heading:'Atari 2600A · Underside study',

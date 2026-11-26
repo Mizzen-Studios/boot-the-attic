@@ -65,3 +65,24 @@ test('LCD speaker stays under the grille and the two leads terminate at their ow
   'rear speaker sits behind the modeled front vents');
  assert.ok(lid.getObjectByName(mounted.plate.name));
 });
+
+test('Unit #1 fitted flex and LED solder relief appear on both rear views, not on front',()=>{
+ const lid=new THREE.Group();
+ attachDmgLcd06ToLid({lid,mat,mesh,box,cylinder});
+ for(const rear of [build(true).parent,lid]){
+  rear.updateMatrixWorld(true);
+  const tail=rear.getObjectByName('dmg-lcd06-rear-flex');
+  const film=tail.getObjectByName('dmg-lcd06-flex-film');
+  const strips=tail.getObjectByName('dmg-lcd06-flex-conductors');
+  assert.equal(strips.geometry.attributes.position.count,21*film.geometry.attributes.position.count);
+  const bounds=new THREE.Box3().setFromObject(tail);
+  assert.ok(!bounds.isEmpty()&&bounds.max.y-bounds.min.y>.04);
+  assert.deepEqual(new THREE.Raycaster().intersectObject(tail,true),[]);
+  const rearLed=rear.getObjectByName('dmg-lcd06-rear-fitted-relief');
+  assert.equal(rearLed.children.length,4);
+  assert.deepEqual(new THREE.Raycaster().intersectObject(rearLed,true),[]);
+  assert.equal(rear.getObjectByName('dmg-lcd06-vr1-knurl').count,32);
+  assert.ok(rear.getObjectByName('dmg-lcd06-vr1-spindle'));
+ }
+ assert.equal(build(false).parent.getObjectByName('dmg-lcd06-rear-flex'),undefined);
+});

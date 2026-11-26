@@ -51,6 +51,43 @@ export function buildDmgLcd06Exhibit({parent,mat,mesh,box,cylinder,floor,solderF
  // photos, not an assumed PCB route. The fitted speaker is shifted from
  // the loose photo position to sit directly behind the case grille.
  if(solderFace){
+  // Same fitted LCD as the selected Unit #1: the folded 21-way tail exits
+  // the top edge. Show its free end, not an invented motherboard connection.
+  const tail=new THREE.Group();tail.name='dmg-lcd06-rear-flex';group.add(tail);
+  const fold=[[-.314,.002],[-.34,.012],[-.359,.035],[-.355,.061],[-.346,.079]];
+  const strips=(width,offsets,color,lift=0)=>{
+   const geometry=new THREE.BufferGeometry(),points=[],indices=[];
+   for(const offset of offsets){
+    const start=points.length/3;
+    for(const [z,y] of fold)points.push(offset-width/2,pcbTop+y+lift,z,offset+width/2,pcbTop+y+lift,z);
+    for(let i=0;i<fold.length-1;i++){
+     const j=start+i*2;indices.push(j,j+1,j+2,j+1,j+3,j+2);
+    }
+   }
+   geometry.setAttribute('position',new THREE.Float32BufferAttribute(points,3));
+   geometry.setIndex(indices);geometry.computeVertexNormals();
+   const skin=mesh(geometry,mat(color,{side:THREE.DoubleSide}),0,0,0,tail);
+   skin.raycast=()=>{};skin.castShadow=false;return skin;
+  };
+  strips(.183,[-.025],'#e0dac2').name='dmg-lcd06-flex-film';
+  const conductorOffsets=Array.from({length:21},(_,i)=>-.025+(i-10)*.0083);
+  strips(.0036,conductorOffsets,'#aaa184',.00065).name='dmg-lcd06-flex-conductors';
+  const stiffener=box(.183,.0025,.029,-.025,pcbTop+.08,-.345,mat('#4c93af'),tail);
+  stiffener.rotation.x=-1.12;stiffener.name='dmg-lcd06-flex-stiffener';
+  stiffener.raycast=()=>{};stiffener.castShadow=false;
+
+  const relief=new THREE.Group();relief.name='dmg-lcd06-rear-fitted-relief';group.add(relief);
+  const rearXY=(x,y)=>[((x-26)/360-.5)*W,((y-103)/528-.5)*D];
+  // LED legs on the rear are visible even though the lens is on the front.
+  for(const [i,[x,y]] of [[350,204],[350,222]].entries()){
+   const [px,pz]=rearXY(x,y);
+   const pad=box(.017,.0012,.014,px,pcbTop+.00065,pz,metal,relief);
+   pad.name='dmg-lcd06-led-pad-'+(i+1);
+   const joint=cylinder(.0048,.0028,px,pcbTop+.0023,pz,metal,relief);
+   joint.name='dmg-lcd06-led-joint-'+(i+1);
+  }
+  relief.traverse(o=>{if(o.isMesh){o.raycast=()=>{};o.castShadow=false;}});
+
   const audio=new THREE.Group();audio.name='dmg-lcd06-speaker-assembly';
   audio.userData.fittedUnderGrille=mounted;
   group.add(audio);
@@ -141,7 +178,19 @@ export function buildDmgLcd06Exhibit({parent,mat,mesh,box,cylinder,floor,solderF
    }
   }else if(kind==='knob'){
    h=.024;hot=cyl(Math.min(w,d)*.49,h,0,h/2,0,black);
-   for(let i=0;i<8;i++){const a=i*Math.PI/4;cyl(.002,.001,Math.cos(a)*w*.24,h+.001,Math.sin(a)*d*.24,gold);}
+   const r=Math.min(w,d)*.49;
+   add(w*.66,h*.31,d*.89,-w*.18,h*.155,0,graphite).name='dmg-lcd06-vr1-carrier';
+   const teeth=new THREE.InstancedMesh(new THREE.BoxGeometry(.0032,h*.74,.0048),black,32);
+   teeth.name='dmg-lcd06-vr1-knurl';
+   const tooth=new THREE.Object3D();
+   for(let i=0;i<teeth.count;i++){
+    const a=i*Math.PI/16;
+    tooth.position.set(Math.cos(a)*r,h*.51,Math.sin(a)*r);
+    tooth.rotation.y=-a;tooth.updateMatrix();teeth.setMatrixAt(i,tooth.matrix);
+   }
+   teeth.instanceMatrix.needsUpdate=true;teeth.raycast=()=>{};body.add(teeth);
+   cyl(r*.20,.0009,0,h+.0005,0,graphite).name='dmg-lcd06-vr1-hub';
+   cyl(r*.081,.0013,0,h+.001,0,metal).name='dmg-lcd06-vr1-spindle';
   }else if(kind==='link'||kind==='wire'||kind==='resistor'||kind==='diode'){
    const inline=w>=d;
    const ends=inline?[[-w/2,.002,0],[0,.004,0],[w/2,.002,0]]:[[0,.002,-d/2],[0,.004,0],[0,.002,d/2]];

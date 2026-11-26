@@ -207,9 +207,19 @@ const assert=require('node:assert/strict');
      assert.ok(plate.userData.detachedStudy||plate.userData.installedStudy);
      const {min,max}=plate.geometry.boundingBox;
      assert.ok(max.y>min.y,'JACK03 is a solid measured-mesh study');
-    }else assert.ok(plate.geometry.isBufferGeometry&&plate.geometry.parameters.options.depth>0,'PCB is an extruded 3D solid');
+    }else assert.ok(plate.geometry.isBufferGeometry&&(plate.geometry.parameters.options?.depth??plate.geometry.parameters.height)>0,view.key+' PCB is a 3D solid');
     assert.equal(plate.material.map,null,'PCB does not render a photograph');
-    assert.ok(Math.abs(plate.userData.photoAspect-view.aspect)<1e-10);
+    assert.ok(Math.abs(plate.userData.photoAspect-view.aspect)<1e-10,view.key+' aspect matches its plate');
+    if(view.key==='atari2600-cx40'){
+     assert.equal(plate.geometry.parameters.shapes.holes.length,7);
+     assert.ok(surfaces.some(o=>o.parent.userData.teardownView==='atari2600'),'the Atari motherboard stays fitted');
+     const domes=plate.parent.children.filter(o=>o.name.startsWith('atari-cx40-switch-'));
+     assert.deepEqual(domes.map(o=>o.userData.pin).sort(),[1,2,3,4,6]);
+     const terminals=plate.parent.getObjectByName('atari-cx40-terminal-bank');
+     assert.deepEqual(terminals.children.map(o=>o.userData.pin),[4,1,8,2,3,6]);
+     const tracks=plate.parent.getObjectByName('atari-cx40-observed-copper'),hits=[];
+     tracks.raycast(null,hits);assert.deepEqual(hits,[]);
+    }
     if(view.key==='nes-sw-02-fitted'){
      assert.equal(plate.geometry.parameters.shapes.holes.length,15);
      assert.equal(plate.userData.installedSwitchBoard,true);
@@ -277,6 +287,11 @@ const assert=require('node:assert/strict');
       e.api.selectTeardownChip(key);
       assert.equal(changes.at(-1).selected,key);
       assert.ok(model.children.some(o=>o.name==='atari800-keyboard-selection'&&o.visible));
+      parts++;continue;
+     }
+     if(view.key==='ibm-model-f-type2'||view.key.startsWith('nes-004-')||view.key==='atari2600-cx40'||key==='a8-rf'){
+      e.api.selectTeardownChip(key);
+      assert.equal(changes.at(-1).selected,key);
       parts++;continue;
      }
      if(view.key.startsWith('ibm-tandon-')){

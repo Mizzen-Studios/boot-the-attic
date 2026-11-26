@@ -108,3 +108,22 @@ test('four observed logic DIPs have 62 formed leads seated on visible pad rows',
   assert.equal(ray.intersectObject(group,true).length,0);
  }
 });
+
+test('major ICs follow donor positions, keep their hotspots, and do not invent contacts under the heatsink',()=>{
+ const {parent,width,depth,boardTop,chips}=build('spectrum');
+ const ray=new THREE.Raycaster(new THREE.Vector3(0,1,0),new THREE.Vector3(0,-1,0));
+ for(const [id,u,v,visible] of [['cpu',949.5,336,25],['ula',530,410,40],['rom',1081,261.5,21]]){
+  const body=chips.get(id).body;
+  const at=body.getWorldPosition(new THREE.Vector3());
+  assert(Math.abs(at.x-(u/1440-.5)*width)<1e-7);
+  assert(Math.abs(at.z-(v/867-.5)*depth)<1e-7);
+  assert(at.y>boardTop);
+  assert.equal(body.userData.visibleContacts,visible);
+  ray.ray.origin.set(at.x,1,at.z);
+  assert.equal(ray.intersectObject(body)[0].object.userData.teardownChip,id);
+  const detail=body.parent.children[0];
+  assert.equal(ray.intersectObject(detail,true).length,0);
+  assert(detail.children.length<6,'decorative feet and shoulders are batched');
+ }
+ assert(parent.getObjectByName('spectrum-ula-visible-socket'));
+});

@@ -1,3 +1,6 @@
+import {ATARI_CX40_CHIPS,buildAtariCx40Board} from './room-atari-cx40-board.mjs';
+import {buildC64RfStudy} from './room-c64-rf-study.mjs';
+import {IBM_MODEL_F_CHIPS,IBM_MODEL_F_KEY,mountIbmModelF} from './room-ibm-model-f.mjs';
 import {IBM_TANDON_CHIPS,mountIbmTandonDrives} from './room-ibm-tandon-drive.mjs';
 import {mountC64Keyboard,C64_KEYBOARD_CHIPS} from './room-c64-keyboard-board.mjs';
 import {IBM_FDC_CHIPS,buildIbmFdc} from './room-ibm-fdc.mjs';
@@ -23,6 +26,7 @@ import {buildDmgCpu04Rear} from './room-dmg-cpu04-rear.mjs';
 import {buildDmgCpu06Exhibit, DMG_CPU06_CHIPS} from './room-dmg-cpu06.mjs';
 import { buildDmgJack03Exhibit, buildDmgJack03Installed, JACK03_CHIPS, JACK03_INSTALLED_CHIP } from './room-dmg-jack03.mjs';
 import { buildNesAlpsRF, NES_RF_CHIPS } from './room-nes-rf-optical.mjs';
+import {buildNes004,NES_004_CHIPS} from './room-nes-004.mjs';
 import { buildNesCpu07RearView } from './room-nes-cpu07-rear.mjs';
 import {buildNesInstalled} from './room-nes-installed.mjs';
 
@@ -37,6 +41,7 @@ export const TEARDOWNS = {
     ['expansion','Expansion connector','Bottom expansion port','This separate connector is reached from underneath the console; it is not where the Game Pak plugs in.'],
     ...NES_SWITCH_CHIPS,
     ...NES_RF_CHIPS,
+    ...NES_004_CHIPS,
   ]},
   gameboy:{name:'Game Boy',revision:'Original Game Boy · DMG-CPU-04',size:[.70,1.16,.18],shell:'#a9aaa3',board:'#2d6748',vertical:true,chips:[
     ['cpu','DMG-CPU B · U1','System chip','Runs the game and contains the logic for the LCD picture and sound. The graphics and sound units aren’t separate chips.'],
@@ -73,7 +78,7 @@ export const TEARDOWNS = {
     ['ram','DRAM banks','Working memory','Hold DOS, programs and temporary data while the computer is on.'],
     ['rom','BIOS ROM','Firmware','Starts the machine and offers basic keyboard, display and disk services.'],
     ['slots','Expansion slots','Add-in cards','Connect display, disk and other adapter cards to the system bus.'],
-    ...IBM_MDA_CHIPS, ...IBM_FDC_CHIPS, ...IBM_TANDON_CHIPS,
+    ...IBM_MDA_CHIPS, ...IBM_FDC_CHIPS, ...IBM_TANDON_CHIPS, ...IBM_MODEL_F_CHIPS,
   ]},
   atari:{name:'Atari 800',revision:'Atari 800 · motherboard and cards',size:[1.48,.76,.20],shell:'#c8b58f',board:'#327052',chips:[
     ['cpu','6502 · C014377','CPU','Runs the game and operating system instructions.'],
@@ -93,6 +98,7 @@ export const TEARDOWNS = {
     ['cpu','MOS 6507','CPU','Runs 6502-family instructions. The game must time its writes to the video chip as the TV draws each scanline.'],
     ['tia','TIA','Video and sound','Creates the TV picture and sound, detects collisions and reads some controller signals.'],
     ['riot','MOS 6532 RIOT','RAM, I/O and timer','Provides 128 bytes of RAM, a timer and digital I/O for joysticks and console switches.'],
+    ...ATARI_CX40_CHIPS,
     ['r234','R234 · 820 Ω','TIA blanking resistor','The Rev. 16 board has this resistor between TIA pins 6 and 9. It is the grey, red, brown and gold axial part beside the TIA.'],
     ['cart','Cartridge connector','Game connection','Connects the cartridge ROM and any extra cartridge hardware to the console.'],
   ]},
@@ -118,7 +124,7 @@ export function buildTeardownTools({box,cylinder,mat,parent,batch}) {
   return {group,tool,hit};
 }
 
-export function buildTeardownBoard({id,original,box,roundBox,cylinder,mesh,mat,materials,batch}) {
+export function buildTeardownBoard({id,original,controller,keyboardOriginal,box,roundBox,cylinder,mesh,mat,materials,batch}) {
   const spec=TEARDOWNS[id];
   const group=new THREE.Group();group.name='teardown-'+id;group.visible=false;original.parent.add(group);
   const board=new THREE.Group();board.name='teardown-board';group.add(board);
@@ -128,8 +134,18 @@ export function buildTeardownBoard({id,original,box,roundBox,cylinder,mesh,mat,m
   const chassisGroup=board.getObjectByName('teardown-lower-case');
   const lid=buildRemovedCover({id,spec,c:chassis,original,parent:board,roundBox,mat,box,mesh});
   const views=new Map(),chips=new Map();
+  let cx40=null;
   for(const photo of BOARD_PHOTOS[id]){
-    if(photo.key==='nes-installed'||photo.key.startsWith('ibm-tandon-'))continue;
+    if(photo.key==='atari2600-cx40'){
+      if(!controller)continue;
+      const {group:holder,plate,parts,...framing}=buildAtariCx40Board({parent:board,mesh,box,cylinder,mat});
+      const view={photo,group:holder,surface:plate,installed:true,...framing};
+      cx40=holder;
+      for(const [key,part] of parts)chips.set(key,{...part,view});
+      views.set(photo.key,view);
+      continue;
+    }
+    if(photo.key==='nes-installed'||photo.key.startsWith('ibm-tandon-')||photo.key===IBM_MODEL_F_KEY)continue;
     if(photo.key==='atari-ram-rear'||photo.key==='atari-ram-middle')continue;
     const exhibit=new THREE.Group();board.add(exhibit);exhibit.visible=false;
     if(photo.key==='ibm-mda'||photo.key==='ibm-fdc'){
@@ -176,6 +192,11 @@ export function buildTeardownBoard({id,original,box,roundBox,cylinder,mesh,mat,m
       views.set(photo.key,view);
       continue;
     }
+    if(photo.key==='c64-rf-comparison'){
+      const {plate,width,depth,top}=buildC64RfStudy({parent:exhibit,mesh,box,cylinder,mat,batch,floor});
+      views.set(photo.key,{photo,group:exhibit,width,depth,surface:plate,center:surfacePoint(0,top,0)});
+      continue;
+    }
     if(photo.key==='c64-replica-solder'){
       const rear=buildC64ReplicaRearView({sourceView:views.get('c64'),parent:exhibit,mesh,materials,floor});
       if(!rear){board.remove(exhibit);continue;}
@@ -193,6 +214,15 @@ export function buildTeardownBoard({id,original,box,roundBox,cylinder,mesh,mat,m
       if(!rear){board.remove(exhibit);continue;}
       const {plate,width,depth,top}=rear;
       views.set(photo.key,{photo,group:exhibit,width,depth,surface:plate,center:surfacePoint(0,top,0)});
+      continue;
+    }
+    if(photo.key==='nes-004-register'||photo.key==='nes-004-contacts'){
+      const {plate,width,depth,top,parts}=buildNes004({
+        parent:exhibit,mesh,box,mat,floor,registerFace:photo.key==='nes-004-register',
+      });
+      const view={photo,group:exhibit,width,depth,surface:plate,center:surfacePoint(0,top,0)};
+      for(const [key,part] of parts)chips.set(key,{...part,view});
+      views.set(photo.key,view);
       continue;
     }
     if(photo.key==='nes-rf-optical' || photo.key==='nes-rf-shield'){
@@ -287,6 +317,12 @@ export function buildTeardownBoard({id,original,box,roundBox,cylinder,mesh,mat,m
   const ibmDrives=id==='dos'?mountIbmTandonDrives({board,views,photos:BOARD_PHOTOS.dos,mesh,box,cylinder,mat,batch,
     fdcBody:chips.get('fdc-internal')?.body}):null;
   if(ibmDrives)for(const [key,part] of ibmDrives.parts)chips.set(key,part);
+  const ibmKeyboard=id==='dos'&&keyboardOriginal?mountIbmModelF({board,original:keyboardOriginal,mesh,box,roundBox,mat}):null;
+  if(ibmKeyboard){
+    const view={...ibmKeyboard,photo:BOARD_PHOTOS.dos.find(photo=>photo.key===IBM_MODEL_F_KEY)};
+    views.set(IBM_MODEL_F_KEY,view);
+    for(const [key,part] of ibmKeyboard.parts)chips.set(key,{...part,view});
+  }
   if(id==='atari')mountAtariInstalledBoards({board,views});
   if(id==='nes'){
     const exhibit=new THREE.Group();board.add(exhibit);
@@ -301,20 +337,32 @@ export function buildTeardownBoard({id,original,box,roundBox,cylinder,mesh,mat,m
   }
   const first=views.values().next().value;
   first.installed=true;
+  let focusedView=first,currentLift=0;
   // Installed boards share one physical assembly; loose study models do not.
   const showView=view=>{
+    focusedView=view;
+    if(id==='dos')setLift(currentLift);
     ibmDrives?.showView(view.photo.key);
     // The isolated front-face teaching model is not mounted in the bottom shell.
     if(id==='nes')chassisGroup.visible=view.photo.key!=='nes';
     for(const other of views.values()){
-      other.group.visible=view.installed?!!other.installed:other===view;
+      other.group.visible=other.onlyWhenFocused?other===view:view.installed?!!other.installed:other===view;
       // Give every fitted body a board-level target even without a named part.
       other.group.userData.teardownView=other.photo.key;
     }
   };
   showView(first);
-  const syncPose=()=>{group.position.copy(original.position);group.rotation.copy(original.rotation);group.scale.copy(original.scale);};
+  const syncPose=()=>{
+    group.position.copy(original.position);group.rotation.copy(original.rotation);group.scale.copy(original.scale);
+    ibmKeyboard?.sync();
+    if(cx40){
+      controller.updateWorldMatrix(true,false);board.updateWorldMatrix(true,false);
+      cx40.matrix.copy(board.matrixWorld).invert().multiply(controller.matrixWorld);
+      cx40.matrix.decompose(cx40.position,cx40.quaternion,cx40.scale);
+    }
+  };
   function setLift(amount){
+    currentLift=amount;
     if(id==='c64'){
       const lift=Math.min(1,amount/.32),park=Math.max(0,(amount-.32)/.68);
       lid.position.set(w*.98*park,.17*lift+.065*park+.17*Math.sin(Math.PI*park),-d*.02*park);
@@ -334,7 +382,7 @@ export function buildTeardownBoard({id,original,box,roundBox,cylinder,mesh,mat,m
       // retainers and slide forward until clear. Travel here is scene scale;
       // parking afterward is presentation, not a measured service motion.
       const slide=Math.min(1,amount/.62),park=Math.max(0,(amount-.62)/.38);
-      lid.position.set(w*.94*park,.31*park,d*1.06*slide);
+      lid.position.set(w*(focusedView.photo.key===IBM_MODEL_F_KEY?1.36:.94)*park,.31*park,d*1.06*slide);
       lid.rotation.set(-.18*park,-.12*park,0);
       return;
     }

@@ -66,6 +66,21 @@ room.querySelector('canvas').addEventListener('webglcontextlost',()=>window.erro
  assert.equal(await page.evaluate(()=>gl.drawingBufferWidth),390,'ordinary mobile mode has a 1× buffer');
 
  await page.evaluate(()=>window.mountTeardown());
+ await page.evaluate(()=>window.room.setMachine('atari2600'));
+ await page.locator('#teardownOpen').tap();
+ await page.waitForFunction(()=>window.last?.id==='atari2600'||window.errors.length);
+ console.log(await page.evaluate(()=>({last, errors:window.errors,pcbViews:document.querySelector('#teardownViews')?.innerText})));
+ await page.getByRole('button',{name:'CX40 joystick PCB',exact:true}).tap();
+ await page.waitForFunction(()=>window.last?.view==='atari2600-cx40');
+ assert.match(await page.locator('#teardownPhotoStatus').textContent(),/five metal domes/i);
+ await page.getByRole('button',{name:'Fire dome switch',exact:true}).tap();
+ assert.match(await page.locator('#teardownChipInfo').textContent(),/red button presses/);
+ await snapshot(page,'atari2600-cx40-open');
+ await page.getByRole('button',{name:'Back to assembly',exact:true}).tap();
+ await page.waitForFunction(()=>window.last?.level==='open'&&window.last?.view==='atari2600');
+ await page.locator('#teardownClose').tap();
+ await page.evaluate(()=>window.room.setMachine('atari'));
+ console.log('PASS native touch Atari 2600 CX40 teardown, fire contact and console assembly return');
  await page.locator('#teardownOpen').tap();
  await page.waitForFunction(()=>window.last?.id==='atari');
  await page.getByRole('button',{name:'Rear 16 KiB RAM card',exact:true}).tap();
@@ -84,7 +99,9 @@ room.querySelector('canvas').addEventListener('webglcontextlost',()=>window.erro
  console.log('PASS native touch installed Atari motherboard → rear RAM → middle RAM → OS → A402 with live WebGL');
  await page.getByRole('button',{name:'Power and I/O',exact:true}).tap();
  await page.waitForFunction(()=>window.last?.view==='atari-power');
- assert.equal(await page.locator('#teardownParts > button').count(),6);
+ assert.equal(await page.locator('#teardownParts > button').count(),7);
+ await page.getByRole('button',{name:/A203/}).tap();
+ assert.match(await page.locator('#teardownChipInfo').textContent(),/TV antenna signal/);
  await page.getByRole('button',{name:/S207/}).tap();
  assert.match(await page.locator('#teardownChipInfo').textContent(),/Start key/);
  console.log('PASS fitted Atari power and I/O sideboard and Start switch');

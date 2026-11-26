@@ -14,8 +14,8 @@ export const RF_B_FIT = Object.freeze([
  ['C253','disc',603,1065,63,39],['terminal','terminal',679,1043,150,43],
 ].map(Object.freeze));
 
-/** Detached shared-service module population study. No copper or in-console fit claim. */
-export function buildAtariRfBView({parent,mesh,box,cylinder,mat,floor}){
+/** Shared-service module component face. No copper or exact fitted revision claim. */
+export function buildAtariRfBView({parent,mesh,box,cylinder,mat,floor,mounted=false}){
  const width=.40,depth=width*335/834,thickness=.008,top=floor+.034;
  const px=y=>(y-293)*width/834-width/2;
  const pz=x=>depth/2-(x-400)*depth/335;
@@ -28,8 +28,8 @@ export function buildAtariRfBView({parent,mesh,box,cylinder,mat,floor}){
  const wire=mat('#bdb9aa',{roughness:.42,metalness:.54}),disc=mat('#916538',{roughness:.58});
  const resistor=mat('#d1b387',{roughness:.61}),bands=mat('#845936',{roughness:.61}),copper=mat('#a97746',{metalness:.4,roughness:.6});
  const plate=mesh(new THREE.ExtrudeGeometry(shape,{depth:thickness,bevelEnabled:false,curveSegments:12}),substrate,0,top-thickness,0,parent);
- plate.rotation.x=-Math.PI/2;plate.name='teardown-pcb';plate.userData.photoAspect=width/depth;
- parent.name='atari-ca012174-detached-component-view';
+ plate.rotation.x=-Math.PI/2;plate.name=mounted?'atari-ca012174-installed-pcb':'teardown-pcb';plate.userData.photoAspect=width/depth;
+ parent.name=mounted?'atari-ca012174-mounted-cutaway':'atari-ca012174-detached-component-view';
  const props=new THREE.Group();props.name='atari-ca012174-fitted-components';parent.add(props);
  for(const [id,kind,u,v,spanW,spanD] of RF_B_FIT){
   const part=new THREE.Group();part.name='atari-ca012174-'+id;props.add(part);part.position.set(px(v),top,pz(u));

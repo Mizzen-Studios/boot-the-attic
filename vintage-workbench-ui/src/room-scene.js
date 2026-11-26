@@ -1,3 +1,4 @@
+import {IBM_MODEL_F_KEY} from './room-ibm-model-f.mjs';
 import { buildTeardownTools, buildTeardownBoard } from './room-teardown.mjs';
 import * as THREE from './vendor/three.module.js';
 import { createRoomPointerControls } from './room-pointer-controls.js';
@@ -740,10 +741,11 @@ export function createRoomScene(container, { onMachine = () => {}, onDisks = () 
     resetLook();
     if(open){
       if(!teardownBoards.has(machine))teardownBoards.set(machine,buildTeardownBoard({
-        id:machine,original:teardownOriginals[machine],box,roundBox,cylinder,mesh,mat,materials,batch:batchStaticLoft
+        id:machine,original:teardownOriginals[machine],controller:machine==='atari2600'?atariStick:null,keyboardOriginal:machine==='dos'?mainKeyboard:null,box,roundBox,cylinder,mesh,mat,materials,batch:batchStaticLoft
       }));
       teardown=teardownBoards.get(machine);teardown.syncPose();
       teardownOriginals[machine].visible=false;
+      if(machine==='atari2600')atariStick.visible=false;
       // The IBM monitor sits on the removable top cover. Set it aside before
       // exposing the planar, rather than leaving a CRT floating over the board.
       if(machine==='dos')crt.visible=brand.visible=false;
@@ -754,7 +756,8 @@ export function createRoomScene(container, { onMachine = () => {}, onDisks = () 
       teardown.setLift(reducedMotion.matches?1:0);
     }else{
       teardown.group.visible=false;teardownOriginals[machine].visible=true;
-      if(machine==='dos')crt.visible=brand.visible=true;
+      if(machine==='atari2600')atariStick.visible=true;
+      if(machine==='dos')crt.visible=brand.visible=mainKeyboard.visible=true;
       teardown=null;
     }
     updateRenderScale(!!teardown);updateCamera();emitTeardown();
@@ -779,6 +782,7 @@ export function createRoomScene(container, { onMachine = () => {}, onDisks = () 
     }
     teardown.activeView=view;
     teardown.showView(view);
+    if(machine==='dos')mainKeyboard.visible=view.photo.key!==IBM_MODEL_F_KEY;
     selectedChip=hoveredChip=null;
     for(const {backing} of teardown.chips.values())backing.visible=false;
     if(notify){resetLook();teardownLevel='board';updateCamera();emitTeardown();}
@@ -1113,7 +1117,8 @@ export function createRoomScene(container, { onMachine = () => {}, onDisks = () 
       const normal=focusNormal
         ?focusNormal.clone().transformDirection(teardown.activeView.group.matrixWorld)
         :new THREE.Vector3(teardown.spec.vertical?.18:.06,1,solderFace?.18:teardown.spec.vertical?-.27:.75).transformDirection(board.matrixWorld);
-      const scale=board.getWorldScale(new THREE.Vector3()).x;
+      const scale=(teardownLevel==='board'&&teardown.activeView.photo.key==='atari2600-cx40'?teardown.activeView.group:board)
+        .getWorldScale(new THREE.Vector3()).x;
       const w=teardownLevel==='open'?teardown.chassis.w:(teardown.activeView.frameWidth??teardown.activeView.width);
       const d=teardownLevel==='open'?teardown.chassis.d:(teardown.activeView.frameDepth??teardown.activeView.depth);
       const tangent=Math.tan(THREE.MathUtils.degToRad(camera.fov/2));
