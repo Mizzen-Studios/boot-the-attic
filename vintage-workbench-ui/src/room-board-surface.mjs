@@ -1,5 +1,29 @@
 import * as THREE from './vendor/three.module.js';
 
+// Visible masked copper on Evan-Amos's public-domain 6620 × 3960 front
+// photograph of the C015519 Rev 16. PCB photo coordinates, not fabrication
+// artwork. Open ends terminate at crop/occlusion boundaries: do not infer nets.
+const rev16VisibleCopper=[
+ [[435,1452],[435,993],[447,963],[968,400],[1023,400],[1028,482],[544,986],[531,1008],[531,1452]],
+ [[639,1270],[639,984],[654,961],[970,607],[998,594],[1028,594],[1030,635],[1047,671],[1013,672],[729,963],[718,986],[718,1270]],
+ [[6099,756],[6161,756],[6152,2726],[6155,2756],[6055,2850],[6011,2862],[5558,2859],[5558,2803],[6008,2803],[6096,2726]],
+];
+
+function addRev16Copper({width,depth,boardTop,layer,mat}){
+ const material=mat('#168278',{roughness:.59,metalness:.16,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1});
+ for(const [index,points] of rev16VisibleCopper.entries()){
+  const shape=new THREE.Shape();
+  points.forEach(([x,y],i)=>shape[i?'lineTo':'moveTo']((x/6620-.5)*width,(.5-y/3960)*depth));
+  shape.closePath();
+  const copper=new THREE.Mesh(new THREE.ShapeGeometry(shape),material);
+  copper.name='atari-rev16-observed-copper';
+  copper.rotation.x=-Math.PI/2;copper.position.y=boardTop+.00025;
+  copper.userData.fragment=index;
+  copper.raycast=()=>{};
+  layer.add(copper);
+ }
+}
+
 // [kind, center U, center V, length in image widths, angle in degrees].
 // Axial parts are shown by body family; stripe codes/values aren't inferred.
 /** @type {Record<string, Array<['axial'|'disc'|'blue'|'smd', number, number, number, number]>>} */
@@ -16,6 +40,7 @@ const passive={
 
 export function buildBoardSurface({key,width,depth,boardTop,parent,box,cylinder,mat,batch}){
  const layer=new THREE.Group();layer.name='teardown-board-surface';parent.add(layer);
+ if(key==='atari2600')addRev16Copper({width,depth,boardTop,layer,mat});
  // Normalized photo-space U/V maps to X/Z at the actual photo aspect.
  const x=u=>(u-.5)*width,z=v=>(v-.5)*depth,y=boardTop+.00125;
  const passives=passive[key]||[];

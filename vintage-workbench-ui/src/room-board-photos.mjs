@@ -49,9 +49,9 @@ export const BOARD_PHOTOS={
    ram:[[.183,.14],[.835,.517],[.796,.648],[.152,.27]],
   }),
  ],
- atari2600:[photo('atari2600','Atari 2600 four-switch Rev. 16',960/574,evan,'Atari-2600-Four-Switch-Motherboard-Flat.jpg',PD,{
+ atari2600:[{...photo('atari2600','Atari 2600 four-switch Rev. 16',960/574,evan,'Atari-2600-Four-Switch-Motherboard-Flat.jpg',PD,{
   cpu:[.393,.638,.541,.725],tia:[.346,.783,.541,.857],riot:[.383,.512,.623,.574],r234:[.552,.778,.567,.873],cart:[.324,.313,.673,.495],
- })],
+ }),note:'Rev. 16 study model. Three visible front copper fragments follow the photographed board; hidden routing is omitted.'}],
 };
 
 export const regionPolygon=region=>Array.isArray(region[0])?region:[

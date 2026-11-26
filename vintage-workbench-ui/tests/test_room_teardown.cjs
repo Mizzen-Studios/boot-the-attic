@@ -108,6 +108,17 @@ const assert=require('node:assert/strict');
     vertices+=object.geometry.attributes.position.count;
    }});
    assert.ok(vertices>=24,'passives have real geometry');
+   const observed=pcb.parent.getObjectByName('teardown-board-surface')?.children.filter(o=>o.name==='atari-rev16-observed-copper')||[];
+   assert.equal(observed.length,id==='atari2600'?3:0,'original copper stays on the matching revision');
+   for(const [j,strip] of observed.entries()){
+    assert.equal(strip.userData.fragment,j);
+    assert.equal(strip.material.map,null,'sampled physical outlines use geometry, not an image');
+    assert.equal(strip.userData.teardownChip,undefined,'copper is not selectable');
+    const shape=strip.geometry.parameters.shapes;
+    assert.ok(Math.abs(THREE.ShapeUtils.area(shape.getPoints()))>1e-6);
+    for(const point of shape.getPoints())assert.ok(Math.abs(point.x)<.4&&Math.abs(point.y)<.3,'trace fits the original board area');
+    assert.equal(new THREE.Raycaster().intersectObject(strip).length,0);
+   }
    if(id==='dos'){
     assert.equal(room.getObjectByName('shared-crt').visible,false,'the CRT is set aside before opening the IBM case');
     const positions=[];
