@@ -1,5 +1,5 @@
 import * as THREE from './vendor/three.module.js';
-import {decodeVisibleCopper} from './room-ibm-mda.mjs';
+import {addIbmIsaCardEdge,decodeVisibleCopper} from './room-ibm-mda.mjs';
 import {fdcMaskBits,fdcMaskSize,fdcMaskPixelCount} from './ibm-fdc-route-data.mjs';
 
 export const IBM_FDC_CHIPS=[
@@ -54,6 +54,26 @@ export function buildIbmFdc({parent,mat,mesh,box,cylinder,batch,floor}){
  for(const [i,j] of capacitors)cylinder(.0048,.013,x(i),top+.007,z(j),C.amber,details).rotation.x=Math.PI/2;
  for(const [i,j,w,d] of [[117,67,40,73],[151,330,92,83],[260,279,43,42],[258,349,42,51]])B(i,j,w,d,.014,'cream');
  for(const [i,j,w,d] of [[319,297,18,42],[337,297,18,42],[457,355,41,18],[457,375,41,18]])B(i,j,w,d,.016,'red');
+ // Fitted left-to-right leads seen in German's photo, no electrical values.
+ const discrete=[
+  // designator, centre X/Y, optical body length, inner lead span to each pad
+  ['R4',167,272,19,23],['D1',325,365,13,23],['D2',325,376,13,23],
+  ['R6',398,364,21,24],['R7',398,373,21,24],
+ ];
+ const resistor=mat('#b69365'),glass=mat('#a96b50',{metalness:.12,roughness:.42});
+ for(const [ref,i,j,length,span] of discrete){
+  const isDiode=ref[0]==='D',radius=isDiode?.0025:.0034;
+  const o=cylinder(radius,length*u,x(i),top+radius,z(j),isDiode?glass:resistor,details);
+  o.name='ibm-fdc-fitted-'+ref;o.userData.donorPosition=[i,j];
+  o.rotation.z=-Math.PI/2;o.raycast=()=>{};
+  const stub=(span-length/2)*u;
+  for(const sign of [-1,1]){
+   const lead=cylinder(.0011,stub,x(i)+sign*(length*u+stub)/2,top+radius,z(j),C.silver,details);
+   lead.rotation.z=-Math.PI/2;lead.raycast=()=>{};
+   cylinder(.0011,radius,x(i+sign*span),top+radius/2,z(j),C.silver,details).raycast=()=>{};
+  }
+ }
+
  const internal=B(29,186,29,168,.002,'cream',-.001,parent);
  internal.userData.contactCount=34;
  internal.userData.contactsBySide={component:17,solder:17};
@@ -70,7 +90,8 @@ export function buildIbmFdc({parent,mat,mesh,box,cylinder,batch,floor}){
   }
  }
  mark('fdc-internal',29,186,29,168,.005,internal);
- for(let i=0;i<31;i++)B(549+i*9.58,402,6.7,24,.001,'gold',.001).name='ibm-fdc-isa-finger';
+ addIbmIsaCardEdge({box,parent:details,mat:C.gold,name:'ibm-fdc-isa-finger',x,z:z(402),
+  top,thickness,step:9.58,first:549,width:6.7*u,depth:24*v});
  for(const [i,j,w,d,h] of [[940,252,14,267,.038],[946,57,17,55,.036],[946,422,13,122,.035],[962,30,45,12,.034]])B(i,j,w,d,h,'steel',h/2,rear);
  const external=B(903,253,72,217,.022,'black',.018,rear);external.userData.contactCount=37;
  for(const [row,count] of [[0,19],[1,18]])for(let i=0;i<count;i++)B(886+row*13,158+(i+(row?.5:0))*10.5,6,3,.004,'gold',.031,rear);

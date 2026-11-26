@@ -1,4 +1,5 @@
 import * as THREE from './vendor/three.module.js';
+import {atariOsLeftTraces} from './atari800-os-optical-data.mjs';
 import {atariCpuCopperBits,atariCpuFingers,atariCpuParts,atariCpuSize} from './atari800-cpu-optical-data.mjs';
 
 const cpuAppearance={key:"atari-cpu",size:atariCpuSize,bits:atariCpuCopperBits,parts:atariCpuParts,fingers:atariCpuFingers};
@@ -45,6 +46,29 @@ export function addAtariCardOptical({plate,width,depth,boardTop,parent,mesh,box,
  const amber=mat('#bf831c',{roughness:.48}), green=mat('#2b5547',{roughness:.77});
  const size=width/w;
  const pt=(x,y)=>[(x/w-.5)*width,(y/h-.5)*depth];
+ if(appearance.key==='atari-os'){
+  // Real copper-side relief for the six verified paths next to A401, above
+  // the noninteractive appearance mask. Merge them into one draw call.
+  const points=[],indices=[],y=boardTop+.00016;
+  const radius=size*.78;
+  for(const path of atariOsLeftTraces){
+   const local=path.map(([x,z])=>pt(x,z)),start=points.length/3;
+   for(const [i,[x,z]] of local.entries()){
+    const [px,pz]=local[Math.max(0,i-1)], [nx,nz]=local[Math.min(i+1,local.length-1)];
+    const run=nx-px,rise=nz-pz,L=Math.hypot(run,rise);
+    const ox=radius*rise/L,oz=-radius*run/L;
+    points.push(x+ox,y,z+oz,x-ox,y,z-oz);
+    if(i){const j=start+i*2;indices.push(j-2,j-1,j,j-1,j+1,j);}
+   }
+  }
+  const geometry=new THREE.BufferGeometry();
+  geometry.setAttribute('position',new THREE.Float32BufferAttribute(points,3));
+  geometry.setIndex(indices);geometry.computeVertexNormals();
+  const runs=mesh(geometry,mat('#beb582',{roughness:.66,metalness:.17}),0,0,0,parent);
+  runs.name='atari-os-a401-observed-traces';
+  runs.userData.observedFragments=atariOsLeftTraces.length;
+  runs.castShadow=runs.receiveShadow=false;runs.raycast=()=>{};
+ }
  function partFrame(x1,y1,x2,y2,parentFrame){
   const [x,z]=pt(x1,y1),[u,v]=pt(x2,y2);
   const node=new THREE.Group();node.position.set((x+u)/2,boardTop,(z+v)/2);

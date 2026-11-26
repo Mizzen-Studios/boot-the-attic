@@ -34,9 +34,33 @@ test('IBM diskette adapter shows real fitted bodies, both edges and inert routin
   assert.ok(Math.abs(b.position.y+b.geometry.parameters.height/2-(boardTop-.007))<1e-10);
   assert.equal(contactRay.intersectObject(a).length+contactRay.intersectObject(b).length,0);
  }
+
+ for(const [ref,i,j] of [['R4',167,272],['D1',325,365],['D2',325,376],['R6',398,364],['R7',398,373]]){
+  const part=parent.getObjectByName('ibm-fdc-fitted-'+ref);
+  assert.deepEqual(part.userData.donorPosition,[i,j]);
+  assert.ok(part.geometry.isBufferGeometry&&part.rotation.z===-Math.PI/2);
+  assert.ok(Math.abs(part.position.y-part.geometry.parameters.radiusTop-boardTop)<1e-10);
+  assert.equal(part.raycast(),undefined);
+ }
  const {width,height,rgba}=decodeFdcCopper();let lit=0;
  for(let i=3;i<rgba.length;i+=4)lit+=rgba[i]===255;
  assert.deepEqual([width,height,lit],[1000,512,4483]);
+
+ const lands={component:[],solder:[]};
+ parent.traverse(o=>{if(o.userData.ibmIsaLand)lands[o.userData.ibmIsaLand.face].push(o);});
+ assert.equal(lands.component.length,31);
+ assert.equal(lands.solder.length,31);
+ const meshTop=plate.position.y+plate.geometry.parameters.options.depth;
+ for(const [i,a] of lands.component.entries()){
+  const b=lands.solder[i];
+  assert.deepEqual([a.position.x,a.position.z],[b.position.x,b.position.z]);
+  assert.equal(a.userData.ibmIsaLand.position,i+1);
+  assert.equal(b.userData.ibmIsaLand.position,i+1);
+  assert.ok(Math.abs(a.position.y-a.geometry.parameters.height/2-meshTop)<1e-10);
+  assert.ok(Math.abs(b.position.y+b.geometry.parameters.height/2-plate.position.y)<1e-10);
+  assert.equal(a.raycast(),undefined);
+  assert.equal(b.raycast(),undefined);
+ }
  parent.updateMatrixWorld(true);
  const copper=parent.getObjectByName('ibm-fdc-optical-front');
  assert.equal(new THREE.Raycaster(new THREE.Vector3(0,1,0),new THREE.Vector3(0,-1,0)).intersectObject(copper).length,0);

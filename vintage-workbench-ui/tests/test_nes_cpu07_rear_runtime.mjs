@@ -107,7 +107,7 @@ test('guard refuses missing spans, out-of-outline points, wrong donor and covere
  assert.equal(parent.children.length,0);
 });
 
-test('the installed and detached CPU-07 reverse show 225 isolated donor solder bodies seated on laminate',()=>{
+test('the installed and detached CPU-07 reverse show 291 isolated donor solder bodies seated on laminate',()=>{
  const sourceView=board();
  for(const mounted of [true,false]){
   const parent=new THREE.Group();
@@ -115,8 +115,8 @@ test('the installed and detached CPU-07 reverse show 225 isolated donor solder b
   parent.updateMatrixWorld(true);
   const silver=parent.getObjectByName('nes-cpu07-observed-solder-relief');
   assert.ok(silver.isInstancedMesh);
-  assert.equal(silver.count,225);
-  assert.deepEqual(silver.userData.packageCounts,{U1:24,U2:20,U3:15,U4:24,U5:40,U6:40,U7:16,U8:16,U9:14,U10:16});
+  assert.equal(silver.count,291);
+  assert.deepEqual(silver.userData.packageCounts,{U1:24,U2:20,U3:15,U4:24,U5:40,U6:40,U7:16,U8:16,U9:14,U10:16,P2:48,P4:6,P5:7,P6:5});
   assert.equal(silver.userData.teardownChip,undefined);
   const joints=[];
   for(let i=0;i<silver.count;i++){
@@ -140,6 +140,23 @@ test('the installed and detached CPU-07 reverse show 225 isolated donor solder b
     }
     offset+=count;
    }
+  }
+  assert.equal(offset,225,'IC geometry and order unchanged');
+  const connectorRows=[['P2',24,'x',.006,.009],['P2',24,'x',.006,.009],
+   ['P4',6,'x',.004,.007],['P5',7,'z',.004,.007],['P6',5,'z',.012,.026]];
+  for(const [ref,count,axis,min,max] of connectorRows){
+   const across=axis==='x'?'z':'x';
+   const row=joints.slice(offset,offset+count);
+   assert.ok(row.every((j,i)=>i===0||Math.abs(j[across]-row[0][across])<.003),ref+' follows the original axis');
+   for(let i=1;i<row.length;i++){
+    const pitch=row[i].distanceTo(row[i-1]);
+    assert.ok(pitch>min&&pitch<max,ref+' optical pitch: '+pitch);
+   }
+   const matrix=new THREE.Matrix4();
+   silver.getMatrixAt(offset,matrix);
+   const ratio=new THREE.Vector3().setFromMatrixScale(matrix).x/(width*.0028);
+   assert.ok(Math.abs(ratio-(ref==='P6'?1.62:ref==='P4'||ref==='P5'?.76:1))<1e-6);
+   offset+=count;
   }
   assert.equal(offset,joints.length);
   for(let i=0;i<joints.length;i++)for(let j=0;j<i;j++)

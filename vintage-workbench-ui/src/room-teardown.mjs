@@ -1,3 +1,4 @@
+import {mountC64Keyboard,C64_KEYBOARD_CHIPS} from './room-c64-keyboard-board.mjs';
 import {IBM_FDC_CHIPS,buildIbmFdc} from './room-ibm-fdc.mjs';
 import {mountIbm5150Adapter,mountIbm5150Planar} from './room-ibm5150-installed.mjs';
 import {IBM_MDA_CHIPS,buildIbmMda} from './room-ibm-mda.mjs';
@@ -62,6 +63,7 @@ export const TEARDOWNS = {
     ['cia','6526 CIA pair','I/O and timers','Scans the keyboard and joysticks, handles ports and provides timers.'],
     ['ram','DRAM bank','Working memory','Stores the program and its working data. The VIC-II also reads graphics data from RAM.'],
     ['rom','Firmware ROMs','Startup and characters','Hold the KERNAL routines, BASIC and built-in character patterns.'],
+    ...C64_KEYBOARD_CHIPS,
   ]},
   dos:{name:'DOS PC',revision:'IBM PC 5150 · 16–64 KB board',size:[1.21,.73,.20],shell:'#d5c7a9',board:'#226548',chips:[
     ['cpu','Intel 8088','CPU','Runs x86 instructions. Its external 8-bit data bus moves one byte at a time.'],
@@ -161,6 +163,14 @@ export function buildTeardownBoard({id,original,box,roundBox,cylinder,mesh,mat,m
     if(photo.key==='atari-power'){
       const {plate,width,depth,center,parts,cameraNormal}=buildAtariPowerBoard({parent:exhibit,mesh,box,cylinder,mat,batch,floor});
       const view={photo,group:exhibit,width,depth,surface:plate,center,cameraNormal,installed:true};
+      for(const [key,part] of parts)chips.set(key,{...part,view});
+      views.set(photo.key,view);
+      continue;
+    }
+    if(photo.key==='c64-keyboard'){
+      board.remove(exhibit);
+      const {group,plate,width,depth,center,cameraNormal,parts}=mountC64Keyboard({lid,mesh,box,cylinder,mat,batch});
+      const view={photo,group,width,depth,surface:plate,center,cameraNormal,installed:true,followLift:true};
       for(const [key,part] of parts)chips.set(key,{...part,view});
       views.set(photo.key,view);
       continue;
@@ -300,6 +310,12 @@ export function buildTeardownBoard({id,original,box,roundBox,cylinder,mesh,mat,m
   showView(first);
   const syncPose=()=>{group.position.copy(original.position);group.rotation.copy(original.rotation);group.scale.copy(original.scale);};
   function setLift(amount){
+    if(id==='c64'){
+      const lift=Math.min(1,amount/.32),park=Math.max(0,(amount-.32)/.68);
+      lid.position.set(w*.98*park,.17*lift+.065*park+.17*Math.sin(Math.PI*park),-d*.02*park);
+      lid.rotation.set(-Math.PI*.91*park,.06*park,0);
+      return;
+    }
     if(id==='atari'){
       // First clear the seated cards, then park the unplugged keyboard lid
       // upside down to their right so its solder face can be inspected.

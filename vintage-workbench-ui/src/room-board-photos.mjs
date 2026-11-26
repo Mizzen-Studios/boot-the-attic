@@ -1,3 +1,4 @@
+import {C64_KEYBOARD_ASPECT} from './room-c64-keyboard-board.mjs';
 import {SpectrumRfInstalledAspect,SpectrumRfStudyAspect} from './room-spectrum-rf.mjs';
 import {atariDuplicateMemoryPhotos} from './room-atari-installed.mjs';
 /** First-hand photographs of specific production boards. Coordinates are in the
@@ -34,7 +35,7 @@ export const BOARD_PHOTOS={
   key:'nes-cpu07-solder',aspect:960/700,title:'CPU-07 underside',author:evan,license:PD,solderFace:true,
   source:'https://commons.wikimedia.org/wiki/File:Nintendo-NES-Mk1-Motherboard-Bottom.jpg',
   regions:{},heading:'NES-CPU-07 · Underside study',
-  note:'15 observed rear paths on the turned-over display board, with a faint approximation from the original photo. Complete routing and original mounting are not reconstructed here.',
+  note:'15 observed rear paths and 291 visible solder joints from the original donor. Complete routing is not reconstructed.',
   traceSummary:'The highlighted copper shows photographed paths, not tested electrical continuity or inferred connections.',
  },{
   key:'nes-sw-02-fitted',aspect:2.332241943822161,title:'Power/reset PCB',author:'deiol / NES-PCB; Nintendo service photos',license:'GPL-3.0 board geometry',
@@ -130,6 +131,11 @@ export const BOARD_PHOTOS={
   cia:[.066,.182,.177,.418],ram:[.061,.665,.431,.786],rom:[.188,.265,.333,.417],
  }),note:'Commodore 64 Rev. B. Fitted bodies and routing are a labelled replica study, with original-photo contacts and selected placement overrides.',
  traceSummary:'Replica routing (bwack, CERN-OHL-1.2), with original CN2/CN3 contact and cassette trace observations preserved.'},{
+ key:'c64-keyboard',aspect:C64_KEYBOARD_ASPECT,title:'Keyboard board',heading:'C64 · Mitsumi keyboard assembly',
+ source:'https://refurbished-commodore.com/c64-s-no-unknown02',author:'Original breadbin service reference',license:'Based on visual observations; no reference image used',
+ regions:{'c64-key-matrix':[.15,.23,.71,.76],'c64-key-cable':[.20,.20,.42,.44]},
+ note:'Representative KSR-A66YF keyboard stays with the upper shell. CN1 is unplugged, and the board is not attributed to the WG mainboard donor. No hidden copper is reconstructed.',
+ },{
  key:'c64-replica-solder',aspect:960/502,title:'Replica underside',
  author:'bwack and contributors',license:'CERN-OHL-1.2',solderFace:true,
  source:'/teardown-pcb/C64-REPLICA-NOTICE.md',

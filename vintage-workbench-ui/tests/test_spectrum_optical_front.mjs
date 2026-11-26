@@ -78,6 +78,32 @@ test('installed Spectrum optical layer is clipped, inert, and below verified cop
   assert.equal(hits.length>0,solid,'open rear mouth retains its shell wall');
   assert.equal(ray.intersectObject(power,true).length,0);
  }
+ const cassette=fittings.getObjectByName('spectrum-fitted-cassette-socket');
+ const mouth=cassette.getObjectByName('spectrum-cassette-open-mouth');
+ assert.equal(mouth.geometry.parameters.shapes.holes.length,1);
+ for(const [offset,hit] of [[0,false],[.86,true]]){
+  ray.ray.origin.copy(mouth.position);
+  ray.ray.origin.x+=offset*12*width/960;
+  ray.ray.origin.z-=1;
+  const matches=[];
+  THREE.Mesh.prototype.raycast.call(mouth,ray,matches);
+  assert.equal(matches.length>0,hit,'cassette mouth has a physical opening');
+ }
+ const clips=cassette.children.filter(o=>o.name==='spectrum-cassette-visible-slotted-tab');
+ assert.equal(clips.length,2);
+ assert(clips.every(o=>o.geometry.parameters.shapes.holes.length===1));
+ const rf=fittings.getObjectByName('spectrum-rf-adjacent-axial-row');
+ assert.equal(rf.children.length,4);
+ const axis=rf.children.map(part=>{
+  const body=part.getObjectByName('spectrum-rf-axial-package');
+  const ends=part.children.filter(o=>o.name==='spectrum-rf-axial-lead').map(o=>o.geometry.parameters.path.points.at(-1));
+  assert.equal(ends.length,2);
+  assert(ends[0].z<body.position.z&&ends[1].z>body.position.z);
+  assert(ends.every(p=>p.y===boardTop));
+  return body.position.x;
+ });
+ assert(axis.every((x,i)=>i===0||x>axis[i-1]),'the two tan packages are separate');
+ assert.equal(ray.intersectObject(rf,true).length,0);
  const c80=fittings.getObjectByName('spectrum-fitted-c80');
  const c80body=c80.getObjectByName('spectrum-c80-body');
  assert.equal(c80body.rotation.z,Math.PI/2);
@@ -116,8 +142,8 @@ test('installed Spectrum optical layer is clipped, inert, and below verified cop
  ray.ray.direction.set(0,-1,0);
  assert.deepEqual([...chips.keys()],['cpu','ula','lowram','highram','rom']);
  const support=parent.getObjectByName('spectrum-photo-support-components');
- assert.equal(support.userData.observedBodyCount,21);
- assert.equal(new Set(spectrumObservedSupport.map(row=>row[0])).size,21);
+ assert.equal(support.userData.observedBodyCount,18);
+ assert.equal(new Set(spectrumObservedSupport.map(row=>row[0])).size,18);
  const assigned=[...Object.values(spectrumObservedPassives.memoryBodies).flat()
   .map(([,x,y,w,h])=>[x,y,w,h]),...spectrumObservedPassives.population
   .map(([, ,x,y,w,h])=>[x,y,w,h])];

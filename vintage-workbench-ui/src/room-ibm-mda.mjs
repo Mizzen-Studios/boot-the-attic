@@ -4,7 +4,7 @@ import {mdaMaskBits,mdaMaskSize,mdaMaskPixelCount} from './ibm-mda-route-data.mj
 export const IBM_MDA_CHIPS=[
  ['mda-crtc','MC6845P · U35','Display timing','Sets the timing and video memory addresses used to display monochrome text. The card generates the character pixels separately.'],
  ['mda-bracket','Monitor and printer connectors','External ports','The original adapter combines a 9-pin monochrome display connector with a separate 25-pin parallel printer connector.'],
- ['mda-edge','8-bit ISA card edge','System expansion bus','These contacts connect the adapter to one of the five 8-bit motherboard expansion slots. The seated card uses IBM’s recommended slot 2 in this assembly.'],
+ ['mda-edge','8-bit ISA card edge','System expansion bus','Two rows of 31 contacts connect the adapter to the 8-bit expansion bus. The card is seated in IBM’s recommended slot 2.'],
 ];
 
 const outline=[[32,28],[1081,14],[1087,328],[1078,330],[1078,354],[808,357],[804,333],[14,335],[17,310]];
@@ -36,11 +36,26 @@ export function decodeVisibleCopper(size,bits,pixelCount){
  return {width,height,rgba};
 }
 
+// IBM Technical Reference (August 1981), figure 3, 62 card tabs.
+// Authoritative count; solder-face placement is the corresponding projection
+// of the observed component-face row rather than an underside trace survey.
+export function addIbmIsaCardEdge({box,parent,mat,name,x,z,top,thickness,step,first,width,depth}){
+ const height=.001;
+ for(const [face,y] of [['component',top+height/2],['solder',top-thickness-height/2]]){
+  for(let i=0;i<31;i++){
+   const finger=box(width,height,depth,x(first+i*step),y,z,mat,parent);
+   finger.name=face==='component'?name:name+'-solder';
+   finger.userData.ibmIsaLand={face,position:i+1};
+   finger.raycast=()=>{};
+  }
+ }
+}
+
 export function buildIbmMda({parent,mat,mesh,box,cylinder,batch,floor}){
- const width=.78,depth=.78*426/1200,top=floor+.04;
+ const width=.78,depth=.78*426/1200,top=floor+.04,thickness=.007;
  const x=u=>(u/1200-.5)*width,z=v=>(v/426-.5)*depth;
  const shape=new THREE.Shape();outline.forEach(([u,v],i)=>shape[i?'lineTo':'moveTo'](x(u),-z(v)));shape.closePath();
- const plate=mesh(new THREE.ExtrudeGeometry(shape,{depth:.007,bevelEnabled:false}),mat('#315b4d'),0,top-.007,0,parent);
+ const plate=mesh(new THREE.ExtrudeGeometry(shape,{depth:thickness,bevelEnabled:false}),mat('#315b4d'),0,top-thickness,0,parent);
  plate.name='teardown-pcb';plate.userData.photoAspect=1200/426;plate.rotation.x=-Math.PI/2;
  const copperGeo=new THREE.ShapeGeometry(shape);
  const {position,uv}=copperGeo.attributes;
@@ -88,10 +103,13 @@ export function buildIbmMda({parent,mat,mesh,box,cylinder,batch,floor}){
   for(const sign of [-1,1])B(u+sign*4,v,2.5,4,.006,pin,.003);
  }
  B(48,180,36,58,.015,white).name='ibm-mda-clock-module';
- const edge=B(942,341,265,25,.001,gold,.001,parent);edge.userData.contactCount=31;
- // Thin laminate is between the actual individual gold fingers.
- edge.material=mat('#7e7148');mark('mda-edge',942,341,265,23,.003,edge);
- for(let i=0;i<31;i++)B(812+i*8.65,341,5.65,23,.001,gold,.002).name='ibm-mda-isa-finger';
+ // The selection highlight is separate from the inert metal tabs.
+ const edge=B(942,341,265,25,.001,mat('#000',{visible:false}),.001,parent);
+ edge.userData.contactCount=62;
+ edge.userData.contactsBySide={component:31,solder:31};
+ mark('mda-edge',942,341,265,23,.003,edge);
+ addIbmIsaCardEdge({box,parent:details,mat:gold,name:'ibm-mda-isa-finger',x,z:z(341),
+  top,thickness,step:8.65,first:812,width:5.65*px,depth:23*pz});
  const bracket=B(1156,182,15,352,.039,steel,.021,rear);
  mark('mda-bracket',1154,182,34,302,.044,bracket);
  for(const [v,length,pins] of [[100,50,9],[237,145,25]]){

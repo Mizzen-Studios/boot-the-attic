@@ -303,7 +303,41 @@ export function buildBoardMesh({key,width,depth,regions,parent,mesh,box,cylinder
     }
     if(qfp)cylinder(Math.min(bw,bd)*.055,unit*.005,x-bw*.38,top+.001,z+bd*.35,shield,detail);
    }
-  }else if(['slot','isa','twoslots','plug','nes72','nes48','vcs24'].includes(descriptor)){
+  }else if(descriptor==='vcs24'){
+   // Donor shows an outer guide, a narrower raised carrier and three
+   // distinct apertures. Register them in the original 1250×748 frame.
+   top=unit*.116;
+   const px=x=>(x-619)*b/442,pz=z=>(z-303)*c/166;
+   const poly=(Contour,points)=>{
+    const shape=new Contour();
+    points.forEach(([u,v],i)=>shape[i?'lineTo':'moveTo'](px(u),-pz(v)));
+    shape.closePath();return shape;
+   };
+   const rectangle=(l,n,r,f)=>[[l,n],[r,n],[r,f],[l,f]];
+   const mould=(outline,windows,start,height,finish,name)=>{
+    const shape=poly(THREE.Shape,outline);
+    for(const window of windows)shape.holes.push(poly(THREE.Path,window));
+    const result=mesh(new THREE.ExtrudeGeometry(shape,{depth:height,bevelEnabled:false}),finish,0,start,0,a);
+    result.rotation.x=-Math.PI/2;result.name=name;
+    result.userData.teardownChip=id;return result;
+   };
+   const frame=[[444,220],[790,220],[817,232],[839,261],[840,344],[819,370],[789,385],[448,385],[414,372],[398,344],[398,261],[415,235]];
+   const window=[[449,238],[786,238],[813,256],[820,276],[819,337],[806,354],[782,367],[451,367],[426,350],[416,333],[416,271],[427,251]];
+   const carrier=rectangle(441,265,795,343);
+   const entrances=[rectangle(448,303,480,322),rectangle(532,302,707,323),rectangle(754,303,790,322)];
+   mould(frame,[window],0,top*.68,mat('#171a1b',{roughness:.64}),'atari2600-j200-outer-guide');
+   body=mould(carrier,entrances,top*.24,top*.76,black,'atari2600-j200-carrier');
+   body.userData.fittedApertures=3;
+   // The cartridge has 24 contacts. Show the two recessed spring rows
+   // without labelling a pinout or claiming the unseen spring profile.
+   const contacts=new THREE.Group();contacts.name='atari2600-j200-contact-rows';a.add(contacts);
+   const spring=mat('#897353',{roughness:.47,metalness:.51});
+   for(const side of [-1,1])for(let pinIndex=0;pinIndex<12;pinIndex++){
+    const x=px(542+14.22*pinIndex),z=pz(312.5+side*7.2);
+    const springEnd=box(b*4/442,top*.48,c*3.0/166,x,top*.48,z,spring,contacts);
+    springEnd.rotation.x=side*.17;springEnd.raycast=()=>{};
+   }
+  }else if(['slot','isa','twoslots','plug','nes72','nes48'].includes(descriptor)){
    top=unit*(descriptor==='isa'?.066:.073);
    const rows=descriptor==='isa'?5:descriptor==='twoslots'?2:1;
    for(let r=0;r<rows;r++){
@@ -311,7 +345,7 @@ export function buildBoardMesh({key,width,depth,regions,parent,mesh,box,cylinder
     const z=split?0:((r+.5)/rows-.5)*c,x=split?((r+.5)/rows-.5)*b:0;
     for(const side of [-1,1]){const wall=box(rw,top,rd*.19,x,top/2,z+side*rd*.375,black,a);if(id)wall.userData.teardownChip=id;body??=wall;}
     box(rw*.96,top*.2,rd*.7,x,top*.10,z,black,detail);
-    const receptacle={nes72:36,nes48:24,vcs24:12,isa:31}[descriptor];
+    const receptacle={nes72:36,nes48:24,isa:31}[descriptor];
     if(receptacle){
      for(const side of [-1,1])for(let j=0;j<receptacle;j++){
       const offset=((j+.5)/receptacle-.5)*rw*.90;

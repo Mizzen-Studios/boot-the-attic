@@ -17,3 +17,21 @@ No original image bytes are bundled. Other packages' solder, hidden routing and 
 The same rear donor now supports 145 additional visible solder contacts across U1 (24), U2 (20), U3 (15), U4 (24), U7 (16), U8 (16), U9 (14) and U10 (16), for **225 total** with U5 and U6. Each named row was assigned by projecting the original front donor's matching part envelope into the rear photograph and then reading the actual rear joint rows. No substitute revision was used. U3's rear-left joint on the first optical row is partly obscured by residue and was deliberately omitted rather than estimated; no connectors or passive-package pads are claimed by this pass.
 
 The new rows use independent bright-pixel centroids at 166/179/192 within small circular windows, which exclude the neighboring joints even when a solder highlight extends off-axis. Retained samples move by at most 1.580 px across those thresholds; within-row pitches span 48.824–54.741 px. The registered coordinates are visual positions only, not a dimensioned manufacturing reproduction. The Three.js tests check all 225 instances against the laminate, both orientations, no overlap, and that none add a clickable target.
+
+## Exposed connector solder fields
+
+The same pinned rear photograph adds **66 exposed connector joints** on the
+original board, for **291 joints** total in both viewing modes. P2 has 24 + 24
+opposing centres, P4 six exposed centres (the residue-covered first land is
+excluded), P5 seven and P6 five. Their differing body sizes and orientations
+are visible on the donor. Connector footprints were cross-checked by mapping
+the existing front-donor package locations through the same source
+homography, then fitting only visible metal in separate local windows.
+The model contains no inferred terminal at the first P4 position, nothing
+under the P1 cartridge socket, and no additional RF-can or passive-pad detail.
+
+The added relief remains in the one noninteractive solder batch. Three.js
+checks keep the IC rows unchanged, verify all connector counts, axes and
+plausible adjacent spacing, and verify laminate backing under every rendered
+joint. Sizes are illustrations of the observed solder, not drill geometry,
+pin numbering, or electrical continuity.

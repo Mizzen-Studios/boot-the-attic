@@ -59,12 +59,61 @@ export function addSpectrumFittedHardware({width,depth,boardTop,parent,box,cylin
  const cassette = new THREE.Group();
  cassette.name='spectrum-fitted-cassette-socket';
  group.add(cassette);
- const bezel=cylinder(w(12),d(19),x(289),boardTop+unit*.026,z(33),plastic,cassette);
- bezel.rotation.x=Math.PI/2;
+ // Only the visible cassette socket is registered: closed internal
+ // contact geometry and the obscured companion socket are not invented.
+ const rimHeight=unit*.026;
+ const bezelShape=new THREE.Shape();
+ bezelShape.absarc(0,0,w(12),0,Math.PI*2,false);
+ const bore=new THREE.Path();
+ bore.absarc(0,0,w(8),0,Math.PI*2,true);
+ bezelShape.holes.push(bore);
+ const bezel=mesh(new THREE.ExtrudeGeometry(bezelShape,{depth:d(16),bevelEnabled:false,curveSegments:16}),
+  plastic,x(289),boardTop+rimHeight,z(25),cassette);
+ bezel.name='spectrum-cassette-open-mouth';
+ box(w(26),unit*.020,d(39),x(288),boardTop+unit*.010,z(53),plastic,cassette).name='spectrum-cassette-visible-housing';
  for(const v of [53,68]){
-  box(w(24),unit*.006,d(9),x(286),boardTop+unit*.031,z(v),contacts,cassette);
+  const clipContour=[[273,v-4],[294,v-4],[299,v-1.5],[299,v+2],[292,v+4],[273,v+4],[272,v+2],[272,v-2]];
+  const clip=new THREE.Shape();
+  clipContour.forEach(([u,zp],i)=>clip[i?'lineTo':'moveTo'](x(u),-z(zp)));
+  clip.closePath();
+  const slot=new THREE.Path();
+  slot.absellipse(x(291),-z(v),w(6.5),d(1.45),0,2*Math.PI,true);
+  clip.holes.push(slot);
+  const part=mesh(new THREE.ExtrudeGeometry(clip,{depth:unit*.004,bevelEnabled:false}),
+   contacts,0,boardTop+unit*.028,0,cassette);
+  part.name='spectrum-cassette-visible-slotted-tab';part.rotation.x=-Math.PI/2;
  }
  batch(cassette);
+
+ // Four distinct RF-adjacent axial bodies are visible side-by-side in
+ // the donor. Do not merge the two narrow tan resistors or infer values.
+ const row=new THREE.Group();row.name='spectrum-rf-adjacent-axial-row';group.add(row);
+ const bandMat=mat('#383733'), tan=mat('#9a7545'), ceramic=mat('#c59140'), rose=mat('#bc716f');
+ for(const [cx,cz,span,r,pad1,pad2,finish,banded] of [
+  [267,111,15,3.4,[267,92],[267,135],tan,true],
+  [276,112,17,3.7,[277,88],[276,135],tan,true],
+  [285,112,14,4.1,[286,89],[284,136],ceramic,false],
+  [295,109,21,3.5,[295,89],[295,134],rose,true],
+ ]){
+  const part=new THREE.Group();part.name='spectrum-observed-rf-axial-body';row.add(part);
+  const lift=w(r)*1.35;
+  const body=cylinder(w(r),d(span),x(cx),boardTop+lift,z(cz),finish,part);
+  body.name='spectrum-rf-axial-package';body.rotation.x=Math.PI/2;
+  if(banded)for(const shift of [-.27,.14]){
+   const stripe=cylinder(w(r*1.008),d(1.4),x(cx),boardTop+lift,z(cz+span*shift),bandMat,part);
+   stripe.rotation.x=Math.PI/2;
+  }
+  for(const [j,[pu,pv]] of [pad1,pad2].entries()){
+   const end=cz+(j===0?-1:1)*span/2;
+   const path=new THREE.CatmullRomCurve3([
+    new THREE.Vector3(x(cx),boardTop+lift,z(end)),
+    new THREE.Vector3(x((cx+pu)/2),boardTop+lift*.66,z((end+pv)/2)),
+    new THREE.Vector3(x(pu),boardTop,z(pv)),
+   ]);
+   mesh(new THREE.TubeGeometry(path,8,w(.7),6,false),contacts,0,0,0,part).name='spectrum-rf-axial-lead';
+  }
+  batch(part);
+ }
 
  const wires=new THREE.Group();
  wires.name='spectrum-fitted-kb2-wire-links';

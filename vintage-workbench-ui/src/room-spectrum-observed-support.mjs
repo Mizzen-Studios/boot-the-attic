@@ -20,9 +20,6 @@ export const spectrumObservedSupport = [
  ['converter-rectifier-left',744,391,24,12,'rectifier'],
  ['converter-rectifier-right',789,395,26,13,'rectifier'],
  ['speaker-circuit-package',723,453,24,8,'transistor'],
- ['small-ceramic-at-rf',284,110,9,16,'ceramic'],
- ['axial-at-rf-edge',295,109,6,22,'axial'],
- ['tan-axial-near-rf',271,111,8,17,'axial'],
  ['tan-axial-left-column',131,186,17,8,'axial'],
 ];
 

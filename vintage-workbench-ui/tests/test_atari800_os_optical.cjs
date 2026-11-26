@@ -1,8 +1,8 @@
 'use strict';
 const {test}=require('node:test');
 const assert=require('node:assert/strict');
-test('OS personality card is a detached, keyed, fitted C012989 Rev E board',async()=>{
- const {atariOsParts,atariOsFingers,atariOsSize,atariOsCopperBits,atariOsCopperPixels}=await import('../src/atari800-os-optical-data.mjs');
+test('OS personality card is a seated, keyed, fitted C012989 Rev E board',async()=>{
+ const {atariOsParts,atariOsFingers,atariOsSize,atariOsCopperBits,atariOsCopperPixels,atariOsLeftTraces}=await import('../src/atari800-os-optical-data.mjs');
  const {decodeAtariCardCopper}=await import('../src/room-atari-cpu-optical.mjs');
  const image=decodeAtariCardCopper({bits:atariOsCopperBits,size:atariOsSize});
  assert.deepEqual([image.width,image.height],[1120,804]);
@@ -19,6 +19,25 @@ test('OS personality card is a detached, keyed, fitted C012989 Rev E board',asyn
   assert.equal(reports.at(-1).view,'atari-os');
   const overlap=board.getObjectByName('atari-os-apparent-front-copper');
   const hits=[];overlap.raycast(new THREE.Raycaster(),hits);assert.equal(hits.length,0);
+  const routes=overlap.parent.getObjectByName('atari-os-a401-observed-traces');
+  const centres=atariOsLeftTraces.reduce((sum,run)=>sum+run.length,0);
+  assert.equal(routes?.userData.observedFragments,6);
+  assert.equal(routes.geometry.attributes.position.count,centres*2);
+  assert.equal(routes.geometry.index.count,(centres-6)*6);
+  assert.deepEqual(new THREE.Raycaster().intersectObject(routes),[]);
+  const laminate=overlap.parent.getObjectByName('teardown-pcb');
+  laminate.updateWorldMatrix(true,true);routes.updateWorldMatrix(true,true);
+  const vertices=routes.geometry.attributes.position;
+  let point=0;
+  for(const path of atariOsLeftTraces)for(const _ of path){
+   const a=new THREE.Vector3().fromBufferAttribute(vertices,point++);
+   const b=new THREE.Vector3().fromBufferAttribute(vertices,point++);
+   const above=a.lerp(b,.5);above.y+=.03;
+   const aim=new THREE.Vector3(0,-1,0).transformDirection(routes.matrixWorld);
+   const ray=new THREE.Raycaster(routes.localToWorld(above),aim);
+   assert.ok(ray.intersectObject(laminate).length,'the traced path is over the installed donor laminate');
+   assert.equal(ray.intersectObject(routes).length,0,'an aimed ray cannot select copper');
+  }
   assert.equal(overlap.parent.getObjectByName('teardown-pcb').geometry.parameters.shapes.holes.length,2);
   for(const [ref] of atariOsParts)assert.ok(board.getObjectByName('atari-os-fitted-'+ref)?.isMesh,ref);
   for(const id of ['atariOs1','atariOs2','atariFp'])assert.ok(board.getObjectByName('teardown-chip-'+id));

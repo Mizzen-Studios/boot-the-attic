@@ -135,3 +135,26 @@ test('Rev. 16 shield landing is fitted plate geometry without blocking its windo
  assert.ok(inside.length>0,'edge has real fitted material');
  assert.equal(edge.intersectObject(root,true).length,0,'plating and tabs do not pick');
 });
+
+test('J200 fits one outer guide, three real apertures and two recessed contact rows',()=>{
+ const parent=new THREE.Group();
+ const {chips}=buildBoardMesh({...base,key:'atari2600',parent,mesh,materials:new Set(),regions:BOARD_PHOTOS.atari2600[0].regions,floor:.021});
+ parent.updateMatrixWorld(true);
+ const carrier=chips.get('cart').body;
+ const frame=carrier.parent.getObjectByName('atari2600-j200-outer-guide');
+ const contacts=carrier.parent.getObjectByName('atari2600-j200-contact-rows');
+ assert.equal(frame.geometry.parameters.shapes.holes.length,1);
+ assert.equal(carrier.geometry.parameters.shapes.holes.length,3);
+ assert.equal(contacts.children.length,24);
+ assert.equal(new Set(contacts.children.map(o=>o.position.z)).size,2);
+ const top=carrier.position.y+carrier.geometry.parameters.options.depth;
+ assert.ok(contacts.children.every(o=>o.position.y+o.geometry.parameters.height/2<top));
+ for(const p of carrier.geometry.parameters.shapes.holes){
+  const {min,max}=new THREE.Box2().setFromPoints(p.getPoints());
+  const m=min.add(max).multiplyScalar(.5);
+  const origin=carrier.localToWorld(new THREE.Vector3(m.x,m.y,.2));
+  const ray=new THREE.Raycaster(origin,new THREE.Vector3(0,-1,0));
+  assert.equal(ray.intersectObject(carrier).length,0);
+ }
+ assert.equal(new THREE.Raycaster().intersectObject(contacts,true).length,0);
+});

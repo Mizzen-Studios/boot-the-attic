@@ -259,6 +259,16 @@ const assert=require('node:assert/strict');
     for(const [key,region] of Object.entries(view.regions)){
      const part=changes.at(-1).spec.chips.find(row=>row[0]===key);
      assert.ok(part?.[3].length>30,key+' explained');
+     if(view.key==='c64-keyboard'){
+      const model=key==='c64-key-matrix'?plate:plate.parent.getObjectByName('c64-keyboard-plug-body');
+      assert.equal(model?.userData.teardownChip,key);
+      const projected=model.getWorldPosition(new THREE.Vector3()).project(e.renderer.camera);
+      assert.ok(Math.abs(projected.x)<1&&Math.abs(projected.y)<1,'C64 lid-mounted part is framed');
+      e.api.selectTeardownChip(key);
+      assert.equal(changes.at(-1).selected,key);
+      assert.ok(model.children.some(o=>o.name==='c64-keyboard-selection'&&o.visible));
+      parts++;continue;
+     }
      if(view.key==='atari-keyboard'){
       const model=key==='a8-key-matrix'?plate:plate.parent.getObjectByName('atari800-keyboard-plug-body');
       assert.equal(model?.userData.teardownChip,key);
@@ -273,7 +283,13 @@ const assert=require('node:assert/strict');
       const bodyNames={'nes-alps-rf-face':'teardown-pcb','nes-alps-rf-io':'teardown-chip-nes-alps-rf-io','nes-alps-rf-cap':'teardown-chip-nes-alps-rf-cap'};
       const lookInside=view.key.startsWith('nes-rf-')?plate.parent:board;
       const mesh=lookInside.getObjectByName(bodyNames[key]||'teardown-chip-'+key);
-      assert.ok(mesh?.isMesh&&mesh.material.visible&&mesh.userData.teardownChip===key);
+      assert.ok(mesh?.isMesh&&mesh.userData.teardownChip===key,`${view.key}: ${key} has a selection surface`);
+      if(key==='mda-edge'){
+       assert.equal(mesh.material.visible,false,'edge selection proxy does not cover the two real contact rows');
+       // The room merges the full static metal rows into its batched mesh.
+       // Unbatched geometry counts and both physical planes are pinned in test_ibm_mda.mjs.
+       assert.equal(mesh.userData.contactCount,62);
+      }else assert.ok(mesh.material.visible,`${view.key}: ${key} is visible`);
       const target=new THREE.Box3().setFromObject(mesh).getCenter(new THREE.Vector3());
       const projected=target.project(e.renderer.camera);
       assert.ok(Math.abs(projected.x)<1&&Math.abs(projected.y)<1&&Math.abs(projected.z)<1,'detached part in view');
