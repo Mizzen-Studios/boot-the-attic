@@ -32,3 +32,38 @@ test('NES factory orientation stays solder-side-up with both boards fitted',asyn
   assert.ok(shell.getObjectByName('teardown-lower-case').visible);
  }finally{env.api.dispose();}
 });
+
+test('NES connector is a passive front-facing socket with 72 opposed spring contacts',async()=>{
+ const {THREE,environment}=await require('./fixtures/room-scene-harness.cjs')();
+ const env=environment(390,844,{initialMachine:'nes'});
+ try{
+  env.api.setTeardown(true);env.step();
+  const socket=env.renderer.scene.getObjectByName('nes-mounted-cartridge-connector');
+  const leaves=socket.getObjectByName('nes-cartridge-spring-contacts').children;
+  const positions=[];
+  for(const leaf of leaves){
+   if(leaf.isInstancedMesh){
+    for(let i=0;i<leaf.count;i++){
+     const matrix=new THREE.Matrix4();
+     leaf.getMatrixAt(i,matrix);
+     positions.push(new THREE.Vector3().setFromMatrixPosition(matrix));
+    }
+   }else positions.push(leaf.position);
+  }
+  assert.equal(positions.length,72);
+  const upper=positions.filter(p=>p.y>0);
+  const lower=positions.filter(p=>p.y<0);
+  assert.equal(upper.length,36);
+  assert.equal(lower.length,36);
+  assert.deepEqual(upper.map(p=>p.x),lower.map(p=>p.x));
+  socket.traverse(o=>{if(o.isMesh)assert.equal(o.raycast(new THREE.Raycaster(),[]),undefined);});
+  const ray=new THREE.Raycaster(new THREE.Vector3(0,0,.1),new THREE.Vector3(0,0,-1));
+  const lips=socket.children.filter(o=>o.name==='nes-cartridge-slot-lip');
+  assert.equal(lips.length,2);
+  for(const lip of lips){
+   lip.geometry.computeBoundingBox();
+   const bounds=lip.geometry.boundingBox.clone().translate(lip.position);
+   assert.equal(ray.ray.intersectsBox(bounds),false,'cartridge entry must not be filled by a lip');
+  }
+ }finally{env.api.dispose();}
+});

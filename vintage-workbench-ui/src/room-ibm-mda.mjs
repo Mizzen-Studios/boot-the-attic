@@ -17,21 +17,22 @@ const rows=[
 ];
 const visibleCaps=[[231,24],[72,101],[516,84],[907,89],[775,126],[517,126],[432,141],[38,232],[209,247],[378,240],[464,241],[517,239],[551,242],[643,236],[740,215],[60,294],[977,291]];
 
-export function decodeMdaCopper(){
- const [width,height]=mdaMaskSize,bytes=atob(mdaMaskBits),rgba=new Uint8Array(width*height*4).fill(255);
+export function decodeMdaCopper(){return decodeVisibleCopper(mdaMaskSize,mdaMaskBits,mdaMaskPixelCount);}
+export function decodeVisibleCopper(size,bits,pixelCount){
+ const [width,height]=size,bytes=atob(bits),rgba=new Uint8Array(width*height*4).fill(255);
  let i=0,current=0,lit=0;
  while(i<bytes.length){
   let n=0,shift=0,b;
   do{
-   if(i>=bytes.length||shift>21)throw Error('Invalid MDA route run');
+   if(i>=bytes.length||shift>21)throw Error('Invalid optical route run');
    b=bytes.charCodeAt(i++);n+=(b&127)*2**shift;shift+=7;
   }while(b&128);
   const stop=current+(n>>1);
-  if(stop<=current||stop>width*height)throw Error('Invalid MDA route length');
+  if(stop<=current||stop>width*height)throw Error('Invalid optical route length');
   if(n&1)lit+=stop-current;else for(let q=current;q<stop;q++)rgba[4*q+3]=0;
   current=stop;
  }
- if(current!==width*height||lit!==mdaMaskPixelCount)throw Error('Invalid MDA route totals');
+ if(current!==width*height||lit!==pixelCount)throw Error('Invalid optical route totals');
  return {width,height,rgba};
 }
 

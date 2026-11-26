@@ -30,7 +30,7 @@ export function buildAtariPowerBoard({parent,mesh,box,cylinder,mat,batch,floor})
  const top=floor+.031,thickness=.007;
  const C={green:mat('#276643'),dark:mat('#252c2a'),black:mat('#151a19'),blue:mat('#275e96'),
   silver:mat('#9e9c8e',{metalness:.51,roughness:.49}),brass:mat('#bd9550',{metalness:.44,roughness:.43}),
-  red:mat('#9a3028'),cream:mat('#c7b68b'),amber:mat('#c3973c'),rubber:mat('#353e37')};
+  greenDisc:mat('#4d6834'),red:mat('#9a3028'),cream:mat('#c7b68b'),amber:mat('#c3973c'),rubber:mat('#353e37')};
  const shape=new THREE.Shape();perimeter.forEach(([x,y],i)=>shape[i?'lineTo':'moveTo'](px(x),-pz(y)));shape.closePath();
  for(const [x,y] of screws){const hole=new THREE.Path();hole.absarc(px(x),-pz(y),.0052,0,2*Math.PI,true);shape.holes.push(hole);}
  const plate=mesh(new THREE.ExtrudeGeometry(shape,{depth:thickness,bevelEnabled:false,curveSegments:12}),C.green,0,top-thickness,0,parent);
@@ -71,12 +71,36 @@ export function buildAtariPowerBoard({parent,mesh,box,cylinder,mat,batch,floor})
   for(const sign of [-1,1])B(x+(vertical?0:sign*w*.49),y+(vertical?sign*w*.49:0),.003/.00135,3,.004,'silver',.003);
  }
  for(const [x,y,w,d,h,m] of [[737,115,27,32,.035,'black'],[737,191,22,31,.023,'red'],[742,278,23,41,.033,'black'],[742,361,46,64,.033,'black'],[742,458,38,44,.037,'black'],[735,508,20,18,.029,'dark'],[595,430,12,24,.023,'silver']])B(x,y,w,d,h,m);
+ // Additional individually visible fitted packages, not a schematic population.
+ const axialPackage=(x,y,length,r,height,colour,vertical=false)=>{
+  const body=cylinderAt(x,y,r,length*(vertical?.001:.00135),colour,height);
+  body.rotation[vertical?'x':'z']=Math.PI/2;
+  body.name='atari-power-fitted-detail';
+  for(const sign of [-1,1]) B(x+(vertical?0:sign*(length/2+1.5)),y+(vertical?sign*(length/2+1.5):0),
+   vertical?2:4,vertical?4:2,.003,'silver',.003);
+ };
+ for(const [x,y,length,r,height,colour,vertical] of [
+  [575,193,10,.005,.006,'dark',true], [574,226,10,.004,.005,'amber',true],
+  [572,266,21,.007,.009,'greenDisc',true], [706,77,21,.005,.006,'greenDisc'],
+  [729,219,24,.008,.009,'greenDisc'], [580,490,15,.0035,.0045,'amber'],
+  [552,514,12,.0025,.004,'greenDisc'], [658,404,12,.003,.004,'black'],
+  [580,481,15,.0035,.005,'dark'], [533,494,15,.003,.006,'dark',true],
+ ])axialPackage(x,y,length,r,height,colour,vertical);
+ for(const [x,y,w,d,h,colour] of [
+  [630,80,44,7,.008,'black'],[706,86,50,7,.007,'black'],[727,191,12,26,.010,'cream'],
+  [625,405,7,23,.012,'amber'],
+ ])B(x,y,w,d,h,colour).name='atari-power-fitted-detail';
+ // Exposed socket solder-leg row, visible on the component face where it
+ // meets the internal edge of the external I/O connector housing.
+ for(let i=0;i<13;i++) B(729,348+i*4,13,1.8,.004,'brass',.009).name='atari-power-io-contact';
  for(const x of [660,678])cylinderAt(x,693,.008,.012,'red');
  const interconnects=[['a8-j201',517,529,22,132],['a8-j202',593,602,4,25]];
  for(const [id,x,y,pins,length] of interconnects){
   const body=B(x,y,23,length,.017,'red',.0085,parent);
   body.userData.contactCount=pins;
   for(let i=0;i<pins;i++)B(x,y+(i-(pins-1)/2)*length/pins,9,2.2,.006,'brass',.019);
+  if(id==='a8-j202')for(let i=0;i<4;i++)
+   B(x-13,y+(i-1.5)*5.8,18,1.3,.002,'silver',.005).name='atari-power-j202-lead';
   target(id,x,y,23,length,.023,body);
  }
  for(const [id,x,y] of switchRows){

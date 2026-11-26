@@ -49,6 +49,20 @@ test('installed Spectrum optical layer is clipped, inert, and below verified cop
  assert(!layer.castShadow&&!layer.receiveShadow);
  const ray=new THREE.Raycaster(new THREE.Vector3(0,1,0),new THREE.Vector3(0,-1,0));
  assert.equal(ray.intersectObject(layer).length,0);
+ const fittings=parent.getObjectByName('spectrum-issue4b-fitted-hardware');
+ assert.equal(fittings.getObjectByName('spectrum-fitted-kb1').userData.contactCount,5);
+ assert.equal(fittings.getObjectByName('spectrum-fitted-kb2').userData.contactCount,8);
+ const heatSink=fittings.getObjectByName('spectrum-fitted-heatsink-outline');
+ assert(heatSink.geometry.isBufferGeometry);
+ // Check extrusion itself: central notch and ROM clearance must not have metal above them.
+ for(const [u,v,expectsMetal] of [[405,90,true],[700,85,true],[471,35,false],[701,146,false],[470,161,false]]){
+   ray.ray.origin.set((u/960-.5)*width,1,(v/578-.5)*depth);
+   const intersects=[];
+   THREE.Mesh.prototype.raycast.call(heatSink,ray,intersects);
+   assert.equal(intersects.length>0,expectsMetal);
+   assert.equal(ray.intersectObject(fittings,true).length,0);
+ }
+
  assert.deepEqual([...chips.keys()],['cpu','ula','lowram','highram','rom']);
  const support=parent.getObjectByName('spectrum-photo-support-components');
  assert.equal(support.userData.observedBodyCount,24);

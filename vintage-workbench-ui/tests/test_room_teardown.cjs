@@ -101,7 +101,7 @@ const assert=require('node:assert/strict');
    }
    const oldPosition=pcb.getWorldPosition(new THREE.Vector3());
    assert.equal(pcb.parent.getObjectByName('teardown-visible-traces'),undefined,'unverified routing is not drawn');
-   const passives=pcb.parent.getObjectByName(id==='atari2600'?'atari2600-rev16-fitted-population':id==='c64'?'teardown-c64-replica-study':id==='spectrum'?'spectrum-original-photo-passives':id==='atari'?'atari-mainboard-fitted-parts':'teardown-passive-components');
+   const passives=pcb.parent.getObjectByName(id==='atari2600'?'atari2600-rev16-fitted-population':id==='c64'?'teardown-c64-replica-study':id==='spectrum'?'spectrum-original-photo-passives':id==='atari'?'atari-mainboard-fitted-parts':id==='gameboy'?'dmg-cpu04-source-registered-population':'teardown-passive-components');
    assert.ok(passives,id+' includes modeled passives');
    let vertices=0;
    passives.traverse(object=>{if(object.isMesh&&!object.userData.routeArtwork){
@@ -234,7 +234,7 @@ const assert=require('node:assert/strict');
     for(const [key,region] of Object.entries(view.regions)){
      const part=changes.at(-1).spec.chips.find(row=>row[0]===key);
      assert.ok(part?.[3].length>30,key+' explained');
-     if(view.key==='ibm-mda'||view.key.startsWith('dmg-a2-')||view.key==='dmg-lcd06-installed'||view.key==='dmg-jack03'||view.key==='dmg-jack03-installed'||view.key==='nes-sw-02-fitted'||view.key.startsWith('dmg-cpu06')||view.key.startsWith('nes-rf-')){
+     if(view.key==='ibm-fdc'||view.key==='ibm-mda'||view.key.startsWith('dmg-a2-')||view.key==='dmg-lcd06-installed'||view.key==='dmg-jack03'||view.key==='dmg-jack03-installed'||view.key==='nes-sw-02-fitted'||view.key.startsWith('dmg-cpu06')||view.key.startsWith('nes-rf-')){
       const bodyNames={'nes-alps-rf-face':'teardown-pcb','nes-alps-rf-io':'teardown-chip-nes-alps-rf-io','nes-alps-rf-cap':'teardown-chip-nes-alps-rf-cap'};
       const lookInside=view.key.startsWith('nes-rf-')?plate.parent:board;
       const mesh=lookInside.getObjectByName(bodyNames[key]||'teardown-chip-'+key);
@@ -244,7 +244,7 @@ const assert=require('node:assert/strict');
       assert.ok(Math.abs(projected.x)<1&&Math.abs(projected.y)<1&&Math.abs(projected.z)<1,'detached part in view');
       e.api.selectTeardownChip(key);
       assert.equal(changes.at(-1).selected,key,'detached component list selection');
-      assert.ok(((view.key.startsWith('nes-rf-')||view.key==='ibm-mda')?plate.parent:view.key.startsWith('dmg-a2-')?plate.parent:view.key==='dmg-jack03-installed'?plate.parent.parent:mesh.parent.parent).children.some(o=>o.isLineLoop&&o.visible),'detached component is highlighted');
+      assert.ok(((view.key.startsWith('nes-rf-')||view.key==='ibm-mda'||view.key==='ibm-fdc')?plate.parent:view.key.startsWith('dmg-a2-')?plate.parent:view.key==='dmg-jack03-installed'?plate.parent.parent:mesh.parent.parent).children.some(o=>o.isLineLoop&&o.visible),'detached component is highlighted');
       assert.equal(e.physicalKeys.length,0);
       continue;
      }

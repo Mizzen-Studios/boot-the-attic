@@ -46,13 +46,45 @@ export function buildC64HardwareShell({kind,width,depth,parent,mesh,box,mat}){
  cover.rotation.x=-Math.PI/2;
  cover.name=kind+'-cover';
  cover.userData.observedCover=true;
- for(const side of [-1,1]){
+ const isCartridgeGuide=kind==='c64-expansion-can';
+ // The rear of the console (zT) is the cartridge insertion side, not a sheet-metal wall.
+ for(const side of isCartridgeGuide?[1]:[-1,1]){
   box(w*.997,h,thickness,(xL+xR)/2,h/2,(zT+zB)/2+side*(d-thickness)/2,lip,group);
  }
  const sideFrame=(x,a,b)=>box(thickness,h,b-a,x,h/2,(a+b)/2,lip,group);
  sideFrame(xR-thickness/2,zT+thickness,zB-thickness);
  sideFrame(xL+thickness/2,zT+thickness,zB-thickness);
  for(const xp of ribs)box(w*.024,.0018,d*.68,x(xp),h+thickness,(zT+zB)/2,metal,group).name=kind+'-rib';
+ if(isCartridgeGuide){
+  const socket=new THREE.Group();socket.name='c64-CN6-socket';
+  group.add(socket);
+  const xMid=(xL+xR)/2,slotW=w*.81,slotY=h*.48,mouth=zT+d*.45,end=zB-thickness;
+  const bakelite=mat('#232a2b',{roughness:.73});
+  const copper=mat('#ae8755',{metalness:.67,roughness:.43});
+  const run=end-mouth,pitch=slotW/22;
+  for(const row of [-1,1]){
+   box(slotW,h*.24,run,xMid,slotY+row*h*.24,(end+mouth)/2,bakelite,socket);
+  }
+  for(const side of [-1,1]){
+   box(w*.036,h*.73,run,xMid+side*slotW*.52,h*.45,(end+mouth)/2,bakelite,socket);
+  }
+  // 44 socket springs, two rows of 22. Their profiles are illustrative.
+  const pins=new THREE.InstancedMesh(new THREE.BoxGeometry(pitch*.49,h*.053,run*.62),copper,44);
+  pins.name='c64-CN6-spring-contacts';
+  const matrix=new THREE.Matrix4();
+  for(let row=0;row<2;row++)for(let col=0;col<22;col++){
+   matrix.makeTranslation(xMid+(col-10.5)*pitch,slotY+(2*row-1)*h*.11,mouth+run*.41);
+   pins.setMatrixAt(row*22+col,matrix);
+  }
+  pins.instanceMatrix.needsUpdate=true;
+  socket.add(pins);
+  // Nominal mounting tabs for the folded guide, at the shield sidewalls.
+  for(const side of [-1,1])for(const t of [.13,.78]){
+   const foot=box(w*.047,thickness,d*.12,xMid+side*(w-thickness)/2,thickness/2,zT+t*d,metal,group);
+   foot.name='c64-cartridge-guide-326116-01-foot';
+  }
+  group.traverse(o=>{if(o.isMesh)o.raycast=()=>{};});
+ }
  return {group,cover,top:h+thickness};
 }
 

@@ -6,14 +6,14 @@ import {buildNesAlpsRF} from './room-nes-rf-optical.mjs';
  * Dimensions are scene-scale, not a service jig; upper shield and cartridge tray
  * are removed to make the original solder face and cartridge contacts readable.
  */
-export function buildNesInstalled({sourceView,parent,mesh,box,cylinder,mat,batch,floor}){
+export function buildNesInstalled({sourceView,parent,mesh,box,cylinder,mat,floor}){
  const laminate=new THREE.Group();parent.add(laminate);
  const top=floor+.055;
  const thickness=sourceView?.surface?.geometry?.parameters?.options?.depth;
  if(!Number.isFinite(thickness))return null;
  const fit=buildNesCpu07RearView({sourceView,parent:laminate,mesh,mat,floor:top-thickness,mounted:true});
  if(!fit)return null;
- const {plate,width,depth}=fit;
+ const {plate}=fit;
  laminate.position.z=-.080;
  plate.userData.installedStudy=true;
 
@@ -29,22 +29,51 @@ export function buildNesInstalled({sourceView,parent,mesh,box,cylinder,mat,batch
   cylinder(r*1.24,stand,x,floor+stand/2,z,post,mounts).name='teardown-standoff';
   cylinder(r*.86,.004,x,top+.002,z,head,mounts).name='teardown-board-screw';
  }
- // The photographed black 72-pin connector crosses the rear section of the
- // original motherboard. The real connector wraps both sides of its edge.
- const cart=new THREE.Group();cart.name='nes-mounted-cartridge-connector';parent.add(cart);
- const black=mat('#1d2020',{roughness:.77}),pin=mat('#aa884b',{metalness:.49,roughness:.56});
- box(.342,.027,.057,-.075,top+.0135,-.119,black,cart);
- for(const z of [-.145,-.094])box(.344,.021,.008,-.075,top+.028,z,black,cart);
- for(const x of [-.25,.10])box(.037,.024,.074,x,top+.014,-.118,black,cart);
- const pins=new THREE.Group();cart.add(pins);
- for(const side of [-1,1])for(let i=0;i<36;i++){
-  box(.0031,.0025,.010,-.075+(i-17.5)*.0089,top+.028,-.119+side*.016,pin,pins);
- }
- batch(pins);
+ buildNesCartridgeSocket({parent,box,mat,top});
  // Shield side is naturally mirrored by the module builder. Turn this
  // presentation in plane so its A/V jacks face right and DC/RF face rear.
  const rf=new THREE.Group();rf.name='nes-installed-rf-shield';parent.add(rf);
  rf.position.set(.276,0,-.168);rf.rotation.y=Math.PI;
  buildNesAlpsRF({parent:rf,mesh,box,mat,width:.137,depth:.149,bottom:top-.017,shieldFace:true});
  return {...fit,center:new THREE.Vector3(0,top,-.035),cameraNormal:new THREE.Vector3(.05,1,.55)};
+}
+
+/**
+ * Original front-loader socket, fitted with the cartridge tray removed.
+ * The slot faces into the console (toward the front, +Z). Visible spring
+ * contacts follow two opposing rows of 36; their concealed tails are omitted.
+ */
+export function buildNesCartridgeSocket({parent,box,mat,top}){
+ const socket=new THREE.Group();
+ socket.name='nes-mounted-cartridge-connector';
+ socket.position.set(-.075,top+.021,-.119);
+ parent.add(socket);
+
+ const shell=mat('#1d2020',{roughness:.77});
+ const contact=mat('#a9a59a',{metalness:.57,roughness:.47});
+ const halfWidth=.172, pitch=.0089;
+ box(2*halfWidth,.036,.011,0,0,-.023,shell,socket).name='nes-cartridge-back';
+ const bank=new THREE.Group();bank.name='nes-cartridge-spring-contacts';socket.add(bank);
+ const contacts=new THREE.InstancedMesh(new THREE.BoxGeometry(.0031,.0013,.020),contact,72);
+ bank.add(contacts);
+ const pose=new THREE.Object3D();
+ let index=0;
+ for(const side of [-1,1]){
+  // Opposing lips leave a physical opening, not a slot painted on a solid box.
+  box(2*halfWidth,.009,.052,0,side*.012,-.002,shell,socket).name='nes-cartridge-slot-lip';
+  for(let n=0;n<36;n++){
+   const x=(n-17.5)*pitch;
+   pose.position.set(x,side*.0058,.009);
+   pose.rotation.x=side*.10;
+   pose.updateMatrix();
+   contacts.setMatrixAt(index++,pose.matrix);
+  }
+ }
+ for(const side of [-1,1]){
+  box(.014,.034,.052,side*.166,0,-.002,shell,socket).name='nes-cartridge-slot-cheek';
+ }
+ contacts.instanceMatrix.needsUpdate=true;
+ // It is part of the fitted assembly, not an electrical hotspot.
+ socket.traverse(object=>{if(object.isMesh)object.raycast=()=>{};});
+ return socket;
 }

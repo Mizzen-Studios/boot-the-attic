@@ -1,3 +1,4 @@
+import {IBM_FDC_CHIPS,buildIbmFdc} from './room-ibm-fdc.mjs';
 import {IBM_MDA_CHIPS,buildIbmMda} from './room-ibm-mda.mjs';
 import { SPECTRUM_RF_CHIPS, buildSpectrumRf } from './room-spectrum-rf.mjs';
 import { ATARI_POWER_CHIPS, buildAtariPowerBoard } from './room-atari-power-board.mjs';
@@ -66,7 +67,7 @@ export const TEARDOWNS = {
     ['ram','DRAM banks','Working memory','Hold DOS, programs and temporary data while the computer is on.'],
     ['rom','BIOS ROM','Firmware','Starts the machine and offers basic keyboard, display and disk services.'],
     ['slots','Expansion slots','Add-in cards','Connect display, disk and other adapter cards to the system bus.'],
-    ...IBM_MDA_CHIPS,
+    ...IBM_MDA_CHIPS, ...IBM_FDC_CHIPS,
   ]},
   atari:{name:'Atari 800',revision:'Atari 800 · motherboard and cards',size:[1.48,.76,.20],shell:'#c8b58f',board:'#327052',chips:[
     ['cpu','6502 · C014377','CPU','Runs the game and operating system instructions.'],
@@ -125,8 +126,9 @@ export function buildTeardownBoard({id,original,box,roundBox,cylinder,mesh,mat,m
     if(photo.key==='nes-installed')continue;
     if(photo.key==='atari-ram-rear'||photo.key==='atari-ram-middle')continue;
     const exhibit=new THREE.Group();board.add(exhibit);exhibit.visible=false;
-    if(photo.key==='ibm-mda'){
-      const {plate,width,depth,parts,center}=buildIbmMda({parent:exhibit,mat,mesh,box,cylinder,batch,floor});
+    if(photo.key==='ibm-mda'||photo.key==='ibm-fdc'){
+      const build=photo.key==='ibm-mda'?buildIbmMda:buildIbmFdc;
+      const {plate,width,depth,parts,center}=build({parent:exhibit,mat,mesh,box,cylinder,batch,floor});
       const view={photo,group:exhibit,width,depth,surface:plate,center};
       for(const [key,part] of parts)chips.set(key,{...part,view});
       views.set(photo.key,view);

@@ -19,9 +19,11 @@ import { ibmSupportPackages } from './room-ibm5150-population.mjs';
 import { spectrumPhotoTrunk } from './room-spectrum-photo-trunk-data.mjs';
 import { spectrumObservedPassives } from './room-spectrum-observed-passives-data.mjs';
 import { addSpectrumObservedPassives } from './room-spectrum-observed-passives.mjs';
+import { addDmgCpu04Population } from './room-dmg-cpu04-population.mjs';
 import { regionPolygon } from './room-board-photos.mjs';
 import { addSpectrumOpticalFront } from './room-spectrum-optical-front.mjs';
 import { addSpectrumObservedSupport } from './room-spectrum-observed-support.mjs';
+import { addSpectrumFittedHardware } from "./room-spectrum-fitted-hardware.mjs";
 import { addSpectrumObservedFrontCopper } from './room-spectrum-front-copper.mjs';
 
 // Outlines traced in the same normalized first-hand photo frame as the parts.
@@ -71,10 +73,10 @@ const boardColor={nes:'#256b4d',gameboy:'#326747','gameboy-lcd':'#507347',c64:'#
 // Additional landmarks traced directly from the photo. Format: [family, bounds].
 const extra={
  nes:[['rf',[.700,.553,.955,.931]],['plug',[.709,.004,.771,.041]],['cap',[.298,.09,.345,.16]],['jack',[.949,.576,.993,.788]]],
- gameboy:[['slot',[.106,.389,.885,.517]],['knob',[.041,.317,.182,.406]],['jack',[.034,.215,.172,.273]],['jack',[.833,.214,.978,.258]],['switch',[.733,.047,.922,.092]],['crystal',[.211,.273,.260,.341]],['cap',[.863,.291,.924,.34]],['jack',[.833,.869,.974,.923]]],
+ gameboy:[['slot',[.106,.389,.885,.517]],['knob',[.041,.317,.182,.406]],['jack',[.034,.215,.172,.273]],['jack',[.833,.214,.978,.258]],['switch',[.733,.047,.922,.092]],['crystal',[.211,.273,.260,.341]],['cap',[.863,.291,.924,.34]]],
  'gameboy-lcd':[['plug',[.404,.066,.657,.128]],['knob',[.83,.304,.964,.395]],['cap',[.68,.50,.753,.56]]],
 
- spectrum:[['shield',[.314,.044,.822,.275]],['speaker',[.799,.764,.903,.914]],['plug',[.721,.622,.827,.684]],['cap',[.808,.333,.869,.397]],['cap',[.815,.472,.867,.55]]],
+
  dos:[['crystal',[.329,.039,.367,.123]]],
  atari:[['edge',[.29,.069,.736,.10]]],
 };
@@ -86,8 +88,7 @@ const logic={
 };
 const visibleMetal={
  nes:[['shield',[.014,.013,.855,.063]],['shield',[.007,.06,.066,.702]],['crystal',[.295,.097,.352,.137]]],
- gameboy:[['spring',[.213,.514,.272,.616]],['plug',[.665,.498,.806,.563]],['cap',[.069,.051,.176,.106]]],
- spectrum:[['cap',[.808,.577,.868,.604]],['crystal',[.29,.241,.329,.274]],['plug',[.735,.831,.779,.898]]],
+ gameboy:[['spring',[.213,.514,.272,.616]],['plug',[.665,.498,.806,.563]],['cap',[.089,.052,.155,.093]]],
  dos:[],
 };
 // Body centres traced on the 960×687 crop of German's 16–64 KiB 5150 specimen.
@@ -116,11 +117,13 @@ export function buildBoardMesh({key,width,depth,regions,parent,mesh,box,cylinder
  }
  const plate=mesh(new THREE.ExtrudeGeometry(shape,{depth:thickness,bevelEnabled:false,curveSegments:12}),mat(boardColor[key],{roughness:.57}),0,boardTop-thickness,0,parent);
  plate.rotation.x=-Math.PI/2;plate.name='teardown-pcb';plate.userData.photoAspect=width/depth;
- if(key!=='spectrum'&&key!=='nes'&&key!=='atari-cpu'&&key!=='atari-os'&&key!=='atari')buildBoardSurface({key,width,depth,boardTop,parent,mesh,box,cylinder,mat,batch});
+ if(key==='gameboy')addDmgCpu04Population({shape,width,depth,boardTop,parent,box,mesh,mat,batch});
+ else if(key!=='spectrum'&&key!=='nes'&&key!=='atari-cpu'&&key!=='atari-os'&&key!=='atari')buildBoardSurface({key,width,depth,boardTop,parent,mesh,box,cylinder,mat,batch});
  else if(key==='spectrum'){
   addSpectrumOpticalFront({width,depth,plate,parent,mesh,mat});
   addSpectrumObservedPassives({width,depth,boardTop,parent,mat});
   addSpectrumObservedSupport({width,depth,boardTop,parent,box,cylinder,mat,batch});
+  addSpectrumFittedHardware({width,depth,boardTop,parent,box,cylinder,mesh,mat,batch});
  }
  if(key==='dos')addIbm5150Fittings({width,depth,boardTop,parent,box,cylinder,mat,batch});
  if(key==='atari')addAtariMainboardOptical({plate,width,depth,boardTop,parent,mesh,box,cylinder,mat,batch});
@@ -330,7 +333,6 @@ export function buildBoardMesh({key,width,depth,regions,parent,mesh,box,cylinder
  }
  for(const [id,region] of Object.entries(regions))buildPart(packages[key][id],region,id);
  for(const [kind,region] of [...extra[key]||[],...visibleMetal[key]||[]]){
-  if(key==='spectrum'&&kind==='cap')continue;
   buildPart(kind,region);
  }
  for(const [pins,...region] of logic[key]||[]){

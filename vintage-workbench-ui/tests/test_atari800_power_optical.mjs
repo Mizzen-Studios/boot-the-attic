@@ -4,7 +4,7 @@ import * as THREE from '../src/vendor/three.module.js';
 import {buildAtariPowerBoard} from '../src/room-atari-power-board.mjs';
 import {powerOpticalSpans} from '../src/room-atari-power-copper.mjs';
 
-test('the six observed power-board copper spans are clipped by design to the fitted laminate and inert',()=>{
+test('the observed power-board copper spans are clipped by design to the fitted laminate and inert',()=>{
  const parent=new THREE.Group();
  const mat=(color,props={})=>new THREE.MeshStandardMaterial({color,...props});
  const mesh=(g,m,x,y,z,p)=>{const o=new THREE.Mesh(g,m);o.position.set(x,y,z);p.add(o);return o;};
@@ -13,8 +13,23 @@ test('the six observed power-board copper spans are clipped by design to the fit
  const {plate,parts}=buildAtariPowerBoard({parent,mesh,box,cylinder,mat,batch(){},floor:.023});
  parent.updateMatrixWorld(true);
  const routes=parent.getObjectByName('atari-power-observed-front-copper');
- assert.equal(routes.children.length,6);
+ assert.equal(routes.children.length,11);
  assert.equal(parts.size,6);
+ const fitted=[],contacts=[],leads=[];
+ parent.traverse(object=>{
+  if(object.name==='atari-power-fitted-detail') fitted.push(object);
+  if(object.name==='atari-power-io-contact') contacts.push(object);
+  if(object.name==='atari-power-j202-lead') leads.push(object);
+ });
+ assert.equal(fitted.length,14);
+ assert.equal(contacts.length,13);
+ assert.equal(leads.length,4);
+ for(const detail of [...fitted,...contacts,...leads]){
+  assert.ok(detail.geometry.attributes.position.count>0);
+  assert.ok(detail.position.y>.054);
+  const ray=new THREE.Raycaster(new THREE.Vector3(detail.position.x,1,detail.position.z),new THREE.Vector3(0,-1,0));
+  assert.ok(ray.intersectObject(plate).length>0,'fitted detail is registered over the sideboard');
+ }
  for(const [i,trace] of routes.children.entries()){
   assert.equal(trace.name,'atari-power-optical-span-'+(i+1));
   assert.equal(trace.userData.teardownChip,undefined);

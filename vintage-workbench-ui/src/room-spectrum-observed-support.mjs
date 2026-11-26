@@ -14,7 +14,7 @@ export const spectrumObservedSupport = [
  ['video-transistor-centre',214,242,14,16,'transistor'],
  ['transistor-tr3',279,240,12,20,'transistor'],
  ['transistor-tr8',307,240,15,21,'transistor'],
- ['keyboard-header-kb1',202,316,68,17,'header'],
+ ['small-can-at-rf',274,147,36,11,'crystal'],
  ['large-oscillator-can',288,183,47,33,'crystal'],
  ['voltage-regulator-7805',845,102,28,36,'regulator'],
  ['converter-transistor-left',819,373,14,25,'transistor'],
@@ -54,9 +54,6 @@ export function addSpectrumObservedSupport({ width, depth, boardTop, parent, box
   }else if(family==='socket'){
    makeBox(bw,tall*.76,bd,px,boardTop+tall*.38,pz,black);
    makeCylinder(bw*.48,bd*.97,px,boardTop+tall*.62,pz,black).rotation.x=Math.PI/2;
-  }else if(family==='header'){
-   makeBox(bw,tall*.58,bd,px,boardTop+tall*.29,pz,black);
-   for(let i=0;i<5;i++)makeBox(bw*.06,tall*.17,bd*.42,px+((i+.5)/5-.5)*bw*.82,boardTop+tall*.60,pz,leg);
   }else if(family==='crystal'||family==='regulator'){
    const tab=family==='regulator';
    makeBox(bw,tall*(tab?.32:.15),bd,px,boardTop+tall*.14,pz,leg);

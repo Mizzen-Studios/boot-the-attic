@@ -49,9 +49,10 @@ export const BOARD_PHOTOS={
   traceSummary:'P6 pins 1–2 go to power, pin 3 to reset and LED anode, pin 4 to reset, pin 5 to LED cathode.',
  }],
  gameboy:[
-  photo('gameboy','DMG-CPU-04 mainboard',500/820,evan,'Nintendo-Game-Boy-Original-Motherboard-1-Top.jpg',PD,{
+  {...photo('gameboy','DMG-CPU-04 mainboard',500/820,evan,'Nintendo-Game-Boy-Original-Motherboard-1-Top.jpg',PD,{
    cpu:[.33,.162,.565,.262],vram:[.649,.129,.761,.236],wram:[.604,.308,.787,.361],amp:[.808,.270,.886,.316],
-  }),
+  }),source:'https://gbhwdb.gekkio.fi/consoles/dmg/gekkio-1.html',author:'Gekkio · Unit #1 / Evan-Amos outline',license:SA4,
+   note:'34 photo-located fitted bodies and visible component-face route fragments. Approximate positions and shapes; the stamped rear plate obscures most rear routes.'},
   {
    key:'dmg-lcd06-installed',aspect:.435/.638,title:'LCD board in front shell',heading:'DMG-LCD-06 · In the front shell',
    source:'https://gbhwdb.gekkio.fi/consoles/dmg/gekkio-1.html',author:'Gekkio · Unit #1',license:SA4,
@@ -151,6 +152,11 @@ export const BOARD_PHOTOS={
   source:'https://commons.wikimedia.org/wiki/File:IBM_PC_Original_Monochrome_Display_and_Parallel_Printer_Adapter.jpg',
   author:'German',license:SA3,regions:{'mda-crtc':[],'mda-bracket':[],'mda-edge':[]},
   note:'Detached expansion card. Approximate fitted parts and visible front routes follow the original donor. The underside and hidden tracks are not shown.',
+ },{
+  key:'ibm-fdc',aspect:1000/512,title:'Diskette adapter (detached)',heading:'IBM 5¼-inch Diskette Drive Adapter',
+  source:'https://commons.wikimedia.org/wiki/File:IBM_PC_Original_5.25_Diskette_Drive_Adapter.jpg',
+  author:'German',license:SA3,regions:{'fdc-controller':[],'fdc-internal':[],'fdc-external':[]},
+  note:'Detached expansion card. Fitted packages, connectors and visible trace corridors are approximate. Hidden or reverse tracks are not shown.',
  }],
  atari:[
   {...photo('atari','Atari 800 motherboard',500/671,evan,'Atari-800-Motherboard-Flat-Top.jpg',PD,{

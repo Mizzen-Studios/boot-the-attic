@@ -61,6 +61,22 @@ test('scene represents every named placement, preserves measured parts, and labe
  assert.equal(rf.geometry.parameters.shapes.holes.length,6,'no false internal circuitry');
  const cn6=parent.getObjectByName('c64-expansion-can');
  assert.equal(cn6.children.filter(n=>n.name.endsWith('-rib')).length,2);
+ assert.equal(cn6.children.filter(n=>n.name==='c64-cartridge-guide-326116-01-foot').length,4);
+ const socket=cn6.getObjectByName('c64-CN6-socket');
+ const contacts=socket.getObjectByName('c64-CN6-spring-contacts');
+ assert(contacts.isInstancedMesh);
+ assert.equal(contacts.count,44);
+ const matrix=new THREE.Matrix4(),locations=[];
+ for(let i=0;i<44;i++){
+  contacts.getMatrixAt(i,matrix);
+  locations.push(new THREE.Vector3().setFromMatrixPosition(matrix));
+ }
+ assert.equal(new Set(locations.map(v=>v.x)).size,22);
+ assert.equal(new Set(locations.map(v=>v.y)).size,2);
+ assert(locations.every(v=>[v.x,v.y,v.z].every(Number.isFinite)));
+ parent.updateMatrixWorld(true);
+ const mouthRay=new THREE.Raycaster(new THREE.Vector3(.42,boardTop+.044*.48,-1),new THREE.Vector3(0,0,1));
+ assert.deepEqual(mouthRay.intersectObject(cn6,true),[],'expansion fitting is non-interactive');
  const main=parent.getObjectByName('teardown-c64-replica-study');
  assert.equal(main.userData.replicaPlacements,215);
  const names=new Set();

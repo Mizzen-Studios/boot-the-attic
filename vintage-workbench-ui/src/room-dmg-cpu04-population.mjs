@@ -1,0 +1,78 @@
+import * as THREE from './vendor/three.module.js';
+
+const sourceWidth=886,sourceHeight=898;
+const photoU=x=>x*.001115-.025;
+const photoV=y=>y*.000670+.042;
+// Package bodies observed on Gekkio's DMG-CPU-04 Unit #1. Positions
+// are pixel centres, not pads. Dimensions and lead shapes are approximate.
+const parts=[
+ ['DA1','black',181,83,17,65],['DA2','black',211,82,21,65],
+ ['DA3','black',238,82,20,63],['DA4','black',269,82,21,63],
+ ['ceramic-near-DA1','disc',175,139,24,27],['ceramic-near-DA2','disc',207,138,23,30],
+ ['ceramic-near-DA3','disc',229,137,27,30],['ceramic-near-DA4','disc',256,136,19,26],
+ ['C12','disc',435,39,34,34],['C13','disc',591,39,34,34],
+ ['C6','electro',516,101,30,60],
+ ['upper-right-axial','resistor',630,64,16,36],
+ ['R1','resistor',228,188,35,15],['R2','resistor',229,211,35,15],
+ ['R3','resistor',228,232,35,15],['R4','resistor',458,88,36,15],
+ ['C21','disc',249,264,33,17],['ceramic-under-link-port','disc',114,296,41,15],
+ ['ceramic-at-volume-wheel','disc',108,320,63,14],
+ ['small-axial-beside-crystal','diode',196,319,17,19],
+ ['axial-beside-crystal','resistor',222,323,16,35],
+ ['ceramic-under-crystal','disc',238,376,35,18],
+ ['C3','electro',332,384,63,34],['C4','electro',338,455,74,41],
+ ['lower-left-axial','resistor',206,440,15,37],['R6','resistor',226,440,16,39],
+ ['left-edge-ceramic','disc',72,526,17,35],
+ ['C14','disc',615,350,35,35],
+ ['right-upper-ceramic','disc',721,111,18,34],['right-middle-ceramic','disc',718,163,15,34],
+ ['right-lower-ceramic','disc',722,240,17,39],['right-axial','diode',693,136,20,37],
+ ['C7','disc',779,264,42,18],['C5','electro',797,423,70,42],
+];
+const palette={black:'#242927',disc:'#aa572f',electro:'#242b29',resistor:'#ccbb8a',diode:'#864928'};
+let opticalTexture;
+function loadArtwork(){
+ if(typeof document==='undefined')return;
+ if(!opticalTexture){
+  opticalTexture=new THREE.TextureLoader().load('/teardown-pcb/dmg-cpu04-observed-front.png');
+  opticalTexture.colorSpace=THREE.SRGBColorSpace;
+  opticalTexture.anisotropy=4;
+ }
+ return opticalTexture;
+}
+export function addDmgCpu04Population({shape,width,depth,boardTop,parent,box,mesh,mat,batch}){
+ const group=new THREE.Group();group.name='dmg-cpu04-source-registered-population';parent.add(group);
+ const leads=mat('#b6af98',{metalness:.57,roughness:.46}),stripe=mat('#873738'),capEnd=mat('#a6a9a8',{metalness:.53});
+ const finishes=Object.fromEntries(Object.entries(palette).map(([kind,color])=>[kind,mat(color,{roughness:.51})]));
+ const worldScale=Math.min(width,depth);
+ const details=new THREE.Group();group.add(details);
+ for(const [ref,kind,px,py,pw,pd] of parts){
+  const x=(photoU(px)-.5)*width,z=(photoV(py)-.5)*depth;
+  const w=pw*.001115*width,d=pd*.000670*depth;
+  const y=worldScale*(kind==='black'?.045:kind==='electro'?.027:kind==='disc'?.023:.015);
+  const envelope=box(w,y,d,x,boardTop+y/2,z,finishes[kind],group);
+  envelope.name='dmg-cpu04-fitted-'+ref;envelope.userData.photoBodyCentre=[px,py];
+  const longX=w>=d;
+  if(kind!=='black'){
+   for(const side of [-1,1]){
+    const leadW=longX?w*.17:w*.22,leadD=longX?d*.20:d*.15;
+    box(leadW,y*.24,leadD,x+(longX?side*w*.56:0),boardTop+y*.12,z+(longX?0:side*d*.56),leads,details);
+   }
+  }
+  if(kind==='resistor'){
+   for(const bx of [-.24,0,.24])box(longX?w*.10:w*.91,y*.20,longX?d*.91:d*.10,
+     x+(longX?bx*w:0),boardTop+y,z+(longX?0:bx*d),stripe,details);
+  }
+  if(kind==='electro')box(longX?w*.10:w*.91,y*.21,longX?d*.91:d*.10,
+    x+(longX?w*.44:0),boardTop+y*.9,z+(longX?0:d*.44),capEnd,details);
+ }
+ batch(details);
+ const art=new THREE.ShapeGeometry(shape,12),{position,uv}=art.attributes;
+ for(let i=0;i<position.count;i++){
+  const u=position.getX(i)/width+.5,v=.5-position.getY(i)/depth;
+  uv.setXY(i,(u-photoU(0))/(photoU(sourceWidth)-photoU(0)),1-(v-photoV(0))/(photoV(sourceHeight)-photoV(0)));
+ }
+ const map=loadArtwork();
+ const routes=mesh(art,mat('#ffffff',{map:map??null,visible:Boolean(map),alphaTest:.45,polygonOffset:true,polygonOffsetFactor:-1}),0,boardTop+.0001,0,group);
+ routes.name='dmg-cpu04-visible-optical-routes';routes.userData.routeArtwork=true;routes.rotation.x=-Math.PI/2;routes.raycast=()=>{};routes.castShadow=false;routes.receiveShadow=false;
+ return group;
+}

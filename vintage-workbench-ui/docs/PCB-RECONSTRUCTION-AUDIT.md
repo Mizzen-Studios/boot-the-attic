@@ -776,3 +776,17 @@ photo-located visible parts and rough component-face artwork.
 This does not establish complete routing on either face. There is still
 no reusable, verified same-revision original artwork for several reverse
 or internally shielded layers. See the per-board evidence notes.
+
+### Further fitted coverage
+
+The Game Boy's installed CPU-04 now carries a photo-registered fitted
+population and clearly approximate front route fragments. Its original
+stamped plate still obscures the rear; no unobserved traces are implied.
+The C64 has a separate open cartridge guide and CN6 socket. The NES's
+installed 72-contact cartridge connector now has a proper open slot
+and opposing spring leaves. The Spectrum Issue 4B gains fitted heatsink,
+keyboard sockets, links, cassette socket detail and speaker. The Atari
+800 power/I/O board now has eleven observed span fragments and more
+port, interconnect and power-component detail. IBM's optional diskette
+adapter is a detached component-side exhibit, not falsely mounted in
+the photographed 16–64 KiB machine. No missing rear routes are guessed.
