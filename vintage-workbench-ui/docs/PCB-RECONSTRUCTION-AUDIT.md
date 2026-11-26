@@ -1,6 +1,6 @@
 # PCB reconstruction source audit
 
-**Status: 0 of 7 systems verified as complete.** The current teardown is an illustrative cutaway. It is suitable for locating the major parts it labels, not for learning exact routing, fault-finding, or inferring that an unmodeled part does not exist. Photo-derived path bundles are not verified electrical nets. Do not publish new approximations as a completed reconstruction.
+**Status: 0 of 7 systems verified as complete.** Most current teardown views are illustrative cutaways. The separately documented NES-SW-02 exhibit has seven scan-derived, selectable rear copper regions; no full system is certified. It is suitable for locating the major parts it labels, not for learning exact routing, fault-finding, or inferring that an unmodeled part does not exist. Photo-derived path bundles are not verified electrical nets. Do not publish new approximations as a completed reconstruction.
 
 ## The seven targets
 
@@ -307,3 +307,16 @@ The Evan-Amos [component-side original](https://commons.wikimedia.org/wiki/File:
 5. **Verify the rendered model.** Compare the full generated element inventory against input data; inspect both sides and each layer against registered reference captures. Ensure transforms, component polarity, zoom, layer visibility and inspection hotspots retain source alignment. Report measured position and routing tolerances explicitly; keep the exact-reference label off until this passes for each device.
 
 Use original CAD/photoplot and assembly data when available. Otherwise reconstruct from calibrated populated and stripped-board photography/scans plus measurements, with appropriate layer evidence. A high-resolution exterior picture cannot establish the contents of areas hidden by parts or inner copper. Do not buy or contact anyone without separate authorization.
+
+### C64: separate the sanded Fab 250406 Rev. A artwork from the Rev. B target
+
+Downloaded [DIY Chris's two independently scanned and thresholded copper faces](https://diychris.com/commodore-64-replica-250407-04/) for local comparison, not redistribution. The original images show PCB fabrication number **250406 Rev. A**, assembly **250407** on the rear. The shared assembly family number is not proof that the artwork variant matches the currently exhibited Rev. B specimen.
+
+| Face | Dimensions | SHA-256 |
+| --- | --- | --- |
+| Top | 9214 × 4253 | `ac85739a0963010178cb0e2204bc9a11b64b71af3d8708a3d6c9353228aff33c` |
+| Bottom | 9214 × 4252 | `855f42a294a71a248126da4f1695269eeeff52669fe0cdb27bbf8ce5c3612fa4` |
+
+Rasterized the pinned bwack KiCad replica's two copper contour sets into a common 1181 × 545 grid. Resampled the scans to that grid, mirrored the underside, and fit a six-parameter affine warp using squared grayscale error after Gaussian blur (6 px then 2 px); compared pixels above 55% darkness. Approximate copper-mask intersection over union was 0.602 top and 0.630 rear. This is a **screening comparison**, not an electrical test or a millimetre registration. Edge outlines, pad diameters, optical erosion, threshold choices and raster rounding affect the ratios. The decisive visible differences include filled versus open slots in the top-side shielding-area artwork and a large group of top-side small pads and routes near the right-centre section absent from the corresponding replica copper plot. Neither those areas nor the whole boards should be treated as interchangeable between these sources. No C64 model was changed or labeled verified.
+
+Next: identify the exact rear fabrication marking on a populated Rev. B matching specimen, obtain corresponding stripped or otherwise visible original copper, and cross-check pad connectivity against the service schematic. Keep separate revision-specific refs. Do not substitute replica polygons or transplant board-wide data between these two sources on this comparison.
