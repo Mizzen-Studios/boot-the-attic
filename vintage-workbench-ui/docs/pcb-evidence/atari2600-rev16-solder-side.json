@@ -1,0 +1,120 @@
+{
+  "board": "Atari C015519 Rev 16",
+  "componentPhoto": {
+    "url": "https://commons.wikimedia.org/wiki/File:Atari-2600-Four-Switch-Motherboard-Flat.jpg",
+    "sha256": "cfc9dd83331a83b62a9ddcb8a6364f1e385e7931578e6dea74efa7bbb08a5273",
+    "pixels": [
+      6620,
+      3960
+    ],
+    "exifImageDate": "2019:08:22 22:25:33",
+    "camera": "NIKON D810"
+  },
+  "rearPhoto": {
+    "url": "https://commons.wikimedia.org/wiki/File:Atari-2600-Four-Switch-Motherboard-04.jpg",
+    "sha256": "896c30e101054ecaed1b8b29381e54ea20a6f1b68576e68f68015acda26e6d7b",
+    "pixels": [
+      4880,
+      3080
+    ],
+    "exifImageDate": "2019:09:02 06:57:14",
+    "camera": "NIKON D7100",
+    "visibleMarking": "C015519 REV 16"
+  },
+  "sameRevisionConfirmed": true,
+  "samePhysicalUnitConfirmed": false,
+  "registration": {
+    "space": "Manual hole centres in corresponding 1150-pixel-wide versions, x right, y down. Projective reflection, not metric calibration.",
+    "anchors": [
+      [
+        [
+          66,
+          145
+        ],
+        [
+          1071,
+          356
+        ]
+      ],
+      [
+        [
+          1090,
+          145
+        ],
+        [
+          237,
+          88
+        ]
+      ],
+      [
+        [
+          65,
+          587
+        ],
+        [
+          918,
+          656
+        ]
+      ],
+      [
+        [
+          229,
+          273
+        ],
+        [
+          889,
+          392
+        ]
+      ],
+      [
+        [
+          925,
+          273
+        ],
+        [
+          320,
+          210
+        ]
+      ]
+    ],
+    "leaveOneOutErrorPx": [
+      11.44,
+      19.15,
+      34.76,
+      4.32,
+      11.9
+    ],
+    "rearShieldOccludes": [
+      "A200 (6507)",
+      "A201 (TIA)",
+      "A202 (6532 RIOT)"
+    ]
+  },
+  "R234": {
+    "source": "https://vtda.org/docs/computing/Atari/FD100133_Atari2600FieldServiceManualRev02_Jan83.pdf#page=27",
+    "donorComponentBodyApproxPx": [
+      3702,
+      3282
+    ],
+    "donorAxialLeadEndpointsApproxPx": [
+      [
+        3695,
+        3112
+      ],
+      [
+        3707,
+        3436
+      ]
+    ],
+    "bands": [
+      "grey",
+      "red",
+      "brown",
+      "gold"
+    ],
+    "resistanceOhm": 820,
+    "tolerancePercent": 5,
+    "position": "First axial part immediately right of A201, first in the front-edge row",
+    "referenceSchematicConnectivity": "A201.6 to A201.9; solder-side connectivity is not visible under the shield"
+  }
+}
