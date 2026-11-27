@@ -15,6 +15,8 @@ spec.loader.exec_module(dev)
 
 
 class DevGateContract(unittest.TestCase):
+    fixture_product = 'vintage-workbench-ui/tests/test_fixture.mjs'
+
     def test_all_current_node_tests_are_included_or_explicitly_excluded(self):
         suites = [s for s in dev.suites(dev.ROOT) if s.name.startswith('node-product-')]
         expected = {str(p.relative_to(dev.ROOT)) for p in (dev.ROOT / 'vintage-workbench-ui/tests').iterdir() if p.is_file() and p.suffix in {'.cjs', '.mjs'} and (p.name.startswith('test_') or p.name.endswith(('.test.cjs', '.test.mjs')))}
@@ -175,8 +177,14 @@ class DevGateContract(unittest.TestCase):
         subprocess.run(['git', '-C', str(root), 'config', 'user.name', 'Fixture'], check=True)
         subprocess.run(['git', '-C', str(root), 'config', 'user.email', 'fixture@example.invalid'], check=True)
         (root / 'source.txt').write_text('preserve source\n')
-        subprocess.run(['git', '-C', str(root), 'add', 'source.txt'], check=True)
+        product = root / self.fixture_product
+        product.parent.mkdir(parents=True)
+        product.write_text('// Inventory fixture; the synthetic Python command tests the runner.\n')
+        subprocess.run(['git', '-C', str(root), 'add', 'source.txt', self.fixture_product], check=True)
         subprocess.run(['git', '-C', str(root), 'commit', '--quiet', '-m', 'fixture'], check=True)
+
+    def fixture_suite(self, code):
+        return dev.offline.Suite('fixture', '.', ('python', '-c', code, self.fixture_product), 'Synthetic test')
 
     def run_fixture(self, code, expected, dirty=False):
         with tempfile.TemporaryDirectory() as directory:
@@ -187,7 +195,7 @@ class DevGateContract(unittest.TestCase):
             if dirty:
                 (root / 'source.txt').write_text('changed source\n')
             output = parent / 'result'
-            suite = dev.offline.Suite('fixture', '.', ('python', '-c', code), 'Synthetic test')
+            suite = self.fixture_suite(code)
             old_root = dev.offline.ROOT
             try:
                 with patch.object(dev, 'ROOT', root), patch.object(dev, 'suites', return_value=(suite,)):
@@ -215,7 +223,7 @@ class DevGateContract(unittest.TestCase):
             root.mkdir()
             self.fixture(root)
             output = Path(directory) / 'result'
-            suite = dev.offline.Suite('fixture', '.', ('python', '-c', 'print("fixture")'), 'fixture')
+            suite = self.fixture_suite('print("fixture")')
             with patch.object(dev, 'ROOT', root), patch.object(dev, 'suites', return_value=(suite,)), patch.object(dev.offline, 'run_suite', side_effect=KeyboardInterrupt):
                 self.assertEqual(dev.main(['--report-dir', str(output)]), 1)
             report = json.loads((output / 'report.json').read_text())
