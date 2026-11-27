@@ -98,14 +98,25 @@ export function quickOpenHighlightRanges(text, query = '') {
  * active (visualViewport.scale !== 1), when the palette is transformed, or when
  * the layout viewport already accounts for the keyboard (no obscured bottom).
  * @param {{layoutHeight:number,vvHeight:number,vvTop:number,vvScale:number,paletteTop:number,paletteRatio?:number}} m */
-export function paletteViewportLimit({layoutHeight, vvHeight, vvTop = 0, vvScale = 1, paletteTop, paletteRatio = 1}) {
+export function paletteViewportFit({layoutHeight, vvHeight, vvTop = 0, vvScale = 1, paletteTop, paletteRatio = 1}) {
   const finite = [layoutHeight, vvHeight, vvTop, vvScale, paletteTop, paletteRatio].every(Number.isFinite);
   if (!finite || layoutHeight <= 0 || vvHeight <= 0) return null;
   if (Math.abs(vvScale - 1) > 0.01 || Math.abs(paletteRatio - 1) > 0.05) return null;
   const obscuredBottom = layoutHeight - (vvTop + vvHeight);
-  if (obscuredBottom < 48) return null;
-  // Keep the pinned header (with Close) reachable even in a very short viewport.
-  return Math.max(96, Math.floor(vvTop + vvHeight - paletteTop - 4));
+  // A visual viewport extending past the layout viewport means the layout already
+  // accounts for the keyboard (or the metrics are unusable).
+  if (obscuredBottom < 0) return null;
+  // When the visual viewport is scrolled down, the palette top (and its Close
+  // button) can sit above it. Shift the palette down by that overflow, then size
+  // it from the corrected top. The header stays reachable in a very short viewport.
+  const shift = Math.max(0, Math.ceil(vvTop - paletteTop));
+  // Negligible bottom overlap needs no override unless the top must be shifted.
+  if (obscuredBottom < 48 && shift === 0) return null;
+  const maxHeight = Math.max(96, Math.floor(vvTop + vvHeight - (paletteTop + shift) - 4));
+  return {shift, maxHeight};
+}
+export function paletteViewportLimit(metrics) {
+  return paletteViewportFit(metrics)?.maxHeight ?? null;
 }
 
 export function createModernWorkbench({ onScmOpen=()=>{},document: doc = document, snapshot, editSource, openWorkspaceFile=()=>false, chooseMachine, showSource, report, refreshWorkspaceSearch=()=>{}}) {
@@ -311,15 +322,15 @@ export function createModernWorkbench({ onScmOpen=()=>{},document: doc = documen
   // Palette-only visualViewport fallback. Listeners exist only while the compact
   // palette is open; nothing else (editor, emulator, root, body) is resized.
   let vvDetach = null;
-  function clearPaletteFit() { const palette = $('ideCommands'); palette.removeAttribute('data-vv-fit'); palette.style.removeProperty('--ide-palette-vv-max'); }
+  function clearPaletteFit() { const palette = $('ideCommands'); palette.removeAttribute('data-vv-fit'); palette.style.removeProperty('--ide-palette-vv-max'); palette.style.removeProperty('--ide-palette-vv-shift'); }
   function fitPaletteToVisualViewport() {
     const palette = $('ideCommands'), vv = doc.defaultView?.visualViewport;
     if (!vv || palette.hidden || !compact) { clearPaletteFit(); return; }
     clearPaletteFit(); // Measure with the stylesheet limits, not our previous override.
     const rect = palette.getBoundingClientRect(), layoutHeight = doc.documentElement.clientHeight;
-    const limit = paletteViewportLimit({layoutHeight, vvHeight: vv.height, vvTop: vv.offsetTop, vvScale: vv.scale ?? 1, paletteTop: rect.top, paletteRatio: palette.offsetHeight ? rect.height / palette.offsetHeight : 1});
-    if (limit === null) return;
-    palette.style.setProperty('--ide-palette-vv-max', limit + 'px'); palette.setAttribute('data-vv-fit', '');
+    const fit = paletteViewportFit({layoutHeight, vvHeight: vv.height, vvTop: vv.offsetTop, vvScale: vv.scale ?? 1, paletteTop: rect.top, paletteRatio: palette.offsetHeight ? rect.height / palette.offsetHeight : 1});
+    if (fit === null) return;
+    palette.style.setProperty('--ide-palette-vv-max', fit.maxHeight + 'px'); palette.style.setProperty('--ide-palette-vv-shift', fit.shift + 'px'); palette.setAttribute('data-vv-fit', '');
   }
   function attachPaletteFit() {
     const vv = doc.defaultView?.visualViewport;

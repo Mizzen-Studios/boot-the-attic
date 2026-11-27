@@ -153,6 +153,17 @@ test('consumer exceptions and reentrant stop from callbacks cannot leak or resta
   let b; const reentrant = harness({onFrame() { b.stop(); }}); b = reentrant.adapter;
   await reentrant.start(); reentrant.step(); reentrant.workers[0].frame(); assert.equal(b.status.state, 'idle'); assert.equal(reentrant.queued.size, 0);
 });
+test('teardown failures in terminate or audio dispose cannot strand a pending start or leave state stuck', async () => {
+  let disposed = 0;
+  const audio = {setVolume() {}, resume: async () => {}, silence() {}, play() {}, dispose() { disposed++; throw new Error('audio close failed'); }};
+  const h = harness({audioFactory: () => audio});
+  await h.start(); assert.equal(await h.adapter.setMuted(false), true);
+  h.workers[0].terminate = () => { throw new Error('terminate failed'); };
+  await h.adapter.stop(); assert.equal(disposed, 1); assert.equal(h.adapter.status.state, 'idle');
+  const pending = harness(); const starting = pending.adapter.start({program: fixture()});
+  pending.workers[0].terminate = () => { throw new Error('terminate failed'); };
+  await pending.adapter.stop(); await starting; assert.equal(pending.adapter.status.state, 'idle');
+});
 test('vendored upstream bytes match the exact per-file provenance manifest and need no runtime packages', async () => {
   const base = new URL('../src/vendor/jsnes/', import.meta.url); const manifest = JSON.parse(await readFile(new URL('provenance.json', base), 'utf8'));
   assert.equal(manifest.version, '2.1.0'); assert.equal(manifest.license, 'Apache-2.0'); assert.deepEqual(manifest.runtimeDependencies, []);

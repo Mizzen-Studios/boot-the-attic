@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import {createHash} from 'node:crypto';
 import {createGithubHandler} from '../server/github-app.mjs';
+import {createGithubApp} from '../src/workspace-github-app.mjs';
 
 const origin='https://preview.example.test',token='ghu_'+'a'.repeat(40),secret='not-a-real-secret';
 const env={ATTIC_GITHUB_CLIENT_ID:'Iv23ExampleID123',ATTIC_GITHUB_CLIENT_SECRET:secret,
@@ -114,4 +115,19 @@ test('repo creation forces private README initialization, validates owners and d
  const org=await h.request('createRepo',{session,body:{name:'demo',installation:'14'}});
  assert.equal(org.statusCode,201);assert.equal(org.body.name,'testorg/demo');
  assert.equal(h.calls.some(c=>c.url.includes('/git/')),false);
+});
+
+test('client treats non-object JSON replies as an unavailable service and keeps the HTTP status',async()=>{
+ const reply=(status,text)=>async()=>new Response(text,{status});
+ for(const [status,text] of [[200,'null'],[502,'null'],[500,'not json'],[200,'[]']]){
+  const app=createGithubApp({fetch:reply(status,text)});
+  await assert.rejects(app.status(),e=>/unavailable/.test(e.message)&&e.status===status);
+ }
+});
+
+test('client surfaces server error text, falls back for non-string errors, and returns valid data',async()=>{
+ const json=(status,data)=>async()=>new Response(JSON.stringify(data),{status});
+ await assert.rejects(createGithubApp({fetch:json(403,{error:'Not allowed'})}).status(),e=>e.message==='Not allowed'&&e.status===403);
+ await assert.rejects(createGithubApp({fetch:json(500,{error:{x:1}})}).status(),e=>e.message==='Could not reach GitHub.'&&e.status===500);
+ assert.deepEqual(await createGithubApp({fetch:json(200,{signedIn:false})}).status(),{signedIn:false});
 });
