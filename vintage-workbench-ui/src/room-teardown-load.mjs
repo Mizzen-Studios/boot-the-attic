@@ -329,7 +329,7 @@ export function createTeardownBuilder(specs,m) {
       for(const [key,value] of entries)views.set(key,value);
     }else board.remove(exhibit);
   }
-  const ibmPsuAssemblyDetails=id==='dos'?[lid,chassisGroup,...board.children.filter(part=>
+  const ibmPsuAssemblyDetails=id==='dos'?[chassisGroup,...board.children.filter(part=>
     ['ibm-tandon-adapter-cable-socket','ibm-tandon-signal-ribbon','ibm-tandon-signal-pin1-stripe'].includes(part.name)
   )].filter(Boolean):[];
   const first=views.values().next().value;
@@ -385,6 +385,9 @@ export function createTeardownBuilder(specs,m) {
       const slide=Math.min(1,amount/.62),park=Math.max(0,(amount-.62)/.38);
       lid.position.set(w*(focusedView.photo.key===IBM_MODEL_F_KEY?1.36:.94)*park,.31*park,d*1.06*slide);
       lid.rotation.set(-.18*park,-.12*park,0);
+      // Once removed, the empty cover is set aside rather than occluding
+      // the keyboard or a drive in the fitted assembly shot.
+      lid.visible=amount<1&&!focusedView.photo.key.startsWith('ibm-psu-');
       return;
     }
     // Lift clear of the mounting posts first, then park the detached cover

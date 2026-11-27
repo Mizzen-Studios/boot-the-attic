@@ -736,7 +736,9 @@ export function createRoomScene(container, { onMachine = () => {}, onDisks = () 
   // The old cloth-bound repair manuals stood at the back right of the desk.
   // A pot of screwdrivers now takes that spot: it rests entirely on the desk top.
   const tools=buildTeardownTools({box,mat,parent:scene,batch:batchStaticLoft});
-  tools.group.position.set(3.22,.99,-.88);
+  // Keep the closed tool seat fixed through shelf selections. Open exhibits
+  // can still move it as needed to clear the removed cover.
+  tools.group.position.set(3.35,.99,.01);
   // The pot opens the teardown and, only on a direct solid hit on the pot or any
   // tool in it (see toolSolidHit), closes it again.
   // A repeat tap while the accepted open is still loading is ignored; it must
@@ -1246,12 +1248,10 @@ export function createRoomScene(container, { onMachine = () => {}, onDisks = () 
   // Seats were measured against the fitted shells, controllers and parked lids.
   // The pot is rotationally symmetric; it only needs a clear spot on the same table.
   const portraitTools={
-    closed:{dos:[1.22,.43,Math.PI/2],atari:[1.30,.40,0]},
     opened:{gameboy:[1,.40,0],nes:[-.70,-.24,-Math.PI/2],dos:[1.22,.43,Math.PI/2],
       c64:[1.24,-.44,0],atari:[.88,-.59,0],spectrum:[1.36,-.65,0]},
   };
   const desktopTools={
-    closed:{nes:[3.35,.01,Math.PI/2],atari2600:[3.35,.01,Math.PI/2]},
     opened:{nes:[.67,1.09,-Math.PI/2],dos:[3.19,-.35,0],c64:[3.32,-.32,0],atari:[3.25,-.89,0],
       spectrum:[3.25,-.89,0]},
   };
@@ -1264,7 +1264,7 @@ export function createRoomScene(container, { onMachine = () => {}, onDisks = () 
       computerStick.position.set(2.70,benchRest.stick.y,-.12);
     }
     const seats=layoutProfile==='portrait'?portraitTools:desktopTools;
-    const seat=(teardown?seats.opened:seats.closed)[machine];
+    const seat=teardown?seats.opened[machine]:null;
     tools.group.rotation.y=seat?.[2]??0;
     if(seat){tools.group.position.x=seat[0];tools.group.position.z=seat[1];}
     return changed;
@@ -1395,6 +1395,104 @@ export function createRoomScene(container, { onMachine = () => {}, onDisks = () 
   function hasJoystick() { return ['c64','atari','atari2600'].includes(machine); }
   function joystickInputVisible() { return physicalControlsEnabled&&hasJoystick()&&focusedScreen!=='laptop'&&focusedScreen!=='screen'; }
   function activeScreen() { return machine==='atari'?atari800Screen:machine==='gameboy'?deskHandheld.display:machine==='c64'?c64Screen:machine==='nes'?nesScreen:machine==='atari2600'?atariScreen:machine==='spectrum'?spectrumScreen:screen; }
+  // Open-assembly camera fit. The point cloud holds the world-space corners of
+  // every visible mesh's local bounds. It is gathered once per view/layout, with
+  // the lid swing finished, and reused until the key changes. The parked lid and
+  // the pot are never part of the required frame.
+  const TEARDOWN_ORBIT_YAW=.30,TEARDOWN_ORBIT_PITCH=.20;
+  let assemblyCache=null;
+  const fitCorner=new THREE.Vector3();
+  function collectFitPoints(root,skip,out) {
+    if(!root||!visible(root))return out;
+    const walk=object=>{
+      if(!object.visible||object===skip)return;
+      const geometry=object.geometry;
+      if(geometry&&(object.isMesh||object.isLine||object.isPoints)){
+        const list=Array.isArray(object.material)?object.material:[object.material];
+        if(!list.every(m=>!m||m.visible===false||(m.transparent&&m.opacity<=.01))){
+          let bounds=null;
+          if(object.isInstancedMesh){object.computeBoundingBox?.();bounds=object.boundingBox;}
+          if(!bounds){if(!geometry.boundingBox)geometry.computeBoundingBox();bounds=geometry.boundingBox;}
+          if(bounds&&!bounds.isEmpty())for(const x of [bounds.min.x,bounds.max.x])for(const y of [bounds.min.y,bounds.max.y])for(const z of [bounds.min.z,bounds.max.z]){
+            fitCorner.set(x,y,z).applyMatrix4(object.matrixWorld);
+            if(Number.isFinite(fitCorner.x+fitCorner.y+fitCorner.z))out.push(fitCorner.x,fitCorner.y,fitCorner.z);
+          }
+        }
+      }
+      for(const child of object.children)walk(child);
+    };
+    walk(root);return out;
+  }
+  function assemblyPoints() {
+    const keyboardShown=machine==='dos'&&visible(mainKeyboard),toolShown=visible(tools.tool);
+    const key=[machine,teardown.activeView.photo.key,layoutKey,keyboardShown,toolShown,tools.group.position.x.toFixed(3),tools.group.position.z.toFixed(3),tools.group.scale.x.toFixed(3)].join(':');
+    if(assemblyCache?.owner===teardown&&assemblyCache.key===key)return assemblyCache;
+    // Measure the finished pose. A lid still mid-swing is put back afterwards.
+    const settled=reducedMotion.matches||teardownLift>=1;
+    if(!settled){teardown.setLift(1);scene.updateMatrixWorld(true);}
+    const parts=[],tool=[];
+    collectFitPoints(teardown.group,teardown.lid,parts);
+    // Covers can park outside the shot; circuit assemblies attached to them
+    // are still part of the teardown (LCD, keyboard board, their fittings).
+    for(const view of teardown.views.values()){
+      let parent=view.group.parent;
+      while(parent&&parent!==teardown.lid)parent=parent.parent;
+      if(parent)collectFitPoints(view.group,null,parts);
+    }
+    if(machine==='spectrum')collectFitPoints(teardown.lid.getObjectByName('spectrum-keyboard-membrane'),null,parts);
+    if(keyboardShown)collectFitPoints(mainKeyboard,null,parts);
+    if(toolShown)collectFitPoints(tools.tool,null,tool);
+    if(!settled){teardown.setLift(1-(1-teardownLift)**3);scene.updateMatrixWorld(true);}
+    assemblyCache={owner:teardown,key,parts,tool,merged:null};
+    return assemblyCache;
+  }
+  /** Smallest distance from target along direction that keeps every point inside the safe frustum. */
+  function fitDistanceFrom(points,target,direction,tx,ty) {
+    const right=new THREE.Vector3().crossVectors(worldUp,direction).normalize(),up=new THREE.Vector3().crossVectors(direction,right);
+    const clear=Math.max(.2,4*camera.near);
+    let distance=0;
+    for(let i=0;i<points.length;i+=3){
+      const x=points[i]-target.x,y=points[i+1]-target.y,z=points[i+2]-target.z;
+      const depth=x*direction.x+y*direction.y+z*direction.z;
+      distance=Math.max(distance,depth+clear,depth+Math.abs(x*right.x+y*right.y+z*right.z)/tx,depth+Math.abs(x*up.x+y*up.y+z*up.z)/ty);
+    }
+    return distance;
+  }
+  /** Exact perspective fit: free pan in the view plane, then the same distance held through the full orbit range. */
+  function fitAssembly(points,direction,tx,ty) {
+    const right=new THREE.Vector3().crossVectors(worldUp,direction).normalize(),up=new THREE.Vector3().crossVectors(direction,right);
+    let P=-Infinity,Q=-Infinity,R=-Infinity,S=-Infinity,low=Infinity,high=-Infinity;
+    for(let i=0;i<points.length;i+=3){
+      const x=points[i],y=points[i+1],z=points[i+2];
+      const depth=x*direction.x+y*direction.y+z*direction.z,a=x*right.x+y*right.y+z*right.z,b=x*up.x+y*up.y+z*up.z;
+      P=Math.max(P,depth+a/tx);Q=Math.max(Q,depth-a/tx);R=Math.max(R,depth+b/ty);S=Math.max(S,depth-b/ty);
+      low=Math.min(low,depth);high=Math.max(high,depth);
+    }
+    const middle=(low+high)/2,target=new THREE.Vector3().addScaledVector(right,tx*(P-Q)/2).addScaledVector(up,ty*(R-S)/2).addScaledVector(direction,middle);
+    let distance=fitDistanceFrom(points,target,direction,tx,ty);
+    const pose=new THREE.Vector3(),pitchAxis=new THREE.Vector3();
+    for(const yaw of [-1,0,1])for(const pitch of [-1,0,1]){
+      if(!yaw&&!pitch)continue;
+      pose.copy(direction).applyAxisAngle(worldUp,-yaw*TEARDOWN_ORBIT_YAW);
+      pitchAxis.crossVectors(worldUp,pose).normalize();
+      pose.applyAxisAngle(pitchAxis,-pitch*TEARDOWN_ORBIT_PITCH).normalize();
+      distance=Math.max(distance,fitDistanceFrom(points,target,pose,tx,ty));
+    }
+    return {target,distance};
+  }
+  function fitOpenAssembly(normal,aspect,tangent) {
+    const set=assemblyPoints();
+    if(set.parts.length<3)return null;
+    const direction=normal.clone().normalize(),tx=tangent*aspect*.90,ty=tangent*.84;
+    const base=fitAssembly(set.parts,direction,tx,ty);
+    // Keep the pot when it is near enough to cost little framing.
+    if(set.tool.length){
+      set.merged||=set.parts.concat(set.tool);
+      const withTool=fitAssembly(set.merged,direction,tx,ty);
+      if(withTool.distance<=base.distance*1.08)return withTool;
+    }
+    return base;
+  }
   function updateCamera() {
     const aspect=Math.max(.3,container.clientWidth/Math.max(1,container.clientHeight));
     camera.fov=aspect<1 && !focusedScreen?43:38;camera.aspect=aspect;camera.updateProjectionMatrix();
@@ -1419,34 +1517,15 @@ export function createRoomScene(container, { onMachine = () => {}, onDisks = () 
       const board_=teardownLevel==='board';
       const priorityBoard=teardownLevel==='open'&&['nes','dos','atari2600'].includes(machine);
       const distance=Math.max(w/(aspect*(board_ ? .91 : .88)),d/(board_ ? .76 : .70))*scale/(2*tangent)*(board_?1:priorityBoard?1.04:1.38);
-      const up=new THREE.Vector3().crossVectors(normal,new THREE.Vector3().crossVectors(worldUp,normal)).normalize();
       // A new framing (board, view or level) starts from the fitted shot.
       const framingKey=machine+':'+teardown.activeView.photo.key+':'+teardownLevel;
       if(framingKey!==zoomKey){zoomKey=framingKey;teardownZoom=desiredZoom=1;}
       desiredTarget.copy(center);
       desiredPosition.copy(desiredTarget).addScaledVector(normal,distance);
-      if(teardownLevel==='open'&&!priorityBoard){
-        // Keep the physical pot in the assembly shot without changing the
-        // close PCB/part shot.
-        const direction=normal.clone().normalize(),right=new THREE.Vector3().crossVectors(up,direction).normalize();
-        const bench=new THREE.Box3();
-        tools.tool.traverse(mesh=>{
-          if(mesh.isMesh)bench.union(new THREE.Box3().setFromObject(mesh));
-        });
-        const grip=bench.getCenter(new THREE.Vector3()),delta=grip.clone().sub(desiredTarget);
-        const horizontal=delta.dot(right);
-        const fit=distance*normal.length(),span=fit*tangent*aspect;
-        if(Math.abs(horizontal)>span*.69)desiredTarget.addScaledVector(right,Math.sign(horizontal)*(Math.abs(horizontal)-span*.69)*.35);
-        let needed=fit;
-        for(const x of [bench.min.x,bench.max.x])for(const y of [bench.min.y,bench.max.y])for(const z of [bench.min.z,bench.max.z]){
-          const v=new THREE.Vector3(x,y,z).sub(desiredTarget),near=v.dot(direction);
-          needed=Math.max(needed,near+Math.abs(v.dot(right))/(tangent*aspect*.86),near+Math.abs(v.dot(up))/(tangent*.81));
-        }
-        // The pot is a convenience, not the subject. In portrait its seat can sit
-        // far from the narrow assembly, so containing every corner of it pushes the
-        // camera out until the machine is tiny. Cap the extra pull-back there; the
-        // target pan above still brings the pot toward the frame edge.
-        desiredPosition.copy(desiredTarget).addScaledVector(direction,needed);
+      if(teardownLevel==='open'){
+        // Fit the real assembly (parked lid and distant pot excluded) in camera space.
+        const fit=fitOpenAssembly(normal,aspect,tangent);
+        if(fit){desiredTarget.copy(fit.target);desiredPosition.copy(fit.target).addScaledVector(normal,fit.distance);}
       }
       return;
     }
@@ -1674,7 +1753,9 @@ export function createRoomScene(container, { onMachine = () => {}, onDisks = () 
     if(!(rect.width>0&&rect.height>0))return null;
     syncPickState();
     pointer.set(x/rect.width*2-1,1-y/rect.height*2);raycaster.setFromCamera(pointer,camera);
-    if(!control&&focusedScreen&&toolRayHit())return null;
+    // A tool directly under the pointer owns the press at room scale too, so a
+    // freshly started machine's keys or joystick padding cannot take it.
+    if(!control&&toolRayHit(event.pointerType==='touch'?{x,y,rect}:null))return null;
     // A tilted cap can cross its own fire button in projection. Preserve that
     // distinct button's target for a second finger, but never steal an already
     // captured stick's drag when it travels across fire.
@@ -1754,6 +1835,7 @@ export function createRoomScene(container, { onMachine = () => {}, onDisks = () 
   }
   pointerControls = createRoomPointerControls(canvas, {
     hit, canDrag: () => !disposed && (!!teardown || !reducedMotion.matches),
+    latchTouchAction: action => action===tools.tool.userData.action,
     protectTargetPress: () => !!teardown,
     canLookOverTarget: () => !disposed && !!teardown,
     onWheel: deltaY => zoomTeardown(deltaY),
@@ -1799,10 +1881,10 @@ export function createRoomScene(container, { onMachine = () => {}, onDisks = () 
     else if(reducedMotion.matches)teardownZoom=desiredZoom;
     else{teardownZoom+=(desiredZoom-teardownZoom)*(1-Math.exp(-12*delta));if(Math.abs(desiredZoom-teardownZoom)<1e-4)teardownZoom=desiredZoom;}
     // PCB inspection allows a larger, still bounded, look-around than the room.
-    lookOffset.copy(basePosition).sub(target).multiplyScalar(teardownZoom).applyAxisAngle(worldUp,-look.x*(teardown?.30:.04));
+    lookOffset.copy(basePosition).sub(target).multiplyScalar(teardownZoom).applyAxisAngle(worldUp,-look.x*(teardown?TEARDOWN_ORBIT_YAW:.04));
     lookRight.crossVectors(worldUp,lookOffset).normalize();
     // Positive pointer Y means look down, matching the horizontal look direction.
-    lookOffset.applyAxisAngle(lookRight,-look.y*(teardown?.20:.025));
+    lookOffset.applyAxisAngle(lookRight,-look.y*(teardown?TEARDOWN_ORBIT_PITCH:.025));
     camera.position.copy(target).add(lookOffset);camera.lookAt(target);
     for(const pivot of joystickPivots){
       const alpha=reducedMotion.matches?1:1-Math.exp(-22*delta);

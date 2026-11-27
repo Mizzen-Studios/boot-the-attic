@@ -33,29 +33,40 @@ test('the PCB camera zooms closer and background drags never close the assembly'
  }
 });
 
-test('NES, IBM PC and Atari 2600 frame the actual mainboard before the tool pot',async()=>{
+test('whole installed hardware stays in the viewport on all seven machines',async()=>{
  const {THREE,environment}=await require('./fixtures/room-scene-harness.cjs')();
- for(const [width,height] of [[390,844],[1440,850]]){
-  const e=environment(width,height,{initialMachine:'gameboy',compact:width<height});
+ for(const [width,height] of [[390,738],[844,390],[1440,850]]){
+  const e=environment(width,height,{initialMachine:'gameboy',compact:width/height<.90});
   try{
-   const camera=e.renderer.camera;
-   for(const id of ['nes','dos','atari2600']){
+   const {scene,camera}=e.renderer;
+   for(const id of ['nes','dos','atari2600','spectrum','c64','atari','gameboy']){
     e.api.setMachine(id);e.step();e.api.setTeardown(true);e.step();
-    const assembly=e.renderer.scene.getObjectByName('teardown-'+id);
-    const key=id==='nes'?'nes-installed':id;
-    let board;
-    assembly.traverseVisible(node=>{
-     if(board||node.name!=='teardown-pcb')return;
-     for(let n=node;n;n=n.parent)if(n.userData.teardownView===key){board=node;break;}
-    });
-    assert.ok(board,'seated mainboard shown: '+id);
-    const bounds=new THREE.Box3().setFromObject(board);
-    const corners=[];
-    for(const x of [bounds.min.x,bounds.max.x])for(const y of [bounds.min.y,bounds.max.y])
-     for(const z of [bounds.min.z,bounds.max.z])corners.push(new THREE.Vector3(x,y,z).project(camera));
-    assert.ok(corners.every(p=>Math.abs(p.x)<1&&Math.abs(p.y)<1),'mainboard is within view: '+id);
-    const xs=corners.map(p=>p.x);
-    assert.ok(Math.max(...xs)-Math.min(...xs)>(id==='dos'?.44:.9),'mainboard is not a thumbnail: '+id);
+    const assembly=scene.getObjectByName('teardown-'+id);
+    const lid=assembly.getObjectByName('teardown-lifted-shell');
+    let seen=0,minX=1,maxX=-1;
+    const inspect=o=>{
+     if(!o.visible)return;
+     if(o===lid){
+      // A parked empty cover is not required, but its mounted PCBs are.
+      for(const n of lid.children)if(n.userData.teardownView)inspect(n);
+      if(id==='spectrum')inspect(lid.getObjectByName('spectrum-keyboard-membrane'));
+      return;
+     }
+     const materials=Array.isArray(o.material)?o.material:[o.material];
+     if(o.isMesh&&materials.some(m=>m?.visible!==false&&(!m?.transparent||m.opacity>.01))){
+      if(o.isInstancedMesh)o.computeBoundingBox();else if(!o.geometry.boundingBox)o.geometry.computeBoundingBox();
+      const b=o.isInstancedMesh?o.boundingBox:o.geometry.boundingBox;
+      for(const x of [b.min.x,b.max.x])for(const y of [b.min.y,b.max.y])for(const z of [b.min.z,b.max.z]){
+       const p=new THREE.Vector3(x,y,z).applyMatrix4(o.matrixWorld).project(camera);
+       assert.ok(Math.abs(p.x)<=1.001&&Math.abs(p.y)<=1.001,width+'x'+height+' '+id+': '+o.name+' '+p.x+','+p.y);
+       seen++;minX=Math.min(minX,p.x);maxX=Math.max(maxX,p.x);
+      }
+     }
+     for(const child of o.children)inspect(child);
+    };
+    inspect(assembly);
+    if(id==='dos'){assert.equal(lid.visible,false,'the parked empty cover cannot occlude the fitted hardware');inspect(scene.getObjectByName('dos-keyboard'));}
+    assert.ok(seen>30&&maxX-minX>.55,'assembly occupies useful screen width: '+id);
     e.api.setTeardown(false);e.step();
    }
   }finally{e.api.dispose();}

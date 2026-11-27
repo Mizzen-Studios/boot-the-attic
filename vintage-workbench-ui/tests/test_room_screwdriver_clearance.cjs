@@ -11,8 +11,10 @@ test('a visible, seated tool pot opens and closes each assembly on its first pre
   try{
    const world=e.renderer.scene,tool=world.getObjectByName('teardown-tool-pot');
    const bundle=world.getObjectByName('teardown-tools'),canvas=e.renderer.domElement.listeners;
+   const seat=bundle.position.toArray();
    for(const id of machines){
     e.api.setMachine(id);e.step();
+    assert.deepEqual(bundle.position.toArray(),seat,'selecting '+id+' must not move the closed tool target');
     for(const phase of ['closed','open']){
      const label=`${w}×${h} ${id} ${phase}`;
      const tabletop=w/h<.9?new THREE.Box3().setFromObject(world.getObjectByName('portrait-vintage-tabletop')):
@@ -28,8 +30,11 @@ test('a visible, seated tool pot opens and closes each assembly on its first pre
      const point=solidTarget(THREE,world,e.renderer.camera,tool,w,h);
      // A detail-first camera may intentionally crop the pot in these three
      // teardown views. Closed views must still admit the very first pot tap.
-     if(!point&&phase==='open'&&['nes','dos','atari2600'].includes(id)){
-      e.api.setTeardown(false);e.step();continue;
+     if(!point&&phase==='open'){
+      const event={clientX:6,clientY:6,button:0,buttons:1,pointerId:3,pointerType:'touch',isPrimary:true,detail:1,preventDefault(){this.defaultPrevented=true;},stopImmediatePropagation(){}};
+      canvas.pointerdown(event);canvas.pointerup({...event,buttons:0});canvas.click({...event,buttons:0});
+      assert.equal(state,null,label+': background can dismiss a shot that excludes the pot');
+      e.step();continue;
      }
      assert.ok(point,label+': pot or a handle is a directly visible solid target');
      const event={clientX:point.x,clientY:point.y,button:0,buttons:1,pointerId:3,pointerType:'touch',

@@ -139,3 +139,34 @@ test('normal implicit touch capture release does not discard a component tap',()
  assert.equal(f.click(finger).defaultPrevented,true,'premature capture loss cancels the hit');
  assert.equal(picked.length,1);
 });
+
+test('tool touch retains the pressed action through a camera reset and does not double-fire',()=>{
+ let calls=0, hit;
+ const action=()=>calls++;
+ hit=action;
+ const f=fixture({hit:()=>hit,latchTouchAction:candidate=>candidate===action});
+ const at={pointerId:11,clientX:40,clientY:45};
+ f.down(at);
+ f.controls.cancel();
+ hit=null; // pose moved before the browser synthesized click
+ f.canvasEvent('pointerup',at);
+ assert.equal(calls,1);
+ assert.equal(f.click(at).defaultPrevented,true);
+ assert.equal(calls,1);
+});
+
+test('dragging, cancellation and Escape never open the latched tool',()=>{
+ let calls=0;
+ const action=()=>calls++;
+ const f=fixture({hit:()=>action,latchTouchAction:()=>true});
+ for(const abort of ['move','cancel','escape']){
+  const at={pointerId:12,clientX:40,clientY:45};
+  f.down(at);
+  if(abort==='move')f.canvasEvent('pointermove',{...at,clientX:80});
+  if(abort==='cancel')f.canvasEvent('pointercancel',at);
+  if(abort==='escape')f.document.run('keydown',makeEvent({key:'Escape'}));
+  f.canvasEvent('pointerup',at);
+  f.click(at);
+  assert.equal(calls,0,abort);
+ }
+});
