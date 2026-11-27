@@ -6005,7 +6005,7 @@
     "vintage-workbench-ui/tests/test_atari_rf_b_browser.cjs": "913fc7450e467bcd393261ee7a508e3d13ecee70a055916a1bb8ab9ba1b5c774",
     "vintage-workbench-ui/tests/test_browser_atari2600.mjs": "f457c7283e5d9d29c986fc407076eb95f4d552e211d70bc16b5b45fa7c441919",
     "vintage-workbench-ui/tests/test_browser_atari2600_compiler.mjs": "0ba75c5b1c12e4bc03dd566afdf824b973ed56a91f30e9bc0e7c6654a368b903",
-    "vintage-workbench-ui/tests/test_browser_atari800.mjs": "74814877727b4b3e6c84ce2938948ca099204d92d60a3bbb3c58ee3c2a6e729e",
+    "vintage-workbench-ui/tests/test_browser_atari800.mjs": "4383aed2bf16a8b21948d140b71fa23d11d347e5014bf79c91ca0c21e540523f",
     "vintage-workbench-ui/tests/test_browser_c64.mjs": "2fdf6950c3a0f50ba6a665392942d2ad3593530512414186c4f01480ae256d83",
     "vintage-workbench-ui/tests/test_browser_c64_compiler.mjs": "fdf46df82b41b4d14934fec6751d81a86e2b2666525f06084e0ca8ed3bc0e5fd",
     "vintage-workbench-ui/tests/test_browser_cc65.mjs": "a8ff6f46d42c6d9287d137c1d70e3ae3ffe21617723e35618fd01e8b510d891c",
