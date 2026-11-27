@@ -246,6 +246,12 @@ async function runPortraitTouch(browser, origin) {
     await page.keyboard.press('Escape');
     await page.locator('#ideCommandQuery').waitFor({ state: 'hidden', timeout: 5000 });
     assert.equal(await palette.getAttribute('data-vv-fit'),null);
+    await commandsButton.tap();
+    const fileOption=page.locator('#ideCommandList [role="option"]').first();
+    await assertTouchTarget(fileOption,'touch: file search result');
+    await fileOption.tap();
+    await palette.waitFor({state:'hidden'});
+
     await page.evaluate(()=>{delete window.visualViewport;});
     console.log('PASS touch-only Commands discovery, 44px target and browser focus');
 
@@ -469,6 +475,19 @@ async function main() {
     assert.match(await editor.getAttribute('aria-label'),/garden.asm/i);
     await page.keyboard.press('Control+Shift+p');
     assert.equal(await page.locator('#idePaletteLabel').textContent(),'RUN A COMMAND');
+    assert.equal(await query.getAttribute('role'),'combobox');
+    const activeOption=()=>query.getAttribute('aria-activedescendant');
+    const firstOption=await activeOption();
+    assert.ok(firstOption);
+    await page.keyboard.press('ArrowDown');
+    assert.notEqual(await activeOption(),firstOption);
+    assert.equal(await activeId(),'ideCommandQuery');
+    await page.keyboard.press('ArrowUp');
+    assert.equal(await activeOption(),firstOption);
+    const selected=page.locator('#ideCommandList [role="option"][aria-selected="true"]');
+    assert.equal(await selected.count(),1);
+    assert.equal(await selected.getAttribute('id'),firstOption);
+
     await page.keyboard.press('Escape');
     assert.equal(await activeId(),'source');
     console.log('PASS real Quick Open, fuzzy match, separate command palette and focus return');

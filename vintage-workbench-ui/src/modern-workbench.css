@@ -48,7 +48,7 @@
 .modern-workbench .ide-support-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:8px}.modern-workbench #kiroPanel h3{font-size:17px}.modern-workbench #kiroPanel h3 small{font-size:9px;color:#c7b4e9}.modern-workbench #kiroPanel textarea,.modern-workbench #kiroPanel select,.modern-workbench #kiroToken{background:#131a25;border-color:#5a6780;color:var(--ide-text);font-size:12px}.modern-workbench #kiroPanel details{border-color:#44516a;padding:9px}.modern-workbench #kiroStatus{background:#2d3142;border-left-color:#c5aff0}.modern-workbench #kiroPanel button,.modern-workbench .creation-guide button{font-size:11px;min-height:36px}.modern-workbench #kiroPanel label{font-size:11px}.modern-workbench .kiro-compare{grid-template-columns:1fr}.modern-workbench .kiro-note{opacity:1;color:#b6c1d4}.modern-workbench .creation-guide-heading{align-items:flex-start}.modern-workbench .creation-guide-heading strong,.modern-workbench .creation-guide [aria-current=step]{color:#e9d29f}.modern-workbench #kiroPanel a{color:#c6b8f1}
 .ide-statusbar{grid-column:1/-1;grid-row:3;display:flex;gap:18px;align-items:center;min-width:0;background:#273850;color:#dbe7fa;padding:0 12px;font:10px/1.4 system-ui,sans-serif;overflow:auto;white-space:nowrap}.ide-statusbar #ideRuntimeState{font-weight:650}.ide-statusbar #ideCaret{margin-left:auto;font-size:10px;min-height:24px;padding:2px 5px;border:0;background:transparent;color:#e2edfc}.ide-statusbar>span:last-child{font-size:9px;letter-spacing:.06em}
 .immersive-room .modern-workbench>#status{grid-column:1/-1;grid-row:4;min-height:32px;margin:0;padding:7px 12px;border-top:1px solid var(--ide-edge);background:#171e28;color:#c9d3e5;font:11px/1.45 system-ui,sans-serif;max-height:58px;overflow:auto}
-.ide-commands{position:absolute;z-index:10;left:15%;right:15%;top:46px;max-height:calc(100% - 58px);overflow:auto;background:#242e3e;border:1px solid #7c90af;border-radius:6px;padding:12px;box-shadow:0 16px 36px #0009}.ide-commands>div:first-child{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}.ide-commands label{font-size:10px;letter-spacing:.08em}.ide-commands>input{width:100%}.ide-commands #ideCommandList{display:flex;flex-direction:column;gap:3px;margin-top:8px}.ide-commands #ideCommandList button{text-align:left;min-height:36px;border-color:transparent}.ide-commands p{font-size:11px;color:#d3deef;margin:8px 0 0}
+.ide-commands{position:absolute;z-index:10;left:15%;right:15%;top:46px;max-height:calc(100% - 58px);overflow:auto;background:#242e3e;border:1px solid #7c90af;border-radius:6px;padding:12px;box-shadow:0 16px 36px #0009}.ide-commands>div:first-child{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}.ide-commands label{font-size:10px;letter-spacing:.08em}.ide-commands>input{width:100%}.ide-commands #ideCommandList{display:flex;flex-direction:column;gap:3px;margin-top:8px}.ide-commands #ideCommandList [role=option]{text-align:left;min-height:44px;display:flex;align-items:center;padding:6px 10px;border:1px solid transparent;border-radius:4px;cursor:pointer;color:var(--ide-text)}.ide-commands p{font-size:11px;color:#d3deef;margin:8px 0 0}
 .ide-sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;clip-path:inset(50%);overflow:hidden;white-space:nowrap;border:0}
 .modern-workbench.explorer-hidden:not(.ide-compact)>.ide-explorer{display:none}.immersive-room .modern-workbench.explorer-hidden:not(.ide-compact){grid-template-columns:var(--ide-rail-width,56px) minmax(0,1fr)}.modern-workbench.explorer-hidden:not(.ide-compact)>.ide-workspace{grid-column:2}.immersive-room .modern-workbench.explorer-hidden:not(.ide-compact):is(.kiro-open,.creation-guide-open){grid-template-columns:var(--ide-rail-width,56px) minmax(220px,1fr) 330px}.immersive-room .modern-workbench.explorer-hidden:not(.ide-compact)>:is(#kiroPanel,.creation-guide){grid-column:3}
 /* Width follows the editor plane or its explicit readable fallback, not the
@@ -63,10 +63,12 @@
 .modern-workbench.ide-compact .ide-toolbar{padding:5px 7px;gap:5px;min-height:calc(var(--ide-tap) + 10px)}.modern-workbench.ide-compact .ide-toolbar button{min-height:var(--ide-tap);font-size:12px}.modern-workbench.ide-compact .ide-edit-tools{min-height:var(--ide-tap)}.modern-workbench.ide-compact .ide-edit-tools button{min-height:36px;font-size:11px}.modern-workbench.ide-compact .ide-edit-tools>span{display:none}.modern-workbench.ide-compact .editor-bar{min-height:32px;font-size:11px;gap:8px}.modern-workbench.ide-compact .editor-bar span:nth-child(2){display:none}
 .immersive-room .modern-workbench.ide-compact #source{min-height:var(--ide-code-min);height:100%;font:16px/1.6 ui-monospace,SFMono-Regular,Consolas,monospace;padding:10px}.modern-workbench.ide-compact .ide-code{min-height:var(--ide-code-min)}.modern-workbench.ide-compact .ide-code>pre{font-size:16px;padding-top:10px;width:42px;flex-basis:42px}.modern-workbench.ide-compact :is(.ide-find,.ide-go) input{font-size:16px}.modern-workbench.ide-compact :is(.ide-find,.ide-go) button{min-height:var(--ide-tap)}.modern-workbench.ide-compact :is(.ide-explorer,#kiroPanel,.creation-guide) button{min-height:var(--ide-tap)}.modern-workbench.ide-compact :is(.ide-explorer,#kiroPanel) input:not([type=checkbox]),.modern-workbench.ide-compact #kiroPanel textarea,.modern-workbench.ide-compact select{font-size:16px}.modern-workbench.ide-compact .ide-commands{left:6px;right:6px;top:48px}.modern-workbench.ide-compact .ide-commands input{font-size:16px}.modern-workbench.ide-compact .ide-commands button{min-height:44px}
 .modern-workbench .ide-palette-modes{display:flex;gap:4px;margin:0 0 8px}
-.modern-workbench .ide-palette-modes button{flex:1 1 0;min-height:36px;font-size:12px}
+.modern-workbench .ide-palette-modes button{flex:1 1 0;min-height:44px;font-size:12px}
 .modern-workbench .ide-palette-modes button[aria-pressed=true]{background:#b4cffa;border-color:#b4cffa;color:#162339;font-weight:650}
 .modern-workbench .ide-palette-modes button[aria-pressed=true]:hover:not(:disabled){background:#d1e2ff;color:#162339}
-.modern-workbench .ide-commands #ideCommandList button[aria-current=true]{background:#35445a;border-color:#a8c6f7;color:#fff}
+.modern-workbench .ide-commands #ideCommandList [role=option][aria-selected=true]{background:#35445a;border-color:#a8c6f7;color:#fff;box-shadow:inset 3px 0 #a8c6f7}
+.modern-workbench .ide-commands #ideCommandList [role=option]:hover:not([aria-disabled=true]):not([aria-selected=true]){background:#2c3a4f}
+.modern-workbench .ide-commands #ideCommandList [role=option][aria-disabled=true]{opacity:.45;cursor:default}
 .modern-workbench [hidden]{display:none!important}
 @media(prefers-reduced-motion:reduce){.modern-workbench *{scroll-behavior:auto}}
 
@@ -127,11 +129,11 @@ body.readable-screens .modern-workbench .ide-code>pre,body.flat-room .modern-wor
 .modern-workbench .ide-commands>*{flex:none;min-width:0}
 .modern-workbench .ide-commands .ide-commands-head{gap:8px;flex-wrap:nowrap}
 .modern-workbench .ide-commands .ide-commands-head label{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.modern-workbench .ide-commands .ide-commands-head button{flex:none;min-width:64px;position:relative;z-index:1}
+.modern-workbench .ide-commands .ide-commands-head button{flex:none;min-width:64px;min-height:44px;position:relative;z-index:1}
 .modern-workbench .ide-commands #ideCommandList{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;scroll-padding-block:4px}
-.modern-workbench .ide-commands #ideCommandList button{flex:none;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.modern-workbench .ide-commands #ideCommandList [role=option]{flex:none;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:block;line-height:30px}
 .modern-workbench .ide-commands #ideCommandStatus{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.modern-workbench .ide-commands>input{font-size:16px;min-height:40px;scroll-margin-block:8px}
+.modern-workbench .ide-commands>input{font-size:16px;min-height:44px;scroll-margin-block:8px}
 .modern-workbench.ide-compact .ide-commands{max-height:calc(100% - 52px)}
 @supports(height:1dvh){.modern-workbench.ide-compact .ide-commands{max-height:min(calc(100% - 52px),calc(100dvh - 60px))}}
 /* Short viewports (landscape phones, or portrait with the keyboard open):
@@ -145,7 +147,7 @@ body.readable-screens .modern-workbench .ide-code>pre,body.flat-room .modern-wor
  .modern-workbench .ide-commands .ide-palette-modes button{min-height:44px}
  .modern-workbench .ide-commands>input{min-height:44px;padding:5px 7px}
  .modern-workbench .ide-commands #ideCommandList{margin-top:4px;min-height:44px}
- .modern-workbench.ide-compact .ide-commands #ideCommandList button{min-height:44px}
+ .modern-workbench.ide-compact .ide-commands #ideCommandList [role=option]{min-height:44px}
  .modern-workbench .ide-commands #ideCommandStatus{margin:4px 0 0}
 }
 @media(max-height:480px) and (orientation:landscape){.modern-workbench .ide-commands #ideCommandStatus:empty{display:none}}

@@ -311,9 +311,29 @@ export function createModernWorkbench({ onScmOpen=()=>{},document: doc = documen
     };
     fitPaletteToVisualViewport();
   }
+  // Editable combobox: DOM focus stays in #ideCommandQuery; the selected option
+  // is exposed through aria-activedescendant. Option ids derive from the item's
+  // identity (file id or command position), so they survive filtering.
+  let selectedOptionId = null;
+  const isDisabledOption = option => option.getAttribute('aria-disabled') === 'true';
+  const paletteOptions = () => [...$('ideCommandList').children];
+  const enabledOptions = () => paletteOptions().filter(option => !isDisabledOption(option));
+  function selectOption(option, scroll = true) {
+    const query = $('ideCommandQuery');
+    selectedOptionId = option ? option.id : null;
+    for (const item of paletteOptions()) item.setAttribute('aria-selected', String(item === option));
+    if (option) { query.setAttribute('aria-activedescendant', option.id); if (scroll) option.scrollIntoView?.({block: 'nearest'}); }
+    else query.removeAttribute('aria-activedescendant');
+  }
+  function moveOption(step) {
+    const options = enabledOptions(); if (!options.length) return;
+    const at = options.findIndex(option => option.id === selectedOptionId);
+    selectOption(options[at < 0 ? (step > 0 ? 0 : options.length - 1) : (at + step + options.length) % options.length]);
+  }
   function closeCommands(restore = true) {
     vvDetach?.(); clearPaletteFit();
     $('ideCommands').hidden = true; $('ideCommandsToggle').setAttribute('aria-expanded', 'false');
+    $('ideCommandQuery').setAttribute('aria-expanded', 'false'); $('ideCommandQuery').removeAttribute('aria-activedescendant'); selectedOptionId = null;
     if (restore) (commandReturn?.isConnected && !commandReturn.disabled ? commandReturn : source).focus();
     paletteMode = 'commands';
   }
@@ -321,44 +341,43 @@ export function createModernWorkbench({ onScmOpen=()=>{},document: doc = documen
     const query = $('ideCommandQuery').value.toLowerCase().trim(), quick = paletteMode === 'files';
     // Quick Open reuses this list. Selecting a file only opens it through the
     // workspace API; it never edits source or touches clipboard/auth/navigation.
+    const all = snapshot().files || [];
     const commands = quick
-      ? quickOpenMatches(snapshot().files, query).map(file => [file.path, () => openWorkspaceFile(file.id)])
-      : commandItems.filter(([label]) => label.toLowerCase().includes(query));
-    const signature = JSON.stringify([paletteMode, commands.map(([label]) => label)]);
+      ? quickOpenMatches(all, query).map(file => {
+        const id = 'ideOpt-file-' + [...String(file.id)].map(c=>c.codePointAt(0).toString(16)).join('-');
+        return [file.path, () => openWorkspaceFile(file.id), undefined, id];
+      })
+      : commandItems.map(([label, run, disabledId], index) => [label, run, disabledId, 'ideOpt-cmd-' + index]).filter(([label]) => label.toLowerCase().includes(query));
+    const signature = JSON.stringify([paletteMode, commands.map(([label,, , id]) => [id, label])]);
     if (signature !== commandSignature) {
       commandSignature = signature;
-      $('ideCommandList').replaceChildren(...commands.map(([label, run]) => {
-        const button = doc.createElement('button'); button.textContent = label;
-        button.addEventListener('click', () => { if (button.disabled) return; closeCommands(); run(); }); return button;
+      $('ideCommandList').replaceChildren(...commands.map(([label, run,, id]) => {
+        const option = doc.createElement('div'); option.id = id; option.setAttribute('role', 'option'); option.setAttribute('aria-selected', 'false'); option.textContent = label;
+        option.addEventListener('click', () => { if (isDisabledOption(option) || $('ideCommands').hidden) return; closeCommands(); run(); }); return option;
       }));
     }
-    [...$('ideCommandList').children].forEach((button, index) => {
-      const disabledId = commands[index][2]; button.disabled = !!disabledId && $(disabledId).disabled;
-      if (button.disabled && doc.activeElement === button) $('ideCommandQuery').focus();
+    paletteOptions().forEach((option, index) => {
+      const disabledId = commands[index][2];
+      if (!!disabledId && $(disabledId).disabled) option.setAttribute('aria-disabled', 'true'); else option.removeAttribute('aria-disabled');
     });
-    // Enter always runs the marked item: the focused one, else the first enabled one.
-    const items = [...$('ideCommandList').children], focused = items.find(button => button === doc.activeElement && !button.disabled);
-    markActiveCommand(focused || items.find(button => !button.disabled));
-    setText('ideCommandStatus', quick
-      ? (commands.length ? `${commands.length} file${commands.length === 1 ? '' : 's'}. Enter opens the selected file, Down arrow to choose, Escape to close.` : 'No matching files.')
-      : (commands.length ? `${commands.length} commands. Enter runs the selected command, Down arrow to choose, Escape to close.` : 'No matching commands.'));
-  }
-  function markActiveCommand(target) {
-    for (const button of $('ideCommandList').children) {
-      if (button === target) button.setAttribute('aria-current', 'true'); else button.removeAttribute('aria-current');
-    }
+    // Keep the user's selection while it stays enabled; otherwise select the first enabled option.
+    const options = enabledOptions();
+    selectOption(options.find(option => option.id === selectedOptionId) || options[0], false);
+    setText('ideCommandStatus', commands.length
+      ? `${commands.length} ${quick ? 'file' : 'command'}${commands.length === 1 ? '' : 's'}. Up and Down choose, Enter ${quick ? 'opens' : 'runs'}, Escape closes.`
+      : quick ? 'No matching files.' : 'No matching commands.');
   }
   function openCommands(mode = 'commands', keepQuery = false) {
     const switching = !$('ideCommands').hidden && commandReturn;
     const previousQuery = keepQuery ? $('ideCommandQuery').value : '';
-    paletteMode = mode === 'files' ? 'files' : 'commands'; commandSignature = null;
+    paletteMode = mode === 'files' ? 'files' : 'commands'; commandSignature = null; selectedOptionId = null;
     const openingFile=paletteMode==='files';
     setText('idePaletteLabel',openingFile?'OPEN A FILE':'RUN A COMMAND');
     $('ideCommandQuery').setAttribute('placeholder',openingFile?'Find a workspace file… (type > for commands)':'Find a workbench command…');
     $('ideCommands').setAttribute('aria-label',openingFile?'Open a workspace file':'Workbench commands');
     $('ideModeFiles').setAttribute('aria-pressed', String(openingFile)); $('ideModeCommands').setAttribute('aria-pressed', String(!openingFile));
     if (!switching) commandReturn = doc.activeElement;
-    root.scrollTop = 0; $('ideCommands').hidden = false; $('ideCommandsToggle').setAttribute('aria-expanded', 'true'); $('ideCommandQuery').value = previousQuery; renderCommands(); if (compact) attachPaletteFit(); $('ideCommandQuery').focus(); }
+    root.scrollTop = 0; $('ideCommands').hidden = false; $('ideCommandsToggle').setAttribute('aria-expanded', 'true'); $('ideCommandQuery').setAttribute('aria-expanded', 'true'); $('ideCommandQuery').value = previousQuery; renderCommands(); if (compact) attachPaletteFit(); $('ideCommandQuery').focus(); }
   function refresh() {
     const state = snapshot(), project = state.project, built = state.build;
     setText('ideFileName', $('sourceLabel').textContent); $('ideMachine').value = project.machineId;
@@ -422,22 +441,18 @@ export function createModernWorkbench({ onScmOpen=()=>{},document: doc = documen
   $('ideCommandQuery').addEventListener('input', () => {
     const input = $('ideCommandQuery');
     if (paletteMode === 'files' && input.value.startsWith('>')) { input.value = input.value.slice(1).trimStart(); openCommands('commands', true); return; }
-    renderCommands();
+    selectedOptionId = null; renderCommands();
   });
-  $('ideCommandList').addEventListener('focusin', event => { if (event.target.parentElement === $('ideCommandList') && !event.target.disabled) markActiveCommand(event.target); });
-  $('ideCommandQuery').addEventListener('focus', () => { const first = [...$('ideCommandList').children].find(button => !button.disabled); markActiveCommand(first); });
+  // Keep real focus in the query when pointer/tap lands on the list; click still chooses one item.
+  $('ideCommandList').addEventListener('mousedown', event => event.preventDefault());
   $('ideCommandQuery').addEventListener('keydown', event => {
-    if (event.isComposing || !['Enter', 'ArrowDown'].includes(event.key)) return;
-    const first = [...$('ideCommandList').children].find(button => !button.disabled);
-    if (!first) return; event.preventDefault(); event.key === 'Enter' ? first.click() : first.focus();
-  });
-  $('ideCommandList').addEventListener('keydown', event => {
-    if (event.isComposing || !['ArrowDown', 'ArrowUp', 'Home', 'End'].includes(event.key)) return;
-    const buttons = [...$('ideCommandList').children].filter(button => !button.disabled), index = buttons.indexOf(event.target);
-    if (index < 0) return;
-    event.preventDefault(); event.stopPropagation();
-    if (event.key === 'ArrowUp' && index === 0) { $('ideCommandQuery').focus(); return; }
-    buttons[event.key === 'Home' ? 0 : event.key === 'End' ? buttons.length - 1 : Math.max(0, Math.min(buttons.length - 1, index + (event.key === 'ArrowDown' ? 1 : -1)))].focus();
+    // IME composition (keyCode 229) and modified keys stay native.
+    if (event.isComposing || event.keyCode === 229 || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+    if (event.key === 'ArrowDown' || event.key === 'ArrowUp') { event.preventDefault(); moveOption(event.key === 'ArrowDown' ? 1 : -1); return; }
+    if (event.key !== 'Enter') return;
+    event.preventDefault();
+    if (event.repeat) return;
+    paletteOptions().find(option => option.id === selectedOptionId)?.click();
   });
   for(const editor of [primarySource,secondarySource]){
     editor.addEventListener('scroll',()=>{$(editor===secondarySource?'ideSecondaryLines':'ideLineNumbers').scrollTop=editor.scrollTop;});
