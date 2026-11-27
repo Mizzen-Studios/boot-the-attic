@@ -407,6 +407,19 @@ export function createModernWorkbench({ onScmOpen=()=>{},document: doc = documen
   // inputs (account pairing, prompts, find fields) keep their native shortcuts.
   const quickOpenTarget = target => target === primarySource || target === secondarySource || target === $('ideCommandQuery') ||
     !target?.closest?.('input,textarea,select,[contenteditable],dialog');
+  // Sidebar/panel shortcuts are narrower: editors and plain workbench chrome only.
+  // Never the emulator surface, any text field (auth, prompts, find, palette), or IME.
+  const sidebarTarget = target => target === primarySource || target === secondarySource ||
+    !target?.closest?.('input,textarea,select,[contenteditable],dialog,canvas,iframe,[role="application"],[data-emulator],#emulator,.emulator');
+  const explorerForeground = () => filesVisible && !root.classList.contains('search-open') && !root.classList.contains('run-open') && !root.classList.contains('scm-open') && (!compact || root.classList.contains('files-peek'));
+  function showExplorer() { if (explorerForeground()) $('projectName').focus(); else { filesVisible = false; toggleFiles(); } }
+  function showScm() { if (root.classList.contains('scm-open') && !$('scmPanel').hidden && (!compact || root.classList.contains('files-peek'))) $('scmHeading').focus(); else openScm(); }
+  // Visible equivalents already exist as these buttons; advertise the keys on them.
+  for (const [id, keys, hint] of [['ideFilesToggle','Control+B Meta+B','Ctrl/Command+B'], ['ideFindToggle','Control+Shift+F Meta+Shift+F','Ctrl/Command+Shift+F'], ['ideScmToggle','Control+Shift+G Meta+Shift+G','Ctrl/Command+Shift+G'], ['ideOutputToggle','Control+Shift+U Meta+Shift+U','Ctrl/Command+Shift+U']]) {
+    const button = $(id); if (!button) continue;
+    button.setAttribute('aria-keyshortcuts', keys);
+    const title = button.getAttribute('title'); if (!title?.includes(hint)) button.setAttribute('title', `${title ? title + ' ' : ''}(${hint} in the editor)`);
+  }
   root.addEventListener('keydown', event => {
     if (event.isComposing || event.defaultPrevented) return;
     const key = event.key || event.code, modifier = event.ctrlKey || event.metaKey;
@@ -433,8 +446,13 @@ export function createModernWorkbench({ onScmOpen=()=>{},document: doc = documen
     if (lower === 's') action = () => $('saveBtn').click();
     else if (lower === 'p' && event.shiftKey) action = () => openCommands();
     else if (lower === 'p' && quickOpenTarget(event.target)) action = () => openCommands('files');
-    else if (inSource && lower === 'f') action = openFind;
-    else if (inSource && lower === 'g') action = openGo;
+    else if (lower === 'b' && !event.shiftKey && !event.repeat && sidebarTarget(event.target)) action = toggleFiles;
+    else if (lower === 'e' && event.shiftKey && !event.repeat && sidebarTarget(event.target)) action = showExplorer;
+    else if (lower === 'f' && event.shiftKey && !event.repeat && sidebarTarget(event.target)) action = openFind;
+    else if (lower === 'g' && event.shiftKey && !event.repeat && sidebarTarget(event.target)) action = showScm;
+    else if (lower === 'u' && event.shiftKey && !event.repeat && sidebarTarget(event.target)) action = () => setOutput(!outputIsVisible(), true);
+    else if (inSource && lower === 'f' && !event.shiftKey) action = openFind;
+    else if (inSource && lower === 'g' && !event.shiftKey) action = openGo;
     else if (inSource && lower === 'z') action = () => travel(event.shiftKey ? 1 : -1);
     else if (inSource && lower === 'y') action = () => travel(1);
     else if (inSource && key === ']') action = () => indent();

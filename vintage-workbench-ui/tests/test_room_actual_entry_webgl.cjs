@@ -223,6 +223,11 @@ async function runPortraitTouch(browser, origin) {
     await commandsButton.tap();
     await page.locator('#ideCommandQuery').waitFor({ state: 'visible', timeout: 5000 });
     assert.equal(await page.locator('#idePaletteLabel').textContent(), 'OPEN A FILE');
+    for(const [name,value] of [['autocapitalize','none'],['autocorrect','off'],['spellcheck','false']]){
+      assert.equal(await page.locator('#ideCommandQuery').getAttribute(name),value);
+    }
+    await assertTouchTarget(page.locator('#ideCommandsClose'), 'touch: palette close');
+
     await assertTouchTarget(page.locator('#ideModeCommands'), 'touch: Commands mode');
     await page.locator('#ideModeCommands').tap();
     assert.equal(await page.locator('#idePaletteLabel').textContent(), 'RUN A COMMAND');
@@ -475,6 +480,22 @@ async function main() {
       await page.waitForFunction(v => Number(document.activeElement?.getAttribute('aria-valuenow')) < v, grown, { timeout: 5000 });
       assert.equal(await splitter.evaluate(el => el === document.activeElement), true, 'splitter keeps focus while resizing');
       console.log('PASS keyboard sidebar resize keeps focus');
+      await page.locator('#source').focus();
+      await page.keyboard.press('Control+Shift+U');
+      assert.equal(await page.locator('#ideOutputToggle').getAttribute('aria-expanded'),'true');
+      await page.keyboard.press('Control+Shift+U');
+      assert.equal(await page.locator('#ideOutputToggle').getAttribute('aria-expanded'),'false');
+      await page.keyboard.press('Control+Shift+G');
+      assert.equal(await page.locator('#ideScmToggle').getAttribute('aria-expanded'),'true');
+      await page.keyboard.press('Control+Shift+E');
+      assert.equal(await page.locator('#ideFilesToggle').getAttribute('aria-expanded'),'true');
+      await page.locator('#source').focus();
+      await page.keyboard.press('Control+B');
+      assert.equal(await page.locator('#ideFilesToggle').getAttribute('aria-expanded'),'false');
+      await page.keyboard.press('Control+Shift+F');
+      await page.locator('#ideFind').waitFor({state:'visible'});
+      console.log('PASS scoped desktop shortcuts for Output, SCM, Explorer and Find');
+
     }
 
 
