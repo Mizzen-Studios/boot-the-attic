@@ -190,6 +190,27 @@ test('mouse screwdriver press survives a changed hit target and does not double-
   assert.equal(m.calls(), 1);
 });
 
+test('mouse screwdriver latches when canDrag and canBackgroundTap are both false', () => {
+  const m = mouseLatch({ canDrag: () => false, canBackgroundTap: () => false });
+  m.f.down(m.at);
+  m.setHit(() => assert.fail('other object must not open'));
+  m.f.canvasEvent('pointerup', { ...m.at, buttons: 0 });
+  assert.equal(m.calls(), 1);
+  assert.equal(m.f.click(m.at).defaultPrevented, true);
+  assert.equal(m.calls(), 1);
+});
+
+test('ordinary mouse targets with gestures off keep click semantics', () => {
+  let calls = 0;
+  const f = fixture({ canDrag: () => false, canBackgroundTap: () => false, hit: () => () => calls++, latchTouchAction: () => false });
+  const at = { pointerId: 1, pointerType: 'mouse', clientX: 40, clientY: 45 };
+  f.down(at);
+  f.canvasEvent('pointerup', { ...at, buttons: 0 });
+  assert.equal(calls, 0);
+  f.click(at);
+  assert.equal(calls, 1);
+});
+
 test('ordinary mouse targets keep click semantics', () => {
   let calls = 0;
   const f = fixture({ hit: () => () => calls++, latchTouchAction: () => false });

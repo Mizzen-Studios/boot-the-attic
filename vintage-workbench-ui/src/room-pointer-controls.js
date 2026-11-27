@@ -87,9 +87,10 @@ export function createRoomPointerControls(canvas, {
     if (keyPointers.size || !primary(event)) return;
     const gestureAllowed=canDrag()||canBackgroundTap();
     const directTouch=(event.pointerType==='touch'||event.pointerType==='pen');
-    if(!gestureAllowed&&!directTouch)return;
-    let overTarget = false;
     const pressed = hit(event);
+    // With gestures off, only an opted-in mouse action may proceed (to latch).
+    if(!gestureAllowed&&!directTouch&&!(pressed&&!protectTargetPress()&&latchTouchAction(pressed)))return;
+    let overTarget = false;
     if (pressed) {
       if (protectTargetPress()) {
         targetPress = {id: event.pointerId, x: event.clientX, y: event.clientY, dragged: false, released: false};
