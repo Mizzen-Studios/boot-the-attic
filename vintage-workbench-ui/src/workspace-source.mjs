@@ -58,8 +58,9 @@ export function workspaceBuildCurrent(build, project, mainPath) {
   if(!build || build.source===null)return false;
   try{return build.workspaceIdentity ? build.workspaceIdentity===prepareWorkspaceBuild(project,mainPath).identity : build.source===project.source;}catch{return false;}
 }
+const assemblerLocationPattern=()=>/(?<![\w.\/\\-])(?:main\.asm|PROGRAM\.ASM)(?::(\d+)|\((\d+)\))/gi;
 export function mapWorkspaceDiagnostics(value, lineMap=[]) {
-  return String(value).replace(/(?:main\.asm|PROGRAM\.ASM)(?::(\d+)|\((\d+)\))/gi,(whole,colon,parenthesis)=>{
+  return String(value).replace(assemblerLocationPattern(),(whole,colon,parenthesis)=>{
     const position=lineMap[Number(colon||parenthesis)-1];return position?`${position.path}:${position.line}`:whole;
   });
 }
@@ -72,7 +73,7 @@ export function mapWorkspaceDiagnostics(value, lineMap=[]) {
 export function firstWorkspaceDiagnosticLocation(values, lineMap=[]) {
   if(!Array.isArray(lineMap)||!lineMap.length)return null;
   const texts=Array.isArray(values)?values:[values];
-  const pattern=/(?<![\w.\/\\-])(?:main\.asm|PROGRAM\.ASM)(?::(\d+)|\((\d+)\))/gi;
+  const pattern=assemblerLocationPattern();
   for(const text of texts){
     if(typeof text!=='string')continue;
     for(const match of text.matchAll(pattern)){

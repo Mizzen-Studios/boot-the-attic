@@ -303,11 +303,18 @@ function renderState(state, type='initial') {
   renderRuntime();
   modernWorkbench?.changed(type);
 }
-controller.subscribe((state,type)=>{if(['edit','file-activate','switch','load','initialize'].includes(type))documentRevision++;renderState(state,type);kiroWorkbench?.changed();});
+// Local diagnostic generations ignore tab/split navigation and non-content
+// events such as save progress. Edits invalidate the generation even if undone.
+let contentGeneration=0;
+controller.subscribe((state,type)=>{
+  if(['edit','file-activate','switch','load','initialize'].includes(type))documentRevision++;
+  if(['edit','switch','load','initialize'].includes(type))contentGeneration++;
+  renderState(state,type);kiroWorkbench?.changed();
+});
 function currentBuildErrorLocation() {
   const target=buildErrorTarget;
   if(!target||!buildFailure||target.failure!==buildFailure||starting||stopping)return null;
-  if(target.revision!==documentRevision||target.machineId!==controller.current||target.projectIdentity!==serializeProject(controller.project))return null;
+  if(target.contentGeneration!==contentGeneration||target.machineId!==controller.current||target.contentIdentity!==projectContent(controller.project))return null;
   const {fileId,path,line}=target.location;
   const file=workspaceFiles(controller.project,MACHINES[controller.current].file).find(item=>item.id===fileId);
   if(!file||file.path!==path||line>file.source.split('\n').length)return null;
@@ -629,7 +636,7 @@ async function startSession(preferNative=false, bootFirmware=false, c64State=nul
   if(controller.current!==id || stopping || !launchCurrent())return;
   const epoch=++runtimeEpoch,project=demoSource===null?controller.project:createProject(id,demoSource);
   let capturedWorkspace=null, buildPhase=null;
-  const failureRevision=documentRevision, failureProjectIdentity=serializeProject(project), failureEntryPath=buildEntry().path;
+  const failureRevision=documentRevision, failureProjectIdentity=serializeProject(project), failureEntryPath=buildEntry().path, failureContentGeneration=contentGeneration, failureContentIdentity=projectContent(project);
   starting=true;lastBuildError=null;buildFailure=null;buildingSource=preferNative||bootFirmware||c64State?null:demoSource??buildEntry().source;buildingWorkspace=null;releaseKeyboard();renderRuntime();
   const abort=new AbortController();buildAbort=abort;
   let launchPending=true;
@@ -764,7 +771,7 @@ async function startSession(preferNative=false, bootFirmware=false, c64State=nul
   } catch(error){if(epoch===runtimeEpoch && error.name!=='AbortError'){lastBuildError=mapWorkspaceDiagnostics(error.message,capturedWorkspace?.lineMap);$('diagnostics').textContent=lastBuildError+'\n'+(error.diagnostics||[]).map(value=>mapWorkspaceDiagnostics(value,capturedWorkspace?.lineMap)).join('\n');if(buildPhase)buildFailure=Object.freeze({revision:failureRevision,projectIdentity:failureProjectIdentity,machineId:id,entryPath:failureEntryPath,phase:buildPhase,diagnostics:$('diagnostics').textContent});
     // Raw assembler text only; the shown text above stays as mapped.
     const location=buildFailure&&buildPhase==='compiler'&&!autoDemo&&demoSource===null?firstWorkspaceDiagnosticLocation([error.message,...(Array.isArray(error.diagnostics)?error.diagnostics:[])],capturedWorkspace?.lineMap):null;
-    buildErrorTarget=location?Object.freeze({failure:buildFailure,location,revision:failureRevision,projectIdentity:failureProjectIdentity,machineId:id}):null;
+    buildErrorTarget=location?Object.freeze({failure:buildFailure,location,contentGeneration:failureContentGeneration,contentIdentity:failureContentIdentity,machineId:id}):null;
     message(lastBuildError);}return {status:'failed',error};}
   finally{launchPending=false;signal?.removeEventListener('abort',cancelLaunch);if(epoch===runtimeEpoch){starting=false;buildAbort=null;buildingSource=null;buildingWorkspace=null;renderRuntime();}}
 }

@@ -13,3 +13,20 @@ test('trusts only recognized virtual assembler source and captured line map',()=
  }
  assert.equal(mapWorkspaceDiagnostics('main.asm(2): error',map),'actors/check.inc:1: error');
 });
+
+test('seven browser assembler error formats resolve through the same mapped location',()=>{
+ const byMachine={
+  atari:'main.asm:2: Error: Hexadecimal digit expected',
+  spectrum:'main.asm:2: Invalid assembly syntax.',
+  atari2600:'main.asm:2: Error: Hexadecimal digit expected',
+  gameboy:'error: Undefined macro `QATESTINVALID_OPCODE`\n    at main.asm(2)',
+  dos:'PROGRAM.ASM:2: error: parser: instruction expected',
+  nes:'main.asm:2: Error: Hexadecimal digit expected',
+  c64:'main.asm:2: Error: Hexadecimal digit expected',
+ };
+ for(const [id,raw] of Object.entries(byMachine)){
+  assert.deepEqual(firstWorkspaceDiagnosticLocation(raw,map),map[1],id);
+  assert.match(mapWorkspaceDiagnostics(raw,map),/actors\/check\.inc:1/,id);
+ }
+ assert.equal(mapWorkspaceDiagnostics('sub/main.asm:2: untouched',map),'sub/main.asm:2: untouched');
+});

@@ -646,10 +646,22 @@ async function main() {
       const diagnostic=page.getByRole('button',{name:'Go to build error: actors/check.inc line 1'});
       await diagnostic.waitFor({state:'visible'});
       assert.equal(await activeId(),'source','build failure leaves editor focus alone');
+      await page.getByRole('tab',{name:/^ui\/check\.inc/}).click();
+      assert.match(await editor.getAttribute('aria-label'),/ui\/check.inc/);
+      assert.ok(await diagnostic.isVisible(),'tab-only navigation keeps the diagnostic visible');
+      await page.locator('#ideSplit').click();
+      await page.locator('#ideCloseSplit').click();
+      assert.ok(await diagnostic.isVisible(),'split-only navigation keeps the diagnostic visible');
+
       await diagnostic.click();
       assert.equal(await activeId(),'source');
       assert.match(await editor.getAttribute('aria-label'),/actors\/check.inc/);
       assert.equal(await editor.evaluate(e=>e.value.slice(e.selectionStart,e.selectionEnd)),'DEF QA_LEVEL EQU');
+      assert.ok(await diagnostic.isVisible(),'opening the location itself preserves the current diagnostic');
+      await editor.fill('DEF QA_LEVEL EQU 1');
+      await editor.fill('DEF QA_LEVEL EQU');
+      assert.equal(await diagnostic.isVisible(),false,'restoring original text does not revive the stale diagnostic');
+
       await editor.fill('DEF QA_LEVEL EQU 1');
       assert.equal(await page.locator('#ideBuildErrorGo').isVisible(),false,'edit invalidates old location');
       await page.keyboard.press('Control+Enter');
