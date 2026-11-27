@@ -56,6 +56,17 @@ test('desktop refuses stale reviewed overwrites and preserves the new desktop co
  await assert.rejects(previewDesktopWrite(target,desired.keys()),/capitalized/);
 });
 
+test('desktop Add refuses a file created after review instead of overwriting it',async()=>{
+ const target=directory(), open=target.getFileHandle.bind(target);
+ const changes=planWorkspaceWrite(desired,await previewDesktopWrite(target,desired.keys()));
+ target.getFileHandle=async(key,options)=>{
+  if(options?.create&&key==='Main.asm'&&!target.children.has(key))target.children.set(key,file('RACE'));
+  return open(key,options);
+ };
+ await assert.rejects(applyDesktopWrite(target,changes),/0 of \d+ files written\. Desktop file changed/);
+ assert.equal(target.children.get('Main.asm').content,'RACE');
+});
+
 test('desktop removes only explicitly reviewed managed files, and never deletes extra source',async()=>{
  const target=directory();
  const previous=new Map(desired), metadata=JSON.parse(previous.get(WORKSPACE_META));
