@@ -102,7 +102,7 @@
     "ci/tests/fake_kiro_review_acp.py": "af902a776931631f159e8bd5b795762e249e8a8096d0ff9860f2cab4ded8dde8",
     "ci/tests/test_kiro_crew_review.py": "47e6a9cc6dba07d6bacdf6481ccfc2f4ae09faf561f2b20e09612a721e54cfda",
     "ci/tests/test_node_test_discovery.py": "1cbb2528b1fa9279c3e7b511db601194a3073105c153b716f84d1c26a1775323",
-    "ci/tests/test_run_dev_checks.py": "d13bd044c25436ee631cf8a51ad61679e189daf1f958694b7afc80e094974dc6",
+    "ci/tests/test_run_dev_checks.py": "b85425612d7a464fee9186441a5a1b5da5b4ef9327369ce649fa113d4636181c",
     "ci/tests/test_run_kiro_offline.py": "35b90aac9711bb1c8693b0084bf1bb2e937f0ad8b85b17ce51e06a3aaeeccee5",
     "ci/tests/test_runner_empty_and_abort.py": "363c0e122ba5eb4cb8c6b1650acd1ad1521b7fb3c5aa21a1c5cc0635950a133f",
     "ci/tests/test_runner_process_cleanup.py": "f2ad3d40001f24654e0e6bf2acd17402c226187461aa6911d57e7e72825a7ae6",
