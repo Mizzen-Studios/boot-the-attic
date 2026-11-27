@@ -193,6 +193,7 @@ export function createModernWorkbench({ onScmOpen=()=>{},document: doc = documen
       const keepSidebar=(root.classList.contains('search-open')||root.classList.contains('run-open')||root.classList.contains('scm-open'))&&$('ideExplorer').contains(doc.activeElement);
       compact = value;if(compact&&keepSidebar)showSource();changeClass('ide-compact', compact); filesVisible = !compact||keepSidebar;
       changeClass('explorer-hidden', false); changeClass('files-peek', compact&&keepSidebar);
+      if (root.classList.contains('run-open')) $('ideRunToggle').setAttribute('aria-expanded', String(!compact||keepSidebar));
       $('ideFilesToggle').setAttribute('aria-expanded', String(filesVisible&&!root.classList.contains('search-open')&&!root.classList.contains('run-open')&&!root.classList.contains('scm-open')));
       const libraryPanelOpen = $('gameLibraryPanel')&&!$('gameLibraryPanel').hidden;
       if (compact && !keepSidebar && $('ideExplorer').contains(doc.activeElement)) {
@@ -289,7 +290,7 @@ export function createModernWorkbench({ onScmOpen=()=>{},document: doc = documen
     if (!range) { setText('ideGoStatus', `Enter a line from 1 to ${source.value.split('\n').length}.`); return; }
     closeGo(false); select(range.start);
   }
-  function openRun(){closeScm();const open=!root.classList.contains('run-open')||(compact&&(!$('kiroPanel').hidden||!$('creationGuide').hidden||$('learningPanel')?.hidden===false||$('remixGuide')?.hidden===false||$('gameLibraryPanel')?.hidden===false));if(open)showCode();closeFind(false);changeClass('run-open',open);$('ideRunPanel').hidden=!open;$('ideRunToggle').setAttribute('aria-expanded',String(open));filesVisible=open;$('ideFilesToggle').setAttribute('aria-expanded','false');changeClass('explorer-hidden',!open);if(compact)changeClass('files-peek',open);if(open)$('ideEntryFile').focus();else openSource();}
+  function openRun(){closeScm();const open=!root.classList.contains('run-open')||(compact&&(!root.classList.contains('files-peek')||!$('kiroPanel').hidden||!$('creationGuide').hidden||$('learningPanel')?.hidden===false||$('remixGuide')?.hidden===false||$('gameLibraryPanel')?.hidden===false));if(open)showCode();closeFind(false);changeClass('run-open',open);$('ideRunPanel').hidden=!open;$('ideRunToggle').setAttribute('aria-expanded',String(open));filesVisible=open;$('ideFilesToggle').setAttribute('aria-expanded','false');changeClass('explorer-hidden',!open);if(compact)changeClass('files-peek',open);if(open)$('ideEntryFile').focus();else openSource();}
   function indent(outdent = false) { const {start, end} = getSelection(), result = indentSource(source.value, start, end, outdent); apply(result.source, result.start, result.end); }
   function outputIsVisible() { return !$('ideOutput').hidden && !(compact && (!$('kiroPanel').hidden || !$('creationGuide').hidden || $('learningPanel')?.hidden===false || $('remixGuide')?.hidden===false || $('foundryPanel')?.hidden===false || ($('gameLibraryPanel')&&!$('gameLibraryPanel').hidden) || root.classList.contains('files-peek'))); }
   function setOutput(open, focus = false) {

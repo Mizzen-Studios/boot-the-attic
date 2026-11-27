@@ -160,3 +160,21 @@ test('invalid lesson selection ranges do not change focus, caret or scroll',asyn
   assert.equal(e.document.activeElement,e.e.ideCommandsToggle);assert.deepEqual([e.e.source.selectionStart,e.e.source.selectionEnd],[3,7]);assert.equal(e.e.source.scrollTop,700);assert.equal(e.e.source.scrollLeft,90);
  }
 });
+
+test('first Run activation reveals controls hidden by the transition to compact mode',async()=>{
+ const e=await editor();
+ e.e.ideWorkspace.append(e.e.source);e.e.ideExplorer.append(e.e.ideRunPanel);e.e.ideRunPanel.append(e.e.ideEntryFile);
+ e.e.ideRunToggle.click(); assert.equal(e.e.ideRunPanel.hidden,false);
+ e.e.source.focus();
+ e.value('modernWorkbench.setCompact(true)');
+ assert.equal(e.e.workbenchScreen.classList.contains('files-peek'),false);
+ assert.equal(e.e.ideRunToggle.attrs['aria-expanded'],'false');
+ e.e.ideRunToggle.click();
+ assert.equal(e.e.workbenchScreen.classList.contains('files-peek'),true);
+ assert.equal(e.e.ideRunToggle.attrs['aria-expanded'],'true');
+ assert.equal(e.e.ideRunPanel.hidden,false);
+ assert.equal(e.document.activeElement,e.e.ideEntryFile);
+ e.e.ideRunToggle.click();
+ assert.equal(e.e.ideRunPanel.hidden,true);
+ assert.equal(e.e.ideRunToggle.attrs['aria-expanded'],'false');
+});
