@@ -170,8 +170,22 @@ export function installActivityRail(doc=globalThis.document){
     const r=rail.getBoundingClientRect(),b=active.getBoundingClientRect();
     if(b.left<r.left||b.right>r.right)rail.scrollTo({left:rail.scrollLeft+(b.left+b.right)/2-(r.left+r.right)/2});
   }
-  label();reveal();rail.addEventListener('keydown',onKey);
-  const observer=new MutationObserver(()=>{label();reveal();});observer.observe(rail,{childList:true,subtree:true,attributes:true,attributeFilter:['aria-expanded']});
-  return ()=>{rail.removeEventListener('keydown',onKey);observer.disconnect();};
+  /** Publish which sides of the compact rail still hide destinations (data-more="start"|"end"|"both").
+   * CSS draws the cue; it is absent when nothing is offscreen or outside compact mode. */
+  function cue(){
+    const root=doc.getElementById('workbenchScreen');
+    let more='';
+    if(root?.classList.contains('ide-compact')&&rail.scrollWidth-rail.clientWidth>1){
+      const start=rail.scrollLeft>1,end=rail.scrollLeft+rail.clientWidth<rail.scrollWidth-1;
+      more=start&&end?'both':start?'start':end?'end':'';
+    }
+    if(more)(/** @type {HTMLElement} */(rail)).dataset.more=more;else delete (/** @type {HTMLElement} */(rail)).dataset.more;
+  }
+  label();reveal();cue();rail.addEventListener('keydown',onKey);rail.addEventListener('scroll',cue,{passive:true});
+  const observer=new MutationObserver(()=>{label();reveal();cue();});observer.observe(rail,{childList:true,subtree:true,attributes:true,attributeFilter:['aria-expanded']});
+  const screen=doc.getElementById('workbenchScreen');
+  const classes=screen?new MutationObserver(()=>{reveal();cue();}):null;classes?.observe(screen,{attributes:true,attributeFilter:['class']});
+  const sizes=typeof ResizeObserver==='function'?new ResizeObserver(cue):null;sizes?.observe(rail);
+  return ()=>{rail.removeEventListener('keydown',onKey);rail.removeEventListener('scroll',cue);observer.disconnect();classes?.disconnect();sizes?.disconnect();delete (/** @type {HTMLElement} */(rail)).dataset.more;};
 }
 if(globalThis.document){installPanelResize();installActivityRail();}

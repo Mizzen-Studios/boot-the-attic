@@ -120,6 +120,29 @@ body.readable-screens .modern-workbench .ide-code>pre,body.flat-room .modern-wor
 .immersive-room .modern-workbench.ide-compact .ide-activity .ide-activity-first-extra{margin-left:6px;border-left:1px solid var(--ide-edge)}
 .immersive-room .modern-workbench.ide-compact .ide-activity .ide-activity-output{margin-left:6px;border-left:1px solid var(--ide-edge)}
 
+/* Compact rail overflow cue. Sticky, zero-net-width pseudo-elements pin to the visible
+   edges of the scrolling rail. They are not focusable, add no stops, never take pointer
+   events (native scroll and taps pass through) and only show when ide-refinements.mjs
+   sets data-more because destinations are offscreen on that side. */
+.immersive-room .modern-workbench.ide-compact .ide-activity::before,.immersive-room .modern-workbench.ide-compact .ide-activity::after{
+ content:'\203A';content:'\203A'/'';position:sticky;flex:none;align-self:stretch;width:14px;display:flex;align-items:center;justify-content:center;
+ color:#dceaff;font:700 16px/1 system-ui,sans-serif;pointer-events:none;opacity:0;z-index:1;
+}
+.immersive-room .modern-workbench.ide-compact .ide-activity::before{content:'\2039';content:'\2039'/'';order:-1;left:0;margin-right:-14px;background:linear-gradient(to right,#161c25 25%,#161c2500)}
+.immersive-room .modern-workbench.ide-compact .ide-activity::after{order:999;right:0;margin-left:-14px;background:linear-gradient(to left,#161c25 25%,#161c2500)}
+.immersive-room .modern-workbench.ide-compact .ide-activity:is([data-more=start],[data-more=both])::before,.immersive-room .modern-workbench.ide-compact .ide-activity:is([data-more=end],[data-more=both])::after{opacity:1}
+@media(prefers-reduced-motion:no-preference){.immersive-room .modern-workbench.ide-compact .ide-activity::before,.immersive-room .modern-workbench.ide-compact .ide-activity::after{transition:opacity .15s}}
+@media(prefers-contrast:more){
+ .immersive-room .modern-workbench.ide-compact .ide-activity::before,.immersive-room .modern-workbench.ide-compact .ide-activity::after{color:#fff;background-color:#161c25;background-image:none}
+ .immersive-room .modern-workbench.ide-compact .ide-activity::before{border-right:1px solid #fff}
+ .immersive-room .modern-workbench.ide-compact .ide-activity::after{border-left:1px solid #fff}
+}
+@media(forced-colors:active){
+ .immersive-room .modern-workbench.ide-compact .ide-activity::before,.immersive-room .modern-workbench.ide-compact .ide-activity::after{color:CanvasText;background-color:Canvas;background-image:none;forced-color-adjust:none}
+ .immersive-room .modern-workbench.ide-compact .ide-activity::before{border-right:1px solid CanvasText}
+ .immersive-room .modern-workbench.ide-compact .ide-activity::after{border-left:1px solid CanvasText}
+}
+
 /* Command/file palette: a flex column bounded by the workbench glass. Header,
    mode switch and query stay pinned; only the result list scrolls, so the
    Close control cannot be covered by results or by an on-screen keyboard

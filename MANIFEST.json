@@ -5091,7 +5091,7 @@
     "vintage-workbench-ui/src/ide-debug.css": "690402db797db5bd1eb38777431580482b4095474bfd1840a9bf6551ad5b3329",
     "vintage-workbench-ui/src/ide-floating-windows.mjs": "79e54319171edd22ab482a9f2a360137404cf9fe5c9c53cfe3fecae246f2cc26",
     "vintage-workbench-ui/src/ide-refinements.css": "babdacb58785febf2206a06d987fe1625c2ce14dd2b2ba7d3f18c964bb9187c1",
-    "vintage-workbench-ui/src/ide-refinements.mjs": "654cf1287e661fc97c933912ee16e5e201cbbf4def88574c58a02c140cd68d2e",
+    "vintage-workbench-ui/src/ide-refinements.mjs": "f7eb6b6b5e8b7d296d6f6ab6bf044518f8a1086d0e75c337bd16b44c7bcc5f18",
     "vintage-workbench-ui/src/ide-support-windows.mjs": "6ed0d7840b2a9fd88339e20e206d3ce62a19af11b83901c0be2e559cda0f34ad",
     "vintage-workbench-ui/src/ide-window-controls.mjs": "2db04f0cd9a4f753dad5422518d8e428c1fc7dc5c1672e9e4968318e55e1300e",
     "vintage-workbench-ui/src/ide-window-geometry.mjs": "5038715d09a6c61bed767484feac92d4c13e6af2151e5e4647708bad5d94a8d3",
@@ -5214,7 +5214,7 @@
     "vintage-workbench-ui/src/live-spectrum-debug.mjs": "3d5b80b75f2b870d66d49f475bf050f307f5de578de97bb379d64ad8cad2ce72",
     "vintage-workbench-ui/src/loft-assets.js": "9f384e49b669b60a627da5a03409d53ee1b3e42efa860ba2657ace093d23d37a",
     "vintage-workbench-ui/src/machine-catalog.js": "74e5674e2b1c477d2e59f390270baf1c6fdcdbfdb030e44863c4297151ca5b17",
-    "vintage-workbench-ui/src/modern-workbench.css": "44f4268414114af169ec12a96e0d2d63384f48d27ad0c9b58bcc3dd4eaa1b231",
+    "vintage-workbench-ui/src/modern-workbench.css": "3685ba21ec3cbd6896241034484aa6d9ea9121ff008b1f80e2f6e77a37c0dda4",
     "vintage-workbench-ui/src/modern-workbench.mjs": "8547b4c270c91f61be30632bfd756929c52ca58a6ee693d5d07e61ff63f89a6b",
     "vintage-workbench-ui/src/native-tap.mjs": "e82abe34028e8cfb886863c9acdc7f0c0ebb767f0d32a80a65c280080ec17803",
     "vintage-workbench-ui/src/nes-cpu07-component-data.mjs": "209cb18a5e177a8f914cdffa02900d7c4a6fe313d43a828d040a3462841e432a",
@@ -6159,7 +6159,7 @@
     "vintage-workbench-ui/tests/test_release_documentation.py": "da752b136e62010ad9b9a2467803e52f3f031d48d71c5fdb9b5750109bd88df6",
     "vintage-workbench-ui/tests/test_rgbds_resources.mjs": "d005b0c4591a1ae9f32a6ddbf5d29620e90dc433f35769fd5d497c8e70bfa898",
     "vintage-workbench-ui/tests/test_room_accessibility.cjs": "604eb92a559a7084abff08dfd801fd1fa723ddcf3ebc14789f9f8dc8b0b5107e",
-    "vintage-workbench-ui/tests/test_room_actual_entry_webgl.cjs": "fea6d51b7a98aa9d34edd48ae669a6c18fea148e4424e838cc320173b09ce4ba",
+    "vintage-workbench-ui/tests/test_room_actual_entry_webgl.cjs": "0c9b058790155290dca0dc42a13329aa9fed16387efbc0df8d793b332ed16d62",
     "vintage-workbench-ui/tests/test_room_controller.cjs": "8c686a41294c8a84bacbc964e31578c8e8703ff9a12da8c4d31e1a0d9b694ae1",
     "vintage-workbench-ui/tests/test_room_decorations_ui.cjs": "f8d5c08c2b504feef1736d201ed5625f825436c4f641cb9bf37f39ccba2920c4",
     "vintage-workbench-ui/tests/test_room_dialog_contract_regressions.cjs": "2ba2ae0ed9601b6625f45c0dae6414872f69dcccd5a5de3417fac1cfb48e5338",
@@ -6368,7 +6368,7 @@
     "vintage-workbench-ui/src/room-board-mesh-core.mjs": "2c412d6237a3202deb65141065c46b4e39bcf9af4880efcfdfcccea5daea0f90",
     "vintage-workbench-ui/src/room-board-metadata.mjs": "c9fd571d45556a3df30cd45c1c9494fb85271546153adcf8d7203e7995f7889c",
     "vintage-workbench-ui/src/room-teardown-load.mjs": "3c26f02c18d7d089737ecb9cfec557e5c6aba55a34cfd53fbd03a5748ace343d",
-    "vintage-workbench-ui/docs/IDE-UX-REVIEW.md": "caa85ecf221c317343d2dbc05d3737e7930ad1dad3724dec76453c209a2cf421",
+    "vintage-workbench-ui/docs/IDE-UX-REVIEW.md": "73a00f4b6b0ab19dba5064c60ca5a6e5148d4d7e3d9a2e6a85f2604092472523",
     "vintage-workbench-ui/src/room-teardown-entry.mjs": "9a39911abafa861a7e533d55870a563b5f06601655ae91945774aee21305e6e0",
     "vintage-workbench-ui/tests/ide-palette-viewport.test.mjs": "69520334057305dfcde0bc7ec54127ac34ac3d18909b7dc7267b93a427dbd86b"
   },
@@ -6616,6 +6616,7 @@
     "Add familiar scoped IDE shortcuts and improve the compact palette for exact mobile keyboard input.",
     "Keep the compact Quick Open palette reachable under a visual-only software keyboard viewport and test the fallback.",
     "Overlap the existing required JACK03 data import with a compact Game Boy teardown request; keep installed geometry and other machines unchanged.",
-    "Make Quick Open an editable combobox with keyboard-operable and touch-operable result selection."
+    "Make Quick Open an editable combobox with keyboard-operable and touch-operable result selection.",
+    "Show when the compact IDE activity rail can scroll and validate Quick Open independent of Explorer."
   ]
 }

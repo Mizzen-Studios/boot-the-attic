@@ -179,6 +179,18 @@ async function runPortraitTouch(browser, origin) {
     await page.locator('#learningPanel').waitFor({state:'visible'});
     await assertTouchTarget(page.locator('#learningClose'), 'landscape: Learning close');
     await page.locator('#learningClose').tap();
+    await page.setViewportSize(PORTRAIT_VIEWPORT);
+    const rail=page.locator('#workbenchScreen .ide-activity');
+    await page.waitForFunction(()=>{const e=document.querySelector('#workbenchScreen .ide-activity');return e.clientWidth>0&&e.scrollWidth>e.clientWidth;});
+    for(const [scroll,side] of [[0,'end'],[.5,'both'],[1,'start']]){
+      await rail.evaluate((e,p)=>{e.scrollLeft=(e.scrollWidth-e.clientWidth)*p;},scroll);
+      await page.waitForFunction(value=>document.querySelector('#workbenchScreen .ide-activity')?.getAttribute('data-more')===value,side);
+    }
+    const edge=await rail.evaluate(e=>getComputedStyle(e,'::before').pointerEvents);
+    assert.equal(edge,'none','overflow hint does not intercept touch');
+    await page.setViewportSize(LANDSCAPE_VIEWPORT);
+    await page.waitForFunction(()=>{const e=document.querySelector('#workbenchScreen .ide-activity');return e.clientWidth>=840&&!e.hasAttribute('data-more');});
+    console.log('PASS compact rail gives directional overflow cues without taking input');
     await assertTouchTarget(page.locator('#ideOutputToggle'), 'landscape: Output toggle');
     await page.locator('#ideOutputToggle').tap();
     await page.waitForFunction(()=>{
@@ -490,6 +502,7 @@ async function main() {
 
     await page.keyboard.press('Escape');
     assert.equal(await activeId(),'source');
+    assert.equal(await page.locator('#workbenchScreen .ide-activity').getAttribute('data-more'),null);
     console.log('PASS real Quick Open, fuzzy match, separate command palette and focus return');
 
     // Keyboard sidebar resizing, only when the page exposes a focusable ARIA
@@ -526,6 +539,35 @@ async function main() {
       await page.keyboard.press('Control+Shift+F');
       await page.locator('#ideFind').waitFor({state:'visible'});
       console.log('PASS scoped desktop shortcuts for Output, SCM, Explorer and Find');
+      const closeFind=page.locator('#ideFindClose');
+      await closeFind.click();
+      if (await page.locator('#ideExplorer').isVisible()) {
+        await editor.focus();
+        await page.keyboard.press('Control+B');
+      }
+      assert.equal(await page.locator('#ideExplorer').isVisible(),false);
+      for (const withSearch of [false,true]) {
+        if(withSearch){await editor.focus();await page.keyboard.press('Control+Shift+F');}
+        await editor.focus();await page.keyboard.press('Control+p');
+        await query.waitFor({state:'visible'});
+        assert.equal(await query.evaluate(e=>!!e.closest('#ideExplorer')),false);
+        if(withSearch)assert.ok(await page.locator('#ideFind').isVisible(),'search remains open behind Quick Open');
+        await query.fill('grdn.as');
+        const cdp=await context.newCDPSession(page);
+        try{
+          await cdp.send('Input.imeSetComposition',{text:'m',selectionStart:1,selectionEnd:1});
+          assert.ok(await query.isVisible(),'Chromium composition leaves palette open');
+          assert.ok(await query.getAttribute('aria-activedescendant'),'a matching option remains during composition');
+          await query.evaluate(e=>e.dispatchEvent(new KeyboardEvent('keydown',{key:'Enter',isComposing:true,bubbles:true,cancelable:true})));
+          assert.ok(await query.isVisible(),'Enter during composition does not activate a result');
+          await cdp.send('Input.imeSetComposition',{text:'',selectionStart:0,selectionEnd:0});
+        }finally{await cdp.detach();}
+        await query.fill('grdn.asm');await page.keyboard.press('Enter');
+        assert.equal(await query.isVisible(),false);
+        assert.match(await editor.getAttribute('aria-label'),/garden.asm/i);
+      }
+      console.log('PASS Quick Open independent of Explorer, alongside Search, and composition guard');
+
 
     }
 
