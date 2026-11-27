@@ -298,6 +298,13 @@ async function runPortraitTouch(browser, origin) {
     await page.locator('#idePrimaryAction').tap();
     const go=page.getByRole('button',{name:'Go to build error: actors/check.inc line 2'});
     await go.waitFor({state:'visible',timeout:25000});
+    const next=page.locator('#ideBuildProblemNext'),prev=page.locator('#ideBuildProblemPrev'),summary=page.locator('#ideBuildProblemSummary');
+    await assertTouchTarget(next,'portrait next problem');await assertTouchTarget(prev,'portrait previous problem');
+    await next.tap();assert.match(await summary.textContent(),/Selected 1 of 2.*line 2/);
+    await next.tap();assert.match(await summary.textContent(),/Selected 2 of 2.*line 4/);
+    await prev.tap();assert.match(await summary.textContent(),/Selected 1 of 2.*line 2/);
+    console.log('PASS compact touch Problems navigation retains 44px control targets');
+
     await assertTouchTarget(go,'portrait exact build diagnostic');
     const second=page.getByRole('button',{name:/actors\/check\.inc.*line 4/i});
     await assertTouchTarget(second,'portrait second build diagnostic');
@@ -650,6 +657,28 @@ async function main() {
       const diagnostic=page.getByRole('button',{name:'Go to build error: actors/check.inc line 2'});
       await diagnostic.waitFor({state:'visible'});
       assert.equal(await activeId(),'source','build failure leaves editor focus alone');
+      const summary=page.locator('#ideBuildProblemSummary');
+      assert.match(await summary.textContent(),/2 build problems \(2 errors\)/);
+      assert.match(await summary.textContent(),/Other diagnostics are in the full output/);
+      assert.match(await page.locator('#diagnostics').textContent(),/QA warning before errors/);
+      const next=page.locator('#ideBuildProblemNext');
+      await next.focus();
+      await page.keyboard.press('F8');
+      assert.equal(await activeId(),'ideBuildProblemNext');
+      assert.match(await summary.textContent(),/Selected 1 of 2.*line 2/);
+      await page.keyboard.press('F8');
+      assert.equal(await activeId(),'ideBuildProblemNext');
+      assert.match(await summary.textContent(),/Selected 2 of 2.*line 4/);
+      await page.keyboard.press('Shift+F8');
+      assert.match(await summary.textContent(),/Selected 1 of 2.*line 2/);
+      await diagnostic.focus();
+      await page.keyboard.press('ArrowDown');
+      assert.match(await page.evaluate(()=>document.activeElement.textContent),/^Error · actors\/check\.inc line 4/);
+      await editor.focus();
+      await page.keyboard.press('F8');
+      assert.match(await summary.textContent(),/Selected 1 of 2.*line 2/);
+      console.log('PASS scoped Problems navigation moves next/previous with focus retained and ignores F8 outside the list');
+
       await page.getByRole('tab',{name:/^ui\/check\.inc/}).click();
       assert.match(await editor.getAttribute('aria-label'),/ui\/check.inc/);
       assert.ok(await diagnostic.isVisible(),'tab-only navigation keeps the diagnostic visible');

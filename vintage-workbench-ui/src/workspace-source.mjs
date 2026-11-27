@@ -103,9 +103,16 @@ const problemText=value=>String(value).trim().replace(/\s+/g,' ').slice(0,160);
  * there are no errors, whatever was found is returned. At most
  * MAX_BUILD_PROBLEMS frozen {kind, message, fileId, path, line} items. */
 export function workspaceDiagnosticProblems(values, lineMap=[]) {
-  if(!Array.isArray(lineMap)||!lineMap.length)return Object.freeze([]);
+  return workspaceDiagnosticReport(values,lineMap).problems;
+}
+export const MAX_DIAGNOSTIC_LINES=1000;
+/** Same problems as workspaceDiagnosticProblems plus `truncated`: true when the
+ * list cap, the 1000-line scan limit, or error-over-warning filtering may have
+ * left recognizable problems out. Raw diagnostics stay the full record. */
+export function workspaceDiagnosticReport(values, lineMap=[]) {
+  if(!Array.isArray(lineMap)||!lineMap.length)return Object.freeze({problems:Object.freeze([]),truncated:false});
   const texts=Array.isArray(values)?values:[values],seen=new Set(),found=[];
-  let scanned=0,block=null;
+  let scanned=0,block=null,scanLimited=false;
   const add=(kind,position,message)=>{
     const key=[kind,position.fileId,position.line,message].join('\0');
     if(seen.has(key))return;
@@ -114,7 +121,7 @@ export function workspaceDiagnosticProblems(values, lineMap=[]) {
   scan:for(const text of texts){
     if(typeof text!=='string')continue;
     for(const full of text.split(/\r?\n/)){
-      if(++scanned>1000)break scan;
+      if(++scanned>MAX_DIAGNOSTIC_LINES){scanLimited=true;break scan;}
       const raw=full.slice(0,500);
       if(!raw.trim()||/^\s*(?:<-|->)/.test(raw))continue;
       const location=assemblerLocationPattern().exec(raw);
@@ -136,8 +143,10 @@ export function workspaceDiagnosticProblems(values, lineMap=[]) {
     }
   }
   const errors=found.filter(item=>item.kind==='error');
-  return Object.freeze((errors.length?errors:found).slice(0,MAX_BUILD_PROBLEMS).map(({kind,position,message})=>
-    Object.freeze({kind,message,fileId:position.fileId,path:position.path,line:position.line})));
+  const shown=errors.length?errors:found;
+  const truncated=scanLimited||shown.length>MAX_BUILD_PROBLEMS||shown.length<found.length;
+  return Object.freeze({truncated,problems:Object.freeze(shown.slice(0,MAX_BUILD_PROBLEMS).map(({kind,position,message})=>
+    Object.freeze({kind,message,fileId:position.fileId,path:position.path,line:position.line})))});
 }
 
 const CPU_INSTRUCTIONS={

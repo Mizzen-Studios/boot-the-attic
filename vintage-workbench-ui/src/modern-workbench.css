@@ -20,6 +20,12 @@
 .modern-workbench .ide-build-problems{display:flex;flex-direction:column;gap:4px;margin-top:4px}
 .modern-workbench .ide-build-problems[hidden]{display:none}
 .modern-workbench .ide-build-problem{min-height:44px;min-width:44px;padding:10px 14px;text-align:left;overflow-wrap:anywhere;font-size:12px}
+.modern-workbench .ide-build-problem-nav{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 6px}
+.modern-workbench .ide-build-problem-nav[hidden]{display:none}
+.modern-workbench .ide-build-problem-step{min-height:44px;min-width:44px;padding:10px 14px}
+.modern-workbench .ide-build-error-actions>.ide-pane-meta{margin:4px 0;overflow-wrap:anywhere}
+.modern-workbench .ide-build-error-link[aria-current=true],.modern-workbench .ide-build-problem[aria-current=true]{border-color:#e9bd78;box-shadow:inset 3px 0 #e9bd78}
+.modern-workbench .ide-build-problem-severity{font-weight:650;text-transform:uppercase;letter-spacing:.03em}
 .modern-workbench :focus-visible{outline:2px solid #e9bd78;outline-offset:-2px}
 .modern-workbench input,.modern-workbench select{min-width:0;max-width:100%;border:1px solid #566277;border-radius:4px;background:#141a23;color:var(--ide-text);padding:7px}
 .modern-workbench input[type=checkbox]{accent-color:#afccfa}

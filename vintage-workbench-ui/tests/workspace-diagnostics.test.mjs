@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import {firstWorkspaceDiagnosticLocation,mapWorkspaceDiagnostics,workspaceDiagnosticProblems,MAX_BUILD_PROBLEMS} from '../src/workspace-source.mjs';
+import {firstWorkspaceDiagnosticLocation,mapWorkspaceDiagnostics,workspaceDiagnosticProblems,workspaceDiagnosticReport,MAX_BUILD_PROBLEMS} from '../src/workspace-source.mjs';
 const map=[{fileId:'entry',path:'garden.asm',line:2},{fileId:'included',path:'actors/check.inc',line:1}];
 test('trusts only recognized virtual assembler source and captured line map',()=>{
  for(const raw of ['error: main.asm(2): syntax error','PROGRAM.ASM:2: error','main.asm:99\nmain.asm:2: error']){
@@ -46,4 +46,15 @@ test('NASM and ca65 errors beat warnings and output is bounded without inventing
  const problems=workspaceDiagnosticProblems(lines,lineMap);
  assert.equal(problems.length,MAX_BUILD_PROBLEMS);
  assert.deepEqual(problems.map(({line})=>line),Array.from({length:MAX_BUILD_PROBLEMS},(_,n)=>n+3));
+});
+
+test('report signals omitted diagnostics without changing the navigable result order',()=>{
+ const lineMap=Array.from({length:12},(_,i)=>({fileId:'src',path:'actors/check.inc',line:i+1}));
+ const raw=['main.asm:1: warning: QA',...Array.from({length:10},(_,n)=>'main.asm:'+(n+2)+': error: Expected expression')];
+ const report=workspaceDiagnosticReport(raw,lineMap);
+ assert.equal(report.truncated,true);
+ assert.equal(report.problems.length,MAX_BUILD_PROBLEMS);
+ assert.deepEqual(report.problems,workspaceDiagnosticProblems(raw,lineMap));
+ assert.equal(workspaceDiagnosticReport(['main.asm:1: error: QA'],lineMap).truncated,false);
+ assert.equal(workspaceDiagnosticReport(['main.asm:1: error: QA',...Array(1001).fill('plain log')],lineMap).truncated,true);
 });

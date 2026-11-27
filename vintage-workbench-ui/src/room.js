@@ -21,7 +21,7 @@ import { startXToken } from './first-creation-state.mjs';
 import { createRoomController } from './room-controller.js';
 import { MAX_PROJECT_BYTES, createProject, parseProject, serializeProject, workspaceFiles, workspaceEntry, projectContentIdentity } from './project-state.js';
 import { createProjectStorage, PROJECT_STORAGE_KEY } from './project-storage.mjs';
-import { prepareWorkspaceBuild, mapWorkspaceDiagnostics, workspaceBuildCurrent, firstWorkspaceDiagnosticLocation, workspaceDiagnosticProblems, MAX_BUILD_PROBLEMS } from './workspace-source.mjs';
+import { prepareWorkspaceBuild, mapWorkspaceDiagnostics, workspaceBuildCurrent, firstWorkspaceDiagnosticLocation, workspaceDiagnosticReport, MAX_BUILD_PROBLEMS } from './workspace-source.mjs';
 import { createRoomScene } from './room-scene.js';
 import { createKiroWorkbench } from './kiro-workbench.js';
 import { buildRepairQuestion, failureIsCurrent } from './kiro-grounding.mjs';
@@ -136,6 +136,9 @@ const supportWindows=createSupportWindowCoordinator({doc:document,root:document.
 let teardownUi;
 let scene, adapter = null, previousMachine = 'gameboy', modalKeyboard = false, modalFocus = null, editorSwitchTarget = null;
 let buildErrorTarget = null;
+// Selected build problem (by identity, per failed run) and severity words.
+let problemCursor = null;
+const SEVERITY_LABELS={error:'Error',warning:'Warning',note:'Note'};
 let lastBuild = null, buildAbort = null, lastBuildError = null, buildFailure = null, buildingSource = null, buildingWorkspace = null;
 const keyOwners = new Map(), nativePointerReleases = new Set();
 const nativePrograms = new Map(), held = new Set(), visitedMachines = new Set(['gameboy']);
@@ -313,10 +316,15 @@ controller.subscribe((state,type)=>{
 });
 // Every problem is re-verified against the current run, machine and content,
 // at render time and again at click time.
-function currentBuildProblems() {
+function currentBuildTarget() {
   const target=buildErrorTarget;
-  if(!target||!buildFailure||target.failure!==buildFailure||starting||stopping)return [];
-  if(target.contentGeneration!==contentGeneration||target.machineId!==controller.current||target.contentIdentity!==projectContent(controller.project))return [];
+  if(!target||!buildFailure||target.failure!==buildFailure||starting||stopping)return null;
+  if(target.contentGeneration!==contentGeneration||target.machineId!==controller.current||target.contentIdentity!==projectContent(controller.project))return null;
+  return target;
+}
+function currentBuildProblems() {
+  const target=currentBuildTarget();
+  if(!target)return [];
   const files=workspaceFiles(controller.project,MACHINES[controller.current].file);
   return target.problems.filter(({fileId,path,line})=>{
     const file=files.find(item=>item.id===fileId);
@@ -324,28 +332,88 @@ function currentBuildProblems() {
   });
 }
 function currentBuildErrorLocation(){return currentBuildProblems()[0]||null;}
+// Severity is always written out; color is never the only signal.
+function severityLabel(problem){return SEVERITY_LABELS[problem.kind]||'Problem';}
+function problemId(problem){return [problem.fileId,problem.line,problem.kind||'',problem.message||''].join('\0');}
+function buildErrorGoLabel(problem) {
+  const noun=problem.kind?problem.kind==='error'||!SEVERITY_LABELS[problem.kind]?'error':problem.kind:'problem';
+  return `Go to build ${noun}: ${problem.path} line ${problem.line}`;
+}
+// The selected problem is remembered per failed run and by identity, so any
+// new run, machine, content or problem-set change drops it.
+function problemIndex(problems){return problemCursor&&problemCursor.owner===buildFailure?problems.findIndex(item=>problemId(item)===problemCursor.id):-1;}
+function goToProblem(problem,focus) {
+  const current=currentBuildProblems().find(item=>problemId(item)===problemId(problem));
+  if(!current){renderRuntime();return false;}
+  problemCursor={owner:buildFailure,id:problemId(current)};
+  if(focus)revealDebugLine({fileId:current.fileId,line:current.line});else revealDebugLine({fileId:current.fileId,line:current.line},false);
+  renderBuildProblems(currentBuildProblems());
+  return true;
+}
+// Wraps around. With nothing selected, Next picks the first and Previous the last.
+function stepProblem(direction) {
+  const problems=currentBuildProblems();
+  if(!problems.length)return false;
+  const at=problemIndex(problems);
+  return goToProblem(problems[at<0?(direction>0?0:problems.length-1):(at+direction+problems.length)%problems.length],false);
+}
 // Function declarations are hoisted: the first state emission may precede this line.
 function renderBuildProblems(problems) {
   const host=$('ideBuildProblems'),rows=problems.slice(1,MAX_BUILD_PROBLEMS);
-  const key=rows.map(item=>[item.fileId,item.line,item.message||''].join('\0')).join('\n');
+  const key=rows.map(item=>problemId(item)+'\0'+item.path).join('\n');
   // Keep existing rows (and keyboard focus) while nothing changed.
   const owner=rows.length?buildFailure:null;
-  if(key===(renderBuildProblems.key??'')&&owner===(renderBuildProblems.owner??null))return;
-  renderBuildProblems.key=key;renderBuildProblems.owner=owner;
-  host.replaceChildren(...rows.map(problem=>{
-    const button=document.createElement('button');
-    button.type='button';button.className='ide-build-problem';
-    button.textContent=`${problem.path} line ${problem.line}${problem.message?': '+problem.message:''}`;
-    button.addEventListener('click',()=>{
-      if(buildFailure!==owner)return;
-      const current=currentBuildProblems().find(item=>item.fileId===problem.fileId&&item.line===problem.line&&item.message===problem.message);
-      if(!current){renderRuntime();return;}
-      revealDebugLine({fileId:current.fileId,line:current.line});
-    });
-    return button;
-  }));
-  host.hidden=!rows.length;
+  if(key!==(renderBuildProblems.key??'')||owner!==(renderBuildProblems.owner??null)){
+    renderBuildProblems.key=key;renderBuildProblems.owner=owner;
+    host.replaceChildren(...rows.map(problem=>{
+      const button=document.createElement('button');
+      button.type='button';button.className='ide-build-problem';
+      button.textContent=`${severityLabel(problem)} · ${problem.path} line ${problem.line}${problem.message?': '+problem.message:''}`;
+      button.addEventListener('click',()=>{
+        if(buildFailure!==owner)return;
+        goToProblem(problem,true);
+      });
+      return button;
+    }));
+    host.hidden=!rows.length;
+  }
+  const at=problemIndex(problems);
+  if(at<0&&problemCursor&&problemCursor.owner!==buildFailure)problemCursor=null;
+  const first=$('ideBuildErrorGo');
+  if(at===0)first.setAttribute('aria-current','true');else first.removeAttribute('aria-current');
+  [...host.children].forEach((button,index)=>{if(at===index+1)button.setAttribute('aria-current','true');else button.removeAttribute('aria-current');});
+  const summary=$('ideBuildProblemSummary'),has=problems.length>0;
+  let text='';
+  if(has){
+    const counts=['error','warning','note'].map(kind=>[kind,problems.filter(item=>item.kind===kind).length]).filter(([,count])=>count);
+    const unknown=problems.filter(item=>!SEVERITY_LABELS[item.kind]).length;
+    const parts=counts.map(([kind,count])=>`${count} ${SEVERITY_LABELS[kind].toLowerCase()}${count===1?'':'s'}`);
+    if(unknown)parts.push(`${unknown} unclassified`);
+    text=`${problems.length} build problem${problems.length===1?'':'s'} (${parts.join(', ')}).`;
+    if(at>=0)text+=` Selected ${at+1} of ${problems.length}: ${severityLabel(problems[at])}, ${problems[at].path} line ${problems[at].line}.`;
+    if(currentBuildTarget()?.truncated)text+=problems.length===MAX_BUILD_PROBLEMS?' Showing the first 8 problems. See full output below.':' Other diagnostics are in the full output below.';
+  }
+  if(summary.textContent!==text)summary.textContent=text;
+  summary.hidden=!has;$('ideBuildProblemNav').hidden=!has;$('ideBuildProblemKeys').hidden=!has;
 }
+$('ideBuildProblemPrev').addEventListener('click',()=>{stepProblem(-1);});
+$('ideBuildProblemNext').addEventListener('click',()=>{stepProblem(1);});
+// Contextual keys live only on the problem controls inside Output. Nothing is
+// captured at window level, so browser and OS shortcuts keep working elsewhere.
+$('ideBuildProblemPanel').addEventListener('keydown',event=>{
+  if(event.defaultPrevented||event.isComposing||event.ctrlKey||event.altKey||event.metaKey)return;
+  if(event.key==='F8'){
+    if(!currentBuildProblems().length)return;
+    event.preventDefault();stepProblem(event.shiftKey?-1:1);return;
+  }
+  if(event.shiftKey)return;
+  const items=[$('ideBuildErrorGo'),...$('ideBuildProblems').children].filter(item=>!item.hidden&&!item.disabled);
+  const at=items.indexOf(event.target);
+  if(at<0)return;
+  const to=event.key==='ArrowDown'?Math.min(items.length-1,at+1):event.key==='ArrowUp'?Math.max(0,at-1):event.key==='Home'?0:event.key==='End'?items.length-1:null;
+  if(to===null)return;
+  event.preventDefault();items[to].focus();
+});
 function renderRuntime() {
   const machine=MACHINES[controller.current], state=adapter?.status.state || 'idle';
   const active=['running','paused'].includes(state), busy=starting||stopping||diskBusy||!!diskGuard||resettingAtari;
@@ -410,7 +478,7 @@ function renderRuntime() {
   $('binaryBtn').disabled=!lastBuild || busy;
   const buildProblems=currentBuildProblems(),errorLocation=buildProblems[0]||null,errorGo=$('ideBuildErrorGo');
   errorGo.hidden=!errorLocation;errorGo.disabled=!errorLocation;
-  if(errorLocation)errorGo.textContent=`Go to build error: ${errorLocation.path} line ${errorLocation.line}`;
+  if(errorLocation)errorGo.textContent=buildErrorGoLabel(errorLocation);
   renderBuildProblems(buildProblems);
   const stale=lastBuild?.source!==null && !buildIsCurrent(lastBuild);
   $('binaryBtn').textContent=lastBuild ? `Export .${(['spectrum','atari','c64'].includes(controller.current)?lastBuild.filename.split('.').at(-1):machine.extension).toUpperCase()}${stale?' (older source)':''}` : 'Export native file';
@@ -799,10 +867,11 @@ async function startSession(preferNative=false, bootFirmware=false, c64State=nul
     // Raw assembler text only; the shown text above stays as mapped.
     const rawDiagnostics=[error.message,...(Array.isArray(error.diagnostics)?error.diagnostics:[])];
     const eligible=buildFailure&&buildPhase==='compiler'&&!autoDemo&&demoSource===null;
-    let problems=eligible?workspaceDiagnosticProblems(rawDiagnostics,capturedWorkspace?.lineMap):[];
+    let problems=[],truncated=false;
+    if(eligible){const report=workspaceDiagnosticReport(rawDiagnostics,capturedWorkspace?.lineMap);problems=report.problems;truncated=report.truncated;}
     // Unrecognized wording keeps the earlier single-location behavior.
     if(!problems.length&&eligible){const first=firstWorkspaceDiagnosticLocation(rawDiagnostics,capturedWorkspace?.lineMap);if(first)problems=[first];}
-    buildErrorTarget=problems.length?Object.freeze({failure:buildFailure,location:problems[0],problems,contentGeneration:failureContentGeneration,contentIdentity:failureContentIdentity,machineId:id}):null;
+    buildErrorTarget=problems.length?Object.freeze({failure:buildFailure,location:problems[0],problems,truncated,contentGeneration:failureContentGeneration,contentIdentity:failureContentIdentity,machineId:id}):null;
     message(lastBuildError);}return {status:'failed',error};}
   finally{launchPending=false;signal?.removeEventListener('abort',cancelLaunch);if(epoch===runtimeEpoch){starting=false;buildAbort=null;buildingSource=null;buildingWorkspace=null;renderRuntime();}}
 }
@@ -1182,7 +1251,7 @@ $('ideBuildErrorGo').addEventListener('click',()=>{
   // Re-check immediately before navigating; stale or superseded results do nothing.
   const location=currentBuildErrorLocation();
   if(!location){renderRuntime();return;}
-  revealDebugLine({fileId:location.fileId,line:location.line});
+  goToProblem(location,true);
 });
 function revealDebugLine(at,focus=true){
   const file=workspaceWorkbench?.getFile(at.fileId);if(!file)return;
