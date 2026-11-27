@@ -5972,7 +5972,7 @@
     "vintage-workbench-ui/tests/test-dos-debug-listing-proof.mjs": "5fd07c29e26ec7f30388f68b72cde42f6f55dbdf4c984e0918aa627edc98ad4c",
     "vintage-workbench-ui/tests/test_accessible_discovery.cjs": "f77f2b3b702f9a45ae5a3888daa0eb3845731f4843caddf2ebfaf9eac3b8dcb2",
     "vintage-workbench-ui/tests/test_atari2600_cartridges.mjs": "0eac89204f4af736c47676c0435c88a8932f92ea7323100ad58d089235709c2e",
-    "vintage-workbench-ui/tests/test_atari2600_e2e.mjs": "3dd01de949594ccb5cdbab30625af6725c1c06b97c3ed6638352e1e8c3956a0d",
+    "vintage-workbench-ui/tests/test_atari2600_e2e.mjs": "988f465f16c4346c81282125a7d6f35698f8d85d3d526555509e33c380849c0d",
     "vintage-workbench-ui/tests/test_atari2600_hardware.mjs": "af0e0b6a0c2758ee877edb9ddae0b1dd6661dae9ecd52c11c3fd35f895d2c8ec",
     "vintage-workbench-ui/tests/test_atari2600_mit.mjs": "597bc35da965a10117b2aa8e9d3121551daa4cc51533faa4cff92d790261c985",
     "vintage-workbench-ui/tests/test_atari2600_optical.mjs": "68e15053762ce18e00ace7565ddfc311526a40a0f8e740583d397f372ea6f414",

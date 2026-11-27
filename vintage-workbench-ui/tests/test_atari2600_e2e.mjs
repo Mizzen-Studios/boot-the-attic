@@ -15,7 +15,8 @@ const source = await readFile(new URL('../src/examples/signal-garden.asm', impor
 const wasmBinary = {};
 for (const name of ['ca65', 'ld65']) wasmBinary[name] = await readFile(new URL(`../src/vendor/cc65/${name}.wasm`, import.meta.url));
 function player() {
-  let callback = null, pixels = null, time = 0, frameDone = null, frameError = null;
+  let callback = null, pixels = null, time = 0, frameDone = null, frameError = null, failure = null;
+  const waiters = new Set();
   const workers = [], exits = [];
   const adapter = createBrowserAtari2600Adapter({
     workerFactory() {
@@ -29,9 +30,26 @@ function player() {
     cancelFrame: () => { callback = null; },
     createCanvas: () => ({getContext: () => ({createImageData: () => ({data: new Uint8ClampedArray(160 * 192 * 4)}), putImageData(image) { pixels = image.data.slice(); }})}),
     onFrame() { frameDone?.(); },
-    onStatus(status) { if (status.state === 'error') frameError?.(new Error(status.error)); },
+    onStatus(status) {
+      if (status.state === 'error') { failure = new Error(status.error); frameError?.(failure); }
+      for (const waiter of [...waiters]) waiter(status);
+    },
   });
-  return {adapter, get pixels() { return pixels; },
+  return {adapter, get pixels() { return pixels; }, get hasFrame() { return callback !== null; },
+    // Event-driven, bounded wait on real adapter status notifications (no polling or fixed sleep).
+    waitStatus(predicate, label, ms = 6000) {
+      if (failure) return Promise.reject(failure);
+      const current = adapter.status;
+      if (predicate(current)) return Promise.resolve(current);
+      return new Promise((resolve, reject) => {
+        const timeout = setTimeout(() => { waiters.delete(waiter); reject(new Error(`Timed out waiting for ${label}: ${JSON.stringify(adapter.status)}`)); }, ms);
+        const waiter = status => {
+          if (status.state === 'error') { clearTimeout(timeout); waiters.delete(waiter); reject(new Error(status.error)); }
+          else if (predicate(status)) { clearTimeout(timeout); waiters.delete(waiter); resolve(status); }
+        };
+        waiters.add(waiter);
+      });
+    },
     async step(n = 1) {
       for (let i = 0; i < n; i++) {
         assert.ok(callback, `RAF exists in ${adapter.status.state}`); const cb = callback; callback = null;
@@ -74,7 +92,25 @@ test('real WASM compile, production Worker CPU/TIA frames, controls, pause, expo
   p.adapter.key('Space',true);await p.step(3);const palette=p.pixels.slice(),paletteDelta=difference(moved,palette);assert.ok(paletteDelta.pixels>1000);
   await p.step(8);assert.equal(hash(p.pixels),hash(palette),'held fire does not retrigger');
   p.adapter.releaseKeys();await p.step(2);p.adapter.key('Space',true);await p.step(3);p.adapter.releaseKeys();await p.step(2);assert.equal(hash(p.pixels),hash(moved));
-  p.adapter.key('ArrowRight',true);p.adapter.pause(true);assert.equal(p.adapter.status.state,'paused');assert.equal(p.adapter.key('ArrowRight',true),false);p.adapter.pause(false);await p.step(3);assert.equal(hash(p.pixels),hash(moved));
+  assert.equal(p.adapter.key('ArrowRight',true),true);
+  p.adapter.pause(true);assert.equal(p.adapter.status.state,'paused');
+  assert.equal(p.hasFrame,false,'pause cancels the scheduled frame');
+  assert.equal(p.adapter.key('ArrowRight',true),false);
+  // Unbanked 4K acknowledges pause asynchronously; an early resume is ignored until debugBusy clears.
+  const ackWait=p.waitStatus(s=>s.state==='paused'&&!s.debugBusy,'pause debug acknowledgement');
+  p.adapter.pause(false);
+  if(p.adapter.status.debugBusy)assert.equal(p.adapter.status.state,'paused','resume is refused while the debug ack is outstanding');
+  const acked=await ackWait;
+  assert.equal(acked.debug?.atInstruction,true,'worker stopped at an instruction boundary');
+  assert.equal(p.hasFrame,false,'no frame is scheduled while paused');
+  const pausedFrames=acked.frames;
+  assert.equal(p.adapter.key('ArrowRight',true),false,'input is rejected while paused');
+  p.adapter.pause(false);
+  assert.equal(p.adapter.status.state,'running');assert.ok(p.hasFrame,'resume schedules a frame');
+  assert.equal(p.adapter.status.frames,pausedFrames,'no frames advanced during pause');
+  await p.step(3);
+  assert.equal(p.adapter.status.frames,pausedFrames+3,'three real frames advanced after resume');
+  assert.equal(hash(p.pixels),hash(moved),'key was released by pause');
   const imported=new Uint8Array(await new Blob([original.program]).arrayBuffer());assert.equal(hash(imported),original.binarySha256);await p.stop();
   await reopened.adapter.start({program:imported});await reopened.step(30);assert.equal(hash(reopened.pixels),hash(initial));await reopened.stop();
   const editedSource=source.replace('START_X = 64','START_X = 84');const editedBuild=await compileAtari2600InWorker(editedSource,{wasmBinary});
