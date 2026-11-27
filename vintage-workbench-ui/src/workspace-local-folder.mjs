@@ -76,7 +76,8 @@ export async function applyDesktopWrite(folder,changes){
    const handle=await fileIn(folder,item.path,true);
    const stream=await handle.createWritable({mode:'exclusive'});
    try{
-    if(item.before!==undefined&&await readFile(handle,item.path)!==item.before)throw new Error('Desktop file changed: '+item.path+'.');
+    // A reviewed Add must still find a new (empty) file, or a file created after review is overwritten.
+    if(await readFile(handle,item.path)!==(item.before??''))throw new Error('Desktop file changed: '+item.path+'.');
     await stream.write(item.text);await stream.close();written++;}
    catch(error){await stream.abort().catch(()=>{});throw error;}
   }

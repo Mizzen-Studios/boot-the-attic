@@ -37,12 +37,13 @@ export function createBrowserGameBoyAdapter({onFrame = () => {}, onStatus = () =
   const held = new Set();
   const safe = (callback, value) => { try { callback(value); } catch { /* UI exceptions cannot leak WASM allocations. */ } };
   const update = (state, error) => { status = {...status, state}; if (error) status.error = String(error.message || error); else delete status.error; safe(onStatus, {...status}); };
-  const release = () => { if (resource) for (const code of held) resource.module['_set_joyp_' + KEYS[code]](resource.emulator, 0); held.clear(); };
+  const release = () => { const codes = [...held]; held.clear(); if (resource) for (const code of codes) resource.module['_set_joyp_' + KEYS[code]](resource.emulator, 0); };
   const cleanup = () => {
     if (raf !== null) cancelFrame(raf);
     raf = null; lastTime = null;
     delete status.debug;delete status.debugSupported;
-    try { release(); } finally {
+    // Teardown must reach the frees and the idle state even if the core traps on a key release.
+    try { release(); } catch { /* best effort */ } finally {
       const old = resource; resource = null;
       if (old) { try { if (old.emulator) old.module._emulator_delete(old.emulator); } finally { try { if (old.joypad) old.module._joypad_delete(old.joypad); } finally { if (old.rom) old.module._free(old.rom); } } }
     }

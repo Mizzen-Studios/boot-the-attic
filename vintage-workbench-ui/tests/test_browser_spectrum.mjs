@@ -137,3 +137,20 @@ test('a newer mute wins over a pending audio resume and audio setup failures lea
  let resolveResume;const h=harness({audioFactory:()=>({resume:()=>new Promise(resolve=>resolveResume=resolve),silence(){},dispose(){}})});await h.start();const pending=h.adapter.setMuted(false);await h.adapter.setMuted(true);resolveResume();assert.equal(await pending,false);assert.equal(h.adapter.status.muted,true);await h.adapter.stop();
  const failed=harness({audioFactory:()=>{throw Error('audio denied');}});await failed.start();assert.equal(await failed.adapter.setMuted(false),false);assert.equal(failed.adapter.status.state,'running');assert.match(failed.outputs.at(-1),/audio denied/);await failed.adapter.stop();
 });
+
+test('adapter cleanup survives throwing worker terminate and audio dispose',async()=>{
+ const {createBrowserSpectrumAdapter}=await import('../src/emulators/browser-spectrum.js');
+ const make=()=>{const worker={onmessage:null,posted:[],postMessage(m){this.posted.push(m);},terminate(){this.terminated=true;throw Error('terminate failed');}};
+  const audio={disposed:0,silence(){},async resume(){},dispose(){this.disposed++;throw Error('dispose failed');}};
+  const statuses=[];const canvas={getContext:()=>({createImageData:()=>({data:new Uint8ClampedArray(320*240*4)}),putImageData(){}})};
+  const adapter=createBrowserSpectrumAdapter({workerFactory:()=>worker,audioFactory:()=>audio,createCanvas:()=>canvas,requestFrame:()=>1,cancelFrame(){},setTimer:()=>1,clearTimer(){},onStatus:s=>statuses.push(s.state)});
+  return {worker,audio,adapter,statuses};};
+ const {makeSpectrumSNA}=await import('../src/emulators/spectrum-format.mjs'); const program=makeSpectrumSNA(new Uint8Array([0x00]));
+ // Stop while running with live audio.
+ let t=make();const started=t.adapter.start({program,filename:'a.sna'});t.worker.onmessage({data:{type:'ready'}});await started;
+ assert.equal(await t.adapter.setMuted(false),true);
+ await t.adapter.stop();assert.equal(t.adapter.status.state,'idle');assert.equal(t.audio.disposed,1);assert.ok(t.worker.terminated);
+ // Worker failure during startup must reject start and report error.
+ t=make();const failing=t.adapter.start({program,filename:'a.sna'});t.worker.onmessage({data:{type:'error',error:'boom'}});
+ await assert.rejects(failing,/boom/);assert.equal(t.adapter.status.state,'error');assert.ok(t.worker.terminated);
+});

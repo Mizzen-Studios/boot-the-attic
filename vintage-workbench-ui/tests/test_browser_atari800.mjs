@@ -264,9 +264,27 @@ test('fatal runtime errors preserve validated recovery bytes until explicit Stop
   bytes[40]=0;const recovered=await h.adapter.captureDisk();assert.equal(recovered.bytes[40],91);recovered.bytes[40]=2;assert.equal((await h.adapter.captureDisk()).bytes[40],91);
   await h.adapter.stop();await assert.rejects(h.adapter.captureDisk(),/Start the Atari800/);
 });
-test('fatal errors without recovery explicitly disclose possible unsaved loss',async()=>{
-  const h=harness();await h.start();h.workers[0].emit({type:'error',error:'CPU crash'});assert.match(h.adapter.status.error,/unsaved disk writes may be lost/);await h.adapter.stop();
-});
+for (const writable of [null, false, true]) {
+  const medium = writable === null ? 'no disk' : writable ? 'a writable disk' : 'a read-only disk';
+  test(`fatal errors without recovery warn about unsaved writes only with a writable disk (${medium})`, async () => {
+    const h = harness();
+    await h.start();
+    const worker = h.workers[0];
+    if (writable !== null) {
+      const mounted = h.adapter.mountDisk(atrFixture(), {writable});
+      const request = worker.messages.at(-1);
+      worker.emit({type: 'diskMounted', id: request.id, disk: {bytes: request.program, writable}});
+      await mounted;
+      assert.equal(h.adapter.status.disk.writable, writable);
+    }
+    worker.emit({type: 'error', error: 'CPU crash'});
+    assert.equal(worker.terminated, true);
+    assert.equal(h.adapter.status.state, 'error');
+    if (writable) assert.match(h.adapter.status.error, /^CPU crash.*unsaved disk writes may be lost/);
+    else assert.equal(h.adapter.status.error, 'CPU crash');
+    await h.adapter.stop();
+  });
+}
 
 test('one-sector self-format remains exactly capturable and recoverable despite strict import geometry',async()=>{
   const h=harness();await h.start();const w=h.workers[0],bytes=new Uint8Array(144);bytes.set([0x96,2,8,0,128,0]);bytes[20]=99;

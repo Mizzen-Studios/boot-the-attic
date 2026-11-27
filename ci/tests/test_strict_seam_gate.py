@@ -33,6 +33,30 @@ class StrictSeamGate(unittest.TestCase):
             with self.assertRaisesRegex(ValueError,'inventory differs'):
                 gate.planned_inventory(tuple(s for s in plan if not s.name.startswith('strict-')),root)
 
+    def test_empty_product_node_inventory_is_rejected(self):
+        with tempfile.TemporaryDirectory() as d:
+            root=Path(d);(root/'vintage-workbench-ui/tests').mkdir(parents=True)
+            with self.assertRaisesRegex(ValueError,'No product Node tests'):
+                gate.planned_inventory(gate.suites(root,'/installed/tsc'),root)
+            (root/'vintage-workbench-ui/tests/test_one.mjs').write_text('// fixture')
+            gate.planned_inventory(gate.suites(root,'/installed/tsc'),root)
+
+    def test_native_browser_opt_in_scripts_are_excluded_but_adjacent_tests_run(self):
+        browser=('test_room_actual_entry_webgl.cjs','test_room_webgl.cjs','test_room_installed_webgl.cjs',
+                 'test_room_overlap_webgl.cjs','test_room_teardown_transitions_webgl.cjs',
+                 'test_atari2600_optical_browser.cjs','test_atari_rf_b_browser.cjs')
+        ordinary=('test_room_model.cjs','test_atari2600_core.mjs','test_atari_rf_b.mjs','room.test.mjs')
+        with tempfile.TemporaryDirectory() as d:
+            root=Path(d);tests=root/'vintage-workbench-ui/tests';tests.mkdir(parents=True)
+            for name in browser+ordinary:(tests/name).write_text('// fixture')
+            plan=gate.suites(root,'/installed/tsc')
+            commands=[s.command[-1] for s in plan if s.name.startswith('node-product-')]
+            self.assertEqual(commands,sorted('vintage-workbench-ui/tests/'+n for n in ordinary))
+            for name in browser:
+                self.assertIn(name,gate.BROWSER_TESTS)
+                self.assertNotIn('vintage-workbench-ui/tests/'+name,commands)
+            gate.planned_inventory(plan,root)
+
     def test_missing_wrong_and_misreported_compiler_fail_closed(self):
         env=gate.offline.child_environment(Path('/tmp'))
         with self.assertRaisesRegex(ValueError,'--typescript'):gate.compiler_identity(None,env)

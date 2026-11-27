@@ -9,8 +9,10 @@ export function createGithubApp({fetch:send=fetch}={}){
    ...(body===undefined?{}:{body:JSON.stringify(body)}),
   });
   let data;
-  try{data=JSON.parse(await reply.text());}catch{throw new Error('GitHub App service is unavailable on this preview.');}
-  if(!reply.ok)throw Object.assign(new Error(data.error||'Could not reach GitHub.'),{status:reply.status});
+  try{data=JSON.parse(await reply.text());}catch{data=null;}
+  // Valid JSON that is not an object (e.g. null) would otherwise crash on `data.error`.
+  if(data===null||typeof data!=='object'||Array.isArray(data))throw Object.assign(new Error('GitHub App service is unavailable on this preview.'),{status:reply.status});
+  if(!reply.ok)throw Object.assign(new Error(typeof data.error==='string'&&data.error||'Could not reach GitHub.'),{status:reply.status});
   return data;
  }
  function workspace(target){

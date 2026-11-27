@@ -41,10 +41,7 @@ for(const action of ['stop','switch','rebuild','pagehide'])for(const outcome of 
 }
 
 for(const outcome of ['resolve','reject'])test(`actual Game Boy adapter held factory: room Stop then late ${outcome} allocates nothing`,{timeout:10000},async()=>{
- const fs=require('node:fs'),path=require('node:path');
- const filename=path.resolve(__dirname,'../src/emulators/browser-gameboy.js');
- const source=fs.readFileSync(filename,'utf8').replaceAll('import.meta.url',JSON.stringify(require('node:url').pathToFileURL(filename).href));
- const {createBrowserGameBoyAdapter}=await import('data:text/javascript;base64,'+Buffer.from(source).toString('base64'));
+ const {createBrowserGameBoyAdapter}=await import('../src/emulators/browser-gameboy.js');
  const e=await ready(false);let resolve,reject,runtime,entered=false,moduleReads=0,canvasCalls=0,frameCalls=0;
  const gate=new Promise((yes,no)=>{resolve=yes;reject=no;});
  e.ctx.adapters.gameboy=callbacks=>(runtime=createBrowserGameBoyAdapter({...callbacks,

@@ -28,6 +28,11 @@ BROWSER_TESTS = frozenset({
     'test_ghost_byte_browser.cjs', 'test_first_success_browser.cjs',
     'test_private_kiro_browser.cjs', 'test_room_fallback_browser.cjs',
     'test_spectrum_browser.cjs', 'test_mobile_editor_browser.cjs',
+    # Native Playwright/Chrome opt-in scripts; they cannot run in the offline gate.
+    'test_room_actual_entry_webgl.cjs', 'test_room_webgl.cjs',
+    'test_room_installed_webgl.cjs', 'test_room_overlap_webgl.cjs',
+    'test_room_teardown_transitions_webgl.cjs',
+    'test_atari2600_optical_browser.cjs', 'test_atari_rf_b_browser.cjs',
 })
 RETIRED_TESTS = frozenset({'test_server.py', 'test_live_api.py', 'test_live_dos.py'})
 TYPESCRIPT_VERSION = '5.8.3'
@@ -39,13 +44,13 @@ def node_test_paths(root: Path, directory: str, excluded: frozenset[str] = froze
     """Enumerate supported offline naming conventions exactly once, not bare Node discovery."""
     folder = root / directory
     candidates = set(folder.glob('test_*')) | set(folder.glob('*.test.mjs')) | set(folder.glob('*.test.cjs'))
-    return tuple(sorted(str(path.relative_to(root)) for path in candidates
+    return tuple(sorted(path.relative_to(root).as_posix() for path in candidates
                         if path.is_file() and path.suffix in {'.mjs', '.cjs'}
                         and path.name not in excluded))
 
 
 def strict_test_paths(root: Path) -> tuple[str, ...]:
-    return tuple(sorted(str(p.relative_to(root)) for p in
+    return tuple(sorted(p.relative_to(root).as_posix() for p in
         (root / 'vintage-workbench-ui/tests').glob('check_*_types.mjs') if p.is_file()))
 
 
@@ -93,7 +98,7 @@ def suites(root: Path, compiler: str = '<typescript-5.8.3-bin/tsc>') -> tuple[of
         result.append(offline.Suite(f'strict-{Path(test).stem}', '.', ('node', test, compiler), 'Strict checked JavaScript seams and positive/negative typed contracts; not whole-application type checking'))
     for p in sorted((root / 'vintage-workbench-ui/tests').glob('test_*.py')):
         if p.name not in RETIRED_TESTS | {'test_checkpoint_manifest.py'}:
-            result.append(offline.Suite(p.stem, '.', ('python', str(p.relative_to(root))), 'Current product Python package/route/documentation checks'))
+            result.append(offline.Suite(p.stem, '.', ('python', p.relative_to(root).as_posix()), 'Current product Python package/route/documentation checks'))
     result.extend([
         offline.Suite('firmware', '.', ('python', 'vintage-workbench-ui/native/c64/verify-firmware.py'), 'Replacement C64 firmware verification'),
         offline.Suite('licence-index', '.', ('python', 'vintage-workbench-ui/scripts/build-licence-index.py', '--check'), 'Licence index consistency, not release clearance'),
@@ -111,6 +116,9 @@ def planned_inventory(plan, root=None):
         raise ValueError('Product Node tests must appear exactly once.')
     if root is not None:
         expected_product = set(node_test_paths(root, 'vintage-workbench-ui/tests', BROWSER_TESTS)) | set(strict_test_paths(root))
+        if not expected_product:
+            # An absent or misnamed test directory must not yield a green run with no product coverage.
+            raise ValueError('No product Node tests discovered; refusing an empty product inventory.')
         if set(product_files) != expected_product:
             raise ValueError('Product Node inventory differs from discovered files.')
         expected_bridge = set(node_test_paths(root, 'kiroween-acp-bridge/tests'))
