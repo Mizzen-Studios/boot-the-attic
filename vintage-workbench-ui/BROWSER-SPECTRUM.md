@@ -133,6 +133,26 @@ This checkpoint is private and un-deployed. Kiro login remains blocked and was
 not bypassed or used. Public redistribution still requires a complete combined
 licence review of all workbench components; this lane does not relicense them.
 
+## Room browser verification (27 November 2026)
+
+The earlier executor startup failure above remains part of the original
+checkpoint. The maintained opt-in test now follows the current Room menu,
+machine transport and editor panels. It launches sandboxed headless Chrome
+against the actual static app, with the local origin as the only allowed
+request destination. From the repository root, set CHROME_FOR_TESTING to your
+installed Chrome or Chromium executable and run:
+
+~~~sh
+node vintage-workbench-ui/tests/test_spectrum_browser.cjs
+~~~
+
+Set PLAYWRIGHT_MODULE if Playwright Core is installed outside the checkout.
+Python is needed for the local server. Screenshots, the exported snapshot and
+a JSON report go to the printed temporary directory by default. Set
+ATTIC_QA_OUTPUT to put them in its spectrum subdirectory. The report covers
+desktop and 390 × 844 portrait viewport emulation with reduced motion. It is
+not physical phone, hardware, audio or broader release-gate evidence.
+
 ## Core and firmware research (6 November 2026)
 
 [JSSpeccy 3](https://github.com/gasman/jsspeccy3) is the strongest browser-native
