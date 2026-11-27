@@ -67,3 +67,13 @@ records its resolved path, version, and hashes of the launcher, package metadata
 and direct `lib` files before and after the run, and rejects changes. These hashes
 record local identity and do not establish package provenance. `--list` needs no
 compiler and shows a placeholder until `--typescript` is supplied.
+
+
+### Historical JACK03 asset study
+
+The offline product plan still gates `test_dmg_jack03_installed.mjs`, which
+checks the actual rear-shell notch, board clearance and mounted assembly.
+The old `test_dmg_jack03_scene_fit.mjs` is separately listed under
+`excludedOptInAssetStudies`. It is a historical comparison, requiring
+external `JACK03_GLB` and `JACK03_SEAT` inputs and the old wall geometry.
+Its artifacts remain available; running it is not current installed-board acceptance.

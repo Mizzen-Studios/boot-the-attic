@@ -34,6 +34,9 @@ BROWSER_TESTS = frozenset({
     'test_room_teardown_transitions_webgl.cjs',
     'test_atari2600_optical_browser.cjs', 'test_atari_rf_b_browser.cjs',
 })
+# Historical studies require external evidence assets, unlike product tests.
+OPT_IN_ASSET_STUDIES = frozenset({'test_dmg_jack03_scene_fit.mjs'})
+PRODUCT_NODE_EXCLUSIONS = BROWSER_TESTS | OPT_IN_ASSET_STUDIES
 RETIRED_TESTS = frozenset({'test_server.py', 'test_live_api.py', 'test_live_dos.py'})
 TYPESCRIPT_VERSION = '5.8.3'
 
@@ -88,7 +91,7 @@ def suites(root: Path, compiler: str = '<typescript-5.8.3-bin/tsc>') -> tuple[of
     # this directory has no Node tests. Always enumerate the intended contracts.
     if bridge_node_tests:
         result.append(offline.Suite('bridge-node-contracts', '.', ('node', *NODE_FLAGS, '--test', '--test-reporter=tap', '--test-concurrency=1', *bridge_node_tests), 'Offline bridge/hosted-worker contracts with doubles; no live Kiro or cloud provisioning'))
-    tests = node_test_paths(root, 'vintage-workbench-ui/tests', BROWSER_TESTS)
+    tests = node_test_paths(root, 'vintage-workbench-ui/tests', PRODUCT_NODE_EXCLUSIONS)
     # The deadline bounds one test file, not the sum of a growing inventory.
     # Each file was already isolated by Node; keep the same flags and run each
     # explicit command exactly once, serially. Never retry or relax its timers.
@@ -115,7 +118,7 @@ def planned_inventory(plan, root=None):
     if len(product_files) != len(set(product_files)):
         raise ValueError('Product Node tests must appear exactly once.')
     if root is not None:
-        expected_product = set(node_test_paths(root, 'vintage-workbench-ui/tests', BROWSER_TESTS)) | set(strict_test_paths(root))
+        expected_product = set(node_test_paths(root, 'vintage-workbench-ui/tests', PRODUCT_NODE_EXCLUSIONS)) | set(strict_test_paths(root))
         if not expected_product:
             # An absent or misnamed test directory must not yield a green run with no product coverage.
             raise ValueError('No product Node tests discovered; refusing an empty product inventory.')
@@ -206,7 +209,7 @@ def main(argv=None):
     parser.add_argument('--timeout', type=int, default=600, help='Per-suite seconds, 1–900; each product Node file is one serial suite')
     args = parser.parse_args(argv)
     if args.list:
-        print(json.dumps({'suites': [s.__dict__ for s in suites(ROOT, str(args.typescript.resolve()) if args.typescript else '<typescript-5.8.3-bin/tsc>')], 'excludedBrowserTests': sorted(BROWSER_TESTS), 'excludedRetiredTests': sorted(RETIRED_TESTS)}, indent=2))
+        print(json.dumps({'suites': [s.__dict__ for s in suites(ROOT, str(args.typescript.resolve()) if args.typescript else '<typescript-5.8.3-bin/tsc>')], 'excludedBrowserTests': sorted(BROWSER_TESTS), 'excludedOptInAssetStudies': sorted(OPT_IN_ASSET_STUDIES), 'excludedRetiredTests': sorted(RETIRED_TESTS)}, indent=2))
         return 0
     if not 1 <= args.timeout <= 900:
         parser.error('--timeout must be between 1 and 900')
@@ -235,7 +238,7 @@ def main(argv=None):
                   'executedInGitHubActions': os.environ.get('GITHUB_ACTIONS') == 'true',
                   'hostedCiConfiguredByRunner': False, 'billingVerified': False,
                   'scope': 'Offline configured-host product review gate; no live service, browser/device, public release or default-host acceptance.',
-                  'excludedBrowserTests': sorted(BROWSER_TESTS), 'excludedRetiredTests': sorted(RETIRED_TESTS),
+                  'excludedBrowserTests': sorted(BROWSER_TESTS), 'excludedOptInAssetStudies': sorted(OPT_IN_ASSET_STUDIES), 'excludedRetiredTests': sorted(RETIRED_TESTS),
                   'plannedSuites': [], 'inventoryComplete': False, 'activeSuite': None, 'suites': []}
         def save():
             (output / 'report.json').write_text(json.dumps(report, indent=2) + '\n')

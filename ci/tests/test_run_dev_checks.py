@@ -19,10 +19,10 @@ class DevGateContract(unittest.TestCase):
 
     def test_all_current_node_tests_are_included_or_explicitly_excluded(self):
         suites = [s for s in dev.suites(dev.ROOT) if s.name.startswith('node-product-')]
-        expected = {str(p.relative_to(dev.ROOT)) for p in (dev.ROOT / 'vintage-workbench-ui/tests').iterdir() if p.is_file() and p.suffix in {'.cjs', '.mjs'} and (p.name.startswith('test_') or p.name.endswith(('.test.cjs', '.test.mjs')))}
+        expected = {p.relative_to(dev.ROOT).as_posix() for p in (dev.ROOT / 'vintage-workbench-ui/tests').iterdir() if p.is_file() and p.suffix in {'.cjs', '.mjs'} and (p.name.startswith('test_') or p.name.endswith(('.test.cjs', '.test.mjs')))}
         files = [p for s in suites for p in s.command if p.startswith('vintage-workbench-ui/')]
         included = set(files)
-        excluded = {f'vintage-workbench-ui/tests/{p}' for p in dev.BROWSER_TESTS}
+        excluded = {f'vintage-workbench-ui/tests/{p}' for p in dev.PRODUCT_NODE_EXCLUSIONS}
         self.assertEqual(included | excluded, expected)
         self.assertFalse(included & excluded)
         self.assertEqual(len(files), len(included))
@@ -30,6 +30,13 @@ class DevGateContract(unittest.TestCase):
         self.assertEqual(len(suites), len(files))
         for suite in suites:
             self.assertEqual(suite.command, ('node', *dev.NODE_FLAGS, '--test', '--test-reporter=tap', '--test-concurrency=1', suite.command[-1]))
+
+    def test_installed_jack03_is_gated_but_historical_asset_study_is_opt_in(self):
+        files = {s.command[-1] for s in dev.suites(dev.ROOT) if s.name.startswith('node-product-')}
+        self.assertIn('vintage-workbench-ui/tests/test_dmg_jack03_installed.mjs', files)
+        self.assertNotIn('vintage-workbench-ui/tests/test_dmg_jack03_scene_fit.mjs', files)
+        self.assertIn('test_dmg_jack03_scene_fit.mjs', dev.OPT_IN_ASSET_STUDIES)
+        self.assertFalse(dev.OPT_IN_ASSET_STUDIES & dev.BROWSER_TESTS)
 
     def test_product_discovery_is_per_file_sorted_and_never_generic(self):
         with tempfile.TemporaryDirectory() as directory:
