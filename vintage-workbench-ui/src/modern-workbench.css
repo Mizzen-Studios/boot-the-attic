@@ -155,6 +155,21 @@ body.readable-screens .modern-workbench .ide-code>pre,body.flat-room .modern-wor
 .modern-workbench .ide-commands .ide-commands-head button{flex:none;min-width:64px;min-height:44px;position:relative;z-index:1}
 .modern-workbench .ide-commands #ideCommandList{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;scroll-padding-block:4px}
 .modern-workbench .ide-commands #ideCommandList [role=option]{flex:none;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:block;line-height:30px}
+/* Quick Open file rows: filename first, directory second. Both truncate with an
+   ellipsis; the full path is the option's aria-label and native title tooltip. */
+.modern-workbench .ide-commands #ideCommandList [role=option][data-kind=file]{display:flex;align-items:baseline;gap:10px;min-height:44px;line-height:1.4;padding-block:6px}
+.ide-qo-name{flex:0 1 auto;min-width:0;max-width:70%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:650}
+.ide-qo-dir{flex:1 1 0;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--ide-muted);font-size:11px}
+.modern-workbench .ide-commands #ideCommandList [role=option][aria-selected=true] .ide-qo-dir{color:#d3deef}
+.ide-qo-name mark,.ide-qo-dir mark{background:transparent;color:inherit;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:3px}
+/* Same filename in different directories: dashed rule plus a leading separator. */
+.modern-workbench .ide-commands #ideCommandList [role=option][data-duplicate]{border-bottom:1px dashed #5c6c84}
+.modern-workbench .ide-commands #ideCommandList [data-duplicate] .ide-qo-dir:before{content:'in\00a0'}
+@media(max-width:560px){
+ .modern-workbench .ide-commands #ideCommandList [role=option][data-kind=file]{flex-direction:column;align-items:stretch;gap:0;justify-content:center}
+ .ide-qo-name{max-width:100%}.ide-qo-dir{flex:none}
+}
+@media(forced-colors:active){.modern-workbench .ide-commands #ideCommandList [role=option][data-duplicate]{border-bottom-color:CanvasText}.ide-qo-dir{color:CanvasText}}
 .modern-workbench .ide-commands #ideCommandStatus{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .modern-workbench .ide-commands>input{font-size:16px;min-height:44px;scroll-margin-block:8px}
 .modern-workbench.ide-compact .ide-commands{max-height:calc(100% - 52px)}

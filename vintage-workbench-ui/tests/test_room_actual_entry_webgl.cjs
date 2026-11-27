@@ -567,6 +567,26 @@ async function main() {
         assert.match(await editor.getAttribute('aria-label'),/garden.asm/i);
       }
       console.log('PASS Quick Open independent of Explorer, alongside Search, and composition guard');
+      await page.locator('#ideFindClose').click();
+      await editor.focus();await page.keyboard.press('Control+Shift+E');
+      for(const path of ['level1/check.asm','level2/check.asm']){
+        await page.locator('#ideNewFile').click();
+        await page.locator('#ideFilePath').fill(path);
+        await page.locator('#ideFileConfirm').click();
+        await page.locator('#ideFileDialog').waitFor({state:'hidden'});
+      }
+      await editor.focus();await page.keyboard.press('Control+p');
+      await query.fill('check.asm');
+      for(const folder of ['level1','level2']){
+        const option=page.getByRole('option',{name:folder+'/check.asm',exact:true});
+        assert.equal(await option.locator('.ide-qo-name').textContent(),'check.asm');
+        assert.equal(await option.locator('.ide-qo-dir').textContent(),folder);
+        assert.equal(await option.locator('mark').textContent(),'check.asm');
+      }
+      await page.getByRole('option',{name:'level2/check.asm',exact:true}).click();
+      assert.match(await editor.getAttribute('aria-label'),/level2\/check.asm/i);
+      console.log('PASS Quick Open distinguishes identical filenames by folder and opens the exact selected file');
+
 
 
     }

@@ -5214,8 +5214,8 @@
     "vintage-workbench-ui/src/live-spectrum-debug.mjs": "3d5b80b75f2b870d66d49f475bf050f307f5de578de97bb379d64ad8cad2ce72",
     "vintage-workbench-ui/src/loft-assets.js": "9f384e49b669b60a627da5a03409d53ee1b3e42efa860ba2657ace093d23d37a",
     "vintage-workbench-ui/src/machine-catalog.js": "74e5674e2b1c477d2e59f390270baf1c6fdcdbfdb030e44863c4297151ca5b17",
-    "vintage-workbench-ui/src/modern-workbench.css": "3685ba21ec3cbd6896241034484aa6d9ea9121ff008b1f80e2f6e77a37c0dda4",
-    "vintage-workbench-ui/src/modern-workbench.mjs": "8547b4c270c91f61be30632bfd756929c52ca58a6ee693d5d07e61ff63f89a6b",
+    "vintage-workbench-ui/src/modern-workbench.css": "a96c96328d4c0aa70faf2b3763f573b6de77943d0c2aef9101f33d36f6db4921",
+    "vintage-workbench-ui/src/modern-workbench.mjs": "481666706e2c800f1abe5845e1c890dbe797c4057a13e6b1d1fb416ff12da730",
     "vintage-workbench-ui/src/native-tap.mjs": "e82abe34028e8cfb886863c9acdc7f0c0ebb767f0d32a80a65c280080ec17803",
     "vintage-workbench-ui/src/nes-cpu07-component-data.mjs": "209cb18a5e177a8f914cdffa02900d7c4a6fe313d43a828d040a3462841e432a",
     "vintage-workbench-ui/src/nes-cpu07-optical-surface-data.mjs": "4b6f959db5111b49e9ace155f19770a95ff6812b0fd75115bcf418585c26efef",
@@ -6159,7 +6159,7 @@
     "vintage-workbench-ui/tests/test_release_documentation.py": "da752b136e62010ad9b9a2467803e52f3f031d48d71c5fdb9b5750109bd88df6",
     "vintage-workbench-ui/tests/test_rgbds_resources.mjs": "d005b0c4591a1ae9f32a6ddbf5d29620e90dc433f35769fd5d497c8e70bfa898",
     "vintage-workbench-ui/tests/test_room_accessibility.cjs": "604eb92a559a7084abff08dfd801fd1fa723ddcf3ebc14789f9f8dc8b0b5107e",
-    "vintage-workbench-ui/tests/test_room_actual_entry_webgl.cjs": "0c9b058790155290dca0dc42a13329aa9fed16387efbc0df8d793b332ed16d62",
+    "vintage-workbench-ui/tests/test_room_actual_entry_webgl.cjs": "dca795a7cb694acf6cf48505e1bb20162e9b9e1f39750787de0921045e62ee86",
     "vintage-workbench-ui/tests/test_room_controller.cjs": "8c686a41294c8a84bacbc964e31578c8e8703ff9a12da8c4d31e1a0d9b694ae1",
     "vintage-workbench-ui/tests/test_room_decorations_ui.cjs": "f8d5c08c2b504feef1736d201ed5625f825436c4f641cb9bf37f39ccba2920c4",
     "vintage-workbench-ui/tests/test_room_dialog_contract_regressions.cjs": "2ba2ae0ed9601b6625f45c0dae6414872f69dcccd5a5de3417fac1cfb48e5338",
@@ -6368,7 +6368,7 @@
     "vintage-workbench-ui/src/room-board-mesh-core.mjs": "2c412d6237a3202deb65141065c46b4e39bcf9af4880efcfdfcccea5daea0f90",
     "vintage-workbench-ui/src/room-board-metadata.mjs": "c9fd571d45556a3df30cd45c1c9494fb85271546153adcf8d7203e7995f7889c",
     "vintage-workbench-ui/src/room-teardown-load.mjs": "3c26f02c18d7d089737ecb9cfec557e5c6aba55a34cfd53fbd03a5748ace343d",
-    "vintage-workbench-ui/docs/IDE-UX-REVIEW.md": "73a00f4b6b0ab19dba5064c60ca5a6e5148d4d7e3d9a2e6a85f2604092472523",
+    "vintage-workbench-ui/docs/IDE-UX-REVIEW.md": "32c3a8c70283ab07e0af3f3bd2cbe2e613ddac99f4ef39af1f0d251952ffc1a4",
     "vintage-workbench-ui/src/room-teardown-entry.mjs": "9a39911abafa861a7e533d55870a563b5f06601655ae91945774aee21305e6e0",
     "vintage-workbench-ui/tests/ide-palette-viewport.test.mjs": "69520334057305dfcde0bc7ec54127ac34ac3d18909b7dc7267b93a427dbd86b"
   },
@@ -6617,6 +6617,7 @@
     "Keep the compact Quick Open palette reachable under a visual-only software keyboard viewport and test the fallback.",
     "Overlap the existing required JACK03 data import with a compact Game Boy teardown request; keep installed geometry and other machines unchanged.",
     "Make Quick Open an editable combobox with keyboard-operable and touch-operable result selection.",
-    "Show when the compact IDE activity rail can scroll and validate Quick Open independent of Explorer."
+    "Show when the compact IDE activity rail can scroll and validate Quick Open independent of Explorer.",
+    "Separate filenames and folders in Quick Open so duplicate names can be distinguished without changing ranking."
   ]
 }

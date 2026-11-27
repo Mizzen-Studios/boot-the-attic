@@ -68,6 +68,30 @@ export function quickOpenMatches(files, query = '') {
   return scored.sort((a, b) => a.score - b.score || a.file.path.localeCompare(b.file.path)).map(item => item.file);
 }
 
+/** Display parts for a Quick Open file option. The full path stays the
+ * accessible name and tooltip; name and directory are only visual. */
+export function quickOpenParts(path) {
+  const text = String(path), cut = text.lastIndexOf('/');
+  return {path: text, name: text.slice(cut + 1), dir: cut < 0 ? '' : text.slice(0, cut)};
+}
+/** Ranges of `text` covered by whole-query substring terms. Display only: the
+ * ranking in quickOpenMatches is untouched, and subsequence-only matches get none. */
+export function quickOpenHighlightRanges(text, query = '') {
+  const lower = String(text).toLowerCase();
+  if (lower.length !== text.length) return [];
+  const ranges = [];
+  for (const term of String(query).toLowerCase().split(/\s+/).filter(Boolean)) {
+    for (let at = lower.indexOf(term); at >= 0; at = lower.indexOf(term, at + term.length)) ranges.push([at, at + term.length]);
+  }
+  ranges.sort((a, b) => a[0] - b[0]);
+  const merged = [];
+  for (const range of ranges) {
+    const last = merged.at(-1);
+    if (last && range[0] <= last[1]) last[1] = Math.max(last[1], range[1]); else merged.push([...range]);
+  }
+  return merged;
+}
+
 /** Max height (CSS px) the compact palette may use so it stays inside the
  * visual viewport when a soft keyboard shrinks only window.visualViewport.
  * Returns null (no override) when the numbers are unusable, when pinch zoom is
@@ -337,6 +361,24 @@ export function createModernWorkbench({ onScmOpen=()=>{},document: doc = documen
     if (restore) (commandReturn?.isConnected && !commandReturn.disabled ? commandReturn : source).focus();
     paletteMode = 'commands';
   }
+  // Builds text nodes and <mark> elements only; never innerHTML.
+  function fillHighlighted(parent, text, query) {
+    let at = 0;
+    for (const [start, end] of quickOpenHighlightRanges(text, query)) {
+      if (start > at) parent.append(doc.createTextNode(text.slice(at, start)));
+      const mark = doc.createElement('mark'); mark.textContent = text.slice(start, end); parent.append(mark); at = end;
+    }
+    if (at < text.length || !text) parent.append(doc.createTextNode(text.slice(at)));
+  }
+  function fillOption(option, label, file, query, duplicate) {
+    if (!file) { option.textContent = label; return; }
+    const parts = quickOpenParts(label), name = doc.createElement('span'), dir = doc.createElement('span');
+    option.dataset.kind = 'file'; if (duplicate) option.dataset.duplicate = '';
+    option.setAttribute('aria-label', parts.path); option.title = parts.path;
+    name.className = 'ide-qo-name'; fillHighlighted(name, parts.name, query);
+    dir.className = 'ide-qo-dir'; fillHighlighted(dir, parts.dir || '(project root)', parts.dir ? query : '');
+    option.append(name, dir);
+  }
   function renderCommands() {
     const query = $('ideCommandQuery').value.toLowerCase().trim(), quick = paletteMode === 'files';
     // Quick Open reuses this list. Selecting a file only opens it through the
@@ -345,14 +387,17 @@ export function createModernWorkbench({ onScmOpen=()=>{},document: doc = documen
     const commands = quick
       ? quickOpenMatches(all, query).map(file => {
         const id = 'ideOpt-file-' + [...String(file.id)].map(c=>c.codePointAt(0).toString(16)).join('-');
-        return [file.path, () => openWorkspaceFile(file.id), undefined, id];
+        return [file.path, () => openWorkspaceFile(file.id), undefined, id, file];
       })
       : commandItems.map(([label, run, disabledId], index) => [label, run, disabledId, 'ideOpt-cmd-' + index]).filter(([label]) => label.toLowerCase().includes(query));
-    const signature = JSON.stringify([paletteMode, commands.map(([label,, , id]) => [id, label])]);
+    const signature = JSON.stringify([paletteMode, quick ? query : '', commands.map(([label,, , id]) => [id, label])]);
     if (signature !== commandSignature) {
       commandSignature = signature;
-      $('ideCommandList').replaceChildren(...commands.map(([label, run,, id]) => {
-        const option = doc.createElement('div'); option.id = id; option.setAttribute('role', 'option'); option.setAttribute('aria-selected', 'false'); option.textContent = label;
+      const nameCounts = new Map();
+      if (quick) for (const [label] of commands) { const name = quickOpenParts(label).name; nameCounts.set(name, (nameCounts.get(name) || 0) + 1); }
+      $('ideCommandList').replaceChildren(...commands.map(([label, run,, id, file]) => {
+        const option = doc.createElement('div'); option.id = id; option.setAttribute('role', 'option'); option.setAttribute('aria-selected', 'false');
+        fillOption(option, label, file, query, nameCounts.get(quickOpenParts(label).name) > 1);
         option.addEventListener('click', () => { if (isDisabledOption(option) || $('ideCommands').hidden) return; closeCommands(); run(); }); return option;
       }));
     }
