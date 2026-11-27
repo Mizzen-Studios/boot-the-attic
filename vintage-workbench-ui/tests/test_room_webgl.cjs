@@ -67,11 +67,11 @@ room.querySelector('canvas').addEventListener('webglcontextlost',()=>window.erro
   if(u.pathname==='/')return r.fulfill({body:html,contentType:'text/html'});
   if(u.pathname==='/qa.mjs')return r.fulfill({body:qa,contentType:'application/javascript'});
   const file=path.resolve(root,'.'+u.pathname);
-  if(!file.startsWith(root+'/'))return r.abort();
+  if(!file.startsWith(root+path.sep))return r.abort();
   try{return await r.fulfill({body:await fs.readFile(file),contentType:u.pathname.endsWith('.html')?'text/html':'application/javascript'});}catch{return r.fulfill({status:404,body:'test dependency missing: '+u.pathname})}
  });
  await page.goto('http://scene.qa.test/');
- await page.waitForFunction(()=>window.room?.stats.drawCalls>0||window.errors?.length,{},{timeout:30000});
+ await page.waitForFunction(()=>window.room?.stats?.drawCalls>0||window.errors?.length,{},{timeout:30000});
  assert.deepEqual(errors,[]);
  assert.deepEqual(await page.evaluate(()=>window.errors),[]);
  assert.equal(await page.evaluate(()=>window.room.stats.layoutProfile),'portrait');
