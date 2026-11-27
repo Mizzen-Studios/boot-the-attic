@@ -68,6 +68,22 @@ export function quickOpenMatches(files, query = '') {
   return scored.sort((a, b) => a.score - b.score || a.file.path.localeCompare(b.file.path)).map(item => item.file);
 }
 
+/** Max height (CSS px) the compact palette may use so it stays inside the
+ * visual viewport when a soft keyboard shrinks only window.visualViewport.
+ * Returns null (no override) when the numbers are unusable, when pinch zoom is
+ * active (visualViewport.scale !== 1), when the palette is transformed, or when
+ * the layout viewport already accounts for the keyboard (no obscured bottom).
+ * @param {{layoutHeight:number,vvHeight:number,vvTop:number,vvScale:number,paletteTop:number,paletteRatio?:number}} m */
+export function paletteViewportLimit({layoutHeight, vvHeight, vvTop = 0, vvScale = 1, paletteTop, paletteRatio = 1}) {
+  const finite = [layoutHeight, vvHeight, vvTop, vvScale, paletteTop, paletteRatio].every(Number.isFinite);
+  if (!finite || layoutHeight <= 0 || vvHeight <= 0) return null;
+  if (Math.abs(vvScale - 1) > 0.01 || Math.abs(paletteRatio - 1) > 0.05) return null;
+  const obscuredBottom = layoutHeight - (vvTop + vvHeight);
+  if (obscuredBottom < 48) return null;
+  // Keep the pinned header (with Close) reachable even in a very short viewport.
+  return Math.max(96, Math.floor(vvTop + vvHeight - paletteTop - 4));
+}
+
 export function createModernWorkbench({ onScmOpen=()=>{},document: doc = document, snapshot, editSource, openWorkspaceFile=()=>false, chooseMachine, showSource, report, refreshWorkspaceSearch=()=>{}}) {
   const $ = id => doc.getElementById(id), root = $('workbenchScreen'), primarySource = $('source'), secondarySource = $('ideSecondarySource');
   let source=primarySource, fileId=snapshot().activeFileId||'main', history=new SourceHistory(source.value);
@@ -268,7 +284,35 @@ export function createModernWorkbench({ onScmOpen=()=>{},document: doc = documen
     ['Kiro: Open Chat', () => { if ($('kiroPanel').hidden) $('kiroToggle').click(); else ($('kiroInstruction').disabled ? $('ideKiroClose') : $('kiroInstruction')).focus(); }],
     ['Undo source edit', () => travel(-1), 'ideUndo'], ['Redo source edit', () => travel(1), 'ideRedo'],
   ];
+  // Palette-only visualViewport fallback. Listeners exist only while the compact
+  // palette is open; nothing else (editor, emulator, root, body) is resized.
+  let vvDetach = null;
+  function clearPaletteFit() { const palette = $('ideCommands'); palette.removeAttribute('data-vv-fit'); palette.style.removeProperty('--ide-palette-vv-max'); }
+  function fitPaletteToVisualViewport() {
+    const palette = $('ideCommands'), vv = doc.defaultView?.visualViewport;
+    if (!vv || palette.hidden || !compact) { clearPaletteFit(); return; }
+    clearPaletteFit(); // Measure with the stylesheet limits, not our previous override.
+    const rect = palette.getBoundingClientRect(), layoutHeight = doc.documentElement.clientHeight;
+    const limit = paletteViewportLimit({layoutHeight, vvHeight: vv.height, vvTop: vv.offsetTop, vvScale: vv.scale ?? 1, paletteTop: rect.top, paletteRatio: palette.offsetHeight ? rect.height / palette.offsetHeight : 1});
+    if (limit === null) return;
+    palette.style.setProperty('--ide-palette-vv-max', limit + 'px'); palette.setAttribute('data-vv-fit', '');
+  }
+  function attachPaletteFit() {
+    const vv = doc.defaultView?.visualViewport;
+    if (vvDetach || !vv || typeof vv.addEventListener !== 'function') return;
+    const win = doc.defaultView; let frame = 0;
+    const run = () => { frame = 0; fitPaletteToVisualViewport(); };
+    const schedule = () => { if (frame) return; if (typeof win.requestAnimationFrame === 'function') frame = win.requestAnimationFrame(run); else run(); };
+    vv.addEventListener('resize', schedule); vv.addEventListener('scroll', schedule);
+    vvDetach = () => {
+      vv.removeEventListener('resize', schedule); vv.removeEventListener('scroll', schedule);
+      if (frame && typeof win.cancelAnimationFrame === 'function') win.cancelAnimationFrame(frame);
+      frame = 0; vvDetach = null;
+    };
+    fitPaletteToVisualViewport();
+  }
   function closeCommands(restore = true) {
+    vvDetach?.(); clearPaletteFit();
     $('ideCommands').hidden = true; $('ideCommandsToggle').setAttribute('aria-expanded', 'false');
     if (restore) (commandReturn?.isConnected && !commandReturn.disabled ? commandReturn : source).focus();
     paletteMode = 'commands';
@@ -314,7 +358,7 @@ export function createModernWorkbench({ onScmOpen=()=>{},document: doc = documen
     $('ideCommands').setAttribute('aria-label',openingFile?'Open a workspace file':'Workbench commands');
     $('ideModeFiles').setAttribute('aria-pressed', String(openingFile)); $('ideModeCommands').setAttribute('aria-pressed', String(!openingFile));
     if (!switching) commandReturn = doc.activeElement;
-    root.scrollTop = 0; $('ideCommands').hidden = false; $('ideCommandsToggle').setAttribute('aria-expanded', 'true'); $('ideCommandQuery').value = previousQuery; renderCommands(); $('ideCommandQuery').focus(); }
+    root.scrollTop = 0; $('ideCommands').hidden = false; $('ideCommandsToggle').setAttribute('aria-expanded', 'true'); $('ideCommandQuery').value = previousQuery; renderCommands(); if (compact) attachPaletteFit(); $('ideCommandQuery').focus(); }
   function refresh() {
     const state = snapshot(), project = state.project, built = state.build;
     setText('ideFileName', $('sourceLabel').textContent); $('ideMachine').value = project.machineId;

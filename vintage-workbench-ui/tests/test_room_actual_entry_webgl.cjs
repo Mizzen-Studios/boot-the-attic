@@ -217,11 +217,21 @@ async function runPortraitTouch(browser, origin) {
     // Touch-only command discovery: a visible, touch-sized control whose accessible
     // name mentions commands must open the command palette without a keyboard and
     // leave browser focus in the palette query field.
+    // Simulate a keyboard shrinking the visual viewport only, not the layout.
+    // This exercises actual browser DOM/listener/CSS integration, not an OS keyboard.
+    await page.evaluate(()=>{
+      const viewport=Object.assign(new EventTarget(),{height:260,offsetTop:0,scale:1});
+      Object.defineProperty(window,'visualViewport',{value:viewport,configurable:true});
+    });
     const commandsButton = page.locator('#ideCommandsToggle');
     assert.ok(await commandsButton.count(), 'touch: a visible Commands button is discoverable without a keyboard');
     await assertTouchTarget(commandsButton, 'touch: Commands button');
     await commandsButton.tap();
     await page.locator('#ideCommandQuery').waitFor({ state: 'visible', timeout: 5000 });
+    const palette=page.locator('#ideCommands');
+    await page.waitForFunction(()=>document.getElementById('ideCommands').hasAttribute('data-vv-fit'));
+    assert.ok((await palette.boundingBox()).y+(await palette.boundingBox()).height<=262,'palette fits simulated keyboard area');
+
     assert.equal(await page.locator('#idePaletteLabel').textContent(), 'OPEN A FILE');
     for(const [name,value] of [['autocapitalize','none'],['autocorrect','off'],['spellcheck','false']]){
       assert.equal(await page.locator('#ideCommandQuery').getAttribute(name),value);
@@ -235,6 +245,8 @@ async function runPortraitTouch(browser, origin) {
     assert.equal(await page.evaluate(() => document.activeElement?.id), 'ideCommandQuery', 'touch: palette query holds browser focus');
     await page.keyboard.press('Escape');
     await page.locator('#ideCommandQuery').waitFor({ state: 'hidden', timeout: 5000 });
+    assert.equal(await palette.getAttribute('data-vv-fit'),null);
+    await page.evaluate(()=>{delete window.visualViewport;});
     console.log('PASS touch-only Commands discovery, 44px target and browser focus');
 
 
