@@ -286,7 +286,7 @@ async function runPortraitTouch(browser, origin) {
       await page.locator('#ideFilePath').fill(path);
       await page.locator('#ideFileConfirm').tap();
       await page.locator('#ideFileDialog').waitFor({state:'hidden'});
-      await editor.fill(path.startsWith('actors/')?'DEF QA_LEVEL EQU':'DEF QA_OTHER EQU 2');
+      await editor.fill(path.startsWith('actors/')?'WARN "QA warning before errors"\nDEF QA_LEVEL EQU\n; split errors\nDEF QA_OTHER_ERROR EQU':'DEF QA_OTHER EQU 2');
     }
     await commandsButton.tap();
     await page.locator('#ideModeCommands').tap();
@@ -296,9 +296,13 @@ async function runPortraitTouch(browser, origin) {
     await page.getByRole('option',{name:/^garden\.asm$/i}).tap();
     await editor.fill('INCLUDE "actors/check.inc"\n'+await editor.inputValue());
     await page.locator('#idePrimaryAction').tap();
-    const go=page.getByRole('button',{name:'Go to build error: actors/check.inc line 1'});
+    const go=page.getByRole('button',{name:'Go to build error: actors/check.inc line 2'});
     await go.waitFor({state:'visible',timeout:25000});
     await assertTouchTarget(go,'portrait exact build diagnostic');
+    const second=page.getByRole('button',{name:/actors\/check\.inc.*line 4/i});
+    await assertTouchTarget(second,'portrait second build diagnostic');
+    await second.tap();
+    assert.equal(await editor.evaluate(e=>e.value.slice(e.selectionStart,e.selectionEnd)),'DEF QA_OTHER_ERROR EQU');
     await go.tap();
     assert.match(await editor.getAttribute('aria-label'),/actors\/check.inc/);
     assert.equal(await editor.evaluate(e=>e.value.slice(e.selectionStart,e.selectionEnd)),'DEF QA_LEVEL EQU');
@@ -633,7 +637,7 @@ async function main() {
         await page.locator('#ideFilePath').fill(path);
         await page.locator('#ideFileConfirm').click();
         await page.locator('#ideFileDialog').waitFor({state:'hidden'});
-        await editor.fill(path.startsWith('actors/')?'DEF QA_LEVEL EQU':'DEF QA_OTHER EQU 2');
+        await editor.fill(path.startsWith('actors/')?'WARN "QA warning before errors"\nDEF QA_LEVEL EQU\n; split errors\nDEF QA_OTHER_ERROR EQU':'DEF QA_OTHER EQU 2');
       }
       await editor.focus();await page.keyboard.press('Control+p');await query.fill('garden.asm');
       await page.getByRole('option',{name:/^garden\.asm$/i}).click();
@@ -641,9 +645,9 @@ async function main() {
       const goodSource=await editor.inputValue();
       await editor.fill('INCLUDE "actors/check.inc"\n'+goodSource);
       await editor.focus();await page.keyboard.press('Control+Enter');
-      await page.waitForFunction(()=>document.getElementById('diagnostics').textContent.includes('actors/check.inc:1'),null,{timeout:25000});
+      await page.waitForFunction(()=>document.getElementById('diagnostics').textContent.includes('actors/check.inc:2'),null,{timeout:25000});
       console.log('PASS real RGBDS failed at exact included actors/check.inc line, not its same-named sibling');
-      const diagnostic=page.getByRole('button',{name:'Go to build error: actors/check.inc line 1'});
+      const diagnostic=page.getByRole('button',{name:'Go to build error: actors/check.inc line 2'});
       await diagnostic.waitFor({state:'visible'});
       assert.equal(await activeId(),'source','build failure leaves editor focus alone');
       await page.getByRole('tab',{name:/^ui\/check\.inc/}).click();
@@ -658,8 +662,13 @@ async function main() {
       assert.match(await editor.getAttribute('aria-label'),/actors\/check.inc/);
       assert.equal(await editor.evaluate(e=>e.value.slice(e.selectionStart,e.selectionEnd)),'DEF QA_LEVEL EQU');
       assert.ok(await diagnostic.isVisible(),'opening the location itself preserves the current diagnostic');
+      const second=page.getByRole('button',{name:/actors\/check\.inc.*line 4/i});
+      await second.click();
+      assert.equal(await editor.evaluate(e=>e.value.slice(e.selectionStart,e.selectionEnd)),'DEF QA_OTHER_ERROR EQU');
+      assert.equal(await page.getByRole('button',{name:/build error.*actors\/check\.inc.*line 1$/i}).count(),0);
+
       await editor.fill('DEF QA_LEVEL EQU 1');
-      await editor.fill('DEF QA_LEVEL EQU');
+      await editor.fill('WARN "QA warning before errors"\nDEF QA_LEVEL EQU\n; split errors\nDEF QA_OTHER_ERROR EQU');
       assert.equal(await diagnostic.isVisible(),false,'restoring original text does not revive the stale diagnostic');
 
       await editor.fill('DEF QA_LEVEL EQU 1');

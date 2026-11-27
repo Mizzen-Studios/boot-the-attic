@@ -21,7 +21,7 @@ import { startXToken } from './first-creation-state.mjs';
 import { createRoomController } from './room-controller.js';
 import { MAX_PROJECT_BYTES, createProject, parseProject, serializeProject, workspaceFiles, workspaceEntry, projectContentIdentity } from './project-state.js';
 import { createProjectStorage, PROJECT_STORAGE_KEY } from './project-storage.mjs';
-import { prepareWorkspaceBuild, mapWorkspaceDiagnostics, workspaceBuildCurrent, firstWorkspaceDiagnosticLocation } from './workspace-source.mjs';
+import { prepareWorkspaceBuild, mapWorkspaceDiagnostics, workspaceBuildCurrent, firstWorkspaceDiagnosticLocation, workspaceDiagnosticProblems, MAX_BUILD_PROBLEMS } from './workspace-source.mjs';
 import { createRoomScene } from './room-scene.js';
 import { createKiroWorkbench } from './kiro-workbench.js';
 import { buildRepairQuestion, failureIsCurrent } from './kiro-grounding.mjs';
@@ -311,14 +311,40 @@ controller.subscribe((state,type)=>{
   if(['edit','switch','load','initialize'].includes(type))contentGeneration++;
   renderState(state,type);kiroWorkbench?.changed();
 });
-function currentBuildErrorLocation() {
+// Every problem is re-verified against the current run, machine and content,
+// at render time and again at click time.
+function currentBuildProblems() {
   const target=buildErrorTarget;
-  if(!target||!buildFailure||target.failure!==buildFailure||starting||stopping)return null;
-  if(target.contentGeneration!==contentGeneration||target.machineId!==controller.current||target.contentIdentity!==projectContent(controller.project))return null;
-  const {fileId,path,line}=target.location;
-  const file=workspaceFiles(controller.project,MACHINES[controller.current].file).find(item=>item.id===fileId);
-  if(!file||file.path!==path||line>file.source.split('\n').length)return null;
-  return target.location;
+  if(!target||!buildFailure||target.failure!==buildFailure||starting||stopping)return [];
+  if(target.contentGeneration!==contentGeneration||target.machineId!==controller.current||target.contentIdentity!==projectContent(controller.project))return [];
+  const files=workspaceFiles(controller.project,MACHINES[controller.current].file);
+  return target.problems.filter(({fileId,path,line})=>{
+    const file=files.find(item=>item.id===fileId);
+    return !!file&&file.path===path&&line<=file.source.split('\n').length;
+  });
+}
+function currentBuildErrorLocation(){return currentBuildProblems()[0]||null;}
+// Function declarations are hoisted: the first state emission may precede this line.
+function renderBuildProblems(problems) {
+  const host=$('ideBuildProblems'),rows=problems.slice(1,MAX_BUILD_PROBLEMS);
+  const key=rows.map(item=>[item.fileId,item.line,item.message||''].join('\0')).join('\n');
+  // Keep existing rows (and keyboard focus) while nothing changed.
+  const owner=rows.length?buildFailure:null;
+  if(key===(renderBuildProblems.key??'')&&owner===(renderBuildProblems.owner??null))return;
+  renderBuildProblems.key=key;renderBuildProblems.owner=owner;
+  host.replaceChildren(...rows.map(problem=>{
+    const button=document.createElement('button');
+    button.type='button';button.className='ide-build-problem';
+    button.textContent=`${problem.path} line ${problem.line}${problem.message?': '+problem.message:''}`;
+    button.addEventListener('click',()=>{
+      if(buildFailure!==owner)return;
+      const current=currentBuildProblems().find(item=>item.fileId===problem.fileId&&item.line===problem.line&&item.message===problem.message);
+      if(!current){renderRuntime();return;}
+      revealDebugLine({fileId:current.fileId,line:current.line});
+    });
+    return button;
+  }));
+  host.hidden=!rows.length;
 }
 function renderRuntime() {
   const machine=MACHINES[controller.current], state=adapter?.status.state || 'idle';
@@ -382,9 +408,10 @@ function renderRuntime() {
   $('kiroRepairBuild').hidden=!buildFailure;
   $('kiroRepairBuild').disabled=busy || !buildFailure || buildFailure.revision!==documentRevision || !failureIsCurrent(buildFailure,{revision:documentRevision,projectIdentity:serializeProject(controller.project)}) || !!kiroWorkbench?.availability().busy || !!kiroWorkbench?.availability().blocked;
   $('binaryBtn').disabled=!lastBuild || busy;
-  const errorLocation=currentBuildErrorLocation(),errorGo=$('ideBuildErrorGo');
+  const buildProblems=currentBuildProblems(),errorLocation=buildProblems[0]||null,errorGo=$('ideBuildErrorGo');
   errorGo.hidden=!errorLocation;errorGo.disabled=!errorLocation;
   if(errorLocation)errorGo.textContent=`Go to build error: ${errorLocation.path} line ${errorLocation.line}`;
+  renderBuildProblems(buildProblems);
   const stale=lastBuild?.source!==null && !buildIsCurrent(lastBuild);
   $('binaryBtn').textContent=lastBuild ? `Export .${(['spectrum','atari','c64'].includes(controller.current)?lastBuild.filename.split('.').at(-1):machine.extension).toUpperCase()}${stale?' (older source)':''}` : 'Export native file';
   $('saveBtn').disabled=controller.saving;
@@ -770,8 +797,12 @@ async function startSession(preferNative=false, bootFirmware=false, c64State=nul
     return {status:'started',build,runtime:current.status.state};
   } catch(error){if(epoch===runtimeEpoch && error.name!=='AbortError'){lastBuildError=mapWorkspaceDiagnostics(error.message,capturedWorkspace?.lineMap);$('diagnostics').textContent=lastBuildError+'\n'+(error.diagnostics||[]).map(value=>mapWorkspaceDiagnostics(value,capturedWorkspace?.lineMap)).join('\n');if(buildPhase)buildFailure=Object.freeze({revision:failureRevision,projectIdentity:failureProjectIdentity,machineId:id,entryPath:failureEntryPath,phase:buildPhase,diagnostics:$('diagnostics').textContent});
     // Raw assembler text only; the shown text above stays as mapped.
-    const location=buildFailure&&buildPhase==='compiler'&&!autoDemo&&demoSource===null?firstWorkspaceDiagnosticLocation([error.message,...(Array.isArray(error.diagnostics)?error.diagnostics:[])],capturedWorkspace?.lineMap):null;
-    buildErrorTarget=location?Object.freeze({failure:buildFailure,location,contentGeneration:failureContentGeneration,contentIdentity:failureContentIdentity,machineId:id}):null;
+    const rawDiagnostics=[error.message,...(Array.isArray(error.diagnostics)?error.diagnostics:[])];
+    const eligible=buildFailure&&buildPhase==='compiler'&&!autoDemo&&demoSource===null;
+    let problems=eligible?workspaceDiagnosticProblems(rawDiagnostics,capturedWorkspace?.lineMap):[];
+    // Unrecognized wording keeps the earlier single-location behavior.
+    if(!problems.length&&eligible){const first=firstWorkspaceDiagnosticLocation(rawDiagnostics,capturedWorkspace?.lineMap);if(first)problems=[first];}
+    buildErrorTarget=problems.length?Object.freeze({failure:buildFailure,location:problems[0],problems,contentGeneration:failureContentGeneration,contentIdentity:failureContentIdentity,machineId:id}):null;
     message(lastBuildError);}return {status:'failed',error};}
   finally{launchPending=false;signal?.removeEventListener('abort',cancelLaunch);if(epoch===runtimeEpoch){starting=false;buildAbort=null;buildingSource=null;buildingWorkspace=null;renderRuntime();}}
 }

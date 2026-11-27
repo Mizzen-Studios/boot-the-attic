@@ -87,6 +87,59 @@ export function firstWorkspaceDiagnosticLocation(values, lineMap=[]) {
   return null;
 }
 
+export const MAX_BUILD_PROBLEMS=8;
+const verifiedPosition=(lineMap,number)=>{
+  if(!Number.isSafeInteger(number)||number<1)return null;
+  const position=lineMap[number-1];
+  return position&&typeof position.fileId==='string'&&position.fileId&&typeof position.path==='string'&&position.path&&Number.isSafeInteger(position.line)&&position.line>=1?position:null;
+};
+const problemKind=word=>/^(?:warning|note)$/i.test(word)?word.toLowerCase():'error';
+const problemText=value=>String(value).trim().replace(/\s+/g,' ').slice(0,160);
+
+/** Ordered, de-duplicated source problems from raw assembler diagnostics.
+ * Recognizes `main.asm:6: Error: …` / `PROGRAM.ASM(6): error: …` lines and RGBDS
+ * blocks (`error: …` followed by `    at main.asm(6)`). Only a captured lineMap
+ * entry can resolve a location. Real errors win over warnings and notes; if
+ * there are no errors, whatever was found is returned. At most
+ * MAX_BUILD_PROBLEMS frozen {kind, message, fileId, path, line} items. */
+export function workspaceDiagnosticProblems(values, lineMap=[]) {
+  if(!Array.isArray(lineMap)||!lineMap.length)return Object.freeze([]);
+  const texts=Array.isArray(values)?values:[values],seen=new Set(),found=[];
+  let scanned=0,block=null;
+  const add=(kind,position,message)=>{
+    const key=[kind,position.fileId,position.line,message].join('\0');
+    if(seen.has(key))return;
+    seen.add(key);found.push({kind,position,message});
+  };
+  scan:for(const text of texts){
+    if(typeof text!=='string')continue;
+    for(const full of text.split(/\r?\n/)){
+      if(++scanned>1000)break scan;
+      const raw=full.slice(0,500);
+      if(!raw.trim()||/^\s*(?:<-|->)/.test(raw))continue;
+      const location=assemblerLocationPattern().exec(raw);
+      const header=/^\s*(fatal error|error|warning|note)\s*:\s*(.*)$/i.exec(raw);
+      if(header){
+        const position=location&&verifiedPosition(lineMap,Number(location[1]||location[2]));
+        if(position){block=null;add(problemKind(header[1]),position,problemText(header[2]));}
+        else block={kind:problemKind(header[1]),message:problemText(header[2])};
+        continue;
+      }
+      if(!location)continue;
+      const position=verifiedPosition(lineMap,Number(location[1]||location[2]));
+      if(!position)continue;
+      const rest=raw.slice(location.index+location[0].length);
+      const labeled=/^(?::\d+)?\s*:?\s*(fatal error|error|warning|note)\b\s*:?\s*(.*)$/i.exec(rest);
+      if(labeled){block=null;add(problemKind(labeled[1]),position,problemText(labeled[2]));}
+      else if(block){add(block.kind,position,block.message);block=null;}
+      else if(!/^\s*at\b/i.test(raw))add('error',position,problemText(rest.replace(/^[\s:\-]+/,'')));
+    }
+  }
+  const errors=found.filter(item=>item.kind==='error');
+  return Object.freeze((errors.length?errors:found).slice(0,MAX_BUILD_PROBLEMS).map(({kind,position,message})=>
+    Object.freeze({kind,message,fileId:position.fileId,path:position.path,line:position.line})));
+}
+
 const CPU_INSTRUCTIONS={
   dos:new Set(('aaa aad aam aas adc add and call cbw clc cld cli cmc cmp cmpsb cmpsw cwd daa das dec div hlt idiv imul in inc int into iret ja jae jb jbe jc jcxz je jg jge jl jle jmp jna jnae jnb jnbe jnc jne jng jnge jnl jnle jno jnp jns jnz jo jp jpe jpo js jz lahf lds lea les lodsb lodsw loop loope loopne loopnz loopz mov movsb movsw mul neg nop not or out pop popf push pushf rcl rcr rep repe repne ret retf rol ror sahf sal sar sbb scasb scasw shl shr stc std sti stosb stosw sub test wait xchg xlat xor').split(' ')),
   gameboy:new Set(('adc add and bit call ccf cp cpl daa dec di ei halt inc jp jr ld ldh nop or pop push res ret reti rl rla rlc rlca rr rra rrc rrca rst sbc scf set sla sra srl stop sub swap xor').split(' ')),
