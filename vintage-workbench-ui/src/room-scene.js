@@ -1248,11 +1248,11 @@ export function createRoomScene(container, { onMachine = () => {}, onDisks = () 
   // Seats were measured against the fitted shells, controllers and parked lids.
   // The pot is rotationally symmetric; it only needs a clear spot on the same table.
   const portraitTools={
-    opened:{gameboy:[1,.40,0],nes:[-.70,-.24,-Math.PI/2],dos:[1.22,.43,Math.PI/2],
+    opened:{gameboy:[.45,.45,0],nes:[1.05,.45,0],dos:[1.22,.43,Math.PI/2],
       c64:[1.24,-.44,0],atari:[.88,-.59,0],spectrum:[1.36,-.65,0]},
   };
   const desktopTools={
-    opened:{nes:[.67,1.09,-Math.PI/2],dos:[3.19,-.35,0],c64:[3.32,-.32,0],atari:[3.25,-.89,0],
+    opened:{gameboy:[2.45,-.5,0],nes:[3.25,.25,0],dos:[3.19,-.35,0],c64:[3.32,-.32,0],atari:[3.25,-.89,0],
       spectrum:[3.25,-.89,0]},
   };
   function applyResponsiveLayout(aspect) {
