@@ -7,7 +7,7 @@ export function createRoomPointerControls(canvas, {
 }) {
   const dragThreshold = 6;
   let gesture = null, pendingTap = null, targetPress = null, disposed = false;
-  // The tool action under a touch press, resolved before the room can move.
+  // The opted-in tool action under a primary press, resolved before the room can move.
   // The camera, shelf and tool seats can move before the tap completes
   // (for example while a machine switch returns the view to the desk), and a
   // native click may be retargeted or hit-tested in a different pose. The tap
@@ -87,16 +87,18 @@ export function createRoomPointerControls(canvas, {
     if (keyPointers.size || !primary(event)) return;
     const gestureAllowed=canDrag()||canBackgroundTap();
     const directTouch=(event.pointerType==='touch'||event.pointerType==='pen');
-    if(!gestureAllowed&&!directTouch)return;
-    let overTarget = false;
     const pressed = hit(event);
+    // With gestures off, only an opted-in mouse action may proceed (to latch).
+    if(!gestureAllowed&&!directTouch&&!(pressed&&!protectTargetPress()&&latchTouchAction(pressed)))return;
+    let overTarget = false;
     if (pressed) {
       if (protectTargetPress()) {
         targetPress = {id: event.pointerId, x: event.clientX, y: event.clientY, dragged: false, released: false};
-      } else if ((event.pointerType==='touch'||event.pointerType==='pen')&&latchTouchAction(pressed)) {
+      } else if (latchTouchAction(pressed)) {
         latched = {id:event.pointerId,x:event.clientX,y:event.clientY,action:pressed};
-        // Preserve the touch gesture's event delivery even if the room target
-        // moves before release. Mouse actions keep native click semantics.
+        // Preserve the gesture's event delivery even if the room target moves
+        // before release. Only opted-in actions latch; other targets keep
+        // native click semantics.
         try { canvas.setPointerCapture?.(event.pointerId); } catch { /* UA already owns implicit capture. */ }
       }
       // A drag that starts on the model may still look around. Moving past the
@@ -120,7 +122,10 @@ export function createRoomPointerControls(canvas, {
   }
   function move(event) {
     if (targetPress && targetPress.id === event.pointerId && movedPastThreshold(event, targetPress)) targetPress.dragged = true;
-    if (latched && latched.id === event.pointerId && movedPastThreshold(event, latched)) { suppressedClicks.add(event.pointerId);latched = null; }
+    if (latched && latched.id === event.pointerId) {
+      // A mouse chord or lost primary button is not the plain press we latched.
+      if (movedPastThreshold(event, latched) || (event.pointerType === 'mouse' && event.buttons !== 1)) discardLatched();
+    }
     if (keyPointers.has(event.pointerId)) {
       if (event.pointerType === 'mouse' && !(event.buttons & 1)) releaseKey(event.pointerId);
       else {
@@ -160,7 +165,10 @@ export function createRoomPointerControls(canvas, {
     }
     if (latched && latched.id === event.pointerId) {
       const press = latched;
-      if (movedPastThreshold(event, press)) { suppressedClicks.add(event.pointerId);latched = null; }
+      // Mouse capture retargets pointerup to the canvas, so check what is
+      // really under the pointer: a release over HTML controls is not ours.
+      const under = event.pointerType === 'mouse' ? ownerDocument?.elementFromPoint?.(event.clientX, event.clientY) : null;
+      if (movedPastThreshold(event, press) || (event.pointerType === 'mouse' && event.button !== 0) || (under && under !== canvas)) discardLatched();
       else if (!disposed && !keyPointers.has(event.pointerId)) {
         latched = null; pendingTap = null;
         // The browser's follow-up click is redundant, whatever it targets.
@@ -190,6 +198,7 @@ export function createRoomPointerControls(canvas, {
   }
   listen(ownerDocument, 'pointerdown', event => {
     if (gesture) cancelBackground(); // Second finger yields background to pinch zoom.
+    if (latched && event.pointerType === 'mouse' && !primary(event)) discardLatched();
     pendingTap = null; latched = null; // Any new press resolves its own target.
     // Fresh primary input, including native UI, never inherits an old click latch.
     if (primary(event)) {
