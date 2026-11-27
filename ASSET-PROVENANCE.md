@@ -24,6 +24,52 @@ The compliance/scene integration is assistant-authored, not a new Kiro receipt.
 It adds no imported model, texture, font, firmware or source dependency. See
 `COMPLIANCE-SCENE-INTEGRATION.md` for preservation evidence and remaining gates.
 
+## Teardown reference images and derived board assets
+
+The table lists the **ten shipped WebP files** in
+`vintage-workbench-ui/src/teardown-photos/`. The preparation record in
+`vintage-workbench-ui/docs/ROOM-TEARDOWN.md` describes conversion from source
+thumbnails to WebP and removal of metadata without recomposing the images.
+This is distinct from how the 3D geometry was made. In particular, the two
+archived Game Boy photos below are by Evan-Amos, not the Gekkio photos used
+to register specific fitted and detached boards.
+
+| File | Depicted board | Author and terms | Source |
+| --- | --- | --- | --- |
+| nes.webp | NES-CPU-07 | Evan-Amos, public domain (Commons version crop by Gunnar.offel) | [Commons](https://commons.wikimedia.org/wiki/File:Nintendo-NES-Mk1-Motherboard-Top.jpg) |
+| gameboy.webp | DMG-CPU-04 | Evan-Amos, public domain | [Commons](https://commons.wikimedia.org/wiki/File:Nintendo-Game-Boy-Original-Motherboard-1-Top.jpg) |
+| gameboy-lcd.webp | DMG-LCD-06 and front casing | Evan-Amos, public domain | [Commons](https://commons.wikimedia.org/wiki/File:Nintendo-Game-Boy-Original-Top-Casing-Back-Flat.jpg) |
+| c64.webp | ASSY 250407 Rev. B | Sven Petersen, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) | [Commons](https://commons.wikimedia.org/wiki/File:0430_-_C64_Mainboard_ASSY250407_RevB.jpg) |
+| spectrum.webp | Sinclair ZX Spectrum 48K Issue 4B | Fernando Sáenz / AUIC Oficial, public domain as recorded on Commons | [Commons](https://commons.wikimedia.org/wiki/File:Sinclair_ZX_Spectrum_Issue_4B_Motherboard.jpg) |
+| dos.webp | IBM PC 5150 16–64 KB board | German, [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/) | [Commons](https://commons.wikimedia.org/wiki/File:IBM_PC_Motherboard_(1981).jpg) |
+| atari.webp | Atari 800 main board | Evan-Amos, public domain | [Commons](https://commons.wikimedia.org/wiki/File:Atari-800-Motherboard-Flat-Top.jpg) |
+| atari-cpu.webp | Atari 800 processor card with GTIA | Evan-Amos, public domain | [Commons](https://commons.wikimedia.org/wiki/File:Atari-800-Expansion-Board-CPU.jpg) |
+| atari-ram.webp | Atari 800 16 KiB RAM card | Evan-Amos, public domain | [Commons](https://commons.wikimedia.org/wiki/File:Atari-800-Expansion-Board-16K-RAM.jpg) |
+| atari2600.webp | Atari 2600A four-switch Rev. 16 | Evan-Amos, public domain | [Commons](https://commons.wikimedia.org/wiki/File:Atari-2600-Four-Switch-Motherboard-Flat.jpg) |
+
+### Separately attributed derived assets
+
+Paths below are relative to `vintage-workbench-ui/src/`. Each row states
+the scope of the credited material; none implies the entire app or an entire
+historical hardware design is licensed under the row's terms.
+
+| Shipped asset or source | Original evidence and terms | Transformation and supporting material |
+| --- | --- | --- |
+| `teardown-pcb/c64-250407-replica-front.png`, `teardown-pcb/c64-250407-replica-back.png`, and `teardown-pcb/c64-replica-scene-source.zip` | [bwack and upstream contributors, C64 250407 Replica KiCad Rev. B](https://github.com/bwack/C64-250407-Replica-KiCad/tree/9bf17bb868248b12fb12210d66be3a37ec4ab832), [CERN-OHL 1.2](/teardown-pcb/C64-COPYING.txt) | Rasterized replica copper/mask layers and modified placement documentation, not a scan of the original board. The Sven Petersen WebP is separate. Keep the [modification notice](/teardown-pcb/C64-REPLICA-NOTICE.md), [licence text](/teardown-pcb/C64-COPYING.txt) and [rebuild sources](/teardown-pcb/c64-replica-scene-source.zip). |
+| `teardown-pcb/dmg-cpu04-observed-front.png` and `teardown-pcb/dmg-cpu04-observed-rear.png` | [Gekkio, DMG Unit #1](https://gbhwdb.gekkio.fi/consoles/dmg/gekkio-1.html), [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) | Approximate binary optical appearance masks from the visible donor surfaces, including exposed areas around the fitted rear shield, under the same terms. Rebuild tools: `pack_dmg_cpu04_front.py` and `pack_dmg_cpu04_rear.py`. |
+| `teardown-pcb/dmg-cpu06-component-copper.png` and `teardown-pcb/dmg-cpu06-solder-copper.png` | [Gekkio’s DMG-CPU-06 traced artwork, based on scans by Alex (ArcadeTV)](https://github.com/Gekkio/gb-schematics/blob/032eb9c2578125b157ab88048113b2d52663b819/DMG-CPU-06/DMG-CPU-06.svg), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | Rasterized, appearance-only copper from the pinned traced SVG; rebuild with `pack_dmg_cpu06_copper.py`. This is the detached CPU-06 comparison, not the installed CPU-04. Separate fitted package placements cite [Gekkio’s G24364283 photos](https://gbhwdb.gekkio.fi/consoles/dmg/G24364283.html) under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). |
+| `teardown-pcb/dmg-lcd06-observed-front.png` and `dmg-lcd06-placement-data.mjs` | [Gekkio, G24364283 fitted DMG-LCD-06 photographs](https://gbhwdb.gekkio.fi/consoles/dmg/G24364283.html), [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) | Donor-derived placements and an approximate front optical mask under the same terms, not the donor JPEGs or a rear routing map. Rebuild the mask with `pack_dmg_lcd06_optical.py`; no HDR stripped-scan derivatives are used for this exhibit. |
+| `dmg-jack03-exhibit-data.mjs` | [Gekkio’s Unit #1 fitted reference](https://gbhwdb.gekkio.fi/consoles/dmg/gekkio-1.html), [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/), and [Gekkio’s JACK 03 trace artwork](https://github.com/Gekkio/gb-schematics/blob/032eb9c2578125b157ab88048113b2d52663b819/DMG-JACK/DMG-JACK-03.svg), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | Packed 3D derived geometry (CC BY-SA 4.0), with the original trace drawing credited separately. The fitted and detached workroom views share that data; their production poses differ. See `tools/pack_dmg_jack_scene.mjs` and the JACK 03 sections of the reconstruction audit. |
+
+The generated [teardown file hashes](/licences/teardown-files.json) identify
+the exact files under `teardown-photos/` and `teardown-pcb/` in this
+build. That hash list is not a rights determination or a list of every
+runtime module. The [revision audit](https://github.com/Mizzen-Studios/second-life-retro-workbench/blob/b1890893af97347e67ab16a07372681ee6b9f23f/vintage-workbench-ui/docs/PCB-RECONSTRUCTION-AUDIT.md)
+records further board evidence and limits, including source used only as a
+reference. Review other derived data modules, separate source packets and
+whatever is shown in the public demo against the exact judge snapshot.
+No board is asserted electrically complete or verified by this inventory.
+
 ## Original room spirit reference and rights boundary
 
 The revised jar and steam spirits are independently authored procedural 3D shapes in `softSpiritGeometry()` and `room-scene.js`. They have their own rounded proportions, three-lobed hem, small waving fin and animated behavior. The mug illustration is also generated locally. No official mascot PNG/SVG, traced outline, logo, wordmark or model is imported into the application.

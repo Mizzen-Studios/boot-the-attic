@@ -1,0 +1,104 @@
+{
+  "files": [
+    {
+      "path": "teardown-photos/atari-cpu.webp",
+      "bytes": 102880,
+      "sha256": "6c6e9d3b1279bd9d648913c43d4e1638980d33931b12007bc17a22889b8ad6a6"
+    },
+    {
+      "path": "teardown-photos/atari-ram.webp",
+      "bytes": 104704,
+      "sha256": "1341306033937b714b8c5109c1cd3a9ef781218a6a85ad5f8feb95131f8bdd9f"
+    },
+    {
+      "path": "teardown-photos/atari.webp",
+      "bytes": 85618,
+      "sha256": "910e4933537110e926a28c3709757352e7853ff653f5c3b3305b31b5fc77d831"
+    },
+    {
+      "path": "teardown-photos/atari2600.webp",
+      "bytes": 152298,
+      "sha256": "92116944e2c1ee02103c918a0c180b9cb37357e3cc80fcd8c7defbf891f8894d"
+    },
+    {
+      "path": "teardown-photos/c64.webp",
+      "bytes": 189022,
+      "sha256": "591387457bc1717a13e38d35be4bb3eb741ae552a69c29306f31d7608a9960c0"
+    },
+    {
+      "path": "teardown-photos/dos.webp",
+      "bytes": 280320,
+      "sha256": "cbdd921e8b5ebb6e58b90bddb370d494429ae397ef63f24df6fc2790a3c9b361"
+    },
+    {
+      "path": "teardown-photos/gameboy-lcd.webp",
+      "bytes": 68402,
+      "sha256": "a74475252d3a8bad95215ec55233d380ddf9698679cd532b34573726df3f6817"
+    },
+    {
+      "path": "teardown-photos/gameboy.webp",
+      "bytes": 88488,
+      "sha256": "0e5aa3b463cf025ee954830274efadae366b41893d8c34013b166ed88b6931b9"
+    },
+    {
+      "path": "teardown-photos/nes.webp",
+      "bytes": 198694,
+      "sha256": "3dade1cbf21d7fcbf429e43ca6b2e49c54dbd0e53e8939f50b1f8683cec67142"
+    },
+    {
+      "path": "teardown-photos/spectrum.webp",
+      "bytes": 178336,
+      "sha256": "80aeadbcf644189dcf6fb5c06c872f78d527c8e50c11a4a24021a2ec0d502b62"
+    },
+    {
+      "path": "teardown-pcb/C64-COPYING.txt",
+      "bytes": 9149,
+      "sha256": "05485510ce48c3186726aa11b27c8649013c8b88b1fc49de4fdc76966674a67a"
+    },
+    {
+      "path": "teardown-pcb/C64-REPLICA-NOTICE.md",
+      "bytes": 2613,
+      "sha256": "212858dc851dab50e0aea1c7386473d4d168fb079b6a2ab5a93e944793840555"
+    },
+    {
+      "path": "teardown-pcb/c64-250407-replica-back.png",
+      "bytes": 141379,
+      "sha256": "2d8a9ff32b8bd9db66e1ab4e470d1773b3817f1ce3cddf54a8dd7d14e4ee5c74"
+    },
+    {
+      "path": "teardown-pcb/c64-250407-replica-front.png",
+      "bytes": 131775,
+      "sha256": "2ce02968782ab403e8e97a34de90390f760bb9f7441c039ebe306a66a30da68f"
+    },
+    {
+      "path": "teardown-pcb/c64-replica-scene-source.zip",
+      "bytes": 368008,
+      "sha256": "c0baba3d7e5bc2ab22c52961121791087de308de495b78ed704e8417dfb47235"
+    },
+    {
+      "path": "teardown-pcb/dmg-cpu04-observed-front.png",
+      "bytes": 10831,
+      "sha256": "88c765265b844c6060760052270df05617e6dd7f3f02c52f39144c1d5081b794"
+    },
+    {
+      "path": "teardown-pcb/dmg-cpu04-observed-rear.png",
+      "bytes": 38317,
+      "sha256": "05ed496527eeda90fc67fba25c66bb470773071744c9d828197608732496aa49"
+    },
+    {
+      "path": "teardown-pcb/dmg-cpu06-component-copper.png",
+      "bytes": 38446,
+      "sha256": "70ff364a30373687e5c04b35e4ce100a2730352b2fac54ff0e4ae45b3c04e49d"
+    },
+    {
+      "path": "teardown-pcb/dmg-cpu06-solder-copper.png",
+      "bytes": 32675,
+      "sha256": "d8f889bd60c100dcbacd6fbfdadcf11a89982356d3c25e56fd4fa1b9e5236526"
+    },
+    {
+      "path": "teardown-pcb/dmg-lcd06-observed-front.png",
+      "bytes": 13120,
+      "sha256": "61d9dc4b0d0094d6031bc90d0d192ada75867ce08fca3f1e1d5b0ddd80a2a61b"
+    }
+  ]
+}

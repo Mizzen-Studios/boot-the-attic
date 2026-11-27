@@ -41,12 +41,14 @@ def vendor_records():
 def outputs():
     build_inputs = list(original_build_inputs())
     records = vendor_records()
+    teardown = [inventory_record(path) for folder in ('teardown-photos', 'teardown-pcb')
+                for path in sorted((SRC / folder).rglob('*')) if path.is_file()]
     records_by_path = {item['path']: item for item in records}
     integration = {}
     data = json.loads((DEST / 'third-party.json').read_text())
     chunks = ['<!doctype html><html lang="en"><head><meta charset="utf-8">',
               '<meta name="viewport" content="width=device-width,initial-scale=1">',
-              '<title>SECOND LIFE · Licences &amp; source</title>',
+              '<title>Boot the Attic · Licences &amp; source</title>',
               '<link rel="stylesheet" href="/licences/licences.css"></head><body><main>',
               '<p><a href="/room.html">Open the workroom</a> · Keep your existing room tab open to preserve unsaved work.</p>',
               '<h1>Licences &amp; source</h1>',
@@ -54,7 +56,8 @@ def outputs():
               '<p>Original project contributions use the scoped MIT licence below. Third-party software, firmware and source archives keep their own terms. Source links and notices must accompany delivered browser binaries.</p>',
               '<nav aria-label="Project licensing documents"><ul>']
     docs = [('LICENSE.txt','Original project MIT licence'), ('LICENSING.md','Scope and exclusions'),
-            ('ASSET-PROVENANCE.md','Assets and examples'), ('RELEASE-COMPLIANCE.md','Open release gates'),
+            ('ASSET-PROVENANCE.md','Assets, examples and teardown credits'),
+            ('teardown-files.json','Teardown image and board file hashes (JSON)'), ('RELEASE-COMPLIANCE.md','Open release gates'),
             ('RELEASE-READINESS.md','Release-readiness checklist'),
             ('third-party.json','Component index (JSON)'), ('vendor-files.json','Full file hashes (JSON)')]
     for name, label in docs:
@@ -92,6 +95,7 @@ def outputs():
         chunks.append(f'<li><a href="/{quote(item["path"])}">{escape(item["path"])}</a> ({item["bytes"]:,} bytes)</li>')
     chunks.append('</ul></section><p>Opening this page does not launch an emulator, contact an account service, or load third-party scripts.</p></main></body></html>\n')
     generated = {SRC/'licences.html': '\n'.join(chunks).encode(),
+                 DEST/'teardown-files.json': (json.dumps({'files': teardown}, indent=2)+'\n').encode(),
                  DEST/'vendor-files.json': (json.dumps({'files': records, 'integration': [integration[key] for key in sorted(integration)]},indent=2)+'\n').encode()}
     for path in build_inputs:
         generated[DEST/'build-inputs'/path.relative_to(UI)] = path.read_bytes()
