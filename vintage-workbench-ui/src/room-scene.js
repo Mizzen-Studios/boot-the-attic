@@ -782,13 +782,21 @@ export function createRoomScene(container, { onMachine = () => {}, onDisks = () 
   function loadTeardownBuilder(id){
     const ready=builderFor(id);
     if(ready)return Promise.resolve(ready);
-    if(!teardownImports.has(id))teardownImports.set(id,
+    if(!teardownImports.has(id)){
+      // Compact Game Boy: the 322 KB Jack exhibit data is needed by both the installed
+      // and detached Jack views, but the browser only discovers it after the builder
+      // chunk has loaded. Request it now, alongside the builder. The module cache
+      // coalesces this with the later static import. A failed warm-up is ignored here;
+      // the builder's own import still surfaces any real rejection.
+      if(compact&&id==='gameboy')import('./dmg-jack03-exhibit-data.mjs').catch(()=>{});
+      teardownImports.set(id,
       // The dependency-free entry starts the machine modules and the builder shell together.
       (compact ? import('./room-teardown-load.mjs') : import('./room-teardown-entry.mjs'))
         .then(module=>module.loadTeardownBuilder(id)).then(
         builder=>{teardownBuilders.set(id,builder);return builder;},
         error=>{teardownImports.delete(id);throw error;},
       ));
+    }
     return teardownImports.get(id);
   }
   function buildTeardownBoardFor(id){

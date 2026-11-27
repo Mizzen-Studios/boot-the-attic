@@ -59,3 +59,9 @@ Startup requests now defer Library and Learning until needed. The renderer queue
 Normal 3D teardown loads the selected machine’s board modules and a lightweight reference index; the full catalog remains available for the non-WebGL reference view. The native browser test checks that opening Game Boy does not pull the full catalog or other machines’ geometry.
 
 The desktop teardown entry starts the selected machine's downloads alongside the shared builder shell. The compact renderer keeps the previous load path: the parallel warm-up did not improve the mobile median in the controlled run. The desktop benchmark measured 0.97 s from immediate click to active teardown, versus 1.16 s for the prior release in the same test setup.
+
+### Compact Game Boy screwdriver scheduling
+
+Chrome resource timing found the unchanged 321,795-byte JACK03 data module, shared by the fitted and detached meshes, was first discovered 438–453 ms after a cold tap. On a new compact Game Boy teardown request, start that same module alongside the existing builder and reuse the browser module cache. This does not change PCB fidelity, the static startup graph, desktop scheduling, or other machines.
+
+Four interleaved fresh Chromium contexts per variant at 390×844, DPR 2, SwiftShader and simulated 65 ms latency / 1.5 MB/s download: median tap to active teardown dropped from 1.502 s to 1.133 s; median tap to measured post-open paint dropped from 1.529 s to 1.232 s. This is a local simulated network/phone profile, not a physical device or Vercel timing. Separately deferring CPU-06 geometry did not improve the median and was not included.
