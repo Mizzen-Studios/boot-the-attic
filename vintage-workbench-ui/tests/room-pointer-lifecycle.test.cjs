@@ -170,3 +170,63 @@ test('dragging, cancellation and Escape never open the latched tool',()=>{
   assert.equal(calls,0,abort);
  }
 });
+
+function mouseLatch(extra = {}) {
+  let calls = 0, hit;
+  const action = () => calls++;
+  hit = action;
+  const f = fixture({ hit: () => hit, latchTouchAction: candidate => candidate === action, ...extra });
+  const at = { pointerId: 1, pointerType: 'mouse', clientX: 40, clientY: 45 };
+  return { f, at, calls: () => calls, setHit: value => { hit = value; } };
+}
+
+test('mouse screwdriver press survives a changed hit target and does not double-fire', () => {
+  const m = mouseLatch();
+  m.f.down(m.at);
+  m.setHit(() => assert.fail('other object must not open'));
+  m.f.canvasEvent('pointerup', { ...m.at, buttons: 0 });
+  assert.equal(m.calls(), 1);
+  assert.equal(m.f.click(m.at).defaultPrevented, true);
+  assert.equal(m.calls(), 1);
+});
+
+test('ordinary mouse targets keep click semantics', () => {
+  let calls = 0;
+  const f = fixture({ hit: () => () => calls++, latchTouchAction: () => false });
+  const at = { pointerId: 1, pointerType: 'mouse', clientX: 40, clientY: 45 };
+  f.down(at);
+  f.canvasEvent('pointerup', { ...at, buttons: 0 });
+  assert.equal(calls, 0);
+  f.click(at);
+  assert.equal(calls, 1);
+});
+
+test('mouse latch is cancelled by drag, cancel, lost capture, chord, nonprimary and HTML release', () => {
+  const cases = {
+    drag: m => m.f.canvasEvent('pointermove', { ...m.at, clientX: 80 }),
+    pointercancel: m => m.f.canvasEvent('pointercancel', m.at),
+    lostcapture: m => m.f.canvasEvent('lostpointercapture', m.at),
+    chord: m => m.f.canvasEvent('pointermove', { ...m.at, buttons: 3 }),
+    secondary: m => m.f.document.run('pointerdown', makeEvent({ pointerId: 1, pointerType: 'mouse', button: 2, isPrimary: true })),
+    nonprimaryUp: m => { m.up = { button: 2 }; },
+    htmlRelease: m => { m.f.document.elementFromPoint = () => ({ tagName: 'BUTTON' }); },
+  };
+  for (const [name, abort] of Object.entries(cases)) {
+    const m = mouseLatch();
+    m.f.down(m.at);
+    abort(m);
+    m.setHit(null);
+    m.f.canvasEvent('pointerup', { ...m.at, buttons: 0, ...m.up });
+    m.f.click(m.at);
+    assert.equal(m.calls(), 0, name);
+  }
+});
+
+test('mouse release over the canvas itself still opens the latched tool', () => {
+  const m = mouseLatch();
+  m.f.document.elementFromPoint = () => m.f.canvas;
+  m.f.down(m.at);
+  m.setHit(null);
+  m.f.canvasEvent('pointerup', { ...m.at, buttons: 0 });
+  assert.equal(m.calls(), 1);
+});
