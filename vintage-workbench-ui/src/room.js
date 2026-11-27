@@ -21,7 +21,7 @@ import { startXToken } from './first-creation-state.mjs';
 import { createRoomController } from './room-controller.js';
 import { MAX_PROJECT_BYTES, createProject, parseProject, serializeProject, workspaceFiles, workspaceEntry, projectContentIdentity } from './project-state.js';
 import { createProjectStorage, PROJECT_STORAGE_KEY } from './project-storage.mjs';
-import { prepareWorkspaceBuild, mapWorkspaceDiagnostics, workspaceBuildCurrent } from './workspace-source.mjs';
+import { prepareWorkspaceBuild, mapWorkspaceDiagnostics, workspaceBuildCurrent, firstWorkspaceDiagnosticLocation } from './workspace-source.mjs';
 import { createRoomScene } from './room-scene.js';
 import { createKiroWorkbench } from './kiro-workbench.js';
 import { buildRepairQuestion, failureIsCurrent } from './kiro-grounding.mjs';
@@ -135,6 +135,7 @@ const supportWindows=createSupportWindowCoordinator({doc:document,root:document.
 
 let teardownUi;
 let scene, adapter = null, previousMachine = 'gameboy', modalKeyboard = false, modalFocus = null, editorSwitchTarget = null;
+let buildErrorTarget = null;
 let lastBuild = null, buildAbort = null, lastBuildError = null, buildFailure = null, buildingSource = null, buildingWorkspace = null;
 const keyOwners = new Map(), nativePointerReleases = new Set();
 const nativePrograms = new Map(), held = new Set(), visitedMachines = new Set(['gameboy']);
@@ -303,6 +304,15 @@ function renderState(state, type='initial') {
   modernWorkbench?.changed(type);
 }
 controller.subscribe((state,type)=>{if(['edit','file-activate','switch','load','initialize'].includes(type))documentRevision++;renderState(state,type);kiroWorkbench?.changed();});
+function currentBuildErrorLocation() {
+  const target=buildErrorTarget;
+  if(!target||!buildFailure||target.failure!==buildFailure||starting||stopping)return null;
+  if(target.revision!==documentRevision||target.machineId!==controller.current||target.projectIdentity!==serializeProject(controller.project))return null;
+  const {fileId,path,line}=target.location;
+  const file=workspaceFiles(controller.project,MACHINES[controller.current].file).find(item=>item.id===fileId);
+  if(!file||file.path!==path||line>file.source.split('\n').length)return null;
+  return target.location;
+}
 function renderRuntime() {
   const machine=MACHINES[controller.current], state=adapter?.status.state || 'idle';
   const active=['running','paused'].includes(state), busy=starting||stopping||diskBusy||!!diskGuard||resettingAtari;
@@ -365,6 +375,9 @@ function renderRuntime() {
   $('kiroRepairBuild').hidden=!buildFailure;
   $('kiroRepairBuild').disabled=busy || !buildFailure || buildFailure.revision!==documentRevision || !failureIsCurrent(buildFailure,{revision:documentRevision,projectIdentity:serializeProject(controller.project)}) || !!kiroWorkbench?.availability().busy || !!kiroWorkbench?.availability().blocked;
   $('binaryBtn').disabled=!lastBuild || busy;
+  const errorLocation=currentBuildErrorLocation(),errorGo=$('ideBuildErrorGo');
+  errorGo.hidden=!errorLocation;errorGo.disabled=!errorLocation;
+  if(errorLocation)errorGo.textContent=`Go to build error: ${errorLocation.path} line ${errorLocation.line}`;
   const stale=lastBuild?.source!==null && !buildIsCurrent(lastBuild);
   $('binaryBtn').textContent=lastBuild ? `Export .${(['spectrum','atari','c64'].includes(controller.current)?lastBuild.filename.split('.').at(-1):machine.extension).toUpperCase()}${stale?' (older source)':''}` : 'Export native file';
   $('saveBtn').disabled=controller.saving;
@@ -748,7 +761,11 @@ async function startSession(preferNative=false, bootFirmware=false, c64State=nul
     else if(build.foundryProof)message(`Measured cartridge ${build.binarySha256.slice(0,12)} loaded; runtime ${current.status.state==='paused'?'paused':'ready'}. Source snapshot ${build.foundryProof.sourceHash.slice(0,12)}; drawing ${build.foundryProof.drawingHash.slice(0,12)}. Editor source is unchanged. Live play is not the measured no-input frame.`);
     else message(c64State?'C64 state restored, paused and muted. Resume when ready. Source and original native exports are unchanged.':atariDisk && $('atariDiskWritable').checked && !atariDisk.writable?'ATR booted read-only: its header is write-protected. The writable-copy option cannot override that protection.':atariDisk?`ATR booted as D1 ${atariDisk.writable?'with a writable runtime copy':'read-only'}. Save disk locally or Export current ATR explicitly; there is no autosave.`:document.hidden?'Program ready, paused while this tab is hidden. Resume when you return.':build.source!==null && !buildIsCurrent(build)?'Running the older source captured when Build was pressed, including its dependencies. Stop and rebuild for current edits.':bootFirmware && id==='atari'?'Replacement BASIC is running locally. Choose Atari keyboard mode and Focus keyboard to type. Editor source is unchanged.':bootFirmware && id==='c64'?(current.status.firmware==='user'?'Local C64 firmware is running.':'Incomplete Open ROMs replacement firmware is running.')+' Choose C64 keyboard mode and Focus keyboard to type. Source and native exports are unchanged.':'Real browser emulation is running. Choose View running screen, then Focus keyboard to play.');
     return {status:'started',build,runtime:current.status.state};
-  } catch(error){if(epoch===runtimeEpoch && error.name!=='AbortError'){lastBuildError=mapWorkspaceDiagnostics(error.message,capturedWorkspace?.lineMap);$('diagnostics').textContent=lastBuildError+'\n'+(error.diagnostics||[]).map(value=>mapWorkspaceDiagnostics(value,capturedWorkspace?.lineMap)).join('\n');if(buildPhase)buildFailure=Object.freeze({revision:failureRevision,projectIdentity:failureProjectIdentity,machineId:id,entryPath:failureEntryPath,phase:buildPhase,diagnostics:$('diagnostics').textContent});message(lastBuildError);}return {status:'failed',error};}
+  } catch(error){if(epoch===runtimeEpoch && error.name!=='AbortError'){lastBuildError=mapWorkspaceDiagnostics(error.message,capturedWorkspace?.lineMap);$('diagnostics').textContent=lastBuildError+'\n'+(error.diagnostics||[]).map(value=>mapWorkspaceDiagnostics(value,capturedWorkspace?.lineMap)).join('\n');if(buildPhase)buildFailure=Object.freeze({revision:failureRevision,projectIdentity:failureProjectIdentity,machineId:id,entryPath:failureEntryPath,phase:buildPhase,diagnostics:$('diagnostics').textContent});
+    // Raw assembler text only; the shown text above stays as mapped.
+    const location=buildFailure&&buildPhase==='compiler'&&!autoDemo&&demoSource===null?firstWorkspaceDiagnosticLocation([error.message,...(Array.isArray(error.diagnostics)?error.diagnostics:[])],capturedWorkspace?.lineMap):null;
+    buildErrorTarget=location?Object.freeze({failure:buildFailure,location,revision:failureRevision,projectIdentity:failureProjectIdentity,machineId:id}):null;
+    message(lastBuildError);}return {status:'failed',error};}
   finally{launchPending=false;signal?.removeEventListener('abort',cancelLaunch);if(epoch===runtimeEpoch){starting=false;buildAbort=null;buildingSource=null;buildingWorkspace=null;renderRuntime();}}
 }
 async function playMeasuredCartridge(candidate,{signal,isCurrent=()=>true}={}) {
@@ -1122,6 +1139,12 @@ $('nesDebugOut')?.addEventListener('click',()=>nesDebugCommand('out'));
 $('nesDebugReveal')?.addEventListener('click',()=>{
   if(controller.current!=='nes'||!nesDebugBuild||!buildIsCurrent(nesDebugBuild))return;
   const at=nesDebugLines?.get(adapter?.status.debug?.pc);if(at)revealDebugLine(at);
+});
+$('ideBuildErrorGo').addEventListener('click',()=>{
+  // Re-check immediately before navigating; stale or superseded results do nothing.
+  const location=currentBuildErrorLocation();
+  if(!location){renderRuntime();return;}
+  revealDebugLine({fileId:location.fileId,line:location.line});
 });
 function revealDebugLine(at,focus=true){
   const file=workspaceWorkbench?.getFile(at.fileId);if(!file)return;

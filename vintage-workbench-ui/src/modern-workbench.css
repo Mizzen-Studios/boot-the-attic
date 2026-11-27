@@ -14,6 +14,9 @@
 .modern-workbench button.primary{background:#b4cffa;border-color:#b4cffa;color:#162339;font-weight:650}
 .modern-workbench button.primary:hover:not(:disabled){background:#d1e2ff;color:#162339}
 .modern-workbench button:disabled{opacity:.45;cursor:default}
+.modern-workbench .ide-build-error-actions{margin:8px 0}
+.modern-workbench .ide-build-error-link{min-height:44px;min-width:44px;padding:10px 14px;text-align:left;overflow-wrap:anywhere}
+.modern-workbench .ide-build-error-link[hidden]{display:none}
 .modern-workbench :focus-visible{outline:2px solid #e9bd78;outline-offset:-2px}
 .modern-workbench input,.modern-workbench select{min-width:0;max-width:100%;border:1px solid #566277;border-radius:4px;background:#141a23;color:var(--ide-text);padding:7px}
 .modern-workbench input[type=checkbox]{accent-color:#afccfa}

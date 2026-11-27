@@ -64,6 +64,28 @@ export function mapWorkspaceDiagnostics(value, lineMap=[]) {
   });
 }
 
+/** First actionable source location in raw compiler diagnostics. Only the
+ * assembler's own virtual name (main.asm or PROGRAM.ASM, as `name:line` or
+ * `name(line)`) is recognized, and only a captured lineMap entry can resolve it.
+ * Texts are scanned in the order given, matches left to right. The input is not
+ * modified. Returns a frozen {fileId, path, line} or null. */
+export function firstWorkspaceDiagnosticLocation(values, lineMap=[]) {
+  if(!Array.isArray(lineMap)||!lineMap.length)return null;
+  const texts=Array.isArray(values)?values:[values];
+  const pattern=/(?<![\w.\/\\-])(?:main\.asm|PROGRAM\.ASM)(?::(\d+)|\((\d+)\))/gi;
+  for(const text of texts){
+    if(typeof text!=='string')continue;
+    for(const match of text.matchAll(pattern)){
+      const number=Number(match[1]||match[2]);
+      if(!Number.isSafeInteger(number)||number<1)continue;
+      const position=lineMap[number-1];
+      if(position&&typeof position.fileId==='string'&&position.fileId&&typeof position.path==='string'&&position.path&&Number.isSafeInteger(position.line)&&position.line>=1)
+        return Object.freeze({fileId:position.fileId,path:position.path,line:position.line});
+    }
+  }
+  return null;
+}
+
 const CPU_INSTRUCTIONS={
   dos:new Set(('aaa aad aam aas adc add and call cbw clc cld cli cmc cmp cmpsb cmpsw cwd daa das dec div hlt idiv imul in inc int into iret ja jae jb jbe jc jcxz je jg jge jl jle jmp jna jnae jnb jnbe jnc jne jng jnge jnl jnle jno jnp jns jnz jo jp jpe jpo js jz lahf lds lea les lodsb lodsw loop loope loopne loopnz loopz mov movsb movsw mul neg nop not or out pop popf push pushf rcl rcr rep repe repne ret retf rol ror sahf sal sar sbb scasb scasw shl shr stc std sti stosb stosw sub test wait xchg xlat xor').split(' ')),
   gameboy:new Set(('adc add and bit call ccf cp cpl daa dec di ei halt inc jp jr ld ldh nop or pop push res ret reti rl rla rlc rlca rr rra rrc rrca rst sbc scf set sla sra srl stop sub swap xor').split(' ')),

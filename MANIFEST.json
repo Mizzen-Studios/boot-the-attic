@@ -5214,7 +5214,7 @@
     "vintage-workbench-ui/src/live-spectrum-debug.mjs": "3d5b80b75f2b870d66d49f475bf050f307f5de578de97bb379d64ad8cad2ce72",
     "vintage-workbench-ui/src/loft-assets.js": "9f384e49b669b60a627da5a03409d53ee1b3e42efa860ba2657ace093d23d37a",
     "vintage-workbench-ui/src/machine-catalog.js": "74e5674e2b1c477d2e59f390270baf1c6fdcdbfdb030e44863c4297151ca5b17",
-    "vintage-workbench-ui/src/modern-workbench.css": "a96c96328d4c0aa70faf2b3763f573b6de77943d0c2aef9101f33d36f6db4921",
+    "vintage-workbench-ui/src/modern-workbench.css": "72d4d39580cae1e8346b5e1b4cd5891fcac669da4e530fb19eee4bc1a4d35f12",
     "vintage-workbench-ui/src/modern-workbench.mjs": "481666706e2c800f1abe5845e1c890dbe797c4057a13e6b1d1fb416ff12da730",
     "vintage-workbench-ui/src/native-tap.mjs": "e82abe34028e8cfb886863c9acdc7f0c0ebb767f0d32a80a65c280080ec17803",
     "vintage-workbench-ui/src/nes-cpu07-component-data.mjs": "209cb18a5e177a8f914cdffa02900d7c4a6fe313d43a828d040a3462841e432a",
@@ -5315,8 +5315,8 @@
     "vintage-workbench-ui/src/room-teardown-ui.mjs": "67837fae13600cc40d4050fa83c14a66be5fac4f43c5f4a9db2a542d5b126666",
     "vintage-workbench-ui/src/room-teardown.mjs": "49764d532207f5992c72ad55c698902fe8355f079c1111fc6011136991f74997",
     "vintage-workbench-ui/src/room.css": "310779bdcc401728ac8435daf8feb62e82e79069e2c35ade208a082f3aeda468",
-    "vintage-workbench-ui/src/room.html": "f3a3b965ba2010b1d68273927ba71b3e44bc93634307665a6ec2449bc593169f",
-    "vintage-workbench-ui/src/room.js": "a57f8efd4109f31977330f86642d37b2dc225076720895c11970f3c5cfc80d66",
+    "vintage-workbench-ui/src/room.html": "24b65ec2d11847d65f73e08809e8ea1c989e094190ebf7077c7d1788b27f43cf",
+    "vintage-workbench-ui/src/room.js": "831f2a88ff6ef9562ff2e604618b9dcd89c92f8237737c46cdd4dcea90caf7b0",
     "vintage-workbench-ui/src/runtime-release.mjs": "69f3edd742f168800a3573d441c4dd4f60f2d62e9ee54577c67e547335d475d6",
     "vintage-workbench-ui/src/snapshot-history.mjs": "d8161b66b012334be056d2112e049095cc5df5947809c5cc323521c981668ff2",
     "vintage-workbench-ui/src/source-line-diff.mjs": "767406e1cbab77625a9ae84363e1b9a94c635cd0d2d16923e840d5d11d575bc7",
@@ -5783,10 +5783,10 @@
     "vintage-workbench-ui/src/workspace-github.mjs": "2b9d952b2b6b7b1344e9d90675b69edde9cd2287fbea3ac3b4df6bb400e623d3",
     "vintage-workbench-ui/src/workspace-local-folder.mjs": "e8aa0b87fff74bba768c1a28cd212ff2f2525d786438c2cc6f0883c15267fc16",
     "vintage-workbench-ui/src/workspace-source-control-ui.mjs": "fc735d2d5aed579c49eab085d56d2221917d8b1ce6bc08b8b183f562d3acb0d1",
-    "vintage-workbench-ui/src/workspace-source.mjs": "626b03482199088a3d4a8c50a986c2bc95378348288cfb7ba076411693209afb",
+    "vintage-workbench-ui/src/workspace-source.mjs": "5042158f5803157e5c418b4f741eb389488b7f1c0a27e66781122bec8267eb58",
     "vintage-workbench-ui/src/workspace-sync-model.mjs": "92baf435d9928138d3506166a8cc1c96110ba3f7b5e5d757273d6c21c3c47920",
     "vintage-workbench-ui/src/workspace-sync-ui.mjs": "89513a4c67a1010dc9143f75390054df0884038e8a078c32c50b1b4fb42742f3",
-    "vintage-workbench-ui/src/workspace-workbench.css": "003d592df53eedc041f5f5f32f3e1ad43c92bd93e507d85b6a2d49ca2831eca2",
+    "vintage-workbench-ui/src/workspace-workbench.css": "4dc7284917adcf84c2454f83d9f7a06fd4d9fd09282235b08e267720a78003b8",
     "vintage-workbench-ui/src/workspace-workbench.mjs": "55c39f54751c247b26950669a6c0b1d90b882f9720b0cef8bf03013489cf307a",
     "vintage-workbench-ui/src/world-cell-linkage.mjs": "b3fd2784562e8c61b4e34de45b94a5149709628b9f2bf51217f9b192ace8ee64",
     "vintage-workbench-ui/src/world-cell-trace-client.mjs": "565b827a9419de4509f0a25c1b6909ab9b129bb5c92c3fe23123a0e06724c048",
@@ -6159,7 +6159,7 @@
     "vintage-workbench-ui/tests/test_release_documentation.py": "da752b136e62010ad9b9a2467803e52f3f031d48d71c5fdb9b5750109bd88df6",
     "vintage-workbench-ui/tests/test_rgbds_resources.mjs": "d005b0c4591a1ae9f32a6ddbf5d29620e90dc433f35769fd5d497c8e70bfa898",
     "vintage-workbench-ui/tests/test_room_accessibility.cjs": "604eb92a559a7084abff08dfd801fd1fa723ddcf3ebc14789f9f8dc8b0b5107e",
-    "vintage-workbench-ui/tests/test_room_actual_entry_webgl.cjs": "dca795a7cb694acf6cf48505e1bb20162e9b9e1f39750787de0921045e62ee86",
+    "vintage-workbench-ui/tests/test_room_actual_entry_webgl.cjs": "f25da827e520d938e20d2b63040ea20032fac26bb4da7310073cb63741811657",
     "vintage-workbench-ui/tests/test_room_controller.cjs": "8c686a41294c8a84bacbc964e31578c8e8703ff9a12da8c4d31e1a0d9b694ae1",
     "vintage-workbench-ui/tests/test_room_decorations_ui.cjs": "f8d5c08c2b504feef1736d201ed5625f825436c4f641cb9bf37f39ccba2920c4",
     "vintage-workbench-ui/tests/test_room_dialog_contract_regressions.cjs": "2ba2ae0ed9601b6625f45c0dae6414872f69dcccd5a5de3417fac1cfb48e5338",
@@ -6216,7 +6216,7 @@
     "vintage-workbench-ui/tests/test_v86_disk_screen.mjs": "d270b786c044eb1f18d78fa5f41781dfdc895eb20c8f00dfc0faae156b6bf663",
     "vintage-workbench-ui/tests/test_workspace_builds.mjs": "f7e6037462893069fd423764ae88b418f65d73cc79def1cec4f008597af793f9",
     "vintage-workbench-ui/tests/test_workspace_state.mjs": "20970596bd49df28cec2f39698193202ba3a4929f864dcd918a72201696c8890",
-    "vintage-workbench-ui/tests/test_workspace_ui.cjs": "0c7ca064060e95d981eaeabc10b6474ecf6f2962932900e79bbb9fa5a85d645a",
+    "vintage-workbench-ui/tests/test_workspace_ui.cjs": "0a6909a40d3b09a6d7ce437047826c08324c041ca6f7c99258fb24d1191a0b97",
     "vintage-workbench-ui/tests/test_world_cell_helpers.mjs": "5cc656c1642f24e52e6fad7e4d3d1b3e212a0db7feb0cc7eca0bb95f9474f902",
     "vintage-workbench-ui/tests/test_world_cell_linkage.mjs": "c6ff29bdfdc970b63167258c22a5ad50316fa6d743f51da6a9ca5d5bde0a39cf",
     "vintage-workbench-ui/tests/test_world_cell_trace_client.mjs": "d1abb52cd42d792b8da59db97fd62bc89fef856eac7cbbbca5f3da92d7dc7101",
@@ -6368,9 +6368,10 @@
     "vintage-workbench-ui/src/room-board-mesh-core.mjs": "2c412d6237a3202deb65141065c46b4e39bcf9af4880efcfdfcccea5daea0f90",
     "vintage-workbench-ui/src/room-board-metadata.mjs": "c9fd571d45556a3df30cd45c1c9494fb85271546153adcf8d7203e7995f7889c",
     "vintage-workbench-ui/src/room-teardown-load.mjs": "3c26f02c18d7d089737ecb9cfec557e5c6aba55a34cfd53fbd03a5748ace343d",
-    "vintage-workbench-ui/docs/IDE-UX-REVIEW.md": "32c3a8c70283ab07e0af3f3bd2cbe2e613ddac99f4ef39af1f0d251952ffc1a4",
+    "vintage-workbench-ui/docs/IDE-UX-REVIEW.md": "5ce87676dcd844aa310ccd402a8087b37a5fba1f596d49a36fa38f22ab3558f2",
     "vintage-workbench-ui/src/room-teardown-entry.mjs": "9a39911abafa861a7e533d55870a563b5f06601655ae91945774aee21305e6e0",
-    "vintage-workbench-ui/tests/ide-palette-viewport.test.mjs": "69520334057305dfcde0bc7ec54127ac34ac3d18909b7dc7267b93a427dbd86b"
+    "vintage-workbench-ui/tests/ide-palette-viewport.test.mjs": "69520334057305dfcde0bc7ec54127ac34ac3d18909b7dc7267b93a427dbd86b",
+    "vintage-workbench-ui/tests/workspace-diagnostics.test.mjs": "cfcb671b76fd816e82e9bb972e318cc896f82850a15c46872268ae866e12093a"
   },
   "integrationUpdates": [
     {
@@ -6618,6 +6619,7 @@
     "Overlap the existing required JACK03 data import with a compact Game Boy teardown request; keep installed geometry and other machines unchanged.",
     "Make Quick Open an editable combobox with keyboard-operable and touch-operable result selection.",
     "Show when the compact IDE activity rail can scroll and validate Quick Open independent of Explorer.",
-    "Separate filenames and folders in Quick Open so duplicate names can be distinguished without changing ranking."
+    "Separate filenames and folders in Quick Open so duplicate names can be distinguished without changing ranking.",
+    "Jump from Output to a current mapped assembler error and enlarge compact Explorer hit areas, with real Game Boy build recovery tests."
   ]
 }

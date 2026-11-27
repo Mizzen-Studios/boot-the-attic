@@ -3,6 +3,9 @@ const test=require('node:test'),assert=require('node:assert/strict'),fs=require(
 const {ready,edit,flush}=require('./test_room_ui.cjs');
 async function workspace(){const e=await ready(false);e.value(String.raw`controller.updateWorkspace([{id:'a',path:'main.asm',source:'; first\nstart:\n  nop\n'},{id:'b',path:'lib/other.inc',source:'; other\nvalue EQU 1\n'},{id:'notes',path:'notes.txt',source:'notes only'}],{entryFileId:'a',activeFileId:'a'});workspaceWorkbench.openFile('a')`);return e;}
 const file=(e,id)=>JSON.parse(e.value(`JSON.stringify(controller.project.files.find(file=>file.id===${JSON.stringify(id)}))`));
+const fileRow=(e,id)=>{const row=e.e.ideWorkspaceFiles.querySelector('[data-file-action="open:'+id+'"]');assert.ok(row,'file row exists for '+id);return row;};
+const rename=(e,id)=>fileRow(e,id).fire('keydown',{key:'F2',preventDefault(){},stopPropagation(){}});
+const remove=(e,id)=>fileRow(e,id).fire('keydown',{key:'Delete',preventDefault(){},stopPropagation(){}});
 const open=(e,id,secondary=false)=>e.value(`workspaceWorkbench.openFile(${JSON.stringify(id)},{secondary:${secondary}})`);
 const key=(e,key,extra={})=>e.e.workbenchScreen.fire('keydown',{target:e.document.activeElement,key,ctrlKey:true,stopPropagation(){},...extra});
 function type(e,text,secondary=false){const editor=secondary?e.e.ideSecondarySource:e.e.source;editor.focus();editor.fire('beforeinput',{inputType:'insertText'});editor.value=text;editor.fire('input');editor.setSelectionRange(text.length,text.length);editor.fire('select');}
@@ -31,13 +34,13 @@ test('compact stacked editor groups allow direct focus on both documents without
  const e=await workspace();open(e,'b',true);e.value('modernWorkbench.setCompact(true)');assert.equal(e.e.workbenchScreen.classList.contains('secondary-active'),true);e.e.source.focus();assert.equal(e.e.idePrimaryGroup.hidden,false);assert.equal(e.e.ideSecondaryGroup.hidden,false);assert.equal(e.e.workbenchScreen.classList.contains('secondary-active'),false);assert.equal(e.document.activeElement,e.e.source);e.e.ideSecondarySource.focus();assert.equal(e.document.activeElement,e.e.ideSecondarySource);assert.equal(e.e.workbenchScreen.classList.contains('secondary-active'),true);e.e.ideCloseSplit.click();assert.equal(e.value('controller.project.files.length'),3);
 });
 test('new, rename and delete are real workspace mutations; duplicates/traversal fail atomically',async()=>{
- const e=await workspace();e.e.ideNewFile.click();e.e.ideFilePath.value='../escape.inc';e.e.ideFileConfirm.click();assert.equal(e.e.ideFileDialog.open,true);assert.match(e.e.ideFileError.textContent,/safe/);assert.equal(e.value('controller.project.files.length'),3);
- e.e.ideFilePath.value='MAIN.ASM';e.e.ideFileConfirm.click();assert.match(e.e.ideFileError.textContent,/unique/);e.e.ideFilePath.value='lib/new.inc';e.e.ideFileConfirm.click();assert.equal(e.e.ideFileDialog.open,false);assert.equal(e.value('controller.project.files.length'),4);const id=e.value('controller.project.activeFileId');assert.equal(file(e,id).path,'lib/new.inc');assert.equal(e.value('controller.project.entryFileId'),'a');
- type(e,'kept');e.e.ideRenameFile.click();e.e.ideFilePath.value='lib/renamed.inc';e.e.ideFileConfirm.click();assert.equal(file(e,id).source,'kept');assert.equal(file(e,id).path,'lib/renamed.inc');e.e.ideDeleteFile.click();e.e.ideFileConfirm.click();assert.equal(e.value('controller.project.files.length'),3);assert.equal(e.value('controller.project.entryFileId'),'a');
+ const e=await workspace();e.e.ideNewFile.click();e.e.ideFilePath.value='../escape.inc';e.e.ideFileConfirm.click();assert.equal(e.e.ideFileDialog.open,true);assert.match(e.e.ideFileError.textContent,/^Choose supported source file names and portable folder paths\.$/);assert.equal(e.value('controller.project.files.length'),3);
+ e.e.ideFilePath.value='MAIN.ASM';e.e.ideFileConfirm.click();assert.match(e.e.ideFileError.textContent,/case collision between main\.asm and MAIN\.ASM/i);assert.equal(e.value('controller.project.files.length'),3);e.e.ideFilePath.value='lib/new.inc';e.e.ideFileConfirm.click();assert.equal(e.e.ideFileDialog.open,false);assert.equal(e.value('controller.project.files.length'),4);const id=e.value('controller.project.activeFileId');assert.equal(file(e,id).path,'lib/new.inc');assert.equal(e.value('controller.project.entryFileId'),'a');
+ type(e,'kept');rename(e,id);e.e.ideFilePath.value='lib/renamed.inc';e.e.ideFileConfirm.click();assert.equal(file(e,id).source,'kept');assert.equal(file(e,id).path,'lib/renamed.inc');remove(e,id);e.e.ideFileConfirm.click();assert.equal(e.value('controller.project.files.length'),3);assert.equal(e.value('controller.project.entryFileId'),'a');
 });
 test('deleting the entry explicitly names a replacement; stale dialog cannot mutate newer work',async()=>{
- const e=await workspace();e.e.ideDeleteFile.click();assert.equal(e.e.ideDeleteEntryLabel.hidden,false);e.e.ideDeleteEntry.value='b';e.e.ideFileConfirm.click();assert.equal(e.value('controller.project.entryFileId'),'b');assert.equal(e.value("controller.project.files.some(file=>file.id==='a')"),false);
- e.e.ideRenameFile.click();e.e.ideFilePath.value='later.inc';e.value("controller.editFile('b','newer')");e.e.ideFileConfirm.click();assert.match(e.e.ideFileError.textContent,/changed/);assert.equal(file(e,'b').path,'lib/other.inc');
+ const e=await workspace();remove(e,'a');assert.equal(e.e.ideDeleteEntryLabel.hidden,false);e.e.ideDeleteEntry.value='b';e.e.ideFileConfirm.click();assert.equal(e.value('controller.project.entryFileId'),'b');assert.equal(e.value("controller.project.files.some(file=>file.id==='a')"),false);
+ rename(e,'b');e.e.ideFilePath.value='later.inc';e.value("controller.editFile('b','newer')");e.e.ideFileConfirm.click();assert.match(e.e.ideFileError.textContent,/changed/);assert.equal(file(e,'b').path,'lib/other.inc');
 });
 test('workspace Search opens exact file and range and refuses a stale captured result',async()=>{
  const e=await workspace();e.e.ideFindToggle.click();e.e.ideFindScope.value='workspace';e.e.ideFindText.value='other';e.e.ideFindText.fire('input');assert.match(e.e.ideWorkspaceSearchStatus.textContent,/1 match/);const result=e.e.ideWorkspaceResults.children[0];result.click();assert.equal(e.value('controller.project.activeFileId'),'b');assert.equal(e.e.source.value.slice(e.e.source.selectionStart,e.e.source.selectionEnd),'other');assert.equal(e.e.ideFind.hidden,true);
@@ -64,16 +67,16 @@ test('compact Run navigation dismisses Kiro and guide before exposing real entry
  const e=await workspace();e.value('modernWorkbench.setCompact(true)');e.e.kiroToggle.click();assert.equal(e.e.kiroPanel.hidden,false);e.e.ideRunToggle.click();assert.equal(e.e.kiroPanel.hidden,true);assert.equal(e.e.ideRunPanel.hidden,false);assert.equal(e.e.workbenchScreen.classList.contains('files-peek'),true);e.e.creationToggle.click();assert.equal(e.e.creationGuide.hidden,false);e.e.ideRunToggle.click();assert.equal(e.e.creationGuide.hidden,true);assert.equal(e.document.activeElement,e.e.ideEntryFile);
 });
 test('Rename and Delete target the focused secondary file and name it explicitly',async()=>{
- const e=await workspace();open(e,'b',true);e.e.ideRenameFile.click();assert.equal(e.e.ideFilePath.value,'lib/other.inc');e.e.ideFilePath.value='lib/renamed.inc';e.e.ideFileConfirm.click();assert.equal(file(e,'a').path,'main.asm');assert.equal(file(e,'b').path,'lib/renamed.inc');assert.equal(e.value('workspaceWorkbench.contextFileId()'),'b');e.e.ideDeleteFile.click();assert.match(e.e.ideFileDialogTitle.textContent,/lib\/renamed.inc/);assert.equal(e.e.ideDeleteEntryLabel.hidden,true);e.e.ideFileConfirm.click();assert.equal(e.value("controller.project.files.some(f=>f.id==='b')"),false);assert.equal(e.value('controller.project.entryFileId'),'a');
+ const e=await workspace();open(e,'b',true);assert.equal(e.value('workspaceWorkbench.contextFileId()'),'b');rename(e,'b');assert.equal(e.e.ideFilePath.value,'lib/other.inc');e.e.ideFilePath.value='lib/renamed.inc';e.e.ideFileConfirm.click();assert.equal(file(e,'a').path,'main.asm');assert.equal(file(e,'b').path,'lib/renamed.inc');assert.equal(e.value('workspaceWorkbench.contextFileId()'),'b');remove(e,'b');assert.match(e.e.ideFileDialogTitle.textContent,/lib\/renamed.inc/);assert.equal(e.e.ideDeleteEntryLabel.hidden,true);e.e.ideFileConfirm.click();assert.equal(e.value("controller.project.files.some(f=>f.id==='b')"),false);assert.equal(e.value('controller.project.entryFileId'),'a');
 });
 test('closing all primary tabs leaves only the live secondary group and offers reversible group reopen',async()=>{
- const e=await workspace();open(e,'b',true);e.e.ideFileTabs.children[0].children[1].click();assert.equal(e.e.idePrimaryGroup.hidden,true);assert.equal(e.e.ideSecondaryGroup.hidden,false);assert.equal(e.e.ideEditorGroups.hidden,false);assert.equal(e.document.activeElement,e.e.ideSecondarySource);e.e.ideWorkspaceFiles.children[0].children[0].click();assert.equal(e.e.idePrimaryGroup.hidden,false);assert.equal(e.document.activeElement,e.e.source);assert.equal(e.e.ideFileTabs.children.length,1);
+ const e=await workspace();open(e,'b',true);e.e.ideFileTabs.children[0].children[1].click();assert.equal(e.e.idePrimaryGroup.hidden,true);assert.equal(e.e.ideSecondaryGroup.hidden,false);assert.equal(e.e.ideEditorGroups.hidden,false);assert.equal(e.document.activeElement,e.e.ideSecondarySource);fileRow(e,'a').click();assert.equal(e.e.idePrimaryGroup.hidden,false);assert.equal(e.document.activeElement,e.e.source);assert.equal(e.e.ideFileTabs.children.length,1);
 });
 test('active file labels and current-file Search follow focused groups and selection-prefilled queries',async()=>{
  const e=await workspace();type(e,'aaa');open(e,'b',true);type(e,'bbbb',true);e.e.source.focus();assert.equal(e.e.ideActiveFile.textContent,'main.asm');e.e.ideFindScope.value='current';e.e.ideFindText.value='aaa';e.e.ideFindText.fire('input');assert.equal(e.e.ideWorkspaceResults.children.length,1);e.e.ideSecondarySource.focus();assert.equal(e.e.ideActiveFile.textContent,'lib/other.inc');assert.equal(e.e.ideWorkspaceResults.children.length,0);e.e.source.focus();e.e.ideFindText.value='unmatched';e.e.ideFindText.fire('input');e.e.source.setSelectionRange(0,3);e.e.ideFindToggle.click();assert.equal(e.e.ideFindText.value,'aaa');assert.equal(e.e.ideWorkspaceResults.children.length,1);
 });
 test('tab close and dirty-list updates never leave keyboard focus on removed controls',async()=>{
- const e=await workspace();open(e,'b');const close=e.e.ideFileTabs.children[0].children[1];close.focus();close.click();assert.equal(e.document.activeElement,e.e.source);e.e.saveBtn.click();await flush();const row=e.e.ideWorkspaceFiles.children[0].children[1];row.focus();e.value("controller.editFile('a','changed externally')");assert.notEqual(e.document.activeElement,row);assert.equal(e.document.activeElement.dataset.fileAction,'side:a');
+ const e=await workspace();open(e,'b');const close=e.e.ideFileTabs.children[0].children[1];close.focus();close.click();assert.equal(e.document.activeElement,e.e.source);e.e.saveBtn.click();await flush();const row=fileRow(e,'a');row.focus();e.value("controller.editFile('a','changed externally')");assert.notEqual(e.document.activeElement,row);assert.equal(e.document.activeElement.dataset.fileAction,'open:a');assert.notEqual(e.document.activeElement.dataset.fileAction,'side:a');
 });
 test('editor labels, tabpanel relationships, readable typography and entry commands are truthful',async()=>{
  const e=await workspace();open(e,'b',true);assert.equal(e.e.source.attrs['aria-label'],'main.asm source, first editor');assert.equal(e.e.ideSecondarySource.attrs['aria-label'],'lib/other.inc source, second editor');assert.equal(e.e.idePrimaryGroup.attrs['aria-labelledby'],'ide-tab-a');const html=fs.readFileSync(path.join(__dirname,'../src/room.html'),'utf8'),css=fs.readFileSync(path.join(__dirname,'../src/workspace-workbench.css'),'utf8'),js=fs.readFileSync(path.join(__dirname,'../src/modern-workbench.mjs'),'utf8');assert.match(html,/id="idePrimaryGroup" role="tabpanel"/);assert.match(css,/body\.flat-room \.modern-workbench \.ide-code>pre\{font-size:16px;line-height:1.6\}/);assert.ok(js.includes('Build & run entry file'));assert.ok(!js.includes('Build & run current source'));
@@ -115,11 +118,12 @@ test('workspace literal replacement agrees with single-file matching semantics',
 test('disabled syntax avoids token DOM work while both gutters and scroll remain live',async()=>{
  const e=await workspace();open(e,'b',true);
  const primaryNodes=[...e.e.ideHighlight.children],secondaryNodes=[...e.e.ideSecondaryHighlight.children];
- let spans=0;const create=e.document.createElement.bind(e.document);
- e.document.createElement=tag=>{if(tag==='span')spans++;return create(tag);};
+ const created=[];const create=e.document.createElement.bind(e.document);
+ e.document.createElement=tag=>{const node=create(tag);if(tag==='span')created.push(node);return node;};
+ const syntaxCount=()=>created.filter(n=>String(n.className).startsWith('syntax-')).length;
  e.e.ideSyntaxToggle.click();
  type(e,'nop\nnop\nnop\n');type(e,'db 2\ndb 3',true);
- assert.equal(spans,0,'disabled edits must not allocate syntax spans');
+ assert.equal(syntaxCount(),0,'disabled edits must not allocate syntax spans');
  assert.deepEqual(e.e.ideHighlight.children,primaryNodes);
  assert.deepEqual(e.e.ideSecondaryHighlight.children,secondaryNodes);
  assert.equal(e.e.ideLineNumbers.textContent,'1\n2\n3\n4');
@@ -128,11 +132,11 @@ test('disabled syntax avoids token DOM work while both gutters and scroll remain
   editor.scrollTop=35;editor.scrollLeft=12;editor.fire('scroll');
   assert.equal(gutter.scrollTop,35);assert.equal(highlight.style.transform,'translate(-12px, -35px)');
  }
- e.e.ideSyntaxToggle.click();assert.ok(spans>0);
+ e.e.ideSyntaxToggle.click();assert.ok(syntaxCount()>0);
  assert.equal(e.e.ideHighlight.children.map(n=>n.textContent).join(''),'nop\nnop\nnop\n ');
  assert.equal(e.e.ideSecondaryHighlight.children.map(n=>n.textContent).join(''),'db 2\ndb 3');
  assert.equal(e.e.source.scrollTop,35);assert.equal(e.e.ideSecondarySource.scrollTop,35);
- const count=spans;e.value('workspaceWorkbench.sync()');assert.equal(spans,count,'unchanged sync keeps cached syntax');
+ const count=syntaxCount();e.value('workspaceWorkbench.sync()');assert.equal(syntaxCount(),count,'unchanged sync keeps cached syntax');
 });
 test('syntax re-enable paints files opened and edited while disabled',async()=>{
  const e=await workspace();e.e.ideSyntaxToggle.click();open(e,'notes');open(e,'b',true);
@@ -161,10 +165,10 @@ test('search invalidates for source, path, case, scope, active file and removed 
  e.e.ideFindCase.checked=true;e.e.ideFindCase.fire('change');assert.equal(e.e.ideWorkspaceResults.children.length,0);
  e.e.ideFindCase.checked=false;e.e.ideFindCase.fire('change');assert.equal(e.e.ideWorkspaceResults.children.length,1);
  e.value("controller.editFile('b','other changed')");assert.notEqual(e.e.ideWorkspaceResults.children[0],previous);assert.match(e.e.ideWorkspaceResults.children[0].textContent,/other changed/);
- open(e,'b');e.e.ideRenameFile.click();e.e.ideFilePath.value='renamed.inc';e.e.ideFileConfirm.click();assert.match(e.e.ideWorkspaceResults.children[0].textContent,/renamed.inc/);
+ open(e,'b');rename(e,'b');e.e.ideFilePath.value='renamed.inc';e.e.ideFileConfirm.click();assert.match(e.e.ideWorkspaceResults.children[0].textContent,/renamed.inc/);
  e.e.ideFindScope.value='current';e.e.ideFindScope.fire('change');assert.equal(e.e.ideWorkspaceResults.children.length,1);
  open(e,'a');assert.equal(e.e.ideWorkspaceResults.children.length,0);open(e,'b',true);assert.equal(e.e.ideWorkspaceResults.children.length,1);
- e.e.ideFindScope.value='workspace';e.e.ideFindScope.fire('change');e.e.ideDeleteFile.click();e.e.ideFileConfirm.click();assert.equal(e.e.ideWorkspaceResults.children.length,0);
+ e.e.ideFindScope.value='workspace';e.e.ideFindScope.fire('change');remove(e,'b');e.e.ideFileConfirm.click();assert.equal(e.e.ideWorkspaceResults.children.length,0);
 });
 test('unchanged search still refreshes workspace undo eligibility after replace and undo',async()=>{
  const e=await workspace();e.e.ideFindScope.value='workspace';e.e.ideFindText.value='other';e.e.ideReplaceText.value='other';e.e.ideFindText.fire('input');

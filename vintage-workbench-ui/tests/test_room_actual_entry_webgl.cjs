@@ -266,6 +266,48 @@ async function runPortraitTouch(browser, origin) {
 
     await page.evaluate(()=>{delete window.visualViewport;});
     console.log('PASS touch-only Commands discovery, 44px target and browser focus');
+    await page.setViewportSize({width:320,height:720});
+    await page.waitForFunction(()=>innerWidth===320&&document.getElementById('workbenchScreen').classList.contains('ide-compact'));
+    const filesToggle=page.locator('#ideFilesToggle');
+    const openFiles=async()=>{if(!await page.locator('#ideNewFile').isVisible())await filesToggle.tap();};
+    await openFiles();
+    for(const id of ['ideNewFile','ideNewFolder','ideExplorerRefresh','ideCollapseFolders']){
+      await assertTouchTarget(page.locator('#'+id),'320px Explorer '+id);
+      const hit=await page.locator('#'+id).evaluate(e=>{const r=e.getBoundingClientRect();return r.left>=0&&r.right<=innerWidth&&e.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2));});
+      assert.ok(hit,'320px Explorer control stays reachable: '+id);
+    }
+    console.log('PASS 320px touch Explorer has four reachable 44px controls');
+    await page.setViewportSize(PORTRAIT_VIEWPORT);
+    await page.waitForFunction(()=>innerWidth===390);
+    const editor=page.locator('#source');
+    for(const path of ['actors/check.inc','ui/check.inc']){
+      await openFiles();
+      await page.locator('#ideNewFile').tap();
+      await page.locator('#ideFilePath').fill(path);
+      await page.locator('#ideFileConfirm').tap();
+      await page.locator('#ideFileDialog').waitFor({state:'hidden'});
+      await editor.fill(path.startsWith('actors/')?'DEF QA_LEVEL EQU':'DEF QA_OTHER EQU 2');
+    }
+    await commandsButton.tap();
+    await page.locator('#ideModeCommands').tap();
+    await assertTouchTarget(page.locator('#ideCommandList [role="option"]').first(),'portrait command row');
+    await page.locator('#ideModeFiles').tap();
+    await page.locator('#ideCommandQuery').fill('garden.asm');
+    await page.getByRole('option',{name:/^garden\.asm$/i}).tap();
+    await editor.fill('INCLUDE "actors/check.inc"\n'+await editor.inputValue());
+    await page.locator('#idePrimaryAction').tap();
+    const go=page.getByRole('button',{name:'Go to build error: actors/check.inc line 1'});
+    await go.waitFor({state:'visible',timeout:25000});
+    await assertTouchTarget(go,'portrait exact build diagnostic');
+    await go.tap();
+    assert.match(await editor.getAttribute('aria-label'),/actors\/check.inc/);
+    assert.equal(await editor.evaluate(e=>e.value.slice(e.selectionStart,e.selectionEnd)),'DEF QA_LEVEL EQU');
+    await editor.fill('DEF QA_LEVEL EQU 1');
+    assert.equal(await go.isVisible(),false);
+    await page.locator('#idePrimaryAction').tap();
+    await page.waitForFunction(()=>/Running/.test(document.getElementById('ideRuntimeState').textContent)&&document.getElementById('ideBuildState').textContent==='Matches current source',null,{timeout:30000});
+    console.log('PASS portrait touch jumps to exact RGBDS error and runs the repaired Game Boy workspace');
+
 
 
     assert.equal(await page.evaluate(() => window.__glLost), 0, 'no WebGL context loss');
@@ -586,6 +628,47 @@ async function main() {
       await page.getByRole('option',{name:'level2/check.asm',exact:true}).click();
       assert.match(await editor.getAttribute('aria-label'),/level2\/check.asm/i);
       console.log('PASS Quick Open distinguishes identical filenames by folder and opens the exact selected file');
+      for(const path of ['actors/check.inc','ui/check.inc']){
+        await page.locator('#ideNewFile').click();
+        await page.locator('#ideFilePath').fill(path);
+        await page.locator('#ideFileConfirm').click();
+        await page.locator('#ideFileDialog').waitFor({state:'hidden'});
+        await editor.fill(path.startsWith('actors/')?'DEF QA_LEVEL EQU':'DEF QA_OTHER EQU 2');
+      }
+      await editor.focus();await page.keyboard.press('Control+p');await query.fill('garden.asm');
+      await page.getByRole('option',{name:/^garden\.asm$/i}).click();
+      assert.match(await editor.getAttribute('aria-label'),/garden.asm/i);
+      const goodSource=await editor.inputValue();
+      await editor.fill('INCLUDE "actors/check.inc"\n'+goodSource);
+      await editor.focus();await page.keyboard.press('Control+Enter');
+      await page.waitForFunction(()=>document.getElementById('diagnostics').textContent.includes('actors/check.inc:1'),null,{timeout:25000});
+      console.log('PASS real RGBDS failed at exact included actors/check.inc line, not its same-named sibling');
+      const diagnostic=page.getByRole('button',{name:'Go to build error: actors/check.inc line 1'});
+      await diagnostic.waitFor({state:'visible'});
+      assert.equal(await activeId(),'source','build failure leaves editor focus alone');
+      await diagnostic.click();
+      assert.equal(await activeId(),'source');
+      assert.match(await editor.getAttribute('aria-label'),/actors\/check.inc/);
+      assert.equal(await editor.evaluate(e=>e.value.slice(e.selectionStart,e.selectionEnd)),'DEF QA_LEVEL EQU');
+      await editor.fill('DEF QA_LEVEL EQU 1');
+      assert.equal(await page.locator('#ideBuildErrorGo').isVisible(),false,'edit invalidates old location');
+      await page.keyboard.press('Control+Enter');
+      await page.waitForFunction(()=>/Running/.test(document.getElementById('ideRuntimeState').textContent)&&document.getElementById('ideBuildState').textContent==='Matches current source',null,{timeout:30000});
+      assert.match(await page.locator('#screenRole').textContent(),/REAL EMULATION/);
+      console.log('PASS click exact build diagnostic, repair included file, and run in real emulator');
+      await page.locator('#ideSplit').click();
+      const secondary=page.locator('#ideSecondarySource');
+      await secondary.waitFor({state:'visible'});
+      const beforeSplit=await secondary.inputValue();
+      await secondary.fill(beforeSplit+'\n; unsaved split-editor check');
+      const secondaryName=(await secondary.getAttribute('aria-label')).replace(/ source, second editor$/,'');
+      await page.locator('#ideCloseSplit').click();
+      await editor.focus();await page.keyboard.press('Control+p');await query.fill(secondaryName);
+      await page.getByRole('option',{name:secondaryName,exact:true}).click();
+      assert.equal(await editor.inputValue(),beforeSplit+'\n; unsaved split-editor check');
+      console.log('PASS unsaved split edits persist after closing the split and switching tabs');
+
+
 
 
 

@@ -142,7 +142,7 @@ body.readable-screens .modern-workbench #source,body.flat-room .modern-workbench
 #workbenchScreen.ide-compact :is(.ide-explorer-title,.ide-explorer-settings>summary,.scm-group>summary){min-height:44px}
 #workbenchScreen.ide-compact :is(.ide-explorer-row-action,.scm-row .ide-explorer-row-action){opacity:1}
 @media (hover:none),(pointer:coarse){#workbenchScreen .ide-explorer-row-action{opacity:1}}
-@media(pointer:coarse){#workbenchScreen .ide-explorer-icon-button{width:44px;height:44px;min-width:44px}#workbenchScreen :is(.ide-file-open,.ide-file-folder-label,.ide-explorer-root,.scm-file-open){height:44px}#workbenchScreen .ide-explorer-actions button{min-height:44px}.ide-file-row,.scm-row{min-height:44px}}
+@media(pointer:coarse){#workbenchScreen .ide-explorer-icon-button,#workbenchScreen.ide-compact .ide-explorer-icon-button{width:44px;height:44px;min-width:44px;min-height:44px;flex:0 0 44px}#workbenchScreen.ide-compact .ide-explorer-toolbar{gap:0;padding-right:2px}#workbenchScreen :is(.ide-file-open,.ide-file-folder-label,.ide-explorer-root,.scm-file-open){height:44px}#workbenchScreen .ide-explorer-actions button{min-height:44px}.ide-file-row,.scm-row{min-height:44px}}
 
 /* Visible keyboard focus across Explorer, Source Control, tabs and menus (VS Code focus ring). */
 #workbenchScreen :is(.ide-explorer-root,.ide-file-open,.ide-file-folder-label,.scm-file-open,.ide-explorer-icon-button,.ide-explorer-actions button,.ide-explorer-settings>summary,.scm-group>summary,#scmCommit,#scmConnect,#scmMessage):focus-visible{outline:1px solid #75b7ff;outline-offset:-1px;box-shadow:inset 0 0 0 1px #0b1d33}
