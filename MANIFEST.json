@@ -5894,7 +5894,7 @@
     "vintage-workbench-ui/tests/check_snapshot_history_types.mjs": "be7a74c2ef2becd02f65022710aac01e02576fac4fb2c33bbdeb7c70c2197480",
     "vintage-workbench-ui/tests/check_verified_proof_types.mjs": "f9f8ad9e674816df1bff10fc47d311718c9f43557d508dc512cfe04cbcad57ad",
     "vintage-workbench-ui/tests/console-inspector.test.mjs": "9f8d1334486fbafaf29067745cb44c14f845b922cb3ed600698bfb48fab0425a",
-    "vintage-workbench-ui/tests/delayed-room-start.test.cjs": "ff2ebf917e965508fa32e544fd29fb6699253dd4ab0fa4a3ecea5d95d5831655",
+    "vintage-workbench-ui/tests/delayed-room-start.test.cjs": "10da6a810f789216474c456dfcd897973124254180d66f9c2c4e079d1229bd7b",
     "vintage-workbench-ui/tests/disk-store-close.test.mjs": "40cf5c6be942a0d5b5faa620aced544479cba9e4e91477eea3a4c9c3ee3875ee",
     "vintage-workbench-ui/tests/document-storage-edge.test.mjs": "5026fbb376126d584fb38bde290a05c77f5e6de6f1382fe6296246e2835a36bb",
     "vintage-workbench-ui/tests/editor-input-read-attribution.test.cjs": "205825f7620b84333315ef3b26ef798366abca0ffbccd86e9fc0629a0b9eff7e",
