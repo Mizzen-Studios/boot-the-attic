@@ -4,8 +4,10 @@ import * as THREE from './vendor/three.module.js';
  * A pencil pot of screwdrivers standing on the bench. The group origin is the
  * table surface directly under the pot's axis; every part lies inside the pot's
  * footprint or is held by it. `tool` is the single pick ancestor for the pot and
- * every tool in it. There is deliberately no padded pick proxy: the scene picks
- * only the nearest visible solid surface.
+ * every tool in it. There is deliberately no invisible pick mesh. The scene picks
+ * the nearest visible solid surface, and for a room tap it also accepts a padded
+ * screen-space area around the pot body, described by `body` (tool-local metres,
+ * origin on the table under the pot's axis). Occluders still win in the scene.
  */
 export function buildTeardownTools({box,mat,parent,batch}) {
   const group=new THREE.Group();group.name='teardown-tools';parent.add(group);
@@ -66,5 +68,8 @@ export function buildTeardownTools({box,mat,parent,batch}) {
   // Preserve the pot as the picking ancestor while batching its visible geometry.
   batch(tool);tool.userData.staticBatch=true;tool.userData.keepUnbatched=true;
   batch(group);group.userData.staticBatch=true;
-  return {group,tool};
+  // Widest wall radius is at the rim; the foot sits on the table at y=0.
+  const body=Object.freeze({radius:.125,height:RIM});
+  tool.userData.potBody=body;
+  return {group,tool,body};
 }

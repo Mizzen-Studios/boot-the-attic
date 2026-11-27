@@ -98,6 +98,10 @@ export function createRoomScene(container, { onMachine = () => {}, onDisks = () 
   const raycaster = new THREE.Raycaster();
   const pointer = new THREE.Vector2();
   const clickables = [];
+  // Layout, machine visibility and tool seats change between rendered frames.
+  // Raycasts must not use the previous frame's world matrices after such a change.
+  let pickStale = true;
+  function syncPickState() { if (pickStale) { scene.updateMatrixWorld(true); pickStale = false; } }
   let shelfHitBounds = [];
   let focusedScreen = null, physicalControlsEnabled = true;
   const gameboyButtons = [], controlRegions = [], joystickControls = [];
@@ -735,7 +739,13 @@ export function createRoomScene(container, { onMachine = () => {}, onDisks = () 
   tools.group.position.set(3.22,.99,-.88);
   // The pot opens the teardown and, only on a direct solid hit on the pot or any
   // tool in it (see toolSolidHit), closes it again.
-  interactive(tools.tool,()=>{if(teardown||pendingTeardown){setTeardown(false);return;}onTeardownRequest();setTeardown(true);});
+  // A repeat tap while the accepted open is still loading is ignored; it must
+  // not cancel that open. Closing needs an open board (or a machine/view change).
+  interactive(tools.tool,()=>{
+    if(teardown){setTeardown(false);return;}
+    if(pendingTeardown)return;
+    onTeardownRequest();setTeardown(true);
+  });
   const teardownOriginals={dos:pcBase,nes:consoleBody,gameboy:deskHandheld.group,c64:deskC64,spectrum:deskSpectrum,atari:deskAtari800,atari2600:atariBody};
   const teardownBoards=new Map();
   let teardown=null, teardownLevel='open', selectedChip=null, hoveredChip=null, teardownLift=0;
@@ -960,7 +970,7 @@ export function createRoomScene(container, { onMachine = () => {}, onDisks = () 
     TEARDOWN_ALTERNATES.set(a,b);TEARDOWN_ALTERNATES.set(b,a);
   }
   function teardownAlternate(view){
-    const installedStudies={'nes-installed':'nes-cpu07-solder','dmg-lcd06-installed':'gameboy-lcd-rear','dmg-a2-installed':'dmg-a2-rear','dmg-jack03-installed':'dmg-jack03-rear','spectrum-rf-installed':'spectrum-rf-8438'};
+    const installedStudies={'nes-installed':'nes','dmg-lcd06-installed':'gameboy-lcd-rear','dmg-a2-installed':'dmg-a2-rear','dmg-jack03-installed':'dmg-jack03-rear','spectrum-rf-installed':'spectrum-rf-8438'};
     const key=flipBack?.view===view.photo.key?flipBack.from:TEARDOWN_ALTERNATES.get(view.photo.key)||installedStudies[view.photo.key];
     const other=key&&teardown.views.get(key);
     if(!other)return null;
@@ -976,15 +986,22 @@ export function createRoomScene(container, { onMachine = () => {}, onDisks = () 
     // A comparison board is a different board, not the other face of this one.
     if(!alternate||alternate.label==='View comparison board')return null;
     const key=view.photo.key;
+    // The seated NES-CPU-07 is solder side up. Its component face is the detached 'nes' view.
+    if(key==='nes-installed'||(key==='nes'&&alternate.key==='nes-installed'))
+      return {current:key==='nes'?'back':'front',front:'nes-installed',back:'nes',alternate,labels:{front:'Solder side (installed)',back:'Components (detached)'}};
     const back=!INSTALLED_BOARD_VIEWS.has(key)&&(!!view.photo.solderFace||/solder|rear|shield|contacts/.test(key));
     return {current:back?'back':'front',front:back?alternate.key:key,back:back?key:alternate.key,alternate};
   }
   // Native buttons are the only board-side controls, for pointer and keyboard alike.
   const sideDom=typeof document.getElementById==='function'?document.getElementById('teardownSides')||null:null;
   const sideDomButtons=sideDom&&typeof sideDom.querySelectorAll==='function'?[...sideDom.querySelectorAll('button[data-side]')]:[];
+  const sideDomLabels=new Map(sideDomButtons.map(button=>[button,{text:button.textContent,aria:button.getAttribute('aria-label')}]));
+  // The installed NES is physically solder-side up. Let users enter the
+  // populated component view directly from that initial assembly.
+  const canShowSideControls=()=>teardownLevel==='board'||teardown?.activeView.photo.key==='nes-installed';
   const onSideDomClick=event=>{
     const button=event.currentTarget,side=button?.getAttribute?.('data-side');
-    const sides=teardown&&teardownLevel==='board'?teardownSides(teardown.activeView):null;
+    const sides=teardown&&canShowSideControls()?teardownSides(teardown.activeView):null;
     if(sides&&side&&side!==sides.current)flipTo(sides.alternate);
   };
   hideSideControls=()=>syncSideDom(null);
@@ -995,14 +1012,23 @@ export function createRoomScene(container, { onMachine = () => {}, onDisks = () 
     const key=sides?sides.current+':'+sides.front+':'+sides.back:'';
     if(key===sideDomKey)return;
     sideDomKey=key;sideDom.hidden=!sides;
-    for(const button of sideDomButtons)button.setAttribute('aria-pressed',String(!!sides&&sides.current===button.getAttribute('data-side')));
+    for(const button of sideDomButtons){
+      const side=button.getAttribute('data-side');
+      button.setAttribute('aria-pressed',String(!!sides&&sides.current===side));
+      // Face-specific wording applies only while that pair is shown; otherwise restore the page's own text.
+      const original=sideDomLabels.get(button);
+      const custom=sides?.labels?.[side];
+      button.textContent=custom||original.text;
+      if(custom)button.setAttribute('aria-label',custom);
+      else if(original.aria==null)button.removeAttribute('aria-label');else button.setAttribute('aria-label',original.aria);
+    }
   }
   function flipTo(alternate){
     flipBack={view:alternate.key,from:teardown.activeView.photo.key};
     showTeardownView(alternate.key,true,true);
   }
   function syncSideControls(){
-    syncSideDom(!disposed&&teardownLevel==='board'?teardownSides(teardown?.activeView):null);
+    syncSideDom(!disposed&&canShowSideControls()?teardownSides(teardown?.activeView):null);
   }
   /** Nearest visible solid under the pointer: the part, its board view and whether it is the lid. */
   function teardownTarget(event){
@@ -1373,6 +1399,7 @@ export function createRoomScene(container, { onMachine = () => {}, onDisks = () 
     const aspect=Math.max(.3,container.clientWidth/Math.max(1,container.clientHeight));
     camera.fov=aspect<1 && !focusedScreen?43:38;camera.aspect=aspect;camera.updateProjectionMatrix();
     if(applyResponsiveLayout(aspect))refreshShelfHitBounds();
+    pickStale=true;
     if(teardown){
       teardown.syncPose();scene.updateMatrixWorld(true);
       const board=teardown.board,center=teardown.activeView.center.clone().applyMatrix4(teardown.activeView.group.matrixWorld);
@@ -1390,14 +1417,15 @@ export function createRoomScene(container, { onMachine = () => {}, onDisks = () 
       // No bottom panel: fill the viewport and keep the board centred. Width
       // dominates in portrait, depth in landscape, so large boards still fit.
       const board_=teardownLevel==='board';
-      const distance=Math.max(w/(aspect*(board_ ? .91 : .88)),d/(board_ ? .76 : .70))*scale/(2*tangent)*(board_?1:1.38);
+      const priorityBoard=teardownLevel==='open'&&['nes','dos','atari2600'].includes(machine);
+      const distance=Math.max(w/(aspect*(board_ ? .91 : .88)),d/(board_ ? .76 : .70))*scale/(2*tangent)*(board_?1:priorityBoard?1.04:1.38);
       const up=new THREE.Vector3().crossVectors(normal,new THREE.Vector3().crossVectors(worldUp,normal)).normalize();
       // A new framing (board, view or level) starts from the fitted shot.
       const framingKey=machine+':'+teardown.activeView.photo.key+':'+teardownLevel;
       if(framingKey!==zoomKey){zoomKey=framingKey;teardownZoom=desiredZoom=1;}
       desiredTarget.copy(center);
       desiredPosition.copy(desiredTarget).addScaledVector(normal,distance);
-      if(teardownLevel==='open'){
+      if(teardownLevel==='open'&&!priorityBoard){
         // Keep the physical pot in the assembly shot without changing the
         // close PCB/part shot.
         const direction=normal.clone().normalize(),right=new THREE.Vector3().crossVectors(up,direction).normalize();
@@ -1414,6 +1442,10 @@ export function createRoomScene(container, { onMachine = () => {}, onDisks = () 
           const v=new THREE.Vector3(x,y,z).sub(desiredTarget),near=v.dot(direction);
           needed=Math.max(needed,near+Math.abs(v.dot(right))/(tangent*aspect*.86),near+Math.abs(v.dot(up))/(tangent*.81));
         }
+        // The pot is a convenience, not the subject. In portrait its seat can sit
+        // far from the narrow assembly, so containing every corner of it pushes the
+        // camera out until the machine is tiny. Cap the extra pull-back there; the
+        // target pan above still brings the pot toward the frame edge.
         desiredPosition.copy(desiredTarget).addScaledVector(direction,needed);
       }
       return;
@@ -1524,6 +1556,7 @@ export function createRoomScene(container, { onMachine = () => {}, onDisks = () 
     if(!tools.group.visible)return false;
     const rect=canvas.getBoundingClientRect();
     if(!(rect.width>0&&rect.height>0))return false;
+    syncPickState();
     pointer.set((event.clientX-rect.left)/rect.width*2-1,1-(event.clientY-rect.top)/rect.height*2);
     raycaster.setFromCamera(pointer,camera);
     return toolRayHit();
@@ -1535,21 +1568,53 @@ export function createRoomScene(container, { onMachine = () => {}, onDisks = () 
     root.traverseVisible(object=>{if(object.layers.test(raycaster.layers))object.raycast(raycaster,hits);});
     return hits.sort((a,b)=>a.distance-b.distance);
   }
-  /** Room-scale pick of the pot or any tool in it: nearest visible opaque surface only, no padding. */
-  function toolRayHit() {
+  const isOpaque=({object})=>object.material?.visible&&(!object.material.transparent||object.material.opacity>=.6);
+  /** Screen-space box of the pot body, grown to a 44px touch target. Null when it is off screen. */
+  function potTouchBox(rect) {
+    const {radius,height}=tools.body,corners=[];
+    tools.tool.updateWorldMatrix(true,false);
+    for(const x of [-radius,radius])for(const y of [0,height])for(const z of [-radius,radius]){
+      const p=new THREE.Vector3(x,y,z).applyMatrix4(tools.tool.matrixWorld).project(camera);
+      if(p.z<=-1||p.z>=1)return null;
+      corners.push([(p.x+1)*rect.width/2,(1-p.y)*rect.height/2]);
+    }
+    const xs=corners.map(c=>c[0]),ys=corners.map(c=>c[1]);
+    const cx=(Math.min(...xs)+Math.max(...xs))/2,cy=(Math.min(...ys)+Math.max(...ys))/2;
+    return {cx,cy,halfWidth:Math.max(22,(Math.max(...xs)-Math.min(...xs))/2),halfHeight:Math.max(22,(Math.max(...ys)-Math.min(...ys))/2)};
+  }
+  /**
+   * Room-scale pick of the pot or any tool in it. The nearest visible opaque
+   * surface under the ray wins. With `touch` ({x,y,rect} in canvas pixels) a ray
+   * that just misses also counts inside the padded pot box, provided only inert
+   * background lies behind the pot there: a nearer occluder or another
+   * interactive object keeps its own meaning.
+   */
+  function toolRayHit(touch=null) {
     if(!tools.group.visible)return false;
-    if(!raycaster.intersectObject(tools.tool,true).some(({object})=>visible(object)))return false;
-    const first=raycastVisible(scene).find(({object})=>object.material?.visible&&(!object.material.transparent||object.material.opacity>=.6));
-    for(let ancestor=first?.object;ancestor;ancestor=ancestor.parent)if(ancestor===tools.tool)return true;
-    return false;
+    const direct=raycaster.intersectObject(tools.tool,true).some(({object})=>visible(object));
+    const box=touch&&!direct?potTouchBox(touch.rect):null;
+    if(!direct&&(!box||Math.abs(touch.x-box.cx)>box.halfWidth||Math.abs(touch.y-box.cy)>box.halfHeight))return false;
+    const first=raycastVisible(scene).find(isOpaque);
+    if(direct){
+      for(let ancestor=first?.object;ancestor;ancestor=ancestor.parent)if(ancestor===tools.tool)return true;
+      return false;
+    }
+    if(!first)return true;
+    const {radius,height}=tools.body,scale=tools.tool.getWorldScale(new THREE.Vector3()).x;
+    const center=new THREE.Vector3(0,height/2,0).applyMatrix4(tools.tool.matrixWorld);
+    // Anything nearer than the pot's front face is an occluder.
+    if(first.distance<camera.position.distanceTo(center)-radius*scale)return false;
+    for(let node=first.object;node;node=node.parent)if(node.userData.action)return false;
+    return true;
   }
   function hit(event) {
     if(teardown)return teardownHit(event);
     const rect = canvas.getBoundingClientRect();
     if(!(rect.width>0&&rect.height>0))return null;
+    syncPickState();
     pointer.set((event.clientX - rect.left) / rect.width * 2 - 1, -(event.clientY - rect.top) / rect.height * 2 + 1);
     raycaster.setFromCamera(pointer, camera);
-    if(toolRayHit())return tools.tool.userData.action;
+    if(toolRayHit(event.pointerType==='touch'?{x:event.clientX-rect.left,y:event.clientY-rect.top,rect}:null))return tools.tool.userData.action;
     // Three raycasts include invisible meshes; reject hidden devices explicitly.
     const intersections = raycaster.intersectObjects(clickables, true).filter(({ object }) => {
       for (let node = object; node; node = node.parent) if (!node.visible) return false;
@@ -1607,6 +1672,7 @@ export function createRoomScene(container, { onMachine = () => {}, onDisks = () 
     if(teardown||!physicalControlsEnabled)return null;
     const rect=canvas.getBoundingClientRect(),x=event.clientX-rect.left,y=event.clientY-rect.top;
     if(!(rect.width>0&&rect.height>0))return null;
+    syncPickState();
     pointer.set(x/rect.width*2-1,1-y/rect.height*2);raycaster.setFromCamera(pointer,camera);
     if(!control&&focusedScreen&&toolRayHit())return null;
     // A tilted cap can cross its own fire button in projection. Preserve that

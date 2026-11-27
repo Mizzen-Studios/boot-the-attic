@@ -16,12 +16,12 @@ export const BOARD_PHOTOS={
   key:'nes-installed',aspect:960/700,title:'Installed assembly',author:evan,license:PD,solderFace:true,
   source:'https://commons.wikimedia.org/wiki/File:Nintendo-NES-Mk1-Motherboard-Bottom.jpg',
   regions:{},heading:'NES-CPU-07 · Installed assembly',
-  note:'Solder face up with the cartridge connector and RF shield at the rear and power/reset PCB at the front-left. Upper shield and cartridge tray removed to show the boards. Seating is approximate.',
+  note:'Solder face up with the cartridge connector and RF shield at the rear and power/reset PCB at the front-left. Upper shield and cartridge tray removed to show the boards. Seating is approximate. Use Components (detached) to see the chip face.',
  },{
  ...photo('nes','NES-CPU-07',960/700,evan,'Nintendo-NES-Mk1-Motherboard-Top.jpg',PD,{
   cpu:[.073,.386,.301,.466],ppu:[.408,.311,.641,.389],ram:[.14,.554,.30,.596],
   vram:[.409,.57,.545,.607],expansion:[.199,.174,.512,.263],cart:[.065,.671,.652,.795],
- }),note:'Detached teaching view of the component face. Choose Installed assembly for the board’s original solder-face-up orientation.'},{
+ }),note:'Detached teaching view of the component face. Choose Solder side (installed) for the board’s original solder-face-up orientation.'},{
   key:'nes-rf-optical',aspect:572/663,title:'ALPS RF board',heading:'ALPS RF module · Exposed solder face',
   author:evan,license:PD,source:'https://commons.wikimedia.org/wiki/File:Nintendo-NES-Mk1-Motherboard-Top.jpg',
   regions:Object.fromEntries(['face','io'].map(k=>['nes-alps-rf-'+k,[]])),

@@ -448,6 +448,8 @@ export function createRoomSurfaces({scene,releaseKeyboard,isKeyboardCaptured,onM
     // There is no room to return to after WebGL failure. Keep a usable editor
     // behind the Room menu/selector, including after Escape or closing play.
     if(!scene)focus('laptop',false,true);
+    // Focused editor width is narrow in portrait; resize to the overview plane now.
+    if(lastLayout)layout(lastLayout);
     $('deskReturn').hidden=true;scene?.focusScreen?.(null);refresh();
     (focusRoom&&scene?$('viewport'):roomReturnTarget()).focus({preventScroll:true});returnFocus=null;onViewChanged();
   }
@@ -518,12 +520,24 @@ export function createRoomSurfaces({scene,releaseKeyboard,isKeyboardCaptured,onM
       const fallbackAspect = name === 'laptop' ? .94 / .56 : frameAspect();
       const suppliedAspect=next?.[name+'Aspect'];
       const aspect=suppliedAspect>0&&Number.isFinite(suppliedAspect)?suppliedAspect:fallbackAspect;
-      const width=name==='laptop'?editorSurfaceWidth(focused==='laptop'&&!readable,room.clientWidth,room.clientHeight,aspect):800;
+      // On narrow portrait devices the desk monitor and its focused view use
+      // the same compact layout, projected across the full glass in both.
+      const compactDesk=room.clientWidth<=760&&room.clientWidth<room.clientHeight*.9;
+      const width=name==='laptop'?editorSurfaceWidth((focused==='laptop'&&!readable)||compactDesk,room.clientWidth,room.clientHeight,aspect):800;
       const size=surfaceDimensions(width,aspect);
       surface.classList.toggle('compact-screen',name==='laptop'&&width<720);
       if(surface.style.width!==size.width+'px')surface.style.width=size.width+'px';
       if(surface.style.height!==size.height+'px')surface.style.height=size.height+'px';
-      const transform=screenTransform(next?.[name],size.width,size.height);
+      // The homography maps the element's border box onto the quad. If any
+      // stylesheet makes the rendered box differ from the inline size (e.g. a
+      // compact pane collapsing to its content), the IDE would fill only part
+      // of the quad. Map the box that is actually rendered instead.
+      let mapped=size;
+      if(name==='laptop'){
+        const width=surface.offsetWidth,height=surface.offsetHeight;
+        if(width>0&&height>0&&(Math.abs(width-size.width)>1||Math.abs(height-size.height)>1))mapped={width,height};
+      }
+      const transform=screenTransform(next?.[name],mapped.width,mapped.height);
       surface.style.transform=transform||'scale(0)';surface.classList.add('is-projected');
       surface.classList.toggle('projection-missing',!transform);
     }

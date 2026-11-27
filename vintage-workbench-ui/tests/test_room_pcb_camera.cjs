@@ -32,3 +32,32 @@ test('the PCB camera zooms closer and background drags never close the assembly'
   }finally{e.api.dispose();}
  }
 });
+
+test('NES, IBM PC and Atari 2600 frame the actual mainboard before the tool pot',async()=>{
+ const {THREE,environment}=await require('./fixtures/room-scene-harness.cjs')();
+ for(const [width,height] of [[390,844],[1440,850]]){
+  const e=environment(width,height,{initialMachine:'gameboy',compact:width<height});
+  try{
+   const camera=e.renderer.camera;
+   for(const id of ['nes','dos','atari2600']){
+    e.api.setMachine(id);e.step();e.api.setTeardown(true);e.step();
+    const assembly=e.renderer.scene.getObjectByName('teardown-'+id);
+    const key=id==='nes'?'nes-installed':id;
+    let board;
+    assembly.traverseVisible(node=>{
+     if(board||node.name!=='teardown-pcb')return;
+     for(let n=node;n;n=n.parent)if(n.userData.teardownView===key){board=node;break;}
+    });
+    assert.ok(board,'seated mainboard shown: '+id);
+    const bounds=new THREE.Box3().setFromObject(board);
+    const corners=[];
+    for(const x of [bounds.min.x,bounds.max.x])for(const y of [bounds.min.y,bounds.max.y])
+     for(const z of [bounds.min.z,bounds.max.z])corners.push(new THREE.Vector3(x,y,z).project(camera));
+    assert.ok(corners.every(p=>Math.abs(p.x)<1&&Math.abs(p.y)<1),'mainboard is within view: '+id);
+    const xs=corners.map(p=>p.x);
+    assert.ok(Math.max(...xs)-Math.min(...xs)>(id==='dos'?.44:.9),'mainboard is not a thumbnail: '+id);
+    e.api.setTeardown(false);e.step();
+   }
+  }finally{e.api.dispose();}
+ }
+});
