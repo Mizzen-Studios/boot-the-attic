@@ -49,8 +49,9 @@ export function createBrowserSpectrumAdapter({onFrame = () => {}, onStatus = () 
     const old = resource; resource = null;
     if (old) {
       old.worker.onmessage = old.worker.onerror = old.worker.onmessageerror = null;
-      old.worker.terminate();
-      old.audio?.dispose();
+      // A throwing terminate/dispose must not skip settlement, status updates or the other disposal.
+      try { old.worker.terminate(); } catch { /* Worker is already detached from the adapter. */ }
+      try { old.audio?.dispose(); } catch { /* Audio failure cannot block shutdown. */ }
     }
   };
   const settleStart = error => {

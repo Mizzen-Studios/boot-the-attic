@@ -201,6 +201,8 @@ body.readable-screens .modern-workbench .ide-code>pre,body.flat-room .modern-wor
  .modern-workbench .ide-commands #ideCommandStatus{margin:4px 0 0}
 }
 @media(max-height:480px) and (orientation:landscape){.modern-workbench .ide-commands #ideCommandStatus:empty{display:none}}
-/* visualViewport fallback: script sets --ide-palette-vv-max on the palette only,
-   while it is open in compact mode and a keyboard hides the layout viewport's bottom. */
-.modern-workbench.ide-compact .ide-commands[data-vv-fit]{max-height:min(var(--ide-palette-vv-max),calc(100% - 8px))}
+/* visualViewport fallback: script sets --ide-palette-vv-max and --ide-palette-vv-shift
+   on the palette only, while it is open in compact mode and a keyboard hides the
+   layout viewport's bottom. The shift (individual `translate`, so any existing
+   `transform` is untouched) moves the palette below a scrolled visual viewport's top edge. */
+.modern-workbench.ide-compact .ide-commands[data-vv-fit]{max-height:min(var(--ide-palette-vv-max),calc(100% - 8px));translate:0 var(--ide-palette-vv-shift,0px)}

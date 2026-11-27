@@ -48,8 +48,9 @@ export function createBrowserNesAdapter({onFrame = () => {}, onStatus = () => {}
     const old = resource; resource = null;
     if (old) {
       old.worker.onmessage = old.worker.onerror = old.worker.onmessageerror = null;
-      old.worker.terminate();
-      old.audio?.dispose();
+      // Neither teardown step may skip the other or abort stop()/fail().
+      try { old.worker.terminate(); } catch { /* Worker is already detached. */ }
+      try { old.audio?.dispose(); } catch { /* Audio teardown is best effort. */ }
     }
   };
   const settleStart = error => {
