@@ -5,6 +5,7 @@ import importlib.util
 import io
 import json
 from pathlib import Path
+import re
 import subprocess
 import sys
 import tarfile
@@ -200,20 +201,20 @@ class LicencePackageTest(unittest.TestCase):
         self.assertIn('not a unique libc identifier',cc)
 
     def test_discoverable_new_tab_link_and_no_active_index_code(self):
-        page=Links();page.feed((SRC/'licences.html').read_text())
+        page=Links();page.feed((SRC/'licences.html').read_text(encoding='utf-8'))
         self.assertFalse(page.scripts)
         for name in ['index.html','room.html']:
-            links=Links();links.feed((SRC/name).read_text())
+            links=Links();links.feed((SRC/name).read_text(encoding='utf-8'))
             candidates=[a for a in links.anchors if a.get('href')=='/licences.html']
             # Room rail, build limitations, workspace help and the game library.
             self.assertEqual(len(candidates),4 if name=='room.html' else 1,name)
             for candidate in candidates:
                 self.assertEqual(candidate.get('target'),'_blank')
                 self.assertIn('noopener',candidate.get('rel',''))
-        css=(SRC/'room-immersive.css').read_text()
+        css=(SRC/'room-immersive.css').read_text(encoding='utf-8')
         self.assertIn('.immersive-room .view-tools #licencesLink{display:inline-flex;',css)
         self.assertIn('body[data-screen] .view-tools #licencesLink{display:none}',css)
-        room=(SRC/'room.html').read_text()
+        room=(SRC/'room.html').read_text(encoding='utf-8')
         self.assertIn('Licences &amp; source',room.split('<summary>Build details & limitations</summary>')[1])
         library=SectionLinks('gameLibraryPanel')
         library.feed(room)
@@ -250,5 +251,78 @@ class LicencePackageTest(unittest.TestCase):
             finally:
                 server.shutdown();thread.join()
         print(f'{count} unique same-origin licence/source/document links fetched and byte-verified.')
+
+CC65_SOURCE = VENDOR/'cc65/cc65-d8a486acdef93ea1ba432a6a35b96cf1b797bda5-source.tar.gz'
+ATARI800_SOURCE = VENDOR/'atari800/atari800-7.2.1-src.tgz'
+ACID800_SHA256 = '331541731e2e1070a59fa886cc21dfda09628f6217834d6f294be7ca06877484'
+
+def read_members(archive_path, names):
+    """Read exact full member names into memory.
+
+    Each name must match exactly one member, and it must be a regular file.
+    """
+    found = {key: [] for key in names}
+    with tarfile.open(archive_path, 'r:*') as archive:
+        for member in archive:
+            if member.name in found:
+                found[member.name].append(member)
+        for key, members in found.items():
+            if len(members) != 1:
+                raise AssertionError(f'{archive_path.name}: {key} matched {len(members)} members')
+            if not members[0].isreg():
+                raise AssertionError(f'{archive_path.name}: {key} is not a regular file')
+        return {key: archive.extractfile(m[0]).read() for key, m in found.items()}
+
+def hex_initializer(source):
+    """Bytes of the one 0x.. brace initializer in a known Altirra ROM source."""
+    source = re.sub(r'/\*.*?\*/|//[^\n]*', '', source, flags=re.S)
+    if source.count('{') != 1:
+        raise AssertionError('expected exactly one brace initializer')
+    tokens = [t.strip() for t in source[source.index('{')+1:source.index('}')].split(',') if t.strip()]
+    if not all(re.fullmatch(r'0[xX][0-9a-fA-F]{1,2}', t) for t in tokens):
+        raise AssertionError('initializer is not plain hex bytes')
+    return bytes(int(t, 16) for t in tokens)
+
+class ReleaseSourceArchiveTest(unittest.TestCase):
+    """Offline byte and notice checks of two delivered source archives.
+
+    Scope: this only compares archive members. It does not verify any WASM,
+    grant any rights, or settle the package's licence terms.
+    """
+    def test_cc65_kim1_font_rom_is_empty(self):
+        name = 'cc65-d8a486acdef93ea1ba432a6a35b96cf1b797bda5/samples/kim1/font.rom'
+        self.assertEqual(read_members(CC65_SOURCE, names=[name])[name], b'')
+
+    def test_acid800_disk_digest_and_mit_notice(self):
+        disk, readme = 'atari800-7.2.1/test/acid800.atr', 'atari800-7.2.1/test/README.html'
+        members = read_members(ATARI800_SOURCE, names=[disk, readme])
+        self.assertEqual(digest(members[disk]), ACID800_SHA256)
+        notice = members[readme].decode('utf-8')
+        for required in ['The Acid800 test suite is licensed under the MIT license.',
+                         'Copyright (C) 2010-2022 Avery Lee']:
+            self.assertIn(required, notice)
+
+    def test_altirra_rom_sources_embed_the_same_font(self):
+        prefix = 'atari800-7.2.1/'
+        files = {'800': prefix+'src/roms/altirraos_800.c', 'xl': prefix+'src/roms/altirraos_xl.c',
+                 '5200': prefix+'src/roms/altirra_5200_charset.c'}
+        emuos = prefix+'emuos/src/'
+        bins = {'font': emuos+'atarifont.bin', 'ifont': emuos+'atariifont.bin'}
+        incs = {'font': emuos+'atarifont.inc', 'ifont': emuos+'atariifont.inc'}
+        members = read_members(ATARI800_SOURCE, names=[*files.values(), *bins.values(), *incs.values()])
+        roms = {key: hex_initializer(members[path].decode('latin-1')) for key, path in files.items()}
+        self.assertEqual({key: len(rom) for key, rom in roms.items()}, {'800': 10240, 'xl': 16384, '5200': 1024})
+        font = members[bins['font']]
+        ifont = members[bins['ifont']]
+        self.assertEqual(len(font), 1024)
+        self.assertEqual(len(ifont), 1024)
+        for key in bins:
+            notice = members[incs[key]].decode('latin-1')
+            self.assertIn('Copyright (C) 2008-2016 Avery Lee', notice, incs[key])
+            self.assertIn(bins[key].rsplit('/', 1)[1], notice, incs[key])
+        self.assertEqual(roms['800'][0x800:0xC00], font)
+        self.assertEqual(roms['xl'][0x2000:0x2400], font)
+        self.assertEqual(roms['5200'], font)
+        self.assertEqual(roms['xl'][0xC00:0x1000], ifont)
 
 if __name__=='__main__':unittest.main(verbosity=2)
