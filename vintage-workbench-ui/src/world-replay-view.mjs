@@ -1,26 +1,84 @@
 import {REPLAY_MACHINES} from './world-replay-contract.mjs';
+import {DEFAULT_PAIR_TARGETS,evidenceLabel,runWorldReplayPair} from './world-replay-pair.mjs';
+import {SAMPLE_REPLAY,createSampleReplayInput} from './world-replay-sample.mjs';
 
-export function createWorldReplayView({document:doc,mount,getInput,isAvailable,getRevision=()=>0,run=async(request,options)=>(await import('./world-replay-client.mjs')).runWorldReplayClient(request,options)}){
+export function createWorldReplayView({document:doc,mount,getInput,isAvailable,pairIsAvailable=()=>false,getRevision=()=>0,run=async(request,options)=>(await import('./world-replay-client.mjs')).runWorldReplayClient(request,options)}){
  const node=(tag,label='')=>{const n=doc.createElement(tag);n.textContent=label;return n;};
  const section=node('details');section.className='world-cell-trace world-route-comparison';
- section.append(node('summary','Try another move'),node('p','Change one recorded move. Compare two fresh runs of the same build.'));
+ const summary=node('summary','Try another move · compare machines'),intro=node('p','Change one recorded move. Compare two fresh runs of the same build, or compare two machines.');
+ section.append(summary,intro);
  const toolbar=node('div');toolbar.className='world-cell-trace-controls';section.append(toolbar);
- const field=(label,element)=>{const wrap=node('label',label+' ');wrap.append(element);toolbar.append(wrap);return element;};
+ const wrappers=new Map();
+ const field=(label,element,parent=toolbar)=>{const wrap=node('label',label+' ');wrap.append(element);parent.append(wrap);wrappers.set(element,wrap);return element;};
  const machine=field('Machine',node('select'));
  const option=(select,value,label)=>{const o=node('option',label);o.value=value;select.append(o);};
  for(const [id,label] of Object.entries(REPLAY_MACHINES))option(machine,id,label);
  const attempt=field('Attempt',node('select')),alternate=field('Try',node('select'));
- const number=(label,max)=>{const control=field(label,node('input'));control.type='number';control.min='1';control.max=String(max);control.step='1';return control;};
+ const number=(label,max,parent)=>{const control=field(label,node('input'),parent);control.type='number';control.min='1';control.max=String(max);control.step='1';return control;};
  const row=number('Row',12),column=number('Column',16);
+ const rowWrap=wrappers.get(row),columnWrap=wrappers.get(column);
  const compare=node('button','Compare runs'),cancel=node('button','Cancel');
  compare.type=cancel.type='button';
  const readout=node('p');readout.setAttribute('role','status');
  toolbar.append(compare,cancel);
  const output=node('div');
- section.append(readout,output);mount.append(section);
+ section.append(readout,output);
+
+ // Same game, two machines: one captured world and route built and run on two targets in turn.
+ const pairBox=node('fieldset');pairBox.className='world-replay-pair';
+ pairBox.append(node('legend','Same game, two machines'),node('p','Uses the Attempt, Try, Row and Column above (Row and Column are not needed for DOS). Each machine builds and runs the same map, drawing and route, one after the other.'));
+ const pairBar=node('div');pairBar.className='world-cell-trace-controls world-replay-pair-controls';pairBox.append(pairBar);
+ const pairA=field('First machine',node('select'),pairBar),pairB=field('Second machine',node('select'),pairBar);
+ for(const [id,label] of Object.entries(REPLAY_MACHINES)){option(pairA,id,label);option(pairB,id,label);}
+ [pairA.value,pairB.value]=DEFAULT_PAIR_TARGETS;
+ const pairPrediction=field('Which move leaves fewer signals?',node('select'),pairBar);
+ for(const [v,l] of [['none','No prediction'],['recorded','Recorded'],['changed','Changed'],['same','Same'],['unsure','Unsure']])option(pairPrediction,v,l);
+ pairPrediction.value='none';
+ const pairRun=node('button','Compare machines'),pairCancel=node('button','Cancel');
+ pairRun.type=pairCancel.type='button';pairBar.append(pairRun,pairCancel);
+ const pairHint=node('p','Choose two different machines.');
+ const pairReadout=node('p');pairReadout.setAttribute('role','status');
+ const pairOutput=node('div');
+ pairBox.append(pairHint,pairReadout,pairOutput);section.append(pairBox);
+
+ // Offline sample: fixed fixture and its own controls. It never reads or writes the user's map, drawing, route or machine.
+ const sampleBox=node('fieldset');sampleBox.className='world-replay-pair world-replay-sample';
+ const sampleCell=SAMPLE_REPLAY.cell;
+ sampleBox.append(node('legend','Try the sample'),node('p',`No file or route needed. A built-in map runs on two machines, one after the other. Route: ${SAMPLE_REPLAY.route.join(', ')}. Changed move at attempt ${SAMPLE_REPLAY.attempt}: ${SAMPLE_REPLAY.alternate}. Measured cell: row ${Math.floor(sampleCell/16)+1}, column ${sampleCell%16+1}. Your map, drawing, route, source and machine are not used or changed.`));
+ // The result sits above the controls so it is visible without scrolling past the form.
+ const sampleResult=node('div');sampleResult.className='world-replay-sample-result';
+ sampleResult.setAttribute('role','region');sampleResult.setAttribute('aria-label','Sample result');sampleResult.setAttribute('tabindex','-1');sampleResult.hidden=true;
+ const sampleReadout=node('p');sampleReadout.setAttribute('role','status');
+ const sampleOutput=node('div');
+ sampleResult.append(sampleReadout,sampleOutput);sampleBox.append(sampleResult);
+ const sampleBar=node('div');sampleBar.className='world-cell-trace-controls world-replay-pair-controls';sampleBox.append(sampleBar);
+ const sampleA=field('First machine',node('select'),sampleBar),sampleB=field('Second machine',node('select'),sampleBar);
+ for(const [id,label] of Object.entries(REPLAY_MACHINES)){option(sampleA,id,label);option(sampleB,id,label);}
+ [sampleA.value,sampleB.value]=DEFAULT_PAIR_TARGETS;
+ const samplePrediction=field('Which move leaves fewer signals?',node('select'),sampleBar);
+ for(const [v,l] of [['none','No prediction'],['recorded','Recorded'],['changed','Changed'],['same','Same'],['unsure','Unsure']])option(samplePrediction,v,l);
+ samplePrediction.value='none';
+ const sampleRun=node('button','Run the sample on both machines'),sampleCancel=node('button','Cancel');
+ sampleRun.type=sampleCancel.type='button';sampleRun.className='world-replay-sample-run';sampleBar.append(sampleRun,sampleCancel);
+ const sampleHint=node('p','Choose two different machines.');
+ sampleBox.append(sampleHint);section.append(sampleBox);
+ mount.append(section);
+
  const fields=[machine,attempt,alternate,row,column];
- let pending=null,lastRoute=null,lastRevision;
+ const pairFields=[pairA,pairB,pairPrediction];
+ const sampleFields=[sampleA,sampleB,samplePrediction];
+ let pending=null,pairPending=null,samplePending=null,pairKey=null,lastRoute=null,lastRevision,sampleOpened=false;
+ const verdictMessage=result=>{
+  if(!result.verdict)return 'No verdict: both machines must finish with matching, verified readings.';
+  const {score}=result;
+  const guess=score.outcome==='correct'?' Your prediction was correct.':score.outcome==='incorrect'?' Your prediction was not correct.':score.outcome==='unsure'?' You were unsure.':'';
+  const said={recorded:'The recorded move leaves fewer signals.',changed:'The changed move leaves fewer signals.',same:'Both moves leave the same number of signals.'}[result.verdict.kind];
+  return said+' Both machines agree. Compares observed signal counts only, not program bytes.'+guess;
+ };
  const cell=()=>{const r=Number(row.value),c=Number(column.value);return Number.isInteger(r)&&r>=1&&r<=12&&Number.isInteger(c)&&c>=1&&c<=16?(r-1)*16+c-1:null;};
+ // Reuse the Row/Column above. They are hidden for DOS, which reads no cell, so cell zero stands in.
+ const pairCell=()=>machine.value==='dos'?0:cell();
+ const inputKey=()=>{const i=isAvailable()?getInput():null;return i?.route?.length?JSON.stringify([i.world,i.pixels,i.route]):null;};
  function directions(route){
   const current=route[Number(attempt.value)-1];
   const previous=alternate.value;
@@ -28,14 +86,53 @@ export function createWorldReplayView({document:doc,mount,getInput,isAvailable,g
   for(const move of ['up','down','left','right'])if(move!==current)option(alternate,move,move);
   if(previous!==current&&['up','down','left','right'].includes(previous))alternate.value=previous;
  }
+ function clearPair(){pairOutput.replaceChildren();pairReadout.textContent='';}
+ function abortPair(){pairPending?.abort();pairPending=null;pairKey=null;clearPair();}
+ function clearSample(){sampleOutput.replaceChildren();sampleReadout.textContent='';syncSample();}
+ function syncSample(){sampleResult.hidden=!sampleOutput.children.length&&!sampleReadout.textContent;}
+ function say(text){sampleReadout.textContent=text;syncSample();}
+ // Bring the whole result into the nearest scrolling panel. Never scrolls the page or scene; no animation.
+ function revealSample(){
+  try{
+   const view=doc.defaultView;
+   const target=sampleOutput.querySelector?.('table')||sampleResult;
+   if(typeof target.getBoundingClientRect!=='function'||typeof view?.getComputedStyle!=='function')return;
+   let panel=sampleResult.parentElement;
+   while(panel&&panel!==doc.body&&panel!==doc.documentElement){
+    const y=view.getComputedStyle(panel).overflowY;
+    if(/^(auto|scroll|overlay)$/.test(y)&&panel.scrollHeight>panel.clientHeight)break;
+    panel=panel.parentElement;
+   }
+   if(!panel||panel===doc.body||panel===doc.documentElement||typeof panel.getBoundingClientRect!=='function')return;
+   // Aim at the numeric table (not the result region, whose evidence may be long) and use the part of
+   // the panel that is actually on screen. Only the panel scrolls.
+   const r=target.getBoundingClientRect(),p=panel.getBoundingClientRect(),pad=8;
+   const top=Math.max(p.top,0)+pad,bottom=Math.min(p.bottom,Number(view.innerHeight)||p.bottom)-pad;
+   if(r.top<top||r.bottom>bottom)panel.scrollTop+=r.top-top;
+  }catch{}
+ }
+ function focusSampleResult(){
+  try{sampleResult.focus({preventScroll:true});}catch{try{sampleResult.focus();}catch{}}
+  revealSample();
+ }
+ function abortSample(){samplePending?.abort();samplePending=null;clearSample();}
  function refresh(){
   const revision=getRevision();
   if(lastRevision!==undefined&&lastRevision!==revision)invalidate();
   lastRevision=revision;
+  if(pairPending&&inputKey()!==pairKey){abortPair();}
+  const pairOk=Boolean(pairIsAvailable());
+  if(samplePending&&!pairOk)abortSample();
   const input=isAvailable()?getInput():null;
   const route=input?.route||[];
   if(!route.length&&(pending||lastRoute))invalidate();
-  section.hidden=!route.length;
+  // Without a recorded route only the sample path is shown; the single-target flow stays hidden.
+  const flow=route.length>0;
+  section.hidden=!flow&&!pairOk;
+  // First World availability without a recorded route opens the sample once; a user's close is kept.
+  if(pairOk&&!sampleOpened){sampleOpened=true;if(!flow)section.open=true;}
+  summary.textContent=flow?'Try another move · compare machines':'Try the sample · compare machines';
+  intro.hidden=toolbar.hidden=readout.hidden=output.hidden=pairBox.hidden=!flow;
   const signature=route.length?route.join(','):null;
   if(signature!==lastRoute&&signature!==null){
    lastRoute=signature;
@@ -46,22 +143,42 @@ export function createWorldReplayView({document:doc,mount,getInput,isAvailable,g
    row.value=String(Math.floor(first/16)+1);column.value=String(first%16+1);
    directions(route);
   }
-  for(const f of fields)f.disabled=Boolean(pending)||!route.length;
-  row.parentNode.style.display=column.parentNode.style.display=machine.value==='dos'?'none':'';
-  compare.disabled=Boolean(pending)||!route.length||(machine.value!=='dos'&&cell()===null);
+  const busy=Boolean(pending||pairPending||samplePending);
+  for(const f of fields)f.disabled=busy||!route.length;
+  for(const f of pairFields)f.disabled=busy||!route.length;
+  for(const f of sampleFields)f.disabled=busy||!pairOk;
+  const hideCell=machine.value==='dos'?'none':'';
+  if(rowWrap?.style)rowWrap.style.display=hideCell;
+  if(columnWrap?.style)columnWrap.style.display=hideCell;
+  compare.disabled=busy||!route.length||(machine.value!=='dos'&&cell()===null);
   cancel.hidden=!pending;
+  const distinct=pairA.value!==pairB.value;
+  pairRun.disabled=busy||!route.length||pairCell()===null||!distinct;
+  pairCancel.hidden=!pairPending;
+  pairHint.hidden=distinct&&pairCell()!==null;
+  pairHint.textContent=distinct?'Enter a row from 1 to 12 and a column from 1 to 16 above.':'Choose two different machines.';
+  const sampleDistinct=sampleA.value!==sampleB.value;
+  sampleRun.disabled=busy||!pairOk||!sampleDistinct;
+  sampleCancel.hidden=!samplePending;
+  sampleHint.hidden=sampleDistinct;
  }
  function clear(){output.replaceChildren();readout.textContent='';}
  function invalidate(){
-  pending?.abort();pending=null;lastRoute=null;clear();
+  pending?.abort();pending=null;lastRoute=null;clear();abortPair();abortSample();
  }
  for(const f of fields)f.addEventListener('input',()=>{
-  clear();if(f===attempt)directions(getInput()?.route||[]);refresh();
+  clear();if(f===attempt)directions(getInput()?.route||[]);
+  clearPair();
+  refresh();
  });
+ for(const f of pairFields)f.addEventListener('input',()=>{clearPair();refresh();});
+ for(const f of sampleFields)f.addEventListener('input',()=>{clearSample();refresh();});
+ sampleCancel.addEventListener('click',()=>{abortSample();say('Replay cancelled.');refresh();sampleRun.focus();});
  cancel.addEventListener('click',()=>{pending?.abort();pending=null;clear();readout.textContent='Replay cancelled.';refresh();compare.focus();});
- section.addEventListener('toggle',()=>{if(!section.open&&pending){invalidate();refresh();}});
+ pairCancel.addEventListener('click',()=>{abortPair();pairReadout.textContent='Replay cancelled.';refresh();pairRun.focus();});
+ section.addEventListener('toggle',()=>{if(!section.open&&(pending||pairPending||samplePending)){invalidate();refresh();}});
  compare.addEventListener('click',async()=>{
-  if(compare.disabled||!isAvailable()||pending)return;
+  if(compare.disabled||!isAvailable()||pending||pairPending||samplePending)return;
   const input=getInput();if(!input?.route?.length)return;
   const index=machine.value==='dos'?0:cell();if(index===null)return;
   const controller=new AbortController();pending=controller;clear();refresh();
@@ -73,7 +190,7 @@ export function createWorldReplayView({document:doc,mount,getInput,isAvailable,g
     if(current())readout.textContent=stage==='build'?'Building once…':'Running both routes…';
    }});
    if(!current())return;
-   const source=result.observation==='vga-status'?'DOS VGA signal counter':result.observation==='packed-ram'?'Atari RAM playfield':'Emulator RAM';
+   const source=evidenceLabel(result.observation);
    const lane=(label,value)=>{
     const {tile,position,remaining}=value.reading;
     const summary=[`${remaining} signal${remaining===1?'':'s'} left`];
@@ -87,6 +204,86 @@ export function createWorldReplayView({document:doc,mount,getInput,isAvailable,g
   }catch(error){if(current())readout.textContent=error instanceof Error?error.message:'Replay failed.';}
   finally{if(pending===controller){pending=null;refresh();}}
  });
+ pairRun.addEventListener('click',async()=>{
+  if(pairRun.disabled||!isAvailable()||pending||pairPending||samplePending)return;
+  const input=getInput();if(!input?.route?.length)return;
+  const index=pairCell();if(index===null||pairA.value===pairB.value)return;
+  const controller=new AbortController(),key=inputKey(),revision=getRevision();
+  pairPending=controller;pairKey=key;clearPair();refresh();
+  const current=()=>pairPending===controller&&!controller.signal.aborted&&isAvailable()&&getRevision()===revision&&inputKey()===key;
+  const name=id=>REPLAY_MACHINES[id];
+  try{
+   const result=await runWorldReplayPair({...input,attempt:Number(attempt.value),alternate:alternate.value,cell:index},{
+    targets:[pairA.value,pairB.value],prediction:pairPrediction.value,run,signal:controller.signal,
+    onProgress:({target,index:n,stage})=>{if(current())pairReadout.textContent=`${name(target)} (${n+1} of 2): ${stage==='replay'?'running both routes…':'building…'}`;},
+   });
+   if(!current())return;
+   for(const side of result.sides){
+    const box=node('section');box.append(node('h5',name(side.target)));
+    if(side.status==='complete'){
+     const e=side.evidence;
+     box.append(node('p',`Evidence: ${evidenceLabel(e.observation)}`),
+      node('p',`Recorded (${e.baseline.direction}): ${e.baseline.reading.remaining} signal${e.baseline.reading.remaining===1?'':'s'} left`),
+      node('p',`Changed (${e.alternate.direction}): ${e.alternate.reading.remaining} signal${e.alternate.reading.remaining===1?'':'s'} left`));
+    }else box.append(node('p',side.status==='failed'?`Failed: ${side.error}`:'Not completed.'));
+    pairOutput.append(box);
+   }
+   pairReadout.textContent=verdictMessage(result);
+  }catch(error){if(current())pairReadout.textContent=error instanceof Error?error.message:'Replay failed.';}
+  finally{if(pairPending===controller){pairPending=null;pairKey=null;refresh();}}
+ });
+ sampleRun.addEventListener('click',async()=>{
+  if(sampleRun.disabled||!pairIsAvailable()||pending||pairPending||samplePending||sampleA.value===sampleB.value)return;
+  const controller=new AbortController(),revision=getRevision();
+  samplePending=controller;clearSample();refresh();
+  const current=()=>samplePending===controller&&!controller.signal.aborted&&Boolean(pairIsAvailable())&&getRevision()===revision;
+  try{
+   const result=await runWorldReplayPair(createSampleReplayInput(),{
+    targets:[sampleA.value,sampleB.value],prediction:samplePrediction.value,run,signal:controller.signal,
+    onProgress:({target,index:n,stage})=>{if(current())say(`${REPLAY_MACHINES[target]} (${n+1} of 2): ${stage==='replay'?'running both routes…':'building…'}`);},
+   });
+   if(!current())return;
+   sampleOutput.replaceChildren(...sampleResultNodes(result));
+   say(sampleVerdict(result));
+   focusSampleResult();
+  }catch(error){if(current())say(error instanceof Error?error.message:'Replay failed.');}
+  finally{if(samplePending===controller){samplePending=null;refresh();}}
+ });
+ const shortName=id=>{
+  const full=REPLAY_MACHINES[id]||String(id);
+  if(/commodore|c-?64/i.test(full))return 'C64';
+  if(/spectrum/i.test(full))return 'ZX';
+  if(/2600/.test(full))return '2600';
+  return full;
+ };
+ function sampleVerdict(result){
+  if(!result.verdict)return 'No verdict: both machines must finish with matching, verified readings.';
+  const {score}=result;
+  const guess=score.outcome==='correct'?' Your prediction was correct.':score.outcome==='incorrect'?' Your prediction was not correct.':score.outcome==='unsure'?' You were unsure.':'';
+  const said={recorded:'Recorded move leaves fewer signals.',changed:'Changed move leaves fewer signals.',same:'Both moves leave the same number of signals.'}[result.verdict.kind];
+  return 'Same outcome on both machines. '+said+guess;
+ }
+ // Two essential readings first, then a compact optional evidence disclosure.
+ function sampleResultNodes(result){
+  const table=node('table');table.className='world-replay-sample-table';
+  table.append(node('caption','Signals left'));
+  const rowOf=(label,cells)=>{const tr=node('tr');const th=node('th',label);th.setAttribute('scope','row');tr.append(th);for(const c of cells)tr.append(node('td',c));return tr;};
+  const head=node('tr');head.append(node('th','Move'));
+  for(const side of result.sides){const th=node('th',shortName(side.target));th.setAttribute('scope','col');th.setAttribute('aria-label',REPLAY_MACHINES[side.target]||side.target);th.title=REPLAY_MACHINES[side.target]||side.target;head.append(th);}
+  const cells=pick=>result.sides.map(s=>s.status==='complete'?String(pick(s.evidence)):s.status==='failed'?`Failed: ${s.error}`:'Not completed.');
+  const recorded=SAMPLE_REPLAY.route[SAMPLE_REPLAY.attempt-1];
+  const cap=w=>w.charAt(0).toUpperCase()+w.slice(1);
+  const thead=node('thead'),tbody=node('tbody');thead.append(head);
+  tbody.append(
+   rowOf(`${cap(recorded)} (recorded)`,cells(e=>e.baseline.reading.remaining)),
+   rowOf(`${cap(SAMPLE_REPLAY.alternate)} (changed)`,cells(e=>e.alternate.reading.remaining)));
+  table.append(thead,tbody);
+  const evidence=node('details');evidence.className='world-replay-sample-evidence';
+  evidence.append(node('summary','Evidence'));
+  for(const s of result.sides)evidence.append(node('p',`${REPLAY_MACHINES[s.target]||s.target}: ${s.status==='complete'?evidenceLabel(s.evidence.observation):'none'}`));
+  evidence.append(node('p','Compares observed signal counts only, not program bytes.'));
+  return [table,evidence];
+ }
  refresh();
  return {refresh,invalidate};
 }
