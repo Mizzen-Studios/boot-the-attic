@@ -254,6 +254,7 @@ export function createWorldReplayView({document:doc,mount,getInput,isAvailable,p
   if(/commodore|c-?64/i.test(full))return 'C64';
   if(/spectrum/i.test(full))return 'ZX';
   if(/2600/.test(full))return '2600';
+  if(id==='gameboy')return 'GB';
   return full;
  };
  function sampleVerdict(result){

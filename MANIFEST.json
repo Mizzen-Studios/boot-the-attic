@@ -5869,7 +5869,7 @@
     "vintage-workbench-ui/src/world-replay-pair.mjs": "4fca5623c583c8c40278f2438a8dc5087cd13a6e78f027f4e263ac90543de1e2",
     "vintage-workbench-ui/src/world-replay-sample.mjs": "25308fd5aa0e2c19d64a34d59981b3ae841213f526375fce2438f646343aacc3",
     "vintage-workbench-ui/src/world-replay-transition.mjs": "9ea7fac750fd0f6107dac15d291caeb6016ad71e2ba0c4fa60e7c5d1f1452bc8",
-    "vintage-workbench-ui/src/world-replay-view.mjs": "4ad53f3c0516077312a3bce11b93f924df148231b1e3e0c400ad34adff39fd55",
+    "vintage-workbench-ui/src/world-replay-view.mjs": "edfd0a252bae59941ee61bf6ffd19d37e626b252ec0578915666e02114d82ebe",
     "vintage-workbench-ui/src/world-replay-worker.js": "8bc6161f80b5f745e840e056c548181399dd022e506297b566e629f5bdffcdb2",
     "vintage-workbench-ui/src/world-route-comparison.mjs": "0163d91f39eecb5cc5de6d0a4150166e2aa2c108bb04918ea3b6a3856da5bd74",
     "vintage-workbench-ui/tests/accept_world_foundry_browser.cjs": "74286dbc2a2045042cd8f732c2ca5db55b32c5b2e9ee943f643f2c913f65a7ec",
