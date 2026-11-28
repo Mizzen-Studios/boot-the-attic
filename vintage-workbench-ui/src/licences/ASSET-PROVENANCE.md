@@ -72,14 +72,16 @@ No board is asserted electrically complete or verified by this inventory.
 
 ## Original room spirit reference and rights boundary
 
-The revised jar and steam spirits are independently authored procedural 3D shapes in `softSpiritGeometry()` and `room-scene.js`. They have their own rounded proportions, three-lobed hem, small waving fin and animated behavior. The mug illustration is also generated locally. No official mascot PNG/SVG, traced outline, logo, wordmark or model is imported into the application.
+The revised jar and steam spirits are original decorative procedural 3D shapes in `softSpiritGeometry()` and `room-scene.js`. They have their own rounded proportions, three-lobed hem, small waving fin and animated behavior. The mug illustration is also generated locally. These spirits are distinct from the assistant UI indicator. No official mascot PNG/SVG, traced outline, logo, wordmark or model is imported into the spirits.
+
+The assistant UI indicator is handled separately. The private baseline retains the official logo at `vintage-workbench-ui/src/kiro-mark.svg`. The judge-candidate variant instead uses the original `vintage-workbench-ui/src/assistant-spark.svg` (a geometric bracket pair with a gold four-point spark) for both room image placements. Judge-candidate packaging requires removing `kiro-mark.svg` from the served tree, not just hiding it. The room references only `/assistant-spark.svg`. The Kiro button name and the real integration and attribution labels are unchanged.
 
 Official visual references consulted for the user's requested Kiro-inspired direction:
 - https://kiro.dev/about/
 - https://kiro.dev/images/about-banner-ghost.png
 - https://kiro.dev/blog/kiro-merch-store/
 
-Those references suggest a rounded white form, two tall dark oval eyes and soft lower lobes. No general permissive mascot asset licence was found in the reviewed official pages. The application's original ghost decoration is not represented as an official Kiro asset, endorsement or trademark licence. The project's source-code licence does not grant rights to Kiro branding. Retain the separate publication/brand review gate; see https://aws.amazon.com/terms/ and https://kiro.dev/license/ for the distinct official terms.
+Those references suggest a rounded white form, two tall dark oval eyes and soft lower lobes. No general permissive mascot asset licence was found in the reviewed official pages. The application's original ghost decoration is not represented as an official Kiro asset, endorsement or trademark licence. The project's source-code licence does not grant rights to Kiro branding. All other trademark, derived-asset and permission checks remain. If this candidate is later published, the separate publication/brand review gate and any needed authorization still apply; none is claimed here, and nothing has been published; see https://aws.amazon.com/terms/ and https://kiro.dev/license/ for the distinct official terms.
 
 ## Atari ATR disk evidence
 
