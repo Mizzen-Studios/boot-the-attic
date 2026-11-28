@@ -6,6 +6,7 @@ import io
 import json
 from pathlib import Path
 import subprocess
+import sys
 import tarfile
 import threading
 import unittest
@@ -48,7 +49,18 @@ class SectionLinks(Links):
 
 class LicencePackageTest(unittest.TestCase):
     def test_generated_documents_are_current(self):
-        subprocess.run(['python3',str(UI/'scripts/build-licence-index.py'),'--check'],check=True)
+        subprocess.run([sys.executable,str(UI/'scripts/build-licence-index.py'),'--check'],check=True)
+
+    def test_path_sort_is_raw_case_sensitive_by_part(self):
+        spec=importlib.util.spec_from_file_location('licence_sort', UI/'scripts/build-licence-index.py')
+        index=importlib.util.module_from_spec(spec);spec.loader.exec_module(index)
+        base=Path('base')
+        names=['b.txt','a/z','a-b','B.txt','a.b','A/y','a/Z']
+        result=[p.relative_to(base).as_posix() for p in index.sorted_paths([base/n for n in names],base)]
+        # Sorting compares POSIX path parts, not the joined string. The first part
+        # 'a' is a prefix of 'a-b' and 'a.b', so it sorts before them regardless
+        # of what separator character follows. Uppercase sorts before lowercase.
+        self.assertEqual(result,['A/y','B.txt','a/Z','a/z','a-b','a.b','b.txt'])
 
     def test_root_scope_and_component_coverage(self):
         self.assertIn('MIT License',(ROOT/'LICENSE').read_text())
@@ -124,7 +136,7 @@ class LicencePackageTest(unittest.TestCase):
         self.assertIn('Zlib', components['shsucdx']['terms'])
         self.assertIn('ALTERED SOURCE', (VENDOR/'dos-cdrom/sources/gcdrom-v86/XCDROM.ASM').read_text())
         self.assertNotEqual((VENDOR/'dos-cdrom/GCDSTOCK.SYS').read_bytes(), (VENDOR/'dos-cdrom/GCDROM.SYS').read_bytes())
-        subprocess.run(['python3', str(UI/'native/dos-cdrom/test_manifest.py')], check=True)
+        subprocess.run([sys.executable, str(UI/'native/dos-cdrom/test_manifest.py')], check=True)
         self.assertTrue((SRC/'licences/build-inputs/native/dos-cdrom/build.py').is_file())
         self.assertTrue((SRC/'licences/build-inputs/native/dos-cdrom/patched-guest-success.txt').is_file())
 

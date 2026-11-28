@@ -17,10 +17,15 @@ BUILD_INPUT_DIRS = ('atari2600', 'atari800', 'atari800-mature', 'c64',
 IGNORED_INPUT_DIRS = {'node_modules', 'build', 'debug-build', '__pycache__'}
 
 
+def sorted_paths(paths, base):
+    """Sort by raw, case-sensitive path parts (the POSIX Path order), on any OS."""
+    return sorted(paths, key=lambda path: path.relative_to(base).parts)
+
+
 def original_build_inputs():
     for folder in BUILD_INPUT_DIRS:
         root = UI / 'native' / folder
-        for path in sorted(root.rglob('*')):
+        for path in sorted_paths(root.rglob('*'), root):
             parts = path.relative_to(root).parts
             if (path.is_file() and path.suffix != '.pyc'
                     and not any(part.startswith('.') or part in IGNORED_INPUT_DIRS for part in parts)):
@@ -34,7 +39,8 @@ def inventory_record(path):
 
 
 def vendor_records():
-    return [inventory_record(path) for path in sorted((SRC / 'vendor').rglob('*'))
+    vendor = SRC / 'vendor'
+    return [inventory_record(path) for path in sorted_paths(vendor.rglob('*'), vendor)
             if path.is_file() and '__pycache__' not in path.parts and path.suffix != '.pyc']
 
 
@@ -42,7 +48,7 @@ def outputs():
     build_inputs = list(original_build_inputs())
     records = vendor_records()
     teardown = [inventory_record(path) for folder in ('teardown-photos', 'teardown-pcb')
-                for path in sorted((SRC / folder).rglob('*')) if path.is_file()]
+                for path in sorted_paths((SRC / folder).rglob('*'), SRC / folder) if path.is_file()]
     records_by_path = {item['path']: item for item in records}
     integration = {}
     data = json.loads((DEST / 'third-party.json').read_text())
