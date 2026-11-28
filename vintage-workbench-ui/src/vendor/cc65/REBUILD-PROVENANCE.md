@@ -39,6 +39,24 @@ Both hashes were reproduced in independent clean directories. A further build
 with a sanitized environment produced the same hashes. These are replacements,
 not byte-identical reconstructions of the old 8bitworkshop downloads.
 
+## Compiler-only source archive
+
+The retained cc65 source archive is a deterministic 250-member tar.gz
+(376,680 bytes, SHA-256
+`7e1d7f178ac9494b9a827cf3116fe72f66d41687d47ebc706bd6002668e0b1f9`) of the same
+pinned commit. It holds the files needed to build ca65 and ld65, including the
+licence and build files. It is not the entire upstream distribution, and it
+holds no unrelated font or ROM file. Needed inputs are unchanged. Two offline
+scratch builds from it under the official WASI SDK 31 emitted ca65 and ld65
+WASM byte-identical to the hashes above. `rebuild-wasi.py` checks its size,
+digest and member count.
+
+Earlier revisions of this file and of `build-evidence/build.json` recorded builds
+from a larger archive of the same commit. Those statements, including the
+"independent clean directories" builds above, are historical receipts for that
+input and were not rerun against this archive. Their evidence is preserved in
+repository history. This is technical evidence only, not a rights clearance.
+
 ## Linked runtime and retained source/notices
 
 Separate LLD maps and `--trace` logs are in `build-evidence/`. The selected SDK

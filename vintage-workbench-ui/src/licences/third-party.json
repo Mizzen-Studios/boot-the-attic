@@ -201,7 +201,7 @@
         "cc65/sdk-source-tree.json",
         "cc65/wasi-headers-submodule.json"
       ],
-      "limits": "Current ca65/ld65 were rebuilt with digest-pinned SDK 31 and exact runtime source/notices; repeated builds match and genuine Node compiler/emulator regression passes. SDK itself was not rebuilt. Browser acceptance remains blocked. Historical old binaries remain private, outside served assets; their libc is still unknown. Overall distribution review remains open."
+      "limits": "Current ca65/ld65 were rebuilt with digest-pinned SDK 31 and exact runtime source/notices; two offline builds from the compiler-only cc65 source archive (250 members, not the entire upstream distribution) match the existing binaries, and genuine Node compiler/emulator regression passes. SDK itself was not rebuilt. Browser acceptance remains blocked. Historical old binaries remain private, outside served assets; their libc is still unknown. Overall distribution review remains open."
     },
     {
       "id": "jsnes",

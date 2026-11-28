@@ -114,3 +114,10 @@
 .world-replay-sample-table td{font-variant-numeric:tabular-nums}
 .world-replay-sample-table caption{text-align:left;font-size:12px;padding-bottom:4px;overflow-wrap:anywhere}
 .world-replay-sample-table :is(th,td){border:1px solid currentColor;padding:4px;text-align:left;vertical-align:top;overflow-wrap:anywhere;word-break:break-word;min-width:0}
+.world-replay-sample-trace{margin:4px 0;font-size:12px}
+.world-replay-sample-trace summary{cursor:pointer;min-height:24px}
+.world-replay-sample-trace summary:focus-visible{outline:3px solid #88def0;outline-offset:2px}
+.world-replay-sample-steps thead th:first-child{width:3.5rem}
+.world-replay-sample-steps tbody th{font-weight:600}
+.world-replay-sample-steps [data-first-difference]{border-left:3px solid #ffdd7b;font-weight:600}
+@media(forced-colors:active){.world-replay-sample-steps [data-first-difference]{border-left-color:Highlight}}

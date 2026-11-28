@@ -1,0 +1,336 @@
+// Cross-machine checkpoint tests. Machines here are deterministic FAKES driven by the real playtest model;
+// they are not real WASM/CPU worker runs, browser layout checks or live-account acceptance.
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {createWorld,validateWorld} from '../src/world-foundry-core.mjs';
+import {createWorldPlaytest} from '../src/world-playtest.mjs';
+import {compareWorldRoutes,firstCheckpointDivergence,MAX_CHECKPOINT_INPUTS} from '../src/world-route-comparison.mjs';
+import {captureWorldReplay,validateWorldReplay,observedBy,CHECKPOINT_TARGETS} from '../src/world-replay-contract.mjs';
+import {judgeTrace,runWorldReplayPair} from '../src/world-replay-pair.mjs';
+import {createSampleReplayInput} from '../src/world-replay-sample.mjs';
+import {createWorldReplayView} from '../src/world-replay-view.mjs';
+
+const hash=ch=>ch.repeat(64);
+const media=new Uint8Array([1,2,3]);
+
+/** Fake machine adapter: the real model stands in for the emulator and counts boots, moves and disposals. */
+function modelAdapter(world,target,log={boots:0,disposed:0}){
+ return {log,async boot(bytes){
+  assert.ok(bytes instanceof Uint8Array);
+  log.boots++;
+  const model=createWorldPlaytest(world);
+  return {
+   move(direction){model.move(direction);},
+   read(cell){
+    const s=model.snapshot();
+    return {tile:target==='dos'||(target==='atari2600'&&world.tiles[cell]===3)?null:s.tiles[cell],position:target==='dos'?null:s.position,remaining:s.remaining};
+   },
+   dispose(){log.disposed++;},
+  };
+ }};
+}
+async function nativeResult(request,{checkpoints=request.checkpoints===true}={}){
+ const log={boots:0,disposed:0};
+ const result=await compareWorldRoutes({media,route:request.route,attempt:request.attempt,alternate:request.alternate,cell:request.cell,
+  adapter:modelAdapter(request.world,request.target,log),checkpoints});
+ return structuredClone({...result,target:request.target,sourceSha256:hash('a'),binarySha256:hash(request.target==='nes'?'b':'c'),observation:observedBy(request.target)});
+}
+const sample=(target,extra={})=>({...createSampleReplayInput(),target,...extra});
+const clone=value=>structuredClone(value);
+const brief=lane=>lane.checkpoints.map(c=>[c.step,c.direction,c.reading.position,c.reading.remaining,c.reading.tile]);
+
+test('sample checkpoints: boot plus three inputs per lane, alternate blocked, cell 19 never collected',async()=>{
+ const result=await nativeResult(sample('nes',{checkpoints:true}));
+ assert.deepEqual(brief(result.baseline),[[0,null,17,2,2],[1,'down',33,2,2],[2,'right',34,2,2],[3,'right',35,1,2]]);
+ assert.deepEqual(brief(result.alternate),[[0,null,17,2,2],[1,'down',33,2,2],[2,'right',34,2,2],[3,'up',34,2,2]]);
+ assert.deepEqual(result.baseline.reading,result.baseline.checkpoints.at(-1).reading);
+ assert.deepEqual(result.alternate.reading,result.alternate.checkpoints.at(-1).reading);
+ const d=firstCheckpointDivergence(result.baseline.checkpoints,result.alternate.checkpoints);
+ assert.equal(d.step,3);assert.deepEqual(d.fields,['position','remaining']);
+ assert.equal(MAX_CHECKPOINT_INPUTS+1,4);
+});
+
+test('without the option the comparison is unchanged and reports no checkpoints',async()=>{
+ const plain=await nativeResult(sample('nes'),{checkpoints:false});
+ assert.equal('checkpoints' in plain.baseline,false);assert.equal('checkpoints' in plain.alternate,false);
+ assert.equal(plain.baseline.reading.position,35);assert.equal(plain.alternate.reading.position,34);
+ const longer={...sample('nes'),route:['down','right','right','left'],attempt:4,alternate:'up'};
+ assert.ok(await nativeResult(longer,{checkpoints:false}),'longer routes still work for the existing comparison');
+ await assert.rejects(nativeResult(longer,{checkpoints:true}),/Too many inputs/);
+ await assert.rejects(nativeResult(sample('nes'),{checkpoints:'yes'}),/checkpoint option/);
+});
+
+test('boots two independent copies and disposes both, also on cancellation',async()=>{
+ const input=sample('nes');
+ const log={boots:0,disposed:0};
+ await compareWorldRoutes({media,route:input.route,attempt:3,alternate:'up',cell:19,adapter:modelAdapter(input.world,'nes',log),checkpoints:true});
+ assert.deepEqual(log,{boots:2,disposed:2});
+ const controller=new AbortController(),cancelled={boots:0,disposed:0};
+ const adapter=modelAdapter(input.world,'nes',cancelled),boot=adapter.boot;
+ adapter.boot=async bytes=>{const machine=await boot(bytes);const move=machine.move;machine.move=d=>{move(d);controller.abort();};return machine;};
+ await assert.rejects(compareWorldRoutes({media,route:input.route,attempt:3,alternate:'up',cell:19,adapter,signal:controller.signal,checkpoints:true}),{name:'AbortError'});
+ assert.equal(cancelled.boots,1);assert.equal(cancelled.disposed,1);
+});
+
+test('an invalid machine reading at any checkpoint rejects the run',async()=>{
+ const input=sample('nes');
+ for(const bad of [{tile:9,position:17,remaining:2},{tile:2,position:999,remaining:2},{tile:2,position:17,remaining:-1},{tile:2,position:17,remaining:1.5}]){
+  let reads=0;
+  const adapter={async boot(){return {move(){},read(){return ++reads===1?bad:{tile:2,position:17,remaining:2};},dispose(){}};}};
+  await assert.rejects(compareWorldRoutes({media,route:input.route,attempt:3,alternate:'up',cell:19,adapter,checkpoints:true}),/valid map reading/);
+ }
+});
+
+test('capture only offers checkpoints on NES and Atari 2600 within the bound',()=>{
+ assert.deepEqual([...CHECKPOINT_TARGETS],['nes','atari2600']);
+ for(const target of CHECKPOINT_TARGETS)assert.equal(captureWorldReplay(sample(target,{checkpoints:true})).checkpoints,true);
+ for(const target of ['gameboy','spectrum','c64','dos','atari'])assert.throws(()=>captureWorldReplay(sample(target,{checkpoints:true})),/Checkpoints are not available/);
+ assert.throws(()=>captureWorldReplay({...sample('nes',{checkpoints:true}),route:['down','right','right','left'],attempt:4,alternate:'up'}),/not available/);
+ assert.throws(()=>captureWorldReplay(sample('nes',{checkpoints:1})),/not available/);
+ assert.equal('checkpoints' in captureWorldReplay(sample('nes')),false);
+ assert.equal('checkpoints' in captureWorldReplay(sample('dos',{checkpoints:false})),false);
+});
+
+test('validation accepts a genuine trace for NES and Atari 2600 and strips unknown fields',async()=>{
+ for(const target of CHECKPOINT_TARGETS){
+  const request=captureWorldReplay(sample(target,{checkpoints:true}));
+  const raw=await nativeResult(request);
+  raw.baseline.checkpoints[1].injected='x';
+  // Unknown keys on an entry are forged data, not noise.
+  assert.throws(()=>validateWorldReplay(raw,request),/checkpoints did not match/);
+  delete raw.baseline.checkpoints[1].injected;
+  const checked=validateWorldReplay(raw,request);
+  assert.equal(checked.baseline.checkpoints.length,4);assert.equal(checked.alternate.checkpoints.length,4);
+  assert.deepEqual(checked.alternate.checkpoints.at(-1).reading,{tile:2,position:34,remaining:2});
+ }
+});
+
+test('validation rejects missing, forged, stale, extra, invalid and wrong-target observations',async()=>{
+ const request=captureWorldReplay(sample('nes',{checkpoints:true}));
+ const good=await nativeResult(request);
+ const cases={
+  missingList:r=>{delete r.baseline.checkpoints;},
+  missingOne:r=>{r.alternate.checkpoints.pop();},
+  extraEntry:r=>{r.baseline.checkpoints.push(clone(r.baseline.checkpoints[3]));},
+  notArray:r=>{r.baseline.checkpoints={length:4};},
+  forgedBootPosition:r=>{r.baseline.checkpoints[0].reading.position=33;},
+  forgedMiddleRemaining:r=>{r.alternate.checkpoints[1].reading.remaining=1;},
+  forgedTile:r=>{r.baseline.checkpoints[2].reading.tile=0;},
+  forgedCollected:r=>{r.alternate.checkpoints[3].reading.tile=0;},
+  staleStepDirection:r=>{r.baseline.checkpoints[1].direction='up';},
+  staleStep:r=>{r.baseline.checkpoints[2].step=1;},
+  stalePrefix:r=>{r.alternate.checkpoints=clone(r.baseline.checkpoints);},
+  swappedOrder:r=>{r.baseline.checkpoints.reverse();},
+  invalidNumber:r=>{r.baseline.checkpoints[1].reading.position=Number.NaN;},
+  invalidString:r=>{r.baseline.checkpoints[1].reading.remaining='2';},
+  invalidNull:r=>{r.baseline.checkpoints[0]=null;},
+  extraReadingKey:r=>{r.baseline.checkpoints[0].reading.extra=1;},
+  missingReadingKey:r=>{delete r.baseline.checkpoints[0].reading.tile;},
+  finalDisagrees:r=>{r.baseline.reading.position=34;},
+ };
+ for(const [name,mutate] of Object.entries(cases)){
+  const raw=clone(good);mutate(raw);
+  assert.throws(()=>validateWorldReplay(raw,request),/(checkpoints|emulator reading|Unexpected)/,name);
+ }
+ // Every prefix is verified on its own: forging any single step is caught.
+ for(const lane of ['baseline','alternate'])for(let step=0;step<4;step++){
+  const raw=clone(good);
+  // The last checkpoint reading can share its object with the lane's final reading. Detach a copy so only the checkpoint changes.
+  const entry=raw[lane].checkpoints[step];
+  entry.reading={...entry.reading};
+  const finalBefore=clone(raw[lane].reading);
+  entry.reading.remaining+=1;
+  assert.deepEqual(raw[lane].reading,finalBefore,`${lane} ${step} final reading unchanged`);
+  assert.notEqual(entry.reading.remaining,good[lane].checkpoints[step].reading.remaining,`${lane} ${step} mutated`);
+  assert.throws(()=>validateWorldReplay(raw,request),/checkpoints did not match/,`${lane} ${step}`);
+ }
+ // Wrong target: trace not requested, or requested on an unsupported machine.
+ assert.throws(()=>validateWorldReplay(good,{...request,checkpoints:undefined}),/Unexpected checkpoints/);
+ assert.throws(()=>validateWorldReplay(good,{...request,target:'dos',checkpoints:true}),/Unexpected replay result|not available/);
+ const dosRequest={...request,target:'dos'};
+ assert.throws(()=>validateWorldReplay({...clone(good),target:'dos',observation:observedBy('dos')},dosRequest),/not available/);
+ assert.throws(()=>validateWorldReplay({...clone(good),target:'atari2600'},{...request,target:'nes'}),/Unexpected replay result/);
+});
+
+test('Atari 2600 trace uses the machine-specific exit rule and stays valid on a different cell',async()=>{
+ const request=captureWorldReplay(sample('atari2600',{checkpoints:true,cell:18}));
+ const raw=await nativeResult(request);
+ assert.deepEqual(raw.baseline.checkpoints.map(c=>c.reading.tile),[null,null,null,null]);
+ assert.ok(validateWorldReplay(raw,request));
+ const wrong=clone(raw);wrong.baseline.checkpoints[0].reading.tile=3;
+ assert.throws(()=>validateWorldReplay(wrong,request),/checkpoints did not match/);
+});
+
+test('pair: both machines are compared and only the recorded-versus-changed divergence is reported',async()=>{
+ const base={...createSampleReplayInput(),checkpoints:true},before=JSON.stringify(base),seen=[];
+ const result=await runWorldReplayPair(base,{run:async request=>{seen.push(request);return nativeResult(request);}});
+ assert.equal(JSON.stringify(base),before);
+ assert.deepEqual(seen.map(r=>[r.target,r.checkpoints]),[['nes',true],['atari2600',true]]);
+ assert.ok(Object.isFrozen(seen[0].route));
+ assert.equal(result.verdict.kind,'recorded');
+ assert.deepEqual(result.trace.targets,['nes','atari2600']);
+ assert.equal(result.trace.steps.length,4);
+ assert.deepEqual(result.trace.divergence,{step:3,
+  recorded:{direction:'right',position:35,remaining:1},changed:{direction:'up',position:34,remaining:2}});
+ assert.deepEqual(result.trace.steps.map(s=>s.same),[true,true,true,false]);
+ // No device-versus-device difference field exists; devices are only checked for agreement.
+ assert.equal(JSON.stringify(result.trace).includes('"tile"'),false);
+});
+
+test('pair: other machines run unchanged, mixed pairs get no trace, and non-opt-in input has no trace key',async()=>{
+ for(const targets of [['nes','gameboy'],['gameboy','atari2600'],['spectrum','c64'],['dos','atari']]){
+  const seen=[];
+  const result=await runWorldReplayPair({...createSampleReplayInput(),checkpoints:true},{targets,run:async request=>{seen.push(request);return nativeResult(request);}});
+  assert.deepEqual(seen.map(r=>r.checkpoints===true),targets.map(t=>CHECKPOINT_TARGETS.includes(t)),targets.join());
+  assert.ok(result.sides.every(s=>s.status==='complete'),targets.join());
+  assert.equal(result.trace,null,targets.join());
+  assert.ok(result.verdict);
+ }
+ const plain=await runWorldReplayPair(createSampleReplayInput(),{run:async request=>{assert.equal('checkpoints' in request,false);return nativeResult(request);}});
+ assert.equal('trace' in plain,false);assert.ok(plain.verdict);
+ await assert.rejects(runWorldReplayPair({...createSampleReplayInput(),checkpoints:'yes'},{run:async()=>{}}),/checkpoint/);
+});
+
+test('pair: a missing, forged or extra checkpoint fails that side and removes the trace but keeps the other side',async()=>{
+ const attacks={
+  missing:r=>{delete r.alternate.checkpoints;},
+  forged:r=>{r.baseline.checkpoints[3].reading.position=34;},
+  extra:r=>{r.baseline.checkpoints.push(clone(r.baseline.checkpoints[3]));},
+  stale:r=>{r.baseline.checkpoints[2]={...r.baseline.checkpoints[2],step:5};},
+ };
+ for(const [name,attack] of Object.entries(attacks)){
+  const result=await runWorldReplayPair({...createSampleReplayInput(),checkpoints:true},{run:async request=>{
+   const raw=await nativeResult(request);if(request.target==='atari2600')attack(raw);return raw;
+  }});
+  assert.equal(result.sides[0].status,'complete',name);assert.equal(result.sides[1].status,'failed',name);
+  assert.equal(result.trace,null,name);assert.equal(result.verdict,null,name);
+ }
+});
+
+test('pair: a runner that omits requested checkpoints is rejected, not accepted as a count-only result',async()=>{
+ const result=await runWorldReplayPair({...createSampleReplayInput(),checkpoints:true},{run:async request=>nativeResult(request,{checkpoints:false})});
+ assert.deepEqual(result.sides.map(s=>s.status),['failed','failed']);assert.equal(result.trace,null);
+});
+
+test('judgeTrace refuses machines that disagree, incomplete sides and oversize lists',async()=>{
+ const pair=await runWorldReplayPair({...createSampleReplayInput(),checkpoints:true},{run:async request=>nativeResult(request)});
+ assert.ok(judgeTrace(pair.sides));
+ const tamper=mutate=>{const sides=clone(pair.sides);mutate(sides);return judgeTrace(sides);};
+ assert.equal(tamper(s=>{s[1].evidence.alternate.checkpoints[3].reading.position=0;}),null);
+ assert.equal(tamper(s=>{s[1].evidence.baseline.checkpoints[0].reading.remaining=0;}),null);
+ assert.equal(tamper(s=>{s[1].evidence.baseline.checkpoints.pop();}),null);
+ assert.equal(tamper(s=>{s[1].evidence.baseline.checkpoints[1].direction='left';}),null);
+ assert.equal(tamper(s=>{delete s[0].evidence.baseline.checkpoints;}),null);
+ assert.equal(tamper(s=>{s[1]={target:'atari2600',status:'failed',error:'x'};}),null);
+ assert.equal(tamper(s=>{for(const side of s)for(const lane of ['baseline','alternate'])side.evidence[lane].checkpoints.push(side.evidence[lane].checkpoints[3]);}),null);
+ assert.equal(judgeTrace(null),null);
+});
+
+test('identical routes report no divergence and all-equal steps',()=>{
+ const same=[{step:0,direction:null,reading:{tile:2,position:17,remaining:2}}];
+ assert.equal(firstCheckpointDivergence(same,clone(same)),null);
+ assert.equal(firstCheckpointDivergence(same,[]),null);
+ const sides=['nes','atari2600'].map(target=>({target,status:'complete',evidence:{baseline:{checkpoints:same},alternate:{checkpoints:clone(same)}}}));
+ assert.equal(judgeTrace(sides).divergence,null);
+});
+
+test('world, route and drawing are not mutated by a checkpoint run',async()=>{
+ const input={...createSampleReplayInput(),checkpoints:true};
+ const before=JSON.stringify(input);
+ await runWorldReplayPair(input,{run:async request=>nativeResult(request)});
+ assert.equal(JSON.stringify(input),before);
+ const world=createWorld();assert.doesNotThrow(()=>validateWorld(world));
+});
+
+// ---- view: minimal fake DOM, FAKE runner -------------------------------------------------------------------
+class El{
+ constructor(tag){this.tagName=tag.toUpperCase();this.children=[];this.listeners={};this.attrs={};this.hidden=false;this.disabled=false;this._value='';this.open=false;this.className='';this.own='';}
+ get value(){
+  if(this.tagName!=='SELECT')return this._value;
+  const options=this.children.filter(c=>c.tagName==='OPTION');
+  if(this._value===null)return '';
+  const hit=options.find(o=>o._value===this._value);
+  return hit?hit._value:(options[0]?._value??'');
+ }
+ set value(v){
+  if(this.tagName!=='SELECT'){this._value=v;return;}
+  const text=String(v);
+  this._value=this.children.some(c=>c.tagName==='OPTION'&&c._value===text)?text:null;
+ }
+ set textContent(v){this.own=String(v);this.children=[];}
+ get textContent(){return this.own+this.children.map(c=>c.textContent).join('');}
+ append(...n){this.children.push(...n);}
+ replaceChildren(...n){this.children=[...n];if(this.tagName==='SELECT')this._value='';}
+ setAttribute(k,v){this.attrs[k]=String(v);}
+ getAttribute(k){return this.attrs[k]??null;}
+ addEventListener(t,f){(this.listeners[t]??=[]).push(f);}
+ click(){for(const f of this.listeners.click||[])f({type:'click',target:this});}
+ focus(o){El.focusLog.push([this,o]);}
+ all(){return this.children.flatMap(c=>[c,...c.all()]);}
+ find(tag,text){return this.all().find(e=>e.tagName===tag.toUpperCase()&&(text===undefined||e.own===text||e.textContent===text));}
+}
+El.focusLog=[];
+const doc={createElement:tag=>new El(tag)};
+const settle=async()=>{for(let i=0;i<10;i++)await new Promise(r=>setImmediate(r));};
+
+function mountView(options){
+ const mount=new El('div');
+ createWorldReplayView({document:doc,mount,getInput:()=>null,isAvailable:()=>false,pairIsAvailable:()=>true,getRevision:()=>0,...options});
+ const section=mount.children[0];
+ return {section,requests:[],run:section.find('button','Run the sample on both machines'),
+  result:section.all().find(e=>e.className==='world-replay-sample-result')};
+}
+
+test('view: sample shows an optional collapsed step table with the first divergence; counts and focus are unchanged',async()=>{
+ const requests=[];
+ const q=mountView({checkpoints:true,run:async request=>{requests.push(request);return nativeResult(request);}});
+ El.focusLog.length=0;
+ q.run.click();await settle();
+ assert.deepEqual(requests.map(r=>r.checkpoints),[true,true]);
+ const [counts,evidence,trace]=q.result.all().filter(e=>e.tagName==='TABLE'||e.tagName==='DETAILS');
+ assert.equal(counts.tagName,'TABLE');
+ assert.deepEqual(counts.find('tbody').children.map(tr=>tr.children.map(c=>c.textContent)),[['Right (recorded)','1','1'],['Up (changed)','2','2']]);
+ assert.ok(evidence.textContent.startsWith('Evidence'));
+ assert.equal(trace.className,'world-replay-sample-trace');assert.equal(trace.open,false);
+ assert.equal(trace.find('summary').textContent,'Step by step');
+ assert.match(trace.textContent,/First difference: after input 3\. Recorded right is at row 3, column 4 with 1 signal left\. Changed up is at row 3, column 3 with 2 signals left\. NES and Atari 2600 agree at every step\./);
+ const steps=trace.find('table');
+ assert.deepEqual(steps.find('tbody').children.map(tr=>tr.children.map(c=>c.textContent)),[
+  ['Boot','row 2, column 2 · 2 signals left','row 2, column 2 · 2 signals left'],
+  ['1','down: row 3, column 2 · 2 signals left','down: row 3, column 2 · 2 signals left'],
+  ['2','right: row 3, column 3 · 2 signals left','right: row 3, column 3 · 2 signals left'],
+  ['3','right: row 3, column 4 · 1 signal left','up: row 3, column 3 · 2 signals left'],
+ ]);
+ assert.equal(steps.find('tbody').children[3].getAttribute('data-first-difference'),'true');
+ assert.ok(steps.find('thead').children[0].children.every(th=>th.getAttribute('scope')==='col'));
+ // Only the existing result region takes focus, exactly once; the disclosure never does.
+ assert.equal(El.focusLog.filter(([e])=>e===q.result).length,1);
+ assert.equal(El.focusLog.some(([e])=>e===trace||e===steps),false);
+});
+
+test('view: an injected runner without the option, or a mixed pair, shows no trace and still works',async()=>{
+ const requests=[];
+ const q=mountView({run:async request=>{requests.push(request);return nativeResult(request,{checkpoints:false});}});
+ q.run.click();await settle();
+ assert.deepEqual(requests.map(r=>'checkpoints' in r),[false,false]);
+ assert.equal(q.result.all().some(e=>e.className==='world-replay-sample-trace'),false);
+ assert.ok(q.result.find('table'));
+ const mixed=mountView({checkpoints:true,run:async request=>nativeResult(request)});
+ const selects=mixed.section.all().filter(e=>e.tagName==='SELECT');
+ const second=selects.at(-2);
+ assert.equal(second.children.some(o=>o._value==='gameboy'),true);
+ second.value='gameboy';for(const f of second.listeners.input||[])f({});
+ mixed.run.click();await settle();
+ assert.equal(mixed.result.all().some(e=>e.className==='world-replay-sample-trace'),false);
+ assert.match(mixed.result.textContent,/Same outcome on both machines/);
+});
+
+test('view: a forged checkpoint shows failure and no step table',async()=>{
+ const q=mountView({checkpoints:true,run:async request=>{
+  const raw=await nativeResult(request);if(request.target==='atari2600')raw.alternate.checkpoints[3].reading.remaining=1;return raw;
+ }});
+ q.run.click();await settle();
+ assert.equal(q.result.all().some(e=>e.className==='world-replay-sample-trace'),false);
+ assert.match(q.result.textContent,/No verdict/);
+ assert.match(q.result.find('tbody').children[0].children[2].textContent,/^Failed:/);
+});

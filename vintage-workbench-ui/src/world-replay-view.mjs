@@ -2,7 +2,10 @@ import {REPLAY_MACHINES} from './world-replay-contract.mjs';
 import {DEFAULT_PAIR_TARGETS,evidenceLabel,runWorldReplayPair} from './world-replay-pair.mjs';
 import {SAMPLE_REPLAY,createSampleReplayInput} from './world-replay-sample.mjs';
 
-export function createWorldReplayView({document:doc,mount,getInput,isAvailable,pairIsAvailable=()=>false,getRevision=()=>0,run=async(request,options)=>(await import('./world-replay-client.mjs')).runWorldReplayClient(request,options)}){
+export function createWorldReplayView({document:doc,mount,getInput,isAvailable,pairIsAvailable=()=>false,getRevision=()=>0,run:injectedRun,checkpoints:checkpointOption}){
+ // The real worker client reports checkpoints. An injected runner must opt in with checkpoints:true.
+ const run=injectedRun??(async(request,options)=>(await import('./world-replay-client.mjs')).runWorldReplayClient(request,options));
+ const wantCheckpoints=checkpointOption??injectedRun===undefined;
  const node=(tag,label='')=>{const n=doc.createElement(tag);n.textContent=label;return n;};
  const section=node('details');section.className='world-cell-trace world-route-comparison';
  const summary=node('summary','Try another move · compare machines'),intro=node('p','Change one recorded move. Compare two fresh runs of the same build, or compare two machines.');
@@ -238,7 +241,7 @@ export function createWorldReplayView({document:doc,mount,getInput,isAvailable,p
   samplePending=controller;clearSample();refresh();
   const current=()=>samplePending===controller&&!controller.signal.aborted&&Boolean(pairIsAvailable())&&getRevision()===revision;
   try{
-   const result=await runWorldReplayPair(createSampleReplayInput(),{
+   const result=await runWorldReplayPair({...createSampleReplayInput(),...(wantCheckpoints?{checkpoints:true}:{})},{
     targets:[sampleA.value,sampleB.value],prediction:samplePrediction.value,run,signal:controller.signal,
     onProgress:({target,index:n,stage})=>{if(current())say(`${REPLAY_MACHINES[target]} (${n+1} of 2): ${stage==='replay'?'running both routes…':'building…'}`);},
    });
@@ -283,7 +286,36 @@ export function createWorldReplayView({document:doc,mount,getInput,isAvailable,p
   evidence.append(node('summary','Evidence'));
   for(const s of result.sides)evidence.append(node('p',`${REPLAY_MACHINES[s.target]||s.target}: ${s.status==='complete'?evidenceLabel(s.evidence.observation):'none'}`));
   evidence.append(node('p','Compares observed signal counts only, not program bytes.'));
-  return [table,evidence];
+  const nodes=[table,evidence];
+  if(result.trace)nodes.push(traceNode(result.trace));
+  return nodes;
+ }
+ const where=position=>`row ${Math.floor(position/16)+1}, column ${position%16+1}`;
+ const plural=n=>`${n} signal${n===1?'':'s'} left`;
+ // Optional compact stepper. Collapsed by default so counts and focus are untouched.
+ function traceNode(trace){
+  const box=node('details');box.className='world-replay-sample-trace';
+  box.append(node('summary','Step by step'));
+  const names=trace.targets.map(id=>REPLAY_MACHINES[id]||id).join(' and ');
+  const d=trace.divergence;
+  box.append(node('p',d
+   ?`First difference: after input ${d.step}. Recorded ${d.recorded.direction} is at ${where(d.recorded.position)} with ${plural(d.recorded.remaining)}. Changed ${d.changed.direction} is at ${where(d.changed.position)} with ${plural(d.changed.remaining)}. ${names} agree at every step.`
+   :`The recorded and changed routes match at every step. ${names} agree.`));
+  const table=node('table');table.className='world-replay-sample-table world-replay-sample-steps';
+  table.append(node('caption','Observed after boot and after each input'));
+  const head=node('tr');
+  for(const label of ['Step','Recorded','Changed']){const th=node('th',label);th.setAttribute('scope','col');head.append(th);}
+  const thead=node('thead'),tbody=node('tbody');thead.append(head);
+  for(const s of trace.steps){
+   const tr=node('tr');
+   const th=node('th',s.step===0?'Boot':`${s.step}`);th.setAttribute('scope','row');tr.append(th);
+   const cellText=p=>`${p.direction?`${p.direction}: `:''}${where(p.position)} · ${plural(p.remaining)}`;
+   tr.append(node('td',cellText(s.recorded)),node('td',cellText(s.changed)));
+   if(!s.same&&d&&s.step===d.step)tr.setAttribute('data-first-difference','true');
+   tbody.append(tr);
+  }
+  table.append(thead,tbody);box.append(table);
+  return box;
  }
  refresh();
  return {refresh,invalidate};

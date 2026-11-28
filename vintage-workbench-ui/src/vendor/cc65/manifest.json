@@ -5,7 +5,9 @@
     "repository": "https://github.com/cc65/cc65",
     "commit": "d8a486acdef93ea1ba432a6a35b96cf1b797bda5",
     "archive": "cc65-d8a486acdef93ea1ba432a6a35b96cf1b797bda5-source.tar.gz",
-    "license": "zlib-style; CC65-LICENSE.txt"
+    "license": "zlib-style; CC65-LICENSE.txt",
+    "archiveScope": "Compiler-only deterministic tar.gz of the pinned commit: 250 members, ca65/ld65 sources, shared sources, build files and licence. Not the entire upstream distribution; unrelated font and ROM files are not included.",
+    "archiveMembers": 250
   },
   "binaryDistribution": {
     "origin": "Local build from unchanged pinned cc65 source and official WASI SDK 31.0",
@@ -36,7 +38,7 @@
   },
   "runtimeChanges": "After SHA-256 verification, add 1024-page/64-MiB private-memory maximum before instantiation. Compiler instructions/data unchanged. Integration caps WASI file sizes and diagnostic streams.",
   "runtimeNoticeSource": "https://github.com/WebAssembly/wasi-libc/tree/2fc32bc81b9f07f8d9525edea59bfbaf760c06d6",
-  "reproducibility": "Three clean-directory builds including sanitized environment produced identical compiler binary hashes. Official prebuilt SDK pinned by published asset digest; SDK/libc themselves not independently rebuilt. Actual browser acceptance remains blocked. Original downloads retained privately; their historical libc remains unknown.",
+  "reproducibility": "Two offline scratch builds from the compiler-only source archive under official WASI SDK 31 emitted ca65/ld65 WASM byte-identical to the existing binaries. Earlier revisions of this record described three builds from a larger source archive; they are historical. Three clean-directory builds including sanitized environment produced identical compiler binary hashes. Official prebuilt SDK pinned by published asset digest; SDK/libc themselves not independently rebuilt. Actual browser acceptance remains blocked. Original downloads retained privately; their historical libc remains unknown.",
   "files": {
     "CC65-LICENSE.txt": {
       "bytes": 808,
@@ -55,12 +57,12 @@
       "sha256": "b870108ec5e7790e9f9919064f1b9421d62d5f9b0e6c230c6adf7ea2da62e97b"
     },
     "README.md": {
-      "bytes": 4366,
-      "sha256": "1e112aa27630656851c4ff7705615a918ddd569f0e3d4fd75ba546c65db882ad"
+      "bytes": 4723,
+      "sha256": "76d26eb24b16dde050c51e4c06224f84ee286e9cfaaff1a015b5beb884c034ae"
     },
     "REBUILD-PROVENANCE.md": {
-      "bytes": 5596,
-      "sha256": "bdd8ac39b34362076af5c8ece0df49dfbc0132d4d03c1163a37774a90554447d"
+      "bytes": 6605,
+      "sha256": "d9c3acbf991fef42159734965692257a05c24d2f9014614a7ed32ca8dbe80192"
     },
     "WASI-APACHE-LICENSE.txt": {
       "bytes": 10847,
@@ -87,8 +89,8 @@
       "sha256": "d04684098c43e2098aad3ccd2be06048605b3b42d30cf1cb580a435bb63835ce"
     },
     "build-evidence/build.json": {
-      "bytes": 54729,
-      "sha256": "f727199558c5a544acde78397c54f1924775b1fcd4e0bb8e61837b456d160212"
+      "bytes": 54849,
+      "sha256": "e39b02e84242b40c93e8a7c196fc7c14be8a646259bcbfa5e3160aaf24affdd4"
     },
     "build-evidence/ca65.build.log": {
       "bytes": 55539,
@@ -111,16 +113,16 @@
       "sha256": "818eb4335d7c6984e6850cfd98419bf85d863a0819e714939d7282ff1a0b9f64"
     },
     "cc65-d8a486acdef93ea1ba432a6a35b96cf1b797bda5-source.tar.gz": {
-      "bytes": 3379998,
-      "sha256": "98f77ee81a452c0c240a18f371ae77fa2b6376f0fe80b2edda5828a172c8c253"
+      "bytes": 376680,
+      "sha256": "7e1d7f178ac9494b9a827cf3116fe72f66d41687d47ebc706bd6002668e0b1f9"
     },
     "ld65.wasm": {
       "bytes": 485725,
       "sha256": "9b9406c7d42ebff940a3136f4d73a9941443609a52d363291c686911c1bef5c3"
     },
     "rebuild-wasi.py": {
-      "bytes": 5286,
-      "sha256": "18d74a4eb0f332989db078e2632f0a6baae88913b8606d3446368791974dacdb"
+      "bytes": 5747,
+      "sha256": "293cf2cfe9bd0cbd0d28c2c4241d93c5574d5d0c4f03e7e9d9b6b44bb47369fb"
     },
     "repack-compiler-rt.py": {
       "bytes": 2643,

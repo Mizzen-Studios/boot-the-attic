@@ -757,13 +757,13 @@
     },
     {
       "path": "vendor/cc65/README.md",
-      "bytes": 4366,
-      "sha256": "1e112aa27630656851c4ff7705615a918ddd569f0e3d4fd75ba546c65db882ad"
+      "bytes": 4723,
+      "sha256": "76d26eb24b16dde050c51e4c06224f84ee286e9cfaaff1a015b5beb884c034ae"
     },
     {
       "path": "vendor/cc65/REBUILD-PROVENANCE.md",
-      "bytes": 5596,
-      "sha256": "bdd8ac39b34362076af5c8ece0df49dfbc0132d4d03c1163a37774a90554447d"
+      "bytes": 6605,
+      "sha256": "d9c3acbf991fef42159734965692257a05c24d2f9014614a7ed32ca8dbe80192"
     },
     {
       "path": "vendor/cc65/WASI-APACHE-LICENSE.txt",
@@ -797,8 +797,8 @@
     },
     {
       "path": "vendor/cc65/build-evidence/build.json",
-      "bytes": 54729,
-      "sha256": "f727199558c5a544acde78397c54f1924775b1fcd4e0bb8e61837b456d160212"
+      "bytes": 54849,
+      "sha256": "e39b02e84242b40c93e8a7c196fc7c14be8a646259bcbfa5e3160aaf24affdd4"
     },
     {
       "path": "vendor/cc65/build-evidence/ca65.build.log",
@@ -827,8 +827,8 @@
     },
     {
       "path": "vendor/cc65/cc65-d8a486acdef93ea1ba432a6a35b96cf1b797bda5-source.tar.gz",
-      "bytes": 3379998,
-      "sha256": "98f77ee81a452c0c240a18f371ae77fa2b6376f0fe80b2edda5828a172c8c253"
+      "bytes": 376680,
+      "sha256": "7e1d7f178ac9494b9a827cf3116fe72f66d41687d47ebc706bd6002668e0b1f9"
     },
     {
       "path": "vendor/cc65/ld65.wasm",
@@ -837,13 +837,13 @@
     },
     {
       "path": "vendor/cc65/manifest.json",
-      "bytes": 8938,
-      "sha256": "02bbac60086e3093d992194e36ebd14d1211a0d440b3b1422089f8cc403225a4"
+      "bytes": 9465,
+      "sha256": "b92e3ec83183aaa5a10f053adc143165836909e055c409a6459521b198b7e8d1"
     },
     {
       "path": "vendor/cc65/rebuild-wasi.py",
-      "bytes": 5286,
-      "sha256": "18d74a4eb0f332989db078e2632f0a6baae88913b8606d3446368791974dacdb"
+      "bytes": 5747,
+      "sha256": "293cf2cfe9bd0cbd0d28c2c4241d93c5574d5d0c4f03e7e9d9b6b44bb47369fb"
     },
     {
       "path": "vendor/cc65/repack-compiler-rt.py",

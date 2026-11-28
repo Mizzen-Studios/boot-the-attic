@@ -1,4 +1,5 @@
-import {captureWorldReplay,validateWorldReplay,REPLAY_MACHINES} from './world-replay-contract.mjs';
+import {captureWorldReplay,validateWorldReplay,REPLAY_MACHINES,CHECKPOINT_TARGETS} from './world-replay-contract.mjs';
+import {MAX_CHECKPOINT_INPUTS} from './world-route-comparison.mjs';
 
 /**
  * @typedef {keyof typeof REPLAY_MACHINES} ReplayTarget
@@ -64,28 +65,66 @@ export async function runWorldReplayPair(input, {targets = DEFAULT_PAIR_TARGETS,
  const pair = validatePairTargets(targets);
  if (!PREDICTIONS.includes(prediction)) throw Error('Unknown prediction.');
  signal?.throwIfAborted();
- const captured = captureWorldReplay({...input, target: pair[0]});
+ const wantTrace = input?.checkpoints === true;
+ if (input?.checkpoints !== undefined && typeof input.checkpoints !== 'boolean') throw Error('Invalid checkpoint option.');
+ const {checkpoints: _ignored, ...plain} = {...input};
+ const captured = captureWorldReplay({...plain, target: pair[0]});
+ // Checkpoints are requested per machine, and only for the two machines that support them.
+ const asked = target => wantTrace && CHECKPOINT_TARGETS.includes(target) && captured.route.length <= MAX_CHECKPOINT_INPUTS;
  /** @type {PairSide[]} */
  const sides = [];
  for (const [index, target] of pair.entries()) {
   if (signal?.aborted) { sides.push({target, status: 'cancelled'}); continue; }
-  const request = deepFreeze({...structuredClone(captured), target});
+  const checked = {...structuredClone(captured), target, ...(asked(target) ? {checkpoints: true} : {})};
+  const request = deepFreeze(structuredClone(checked));
   try {
    onProgress({target, index, stage: 'start'});
    const raw = await run(request, {signal, onProgress: p => {
     if (!signal?.aborted && (p?.stage === 'build' || p?.stage === 'replay')) onProgress({target, index, stage: p.stage});
    }});
    signal?.throwIfAborted();
-   sides.push({target, status: 'complete', evidence: validateWorldReplay(raw, {...structuredClone(captured), target}, {signal})});
+   sides.push({target, status: 'complete', evidence: validateWorldReplay(raw, structuredClone(checked), {signal})});
   } catch (error) {
    sides.push(signal?.aborted ? {target, status: 'cancelled'} : {target, status: 'failed', error: messageOf(error)});
   }
  }
  const verdict = signal?.aborted ? null : judgePair(sides);
- return {targets: pair, sides, verdict, score: scorePrediction(prediction, verdict)};
+ const result = {targets: pair, sides, verdict, score: scorePrediction(prediction, verdict)};
+ if (wantTrace) result.trace = signal?.aborted ? null : judgeTrace(sides);
+ return result;
 }
 
 const isCount = n => Number.isInteger(n) && n >= 0;
+
+/**
+ * Compare the two machines' observed checkpoints and report the first step where the recorded and
+ * changed routes differ. Machines are compared with each other only on position and signal count,
+ * which both report; the cell tile is not comparable across devices. Returns null unless both sides
+ * completed with checkpoints that agree on every step.
+ *
+ * @param {readonly PairSide[]} sides
+ */
+export function judgeTrace(sides) {
+ if (!Array.isArray(sides) || sides.length !== 2 || !sides.every(s => s?.status === 'complete')) return null;
+ const lanes = s => [s.evidence?.baseline?.checkpoints, s.evidence?.alternate?.checkpoints];
+ const [[ar, ac], [br, bc]] = [lanes(sides[0]), lanes(sides[1])];
+ const lists = [ar, ac, br, bc];
+ if (!lists.every(l => Array.isArray(l) && l.length >= 1 && l.length <= MAX_CHECKPOINT_INPUTS + 1)) return null;
+ if (ar.length !== ac.length || ar.length !== br.length || ar.length !== bc.length) return null;
+ const key = c => `${c.step}|${c.direction}|${c.reading.position}|${c.reading.remaining}`;
+ for (let i = 0; i < ar.length; i++) {
+  if (key(ar[i]) !== key(br[i]) || key(ac[i]) !== key(bc[i])) return null;
+  if (!isCount(ar[i].reading.remaining) || !isCount(ac[i].reading.remaining)) return null;
+ }
+ const point = c => ({direction: c.direction, position: c.reading.position, remaining: c.reading.remaining});
+ const steps = ar.map((c, i) => ({
+  step: c.step, recorded: point(c), changed: point(ac[i]),
+  same: c.reading.position === ac[i].reading.position && c.reading.remaining === ac[i].reading.remaining,
+ }));
+ const first = steps.find(s => !s.same) ?? null;
+ return {targets: [sides[0].target, sides[1].target], steps, divergence: first && {step: first.step, recorded: first.recorded, changed: first.changed}};
+}
+
 
 /**
  * Decide which move leaves fewer signals, from the verified readings of both

@@ -39,7 +39,7 @@ const memory=core=>{const {memory}=core.inspect();return address=>memory[address
 
 /** Run a generated World Foundry build, never arbitrary editor programs. */
 export async function runWorldReplay(request,{onProgress=()=>{},signal,adapterFor,compilerFor}={}){
- const {target,world,pixels,route,attempt,alternate,cell}=captureWorldReplay(request);
+ const {target,world,pixels,route,attempt,alternate,cell,checkpoints}=captureWorldReplay(request);
  signal?.throwIfAborted();
  const {source}=generateWorldSource(target,pixels,world);
  const compile=compilerFor ? await compilerFor(target) : await buildFor[target]();
@@ -52,7 +52,7 @@ export async function runWorldReplay(request,{onProgress=()=>{},signal,adapterFo
  if((build.sourceSha256&&build.sourceSha256!==sourceSha256)||(build.binarySha256&&build.binarySha256!==binarySha256))throw Error('Build byte identity did not match.');
  const adapter=adapterFor ? await adapterFor(target,world) : await createWorldReplayAdapter(target,world);
  onProgress({stage:'replay'});
- const result=await compareWorldRoutes({media:build.program,route,attempt,alternate,cell,adapter,signal});
+ const result=await compareWorldRoutes({media:build.program,route,attempt,alternate,cell,adapter,signal,checkpoints:checkpoints===true});
  return {...result,target,sourceSha256,binarySha256,observation:observedBy(target)};
 }
 

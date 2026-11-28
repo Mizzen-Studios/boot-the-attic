@@ -10,7 +10,10 @@
   },
   "cc65": {
     "sourceCommit": "d8a486acdef93ea1ba432a6a35b96cf1b797bda5",
-    "archiveSha256": "98f77ee81a452c0c240a18f371ae77fa2b6376f0fe80b2edda5828a172c8c253",
+    "archiveSha256": "7e1d7f178ac9494b9a827cf3116fe72f66d41687d47ebc706bd6002668e0b1f9",
+    "archiveBytes": 376680,
+    "archiveMembers": 250,
+    "archiveScope": "compiler-only subset of the pinned commit",
     "sourceModifications": "none",
     "buildId": "Git d8a486acd"
   },

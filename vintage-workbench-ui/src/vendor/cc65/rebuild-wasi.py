@@ -15,7 +15,9 @@ import subprocess
 import tarfile
 
 SDK_SHA256 = 'e1cdf3f851ba090353c255627b1da997db57e0efc27631c5da55089c8bfb6a5d'
-SOURCE_SHA256 = '98f77ee81a452c0c240a18f371ae77fa2b6376f0fe80b2edda5828a172c8c253'
+SOURCE_SHA256 = '7e1d7f178ac9494b9a827cf3116fe72f66d41687d47ebc706bd6002668e0b1f9'
+SOURCE_BYTES = 376680
+SOURCE_MEMBERS = 250
 CC65 = 'd8a486acdef93ea1ba432a6a35b96cf1b797bda5'
 SDK_COMMIT = '2e6b578a6986005e29e01c10b94843fdb2a76f0a'
 LIBC_COMMIT = '2fc32bc81b9f07f8d9525edea59bfbaf760c06d6'
@@ -34,10 +36,14 @@ def main():
     for path, expected in [(args.sdk_archive, SDK_SHA256), (source, SOURCE_SHA256)]:
         if record(path.read_bytes())['sha256'] != expected:
             raise SystemExit(f'Unexpected input hash: {path}')
+    if source.stat().st_size != SOURCE_BYTES:
+        raise SystemExit(f'Unexpected input size: {source}')
     output = args.output.resolve()
     output.mkdir(parents=True, exist_ok=False)
     for archive in [args.sdk_archive, source]:
         with tarfile.open(archive) as stream:
+            if archive == source and len(stream.getmembers()) != SOURCE_MEMBERS:
+                raise SystemExit(f'Unexpected member count: {source}')
             stream.extractall(output, filter='data')
     sdk = output / 'wasi-sdk-31.0-x86_64-linux'
     tree = output / f'cc65-{CC65}'
@@ -52,6 +58,8 @@ def main():
                 'sourceCommit': SDK_COMMIT, 'versionFile': (sdk/'VERSION').read_text(),
                 'llvmCommit': LLVM_COMMIT, 'wasiLibcCommit': LIBC_COMMIT},
         'cc65': {'sourceCommit': CC65, 'archiveSha256': SOURCE_SHA256,
+                 'archiveBytes': SOURCE_BYTES, 'archiveMembers': SOURCE_MEMBERS,
+                 'archiveScope': 'compiler-only subset of the pinned commit',
                  'sourceModifications': 'none', 'buildId': 'Git d8a486acd'},
         'host': {'make': subprocess.check_output(['/usr/bin/make', '--version'], text=True).splitlines()[0],
                  'buildEnvironment': env},

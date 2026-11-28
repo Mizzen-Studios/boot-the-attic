@@ -253,6 +253,8 @@ class LicencePackageTest(unittest.TestCase):
         print(f'{count} unique same-origin licence/source/document links fetched and byte-verified.')
 
 CC65_SOURCE = VENDOR/'cc65/cc65-d8a486acdef93ea1ba432a6a35b96cf1b797bda5-source.tar.gz'
+CC65_SOURCE_BYTES = 376680
+CC65_SOURCE_SHA256 = '7e1d7f178ac9494b9a827cf3116fe72f66d41687d47ebc706bd6002668e0b1f9'
 ATARI800_SOURCE = VENDOR/'atari800/atari800-7.2.1-src.tgz'
 ACID800_SHA256 = '331541731e2e1070a59fa886cc21dfda09628f6217834d6f294be7ca06877484'
 
@@ -289,9 +291,57 @@ class ReleaseSourceArchiveTest(unittest.TestCase):
     Scope: this only compares archive members. It does not verify any WASM,
     grant any rights, or settle the package's licence terms.
     """
-    def test_cc65_kim1_font_rom_is_empty(self):
-        name = 'cc65-d8a486acdef93ea1ba432a6a35b96cf1b797bda5/samples/kim1/font.rom'
-        self.assertEqual(read_members(CC65_SOURCE, names=[name])[name], b'')
+    def test_cc65_source_is_compiler_only_and_complete(self):
+        raw = CC65_SOURCE.read_bytes()
+        self.assertEqual((len(raw), digest(raw)), (CC65_SOURCE_BYTES, CC65_SOURCE_SHA256))
+        prefix = 'cc65-d8a486acdef93ea1ba432a6a35b96cf1b797bda5/'
+        with tarfile.open(fileobj=io.BytesIO(raw), mode='r:gz') as archive:
+            members = archive.getmembers()
+            self.assertEqual(len(members), 250)
+            names = [m.name for m in members]
+            self.assertEqual(len(set(names)), 250)
+            for m in members:
+                self.assertTrue(m.isreg() or m.isdir(), m.name)
+                self.assertTrue(m.name == prefix.rstrip('/') or m.name.startswith(prefix), m.name)
+                self.assertNotIn('..', m.name.split('/'), m.name)
+            files = {m.name[len(prefix):]: m for m in members if m.isreg()}
+            # Held unrelated font/ROM material is absent, not just empty.
+            self.assertNotIn('samples/kim1/font.rom', files)
+            self.assertFalse([n for n in files if n.lower().endswith(('.rom', '.font'))])
+            self.assertFalse([n for n in files if n.startswith('samples/')])
+            # Compiled-source roots, build files and the licence are retained.
+            for root in ['src/ca65/', 'src/ld65/', 'src/common/']:
+                self.assertTrue([n for n in files if n.startswith(root) and n.endswith('.c')], root)
+                self.assertTrue([n for n in files if n.startswith(root) and n.endswith('.h')], root)
+            self.assertIn('src/Makefile', files)
+            # The archive has one top-level src/Makefile and no per-target Makefiles;
+            # it must declare both target stems.
+            makefile = archive.extractfile(files['src/Makefile']).read().decode('utf-8', 'replace')
+            declared = '\n'.join(l for l in makefile.splitlines() if not l.lstrip().startswith('#'))
+            for stem in ('ca65', 'ld65'):
+                self.assertRegex(declared, r'(?<![\w./-])' + stem + r'(?![\w./-])', stem)
+            self.assertEqual([n for n in files if n.rsplit('/', 1)[-1] == 'Makefile'], ['src/Makefile'])
+            # No alternate bundled libsrc subtree and no font files of any kind.
+            self.assertFalse([n for n in names if 'libsrc' in n.split('/')])
+            self.assertFalse([n for n in files if n.lower().endswith('.fnt')])
+            self.assertEqual([n for n in files if n.rsplit('/', 1)[-1] == 'LICENSE'], ['LICENSE'])
+            self.assertIn('LICENSE', files)
+            self.assertIn(b'as-is', archive.extractfile(files['LICENSE']).read())
+
+    def test_cc65_live_metadata_pins_compiler_only_archive(self):
+        old_sha = '98f77ee81a452c0c240a18f371ae77fa2b6376f0fe80b2edda5828a172c8c253'
+        manifest = json.loads((VENDOR/'cc65/manifest.json').read_text())
+        self.assertEqual(manifest['files'][CC65_SOURCE.name],
+                         {'bytes': CC65_SOURCE_BYTES, 'sha256': CC65_SOURCE_SHA256})
+        evidence = json.loads((VENDOR/'cc65/build-evidence/build.json').read_text())['cc65']
+        self.assertEqual((evidence['archiveSha256'], evidence['archiveBytes'], evidence['archiveMembers']),
+                         (CC65_SOURCE_SHA256, CC65_SOURCE_BYTES, 250))
+        self.assertIn(f"SOURCE_SHA256 = '{CC65_SOURCE_SHA256}'", (VENDOR/'cc65/rebuild-wasi.py').read_text())
+        index = json.loads((SRC/'licences/vendor-files.json').read_text())['files']
+        record = next(r for r in index if r['path'] == 'vendor/cc65/'+CC65_SOURCE.name)
+        self.assertEqual((record['bytes'], record['sha256']), (CC65_SOURCE_BYTES, CC65_SOURCE_SHA256))
+        for name in ['manifest.json', 'build-evidence/build.json', 'rebuild-wasi.py', 'README.md']:
+            self.assertNotIn(old_sha, (VENDOR/'cc65'/name).read_text(), name)
 
     def test_acid800_disk_digest_and_mit_notice(self):
         disk, readme = 'atari800-7.2.1/test/acid800.atr', 'atari800-7.2.1/test/README.html'
