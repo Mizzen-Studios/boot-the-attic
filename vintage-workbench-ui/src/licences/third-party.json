@@ -334,7 +334,7 @@
         "atari800/compiler-version.txt",
         "atari800/DEBUG-BUILD.md"
       ],
-      "limits": "Pinned source-built WASM with replacement firmware, not original Atari ROMs. Firmware assembly rebuild, broad software/browser/mobile compatibility and combined-work public-release review remain unverified. Acid800 has known failures. The opt-in XEX debugger has a separate Emscripten build recipe and Worker integration.",
+      "limits": "Pinned source-built WASM with replacement firmware, not original Atari ROMs. The bundled source is a subset of the upstream release omitting two prebuilt utility executables (util/colors.xex, util/colormix.xex); the original and subset each rebuilt identical shipped runtime files offline. Firmware assembly rebuild, broad software/browser/mobile compatibility and combined-work public-release review remain unverified. Acid800 has known failures. The opt-in XEX debugger has a separate Emscripten build recipe and Worker integration.",
       "integration": [
         "emulators/browser-atari800-debug-worker.js"
       ]

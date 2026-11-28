@@ -295,7 +295,7 @@
 <h4>Workbench integration source</h4><ul>
 <li><a href="/emulators/browser-atari800-debug-worker.js">emulators/browser-atari800-debug-worker.js</a></li>
 </ul>
-<p>Pinned source-built WASM with replacement firmware, not original Atari ROMs. Firmware assembly rebuild, broad software/browser/mobile compatibility and combined-work public-release review remain unverified. Acid800 has known failures. The opt-in XEX debugger has a separate Emscripten build recipe and Worker integration.</p></section>
+<p>Pinned source-built WASM with replacement firmware, not original Atari ROMs. The bundled source is a subset of the upstream release omitting two prebuilt utility executables (util/colors.xex, util/colormix.xex); the original and subset each rebuilt identical shipped runtime files offline. Firmware assembly rebuild, broad software/browser/mobile compatibility and combined-work public-release review remain unverified. Acid800 has known failures. The opt-in XEX debugger has a separate Emscripten build recipe and Worker integration.</p></section>
 <section id="vice-c64"><h3>VICE x64sc / libretro</h3>
 <p>Optional ROM-free C64 PAL/NTSC compatibility lane. Terms: GPL-2.0-or-later for VICE and integration; libretro-common and dependencies keep their source terms; Emscripten MIT/NCSA, musl notices, LLVM Apache-2.0 with exceptions.</p>
 <h4>Notices</h4><ul>
@@ -542,9 +542,9 @@
 <li><a href="/vendor/6502ts/upstream/tsconfig.base.json">vendor/6502ts/upstream/tsconfig.base.json</a> (810 bytes)</li>
 <li><a href="/vendor/6502ts/upstream/yarn.lock">vendor/6502ts/upstream/yarn.lock</a> (350,677 bytes)</li>
 <li><a href="/vendor/README.txt">vendor/README.txt</a> (534 bytes)</li>
-<li><a href="/vendor/atari800/DEBUG-BUILD.md">vendor/atari800/DEBUG-BUILD.md</a> (1,537 bytes)</li>
-<li><a href="/vendor/atari800/README.md">vendor/atari800/README.md</a> (4,599 bytes)</li>
-<li><a href="/vendor/atari800/atari800-7.2.1-src.tgz">vendor/atari800/atari800-7.2.1-src.tgz</a> (2,020,043 bytes)</li>
+<li><a href="/vendor/atari800/DEBUG-BUILD.md">vendor/atari800/DEBUG-BUILD.md</a> (1,612 bytes)</li>
+<li><a href="/vendor/atari800/README.md">vendor/atari800/README.md</a> (4,985 bytes)</li>
+<li><a href="/vendor/atari800/atari800-7.2.1-src.tgz">vendor/atari800/atari800-7.2.1-src.tgz</a> (2,019,857 bytes)</li>
 <li><a href="/vendor/atari800/atari800-debug.mjs">vendor/atari800/atari800-debug.mjs</a> (77,892 bytes)</li>
 <li><a href="/vendor/atari800/atari800-debug.wasm">vendor/atari800/atari800-debug.wasm</a> (395,709 bytes)</li>
 <li><a href="/vendor/atari800/atari800.mjs">vendor/atari800/atari800.mjs</a> (70,667 bytes)</li>

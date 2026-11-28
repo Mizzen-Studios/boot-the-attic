@@ -130,9 +130,13 @@ The lower-level tested mount/eject APIs are not additional exposed product contr
 ## Rebuild, source and licensing
 
 Upstream tag `ATARI800_7_2_1`, commit
-`63a381884175e3cbfc745ff00dfb3d70d928eb50`, GPL-2.0-or-later. The exact unchanged
-release source archive, complete replacement-firmware assembly/font inputs,
-notices and generated ROM arrays are in `src/vendor/atari800/atari800-7.2.1-src.tgz`.
+`63a381884175e3cbfc745ff00dfb3d70d928eb50`, GPL-2.0-or-later. The bundled
+`src/vendor/atari800/atari800-7.2.1-src.tgz` is the release source minus exactly
+`util/colors.xex` and `util/colormix.xex` (SHA-256
+`318ae6ace4c4747ed8a2c82dd821b51bf4aa67647acfb0b5cb8f9b01d7cc3210`; the original
+is `b05b7b0932a19754eef42839aa0f04aa8a5ec1e55f51054ef3f802d83c7362f7`). It
+retains those utilities' ASX sources, the complete replacement-firmware
+assembly/font inputs, notices and generated ROM arrays.
 The bridge/build scripts are in `native/atari800-mature/`, with byte-identical
 served copies available from **Licences & source**. Emscripten 4.0.10 is pinned.
 Read that directory's README for exact build and test commands.

@@ -10,10 +10,15 @@ firmware. Replacement firmware is not identical to Atari's original ROMs.
 - Official release/tag: Atari800 7.2.1 / ATARI800_7_2_1.
 - Commit: `63a381884175e3cbfc745ff00dfb3d70d928eb50`.
 - Source: https://github.com/atari800/atari800/releases/download/ATARI800_7_2_1/atari800-7.2.1-src.tgz
-- Archive SHA-256: `b05b7b0932a19754eef42839aa0f04aa8a5ec1e55f51054ef3f802d83c7362f7`.
-- The adjacent archive is complete and unchanged. It includes all core sources,
-  build configurations, `emuos/` replacement-firmware assembly/font inputs,
-  generated replacement ROM arrays in `src/roms/`, and upstream notices.
+- Original archive SHA-256: `b05b7b0932a19754eef42839aa0f04aa8a5ec1e55f51054ef3f802d83c7362f7`.
+- The adjacent bundled archive (SHA-256
+  `318ae6ace4c4747ed8a2c82dd821b51bf4aa67647acfb0b5cb8f9b01d7cc3210`) is a source
+  subset of that release, not the byte-identical original. It omits exactly two
+  prebuilt utility executables, `util/colors.xex` and `util/colormix.xex`. Their
+  ASX sources and all other 564 entries match the original. It includes all core
+  sources, build configurations, `emuos/` replacement-firmware assembly/font
+  inputs, generated replacement ROM arrays in `src/roms/`, and upstream notices.
+  The original and the subset each rebuilt byte-identical shipped WASM/mjs offline.
 - No upstream C source changes. Configuration and the separate bridge are in
   `native/atari800-mature/` and served byte-identically through the licence index.
 - Emscripten 4.0.10 is pinned in the install/build scripts; native library and

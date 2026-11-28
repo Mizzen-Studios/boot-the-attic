@@ -3,7 +3,8 @@
 This adapter builds the **unmodified Atari800 7.2.1** `libatari800` library into an explicitly stepped WebAssembly module. CPU, ANTIC, GTIA, POKEY, PIA, memory mapping, firmware boot and SIO/XEX loading are upstream implementations, not replacements in JavaScript.
 
 - Upstream release: `ATARI800_7_2_1`, commit `63a381884175e3cbfc745ff00dfb3d70d928eb50`.
-- Source archive: `atari800-7.2.1-src.tgz`, SHA-256 `b05b7b0932a19754eef42839aa0f04aa8a5ec1e55f51054ef3f802d83c7362f7`.
+- Original source archive: `atari800-7.2.1-src.tgz`, SHA-256 `b05b7b0932a19754eef42839aa0f04aa8a5ec1e55f51054ef3f802d83c7362f7`.
+- Bundled source subset (same file name): SHA-256 `318ae6ace4c4747ed8a2c82dd821b51bf4aa67647acfb0b5cb8f9b01d7cc3210`. It omits exactly `util/colors.xex` and `util/colormix.xex`; the other 564 entries, including both utilities' ASX sources, firmware sources and notices, match the original. Both archives were built independently offline into byte-identical shipped WASM and `.mjs` files (normal and debugger).
 - Toolchain: Emscripten **4.0.10**, commit `b7dc6e5747465580df5984e723b9d1f10d8e804b`, emsdk release `8103ffedfb0c42d231c6af6859a5a1a832260b43`.
 - Target: Atari 400/800, 48 KiB, NTSC, 384×240 indexed/RGBA video, mono signed 16-bit POKEY PCM.
 - Firmware: upstream's redistributable **Altirra OS and Altirra BASIC**, selected explicitly, never `AUTO`. These are replacement firmware, not original Atari ROMs.
@@ -26,7 +27,7 @@ node acid800-test.mjs /path/to/extracted/upstream/test/acid800.atr
 node disk-test.mjs
 ```
 
-If `A8_SOURCE_ARCHIVE` is omitted, the script downloads only the checksum-pinned official source release. `A8_OUT` defaults to `./build`. `A8_BUILD_ROOT` defaults to `./.build-cache`. Keep the cache on a filesystem with room for the compiler and build, not a small temporary RAM disk. The complete flags and exports are in `build.sh` and `exports.json`. `build.sh wasm` automatically runs the original integration and disk suites and writes hashes/configuration in `build/build-provenance.json`.
+If `A8_SOURCE_ARCHIVE` is set, it must name an existing file whose SHA-256 is exactly the original or the bundled-subset digest above (optionally `A8_SOURCE_SHA256` must equal it); a missing path or any other digest fails, and nothing is downloaded. If it is omitted, the script downloads only the official source release and requires the original digest. Extraction and build directories are keyed by the actual archive digest, so the two archives never share a cache. `build.sh wasm` also writes `build/build-source-input.json`, which records the original upstream URL and digest separately from the archive actually used. Existing `reports/` provenance files are historical and unchanged; their `build.sh` hash describes the earlier script. `A8_OUT` defaults to `./build`. `A8_BUILD_ROOT` defaults to `./.build-cache`. Keep the cache on a filesystem with room for the compiler and build, not a small temporary RAM disk. The complete flags and exports are in `build.sh` and `exports.json`. `build.sh wasm` automatically runs the original integration and disk suites and writes hashes/configuration in `build/build-provenance.json`.
 
 The source is not patched. The release defines `ULONG` twice with equivalent 32-bit types and enables `-Werror`; the script overrides `CFLAGS` with `-O2 -Wno-error` to build that unmodified API. Independent clean builds in separate source/object/output directories produced byte-identical `.mjs` and `.wasm` files. For the current disk-capable runtime, see `reports/disks/reproducibility.json`.
 The top-level `reports/` files remain historical mature-core evidence; current disk

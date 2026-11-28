@@ -1,7 +1,12 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: GPL-2.0-or-later
 import hashlib, json, pathlib, sys
-out, root, archive = map(pathlib.Path, sys.argv[1:])
+ORIGINAL_SHA256 = 'b05b7b0932a19754eef42839aa0f04aa8a5ec1e55f51054ef3f802d83c7362f7'
+ORIGINAL_URL = 'https://github.com/atari800/atari800/releases/download/ATARI800_7_2_1/atari800-7.2.1-src.tgz'
+out, root, archive = map(pathlib.Path, sys.argv[1:4])
+original_sha256 = sys.argv[4] if len(sys.argv) > 4 else ORIGINAL_SHA256
+original_url = sys.argv[5] if len(sys.argv) > 5 else ORIGINAL_URL
+selection = sys.argv[6] if len(sys.argv) > 6 else 'unspecified'
 def record(path):
     data = path.read_bytes()
     return {'bytes': len(data), 'sha256': hashlib.sha256(data).hexdigest()}
@@ -24,3 +29,13 @@ result = {
         ['disk-fixtures.mjs','disk-test.mjs','disk-transaction-probe.c']},
 }
 (out / 'build-provenance.json').write_text(json.dumps(result, indent=2) + '\n')
+# Separate record: the upstream release is not necessarily the exact input used.
+used = record(archive)
+source_input = {
+    'original_upstream': {'url': original_url, 'sha256': original_sha256},
+    'used_input': {'selection': selection, **used,
+                   'is_original_archive': used['sha256'] == original_sha256},
+    'note': 'upstream.source_archive in build-provenance.json describes the used input.',
+    'build_script': record(root / 'build.sh'),
+}
+(out / 'build-source-input.json').write_text(json.dumps(source_input, indent=2) + '\n')

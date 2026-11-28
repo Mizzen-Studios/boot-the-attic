@@ -9,11 +9,16 @@ UI = Path(__file__).resolve().parents[1]
 VENDOR = UI / 'src/vendor/atari800'
 NATIVE = UI / 'native/atari800-mature'
 
+ORIGINAL_SOURCE_SHA256 = 'b05b7b0932a19754eef42839aa0f04aa8a5ec1e55f51054ef3f802d83c7362f7'
+BUNDLED_SOURCE_SHA256 = '318ae6ace4c4747ed8a2c82dd821b51bf4aa67647acfb0b5cb8f9b01d7cc3210'
+PREFIX = 'atari800-7.2.1/'
+OMITTED = ['util/colors.xex', 'util/colormix.xex']
+
 class Atari800PackageTest(unittest.TestCase):
-    def test_exact_complete_upstream_source_and_replacement_inputs(self):
+    def test_exact_bundled_source_subset_and_replacement_inputs(self):
         archive = VENDOR / 'atari800-7.2.1-src.tgz'
-        self.assertEqual(hashlib.sha256(archive.read_bytes()).hexdigest(),
-                         'b05b7b0932a19754eef42839aa0f04aa8a5ec1e55f51054ef3f802d83c7362f7')
+        self.assertEqual(hashlib.sha256(archive.read_bytes()).hexdigest(), BUNDLED_SOURCE_SHA256)
+        self.assertNotEqual(BUNDLED_SOURCE_SHA256, ORIGINAL_SOURCE_SHA256)
         with tarfile.open(archive) as src:
             names = set(src.getnames())
             for name in ['COPYING', 'DOC/CREDITS', 'src/atari.c', 'src/antic.c',
@@ -35,9 +40,47 @@ class Atari800PackageTest(unittest.TestCase):
             self.assertEqual(len(data), record['bytes'])
             self.assertEqual(hashlib.sha256(data).hexdigest(), record['sha256'])
         for name, record in {**provenance['adapter'], **provenance.get('disk_verification_sources', {})}.items():
+            if name == 'build.sh':
+                # Historical record of the original-archive build. The current
+                # build.sh was intentionally changed; its recipe is verified by an
+                # independent build, not by this record. The record must keep the
+                # exact historic values and must no longer describe the current script.
+                self.assertEqual(record['bytes'], 4745)
+                self.assertEqual(record['sha256'], '0014ef62d4a1de480d75bf31d0f7d50283ab028236a2a62f5d40e2ff26e29c7d')
+                self.assertNotEqual(record['sha256'], hashlib.sha256((NATIVE / name).read_bytes()).hexdigest())
+                self.assertEqual(provenance['upstream']['source_archive']['sha256'], ORIGINAL_SOURCE_SHA256)
+                continue
             data = (NATIVE / name).read_bytes()
             self.assertEqual(len(data), record['bytes'])
             self.assertEqual(hashlib.sha256(data).hexdigest(), record['sha256'])
+
+    def test_bundled_archive_is_exact_subset_without_utility_executables(self):
+        with tarfile.open(VENDOR / 'atari800-7.2.1-src.tgz') as src:
+            names = src.getnames()
+        self.assertEqual(len(names), 564)
+        self.assertEqual(len(set(names)), 564)
+        for omitted in OMITTED:
+            self.assertNotIn(PREFIX + omitted, names)
+        self.assertFalse([n for n in names if n.lower().rsplit('/', 1)[-1] in ('colors.xex', 'colormix.xex')])
+        asx_stems = {n.lower().rsplit('/', 1)[-1][:-4] for n in names
+                     if n.lower().startswith(PREFIX + 'util/') and n.lower().endswith('.asx')}
+        self.assertLessEqual({'colors', 'colormix'}, asx_stems)
+        for required in ['COPYING', 'emuos/LICENSE', 'src/roms/altirraos_800.c', 'test/acid800.atr']:
+            self.assertIn(PREFIX + required, names)
+
+    def test_build_scripts_accept_only_exact_selected_digests(self):
+        for script in ['build.sh', 'build-debug.sh']:
+            text = (NATIVE / script).read_text()
+            self.assertEqual(text.count(ORIGINAL_SOURCE_SHA256), 1, script)
+            self.assertEqual(text.count(BUNDLED_SOURCE_SHA256), 1, script)
+            self.assertIn('Unsupported source archive digest', text, script)
+            self.assertIn('A8_SOURCE_ARCHIVE is not an existing file', text, script)
+            # Fallback download stays pinned to the original upstream archive.
+            self.assertIn('does not match the original pin', text, script)
+            self.assertIn('releases/download/ATARI800_7_2_1/atari800-7.2.1-src.tgz', text, script)
+            # Extraction/build caches are keyed by the actual selected digest.
+            self.assertIn('-$SOURCE_SHA256', text, script)
+        self.assertIn('build-source-input.json', (NATIVE / 'provenance.py').read_text())
 
     def test_runtime_source_subset_preserves_every_recorded_file_and_pthread_stubs(self):
         metadata = json.loads((VENDOR / 'emscripten-runtime-source.tar.json').read_text())

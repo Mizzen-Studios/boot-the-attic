@@ -12,7 +12,7 @@ runtime. Debug mode supports editor-built XEX programs, not imported media.
 - [Rebuild script](../../licences/build-inputs/native/atari800-mature/build-debug.sh)
 
 Use the pinned Emscripten 4.0.10 toolchain from the original build instructions,
-Python 3.12+, and the same verified Atari800 7.2.1 archive. Run
+Python 3.12+, and the same verified Atari800 7.2.1 archive (original or bundled subset; the script accepts exactly those two digests). Run
 `A8_SOURCE_ARCHIVE=/absolute/path/to/atari800-7.2.1-src.tgz bash build-debug.sh`
 from the corresponding build-inputs directory. The output is separate from the
 original runtime. The shipped WebAssembly SHA-256 is

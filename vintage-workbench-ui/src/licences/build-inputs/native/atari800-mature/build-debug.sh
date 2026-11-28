@@ -6,19 +6,41 @@ BUILD_ROOT=${A8_BUILD_ROOT:-"$ROOT/.debug-build-cache"}
 OUT=${A8_OUT:-"$ROOT/build"}
 MODE=wasm-debug
 VERSION=7.2.1
-SOURCE_SHA256=b05b7b0932a19754eef42839aa0f04aa8a5ec1e55f51054ef3f802d83c7362f7
+# Original upstream release archive. The fallback download is pinned to this digest.
+ORIGINAL_SOURCE_SHA256=b05b7b0932a19754eef42839aa0f04aa8a5ec1e55f51054ef3f802d83c7362f7
+# Bundled source subset: the original minus util/colors.xex and util/colormix.xex.
+REDUCED_SOURCE_SHA256=318ae6ace4c4747ed8a2c82dd821b51bf4aa67647acfb0b5cb8f9b01d7cc3210
 SOURCE_URL=https://github.com/atari800/atari800/releases/download/ATARI800_7_2_1/atari800-7.2.1-src.tgz
-ARCHIVE=${A8_SOURCE_ARCHIVE:-"$BUILD_ROOT/atari800-$VERSION-src.tgz"}
 mkdir -p "$BUILD_ROOT" "$OUT"
 export TMPDIR="$BUILD_ROOT/tmp"
 mkdir -p "$TMPDIR"
 export LC_ALL=C
-if [[ ! -f "$ARCHIVE" ]]; then
-  curl --fail --location --proto '=https' --tlsv1.2 "$SOURCE_URL" -o "$ARCHIVE.part"
-  mv "$ARCHIVE.part" "$ARCHIVE"
+if [[ -v A8_SOURCE_ARCHIVE ]]; then
+  ARCHIVE=$A8_SOURCE_ARCHIVE
+  SOURCE_SELECTION=explicit-local-path
+  if [[ -z "$ARCHIVE" || ! -f "$ARCHIVE" ]]; then
+    echo "A8_SOURCE_ARCHIVE is not an existing file: $ARCHIVE" >&2; exit 1
+  fi
+else
+  ARCHIVE="$BUILD_ROOT/atari800-$VERSION-src.tgz"
+  SOURCE_SELECTION=pinned-upstream-download
+  if [[ ! -f "$ARCHIVE" ]]; then
+    curl --fail --location --proto '=https' --tlsv1.2 "$SOURCE_URL" -o "$ARCHIVE.part"
+    mv "$ARCHIVE.part" "$ARCHIVE"
+  fi
 fi
-printf '%s  %s\n' "$SOURCE_SHA256" "$ARCHIVE" | sha256sum --check -
-SRC="$BUILD_ROOT/pinned-source"
+SOURCE_SHA256=$(sha256sum -- "$ARCHIVE" | cut -d' ' -f1)
+if [[ "$SOURCE_SELECTION" == pinned-upstream-download && "$SOURCE_SHA256" != "$ORIGINAL_SOURCE_SHA256" ]]; then
+  echo "Downloaded/cached archive digest $SOURCE_SHA256 does not match the original pin." >&2; exit 1
+fi
+if [[ -v A8_SOURCE_SHA256 && "${A8_SOURCE_SHA256}" != "$SOURCE_SHA256" ]]; then
+  echo "A8_SOURCE_SHA256 does not equal the selected archive digest $SOURCE_SHA256." >&2; exit 1
+fi
+case "$SOURCE_SHA256" in
+  "$ORIGINAL_SOURCE_SHA256"|"$REDUCED_SOURCE_SHA256") ;;
+  *) echo "Unsupported source archive digest: $SOURCE_SHA256" >&2; exit 1 ;;
+esac
+SRC="$BUILD_ROOT/pinned-source-$SOURCE_SHA256"
 if [[ ! -f "$SRC/.verified-$SOURCE_SHA256" ]]; then
   mkdir -p "$SRC"
   python3 - "$ARCHIVE" "$SRC" <<'PY'
@@ -44,7 +66,7 @@ CONFIG=(--target=libatari800 --enable-altirra_bios --enable-newcycleexact
 # The 7.2.1 libatari800 API redefines ULONG to the equivalent uint32_t type.
 # Its release configure unconditionally enables -Werror. Preserve the exact
 # source and disable warnings-as-errors rather than silently patching upstream.
-DEBUG_SRC="$BUILD_ROOT/debug-source"
+DEBUG_SRC="$BUILD_ROOT/debug-source-$SOURCE_SHA256"
 if [[ ! -f "$DEBUG_SRC/.debug-patch-applied" ]]; then
   mkdir -p "$DEBUG_SRC"
   cp -a "$SRC/." "$DEBUG_SRC/"
@@ -53,7 +75,7 @@ if [[ ! -f "$DEBUG_SRC/.debug-patch-applied" ]]; then
 fi
 SRC=$DEBUG_SRC
 CFLAGS='-O2 -Wno-error -DATTIC_DEBUG_HOOKS'
-BUILD="$BUILD_ROOT/$MODE"
+BUILD="$BUILD_ROOT/$MODE-$SOURCE_SHA256"
 mkdir -p "$BUILD"
 if [[ "$MODE" == wasm-debug ]]; then
   if [[ -n "${EMSDK:-}" ]]; then

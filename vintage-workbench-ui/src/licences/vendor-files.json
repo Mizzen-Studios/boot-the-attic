@@ -552,18 +552,18 @@
     },
     {
       "path": "vendor/atari800/DEBUG-BUILD.md",
-      "bytes": 1537,
-      "sha256": "6850803249209df3d603fe467b0d33dc3ccbe2818b831c67aeebfecfe06559e8"
+      "bytes": 1612,
+      "sha256": "08b6177c733a7bee51d470720b13193134fcd8a02ec0b14c03251c07fa053548"
     },
     {
       "path": "vendor/atari800/README.md",
-      "bytes": 4599,
-      "sha256": "b9ac82aabd7fd234dd85dac8c2aa3a34f2812e161c41a9ebac49c7b3b9895add"
+      "bytes": 4985,
+      "sha256": "9942d8c272b41a8ea7935335750b641a33dea88899c65ec58c7d53b73c78bc81"
     },
     {
       "path": "vendor/atari800/atari800-7.2.1-src.tgz",
-      "bytes": 2020043,
-      "sha256": "b05b7b0932a19754eef42839aa0f04aa8a5ec1e55f51054ef3f802d83c7362f7"
+      "bytes": 2019857,
+      "sha256": "318ae6ace4c4747ed8a2c82dd821b51bf4aa67647acfb0b5cb8f9b01d7cc3210"
     },
     {
       "path": "vendor/atari800/atari800-debug.mjs",
