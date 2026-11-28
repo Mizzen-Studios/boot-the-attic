@@ -14,9 +14,15 @@ const read = name => fs.readFileSync(path.join(root, 'src', name), 'utf8');
 const strip = text => text.replace(/^import .*;\n/gm, '').replace(/^export default .*;\n/gm, '').replace(/^export /gm, '');
 // Faithful element/event primitives needed by the embedded Library as well as
 // the existing room integration tests. This is not a rendered browser fixture.
+function inlineStyle() {
+  return {
+    setProperty(name,value){this[name]=String(value);},
+    removeProperty(name){const old=this[name]??'';delete this[name];return old;},
+  };
+}
 class Element {
   constructor(id='', attrs='', tag='div') {
-    this.id=id;this.tagName=tag.toUpperCase();this.checked=false;this.listeners={};this.children=[];this.dataset={};this.attrs={};this.value='';this.textContent='';this.hidden=/\bhidden\b/.test(attrs);this.disabled=/\bdisabled\b/.test(attrs);this.open=false;this.style={};this.parentNode=null;this.scrollTop=0;this.scrollLeft=0;
+    this.id=id;this.tagName=tag.toUpperCase();this.checked=false;this.listeners={};this.children=[];this.dataset={};this.attrs={};this.value='';this.textContent='';this.hidden=/\bhidden\b/.test(attrs);this.disabled=/\bdisabled\b/.test(attrs);this.open=false;this.style=inlineStyle();this.parentNode=null;this.scrollTop=0;this.scrollLeft=0;
     for(const m of attrs.matchAll(/([\w-]+)="([^"]*)"/g))this.attrs[m[1]]=m[2];
     for(const m of attrs.matchAll(/data-([a-z-]+)="([^"]*)"/g))this.dataset[m[1].replace(/-([a-z])/g,(_,c)=>c.toUpperCase())]=m[2];
     this.className=this.attrs.class||'';this.nextElementSibling={textContent:''};
@@ -53,7 +59,7 @@ class Element {
   scrollIntoView(){}
   click(){if(this.tagName==='A'&&this.download)(this.owner.downloads??=[]).push(this);this.fire('click');}
   showModal(){this.open=true;this.owner.activeElement=this;this.owner.fire('focusin',{target:this});}
-  close(){this.open=false;this.style={};this.fire('close');}
+  close(){this.open=false;this.style=inlineStyle();this.fire('close');}
 }
 
 const settle=async()=>{for(let i=0;i<25;i++)await Promise.resolve();};

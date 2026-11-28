@@ -88,8 +88,8 @@ test('explorer uses guarded machine switch; cancel restores selected target and 
  e.e.ideMachine.value='dos';e.e.ideMachine.fire('change');e.e.discardSwitch.click();await flush();assert.equal(e.e.ideMachine.value,'dos');
 });
 test('commands search real actions, do not run disabled commands, return focus on escape',async()=>{
- const e=await editor();e.e.source.focus();e.e.ideCommandsToggle.click();assert.equal(e.document.activeElement,e.e.ideCommandQuery);e.e.ideCommandQuery.value='pause';e.e.ideCommandQuery.fire('input');
- assert.equal(e.e.ideCommandList.children.length,1);assert.equal(e.e.ideCommandList.children[0].disabled,true);e.e.ideCommandQuery.fire('keydown',{key:'Enter'});assert.equal(e.e.ideCommands.hidden,false);
+ const e=await editor();e.e.source.focus();e.e.ideCommandsToggle.click();e.e.ideModeCommands.click();assert.equal(e.document.activeElement,e.e.ideCommandQuery);e.e.ideCommandQuery.value='pause';e.e.ideCommandQuery.fire('input');
+ assert.equal(e.e.ideCommandList.children.length,1);assert.equal(e.e.ideCommandList.children[0].getAttribute('role'),'option');assert.equal(e.e.ideCommandList.children[0].getAttribute('aria-disabled'),'true');e.e.ideCommandQuery.fire('keydown',{key:'Enter'});assert.equal(e.e.ideCommands.hidden,false);
  e.e.ideCommandQuery.value='save project';e.e.ideCommandQuery.fire('input');e.e.ideCommandQuery.fire('keydown',{key:'Enter'});await flush();assert.equal(e.e.ideCommands.hidden,true);assert.equal(e.e.ideSaveState.textContent,'Saved in this browser');
  e.e.ideCommandsToggle.click();key(e,'Escape',{ctrlKey:false,target:e.e.ideCommandQuery});assert.equal(e.document.activeElement,e.e.source);
 });
@@ -102,7 +102,7 @@ test('compact files and support panes close safely without a redundant Code acti
 test('wide support is docked rather than hiding source, while CSS makes compact panels exclusive without moving outer plane',()=>{
  const css=fs.readFileSync(path.join(__dirname,'../src/modern-workbench.css'),'utf8'),html=fs.readFileSync(path.join(__dirname,'../src/room.html'),'utf8');
  assert.match(css,/>\.ide-workspace\{grid-column:1;grid-row:3/);assert.match(css,/\.modern-workbench\.ide-compact:is\(\.kiro-open,\.creation-guide-open\)>\.ide-workspace\{display:none\}/);
- assert.ok(!/transform\s*:|position\s*:\s*fixed/.test(css));assert.match(css,/#source\{display:block!important/);
+ assert.doesNotMatch(css,/(?:^|[;{])\s*(?:transform\s*:|position\s*:\s*fixed\b)/);assert.match(css,/#source\{display:block!important/);
  for(const name of ['ideExplorer','ideWorkspace','ideOutput','ideLineNumbers','ideCommands'])assert.match(html,new RegExp('id="'+name+'"'));
  assert.ok(!/<(?:iframe|canvas)[^>]*id="source"/.test(html));assert.match(html,/<textarea id="source"/);
 });
@@ -123,9 +123,16 @@ test('Ctrl/Command+S commits a pending project name and refuses an invalid name 
  assert.equal(e.value('controller.project.name'),'New project name');assert.equal(e.authority('second-life.project-disks.v1')[0].name,'New project name');
  e.e.projectName.value='   ';key(e,'s',{target:e.e.projectName});await flush();assert.match(e.e.status.textContent,/name must/);assert.equal(e.authority('second-life.project-disks.v1').length,1);
 });
-test('palette retains the exact focused command node across async state refresh',async()=>{
- const e=await editor();e.e.ideCommandsToggle.click();const button=e.e.ideCommandList.children[0];button.focus();e.value('modernWorkbench.refresh()');
- assert.equal(e.e.ideCommandList.children[0],button);assert.equal(e.document.activeElement,button);
+test('palette retains its active option and input focus across async state refresh',async()=>{
+ const e=await editor();e.e.ideCommandsToggle.click();e.e.ideModeCommands.click();
+ e.e.ideCommandQuery.value='save project';e.e.ideCommandQuery.fire('input');
+ const option=e.e.ideCommandList.children[0],query=e.e.ideCommandQuery;
+ assert.ok(option.id);assert.equal(query.getAttribute('aria-activedescendant'),option.id);
+ assert.equal(e.document.activeElement,query);
+ e.value('modernWorkbench.refresh()');
+ assert.equal(e.e.ideCommandList.children[0],option);
+ assert.equal(query.getAttribute('aria-activedescendant'),option.id);
+ assert.equal(e.document.activeElement,query);
 });
 test('compact Output navigates to already-open diagnostics behind Kiro/Guide instead of closing it',async()=>{
  const e=await editor();e.value('modernWorkbench.setCompact(true)');e.e.ideOutputToggle.click();e.e.kiroToggle.click();assert.equal(e.e.ideOutput.hidden,false);assert.equal(e.e.kiroPanel.hidden,false);
