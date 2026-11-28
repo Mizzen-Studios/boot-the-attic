@@ -6312,7 +6312,7 @@
     "vintage-workbench-ui/tests/worker-lifecycle-edge.test.mjs": "cdd5e6b3dc04d87eb22d771a81e8d17aab070659a3f4d625dc6b0b161447d6ff",
     "vintage-workbench-ui/tests/workspace-diagnostics.test.mjs": "bc7ae97bd72cfa9647abc78cb8ae03bc93ffba7d0a1f4767e194702b249c90ec",
     "vintage-workbench-ui/tests/workspace-file-sync.test.mjs": "5bc530294312b75d43a5529e58934d5f5716fe64475d66ab3b51294cabe2bfeb",
-    "vintage-workbench-ui/tests/workspace-render-snapshot.test.cjs": "f9f249883cf879622d6c478f9234a5574e71e506d3789c3b9014a6bb3756950e",
+    "vintage-workbench-ui/tests/workspace-render-snapshot.test.cjs": "56ba84825afd866ea6f6cd998514da349aafca3ebf38dd80d2ca1241d9b5aae0",
     "vintage-workbench-ui/tests/workspace-source-control.test.mjs": "2321137f41460a6bd1e05924bad53848f4062b6ae8abb26c2e7f608792161a4a",
     "vintage-workbench-ui/tests/writable-room-recovery.test.cjs": "a149135b0cb3f642ac6b63d2b10d421726cc7dec81a8f8b41ea014ebaa7bbd92",
     "vintage-workbench-ui/tools/adapt_dos_paddle_blocks.py": "9be321da87173c81fab3c644c32f7b379f1b30b25468955bfffaaecf1d3ff396",
