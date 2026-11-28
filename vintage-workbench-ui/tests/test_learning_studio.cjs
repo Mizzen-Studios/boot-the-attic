@@ -23,10 +23,24 @@ test('first-creation illustration is labelled and three phases reflect the eight
  const e=await ready();e.e.creationToggle.click();assert.equal(e.e.creationPhases.children.length,3);assert.equal(e.e.creationPhases.children[0].attrs['aria-current'],'step');assert.match(e.e.creationProgress.textContent,/Step 2 of 8/);
  assert.match(src('room.html'),/Illustration: changing START_X from 80 to 96 moves the ghost 16 pixels right\. This is not live emulator output/);
 });
-test('Kiro capability never claims hosted connection and request stage follows review consent',async()=>{
- const e=await ready('https://example.vercel.app/room.html');e.e.kiroToggle.click();assert.equal(e.e.kiroCapability.textContent,'Native Kiro · manual handoff');assert.equal(e.e.kiroSend.disabled,true);assert.equal(e.e.kiroPreparePhase.attrs['aria-current'],'step');
- e.e.kiroInstruction.value='Explain the coordinate';e.e.kiroInstruction.fire('input');const n=e.requests.length;e.e.kiroPrepare.click();assert.equal(e.e.kiroReviewPhase.attrs['aria-current'],'step');assert.equal(e.requests.length,n);assert.equal(e.e.kiroSend.disabled,true);
- e.e.kiroInstruction.fire('input');assert.equal(e.e.kiroPreparePhase.attrs['aria-current'],'step');assert.equal(e.e.kiroShare.checked,false);assert.equal(e.e.kiroPreview.value,'');
+test('hosted Kiro handoff requires review and explicit copy approval without sending',async()=>{
+ const e=await ready('https://example.vercel.app/room.html');e.e.kiroToggle.click();
+ assert.equal(e.e.kiroCapability.textContent,'Manual handoff · not connected');
+ assert.equal(e.e.kiroSend.hidden,true);assert.equal(e.e.kiroSend.disabled,true);
+ assert.equal(e.e.kiroPrepareHandoff.hidden,false);
+ e.e.kiroInstruction.value='Explain the coordinate';e.e.kiroInstruction.fire('input');
+ const requests=e.requests.length;e.e.kiroPrepareHandoff.click();
+ assert.equal(e.e.kiroRequestReview.hidden,false);assert.equal(e.document.activeElement,e.e.kiroPreview);
+ assert.match(e.e.kiroPreview.value,/Explain the coordinate/);
+ assert.equal(e.e.kiroCopyHandoff.disabled,true);assert.equal(e.e.kiroSend.disabled,true);
+ e.e.kiroShare.checked=true;e.e.kiroShare.fire('change');
+ assert.equal(e.e.kiroCopyHandoff.disabled,false);
+ assert.equal(e.e.kiroSend.hidden,true);assert.equal(e.e.kiroSend.disabled,true);
+ assert.equal(e.requests.length,requests);
+ e.e.kiroInstruction.value='A different question';e.e.kiroInstruction.fire('input');
+ assert.equal(e.e.kiroShare.checked,false);assert.equal(e.e.kiroPreview.value,'');
+ assert.equal(e.e.kiroRequestReview.hidden,true);assert.equal(e.e.kiroCopyHandoff.disabled,true);
+ assert.equal(e.requests.length,requests);
 });
 test('privacy boundaries remain readable disclosures while exact outgoing request and consent remain outside disclosures',()=>{
  const html=src('room.html');assert.match(html,/<details id="learningBrowse"/);assert.match(html,/<h2 id="learningTitle" tabindex="-1">/);
@@ -42,11 +56,27 @@ test('pending pairing is not represented as verified and cleanup uncertainty tak
  const e=await ready();e.e.kiroToggle.click();e.e.kiroToken.value='t'.repeat(43);e.e.kiroPair.click();assert.equal(e.e.kiroCapability.textContent,'Checking private service…');
  e.requests.at(-1).resolve({ok:true,headers:{get:()=> 'application/json'},json:async()=>({state:'cleanup_unconfirmed'})});await flush();assert.equal(e.e.kiroCapability.textContent,'Blocked · cleanup uncertain');assert.equal(e.e.kiroSend.disabled,true);
 });
-test('pending Send stays in the send phase after consuming consent and disconnect cannot restore that phase',async()=>{
- const e=await ready();e.e.kiroToggle.click();e.e.kiroToken.value='t'.repeat(43);e.e.kiroPair.click();e.requests.at(-1).resolve({ok:true,headers:{get:()=> 'application/json'},json:async()=>({state:'ready',freeCredits:49})});await flush();
- e.e.kiroInstruction.value='Explain the loop';e.e.kiroMode.value='learn';e.e.kiroPrepare.click();e.e.kiroShare.checked=true;e.e.kiroShare.fire('change');e.e.kiroSend.click();
- assert.equal(e.e.kiroShare.checked,false);assert.equal(e.e.kiroSendPhase.attrs['aria-current'],'step');assert.equal(e.e.kiroCapability.textContent,'Request in progress');const pending=e.requests.at(-1);
- e.e.kiroDisconnect.click();assert.equal(e.e.kiroSendPhase.attrs['aria-current'],undefined);pending.resolve({ok:true,headers:{get:()=> 'application/json'},json:async()=>({text:'Late reply',status:{state:'ready',freeCredits:48}})});await flush();assert.equal(e.e.kiroSendPhase.attrs['aria-current'],undefined);assert.notEqual(e.e.kiroCapability.textContent,'Private account connected');
+test('pending private send consumes consent, and completed disconnect discards a late reply',async()=>{
+ const e=await ready();e.e.kiroToggle.click();
+ const reply=body=>({ok:true,headers:{get:()=> 'application/json'},json:async()=>body});
+ e.e.kiroToken.value='t'.repeat(43);e.e.kiroPair.click();
+ e.requests.at(-1).resolve(reply({state:'ready',freeCredits:49}));await flush();
+ e.e.kiroInstruction.value='Explain the loop';e.e.kiroMode.value='learn';e.e.kiroPrepare.click();
+ e.e.kiroShare.checked=true;e.e.kiroShare.fire('change');e.e.kiroSend.click();
+ const pending=e.requests.at(-1);assert.match(String(pending.url),/\/prompt$/);
+ assert.equal(e.e.kiroShare.checked,false);assert.equal(e.e.kiroStop.hidden,false);
+ assert.equal(e.e.kiroSend.disabled,true);assert.equal(e.e.kiroCapability.textContent,'Request in progress');
+ e.e.kiroDisconnect.click();const cancellation=e.requests.at(-1);
+ assert.notEqual(cancellation,pending);assert.match(String(cancellation.url),/\/disconnect$/);
+ cancellation.resolve(reply({state:'disconnected'}));await flush();
+ assert.match(e.e.kiroStatus.textContent,/^Disconnected/);
+ const stateAfterDisconnect=e.e.kiroCapability.textContent;
+ pending.resolve(reply({text:'Late reply',status:{state:'ready',freeCredits:48}}));await flush();
+ assert.equal(e.e.kiroCapability.textContent,stateAfterDisconnect);
+ assert.notEqual(e.e.kiroCapability.textContent,'Private account connected');
+ assert.doesNotMatch(e.e.kiroResponse.textContent,/Late reply/);
+ assert.equal(e.e.kiroStop.hidden,true);assert.equal(e.e.kiroRequestReview.hidden,true);
+ assert.equal(e.e.kiroShare.checked,false);assert.equal(e.e.kiroSend.disabled,true);
 });
 
 test('prediction selection remains a draft with stable focus until explicit confirmation',async()=>{
