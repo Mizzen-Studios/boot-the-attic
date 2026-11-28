@@ -1,6 +1,6 @@
 # Boot the Attic: make it yours, then see what runs
 
-**Private review checkpoint · runtime c3e1ea1. Not publicly released or submitted.** [Protected preview](https://second-life-private-preview-7rwa65ynv-ols-ols4.vercel.app/room.html) · [Local setup](docs/JUDGE-EVIDENCE-APPENDIX.md#local-server).
+**Private review checkpoint · runtime 3224ebd. Not publicly released or submitted.** [Protected preview](https://second-life-private-preview-i2eha2ert-ols-ols4.vercel.app/room.html) · [Local setup](docs/JUDGE-EVIDENCE-APPENDIX.md#local-server).
 
 For beginners and retro creators, connecting a drawing to a running program can be hard. Boot the Attic puts drawing, compiling and observing a small game in one browser workroom.
 

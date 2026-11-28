@@ -4,10 +4,10 @@ Details behind the [judge guide](../JUDGE-START-HERE.md). Private review checkpo
 
 ## Identity and access
 
-- Deployed browser source: `45b7dccb9a095d29bd45e84b61b764dff32cf31e`, tree `e39d5be1ea49e7a29fcb5c620b751616f80f2ec5`.
+- Deployed browser source: `3224ebde3806dfc9511d8704be2319c21e502294`, tree `0e3aeffa3d8456c07c7c67c6afb7adfe2bffc442`.
 - The GitHub repository is private.
-- The preview requires Vercel login: https://second-life-private-preview-d5vazn0c1-ols-ols4.vercel.app/room.html
-- Vercel reported READY. All 517 returned deployment-file identities, including the marker and changed playtest view, matched (787 total; listing incomplete). The anonymous room request redirected to sign-in and returned a no-index header. Hosted interaction and real-phone acceptance remain pending.
+- The preview requires Vercel login: https://second-life-private-preview-i2eha2ert-ols-ols4.vercel.app/room.html
+- Vercel reported READY for this deployment. The deployed `preview-build.json` identifies the exact source revision, tree and preview environment. This confirms deployment identity, not full deployed-file hash or hosted interaction acceptance. Real-phone acceptance remains pending.
 - The previous exact runtime `48d2d4e` passed 282 configured suites. Local Firefox with software WebGL verified selected 3D keys and buttons, D-pad rocker direction, joystick recentering and action-key feedback in the room and focused views. [Input evidence](CONSOLE-ROOM-INPUT-20261121.md).
 - A separate production adapter/worker/WASM regression verified exact writable ATR bytes and frame continuity through Atari warm reset. [Special controls evidence](CONSOLE-SPECIAL-CONTROLS-20261121.md).
 - At the prior `c6b152a` checkpoint, 789 registered control centers hit the canvas across seven systems at three viewport sizes, and representative native presses and joystick drags reached all seven systems. That older grid did not contain the two new actions. [Previous console evidence](CONSOLE-KEYBOARD-20261120.md).

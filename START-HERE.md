@@ -1,6 +1,6 @@
 # Boot the Attic: start here
 
-**Private review checkpoint · runtime c3e1ea1. Not publicly released or submitted.** [Protected preview](https://second-life-private-preview-7rwa65ynv-ols-ols4.vercel.app/room.html).
+**Private review checkpoint · runtime 3224ebd. Not publicly released or submitted.** [Protected preview](https://second-life-private-preview-i2eha2ert-ols-ols4.vercel.app/room.html).
 
 Make a small NES quest your own, predict a memory change, check a real emulator, then keep work you can reopen.
 
