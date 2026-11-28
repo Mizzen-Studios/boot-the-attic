@@ -435,8 +435,8 @@ export function createModernWorkbench({ onScmOpen=()=>{},document: doc = documen
     $('ideModeFiles').setAttribute('aria-pressed', String(openingFile)); $('ideModeCommands').setAttribute('aria-pressed', String(!openingFile));
     if (!switching) commandReturn = doc.activeElement;
     root.scrollTop = 0; $('ideCommands').hidden = false; $('ideCommandsToggle').setAttribute('aria-expanded', 'true'); $('ideCommandQuery').setAttribute('aria-expanded', 'true'); $('ideCommandQuery').value = previousQuery; renderCommands(); if (compact) attachPaletteFit(); $('ideCommandQuery').focus(); }
-  function refresh() {
-    const state = snapshot(), project = state.project, built = state.build;
+  function refresh(state = snapshot()) {
+    const project = state.project, built = state.build;
     setText('ideFileName', $('sourceLabel').textContent); $('ideMachine').value = project.machineId;
     setText('ideLanguage', state.language);
     const runtimeLabel = {idle:'Idle', building:'Building…', stopping:'Stopping…', running:'Running', paused:'Paused', error:'Runtime error'}[state.runtime] || state.runtime;
@@ -475,13 +475,13 @@ export function createModernWorkbench({ onScmOpen=()=>{},document: doc = documen
   function changed(type) {
     const {start,end}=getSelection();
     if(['switch','load','initialize'].includes(type)){histories.clear();history=new SourceHistory(source.value);histories.set(fileId,history);findIndex=-1;searchSelection=null;}
-    const documents=snapshot().files||[{id:fileId,source:source.value}];
+    const state=snapshot(),documents=state.files||[{id:fileId,source:source.value}];
     for(const id of histories.keys())if(!documents.some(file=>file.id===id))histories.delete(id);
     for(const file of documents){
       if(!histories.has(file.id))histories.set(file.id,new SourceHistory(file.source));
       else if(!restoring)histories.get(file.id).record(file.source,file.id===fileId?start:0,file.id===fileId?end:0);
     }
-    history=histories.get(fileId)||history;refresh();
+    history=histories.get(fileId)||history;refresh(state);
   }
   for (const [id, action] of Object.entries({ideRunToggle:openRun,ideScmToggle:openScm,ideFilesToggle:toggleFiles,ideSourceFile:openSource,ideFindToggle:openFind,ideFindClose:()=>closeFind(),ideFindNext:()=>findNext(),ideFindPrevious:()=>findNext(-1),ideReplace:replaceOne,ideReplaceAll:replaceAll,ideGoToggle:openGo,ideCaret:openGo,ideGoClose:()=>closeGo(),ideUndo:()=>travel(-1),ideRedo:()=>travel(1),ideIndent:()=>indent(),ideOutdent:()=>indent(true),ideOutputToggle:()=>setOutput(!outputIsVisible(),true),ideOutputClose:()=>setOutput(false,true),ideSave:()=>$('saveBtn').click(),ideViewRun:()=>$('screenBtn').click(),ideProjectsOpen:()=>$('disksOpen').click(),ideCommandsToggle:()=>{if($('ideCommands').hidden)openCommands('files');else closeCommands();},ideModeFiles:()=>openCommands('files',true),ideModeCommands:()=>openCommands('commands',true),ideCommandsClose:()=>closeCommands(),ideKiroClose:()=>{if(!$('kiroPanel').hidden)$('kiroToggle').click();}})) $(id).addEventListener('click', action);
   $('idePrimaryAction').addEventListener('click', () => {

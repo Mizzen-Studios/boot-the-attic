@@ -226,7 +226,7 @@ export const BOARD_PHOTOS={
  ],
  atari2600:[{...photo('atari2600','Atari 2600 four-switch Rev. 16',960/574,evan,'Atari-2600-Four-Switch-Motherboard-Flat.jpg',PD,{
   cpu:[.393,.638,.541,.725],tia:[.346,.783,.541,.857],riot:[.383,.512,.623,.574],r234:[.552,.778,.567,.873],cart:[.324,.313,.673,.495],
- }),note:'Rev. 16 study. Fitted packages and approximate front routing follow the original board; hidden routes are not shown.'},{
+ }),note:'Rev. 16 study. Fitted packages and approximate front routing follow the original board. The five checked rear spans are not visible while the board is mounted. Open Rev. 16 underside to inspect them.'},{
   key:'atari2600-cx40',aspect:.228/.233,title:'CX40 joystick PCB',author:'Atari service reference + Atari2600PAL donor',license:'Reference only; original photo not included',
   source:'https://ates.dev/posts/2025-01-20-joystick-hack/',heading:'CX40 · C017025 Rev. 1',
   regions:Object.fromEntries(['fire','up','left','right','down','wires'].map(key=>['cx40-'+key,[]])),
