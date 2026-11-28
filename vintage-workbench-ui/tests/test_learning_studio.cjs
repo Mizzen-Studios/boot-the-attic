@@ -1,22 +1,22 @@
 'use strict';
 // Real controllers plus deterministic DOM doubles. Not rendered browser QA.
 const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
-const {environment,respond,flush}=require('./test_room_ui.cjs');
+const {environment,respond,flush,openLearning}=require('./test_room_ui.cjs');
 const src=name=>fs.readFileSync(path.join(__dirname,'../src',name),'utf8');
 async function ready(pageURL){const e=environment({pageURL});respond(e.requests[0],src('examples/ghost-garden.asm'));await flush();return e;}
 test('Learning opens on a visible heading, with the exact lesson edit and six noninteractive stages',async()=>{
- const e=await ready();e.e.learningToggle.click();assert.equal(e.document.activeElement,e.e.learningTitle);assert.equal(e.e.learningFrom.textContent,'DEF START_X           EQU 80');assert.equal(e.e.learningTo.textContent,'DEF START_X           EQU 96');
+ const e=await ready();await openLearning(e);assert.equal(e.document.activeElement,e.e.learningTitle);assert.equal(e.e.learningFrom.textContent,'DEF START_X           EQU 80');assert.equal(e.e.learningTo.textContent,'DEF START_X           EQU 96');
  assert.equal(e.e.learningStepRail.children.length,6);assert.equal(e.e.learningStepRail.children[1].attrs['aria-current'],'step');assert.match(e.e.learningPathSummary.textContent,/Game Boy/);
  assert.equal(e.e.learningLessonCards.children.length,6);assert.equal(e.e.learningLessonCards.children[0].attrs['aria-pressed'],'true');
 });
 test('lesson cards change only local curriculum, close the picker and return focus to the new heading',async()=>{
- const e=await ready();e.e.learningToggle.click();e.e.learningBrowse.open=true;const source=e.e.source.value,requests=e.requests.length;
+ const e=await ready();await openLearning(e);e.e.learningBrowse.open=true;const source=e.e.source.value,requests=e.requests.length;
  e.e.learningLessonCards.children[1].click();assert.equal(e.e.learningSelect.value,'ghost-height');assert.equal(e.e.learningBrowse.open,false);assert.equal(e.document.activeElement,e.e.learningTitle);
  assert.match(e.e.learningTo.textContent,/START_Y.*88/);assert.equal(e.e.source.value,source);assert.equal(e.requests.length,requests);assert.equal(e.builds.length,0);assert.equal(e.storage.size,0);
  assert.equal(e.e.learningLessonCards.children[1].attrs['aria-pressed'],'true');
 });
 test('all-machine cards include 42 actual lessons and preserve existing machine switching protections',async()=>{
- const e=await ready();e.e.learningToggle.click();e.e.learningMachine.value='all';e.e.learningMachine.fire('change');assert.equal(e.e.learningLessonCards.children.length,42);
+ const e=await ready();await openLearning(e);e.e.learningMachine.value='all';e.e.learningMachine.fire('change');assert.equal(e.e.learningLessonCards.children.length,42);
  const card=e.e.learningLessonCards.children.find(x=>x.children[1].textContent==='Print your own DOS banner');card.click();assert.equal(e.e.learningSelect.value,'dos-banner');assert.equal(e.value('controller.current'),'gameboy');assert.match(e.e.learningProgress.textContent,/Paused/);assert.match(e.e.learningTo.textContent,/MY FIRST/);
 });
 test('first-creation illustration is labelled and three phases reflect the eight-step guide without invented verification',async()=>{
@@ -50,7 +50,7 @@ test('pending Send stays in the send phase after consuming consent and disconnec
 });
 
 test('prediction selection remains a draft with stable focus until explicit confirmation',async()=>{
- const e=await ready();e.e.learningToggle.click();e.e.learningPrediction.focus();
+ const e=await ready();await openLearning(e);e.e.learningPrediction.focus();
  const requests=e.requests.length,source=e.e.source.value;
  for(const value of ['0','1','2','']){
   e.e.learningPrediction.value=value;e.e.learningPrediction.fire('change');
@@ -68,19 +68,19 @@ test('prediction selection remains a draft with stable focus until explicit conf
 });
 
 test('unconfirmed draft survives close and refresh, while lesson change and restart clear it',async()=>{
- const e=await ready();e.e.learningToggle.click();e.e.learningPrediction.value='2';e.e.learningPrediction.fire('change');
- e.e.learningClose.click();e.e.learningToggle.click();e.value('learningWorkbench.refresh()');
+ const e=await ready();await openLearning(e);e.e.learningPrediction.value='2';e.e.learningPrediction.fire('change');
+ e.e.learningClose.click();await openLearning(e);e.value('learningWorkbench.refresh()');
  assert.equal(e.e.learningPrediction.value,'2');assert.equal(e.value('learningWorkbench.snapshot().prediction'),null);
  e.e.learningReset.click();assert.equal(e.e.learningPrediction.value,'');assert.equal(e.value('learningWorkbench.snapshot().prediction'),null);
  e.e.learningPrediction.value='1';e.e.learningPrediction.fire('change');e.e.learningLessonCards.children[1].click();
  assert.equal(e.e.learningPrediction.value,'');e.e.learningLessonCards.children[0].click();assert.equal(e.e.learningPrediction.value,'');
  e.e.learningPrediction.value='2';e.e.learningPrediction.fire('change');e.e.learningAction.click();
- e.e.learningClose.click();e.e.learningToggle.click();assert.equal(e.value('learningWorkbench.snapshot().prediction'),2);assert.match(e.e.learningProgress.textContent,/Step 3/);
+ e.e.learningClose.click();await openLearning(e);assert.equal(e.value('learningWorkbench.snapshot().prediction'),2);assert.match(e.e.learningProgress.textContent,/Step 3/);
  e.e.learningReset.click();assert.equal(e.value('learningWorkbench.snapshot().prediction'),null);assert.equal(e.e.learningPrediction.value,'');
 });
 
 test('prediction confirmation respects busy and wrong-machine guards and rejects invalid choices',async()=>{
- const e=await ready();e.e.learningToggle.click();e.e.learningPrediction.focus();
+ const e=await ready();await openLearning(e);e.e.learningPrediction.focus();
  for(const value of ['-1','99','not-a-choice']){e.e.learningPrediction.value=value;e.e.learningPrediction.fire('change');e.e.learningAction.click();assert.equal(e.value('learningWorkbench.snapshot().prediction'),null);}
  e.e.learningPrediction.value='1';e.e.learningPrediction.fire('change');e.value('starting=true');e.value('learningWorkbench.refresh()');
  assert.equal(e.e.learningAction.disabled,true);e.e.learningAction.click();assert.equal(e.value('learningWorkbench.snapshot().prediction'),null);

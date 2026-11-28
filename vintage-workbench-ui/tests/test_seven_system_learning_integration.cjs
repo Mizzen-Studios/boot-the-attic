@@ -5,7 +5,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
-const {ready, respond, flush, edit, until} = require('./test_room_ui.cjs');
+const {ready, respond, flush, edit, until, openLearning} = require('./test_room_ui.cjs');
 const read = name => fs.readFileSync(path.join(__dirname, '../src', name), 'utf8');
 const select = (e, id) => { e.e.learningSelect.value = id; e.e.learningSelect.fire('change'); };
 const c64Program = () => new Uint8Array([1,8,11,8,10,0,158,50,48,54,49,0,0,0,120,76,13,8]);
@@ -31,7 +31,7 @@ test('Learning machine choice preserves both dirty ATR and dirty source through 
   await until(() => e.instances.length === 1 && !e.value('starting'));
   const a = e.instances[0]; a.disk.bytes[160] = 91; edit(e, 'keep edited Atari source');
   const requests = e.requests.length;
-  e.e.learningToggle.click(); select(e, 'c64-background');
+  await openLearning(e); select(e, 'c64-background');
   assert.equal(a.stops, 0); assert.equal(e.requests.length, requests);
   assert.equal(e.value('controller.current'), 'atari');
   e.e.learningAction.click(); await until(() => e.e.atariDiscardDialog.open);
@@ -51,7 +51,7 @@ test('C64 firmware and imported native frames never earn compiled Learning evide
   const e = await ready(false, {c64Ready:true});
   e.machine('c64').click(); const source = read('examples/firefly-field.asm');
   respond(e.requests.at(-1), source); await flush();
-  e.e.learningToggle.click(); select(e, 'c64-background');
+  await openLearning(e); select(e, 'c64-background');
   e.e.learningPrediction.value = '0'; e.e.learningPrediction.fire('change');e.e.learningAction.click();
   e.e.c64Boot.click(); await until(() => e.instances.length === 1 && !e.value('starting'));
   e.instances[0].frame({width:392,height:272}); await flush();
@@ -74,7 +74,7 @@ test('C64 firmware and imported native frames never earn compiled Learning evide
 test('C64 Learning handoff remains local and clears explicit Kiro sharing while retaining input options', async () => {
   const e = await ready(false, {c64Ready:true});
   e.machine('c64').click(); respond(e.requests.at(-1), read('examples/firefly-field.asm')); await flush();
-  e.e.learningToggle.click(); select(e, 'c64-background');
+  await openLearning(e); select(e, 'c64-background');
   const requests = e.requests.length, source = e.e.source.value;
   e.e.kiroIncludeSource.checked = e.e.kiroIncludeDiagnostics.checked = e.e.kiroShare.checked = true;
   e.e.learningKiro.click();

@@ -1377,7 +1377,12 @@ test('native Game Boy fallback keeps the second touch held when the first releas
  button.fire('pointerdown',{pointerId:12});assert.equal(e.value("held.has('KeyZ')"),true);
  button.fire('lostpointercapture',{pointerId:12});assert.equal(e.value('held.size'),0);
 });
-module.exports={environment,respond,flush,ready,edit,start,until};
+// Learning binds its controls asynchronously on first open in the real room.
+async function openLearning(e) {
+  if(e.e.learningPanel.hidden)e.e.learningToggle.click();
+  await until(()=>e.e.learningPanel.hidden===false);
+}
+module.exports={environment,respond,flush,ready,edit,start,until,openLearning};
 function atariDiskProgram(){const bytes=new Uint8Array(16+720*128);bytes.set([0x96,2,0x80,0x16,128,0]);return bytes;}
 async function importAtariDisk(e,bytes=atariDiskProgram(),name='work.atr'){
  const previous=e.value('lastBuild');
