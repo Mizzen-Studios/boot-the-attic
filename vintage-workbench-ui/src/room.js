@@ -1,4 +1,5 @@
 import { bindRoomTeardown } from './room-teardown-ui.mjs';
+import {bindSignalLesson} from './signal-lesson.mjs';
 import {bindWorkspaceSourceControl} from './workspace-source-control-ui.mjs';
 import {bindConsoleInspector} from './console-inspector.mjs';
 import {bindC64Debug} from './live-c64-debug.mjs';
@@ -53,6 +54,8 @@ function loadDebugTools(){
 }
 // Static assets only. Source documents are not emulator snapshots or disk images.
 const $ = id => document.getElementById(id);
+// Account-free predict/check lesson. It only reads its own dialog and uses isolated workers.
+bindSignalLesson({document,location:window.location});
 // The game library (catalog, cartridge art) and learning workbench (lesson
 // catalog, state) are optional panels. Their modules load on first intent
 // (pointer/touch/focus on the toggle, or a click) and are never fetched before
