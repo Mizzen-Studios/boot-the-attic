@@ -25,11 +25,14 @@ class ReviewedReleaseIndexTests(unittest.TestCase):
             (folder / 'test.sh').write_text('#!/bin/sh\n')
             (folder / 'test.sh').chmod(0o755)
         self.git(self.source, 'add', '-f', '.')
+        # core.filemode=false (Windows) ignores chmod, so set the indexed mode explicitly.
+        self.git(self.source, 'update-index', '--chmod=+x', 'test.sh')
         self.git(self.source, '-c', 'user.name=Fixture', '-c', 'user.email=fixture@example.invalid',
                  '-c', 'commit.gpgsign=false', 'commit', '-qm', 'fixture')
         self.commit = self.git(self.source, 'rev-parse', 'HEAD').decode().strip()
         self.paths.write_bytes(b'.gitignore\0test.sh\0vendor/source archive.txt\0')
         self.git(self.target, 'add', '.')
+        self.git(self.target, 'update-index', '--chmod=+x', 'test.sh')
 
     def git(self, folder, *args):
         return subprocess.check_output(['git', '-c', 'core.hooksPath=/dev/null', *args],

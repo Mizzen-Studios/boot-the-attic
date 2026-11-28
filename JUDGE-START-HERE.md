@@ -4,6 +4,19 @@
 
 For beginners and retro creators, connecting a drawing to a running program can be hard. Boot the Attic puts drawing, compiling and observing a small game in one browser workroom.
 
+## Quick local start
+
+This direct lesson is in the current local source. The protected preview linked above is an older private build and lacks it. No public judge URL for this candidate. Run the [local setup](docs/JUDGE-EVIDENCE-APPENDIX.md#local-server), then:
+
+1. Open the local `room.html?lesson=trace`.
+2. Click the lesson button yourself. Nothing starts automatically.
+3. Choose your prediction, then select **Check prediction**. Pick it before you see any result.
+4. Compare the unchanged cartridge ROM line with the NES working-memory before and after. Open **Details** for the five readings, with the first change marked in text.
+
+The check runs locally in your browser.
+
+**Game Boy video path.** To reproduce the Game Boy video, first open the modern editor from the Room menu if it is not already open, and pick **Game Boy**. Then use **Start here > Explore Game Boy source > Build & run original > Find START_X in source > 80 to 96 > rebuild > Follow this byte**. The result is the byte value actually measured in your run in the local emulator. It does not involve a physical Game Boy or board.
+
 ## Three steps
 
 On a fresh page, select **Nintendo NES**, open the modern PC's workspace, and choose **Full workspace**. The flat fallback already shows the workspace. Save or export existing work before switching machines.

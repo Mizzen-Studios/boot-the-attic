@@ -69,6 +69,83 @@ test('results are built only from complete, consistent measurements',async()=>{
   assert.equal((await buildSignalLessonResult({prediction:0,proof,trace:{...trace,ramAddress:0x9999},sha256})).ramAddress,null,'an out-of-range address is not shown');
 });
 
+test('checkpoints are validated, copied and frozen, and before/after come from the same array',async()=>{
+  const {proof,trace}=fakes(),sha256=async()=>identities.binarySha256;
+  const result=await buildSignalLessonResult({prediction:0,proof,trace,sha256});
+  assert.equal(result.checkpoints.length,5);assert.ok(Object.isFrozen(result.checkpoints));assert.ok(result.checkpoints.every(Object.isFrozen));
+  assert.equal(result.before,result.checkpoints[0]);assert.equal(result.after,result.checkpoints[4]);
+  assert.deepEqual(result.checkpoints.map(c=>c.step),[0,1,2,3,4]);
+  assert.deepEqual(result.checkpoints.map(c=>c.frame),trace.checkpoints.map(c=>c.frame));
+  assert.deepEqual(result.checkpoints.map(c=>c.value),[2,2,2,2,0]);
+  assert.equal(result.firstChangeStep,4,'the first change comes from the fixture values');
+  assert.equal(result.firstChangeFrame,92,'the frame comes from the same checkpoint');
+  trace.checkpoints[4].observedValue=9;trace.checkpoints[4].expectedValue=9;trace.checkpoints[1].frame=1;
+  assert.equal(result.checkpoints[4].value,0,'later edits to the trace do not alter the result');assert.notEqual(result.checkpoints[1].frame,1);
+  const earlier=fakes().trace;earlier.checkpoints[2].observedValue=0;earlier.checkpoints[2].expectedValue=0;
+  assert.equal((await buildSignalLessonResult({prediction:0,proof,trace:earlier,sha256})).firstChangeStep,2);
+  const flat=fakes().trace;flat.checkpoints.forEach(c=>{c.observedValue=2;c.expectedValue=2;});
+  const none=await buildSignalLessonResult({prediction:0,proof,trace:flat,sha256});
+  assert.equal(none.firstChangeStep,null,'no change is never invented');assert.equal(none.firstChangeFrame,null);
+});
+
+test('malformed checkpoint order or typed values yield no result',async()=>{
+  const {proof,trace}=fakes(),sha256=async()=>identities.binarySha256;
+  const withPoint=(index,patch)=>({...trace,checkpoints:trace.checkpoints.map((c,i)=>i===index?{...c,...patch}:c)});
+  const bad=[
+    ['swapped order',{...trace,checkpoints:[trace.checkpoints[1],trace.checkpoints[0],...trace.checkpoints.slice(2)]},/order/],
+    ['wrong direction',withPoint(2,{direction:'left'}),/order/],
+    ['string observed value',withPoint(3,{observedValue:'2',expectedValue:'2'}),/measured value/],
+    ['fractional observed value',withPoint(3,{observedValue:1.5,expectedValue:1.5}),/measured value/],
+    ['missing observed value',withPoint(1,{observedValue:undefined}),/measured value/],
+    ['observed differs from expected',withPoint(1,{observedValue:0}),/measured value/],
+    ['missing frame',withPoint(2,{frame:undefined}),/malformed/],
+    ['negative frame',withPoint(2,{frame:-1}),/malformed/],
+    ['string frame',withPoint(2,{frame:'68'}),/malformed/],
+    ['fractional remaining',withPoint(4,{remaining:2.5}),/malformed/],
+    ['missing remaining',withPoint(4,{remaining:null}),/malformed/],
+    ['missing point',{...trace,checkpoints:[...trace.checkpoints.slice(0,2),null,...trace.checkpoints.slice(3)]},/order/],
+  ];
+  for(const [name,broken,pattern] of bad)await assert.rejects(buildSignalLessonResult({prediction:0,proof,trace:broken,sha256}),pattern,name);
+});
+
+test('the checkpoint table appears only inside collapsed Details of a validated result',async()=>{
+  const {proof,trace}=fakes(),sha256=async()=>identities.binarySha256;
+  const make=tag=>{const n={tag,children:[],listeners:{},hidden:false,disabled:false,classList:{},append(...c){n.children.push(...c);},replaceChildren(){n.children=[];},addEventListener(t,f){n.listeners[t]=f;},setAttribute(){},focus(){},closest:()=>null};return n;};
+  const nodes={};for(const id of SIGNAL_LESSON_IDS)nodes[id]=make('div');
+  nodes.signalLessonDialog.open=false;
+  const doc={getElementById:id=>nodes[id]||null,createElement:make,createTextNode:text=>({text})};
+  const text=n=>(n.text??n.textContent??'')+' '+(n.children||[]).map(text).join(' ');
+  const find=(n,pred)=>pred(n)?[n]:(n.children||[]).flatMap(c=>find(c,pred));
+  const subscribers=[];let state={phase:'predicting',prediction:0,stage:null,result:null,error:null,notice:''};
+  const lesson={get state(){return state;},subscribe(f){subscribers.push(f);f(state);},open(){},close(){},choose(){}};
+  bindSignalLesson({document:doc,location:{search:''},lesson});
+  const push=patch=>{state={...state,...patch};subscribers.forEach(f=>f(state));};
+  for(const early of [{phase:'predicting'},{phase:'measuring',stage:'proof'},{phase:'measuring',stage:'trace'},{phase:'error',error:'x'}]){
+    push(early);assert.equal(nodes.signalLessonResult.children.length,0,`no result content during ${early.phase}`);
+    assert.doesNotMatch(text(nodes.signalLessonResult),/first change/);
+  }
+  push({phase:'done',stage:null,result:await buildSignalLessonResult({prediction:0,proof,trace,sha256})});
+  const box=nodes.signalLessonResult;
+  const details=find(box,n=>n.tag==='details');assert.equal(details.length,1);assert.ok(!details[0].open,'Details stay collapsed');
+  const tables=find(details[0],n=>n.tag==='table'),table=tables.find(t=>/All five checkpoints/.test(text(t)));
+  assert.ok(table,'the checkpoint table is inside Details');
+  assert.equal(tables[0],table,'the checkpoint table is the first table in Details');
+  assert.equal(details[0].children.findIndex(n=>n===table),1,'it directly follows the summary');
+  assert.equal(find(box,n=>n.tag==='table').length,tables.length,'no table outside Details');
+  const visible=box.children.filter(n=>n!==details[0]);
+  const line=visible.find(n=>n.className==='signal-lesson-first-change');
+  assert.ok(line,'the first change is stated in the visible result, outside Details');
+  assert.equal(line.textContent,`First RAM change: move ${trace.checkpoints[4].step} (frame ${trace.checkpoints[4].frame})`);
+  assert.equal(line.textContent,'First RAM change: move 4 (frame 92)');
+  assert.ok(box.children.indexOf(line)<box.children.indexOf(details[0]));
+  const rows=find(table,n=>n.tag==='tr').map(r=>r.children.map(c=>c.textContent));
+  assert.deepEqual(rows[0],['Step','Frame','Tile','Left']);
+  assert.deepEqual(rows.slice(1),[['0','60','Signal $02','3'],['1','68','Signal $02','3'],['2','76','Signal $02','3'],['3','84','Signal $02','3'],['4 (first change)','92','Floor $00','2']]);
+  assert.equal(rows.flat().filter(c=>/first change/.test(c)).length,1,'the change is marked in text, once');
+  // The visible before/after outcome and ROM line are unchanged.
+  assert.match(text(box),/Before\s+Signal \$02/);assert.match(text(box),/After\s+Floor \$00/);assert.match(text(box),/Cartridge ROM: Signal \$02 unchanged/);
+});
+
 test('identity drift or a wrong hash leaves no observable result or verdict',async()=>{
   const {deps,trace}=fakes();
   const drift=createSignalLesson({...deps,runTrace:async()=>({...trace,identities:{...trace.identities,frameSha256:H('9')}})});

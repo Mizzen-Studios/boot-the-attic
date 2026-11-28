@@ -22,7 +22,7 @@ class RoomRouteTests(unittest.TestCase):
     def test_product_landing_and_module_graph(self):
         code,headers,body=self.request('/');self.assertEqual(code,200)
         self.assertIn(b'url=./room.html',body);self.assertNotIn(b'tokenInput',body)
-        pending=['/emulators/browser-atari800-worker.js','/compilers/atari800-compiler-worker.js','/emulators/browser-spectrum-worker.js','/compilers/spectrum-compiler-worker.js','/emulators/v86-dos-worker.js','/emulators/browser-atari2600-worker.js','/compilers/atari2600-compiler-worker.js','/room.js','/browser-gameboy.js','/browser-dos-page.js','/emulators/browser-nes-worker.js','/compilers/cc65-worker.js','/emulators/browser-c64-worker.js','/compilers/c64-compiler-worker.js'];visited=set()
+        pending=['/emulators/browser-atari800-worker.js','/compilers/atari800-compiler-worker.js','/emulators/browser-spectrum-worker.js','/compilers/spectrum-compiler-worker.js','/emulators/v86-dos-worker.js','/emulators/browser-atari2600-worker.js','/compilers/atari2600-compiler-worker.js','/room.js','/browser-gameboy.js','/browser-dos-page.js','/emulators/browser-nes-worker.js','/compilers/cc65-worker.js','/emulators/browser-c64-worker.js','/compilers/c64-compiler-worker.js'];visited=set();catalog_dynamic=set()
         while pending:
             route=pending.pop()
             if route in visited:continue
@@ -30,6 +30,14 @@ class RoomRouteTests(unittest.TestCase):
             self.assertEqual(code,200,route);self.assertEqual(headers['content-type'],'text/javascript',route)
             for spec in re.findall(r'^\s*(?:import|export)\s+(?:[^;]*?\s+from\s*)?["\']([^"\']+)["\']',body.decode(),re.M):
                 self.assertTrue(spec.startswith(('./','../')),spec);pending.append(urljoin(route,spec))
+            if route=='/machine-catalog.js':
+                # Only the catalog's literal relative import('...') roots are followed. Other dynamic imports are not.
+                found=set(urljoin(route,spec) for spec in re.findall(r'\bimport\(\s*["\'](\.{1,2}/[^"\']+)["\']\s*\)',body.decode()))
+                catalog_dynamic=found;pending.extend(found)
+        self.assertIn('/machine-catalog.js',visited)
+        self.assertEqual(len(catalog_dynamic),14,sorted(catalog_dynamic))
+        self.assertTrue(any(p.startswith('/compilers/') for p in catalog_dynamic));self.assertTrue(any(p.startswith('/emulators/') for p in catalog_dynamic))
+        self.assertTrue(catalog_dynamic<=visited)
         for path in ('/first-creation-guide.mjs','/first-creation-state.mjs','/kiro-workbench.js','/kiro-proposals.mjs','/modern-workbench.mjs','/workspace-workbench.mjs','/workspace-source.mjs','/room-controls.mjs'):
             self.assertIn(path,visited)
         for path in ('/emulators/atari800-machine.mjs','/emulators/atari800-media.mjs','/emulators/atari800-audio.mjs','/emulators/atari800-format.mjs','/vendor/atari800/atari800.mjs','/compilers/atari800-compiler-core.mjs'):

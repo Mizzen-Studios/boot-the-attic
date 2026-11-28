@@ -46,11 +46,17 @@ export async function buildSignalLessonResult({prediction,proof,trace,sha256=DEF
   if(!(proof.program instanceof Uint8Array))fail('the proof has no ROM bytes to check');
   if(await sha256(proof.program)!==proof.binarySha256)fail('the recomputed ROM hash differs from the proof, so no result is shown');
   if(!Number.isInteger(trace.romValue)||trace.romValue!==before.observedValue)fail('the ROM byte differs from the starting value, so no result is shown');
+  const count=value=>Number.isInteger(value)&&value>=0;
+  // Fail closed: every field shown in the checkpoint table must be a real non-negative integer.
+  points.forEach(point=>{if(!count(point.frame)||!count(point.remaining)||!count(point.position))fail('a checkpoint has a missing or malformed frame, position or signals-remaining value');});
   const snapshot=point=>Object.freeze({step:point.step,frame:point.frame,value:point.observedValue,label:tileLabel(point.observedValue),hex:hexLabel(point.observedValue),position:point.position,remaining:point.remaining});
+  // One frozen copy of the five readings. before, after and the table all point into this array.
+  const checkpoints=Object.freeze(points.map(snapshot));
+  const firstChange=checkpoints.findIndex(point=>point.value!==checkpoints[0].value);
   const ram=Number.isInteger(trace.ramAddress)&&trace.ramAddress>=0&&trace.ramAddress<=0x7FF?trace.ramAddress:null;
   return Object.freeze({
     cellIndex:SIGNAL_LESSON.cellIndex,prediction,predictionLabel:tileLabel(prediction),predictionHex:hexLabel(prediction),matched:prediction===after.observedValue,
-    before:snapshot(before),after:snapshot(after),signalToFloor:before.observedValue===2&&after.observedValue===0,
+    before:checkpoints[0],after:checkpoints[SIGNAL_LESSON.moves],checkpoints,firstChangeStep:firstChange<0?null:checkpoints[firstChange].step,firstChangeFrame:firstChange<0?null:checkpoints[firstChange].frame,signalToFloor:before.observedValue===2&&after.observedValue===0,
     ramAddress:ram,
     rom:Object.freeze({value:trace.romValue,label:tileLabel(trace.romValue),hex:hexLabel(trace.romValue)}),
     hashes:Object.freeze({rom:proof.binarySha256,input:proof.inputSha256,source:proof.sourceSha256,frame:proof.frameSha256}),
@@ -151,12 +157,17 @@ export function bindSignalLesson({document:doc=globalThis.document,location:wher
     const state=(name,point)=>{const box=make('div',undefined,'signal-lesson-state');box.append(make('span',name,'signal-lesson-state-name'),make('strong',point.hex,'signal-lesson-state-value'));return box;};
     const compare=make('div',undefined,'signal-lesson-compare');compare.setAttribute('role','group');compare.setAttribute('aria-label','NES working memory, before and after');
     compare.append(state('Before',result.before),make('span','→','signal-lesson-arrow'),state('After',result.after));
+    const first=make('p',result.firstChangeStep===null?'First RAM change: none observed in the measured moves':`First RAM change: move ${result.firstChangeStep} (frame ${result.firstChangeFrame})`,'signal-lesson-first-change');
     const where=make('p','Observed in NES working memory (RAM).','signal-lesson-where');
     const rom=make('p',`Cartridge ROM: ${result.rom.hex} unchanged`,'signal-lesson-rom');
-    box.append(heading,verdict,compare,where,rom);
+    box.append(heading,verdict,compare,first,where,rom);
     if(!result.signalToFloor)box.append(make('p',`This lesson expected Signal $02 to Floor $00, but the measurement was ${result.before.hex} to ${result.after.hex}. Check the details.`));
     const details=make('details',undefined,'signal-lesson-details');
     details.append(make('summary','Details'));
+    const all=make('table'),allCaption=make('caption','All five checkpoints read from NES working memory');all.append(allCaption);
+    const allHead=doc.createElement('tr');for(const text of ['Step','Frame','Tile','Left']){const th=make('th',text);th.scope='col';allHead.append(th);}all.append(allHead);
+    for(const point of result.checkpoints)row(all,point.step===result.firstChangeStep?`${point.step} (first change)`:String(point.step),String(point.frame),point.hex,String(point.remaining));
+    details.append(all,make('p','Tile is the selected NES RAM tile value. Left is signals remaining.'));
     const table=make('table'),caption=make('caption','Readings from NES working memory');table.append(caption);
     const head=doc.createElement('tr');for(const text of ['Reading',`Before (step ${result.before.step}, frame ${result.before.frame})`,`After (step ${result.after.step}, frame ${result.after.frame})`]){const th=make('th',text);th.scope='col';head.append(th);}table.append(head);
     row(table,'Tile value',result.before.hex,result.after.hex);
