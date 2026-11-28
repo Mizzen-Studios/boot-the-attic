@@ -6060,7 +6060,7 @@
     "vintage-workbench-ui/tests/test_checkpoint_manifest.py": "c00089a266e3c42743f8b83503fc662fce56276d1488598e28c4a0547411e34a",
     "vintage-workbench-ui/tests/test_clean_workbench.cjs": "10c86b51c14d4eea808707cb18252dbe3ace8cfc7b26ae1d3104fedfbeb33f7a",
     "vintage-workbench-ui/tests/test_coordinate_transfer_proof.mjs": "24be82a586232c1963aed4c6074968eefb5f3b9c80b272d495a724a9fbe3ec13",
-    "vintage-workbench-ui/tests/test_coordinate_transfer_ui.cjs": "347c74c33cb94d644a31cdf4d28a9516fab5fc0cc60394ab7f4da6aa04b45ace",
+    "vintage-workbench-ui/tests/test_coordinate_transfer_ui.cjs": "0f208c3801a1f4107cda9ef66d92c26b885ba21fc06ab46c3819ca61f2cbf329",
     "vintage-workbench-ui/tests/test_coordinate_transfer_view.mjs": "360a970ba62763d3a77dcd845e6fbb4ef357e2d4cd09f342dd822ac6ab003c87",
     "vintage-workbench-ui/tests/test_creation_kiro_integration.cjs": "d95c0a2a8e1b8772e94bce3ccef0c361a5bc84c93c572c31969dca8674714486",
     "vintage-workbench-ui/tests/test_dmg_a2_batched_raycast.mjs": "e655b8da35d35286f96a502797f8b505a1b9a48b80e9d0fc22510006bbfbb714",
