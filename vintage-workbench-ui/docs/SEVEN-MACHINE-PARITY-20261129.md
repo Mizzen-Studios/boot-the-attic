@@ -386,3 +386,31 @@ Results below were supplied by the people who ran them and are recorded as repor
 - The banked debugger remains unsupported. The debugger stays limited to unbanked 4K.
 - This does not establish full seven-machine parity. Other outstanding items are unchanged.
 - No claim is made about later browser performance. The earlier 0.3 ms direct core result is a core measurement and is not a prediction for the browser.
+
+### 5.11 Follow-up verification: C64 source-debugger same-run Save/Restore (chips)
+
+Results below were supplied by the people who ran them and are recorded as reported. This edit did not rerun them. The earlier statements that the C64 chips state is unavailable in debug sessions (§1b, §1f, "State save is off while debugging") are kept as written. §5.11 supersedes only those missing chips debug-snapshot statements, for the scope below.
+
+**Scope.**
+- C64 chips runtime only. The native ROM and WASM are unchanged.
+- One volatile, opaque slot, valid only for the current run.
+- Save is accepted only while paused at a safe instruction stop.
+- The slot holds the counters (cycles remaining and frames), the prior-breakpoint skip, the packed registers, and the native RAM and pixels.
+
+**Native checks.**
+- A real continuation after Restore was compared with an uninterrupted twin run.
+- The SID PCM was exactly equal and nonzero. It is prepended once on the next full frame. Restore itself emits nothing.
+
+**Flat IDE flow, actual browser.** Desktop at 1440 px and touch emulation at 390 px. The original sample was compiled with two breakpoints.
+- Save at the highlighted line 5.
+- Continue to line 6, with the marker incremented.
+- Restore returned to line 5, still paused.
+- Continue hit line 6 exactly again.
+- A repeated restore worked.
+- The source was unchanged, there were no external requests or page errors, and Stop cleared the slot.
+
+**Limits.**
+- The 390 px run is viewport and touch emulation, not a physical phone. No 3D room claim.
+- VICE is not covered.
+- The existing portable state format and its validation are unchanged. The slot is not a portable save.
+- No release, deploy or video is made or implied.

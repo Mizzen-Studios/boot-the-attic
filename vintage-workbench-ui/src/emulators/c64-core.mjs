@@ -82,11 +82,75 @@ export async function createC64Core(program, {readAsset = fetchAsset, inputMode 
     keyboard.clear(); for (const code of next) keyboard.add(code);
   };
   const releaseKeys = () => { if (!disposed) { held.clear(); applyKeys(); } };
+  // One opaque, same-run debugger slot. The handle carries no readable bytes; the
+  // payload lives only in this closure. The partial-frame PCM is saved privately with the
+  // slot and added exactly once to the next completed frame after resume. Restore emits no
+  // audio. Native load_state clears the host PCM count, so that prefix is kept here and
+  // never emitted alone. A debug command that crosses a frame clears the prefix.
+  const AUDIO_MAX=1024;
+  let slot=null,pendingPrefix=new Float32Array(0);
+  const liveAudio=()=>{
+    const size=e.audio_size(),pointer=e.audio_ptr();
+    if(!Number.isInteger(size)||size<0||size>AUDIO_MAX)throw new Error('Invalid C64 SID sample count.');
+    if(!Number.isInteger(pointer)||pointer<0||pointer%4!==0||pointer+size*4>e.memory.buffer.byteLength)throw new Error('Invalid C64 SID sample pointer.');
+    const live=new Float32Array(e.memory.buffer,pointer,size).slice();
+    if(live.some(value=>!Number.isFinite(value)))throw new Error('Invalid C64 SID sample.');
+    return live;
+  };
+  const capturePrefix=()=>{
+    const live=liveAudio();
+    if(pendingPrefix.length+live.length>AUDIO_MAX)throw new Error('C64 partial audio exceeds the bounded capture size.');
+    const prefix=new Float32Array(pendingPrefix.length+live.length);
+    prefix.set(pendingPrefix);prefix.set(live,pendingPrefix.length);
+    return prefix;
+  };
+  const playStateSupported=!!clock&&['save_state','load_state','state_size','state_ptr'].every(name=>typeof e[name]==='function');
+  const requirePlay=()=>{alive();if(!playStateSupported)throw new Error('C64 play state is not supported by this core.');};
+  const copyScreen=()=>{
+    const pointer=e.screen(),size=C64_WIDTH*C64_HEIGHT*4;
+    if(!Number.isInteger(pointer)||pointer<0||pointer+size>e.memory.buffer.byteLength)throw new Error('Invalid C64 screen pointer.');
+    return new Uint8ClampedArray(new Uint8Array(e.memory.buffer,pointer,size).slice());
+  };
+  const statePayloadRange=()=>{
+    const pointer=e.state_ptr(),size=e.state_size();
+    if(!Number.isInteger(pointer)||!Number.isInteger(size)||pointer<0||size<1||pointer+size>e.memory.buffer.byteLength)throw new Error('Invalid C64 state buffer.');
+    return [pointer,size];
+  };
   return {
     bootScreen,
     screen() { alive(); const pointer=e.screen();return new Uint8ClampedArray(memory.slice(pointer,pointer+C64_WIDTH*C64_HEIGHT*4)); },
     get status() { return {frames:clock?.frames??frames,inputMode,joystickPort,firmware:firmware?'user':'replacement',launch,
-      ...(clock?{debugSupported:true,debug:initialDebug,stateSupported:false}:{})}; },
+      ...(clock?{debugSupported:true,debug:initialDebug,stateSupported:false,playStateSupported}:{})}; },
+    capturePlayState(address=0x80){
+      requirePlay();
+      releaseKeys();
+      const probe=clock.command('inspect',address); // validates address
+      const clockState=clock.capture();
+      const audioPrefix=capturePrefix();
+      const [pointer,size]=statePayloadRange();
+      const version=e.save_state();
+      if(!Number.isInteger(version)||version<1)throw new Error('C64 core rejected play state capture.');
+      const payload=new Uint8Array(e.memory.buffer,pointer,size).slice();
+      const rgba=copyScreen();
+      const handle=Object.freeze(Object.create(null));
+      slot={handle,version,payload,clockState,rgba,audioPrefix};
+      return {handle,frames:clock.frames,debug:probe,rgba:new Uint8ClampedArray(rgba)};
+    },
+    restorePlayState(handle,address=0x80){
+      requirePlay();
+      if(!slot||handle!==slot.handle)throw new Error('C64 play state handle is foreign or superseded.');
+      const saved=slot;
+      releaseKeys();
+      const [pointer,size]=statePayloadRange();
+      if(saved.payload.length!==size)throw new Error('C64 play state layout does not match this core.');
+      new Uint8Array(e.memory.buffer,pointer,size).set(saved.payload);
+      pendingPrefix=new Float32Array(0);
+      if(!e.load_state(saved.version,size)){slot=null;throw new Error('C64 core rejected the play state.');}
+      try{clock.restore(saved.clockState);}catch(error){slot=null;throw error;}
+      pendingPrefix=saved.audioPrefix.slice();
+      const debug=clock.command('inspect',address);
+      return {frames:clock.frames,debug,rgba:new Uint8ClampedArray(saved.rgba)};
+    },
     async saveState() {
       alive();if(clock)throw new Error('Machine snapshots are only available in the regular C64 runtime.');releaseKeys();
       const version=e.save_state(), payload=memory.slice(e.state_ptr(),e.state_ptr()+e.state_size());
@@ -108,7 +172,14 @@ export async function createC64Core(program, {readAsset = fetchAsset, inputMode 
         }else{pointer=e.frame();frames++;}
         const samples = e.audio_size();
         if (samples > 1024) throw new Error('Invalid C64 SID sample count.');
-        chunks.push(new Float32Array(e.memory.buffer, e.audio_ptr(), samples).slice());
+        const chunk=new Float32Array(e.memory.buffer, e.audio_ptr(), samples).slice();
+        if(clock&&pendingPrefix.length){
+          if(pendingPrefix.length+chunk.length>AUDIO_MAX)throw new Error('Invalid C64 SID sample count.');
+          const joined=new Float32Array(pendingPrefix.length+chunk.length);
+          joined.set(pendingPrefix);joined.set(chunk,pendingPrefix.length);
+          pendingPrefix=new Float32Array(0);
+          chunks.push(joined);
+        }else chunks.push(chunk);
         if(clock)clock.afterFrame();
         if(hit)break;
       }
@@ -124,7 +195,10 @@ export async function createC64Core(program, {readAsset = fetchAsset, inputMode 
     },
     debugCommand(mode,address){
       alive();if(!clock)throw new Error('C64 debug core is not enabled.');
+      const before=clock.frames;
       const debug=clock.command(mode,address);
+      // A crossed frame makes the clock discard its partial PCM, so the prefix is stale too.
+      if(clock.frames!==before)pendingPrefix=new Float32Array(0);
       return {frames:clock.frames,debug};
     },
     key(code, down) {
@@ -139,6 +213,6 @@ export async function createC64Core(program, {readAsset = fetchAsset, inputMode 
       if (!Number.isInteger(address) || !Number.isInteger(length) || address < 0 || length < 1 || address + length > 65536) throw new Error('Invalid C64 RAM range.');
       return {pc: e.pc(), border: e.border(), ram: Uint8Array.from({length}, (_, i) => e.peek(address + i))};
     },
-    dispose() { if (!disposed) releaseKeys(); disposed = true; e = null; memory = null; },
+    dispose() { if (!disposed) releaseKeys(); disposed = true; slot=null; e = null; memory = null; },
   };
 }
