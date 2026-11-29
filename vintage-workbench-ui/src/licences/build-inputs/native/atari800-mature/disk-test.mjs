@@ -98,5 +98,148 @@ await mkdir(reports,{recursive:true});await writeFile(path.join(reports,'origina
  }
  pass('Original self-booting ATR executes CIO/SIO write/read/format without XEX injection or proprietary DOS');
 }
+// Mounted checkpoints need the guarded SIO fragment, which build.sh enables by default.
+// A8_MOUNTED_SIO_PROBE=0 selects the plain build, where they must be refused with 106.
+// A8_TEST_MOUNTED_CHECKPOINT=0 skips these tests; a build without the checkpoint exports skips them too.
+const probeBuild=process.env.A8_MOUNTED_SIO_PROBE!=='0';
+const hasCheckpointApi=await(async()=>{const m=await fresh();const ok=['_a8_state_available','_a8_save_state','_a8_restore_state'].every(n=>typeof m[n]==='function');m._a8_shutdown();return ok})();
+const runCheckpoint=process.env.A8_TEST_MOUNTED_CHECKPOINT!=='0'&&hasCheckpointApi;
+if(!runCheckpoint)console.log('SKIP mounted checkpoint tests (disabled or checkpoint API not exported)');
+if(runCheckpoint&&!probeBuild){
+ const m=await fresh();assert.equal(mount(m,atr(128,720),1),0);loadProbe(m);
+ assert.equal(m._a8_state_available(),0);const before=state(m);assert.equal(m._a8_save_state(),106);assert.equal(m._a8_restore_state(),106);assert.deepEqual(state(m),before);assert.equal(m._a8_disk_writable(),1);m._a8_shutdown();
+ pass('Plain build (A8_MOUNTED_SIO_PROBE=0): mounted D1 checkpoints are refused with 106 and the machine is untouched');
+}
+if(runCheckpoint){
+ // No-media XEX checkpoint is unchanged by the mounted-disk work.
+ const m=await fresh();loadProbe(m);assert.equal(m._a8_state_available(),1);
+ const obs=()=>({frames:m._a8_frame_number(),ram:hash(ram(m)),screen:hash(m.HEAPU8.subarray(m._a8_rgba(),m._a8_rgba()+384*240*4))});
+ const saved=obs();assert.equal(m._a8_save_state(),0);frames(m,20);assert.notEqual(m._a8_frame_number(),saved.frames);assert.equal(m._a8_restore_state(),0);assert.deepEqual(obs(),saved);m._a8_shutdown();
+ pass('Old XEX with no media still saves and restores exactly');
+}
+if(runCheckpoint&&probeBuild){
+ // Real core, real guest SIO. Nothing is mocked. Disk scope: one private D1 ATR.
+ const PERCOM256=Uint8Array.from([40,1,0,18,0,4,1,0,1,192,0,0]);
+ const bootAtr=(protectedHeader=false)=>{const b=atr(128,720,'logical',protectedHeader);b.set([0,3,0,7,0,7,0x60],16);return b}; // DFLAGS, DBSECT, BOOTAD, DOSINI, RTS
+ const observe=m=>({frames:m._a8_frame_number(),screen:hash(m.HEAPU8.subarray(m._a8_rgba(),m._a8_rgba()+384*240*4)),ram:hash(ram(m)),writable:m._a8_disk_writable(),atr:hash(snapshot(m))});
+ // XEX completed first, ATR mounted afterwards (non-boot): lineage survives the mount.
+ for(const [name,bytes,writable,expectWritable] of [['readonly',atr(128,720),0,0],['writable',atr(128,720),1,1],['protected',atr(128,720,'logical',true),1,0]]){
+  const m=await fresh();loadProbe(m);assert.equal(mount(m,bytes,writable,0,0),0);
+  assert.equal(m._a8_state_available(),1,`${name}: mount after completed XEX stays eligible`);assert.equal(m._a8_disk_writable(),expectWritable);
+  const first=sio(m,0x57,{fill:0x5a});assert.equal(first.status,expectWritable?1:144);
+  const saved=observe(m),savedDisk=snapshot(m);assert.equal(m._a8_save_state(),0);assert.deepEqual(observe(m),saved);
+  assert.equal(sio(m,0x57,{fill:0x33}).status,expectWritable?1:144);frames(m,15);
+  assert.equal(m._a8_restore_state(),0);assert.deepEqual(observe(m),saved);assert.deepEqual(snapshot(m),savedDisk);assert.equal(m._a8_disk_writable(),expectWritable);
+  if(!expectWritable){assert.equal(sio(m,0x21).status,144);assert.deepEqual(snapshot(m),bytes)}
+  else{assert.equal(sio(m,0x4f,{length:12,data:PERCOM256}).status,1);assert.equal(sio(m,0x21,{length:256}).status,1);assert.deepEqual(snapshot(m),atr(256,720))}
+  m._a8_shutdown();
+ }
+ {
+  const m=await fresh();loadProbe(m);assert.equal(mount(m,atr(),1,1,0),0);assert.equal(m._a8_state_available(),0,'boot mount drops XEX lineage until the boot settles');m._a8_shutdown();
+ }
+ pass('Mount after completed XEX (read-only, writable, protected) checkpoints bytes, frame, RAM and RGBA; boot mount resets eligibility');
+ // Independent ATR bootstrap, BASIC disabled. No XEX involved.
+ for(const [name,mk,writable,expectWritable] of [['readonly',()=>bootAtr(),0,0],['writable',()=>bootAtr(),1,1],['protected',()=>bootAtr(true),1,0]]){
+  const run=async()=>{const m=await fresh(),boot=mk();assert.equal(mount(m,boot,writable,1,0),0);return {m,boot}};
+  const {m,boot}=await run(),twin=(await run()).m;
+  frames(m,100);assert.equal(m._a8_state_available(),0,`${name}: boot not settled`);frames(m,79);assert.equal(m._a8_state_available(),0,'179 frames');
+  frames(m,1);frames(twin,180);assert.equal(m._a8_state_available(),1,`${name}: settled boot is eligible`);assert.equal(m._a8_disk_writable(),expectWritable);
+  const saved=observe(m);assert.equal(m._a8_save_state(),0);assert.deepEqual(observe(m),saved);
+  frames(m,37);assert.notEqual(m._a8_frame_number(),saved.frames);
+  assert.equal(m._a8_restore_state(),0);assert.deepEqual(observe(m),saved);assert.deepEqual(snapshot(m),boot);
+  frames(m,37);frames(twin,37);assert.deepEqual(observe(m),observe(twin),`${name}: restored boot run matches uninterrupted twin`);
+  assert.equal(m._a8_disk_writable(),expectWritable);m._a8_shutdown();twin._a8_shutdown();
+ }
+ pass('Independent ATR bootstrap without BASIC (read-only, writable, protected) restores exactly and matches an uninterrupted twin');
+ // ATR boot first, XEX loaded afterwards over the same D1.
+ {
+  const m=await fresh(),boot=bootAtr();assert.equal(mount(m,boot,1,1,0),0);frames(m,180);loadProbe(m);
+  assert.equal(m._a8_state_available(),1,'XEX after boot is eligible');assert.equal(m._a8_disk_writable(),1);
+  assert.equal(sio(m,0x57,{fill:0x5a}).status,1);const saved=observe(m),savedDisk=snapshot(m);assert.equal(m._a8_save_state(),0);
+  assert.equal(sio(m,0x57,{fill:0x33}).status,1);frames(m,10);
+  assert.equal(m._a8_restore_state(),0);assert.deepEqual(observe(m),saved);assert.deepEqual(snapshot(m),savedDisk);m._a8_shutdown();
+  pass('ATR boot followed by a completed XEX restores D1 bytes, frame, RAM and RGBA');
+ }
+ // BASIC-enabled boot: fidelity of the Ready screen and BASIC banking is not proven, so it is refused.
+ {
+  const m=await fresh();assert.equal(mount(m,bootAtr(),1,1,1),0);frames(m,300);
+  const text=(()=>{const r=ram(m),a=r[88]+256*r[89];return Array.from(r.subarray(a,a+960),v=>String.fromCharCode((v&127)<64?(v&127)+32:(v&127)<96?(v&127)-64:v&127)).join('')})();assert.match(text,/Ready/);
+  const before=observe(m);assert.equal(m._a8_state_available(),0);assert.equal(m._a8_save_state(),106);assert.equal(m._a8_restore_state(),106);assert.deepEqual(observe(m),before);m._a8_shutdown();
+  pass('BASIC-enabled ATR boot reaches Ready but checkpoint is refused with 106 and the machine is untouched');
+ }
+}
+if(runCheckpoint&&probeBuild){
+ // Private prototype checks with a diverging twin. Uses the real core and guest SIO through sio(); nothing is mocked.
+ // Native API (fails loudly if absent). State bytes stay inside C in a native-owned slot:
+ // _a8_state_available()->0|1, _a8_save_state()->0, _a8_restore_state()->0.
+ const PERCOM256=Uint8Array.from([40,1,0,18,0,4,1,0,1,192,0,0]),PERCOM128=Uint8Array.from([40,1,0,18,0,4,0,128,1,192,0,0]);
+ const available=m=>{assert.equal(typeof m._a8_state_available,'function','_a8_state_available missing');const v=m._a8_state_available();assert.ok(v===0||v===1,`state_available returned ${v}`);return v};
+ const save=m=>{assert.equal(typeof m._a8_save_state,'function','_a8_save_state missing');assert.equal(m._a8_save_state(),0);assert.equal(available(m),1,'saved state must be available')};
+ const restore=m=>{assert.equal(typeof m._a8_restore_state,'function','_a8_restore_state missing');assert.equal(available(m),1,'no saved state to restore');return m._a8_restore_state()};
+ const status53=m=>{const r=sio(m,0x53,{length:4,sector:0});assert.equal(r.status,1);return r.data.slice(0,4)};
+ const observe=m=>({frames:m._a8_frame_number(),screen:hash(m.HEAPU8.subarray(m._a8_rgba(),m._a8_rgba()+384*240*4)),ram:hash(ram(m)),marker:Array.from(ram(m).subarray(0x4000,0x4008)),writable:m._a8_disk_writable(),atr:hash(snapshot(m)),atrBytes:snapshot(m).length});
+ async function prepared(){
+  const m=await fresh(),original=atr(128,720);
+  assert.equal(mount(m,original,1),0); // before loadProbe: XEX load clears slot but keeps D1
+  loadProbe(m);assert.equal(m._a8_disk_writable(),1);assert.equal(m._a8_disk_size(),original.length);
+  assert.equal(sio(m,0x57,{fill:0x5a}).status,1);
+  assert.equal(sio(m,0x4f,{length:12,data:PERCOM256}).status,1);
+  assert.equal(status53(m)[0]&0x20,0x20,'PERCOM 256 must set $53 bit5');
+  return m;
+ }
+ const finish=m=>{assert.equal(status53(m)[0]&0x20,0x20);assert.equal(sio(m,0x21,{length:256}).status,1);return {obs:observe(m),disk:snapshot(m)}};
+ const m=await prepared(),twin=await prepared();
+ assert.equal(m._a8_frame_number(),twin._a8_frame_number());
+ const saved=observe(m),savedDisk=snapshot(m);save(m);
+ assert.deepEqual(observe(m),saved,'save changed the running machine');
+ assert.equal(saved.atrBytes,16+720*128);assert.equal(saved.writable,1);
+ // Diverge: new sector bytes and a 128-byte PERCOM request.
+ assert.equal(sio(m,0x57,{fill:0x33}).status,1);
+ assert.equal(sio(m,0x4f,{length:12,data:PERCOM128}).status,1);
+ assert.equal(status53(m)[0]&0x20,0,'PERCOM 128 must clear $53 bit5 even though disk is 128-byte');
+ assert.notDeepEqual(snapshot(m),savedDisk);assert.notEqual(m._a8_frame_number(),saved.frames);
+ const expectedTwin=finish(twin);
+ for(let round=0;round<2;round++){ // repeat the original restore
+  assert.equal(restore(m),0);
+  assert.deepEqual(observe(m),saved,'restored frame count, RGBA, marker RAM, writable and ATR must be byte-exact');
+  assert.deepEqual(snapshot(m),savedDisk);
+  const after=finish(m); // finish verifies restored PERCOM 256 / $53 bit5 with the same guest sequence as the twin
+  assert.deepEqual(after.disk,atr(256,720),'future $21 length 256 must yield 256x720 ATR');
+  assert.deepEqual(after.disk,expectedTwin.disk);assert.deepEqual(after.obs,expectedTwin.obs,'restored run must match uninterrupted twin');
+  if(round===0){assert.equal(sio(m,0x57,{length:256,fill:0x11}).status,1)}
+ }
+ twin._a8_shutdown();
+ // Read-only and header-protected mounts stay refused across restore.
+ for(const [name,bytes,writable] of [['readonly',atr(128,720),0],['protected',atr(128,720,'logical',true),1]]){
+  const r=await fresh();assert.equal(mount(r,bytes,writable),0);loadProbe(r);assert.equal(r._a8_disk_writable(),0);
+  const base=snapshot(r);save(r);assert.equal(sio(r,0x57,{fill:0x77}).status,144);
+  assert.equal(restore(r),0);assert.equal(r._a8_disk_writable(),0);assert.deepEqual(snapshot(r),base);
+  assert.equal(sio(r,0x57,{fill:0x77}).status,144);assert.equal(sio(r,0x21).status,144);assert.deepEqual(snapshot(r),base,`${name} bytes changed`);r._a8_shutdown();
+ }
+ m._a8_shutdown();
+ pass('Mounted production checkpoint (A8_TEST_MOUNTED_CHECKPOINT): mounted writable ATR restores bytes, frame/RGBA/RAM and PERCOM $53 bit5; matches uninterrupted twin; protected mounts stay refused');
+ {
+  // Raw SIO busy guard: availability is structural and stays 1; native save/restore report 106 and touch nothing.
+  // Busy windows depend on the real core, so each is checked when it occurs and the count is reported, not assumed.
+  const b=await fresh();assert.equal(mount(b,atr(128,720),1),0);loadProbe(b);assert.equal(available(b),1);save(b);
+  let busy=0;const r=ram(b);
+  for(let i=0;i<8&&busy===0;i++){
+   r.set([0x31,1,0x52,0x40,0,0x42,15,0,128,0,4,0],0x4010);r[0x4001]=0;r[0x4003]=0;r[0x4000]=1;
+   for(let n=0;n<180&&ram(b)[0x4000];n++){
+    frames(b,1);
+    const rc=b._a8_save_state();
+    if(rc===106){
+     busy++;assert.equal(available(b),1,'busy raw SIO must not hide structural availability');
+     const before=state(b),disk=snapshot(b);assert.equal(b._a8_restore_state(),106);assert.equal(b._a8_save_state(),106);
+     assert.deepEqual(state(b),before,'busy 106 touched machine state');assert.deepEqual(snapshot(b),disk);assert.equal(available(b),1);
+    }else assert.equal(rc,0);
+   }
+   assert.equal(ram(b)[0x4000],0,'SIO did not finish');
+  }
+  console.log(`INFO raw SIO busy windows observed with native 106: ${busy}`);
+  assert.equal(available(b),1);assert.equal(b._a8_restore_state(),0);b._a8_shutdown();
+  pass('Raw SIO busy refuses save/restore with native 106 while availability stays structural (windows reported separately)');
+ }
+}
 report.artifacts={'original-sio-probe.xex':{bytes:probe.length,sha256:hash(probe)},'atari800.wasm':{sha256:hash(wasmBinary)}};
 await writeFile(path.join(reports,'disk-report.json'),JSON.stringify(report,null,2)+'\n');console.log(`${report.tests.length} disk checks passed.`);

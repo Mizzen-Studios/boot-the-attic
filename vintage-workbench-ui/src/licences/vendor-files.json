@@ -578,17 +578,17 @@
     {
       "path": "vendor/atari800/atari800.mjs",
       "bytes": 71039,
-      "sha256": "20ece8727f4569b16415e9d9bfb2c03113f1ecac426fa1f3d1be83919490426e"
+      "sha256": "3f122459f036ddfab78524ed095056e76dfbe693e7da82452080bd4185ce2e67"
     },
     {
       "path": "vendor/atari800/atari800.wasm",
-      "bytes": 317601,
-      "sha256": "60798fb8ba6318c3ced03b05a358e8d865d12dd5860b5a2cf58f0a89eb7908f1"
+      "bytes": 321375,
+      "sha256": "6a117b0ce1f18063d66e3ded7d8d75061b0ed6aa0f27daaef4ba827ff0ba43d6"
     },
     {
       "path": "vendor/atari800/build-provenance.json",
-      "bytes": 3252,
-      "sha256": "2cc1fe3fa21f40c0a9f9983e486c1a7d2deafb692aaf6825e83661f35bfb7687"
+      "bytes": 4654,
+      "sha256": "e403434869fcb9325df6b342d5a2334d8328a297f02fa66b2884ee56c006acb2"
     },
     {
       "path": "vendor/atari800/compiler-version.txt",

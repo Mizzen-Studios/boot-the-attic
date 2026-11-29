@@ -74,8 +74,16 @@ export function createBrowserAtari800Adapter({onFrame = () => {}, onStatus = () 
     if (retiredPlayIds.size > 128) retiredPlayIds.delete(retiredPlayIds.values().next().value);
     if (error) pending.reject(error); else pending.resolve(value);
   };
-  // Only a normal-play XEX with no media is snapshot-eligible, whatever the worker advertises.
-  const playEligible = () => !!resource && resource.xex === true && !status.debugSupported && !status.disk;
+  // Normal play (XEX-only, or XEX/ATR with a mounted disk) may be snapshot-eligible, but only when the
+  // worker confirms it. The debugger never is. Disk bytes never cross to the UI; only size/writable do.
+  const playEligible = () => !!resource && !status.debugSupported;
+  const playDisk = value => {
+    if (!value || typeof value !== 'object' || Array.isArray(value) || 'bytes' in value || !Number.isSafeInteger(value.byteLength) ||
+        value.byteLength < 16 || value.byteLength > ATARI800_MAX_ATR_BYTES || typeof value.writable !== 'boolean')
+      throw new Error('Invalid Atari800 play state disk metadata.');
+    return {byteLength: value.byteLength, writable: value.writable};
+  };
+  const sameDisk = (a, b) => a === b || (!!a && !!b && a.byteLength === b.byteLength && a.writable === b.writable);
   const applyPlaySupport = value => {
     if (value !== undefined && typeof value !== 'boolean') throw new Error('Invalid Atari800 play state support flag.');
     status.playStateSupported = value === true && playEligible();
@@ -198,6 +206,13 @@ export function createBrowserAtari800Adapter({onFrame = () => {}, onStatus = () 
               throw new Error('Unexpected Atari800 play state response.');
             if (message.type === 'playStateError') {
               const reason = String(message.error || 'Atari800 play state operation failed.').slice(0, 300);
+              // Only an explicit recoverable 103/106 with the slot retained keeps the paused runtime and old slot.
+              if (message.recoverable === true && (message.coreCode === 103 || message.coreCode === 106) && message.slotRetained === true &&
+                  (op.kind === 'capture' || op.record === playSlot)) {
+                settlePlay(new Error(reason)); update('paused'); return;
+              }
+              // 105 (lost D1 mount) is only handled by the worker's fatal error message carrying recovered bytes.
+              if (message.coreCode === 105) { op.fatalPending = true; return; }
               // A failed restore may leave the machine out of step with the screen: stop rather than allow resume.
               if (op.kind === 'restore') throw new Error(`Atari800 play state restore failed; the runtime was stopped. ${reason}`);
               // The worker slot is ambiguous after a failed capture: drop the saved state.
@@ -214,14 +229,23 @@ export function createBrowserAtari800Adapter({onFrame = () => {}, onStatus = () 
               if (message.token <= resource.playToken) throw new Error('Atari800 reused a previous play state token.');
               resource.playToken = message.token;
               const handle = Object.freeze(Object.create(null));
-              const record = {generation: token, owner: resource, token: message.token, frames: message.frames};
+              const disk = message.disk !== undefined && message.disk !== null ? playDisk(message.disk) : status.disk ? {...status.disk} : null;
+              if (disk && !status.disk) throw new Error('Invalid Atari800 play state disk metadata.');
+              const record = {generation: token, owner: resource, token: message.token, frames: message.frames, disk};
               playHandles.set(handle, record); playSlot = record;
               settlePlay(null, handle); update('paused'); return;
             }
             if (message.token !== op.record.token || op.record !== playSlot) throw new Error('Atari800 restored an unexpected play state.');
             if (!(message.rgba instanceof Uint8ClampedArray) || message.rgba.length !== WIDTH * HEIGHT * 4) throw new Error('Invalid Atari800 restored RGBA frame buffer.');
+            // Validate any restored disk metadata before mutating anything, then apply it with the frame.
+            let restoredDisk = null;
+            if (message.disk !== undefined && message.disk !== null) {
+              restoredDisk = playDisk(message.disk);
+              if (!status.disk || !sameDisk(restoredDisk, op.record.disk)) throw new Error('Atari800 restored disk metadata does not match the saved state.');
+            }
             const current = resource;
             current.audio?.silence(); held.clear();
+            if (restoredDisk) status.disk = restoredDisk;
             current.image.data.set(message.rgba);
             current.context.putImageData(current.image, 0, 0);
             current.paintedFrames = message.frames;
@@ -262,11 +286,18 @@ export function createBrowserAtari800Adapter({onFrame = () => {}, onStatus = () 
             if (!Number.isSafeInteger(message.frames) || message.frames !== status.frames + pendingFrame.count) throw new Error('Invalid Atari800 frame count.');
             if (!(message.rgba instanceof Uint8ClampedArray) || message.rgba.length !== WIDTH * HEIGHT * 4) throw new Error('Invalid Atari800 RGBA frame buffer.');
             if (message.audio !== undefined && (!(message.audio instanceof Float32Array) || message.audio.length > 4096 || message.sampleRate !== 44100 || message.audio.some(value => !Number.isFinite(value) || Math.abs(value) > 1))) throw new Error('Invalid Atari800 audio frame.');
+            // Legacy workers omit the flag and leave support unchanged; a present flag is validated and applied.
+            const hasSupport = message.playStateSupported !== undefined;
+            if (hasSupport) applyPlaySupport(message.playStateSupported);
             const completed = pendingFrame;
             cancelWatchdog(); pendingFrame = null; status.frames = message.frames;
-            if (!completed.discard && (status.state === 'running' || (status.state === 'paused' && completed.drain))) {
-              // A drained frame finishes silently so the picture matches the counter.
+            // An ordinary frame started before eligibility may be observed after Pause once support flips true.
+            // Paint it silently so the screenshot and counter match for Play State capture.
+            const paintPaused = hasSupport && status.playStateSupported === true && !status.debugSupported;
+            if (!completed.discard && (status.state === 'running' || (status.state === 'paused' && (completed.drain || paintPaused)))) {
+              // A drained or newly eligible paused frame finishes silently so the picture matches the counter.
               const wasRunning = status.state === 'running';
+              if (!wasRunning) resource.audio?.silence();
               if (wasRunning && !status.muted && completed.audioIntent === audioIntent && message.audio) resource.audio?.play(message.audio, message.sampleRate);
               const current = resource;
               resource.image.data.set(message.rgba);
@@ -351,7 +382,7 @@ export function createBrowserAtari800Adapter({onFrame = () => {}, onStatus = () 
       const id = ++playId;
       const timeout = setTimer(() => {
         if (generation !== token || resource !== current || pendingPlay?.id !== id) return;
-        if (kind === 'restore') { fail(new Error('Atari800 play state restore timed out; the runtime was stopped.')); return; }
+        if (kind === 'restore' || pendingPlay.fatalPending) { fail(new Error('Atari800 play state restore timed out; the runtime was stopped.')); return; }
         // A lost capture leaves the worker slot unknown: drop the saved state and stay paused.
         playSlot = null;
         settlePlay(new Error('Atari800 play state capture timed out.'));

@@ -57,6 +57,33 @@ with tarfile.open(archive, 'r:gz') as source:
 PY
   touch "$SRC/.verified-$SOURCE_SHA256"
 fi
+PROBE_DEFS=()
+BUILD_SUFFIX=
+# The guarded exact SIO fragment is the default for normal builds. Set
+# A8_MOUNTED_SIO_PROBE=0 for the plain build (mounted checkpoints refused, 106).
+PROBE_MODE=${A8_MOUNTED_SIO_PROBE:-1}
+case "$PROBE_MODE" in 0|1) ;; *) echo "A8_MOUNTED_SIO_PROBE must be 0 or 1: $PROBE_MODE" >&2; exit 1 ;; esac
+if [[ "$PROBE_MODE" == 1 ]]; then
+  # The verified SOURCE tree above stays unmodified; a separate copy, keyed by
+  # source digest and fragment digest, receives the fragment.
+  PROBE_INC="$ROOT/sio-checkpoint-probe.inc"
+  [[ -f "$PROBE_INC" ]] || { echo "Missing $PROBE_INC" >&2; exit 1; }
+  PROBE_SHA256=$(sha256sum -- "$PROBE_INC" | cut -d' ' -f1)
+  PROBE_SRC="$BUILD_ROOT/source-$SOURCE_SHA256-mounted-sio-probe-$PROBE_SHA256"
+  if [[ ! -f "$PROBE_SRC/.probe-verified-$PROBE_SHA256" ]]; then
+    if [[ -e "$PROBE_SRC" ]]; then
+      echo "Incomplete probe scratch tree exists; remove it manually: $PROBE_SRC" >&2; exit 1
+    fi
+    PROBE_TMP=$(mktemp -d "$BUILD_ROOT/probe-src.XXXXXX")
+    cp -a -- "$SRC/." "$PROBE_TMP/"
+    cat -- "$PROBE_INC" >>"$PROBE_TMP/src/sio.c"
+    touch "$PROBE_TMP/.probe-verified-$PROBE_SHA256"
+    mv -- "$PROBE_TMP" "$PROBE_SRC"
+  fi
+  SRC=$PROBE_SRC
+  BUILD_SUFFIX="-mounted-sio-probe-$PROBE_SHA256"
+  PROBE_DEFS=(-DATTIC_MOUNTED_SIO_PROBE)
+fi
 CONFIG=(--target=libatari800 --enable-altirra_bios --enable-newcycleexact
  --disable-download --disable-netsio --disable-riodevice --disable-rnetwork
  --disable-rserial --disable-pbi_mio --disable-pbi_bb --disable-pbi_xld
@@ -67,7 +94,7 @@ CONFIG=(--target=libatari800 --enable-altirra_bios --enable-newcycleexact
 # Its release configure unconditionally enables -Werror. Preserve the exact
 # source and disable warnings-as-errors rather than silently patching upstream.
 CFLAGS='-O2 -Wno-error'
-BUILD="$BUILD_ROOT/$MODE-$SOURCE_SHA256"
+BUILD="$BUILD_ROOT/$MODE-$SOURCE_SHA256$BUILD_SUFFIX"
 mkdir -p "$BUILD"
 if [[ "$MODE" == wasm ]]; then
   if [[ -n "${EMSDK:-}" ]]; then
@@ -86,7 +113,7 @@ if [[ "$MODE" == wasm ]]; then
   if grep -Eq '^#define (HAVE_DOWNLOAD|NETSIO|R_IO_DEVICE|NTSC_FILTER) ' "$BUILD/src/config.h"; then
     echo 'Unexpected network/NTSC filter feature enabled.' >&2; exit 1
   fi
-  emcc -v -O2 -I"$BUILD/src" -I"$SRC/src" "$ROOT/bridge.c" "$BUILD/src/libatari800.a" -lm \
+  emcc -v -O2 ${PROBE_DEFS[@]+"${PROBE_DEFS[@]}"} -I"$BUILD/src" -I"$SRC/src" "$ROOT/bridge.c" "$BUILD/src/libatari800.a" -lm \
     --no-entry -sMODULARIZE=1 -sEXPORT_ES6=1 -sEXPORT_NAME=createAtari800Module \
     -sENVIRONMENT=web,worker,node -sFILESYSTEM=1 -sALLOW_MEMORY_GROWTH=1 \
     -sINITIAL_MEMORY=33554432 -sMAXIMUM_MEMORY=134217728 -sSTACK_SIZE=1048576 \
@@ -100,9 +127,9 @@ if [[ "$MODE" == wasm ]]; then
 elif [[ "$MODE" == native ]]; then
   (cd "$BUILD" && "$SRC/configure" "${CONFIG[@]}" >configure.log 2>&1)
   make -C "$BUILD/src" -j"${A8_JOBS:-4}" libatari800.a CFLAGS="$CFLAGS" >"$BUILD/build.log" 2>&1
-  cc -O2 -I"$BUILD/src" -I"$SRC/src" -I"$ROOT" "$ROOT/bridge.c" \
+  cc -O2 ${PROBE_DEFS[@]+"${PROBE_DEFS[@]}"} -I"$BUILD/src" -I"$SRC/src" -I"$ROOT" "$ROOT/bridge.c" \
     "$ROOT/native-probe.c" "$BUILD/src/libatari800.a" -lm -lz -o "$OUT/native-probe"
-  cc -O2 -I"$BUILD/src" -I"$SRC/src" -I"$ROOT" "$ROOT/bridge.c" \
+  cc -O2 ${PROBE_DEFS[@]+"${PROBE_DEFS[@]}"} -I"$BUILD/src" -I"$SRC/src" -I"$ROOT" "$ROOT/bridge.c" \
     "$ROOT/disk-transaction-probe.c" "$BUILD/src/libatari800.a" -lm -lz \
     -Wl,--wrap=fopen -Wl,--wrap=fflush -o "$OUT/disk-transaction-probe"
   mkdir -p "$BUILD/transaction-test"

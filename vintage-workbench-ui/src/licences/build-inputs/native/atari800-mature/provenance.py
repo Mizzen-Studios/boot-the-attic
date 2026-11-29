@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: GPL-2.0-or-later
-import hashlib, json, pathlib, sys
+import hashlib, json, os, pathlib, sys
 ORIGINAL_SHA256 = 'b05b7b0932a19754eef42839aa0f04aa8a5ec1e55f51054ef3f802d83c7362f7'
 ORIGINAL_URL = 'https://github.com/atari800/atari800/releases/download/ATARI800_7_2_1/atari800-7.2.1-src.tgz'
 out, root, archive = map(pathlib.Path, sys.argv[1:4])
@@ -49,6 +49,40 @@ result = {
 }
 if has_checkpoint:
     result['machine']['xex_play_checkpoint'] = XEX_PLAY_CHECKPOINT
+# Optional guarded mounted-checkpoint overlay. A8_MOUNTED_SIO_PROBE defaults to
+# '1' (normal build). It is recorded only when the normal checkpoint exports are
+# present (debug/other exports never claim it) and the named adapter file exists.
+# This is separate from xex_play_checkpoint and from the pristine upstream archive.
+PROBE_ENV = 'A8_MOUNTED_SIO_PROBE'
+PROBE_ADAPTER = 'sio-checkpoint-probe.inc'
+probe_value = os.environ.get(PROBE_ENV, '1')
+probe_path = root / PROBE_ADAPTER
+if probe_value == '1' and has_checkpoint and probe_path.is_file():
+    result['machine']['mounted_checkpoint_overlay'] = {
+        'recorded': True,
+        'environment': {'name': PROBE_ENV, 'value': probe_value, 'default': '1'},
+        'adapter': {'name': PROBE_ADAPTER, **record(probe_path)},
+        'relationship': {
+            'applied_overlay_to_build_source': True,
+            'pristine_upstream_archive_modified': False,
+            'build_source_identical_to_pristine_archive': False,
+            'note': 'The overlay is applied to the build source after extraction. '
+                    'The patched scratch source is not the pristine upstream archive; '
+                    'upstream.source_archive and upstream_source_changes describe '
+                    'the archive input only.',
+        },
+        'scope': 'normal-runtime checkpoint verified on a single owned D1 ATR with '
+                 'BASIC disabled on ATR boot after 180 frames or around completed XEX '
+                 'landings',
+        'verified_fidelity': 'Verified for a single owned D1 ATR in normal runtime: '
+                 '103 rollback, 106 busy refusal, 105 backup recovery, and exact '
+                 'immediate pixels and disk bytes.',
+        'persistent': False,
+        'portable_snapshot': False,
+        'unsupported': ['mid-SIO checkpoint', 'BASIC-enabled checkpoint',
+                        'standalone BASIC', 'debug build', 'portable/general snapshot',
+                        'exact future PCM'],
+    }
 (out / 'build-provenance.json').write_text(json.dumps(result, indent=2) + '\n')
 # Separate record: the upstream release is not necessarily the exact input used.
 used = record(archive)

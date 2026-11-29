@@ -457,7 +457,7 @@ test('play state: capture timeout ignores a late reply and stays paused; restore
   await h.adapter.stop();
 });
 
-test('play state: read-only disk snapshot keeps a saved XEX state valid; a successful mount invalidates it', async () => {
+test('play state: read-only disk snapshot keeps a saved XEX state valid; a successful mount invalidates it until the worker advertises support', async () => {
   const h = harness();
   const w = await startPlayable(h);
   h.step(); h.adapter.pause(true); w.frame();
@@ -474,7 +474,57 @@ test('play state: read-only disk snapshot keeps a saved XEX state valid; a succe
   assert.equal(h.adapter.status.playStateSupported, false);
   w.emit({type: 'diskMounted', id: mount.id, disk: {bytes: mount.program, writable: false}, playStateSupported: true});
   await mounting;
-  assert.equal(h.adapter.status.playStateSupported, false);
-  await assert.rejects(h.adapter.restorePlayState(handle), /needs a paused|not valid/);
+  assert.equal(h.adapter.status.playStateSupported, true, 'the worker explicitly advertised support after the mount');
+  assert.deepEqual(h.adapter.status.disk, {byteLength: atrFixture().length, writable: false});
+  const restoreCount = w.messages.filter(m => m.type === 'restorePlayState').length;
+  await assert.rejects(h.adapter.restorePlayState(handle), /not valid/);
+  assert.equal(w.messages.filter(m => m.type === 'restorePlayState').length, restoreCount, 'the old handle is never sent to the worker');
+
+  const diskMeta = {byteLength: atrFixture().length, writable: false};
+  const pendingCapture = h.adapter.capturePlayState();
+  const captureRequest = w.messages.at(-1);
+  assert.equal(captureRequest.type, 'capturePlayState');
+  w.emit({type: 'playStateCaptured', id: captureRequest.id, token: 2, frames: 1, disk: diskMeta});
+  const fresh = await pendingCapture;
+  const restoringFresh = h.adapter.restorePlayState(fresh);
+  const restoreRequest = w.messages.at(-1);
+  assert.deepEqual({type: restoreRequest.type, token: restoreRequest.token}, {type: 'restorePlayState', token: 2});
+  w.emit({type: 'playStateRestored', id: restoreRequest.id, token: 2, frames: 1, rgba: pattern(), disk: {...diskMeta}});
+  assert.equal(await restoringFresh, true);
+  assert.deepEqual(h.adapter.status.disk, diskMeta);
+  assert.equal(h.adapter.status.state, 'paused');
   await h.adapter.stop();
 });
+
+for (const coreCode of [103, 106]) {
+  test(`play state: recoverable core ${coreCode} with the slot retained keeps the paused runtime; capture and restore can be retried`, async () => {
+    const h = harness();
+    const w = await startPlayable(h);
+    h.step(); h.adapter.pause(true); w.frame();
+    const recoverable = {type: 'playStateError', error: `core ${coreCode} busy`, recoverable: true, coreCode, slotRetained: true};
+    // A recoverable capture failure leaves the runtime paused and a retry succeeds.
+    const failedCapture = h.adapter.capturePlayState();
+    const rejectedCapture = assert.rejects(failedCapture, new RegExp(`core ${coreCode} busy`));
+    w.emit({...recoverable, id: w.messages.at(-1).id});
+    await rejectedCapture;
+    assert.equal(h.adapter.status.state, 'paused');
+    assert.equal(w.terminated, false);
+    const handle = await captureOnce(h, w, 1);
+    // A recoverable restore failure retains the slot, so the same handle can be retried.
+    const failedRestore = h.adapter.restorePlayState(handle);
+    const rejectedRestore = assert.rejects(failedRestore, new RegExp(`core ${coreCode} busy`));
+    w.emit({...recoverable, id: w.messages.at(-1).id});
+    await rejectedRestore;
+    assert.equal(h.adapter.status.state, 'paused');
+    assert.equal(h.adapter.status.playStateBusy, false);
+    assert.equal(w.terminated, false);
+    const retry = h.adapter.restorePlayState(handle);
+    const request = w.messages.at(-1);
+    assert.equal(request.type, 'restorePlayState');
+    w.emit({type: 'playStateRestored', id: request.id, token: 1, frames: 1, rgba: pattern()});
+    assert.equal(await retry, true);
+    assert.equal(h.adapter.status.state, 'paused');
+    await h.adapter.stop();
+    assert.equal(h.timers.size, 0);
+  });
+}

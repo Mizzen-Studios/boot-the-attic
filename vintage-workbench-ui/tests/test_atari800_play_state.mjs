@@ -7,6 +7,7 @@ import {readFile} from 'node:fs/promises';
 import {createHash} from 'node:crypto';
 import {fileURLToPath,pathToFileURL} from 'node:url';
 import {createAtari800Machine} from '../src/emulators/atari800-machine.mjs';
+import {DISK_PROBE,makeBootATR,sectorOffset,sectorPattern} from './fixtures/atari800-disk-fixtures.mjs';
 
 const hash=bytes=>createHash('sha256').update(bytes).digest('hex');
 const record=(start,data)=>[start&255,start>>8,(start+data.length-1)&255,(start+data.length-1)>>8,...data];
@@ -144,7 +145,16 @@ test('disposed machine refuses play state operations',async()=>{
   assert.throws(()=>machine.restorePlayState(handle),message(/disposed/));
 });
 
-test('valid ATR attach ends play state and leaves original disk bytes unchanged',async()=>{
+const invalidHandle=message(/not supported|no longer available/);
+// Steps until native eligibility; fails if not reached within the bound.
+const untilEligible=(machine,limit)=>{
+  let used=0;
+  while(!machine.playStateSupported&&used<limit){machine.frame(1);used++;}
+  assert.equal(machine.playStateSupported,true,`native eligibility within ${limit} frames`);
+  return used;
+};
+
+test('valid ATR attach invalidates the old handle; a new checkpoint works once natively eligible',async()=>{
   const atr=makeAtr(),originalHash=hash(atr);
   const machine=await fresh(program);
   try {
@@ -158,19 +168,107 @@ test('valid ATR attach ends play state and leaves original disk bytes unchanged'
     assert.equal(mounted.byteLength,atr.length);
     assert.equal(hash(mounted.bytes),originalHash,'mounted disk bytes equal original');
 
-    assert.equal(machine.playStateSupported,false);
-    assert.throws(()=>machine.capturePlayState(),message(/not supported/));
-    assert.throws(()=>machine.restorePlayState(handle),message(/not supported/));
+    // The previous handle is dead whether or not the new mount is already eligible.
+    assert.throws(()=>machine.restorePlayState(handle),invalidHandle);
+    // Native readiness decides when a post-start mount may checkpoint again.
+    untilEligible(machine,300);
+    assert.throws(()=>machine.restorePlayState(handle),message(/no longer available/));
+
+    const next=machine.capturePlayState();
+    assert.notEqual(next,handle);
+    const savedFrames=machine.inspect().frames,savedRam=ram(machine);
     steps(machine,3);
+    const restored=machine.restorePlayState(next);
+    assert.equal(restored.frames,savedFrames);
+    assert.deepEqual(ram(machine),savedRam);
+    assert.throws(()=>machine.restorePlayState(handle),message(/no longer available/));
 
     const after=machine.captureDisk();
     assert.equal(after.writable,false);
-    assert.equal(hash(after.bytes),originalHash,'save/restore attempts did not alter disk');
+    assert.equal(hash(after.bytes),originalHash,'checkpoint attempts did not alter disk');
     assert.equal(hash(atr),originalHash);
 
-    // Eligibility does not return after eject.
+    // Eject also leaves neither handle usable.
     machine.ejectDisk();
+    assert.throws(()=>machine.restorePlayState(next),invalidHandle);
+    assert.throws(()=>machine.restorePlayState(handle),invalidHandle);
+  }finally {machine.dispose();}
+});
+
+// Real emulated boot of the original fixture: joystick left makes the 6502 write sector 4.
+const bootDisk=(atr,writable,extra={})=>createAtari800Machine(atr,
+  {filename:'PROBE.ATR',diskWritable:writable,basicEnabled:false,wasmBinary,...extra});
+const SECTOR4=sectorOffset({sector:DISK_PROBE.sector});
+const pressLeft=machine=>{
+  assert.equal(machine.key('ArrowLeft',true),true);
+  steps(machine,12);
+  assert.equal(machine.key('ArrowLeft',false),true);
+  // Release and settle so the write or refusal completes identically on each run.
+  return steps(machine,30);
+};
+
+for(const writable of [true,false]) {
+  test(`booted ATR (${writable?'writable':'read-only'}) checkpoints natively and repeats exactly`,async()=>{
+    const atr=makeBootATR(),originalHash=hash(atr);
+    const machine=await bootDisk(atr,writable);
+    try {
+      untilEligible(machine,80);
+      assert.equal(machine.captureDisk().writable,writable);
+      const handle=machine.capturePlayState();
+
+      const firstFrame=pressLeft(machine),first=machine.captureDisk();
+      assert.equal(first.writable,writable);
+      const firstSector=first.bytes.slice(SECTOR4,SECTOR4+128);
+      if(writable) {
+        assert.deepEqual(firstSector,sectorPattern(128),'emulated 6502 wrote sector 4');
+        assert.notEqual(hash(first.bytes),originalHash);
+      }else {
+        assert.equal(hash(first.bytes),originalHash,'read-only disk unchanged');
+      }
+      assert.equal(hash(atr),originalHash,'caller ATR bytes untouched');
+
+      machine.restorePlayState(handle);
+      const secondFrame=pressLeft(machine),second=machine.captureDisk();
+      assert.equal(second.writable,writable);
+      assert.deepEqual(second.bytes,first.bytes,'disk bytes repeat exactly');
+      assert.deepEqual(secondFrame.rgba,firstFrame.rgba,'pixels repeat exactly');
+    }finally {machine.dispose();}
+  });
+}
+
+test('write-protected ATR never changes, with or without a writable request',async()=>{
+  for(const writable of [false,true]) {
+    const atr=makeBootATR({writeProtected:true}),originalHash=hash(atr);
+    let machine;
+    try {machine=await bootDisk(atr,writable);}
+    catch(error) {
+      // Refusing the writable request outright is also acceptable.
+      assert.ok(writable,'a read-only mount of a protected image must boot');
+      assert.equal(hash(atr),originalHash);continue;
+    }
+    try {
+      untilEligible(machine,80);
+      const handle=machine.capturePlayState();
+      pressLeft(machine);
+      const disk=machine.captureDisk();
+      assert.equal(disk.writable,false,'protected image is not writable');
+      assert.equal(hash(disk.bytes),originalHash,'protected disk bytes unchanged');
+      machine.restorePlayState(handle);
+      assert.equal(hash(machine.captureDisk().bytes),originalHash);
+      assert.equal(hash(atr),originalHash);
+    }finally {machine.dispose();}
+  }
+});
+
+test('BASIC-enabled ATR boot refuses play state',async()=>{
+  const atr=makeBootATR(),originalHash=hash(atr);
+  const machine=await bootDisk(atr,true,{basicEnabled:true});
+  try {
+    // Well past the 80-frame window used when BASIC is off.
+    steps(machine,300);
     assert.equal(machine.playStateSupported,false);
     assert.throws(()=>machine.capturePlayState(),message(/not supported/));
+    assert.throws(()=>machine.restorePlayState({}),message(/not supported/));
+    assert.equal(hash(atr),originalHash);
   }finally {machine.dispose();}
 });

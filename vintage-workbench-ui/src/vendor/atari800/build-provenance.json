@@ -46,16 +46,47 @@
         "exact future PCM"
       ],
       "description": "Emitted only when exports.json declares the checkpoint exports used by normal wasm outputs. It is not a portable snapshot; the checkpoint is lost on reload and does not reproduce future PCM exactly. Debug outputs are unaffected and never claim it."
+    },
+    "mounted_checkpoint_overlay": {
+      "recorded": true,
+      "environment": {
+        "name": "A8_MOUNTED_SIO_PROBE",
+        "value": "1",
+        "default": "1"
+      },
+      "adapter": {
+        "name": "sio-checkpoint-probe.inc",
+        "bytes": 1315,
+        "sha256": "ab52a37312d39a759f914e52d284f982bb23772478d2b6d6c386ec99f977b6a5"
+      },
+      "relationship": {
+        "applied_overlay_to_build_source": true,
+        "pristine_upstream_archive_modified": false,
+        "build_source_identical_to_pristine_archive": false,
+        "note": "The overlay is applied to the build source after extraction. The patched scratch source is not the pristine upstream archive; upstream.source_archive and upstream_source_changes describe the archive input only."
+      },
+      "scope": "normal-runtime checkpoint verified on a single owned D1 ATR with BASIC disabled on ATR boot after 180 frames or around completed XEX landings",
+      "verified_fidelity": "Verified for a single owned D1 ATR in normal runtime: 103 rollback, 106 busy refusal, 105 backup recovery, and exact immediate pixels and disk bytes.",
+      "persistent": false,
+      "portable_snapshot": false,
+      "unsupported": [
+        "mid-SIO checkpoint",
+        "BASIC-enabled checkpoint",
+        "standalone BASIC",
+        "debug build",
+        "portable/general snapshot",
+        "exact future PCM"
+      ]
     }
   },
   "files": {
     "atari800.mjs": {
       "bytes": 71039,
-      "sha256": "20ece8727f4569b16415e9d9bfb2c03113f1ecac426fa1f3d1be83919490426e"
+      "sha256": "3f122459f036ddfab78524ed095056e76dfbe693e7da82452080bd4185ce2e67"
     },
     "atari800.wasm": {
-      "bytes": 317601,
-      "sha256": "60798fb8ba6318c3ced03b05a358e8d865d12dd5860b5a2cf58f0a89eb7908f1"
+      "bytes": 321375,
+      "sha256": "6a117b0ce1f18063d66e3ded7d8d75061b0ed6aa0f27daaef4ba827ff0ba43d6"
     },
     "config.h": {
       "bytes": 19855,
@@ -64,8 +95,8 @@
   },
   "adapter": {
     "bridge.c": {
-      "bytes": 17592,
-      "sha256": "93bdb92af8943325055bb58d4c24eb58c959009acada70edc05daa67e296e259"
+      "bytes": 33027,
+      "sha256": "515aad5cdda169bd9d02d38a577faf11d9a448730bb04d96478f14fbd93d6370"
     },
     "bridge.h": {
       "bytes": 2219,
@@ -76,8 +107,8 @@
       "sha256": "e2a9e1257d3d8b6ea4578465d65b9b980bc4bc96cc6b72d23f38c9447c8ecf3a"
     },
     "build.sh": {
-      "bytes": 5923,
-      "sha256": "e7250cbcad8b74b528953d53ffac9949ea467d8c773a5141f01d216281fe28f5"
+      "bytes": 7350,
+      "sha256": "348585a5bd78765e23149173866c19be039ae7afcd002637a43e82d619615a11"
     }
   },
   "disk_verification_sources": {
@@ -86,8 +117,8 @@
       "sha256": "2018c29c0e1f781095a6a4026888b6fe036bfcaccbab1aaeb0668ee459b89905"
     },
     "disk-test.mjs": {
-      "bytes": 12963,
-      "sha256": "c6aa55fb5151c4945eb904932a57c0b3b272bf8dcebb4221fe0df7d2a78ceef6"
+      "bytes": 25195,
+      "sha256": "03a8243530a37e200782c5605557c6a9923ee453351d8ffd1bc026f4ef011b69"
     },
     "disk-transaction-probe.c": {
       "bytes": 3033,

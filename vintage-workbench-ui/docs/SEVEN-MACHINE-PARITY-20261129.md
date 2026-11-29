@@ -558,3 +558,39 @@ Results below were supplied by the people who ran them and are recorded as repor
 - This does not establish full seven-machine parity. Other outstanding items are unchanged.
 
 **Added later: native VICE disk-write test.** 60 focused Node tests passed. A separate nonbundled native VICE test-only link wrote real sector bytes 0x5A then 0x33. A fresh staged portable restore returned exact 0x5A, a repeat worked, and the old working core and the caller original remained unchanged. This is not production Worker guest DOS, physical hardware or a new deploy.
+
+### 5.16 Follow-up verification: Atari 800 mounted-disk same-run Save/Restore
+
+Results below were supplied by the people who ran them and are recorded as reported. This edit did not rerun them. The §5.9 limit that disk-backed runtime saves are unverified, and the earlier statements that Atari 800 has no CPU/RAM state save, are kept as written. §5.16 supersedes only the disk-backed limit, for the normal mounted Atari scope below and only for the tested fixtures.
+
+**Scope.** One volatile current-run slot for the normal mounted Atari path.
+- One owned D1 ATR. The disk may be read-only, writable, or header protected.
+- An XEX may be loaded before or after the mount.
+- An ATR cold boot runs with BASIC off, after 180 frames.
+- Audio is flushed. Restore does not replay audio.
+
+**Not supported.**
+- BASIC-enabled boot.
+- Standalone BASIC.
+- Debug sessions.
+- A save taken mid-SIO.
+- Portable states.
+- Exact future PCM.
+
+**Verified results (reported).** Desktop at 1440 px and touch emulation at 390 px, on the tested fixtures only.
+- Immediate pixels after Restore matched exactly.
+- Restore stayed paused, and Resume continued from the saved state.
+- The real guest wrote to D1, and Restore rewound the disk to the saved bytes.
+- The shared IDE Save and Restore controls were visible and worked in both viewports.
+
+**Failure handling (reported).**
+- A recoverable failure, code 103, rolled back and left the session usable.
+- A refusal, code 106, left the existing slot in place.
+- A fatal failure, code 105, yielded the exact prior disk.
+
+**Limits.**
+- Exact results are claimed only for the tested fixtures. No general game or disk compatibility claim, and not all hardware diagnostics are claimed to pass.
+- The slot is not a portable save, not an exported ATR, and not an autosave. Disk bytes are not a source project.
+- The 390 px run is viewport and touch emulation, not a physical phone. No physical device claim.
+- No release, deploy or video is made or implied.
+- This does not establish full seven-machine parity. Other outstanding items are unchanged.

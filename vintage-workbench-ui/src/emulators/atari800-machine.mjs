@@ -23,9 +23,19 @@ export async function createAtari800Machine(program,{filename='PROGRAM.XEX',inpu
   const held=new Set();
   // Play state: one opaque identity, one native slot. Old cores lack the exports.
   const stateExports=['_a8_state_available','_a8_save_state','_a8_restore_state','_a8_clear_state'].every(name=>typeof module[name]==='function');
-  let playState=null,diskEverMounted=false;
+  let playState=null;
   const invalidatePlayState=()=>{playState=null;if(stateExports){try{module._a8_clear_state();}catch{/* Disposal and reset must still proceed. */}}};
-  const playStateEligible=()=>!disposed&&!debug&&stateExports&&media?.format==='xex'&&!diskEverMounted&&module._a8_state_available()===1;
+  // The wrapper only checks structure (not disposed, not debug, callback exports
+  // present). Native _a8_state_available() decides semantic eligibility (XEX, ATR
+  // or post-start mount, 180-frame readiness, BASIC off, kernel version) and is
+  // independent of transient serial busy. Native refusals reach the caller unhidden.
+  const structurallyEligible=()=>!disposed&&!debug&&stateExports;
+  const nativeEligible=()=>{try{return module._a8_state_available()===1;}catch{return false;}};
+  const playStateEligible=()=>structurallyEligible()&&nativeEligible();
+  // coreCode is the native integer. playSlotRetained tells the Worker whether
+  // the previous slot/handle is still valid after this failure.
+  const playFailure=(operation,coreCode,playSlotRetained)=>Object.assign(
+    new Error(`Atari800 play state ${operation} failed (core code ${coreCode}).`),{coreCode,playSlotRetained});
   const alive=()=>{if(disposed)throw new Error('Atari800 machine was disposed.');};
   const check=(value,operation)=>{if(value===105)throw new Error('Atari800 could not restore the previous D1 mount. Its disk bytes remain available: save or export them before restarting.');if(value!==0)throw new Error(`Atari800 ${operation} failed (core code ${value}).`);};
   const step=()=>check(module._a8_frame(),'frame execution');
@@ -146,8 +156,8 @@ export async function createAtari800Machine(program,{filename='PROGRAM.XEX',inpu
       if([writable,boot,basicEnabled].some(value=>typeof value!=='boolean'))throw new TypeError('Atari800 disk options must be booleans.');
       const media=parseAtari800Media(program,{format:'atr'}),pointer=module._malloc(media.bytes.length);
       if(!pointer)throw new Error('Atari800 could not allocate disk-image memory.');
-      // Any mount attempt permanently ends XEX-only play-state eligibility.
-      diskEverMounted=true;invalidatePlayState();
+      // A mount attempt invalidates the prior slot. A later supported session may save again.
+      invalidatePlayState();
       try {module.HEAPU8.set(media.bytes,range(pointer,media.bytes.length));check(module._a8_mount_atr(pointer,media.bytes.length,writable?1:0,boot?1:0,basicEnabled?1:0),'ATR mount');}
       finally{module._free(pointer);}
       held.clear();module._a8_release();
@@ -161,15 +171,24 @@ export async function createAtari800Machine(program,{filename='PROGRAM.XEX',inpu
       check(module._a8_reset(0),'warm reset');
       held.clear();
     },
-    ejectDisk(){alive();diskEverMounted=true;invalidatePlayState();check(module._a8_eject_disk(),'disk eject');},
-    /** True only for a non-debug, XEX-only machine with no disk ever mounted and a native core that reports eligibility. */
+    ejectDisk(){alive();invalidatePlayState();check(module._a8_eject_disk(),'disk eject');},
+    /** True when the machine is live, non-debug, has the callback exports and native _a8_state_available() reports 1. */
     get playStateSupported(){return playStateEligible();},
     /** Save into the native slot. Returns a frozen opaque identity; it carries no state bytes. */
     capturePlayState() {
       alive();
+      // Read-only check: it never clears the pending slot. Transient serial busy
+      // does not affect it, so a native 106 remains reachable below.
       if(!playStateEligible())throw new Error('Atari800 play state is not supported for this machine.');
       const result=module._a8_save_state();
-      if(result!==0){invalidatePlayState();throw new Error(`Atari800 play state capture failed (core code ${result}).`);}
+      if(result!==0) {
+        // A real 106 keeps the previous slot only when state_available still
+        // reports eligibility afterwards (native did not invalidate). Any other
+        // code, including 103 (slot replaced or inactive), invalidates.
+        const retained=result===106&&playState!==null&&nativeEligible();
+        if(!retained)invalidatePlayState();
+        throw playFailure('capture',result,retained);
+      }
       const handle=Object.freeze(Object.create(null));
       playState={handle,frames,startupFrames};
       return handle;
@@ -177,16 +196,29 @@ export async function createAtari800Machine(program,{filename='PROGRAM.XEX',inpu
     /** Restore the latest captured identity (repeatable). Does not clock a frame or produce audio. Returns {frames,rgba}. */
     restorePlayState(handle) {
       alive();
+      // Read-only check: unavailable native state is unsupported, but the slot is
+      // left alone. A stale handle on an eligible mount still reports "no longer available".
       if(!playStateEligible())throw new Error('Atari800 play state is not supported for this machine.');
       if(!playState||handle!==playState.handle)throw new Error('Atari800 play state is no longer available.');
       const saved=playState;
+      // Measured before native restore: a disk present now is recoverable afterwards.
+      const hadDisk=diskInfo()!==null;
       held.clear();
       const result=module._a8_restore_state();
-      if(result!==0){invalidatePlayState();throw new Error(`Atari800 play state restore failed (core code ${result}).`);}
+      if(result!==0) {
+        // Unexpected 103 and temporary 106 with a disk leave the old state and
+        // slot intact. 105 (CPU uncertain) and everything else drop the slot;
+        // for 105 the exact prior disk stays readable through captureDisk.
+        const retained=hadDisk&&(result===103||(result===106&&nativeEligible()));
+        module._a8_release();
+        if(!retained)invalidatePlayState();
+        throw playFailure('restore',result,retained);
+      }
       frames=saved.frames;startupFrames=saved.startupFrames;
       updateInput();
+      const disk=diskInfo();
       const {rgba}=captureFrame([]);
-      return {frames,rgba};
+      return {frames,rgba,disk};
     },
     frame(count=1) {
       if(debug)throw new Error('Use asynchronous frames for the Atari800 debugger.');
