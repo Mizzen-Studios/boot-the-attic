@@ -20,6 +20,17 @@ function validateDebug(sample,allowed,address){
   throw new Error('Invalid C64 debugger response.');
  return sample;
 }
+// Equal-length RGBA comparison; 32-bit words when both views are aligned, bytes otherwise.
+function sameRgba(a, b) {
+  if (a.length !== b.length) return false;
+  if (a.length % 4 === 0 && a.byteOffset % 4 === 0 && b.byteOffset % 4 === 0) {
+    const x = new Uint32Array(a.buffer, a.byteOffset, a.length / 4), y = new Uint32Array(b.buffer, b.byteOffset, b.length / 4);
+    for (let i = 0; i < x.length; i++) if (x[i] !== y[i]) return false;
+    return true;
+  }
+  for (let i = 0; i < a.length; i++) if (a[i] !== b[i]) return false;
+  return true;
+}
 export function createBrowserC64Adapter({onFrame = () => {}, onStatus = () => {}, onOutput = () => {},
   workerFactory = () => new Worker(new URL('./browser-c64-worker.js', import.meta.url), {type: 'module'}),
   audioFactory = () => createC64Audio(),
@@ -157,11 +168,11 @@ export function createBrowserC64Adapter({onFrame = () => {}, onStatus = () => {}
         const w=message.width??status.width,h=message.height??status.height,rate=message.frameRate??status.frameRate;
         if(!Number.isInteger(w)||!Number.isInteger(h)||w<1||h<1||w>1024||h>768||!Number.isFinite(rate)||rate<40||rate>70)throw new Error('Invalid C64 frame geometry.');
         if(engine==='chips'&&(w!==WIDTH||h!==HEIGHT))throw new Error('Invalid C64 homebrew frame geometry.');
-        if(w!==resource.canvas.width||h!==resource.canvas.height){resource.canvas.width=w;resource.canvas.height=h;resource.image=resource.context.createImageData(w,h);}
+        if(w!==resource.canvas.width||h!==resource.canvas.height){resource.canvas.width=w;resource.canvas.height=h;resource.image=resource.context.createImageData(w,h);resource.shown=false;}
         status.width=w;status.height=h;status.frameRate=rate;
       };
       const worker = workerFactory();
-      resource = {worker, canvas, context, image, playToken: 0};
+      resource = {worker, canvas, context, image, playToken: 0, shown: false};
       const ready = new Promise((resolve, reject) => { pendingStart = {resolve, reject}; });
       // Observe synchronous postMessage failures as well as asynchronous startup.
       ready.catch(() => {});
@@ -189,7 +200,8 @@ export function createBrowserC64Adapter({onFrame = () => {}, onStatus = () => {}
             if(debug&&!status.debugSupported)throw new Error('C64 debug core did not start.');
             if(status.debugSupported)status.debug=validateDebug(message.debug,['breakpoint'],debugAddress);
             if(message.playStateSupported!==undefined&&typeof message.playStateSupported!=='boolean')throw new Error('Invalid C64 play state support flag.');
-            if(status.debugSupported&&message.playStateSupported===true){status.playStateSupported=true;status.playStateBusy=false;}
+            // Debug sessions require the debugger; regular sessions use the worker's declaration alone.
+            if(message.playStateSupported===true){status.playStateSupported=true;status.playStateBusy=false;}
             status.stateSupported=engine==='chips'?!status.debugSupported:message.stateSupported===true;status.diskWritableSupported=message.diskWritableSupported===true;
             if(message.disk){if(engine!=='vice'||typeof message.disk.writable!=='boolean'||typeof message.disk.name!=='string')throw new Error('Invalid C64 disk status.');status.disk={...message.disk};}
             status.firmware=message.firmware || (firmware?'user':'replacement'); status.launch=message.launch || launch;
@@ -197,7 +209,7 @@ export function createBrowserC64Adapter({onFrame = () => {}, onStatus = () => {}
             if (token !== generation || !['running','paused'].includes(status.state)) return;
             safe(onOutput, engine==='vice'?`${filename||'Local firmware'}: running locally in source-built VICE x64sc (${status.region.toUpperCase()}, user-provided firmware, audio muted). ${saved?'State restored, paused.':status.disk?.writable?'D64 writes use a temporary copy. Finish guest saves, then explicitly download the disk or state.':'Media is read-only.'} ${extracted?`T64 entry ${extracted.entry.index+1} loaded through the PRG path; original archive unchanged. Snapshots preserve the loaded machine, not tape-device state.`:status.stateSupported?'VICE snapshots are available.':'Snapshots for this media are unsupported.'} Stop discards unsaved progress.`:`${filename || (bytes ? 'PROGRAM.PRG' : 'Replacement firmware')}: running locally in chips WASM (PAL C64, ${firmware?'user-provided firmware':'MEGA65 Open ROMs'}, audio muted). ${saved?'State restored, paused.':status.launch==='load'?'PRG loaded into RAM; choose keyboard mode to enter RUN or SYS.':''}`);
             if(token!==generation || !resource || !['running','paused'].includes(status.state))return;
-            if((saved||status.debugSupported) && message.rgba!==undefined)safe(onFrame,resource.canvas);
+            if((saved||status.debugSupported) && message.rgba!==undefined){const shownResource=resource;safe(onFrame,shownResource.canvas);if(token===generation&&resource===shownResource)shownResource.shown=true;}
             schedule(token);
           } else if (message?.type === 'playStateCaptured' || message?.type === 'playStateRestored' || message?.type === 'playStateError') {
             if (Number.isSafeInteger(message.id) && retiredPlayIds.has(message.id)) return;
@@ -206,34 +218,71 @@ export function createBrowserC64Adapter({onFrame = () => {}, onStatus = () => {}
               throw new Error('Unexpected C64 play state response.');
             if (message.type === 'playStateError') {
               const reason = String(message.error || 'C64 play state operation failed.').slice(0, 300);
-              // A failed restore may leave machine and screen out of step: stop rather than allow resume.
-              if (op.kind === 'restore') throw new Error(`C64 play state restore failed; the runtime was stopped. ${reason}`);
-              playSlot = null;
+              // A failed debug restore may leave machine and screen out of step: stop rather than allow resume.
+              if (op.kind === 'restore' && status.debugSupported) throw new Error(`C64 play state restore failed; the runtime was stopped. ${reason}`);
+              // The regular worker keeps its previous slot on a failed capture or restore, so the adapter
+              // keeps it too. Debug sessions clear the slot on every error. A failed regular restore
+              // leaves the Worker and the paused screen untouched.
+              if (status.debugSupported) playSlot = null;
               settlePlay(new Error(reason)); update('paused'); return;
             }
             if (message.type !== (op.kind === 'capture' ? 'playStateCaptured' : 'playStateRestored')) throw new Error('Invalid C64 play state response type.');
-            if (!status.playStateSupported || !status.debugSupported || !Number.isSafeInteger(message.token) || message.token < 1 ||
+            if (!status.playStateSupported || !Number.isSafeInteger(message.token) || message.token < 1 ||
                 !Number.isSafeInteger(message.frames) || message.frames < 0 || message.frames !== op.frames)
               throw new Error('Invalid C64 play state response.');
-            const sample = validateDebug(message.debug, ['inspect'], op.address);
-            if (sample.atInstruction !== true) throw new Error('Invalid C64 play state debugger sample.');
+            // Debug sessions need a debugger sample; regular sessions accept none but validate one if present.
+            let sample = null;
+            if (status.debugSupported) {
+              sample = validateDebug(message.debug, ['inspect'], op.address);
+              if (sample.atInstruction !== true) throw new Error('Invalid C64 play state debugger sample.');
+            } else if (message.debug !== undefined) validateDebug(message.debug, ['inspect'], op.address);
             if (!(message.rgba instanceof Uint8ClampedArray) || message.rgba.length !== resource.canvas.width * resource.canvas.height * 4)
               throw new Error('Invalid C64 play state RGBA frame buffer.');
+            // The worker re-applies current input preferences itself. Optional metadata must agree with the adapter.
+            if (message.inputMode !== undefined && validateC64InputMode(message.inputMode) !== status.inputMode)
+              throw new Error('C64 play state response input mode disagrees with the adapter.');
+            if (message.joystickPort !== undefined && validateC64JoystickPort(message.joystickPort) !== status.joystickPort)
+              throw new Error('C64 play state response joystick port disagrees with the adapter.');
+            if (message.disk !== undefined) {
+              const d = message.disk;
+              if (d === null) {
+                if (status.disk !== null) throw new Error('C64 play state response disk metadata disagrees with the adapter.');
+              } else if (!d || typeof d.writable !== 'boolean' || typeof d.name !== 'string' || !status.disk ||
+                  d.name !== status.disk.name || d.writable !== status.disk.writable)
+                throw new Error('C64 play state response disk metadata disagrees with the adapter.');
+            }
             if (op.kind === 'capture') {
               if (status.frames !== op.frames) throw new Error('C64 play state capture lost frame synchronization.');
               if (message.token <= resource.playToken) throw new Error('C64 reused a previous play state token.');
+              // A regular capture must match the settled frame already on screen.
+              // With no frame shown yet (paused at zero frames), the saved image is shown once, silently.
+              let paint = false;
+              if (!status.debugSupported) {
+                if (resource.shown) {
+                  if (!sameRgba(resource.image.data, message.rgba)) throw new Error('C64 play state capture does not match the displayed frame.');
+                } else if (op.frames === 0) paint = true;
+                else throw new Error('C64 play state capture has no displayed frame to verify.');
+              }
               resource.playToken = message.token;
               const handle = Object.freeze(Object.create(null));
               const record = {generation: token, owner: resource, token: message.token, frames: message.frames};
               playHandles.set(handle, record); playSlot = record;
-              settlePlay(null, handle); update('paused'); return;
+              const current = resource;
+              if (paint) { current.image.data.set(message.rgba); current.context.putImageData(current.image, 0, 0); current.shown = true; }
+              settlePlay(null, handle); update('paused');
+              if (paint && token === generation && resource === current) {
+                safe(onFrame, current.canvas);
+                if (token === generation && resource === current && status.state === 'paused') update('paused');
+              }
+              return;
             }
             if (message.token !== op.record.token || op.record !== playSlot) throw new Error('C64 restored an unexpected play state.');
             const current = resource;
             current.audio?.silence(); held.clear();
             current.image.data.set(message.rgba);
-            current.context.putImageData(current.image, 0, 0);
-            status.frames = message.frames; status.debug = sample; status.debugBusy = false; lastTime = null; debt = 0;
+            current.context.putImageData(current.image, 0, 0); current.shown = true;
+            status.frames = message.frames; lastTime = null; debt = 0;
+            if (status.debugSupported) { status.debug = sample; status.debugBusy = false; }
             settlePlay(null, true);
             safe(onFrame, current.canvas);
             // onFrame may synchronously Stop or restart; never touch newer state.
@@ -267,12 +316,15 @@ export function createBrowserC64Adapter({onFrame = () => {}, onStatus = () => {}
               release();resource.audio?.silence();update('paused');
             }
             if(token!==generation||!resource)return;
-            if (status.state === 'running' || sample) {
-              if (!sample && !status.muted && message.audio) resource.audio?.play(message.audio, message.sampleRate);
+            // A regular play state session paints the final in-flight frame after Pause, silently.
+            const settledPause = !sample && status.state === 'paused' && status.playStateSupported === true && !status.debugSupported;
+            if (status.state === 'running' || sample || settledPause) {
+              if (!sample && !settledPause && !status.muted && message.audio) resource.audio?.play(message.audio, message.sampleRate);
               resource.image.data.set(message.rgba);
-              resource.context.putImageData(resource.image, 0, 0);
+              resource.context.putImageData(resource.image, 0, 0); resource.shown = true;
               safe(onFrame, resource.canvas);
               if (token === generation && status.state === 'running') safe(onStatus, publicStatus());
+              else if (settledPause && token === generation && resource && status.state === 'paused' && pendingFrame === null) update('paused');
             }
             if(token!==generation||!resource)return;
             if(!sample&&status.state==='paused'&&status.debugBusy)debugRequest('pause');
@@ -322,19 +374,22 @@ export function createBrowserC64Adapter({onFrame = () => {}, onStatus = () => {}
   }
   function startPlay(kind, handle) {
     const current = resource, token = generation;
-    if (!current || !status.playStateSupported || !status.debugSupported || status.state !== 'paused')
-      return Promise.reject(new Error('C64 play state needs a paused source debugger session that supports it.'));
+    let record, frames;
+    // Handle ownership is checked first so a stale handle is always reported as invalid.
+    if (kind === 'restore') {
+      record = handle && typeof handle === 'object' ? playHandles.get(handle) : undefined;
+      if (!record || !current || record !== playSlot || record.generation !== token || record.owner !== current)
+        return Promise.reject(new Error('C64 play state handle is not valid for this session.'));
+    }
+    if (!current || !status.playStateSupported || status.state !== 'paused')
+      return Promise.reject(new Error('C64 play state needs a paused session that supports it.'));
     if (pendingFrame || pendingDebug || pendingPlay || pendingState || pendingStart || status.debugBusy)
       return Promise.reject(new Error('C64 is busy; wait for the pending frame, debugger or capture request to finish.'));
-    let record, frames;
     if (kind === 'capture') {
-      if (!(status.debug?.atInstruction === true) || !Number.isSafeInteger(status.frames) || status.frames < 0)
+      if ((status.debugSupported && status.debug?.atInstruction !== true) || !Number.isSafeInteger(status.frames) || status.frames < 0)
         return Promise.reject(new Error('C64 has not stopped at an instruction boundary yet.'));
       frames = status.frames;
     } else {
-      record = handle && typeof handle === 'object' ? playHandles.get(handle) : undefined;
-      if (!record || record !== playSlot || record.generation !== token || record.owner !== current)
-        return Promise.reject(new Error('C64 play state handle is not valid for this session.'));
       frames = record.frames;
     }
     const address = debugAddress;
@@ -343,12 +398,15 @@ export function createBrowserC64Adapter({onFrame = () => {}, onStatus = () => {}
       const timeout = setTimer(() => {
         if (generation !== token || resource !== current || pendingPlay?.id !== id) return;
         if (kind === 'restore') { fail(new Error('C64 play state restore timed out; the runtime was stopped.')); return; }
-        // A lost capture leaves the worker slot unknown: drop the saved state and stay paused.
+        // A lost capture leaves the worker slot unknown: drop the ambiguous saved state and stay paused.
         playSlot = null;
         settlePlay(new Error('C64 play state capture timed out.'));
         update('paused');
       }, PLAY_TIMEOUT_MS);
       pendingPlay = {id, kind, frames, address, record, owner: current, resolve, reject, timer: timeout};
+      // Debug captures are provisional: the previous handle is invalid from here on. A regular worker keeps
+      // its previous slot until the new capture succeeds.
+      if (kind === 'capture' && status.debugSupported) playSlot = null;
       try {
         release();
         current.worker.postMessage(kind === 'capture' ? {type: 'capturePlayState', id, address} : {type: 'restorePlayState', id, token: record.token, address});

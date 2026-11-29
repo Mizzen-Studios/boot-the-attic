@@ -197,6 +197,109 @@ test('restored startup output that starts a newer session cannot publish a stale
   assert.equal(h.adapter.status.state,'loading');assert.equal(drawn,0);h.workers[1].ready();await replacement;assert.equal(h.adapter.status.state,'running');await h.adapter.stop();
 });
 
+// Controlled synthetic Worker regression for regular (non-debug) chips and VICE Play State.
+// Responses are scripted; no CPU, WASM or firmware executes. Not evidence of real-core behavior.
+const REGULAR_ENGINES = {
+  chips: () => ({engine: 'chips', program: fixture(), filename: 'PROGRAM.PRG'}),
+  // Assumed synthetic firmware shape; sizes are the usual C64 ROM sizes.
+  vice: () => ({engine: 'vice', firmware: {kernal: new Uint8Array(8192), basic: new Uint8Array(8192), chargen: new Uint8Array(4096)}}),
+};
+const rgba = value => new Uint8ClampedArray(426496).fill(value);
+async function regularSession(engine, options = {}) {
+  const audio = {played: 0};
+  const h = harness({audioFactory: () => ({resume: async () => {}, play: () => audio.played++, silence() {}, dispose() {}}), ...options});
+  const pending = h.adapter.start(REGULAR_ENGINES[engine]()); const w = h.workers.at(-1);
+  w.emit({type: 'ready', frames: 0, playStateSupported: true, stateSupported: true}); await pending;
+  assert.equal(h.adapter.status.state, 'running'); assert.equal(h.adapter.status.playStateSupported, true);
+  const last = type => w.messages.findLast(m => m.type === type);
+  const count = type => w.messages.filter(m => m.type === type).length;
+  let time = 0;
+  const step = () => { time += 25; h.step(time); return last('frame'); };
+  const frame = (value, message = last('frame')) => w.emit({type: 'frame', id: message.id, frames: h.adapter.status.frames + message.count,
+    rgba: rgba(value), audio: new Float32Array(882), sampleRate: 44100});
+  return {h, w, audio, last, count, step, frame};
+}
+for (const engine of Object.keys(REGULAR_ENGINES)) {
+  test(`regular ${engine} Play State: FIFO frames, paused settle, exact restore, delay and repeat`, async () => {
+    const {h, w, audio, last, count, step, frame} = await regularSession(engine);
+    await h.adapter.setMuted(false);
+    // Frame 1 paints 0x42 while running.
+    frame(0x42, step()); assert.equal(h.pixels[0], 0x42); assert.equal(h.frameCalls, 1); assert.equal(audio.played, 1);
+    // Frame 2 is enqueued, then Pause, then a Play State capture is attempted while the frame is pending.
+    const frame2 = step(); assert.equal(frame2.id, 2); h.adapter.pause(true); assert.equal(h.adapter.status.state, 'paused');
+    await assert.rejects(h.adapter.capturePlayState()); assert.equal(count('capturePlayState'), 0);
+    // The response paints exactly once, silently, and schedules nothing while paused.
+    const calls = h.frameCalls, playedBeforePaint = audio.played; frame(0xbd, frame2);
+    assert.equal(h.adapter.status.state, 'paused'); assert.equal(h.adapter.status.frames, 2);
+    assert.equal(h.frameCalls, calls + 1); assert.equal(h.pixels[0], 0xbd); assert.equal(audio.played, playedBeforePaint); assert.equal(h.queued.size, 0);
+    // Capture settles from the paused frame 2; the token comes from the worker response, without a debug sample.
+    const capturing = h.adapter.capturePlayState(); const capture = last('capturePlayState');
+    assert.equal(typeof capture.id, 'number'); assert.equal(Object.hasOwn(capture, 'debug'), false);
+    w.emit({type: 'playStateCaptured', id: capture.id, token: 41, frames: 2, rgba: rgba(0xbd)});
+    const handle = await capturing; assert.equal(typeof handle, 'object'); assert.equal(h.adapter.status.state, 'paused');
+    assert.equal(h.pixels[0], 0xbd);
+    const change = value => { h.adapter.pause(false); frame(value, step()); h.adapter.pause(true); };
+    change(0x11); assert.equal(h.pixels[0], 0x11); assert.equal(h.adapter.status.frames, 3);
+    // Restore, delayed: nothing paints or resumes until the response, and overlapping operations are refused.
+    const playedBeforeRestore = audio.played;
+    const restoring = h.adapter.restorePlayState(handle); const restore = last('restorePlayState');
+    assert.equal(restore.token, 41); assert.equal(Object.hasOwn(restore, 'debug'), false);
+    await assert.rejects(h.adapter.restorePlayState(handle)); await assert.rejects(h.adapter.captureState());
+    h.adapter.pause(false); assert.equal(h.adapter.status.state, 'paused'); assert.equal(h.pixels[0], 0x11);
+    const restored = h.frameCalls;
+    w.emit({type: 'playStateRestored', id: restore.id, token: 41, frames: 2, rgba: rgba(0xbd)});
+    assert.equal(await restoring, true); assert.equal(h.pixels[0], 0xbd); assert.equal(h.adapter.status.frames, 2);
+    assert.equal(h.frameCalls, restored + 1); assert.equal(h.adapter.status.state, 'paused'); assert.equal(h.queued.size, 0);
+    assert.equal(audio.played, playedBeforeRestore);
+    // A duplicate response with a retired id is ignored.
+    w.emit({type: 'playStateRestored', id: restore.id, token: 41, frames: 2, rgba: rgba(0x77)});
+    assert.equal(h.adapter.status.state, 'paused'); assert.equal(h.pixels[0], 0xbd); assert.equal(w.terminated, false);
+    // Repeat: change again, then restore the same saved image.
+    change(0x22); assert.equal(h.pixels[0], 0x22); assert.equal(h.adapter.status.frames, 3);
+    const playedBeforeSecondRestore = audio.played;
+    const again = h.adapter.restorePlayState(handle); const second = last('restorePlayState');
+    assert.equal(second.token, 41); assert.notEqual(second.id, restore.id);
+    w.emit({type: 'playStateRestored', id: second.id, token: 41, frames: 2, rgba: rgba(0xbd)});
+    assert.equal(await again, true); assert.equal(h.pixels[0], 0xbd); assert.equal(h.adapter.status.frames, 2);
+    assert.equal(audio.played, playedBeforeSecondRestore); await h.adapter.stop();
+  });
+  test(`regular ${engine} Play State candidate failures retain the old runtime and saved slot`, async () => {
+    const {h, w, last, step, frame} = await regularSession(engine);
+    frame(0x42, step()); h.adapter.pause(true);
+    const first = h.adapter.capturePlayState(); const capture = last('capturePlayState');
+    w.emit({type: 'playStateCaptured', id: capture.id, token: 5, frames: 1, rgba: rgba(0x42)}); const handle = await first;
+    // Failed candidate capture: error rejects, runtime stays paused and alive, old slot stays valid.
+    const failed = h.adapter.capturePlayState(), rejected = assert.rejects(failed, /candidate capture failed/);
+    w.emit({type: 'playStateError', id: last('capturePlayState').id, error: 'candidate capture failed'}); await rejected;
+    assert.equal(h.adapter.status.state, 'paused'); assert.equal(w.terminated, false);
+    // Failed restore: same retention, no stop, and no paint.
+    const painted = h.frameCalls, pixel = h.pixels[0];
+    const bad = h.adapter.restorePlayState(handle), badRejected = assert.rejects(bad, /candidate restore failed/);
+    w.emit({type: 'playStateError', id: last('restorePlayState').id, error: 'candidate restore failed'}); await badRejected;
+    assert.equal(h.adapter.status.state, 'paused'); assert.equal(w.terminated, false);
+    assert.equal(h.frameCalls, painted); assert.equal(h.pixels[0], pixel);
+    const retry = h.adapter.restorePlayState(handle); const message = last('restorePlayState'); assert.equal(message.token, 5);
+    w.emit({type: 'playStateRestored', id: message.id, token: 5, frames: 1, rgba: rgba(0x42)});
+    assert.equal(await retry, true); await h.adapter.stop();
+  });
+  for (const invalidation of ['stop', 'start']) {
+    test(`regular ${engine} Play State handle is invalid after natural ${invalidation}`, async () => {
+      const {h, w, last, step, frame} = await regularSession(engine);
+      frame(0x42, step()); h.adapter.pause(true);
+      const capturing = h.adapter.capturePlayState(); const capture = last('capturePlayState');
+      w.emit({type: 'playStateCaptured', id: capture.id, token: 9, frames: 1, rgba: rgba(0x42)}); const handle = await capturing;
+      if (invalidation === 'stop') await h.adapter.stop();
+      else { const next = h.adapter.start(REGULAR_ENGINES[engine]()); h.workers.at(-1).emit({type: 'ready', frames: 0, playStateSupported: true, stateSupported: true}); await next; h.adapter.pause(true); }
+      const sent = h.workers.reduce((n, worker) => n + worker.messages.filter(m => m.type === 'restorePlayState').length, 0);
+      await assert.rejects(h.adapter.restorePlayState(handle));
+      assert.equal(h.workers.reduce((n, worker) => n + worker.messages.filter(m => m.type === 'restorePlayState').length, 0), sent);
+      // Late responses from the old worker are ignored.
+      w.onmessage?.({data: {type: 'playStateRestored', id: capture.id + 1, token: 9, frames: 1, rgba: rgba(1)}});
+      await h.adapter.stop();
+    });
+  }
+}
+
 test('capture errors and timeout retain paused core, late response clears lock, stop still cancels',async()=>{
  const h=harness();await h.start();const w=h.workers[0];h.adapter.pause(true);
  const first=h.adapter.captureState(),reject=assert.rejects(first,/taking too long/);h.timeout();await reject;

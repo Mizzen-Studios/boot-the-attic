@@ -521,3 +521,40 @@ Results below were supplied by the people who ran them and are recorded as repor
 - No 3D room claim.
 - No public release, deploy or video is made or implied.
 - This does not establish full seven-machine parity. Other outstanding items are unchanged.
+
+### 5.15 Follow-up verification: regular C64 same-run shared pause Save/Restore (chips and VICE)
+
+Results below were supplied by the people who ran them and are recorded as reported. This edit did not rerun them. The earlier statements that C64 state is portable-file only, and that the shared controls do not cover regular C64 runs (§1f, §5.4 to §5.14), are kept as written. §5.15 supersedes only the missing shared pause Save/Restore for regular C64, for the scope below.
+
+**Scope.**
+- Regular (non-debug) local C64 runs on the chips runtime and on the supported VICE runtime.
+- The shared Save and Restore controls work while paused. The slot is the latest save of the same run only.
+- VICE covers supported firmware and PRG sessions, including selected T64 entries and D64 sessions only.
+- The existing portable `.slc64` and `.slvice` state formats and their validation are unchanged.
+
+**Frame and settle behaviour.**
+- A FIFO frame that arrives after Pause is painted silently as the final frame, and Save settles after it.
+- An injected regular-run failure preserves the current paused runtime and the current slot.
+- Repeated Restore works.
+- Stop or a restart makes the slot stale.
+
+**Flat IDE flow, actual Chrome (chips).** Desktop at 1440 px and touch emulation at 390 px. Steps: Build, pause, shared Save, resume and pause again, Restore (still paused), then Stop, which invalidated the slot. The editor source was unchanged.
+
+**Actual browser adapter.** Run on chips PAL and on VICE NTSC, at both widths.
+- Native joystick input changed the frame.
+- Restore painted the exact saved pixels and counters.
+- The session continued from the saved state, and a repeated restore matched again.
+
+**Real production Worker.** Verified:
+- An actual 6510 frame and deterministic keyboard continuation.
+- Input settings.
+- Exact isolated D64 bytes and policy, read-only or writable, using the original inert drive fixture. This is not an actual guest disk-write test.
+
+**Limits.**
+- One volatile current-run slot. It is not a portable file, and nothing is imported or exported.
+- The 390 px runs are viewport and touch emulation, not a physical phone. No physical hardware claim.
+- No production binary changes.
+- No public release, deploy or video is made or implied.
+- This does not establish full seven-machine parity. Other outstanding items are unchanged.
+
+**Added later: native VICE disk-write test.** 60 focused Node tests passed. A separate nonbundled native VICE test-only link wrote real sector bytes 0x5A then 0x33. A fresh staged portable restore returned exact 0x5A, a repeat worked, and the old working core and the caller original remained unchanged. This is not production Worker guest DOS, physical hardware or a new deploy.

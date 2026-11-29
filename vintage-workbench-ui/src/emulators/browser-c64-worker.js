@@ -1,7 +1,27 @@
 // Disposable worker owns every CPU cycle. Adapter bounds batches and watchdogs.
-import {createC64Core} from './c64-core.mjs';
+import {createC64Core, C64_WIDTH, C64_HEIGHT} from './c64-core.mjs';
 import {createC64ViceCore} from './c64-vice-core.mjs';
 let core = null;
+// Regular (non-debug) checkpoints reuse portable saveState bytes. The slot holds one
+// latest state plus the pixels captured with it. runContext keeps the engine and the
+// original firmware needed to build a fresh candidate core. It never holds program or media.
+let runContext = null;
+const cloneFirmware = firmware => firmware ? Object.fromEntries(Object.entries(firmware).map(([name, bytes]) => [name, bytes instanceof Uint8Array ? bytes.slice() : bytes])) : firmware;
+const isDebugCore = c => c?.status?.debugSupported === true;
+const regularPlaySupported = c => {
+  if (!c || isDebugCore(c) || typeof c.saveState !== 'function' || typeof c.screen !== 'function') return false;
+  return c.status.engine === 'vice' ? c.status.stateSupported === true : true;
+};
+const pictureSize = status => {
+  const width = Number.isInteger(status.width) ? status.width : C64_WIDTH;
+  const height = Number.isInteger(status.height) ? status.height : C64_HEIGHT;
+  return {width, height};
+};
+const sameBytes = (a, b) => {
+  if (a.length !== b.length) return false;
+  for (let i = 0; i < a.length; i++) if (a[i] !== b[i]) return false;
+  return true;
+};
 let queue = Promise.resolve();
 // Latest play state slot for the loaded core only. Tokens increase monotonically per worker.
 let playSlot = null, playToken = 0;
@@ -9,7 +29,65 @@ const rgbaOk = value => value instanceof Uint8ClampedArray;
 function playFailure(message, error) {
   self.postMessage({type: 'playStateError', id: message.id, error: String(error?.message || error).slice(0, 300)});
 }
-function playStateCommand(message) {
+// Regular failures are nonfatal. A failed capture keeps the previous slot. A failed
+// restore keeps the current core, its token and the slot, and disposes only the candidate.
+async function regularPlayStateCommand(message) {
+  const capture = message.type === 'capturePlayState';
+  let candidate = null;
+  try {
+    if (!regularPlaySupported(core) || !runContext) throw new Error('C64 play state is not supported by this core.');
+    if (capture) {
+      core.releaseKeys();
+      const status = core.status, {width, height} = pictureSize(status);
+      const rgba = core.screen();
+      const bytes = await core.saveState();
+      if (!(bytes instanceof Uint8Array) || bytes.length < 1) throw new Error('C64 core returned an invalid state.');
+      if (!rgbaOk(rgba) || rgba.length !== width * height * 4) throw new Error('C64 core returned an invalid play state frame.');
+      if (!Number.isInteger(status.frames) || status.frames < 0) throw new Error('C64 core returned invalid frame count.');
+      const token = ++playToken;
+      playSlot = {token, regular: true, run: runContext, bytes: bytes.slice(), rgba: rgba.slice(), frames: status.frames, width, height};
+      const out = playSlot.rgba.slice();
+      self.postMessage({type: 'playStateCaptured', id: message.id, token, frames: status.frames, rgba: out}, [out.buffer]);
+      return;
+    }
+    const slot = playSlot;
+    if (!slot || !slot.regular || slot.run !== runContext || message.token !== slot.token) throw new Error('C64 play state token is not the latest saved state.');
+    const ctx = runContext, current = core.status;
+    candidate = await (ctx.engine === 'vice' ? createC64ViceCore : createC64Core)(undefined, {
+      engine: ctx.engine, region: ctx.region, filename: ctx.filename, firmware: cloneFirmware(ctx.firmware),
+      state: slot.bytes.slice(), debug: false, diskWritable: false,
+    });
+    const status = candidate.status;
+    if (status.frames !== slot.frames) throw new Error('Restored C64 frame count does not match the saved state.');
+    const size = pictureSize(status);
+    if (size.width !== slot.width || size.height !== slot.height) throw new Error('Restored C64 picture size does not match the saved state.');
+    const pixels = candidate.screen();
+    if (!rgbaOk(pixels) || pixels.length !== slot.width * slot.height * 4) throw new Error('Restored C64 picture is invalid.');
+    // VICE returns the exact captured picture from the state. The chips core keeps its
+    // framebuffer outside the state, so its captured pixels are the authority.
+    if (ctx.engine === 'vice' && !sameBytes(pixels, slot.rgba)) throw new Error('Restored C64 picture does not match the saved state.');
+    // Keep the host's active input preferences instead of the ones stored in the state.
+    if (status.inputMode !== current.inputMode) candidate.setInputMode(current.inputMode);
+    if (status.joystickPort !== current.joystickPort) candidate.setJoystickPort(current.joystickPort);
+    const final = candidate.status;
+    if (final.inputMode !== current.inputMode || final.joystickPort !== current.joystickPort) throw new Error('Restored C64 input settings could not be applied.');
+    const out = slot.rgba.slice();
+    const meta = {inputMode: final.inputMode, joystickPort: final.joystickPort};
+    if (ctx.engine === 'vice') { meta.disk = final.disk; meta.diskReadOnly = final.diskReadOnly; }
+    const old = core;
+    core = candidate; candidate = null; // Atomic swap; the slot and token stay as they were.
+    try { old.dispose(); } catch { /* The replacement is already active. */ }
+    self.postMessage({type: 'playStateRestored', id: message.id, token: slot.token, frames: slot.frames, rgba: out, ...meta}, [out.buffer]);
+  } catch (error) {
+    try { candidate?.dispose(); } catch { /* Only the candidate is discarded. */ }
+    playFailure(message, error);
+  }
+}
+async function playStateCommand(message) {
+  if (core && !isDebugCore(core)) return regularPlayStateCommand(message);
+  return debugPlayStateCommand(message);
+}
+function debugPlayStateCommand(message) {
   const capture = message.type === 'capturePlayState';
   try {
     if (!core || core.status.playStateSupported !== true || typeof core.capturePlayState !== 'function' || typeof core.restorePlayState !== 'function')
@@ -38,14 +116,17 @@ self.onmessage = event => { queue = queue.then(async () => {
   try {
     if (!message || typeof message !== 'object') throw new Error('Invalid C64 worker message.');
     if (message.type === 'load') {
-      playSlot = null; core?.dispose(); core = await (message.engine==='vice'?createC64ViceCore:createC64Core)(message.program, {engine:message.engine,region:message.region,filename:message.filename,inputMode: message.inputMode, joystickPort: message.joystickPort, firmware:message.firmware, launch:message.launch, entryAddress:message.entryAddress, state:message.state,debug:message.debug===true,diskWritable:message.diskWritable,t64EntryIndex:message.t64EntryIndex});
-      const rgba=core.screen();self.postMessage({type: 'ready', ...core.status, rgba},[rgba.buffer]);
+      playSlot = null; runContext = null; core?.dispose(); core = await (message.engine==='vice'?createC64ViceCore:createC64Core)(message.program, {engine:message.engine,region:message.region,filename:message.filename,inputMode: message.inputMode, joystickPort: message.joystickPort, firmware:message.firmware, launch:message.launch, entryAddress:message.entryAddress, state:message.state,debug:message.debug===true,diskWritable:message.diskWritable,t64EntryIndex:message.t64EntryIndex});
+      runContext = {engine: message.engine === 'vice' ? 'vice' : 'chips', region: message.region, filename: message.filename, firmware: cloneFirmware(message.firmware)};
+      const rgba=core.screen();
+      const playStateSupported = isDebugCore(core) ? core.status.playStateSupported : regularPlaySupported(core);
+      self.postMessage({type: 'ready', ...core.status, playStateSupported, rgba},[rgba.buffer]);
     } else if (message.type === 'frame') {
       if (!core) throw new Error('C64 PRG has not been loaded.');
       const result = core.frame(message.count,message.breakpoints,message.address);
       self.postMessage({type: 'frame', id: message.id, ...result}, [result.rgba.buffer, result.audio.buffer]);
     } else if (message.type === 'capturePlayState' || message.type === 'restorePlayState') {
-      playStateCommand(message);
+      await playStateCommand(message);
     } else if(message.type==='debug'){
       if(!core?.status.debugSupported)throw new Error('C64 debugger is not running.');
       self.postMessage({type:'debug',id:message.id,...core.debugCommand(message.mode,message.address)});
