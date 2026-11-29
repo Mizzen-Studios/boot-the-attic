@@ -221,8 +221,10 @@
 </details><details id="liveAtari800Debug" open hidden><summary>Atari 800 debugger</summary>
 <p id="atari800DebugState" role="status"></p>
 <div class="kiro-actions"><button id="atari800DebugStep" type="button" data-debug-icon="into" aria-label="Step CPU instruction" disabled>Step instruction</button>
+<button id="atari800DebugOver" type="button" data-debug-icon="over" aria-label="Step over (F10)" title="Step over (F10)" aria-keyshortcuts="F10" hidden disabled>Step over</button><button id="atari800DebugOut" type="button" data-debug-icon="out" aria-label="Step out (Shift+F11)" title="Returns from a call the debugger saw being made (Shift+F11)" aria-keyshortcuts="Shift+F11" hidden disabled>Step out</button>
 <label>Backing RAM <input id="atari800DebugAddress" value="4000" maxlength="4" size="5" autocomplete="off" spellcheck="false"></label>
 <button id="atari800DebugRead" type="button" disabled>Read RAM</button></div>
+<p id="atari800DebugNote" role="status" aria-live="polite"></p>
 <div id="atari800DebugWatchControls" hidden><label>Watch RAM addresses <input id="atari800DebugWatches" name="atari800DebugWatches" maxlength="64" placeholder="2000, 4010" autocomplete="off" spellcheck="false" aria-describedby="atari800DebugWatchHelp"></label>
 <button id="atari800DebugApplyWatches" type="button" disabled>Set watches</button>
 <p id="atari800DebugWatchHelp">Up to eight different four-digit hex addresses (2000–BFFF), separated by spaces or commas. Execution pauses when a watched value changes; writes of the same value do not. The stop and highlighted line show where the debugger stopped, not the instruction that wrote the value. Empty clears them.</p>

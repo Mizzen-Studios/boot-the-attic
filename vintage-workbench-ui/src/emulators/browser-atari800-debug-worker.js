@@ -60,6 +60,53 @@ function setWatches(addresses){
   const state=watchState();
   if(state)watchSeen=state.sequence;
 }
+// Optional advanced step ABI: 11 little-endian u32 words. Only probed before any
+// suspended frame; old builds without a valid version-1 block stay unsupported.
+let advanced=null, advancedSeen=0, advancedPending=null;
+const ADVANCED_BYTES=44, ADVANCED_VERSION=1, ADVANCED_MAX_BUDGET=120000;
+const advancedOutcomes={3:'untracked',4:'limit',6:'step'};
+function probeAdvanced(){
+  if(typeof module._a8_debug_step_status!=='function')return null;
+  const pointer=module._a8_debug_step_status();
+  if(!safePointer(pointer,ADVANCED_BYTES))return null;
+  if(new DataView(module.HEAPU8.buffer).getUint32(pointer,true)!==ADVANCED_VERSION)return null;
+  // The status block must not overlap watch config/state or prefetch controls/ram.
+  const overlaps=(start,length)=>pointer<start+length&&start<pointer+ADVANCED_BYTES;
+  if(watch&&(overlaps(watch.config,WATCH_CONFIG_BYTES)||overlaps(watch.state,WATCH_STATE_BYTES)))return null;
+  if(overlaps(pointers.points,64)||overlaps(pointers.count,4)||overlaps(pointers.request,4)||overlaps(pointers.ram,65536))return null;
+  return {pointer};
+}
+function advancedStatus(){
+  if(!advanced||!safePointer(advanced.pointer,ADVANCED_BYTES))return null;
+  const view=new DataView(module.HEAPU8.buffer),word=index=>view.getUint32(advanced.pointer+index*4,true);
+  if(word(0)!==ADVANCED_VERSION)return null;
+  const canStepOut=word(10);
+  if(canStepOut>1)return null;
+  return {sequence:word(1),state:word(2),kind:word(3),cause:word(4),depth:word(5),
+    executed:word(6),budget:word(7),request:word(8),lastOpcode:word(9),canStepOut:canStepOut===1};
+}
+// Returns {reason?, status}. A step outcome is used once per new sequence and
+// only for a native step stop; state 5 keeps the existing priority reason.
+function consumeAdvanced(registers){
+  const status=advancedStatus();
+  if(!status)return {status:null};
+  const fresh=status.sequence!==advancedSeen, pending=advancedPending;
+  advancedSeen=status.sequence;advancedPending=null;
+  let reason=null;
+  if(fresh&&registers.reason===2){
+    if(status.state===2&&pending)reason=pending==='out'?'return':'over';
+    else if(advancedOutcomes[status.state])reason=advancedOutcomes[status.state];
+  }
+  return {reason,status};
+}
+// +28 is the native read-only effective budget; +32 is the host writable
+// request. Only +32 is written, and only when a request is explicitly supplied.
+function setAdvancedBudget(budget){
+  if(budget===undefined||budget===null)return;
+  if(!Number.isInteger(budget)||budget<1||budget>ADVANCED_MAX_BUDGET||!safePointer(advanced.pointer,ADVANCED_BYTES))
+    throw new Error('Invalid Atari800 step budget.');
+  new DataView(module.HEAPU8.buffer).setUint32(advanced.pointer+32,budget,true);
+}
 function control(){
   const {count,points}=pointers, next=entering?[0x2000]:breakpoints;
   const view=new DataView(module.HEAPU8.buffer);
@@ -73,6 +120,7 @@ function sample(){
   const instruction=module.HEAPU8.slice(pointers.ram+pc,pointers.ram+Math.min(pc+3,0x10000));
   const debug={pc,a,x,y,sp,flags,address:start,memory:[...memory],
     instruction:[...instruction],fetchBytes:pc>=0x2000&&pc<0xc000?[...module.HEAPU8.slice(pointers.ram+pc,pointers.ram+Math.min(pc+24,0xc000))]:null,reason,atInstruction:true};
+  if(advanced&&typeof stop.canStepOut==='boolean')debug.canStepOut=stop.canStepOut;
   if(watch){
     debug.watchValues=watchAddresses.map(watchAddress=>({address:watchAddress,value:module.HEAPU8[pointers.ram+watchAddress]}));
     if(watchHit)debug.watchHit={...watchHit};
@@ -101,8 +149,12 @@ async function dispatch(msg) {
       if(!Number.isInteger(pointers[key])||pointers[key]<=0||pointers[key]+length>module.HEAPU8.byteLength)throw new Error('Invalid Atari800 debugger memory range.');
     }
     module.atticDebugStopped=registers=>new Promise(resolve=>{
-      const reason=entering?'entry':registers.reason===4&&watch?'watch':instructionReasons[registers.reason];
-      entering=false;stop={registers,reason,resolve};
+      let reason=entering?'entry':registers.reason===4&&watch?'watch':instructionReasons[registers.reason];
+      // Capability is read at every stop; the outcome is fixed for this stop
+      // so Inspect resamples keep it.
+      const adv=advanced?consumeAdvanced(registers):{status:null};
+      if(!entering&&adv.reason)reason=adv.reason;
+      entering=false;stop={registers,reason,resolve,canStepOut:adv.status?adv.status.canStepOut:undefined};
       // Hit evidence is consumed once per stop and kept for Inspect resamples,
       // alongside pause/step/breakpoint reasons.
       watchHit=watch?consumeWatchHit():null;
@@ -110,8 +162,12 @@ async function dispatch(msg) {
     });
     watch=probeWatch();
     if(watch)watchSeen=watchState().sequence;
+    advanced=probeAdvanced();
+    const initial=advanced?advancedStatus():null;
+    if(initial)advancedSeen=initial.sequence;else advanced=null;
     control();
-    self.postMessage({type:'ready',disk:null,...(watch?{debugWatchesSupported:true}:{})});
+    self.postMessage({type:'ready',disk:null,...(watch?{debugWatchesSupported:true}:{}),
+      ...(advanced?{debugAdvancedSupported:true}:{})});
     return;
   }
   if(!core)throw new Error('Atari800 debugger is not ready.');
@@ -131,7 +187,16 @@ async function dispatch(msg) {
     if(!uint16(msg.address))throw new Error('Invalid Atari800 debugger address.');
     address=msg.address;
     if(msg.mode==='inspect'){sample();return;}
+    if(msg.mode==='over'||msg.mode==='out'){
+      if(!advanced)throw new Error('Atari800 advanced stepping is unsupported.');
+      if(msg.mode==='out'&&stop.canStepOut!==true)throw new Error('Atari800 cannot step out here.');
+      setAdvancedBudget(msg.budget);
+      advancedPending=msg.mode;
+      const {resolve}=stop;stop=null;resolve(msg.mode==='over'?2:3);
+      return;
+    }
     if(msg.mode!=='resume'&&msg.mode!=='step')throw new Error('Unsupported Atari800 debugger command.');
+    advancedPending=null;
     const {resolve}=stop;stop=null;resolve(Number(msg.mode==='step'));
   }else if(msg?.type==='debugBreakpoints'){
     if(!Array.isArray(msg.addresses)||msg.addresses.length>32||!msg.addresses.every(uint16))throw new Error('Invalid Atari800 breakpoints.');

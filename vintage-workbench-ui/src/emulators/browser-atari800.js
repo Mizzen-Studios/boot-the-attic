@@ -20,6 +20,7 @@ export function createBrowserAtari800Adapter({onFrame = () => {}, onStatus = () 
   let generation = 0, resource = null, raf = null, timer = null, lastTime = null, debt = 0;
   let audioIntent = 0, frameId = 0, pendingFrame = null, pendingStart = null;
   let debugAction=null, stepBudget=0, watches=[];
+  const STEPPING=['step','over','out'], ADVANCED_REASONS=['over','return','untracked','limit'], ADVANCED_FRAMES=32;
   let diskId = 0, pendingDisk = null, recoveryDisk = null;
   /** @type {{id:number, resolve:(value:boolean)=>void, timer:ReturnType<typeof setTimeout>}|null} */
   let pendingReset = null;
@@ -96,7 +97,7 @@ export function createBrowserAtari800Adapter({onFrame = () => {}, onStatus = () 
   const cleanup = () => {
     settlePlay(cancelled()); playSlot = null; retiredPlayIds.clear();
     delete status.playStateSupported; delete status.playStateBusy;
-    debugAction=null;stepBudget=0;watches=[];delete status.debugWatchesSupported;status.debugSupported=false;status.debugBusy=false;status.debug=null;
+    debugAction=null;stepBudget=0;watches=[];delete status.debugWatchesSupported;delete status.debugAdvancedSupported;status.debugSupported=false;status.debugBusy=false;status.debug=null;
     audioIntent++; status.muted = true;
     settleDisk(cancelled()); retiredDiskIds.clear();
     settleReset(false);
@@ -270,6 +271,9 @@ export function createBrowserAtari800Adapter({onFrame = () => {}, onStatus = () 
             if(message.debugWatchesSupported!==undefined&&typeof message.debugWatchesSupported!=='boolean')throw new Error('Invalid Atari800 debug watch support flag.');
             // Only source-debug sessions expose the flag; normal play and legacy workers never gain it.
             if(debug&&message.debugWatchesSupported!==undefined)status.debugWatchesSupported=message.debugWatchesSupported;
+            if(message.debugAdvancedSupported!==undefined&&typeof message.debugAdvancedSupported!=='boolean')throw new Error('Invalid Atari800 debug advanced support flag.');
+            // Source-debug sessions only; normal play and legacy workers never advertise advanced stepping.
+            if(debug&&message.debugAdvancedSupported!==undefined)status.debugAdvancedSupported=message.debugAdvancedSupported;
             cancelWatchdog(); if(!debug)settleStart(); update('running');
             if (token !== generation || status.state !== 'running') return;
             safe(onOutput, `${filename || (bytes ? 'Native XEX' : 'Replacement BASIC')}: running locally in Atari800 7.2.1 (GPL-2.0-or-later), with Altirra replacement OS/BASIC. POKEY audio muted. Browser and general-game compatibility acceptance remains unverified.`);
@@ -314,7 +318,8 @@ export function createBrowserAtari800Adapter({onFrame = () => {}, onStatus = () 
               if (status.state === 'running') safe(onStatus, {...status});
               else if (status.state === 'paused') { update('paused'); return; }
             } else if (status.state === 'paused' && status.playStateSupported !== undefined) update('paused');
-            if(debugAction==='step'&&--stepBudget<=0)throw new Error('Atari800 did not retire another instruction within the step limit.');
+            // Each open-frame continuation is one frame at a time (tick never overlaps a pending frame).
+            if(STEPPING.includes(debugAction)&&--stepBudget<=0)throw new Error(debugAction==='step'?'Atari800 did not retire another instruction within the step limit.':`Atari800 did not finish the ${debugAction} command within the frame limit.`);
             schedule(token);
           } else throw new Error('Invalid Atari800 worker response.');
         } catch (error) { if (token === generation) fail(error); }
@@ -414,23 +419,28 @@ export function createBrowserAtari800Adapter({onFrame = () => {}, onStatus = () 
     if(watchStatus!==undefined&&watchStatus!==2)return false;
     if(watchHit===undefined)return value.reason!=='watch';
     // A hit may accompany the watch reason or a higher-priority pause/step/breakpoint stop.
-    if(!['watch','pause','step','breakpoint'].includes(value.reason)||!plain(watchHit)||!watches.includes(watchHit.address)||
+    if(!['watch','pause','step','breakpoint',...(status.debugAdvancedSupported===true?ADVANCED_REASONS:[])].includes(value.reason)||!plain(watchHit)||!watches.includes(watchHit.address)||
       !word(watchHit.before,255)||!word(watchHit.after,255)||watchHit.before===watchHit.after||!Array.isArray(watchValues))return false;
     return watchValues.find(entry=>entry.address===watchHit.address)?.value===watchHit.after;
   };
   const validSample=value=>value&&word(value.pc)&&word(value.address,0xfff0)&&
     ['a','x','y','sp','flags'].every(key=>word(value[key],255))&&bytes(value.memory,16,16)&&
-    bytes(value.instruction,1,3)&&value.atInstruction===true&&['entry','pause','step','breakpoint','watch','inspect'].includes(value.reason)&&validWatch(value);
+    bytes(value.instruction,1,3)&&value.atInstruction===true&&
+    ['entry','pause','step','breakpoint','watch','inspect',...(status.debugAdvancedSupported===true?ADVANCED_REASONS:[])].includes(value.reason)&&
+    (value.canStepOut===undefined||(status.debugAdvancedSupported===true&&typeof value.canStepOut==='boolean'))&&validWatch(value);
   function debugCommand(mode,address=status.debug?.address??0x4000){
     if(!resource||!status.debugSupported||status.debugBusy||!word(address))return false;
     const paused=status.state==='paused';
-    if(mode==='pause'?status.state!=='running':!paused||!['step','resume','inspect'].includes(mode))return false;
+    const advanced=mode==='over'||mode==='out';
+    if(advanced&&(status.debugAdvancedSupported!==true||!paused||(mode==='out'&&status.debug?.canStepOut!==true)))return false;
+    if(mode==='pause'?status.state!=='running':!paused||!['step','resume','inspect','over','out'].includes(mode))return false;
     try {
       resource.worker.postMessage({type:'debugCommand',mode,address});
       debugAction=mode==='resume'?null:mode;
       status.debugBusy=mode!=='resume';
       if(mode==='step')stepBudget=12;
-      if(mode==='step'||mode==='resume'){
+      if(advanced)stepBudget=ADVANCED_FRAMES;
+      if(mode==='step'||mode==='resume'||advanced){
         status.debug=null;lastTime=null;debt=0;
         armWatchdog(generation,2000,'Atari800 debugger did not resume its suspended frame.');
         update('running');

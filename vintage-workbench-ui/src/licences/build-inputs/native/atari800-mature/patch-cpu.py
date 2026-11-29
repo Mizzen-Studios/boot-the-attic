@@ -28,12 +28,18 @@ replace(start,"""#ifdef ATTIC_DEBUG_HOOKS
 		CPU_GetStatus();
 		ATTIC_DebugBefore(GET_PC(),A,X,Y,S,CPU_regP);
 #endif
-""" + start)
+\t\tinsn = GET_CODE_BYTE();
+#ifdef ATTIC_DEBUG_HOOKS
+		/* Optimized opcode handlers reuse insn, so keep the fetched opcode. */
+		const int attic_debug_opcode = insn;
+#endif
+
+#ifdef MONITOR_BREAKPOINTS""")
 end="""#ifdef MONITOR_PROFILE
 		{
 			int cyc = ANTIC_xpos - old_xpos;"""
 replace(end,"""#ifdef ATTIC_DEBUG_HOOKS
-		ATTIC_DebugRetired(insn);
+		ATTIC_DebugRetired(attic_debug_opcode);
 #endif
 
 """ + end)

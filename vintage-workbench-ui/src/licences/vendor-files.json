@@ -552,8 +552,8 @@
     },
     {
       "path": "vendor/atari800/DEBUG-BUILD.md",
-      "bytes": 2204,
-      "sha256": "a348fcd53636a9ba6c66f9a2281006012afb8dec898937300d32e73227075d9c"
+      "bytes": 2988,
+      "sha256": "b43f1508c50892a1f649ebdf02e97f0f20a9c64c589550ac604bb98fc8ab99cb"
     },
     {
       "path": "vendor/atari800/README.md",
@@ -567,13 +567,13 @@
     },
     {
       "path": "vendor/atari800/atari800-debug.mjs",
-      "bytes": 78120,
-      "sha256": "09ccab16395068bde3a6b8a4a461f65b5affcf2816fe96af578662d2ad573db7"
+      "bytes": 78232,
+      "sha256": "f0a4e6364e80f2cdd4e5ca9de33756e008ad27a71dd920375ca777fe051ad2f7"
     },
     {
       "path": "vendor/atari800/atari800-debug.wasm",
-      "bytes": 397757,
-      "sha256": "f78a043fc1eda0c84c4990dfbcf04d4d1241afab999323539ba28aebfbc0a1b5"
+      "bytes": 400219,
+      "sha256": "bce8462f25450aa2383ef9e4d7f05827717882874e829b2a48cb897bea64554f"
     },
     {
       "path": "vendor/atari800/atari800.mjs",
@@ -2159,8 +2159,8 @@
   "integration": [
     {
       "path": "emulators/browser-atari800-debug-worker.js",
-      "bytes": 8523,
-      "sha256": "199335b666bbb46aeaa8d60209ea8db9a6226d86701c17c36a041e0b927a0e19"
+      "bytes": 12199,
+      "sha256": "0b80319daaf1a52fbb23d42d5985a1c5832f0d038ce2f4b9f888a3d0e0e2a487"
     }
   ]
 }

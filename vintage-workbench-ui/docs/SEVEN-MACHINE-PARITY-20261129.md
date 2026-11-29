@@ -740,3 +740,31 @@ Results below were supplied by the people who ran them and are recorded as repor
 - No claim beyond the source COM debugger.
 - The touch run is viewport and touch emulation, not a physical phone. No physical device claim.
 - No public release or deployment is made or implied.
+
+### 5.23 Follow-up verification: Atari 800 XEX source-debugger Step Over and Step Out
+
+Results below were supplied by the people who ran them and are recorded as reported. This edit did not rerun them. The §5.21 limit "No Step Over or Step Out for Atari 800", and the earlier statements in gap 6, §1b and §5.4 to §5.22, are kept as written. §5.23 supersedes them only for the Atari 800 XEX source debugger, for the narrow scope below. See `src/vendor/atari800/DEBUG-BUILD.md` for the updated debug hashes.
+
+**Scope.**
+- Step Out is offered only directly after a proven Step Into of a JSR.
+- The actual fetched opcode is retained for the retirement event.
+- Completion needs both SP and stack proof. A manual stack unwind or an IRQ ends as untracked, not as a false success.
+- Budget is 100k by default and 120k at most. Breakpoints and watches pause under their existing policy.
+- Existing watch and normal run paths are unchanged.
+
+**Real WASM (reported).**
+- A tail JMP+RTS case: Over and Out each reached `$2006`, SP `FF`, marker 0.
+- Both PLA variants were untracked at `$2019`, before any caller op.
+- A faulty last-op `05` was fixed. The real last-op is `60`.
+
+**Chrome, actual editor (reported, added later).** This replaces the earlier caveat that no browser result was claimed. Local Chrome, offline, 8 flows in total: two commands (Over and Out) at two viewports (desktop 1440 px and touch emulation 390 px), as recorded below.
+- Over and Out each made a true return and highlighted the caller at source line 5.
+- A manual stack unwind stopped as untracked at line 9, for both commands and both viewports.
+- The editor source was unchanged. No page errors and no off-host requests were observed.
+
+**Build (reported).** Two pinned offline builds were byte identical.
+
+**Limits.**
+- The 390 px runs are viewport and touch emulation. No physical phone claim.
+- No further browser or test result is claimed beyond what is recorded in this section. Any further verification must be recorded separately.
+- No release, publish, preview or video is made or implied. No editor checkpoint is made or implied.
