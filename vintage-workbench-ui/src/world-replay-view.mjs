@@ -290,17 +290,19 @@ export function createWorldReplayView({document:doc,mount,getInput,isAvailable,p
   if(result.trace)nodes.push(traceNode(result.trace));
   return nodes;
  }
- const where=position=>`row ${Math.floor(position/16)+1}, column ${position%16+1}`;
+ const where=position=>position===null?'position not measured':`row ${Math.floor(position/16)+1}, column ${position%16+1}`;
  const plural=n=>`${n} signal${n===1?'':'s'} left`;
+ const state=p=>p.position===null?`has ${plural(p.remaining)} (position not measured)`:`is at ${where(p.position)} with ${plural(p.remaining)}`;
  // Optional compact stepper. Collapsed by default so counts and focus are untouched.
  function traceNode(trace){
   const box=node('details');box.className='world-replay-sample-trace';
   box.append(node('summary','Step by step'));
   const names=trace.targets.map(id=>REPLAY_MACHINES[id]||id).join(' and ');
   const d=trace.divergence;
+  const basis=trace.positionMeasured===false?'signal counts (position not measured on DOS)':'position and signal count';
   box.append(node('p',d
-   ?`First difference: after input ${d.step}. Recorded ${d.recorded.direction} is at ${where(d.recorded.position)} with ${plural(d.recorded.remaining)}. Changed ${d.changed.direction} is at ${where(d.changed.position)} with ${plural(d.changed.remaining)}. ${names} agree at every step.`
-   :`The recorded and changed routes match at every step. ${names} agree.`));
+   ?`First difference: after input ${d.step}. Recorded ${d.recorded.direction} ${state(d.recorded)}. Changed ${d.changed.direction} ${state(d.changed)}. ${names} agree on ${basis} at every step.`
+   :`The recorded and changed routes match at every step. ${names} agree on ${basis}.`));
   const table=node('table');table.className='world-replay-sample-table world-replay-sample-steps';
   table.append(node('caption','Observed after boot and after each input'));
   const head=node('tr');

@@ -6,8 +6,8 @@ import {createWorldPlaytest} from './world-playtest.mjs';
 export const REPLAY_MACHINES=Object.freeze({
  gameboy:'Game Boy',nes:'NES',spectrum:'ZX Spectrum',c64:'Commodore 64',dos:'DOS',atari:'Atari 800',atari2600:'Atari 2600',
 });
-/** Only these two machines may report per-input checkpoints. */
-export const CHECKPOINT_TARGETS=Object.freeze(['nes','atari2600']);
+/** Machines whose native readers may report per-input checkpoints (bounded by MAX_CHECKPOINT_INPUTS). DOS reports signals only. */
+export const CHECKPOINT_TARGETS=Object.freeze(['nes','gameboy','spectrum','c64','dos','atari','atari2600']);
 export const observedBy=target=>target==='dos'?'vga-status':target==='atari2600'?'packed-ram':'ram';
 export function captureWorldReplay({target,world,pixels,route,attempt,alternate,cell,checkpoints}){
  if(!WORLD_TARGETS.includes(target)||!Number.isInteger(cell)||cell<0||cell>=192)throw Error('Choose a machine and a map cell.');

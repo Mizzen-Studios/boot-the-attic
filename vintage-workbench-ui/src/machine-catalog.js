@@ -91,5 +91,8 @@ export const validators = {
   atari2600:lazy(memo(() => import('./emulators/browser-atari2600.js').then(m => m.validateAtari2600ROM))),
   gameboy:lazy(memo(() => import('./emulators/browser-gameboy.js').then(m => m.validateGameBoyROM))),
   nes:lazy(memo(() => import('./emulators/browser-nes.js').then(m => m.validateNesROM))),
+  // The shared room launches every DOS import as PROGRAM.COM and accepts only .COM.
+  // Standalone .EXE rules stay in validateDosExecutable and are not used here.
+  dos:lazy(memo(() => import('./emulators/dos-media.mjs').then(m => bytes => m.validateDosExecutable(bytes, 'PROGRAM.COM')))),
   c64:validateC64NativePRG,
 };

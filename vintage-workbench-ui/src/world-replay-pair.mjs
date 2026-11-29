@@ -69,7 +69,7 @@ export async function runWorldReplayPair(input, {targets = DEFAULT_PAIR_TARGETS,
  if (input?.checkpoints !== undefined && typeof input.checkpoints !== 'boolean') throw Error('Invalid checkpoint option.');
  const {checkpoints: _ignored, ...plain} = {...input};
  const captured = captureWorldReplay({...plain, target: pair[0]});
- // Checkpoints are requested per machine, and only for the two machines that support them.
+ // Checkpoints are requested per machine for every replay target, within the input bound.
  const asked = target => wantTrace && CHECKPOINT_TARGETS.includes(target) && captured.route.length <= MAX_CHECKPOINT_INPUTS;
  /** @type {PairSide[]} */
  const sides = [];
@@ -98,8 +98,9 @@ const isCount = n => Number.isInteger(n) && n >= 0;
 
 /**
  * Compare the two machines' observed checkpoints and report the first step where the recorded and
- * changed routes differ. Machines are compared with each other only on position and signal count,
- * which both report; the cell tile is not comparable across devices. Returns null unless both sides
+ * changed routes differ. Machines are compared with each other on position and signal count; the cell
+ * tile is not comparable across devices. DOS observes only VGA signals, so any pair with DOS compares
+ * signals only and reports position as null with positionMeasured false. Returns null unless both sides
  * completed with checkpoints that agree on every step.
  *
  * @param {readonly PairSide[]} sides
@@ -111,18 +112,27 @@ export function judgeTrace(sides) {
  const lists = [ar, ac, br, bc];
  if (!lists.every(l => Array.isArray(l) && l.length >= 1 && l.length <= MAX_CHECKPOINT_INPUTS + 1)) return null;
  if (ar.length !== ac.length || ar.length !== br.length || ar.length !== bc.length) return null;
- const key = c => `${c.step}|${c.direction}|${c.reading.position}|${c.reading.remaining}`;
+ // DOS observes only the VGA signal count. Position is compared only when both machines measure it.
+ // A null position is accepted from DOS alone; it is never borrowed from the other machine.
+ const measured = sides.every(s => s.target !== 'dos');
+ const positionOk = c => measured ? Number.isInteger(c.reading.position) : c.reading.position === null || Number.isInteger(c.reading.position);
+ const key = c => `${c.step}|${c.direction}|${measured ? c.reading.position : ''}|${c.reading.remaining}`;
+ for (const [side, lists] of [[sides[0], [ar, ac]], [sides[1], [br, bc]]]) {
+  if (side.target === 'dos' && !lists.every(l => l.every(c => c.reading.position === null))) return null;
+  if (side.target !== 'dos' && !lists.every(l => l.every(c => Number.isInteger(c.reading.position)))) return null;
+ }
  for (let i = 0; i < ar.length; i++) {
   if (key(ar[i]) !== key(br[i]) || key(ac[i]) !== key(bc[i])) return null;
   if (!isCount(ar[i].reading.remaining) || !isCount(ac[i].reading.remaining)) return null;
+  if (!positionOk(ar[i]) || !positionOk(ac[i])) return null;
  }
- const point = c => ({direction: c.direction, position: c.reading.position, remaining: c.reading.remaining});
+ const point = c => ({direction: c.direction, position: measured ? c.reading.position : null, remaining: c.reading.remaining});
  const steps = ar.map((c, i) => ({
   step: c.step, recorded: point(c), changed: point(ac[i]),
-  same: c.reading.position === ac[i].reading.position && c.reading.remaining === ac[i].reading.remaining,
+  same: (!measured || c.reading.position === ac[i].reading.position) && c.reading.remaining === ac[i].reading.remaining,
  }));
  const first = steps.find(s => !s.same) ?? null;
- return {targets: [sides[0].target, sides[1].target], steps, divergence: first && {step: first.step, recorded: first.recorded, changed: first.changed}};
+ return {targets: [sides[0].target, sides[1].target], positionMeasured: measured, steps, divergence: first && {step: first.step, recorded: first.recorded, changed: first.changed}};
 }
 
 

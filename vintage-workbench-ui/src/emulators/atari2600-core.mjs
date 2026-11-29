@@ -8,16 +8,52 @@ const FETCH = 1, EXECUTE = 2;
 const FRAME_CLOCK_CAP = 300 * 228;
 const STEP_CLOCK_CAP = 3 * 228;
 
-export function createAtari2600Core(program, options) {
+// One game frame is about 524 samples; a 3-frame batch plus one partial buffer fits well below this.
+const MAX_AUDIO_SAMPLES = 4096, MAX_PCM_BUFFER = 2048;
+
+/**
+ * @param {Uint8Array} program
+ * @param {object} [options] Cartridge options, unchanged.
+ * @param {{audio?: boolean}} [features] Audio is opt-in and off for every existing caller.
+ */
+export function createAtari2600Core(program, options, {audio = false} = {}) {
+  if (typeof audio !== 'boolean') throw new TypeError('Atari 2600 audio option must be a boolean.');
   const {board: boardId} = atari2600CartridgeInfo(program, options);
   const bytes = program.slice();
   let disposed = false, frames = 0, generation = 0, scanlines = 0, clocks = 0;
   let paused = false, resumeAddress = null;
+  // Audio is accepted only from ticks inside frame(); any other tick makes the partly filled buffer stale.
+  let capturing = false, stale = false, audioCount = 0;
   /** @type {Set<number>} */
   let points = new Set();
   const pixels = new Uint32Array(ATARI2600_WIDTH * ATARI2600_HEIGHT).fill(0xff000000);
-  const board = new Board(Config.create({enableAudio:false, randomSeed:2600, frameStart:36}), new Atari2600Cartridge(bytes, options));
-  board.setAudioEnabled(false);
+  const board = new Board(audio
+    ? Config.create({enableAudio:true, pcmAudio:true, randomSeed:2600, frameStart:36})
+    : Config.create({enableAudio:false, randomSeed:2600, frameStart:36}), new Atari2600Cartridge(bytes, options));
+  let audioRate = 0;
+  const audioOut = audio ? new Float32Array(MAX_AUDIO_SAMPLES) : null;
+  if (audio) {
+    const channel = board.getPCMChannel();
+    const size = channel?.getFrameSize?.(), rate = channel?.getSampleRate?.();
+    if (!channel || !channel.newFrame || typeof channel.setFrameBufferFactory !== 'function' ||
+        !Number.isInteger(size) || size < 1 || size > MAX_PCM_BUFFER || !Number.isInteger(rate) || rate < 8000 || rate > 96000)
+      throw new Error('This 6502.ts build does not expose a usable PCM audio channel.');
+    audioRate = rate;
+    // The upstream AudioOutputBuffer interface. One reused buffer: the handler copies synchronously.
+    const content = new Float32Array(size);
+    const pcmBuffer = {getLength: () => size, getContent: () => content, getSampleRate: () => rate, replaceUnderlyingBuffer() {}};
+    channel.setFrameBufferFactory(() => pcmBuffer);
+    channel.newFrame.addHandler(buffer => {
+      const wasStale = stale; stale = false;
+      if (disposed || !capturing || wasStale) return;
+      const samples = buffer.getContent(), length = buffer.getLength();
+      if (!(samples instanceof Float32Array) || length !== size || buffer.getSampleRate() !== rate) return;
+      if (audioCount + length > MAX_AUDIO_SAMPLES) audioCount = 0; // Keep only the newest bounded span.
+      audioOut.set(samples.subarray(0, length), audioCount); audioCount += length;
+    });
+  }
+  board.setAudioEnabled(audio);
+  if (audio) board.resume();
   const cpu = board.getCpu(), bus = board.getBus();
   const video = board.getVideoOutput();
   video.setSurfaceFactory(() => ArrayBufferSurface.createFromArrayBuffer(video.getWidth(), video.getHeight(), new ArrayBuffer(video.getWidth() * video.getHeight() * 4)).fill(0xff000000));
@@ -34,6 +70,7 @@ export function createAtari2600Core(program, options) {
   const atFetch = () => cpu.executionState === FETCH;
   function tick() {
     const before = generation;
+    if (audio && !capturing) stale = true;
     board.tick(1);
     clocks++;
     if (generation !== before || clocks === FRAME_CLOCK_CAP) {
@@ -56,20 +93,28 @@ export function createAtari2600Core(program, options) {
   }
   return {
     debugSupported,
+    audioSupported: audio,
+    audioSampleRate: audioRate,
     get frames() { return frames; },
     currentFrame() { alive(); return result(); },
-    frame(count = 1) {
+    /** @param {number} [count] @param {{audio?: boolean}} [request] Audio is returned only for completed game frames. */
+    frame(count = 1, {audio: wantAudio = false} = {}) {
       alive();
       if (!Number.isInteger(count) || count < 1 || count > 3) throw new Error('Atari 2600 frame batch must be between 1 and 3.');
       const until = frames + count;
-      while (!paused && frames < until) {
-        if (points.size && atFetch() && !cpu.isHalt() && resumeAddress !== cpu.state.p && points.has(cpu.state.p)) {
-          paused = true; resumeAddress = cpu.state.p;
-          return {...result(), debug:{...snapshot(), reason:'breakpoint'}};
+      capturing = audio && wantAudio === true; audioCount = 0;
+      try {
+        while (!paused && frames < until) {
+          if (points.size && atFetch() && !cpu.isHalt() && resumeAddress !== cpu.state.p && points.has(cpu.state.p)) {
+            paused = true; resumeAddress = cpu.state.p; stale = audio;
+            return {...result(), debug:{...snapshot(), reason:'breakpoint'}};
+          }
+          tick();
         }
-        tick();
-      }
-      return result();
+        const done = result();
+        if (capturing) done.audio = {samples: audioOut.slice(0, audioCount), sampleRate: audioRate};
+        return done;
+      } finally { capturing = false; audioCount = 0; }
     },
     setDebugBreakpoints(addresses) {
       requireDebug();
@@ -83,7 +128,7 @@ export function createAtari2600Core(program, options) {
       paused = true;
       return {...snapshot(), reason:atFetch() ? 'pause' : 'unavailable'};
     },
-    resumeDebug() { requireDebug(); paused = false; },
+    resumeDebug() { requireDebug(); paused = false; stale = audio; },
     stepDebug() {
       requireDebug();
       if (!paused || !atFetch()) throw new Error('Pause at an instruction boundary before stepping.');

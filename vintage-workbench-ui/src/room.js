@@ -125,6 +125,7 @@ function browserIndexedDB(){try{return globalThis.indexedDB??null;}catch{return 
 const atariDiskStore=createAtari800DiskStore({indexedDB:browserIndexedDB()});
 let atariDisk=null,diskBusy=false,diskGuard=null,atariListIntent=0,diskSwitchResume=null;
 let resettingAtari=false;
+let dosSpeakerBusy=false,dosSpeakerNote='';
 let measuredPlayPending=false,worldPlayPending=false;
 let starting = false, stopping = false, keyboard = false, overview = false;
 let pendingDemoMachine=null;
@@ -262,6 +263,7 @@ function renderState(state, type='initial') {
   $('sourceLabel').nextElementSibling.textContent = machine.language;
   $('programFile').accept = state.current==='c64' && c64Workbench?.engine==='vice' ? '.prg,.d64,.g64,.t64,.tap,.crt' : state.current==='atari' ? '.xex,.atr' : state.current==='spectrum' ? '.sna,.z80' : '.' + (machine.extension || 'bin');
   $('spectrumFirmwareControls').hidden=state.current!=='spectrum';
+  $('dosOptions').hidden=state.current!=='dos';
   $('atari2600Options').hidden=state.current!=='atari2600';
   $('atariOptions').hidden=state.current!=='atari';
   $('c64Options').hidden=state.current!=='c64' || !machine.live;
@@ -274,7 +276,7 @@ function renderState(state, type='initial') {
     : state.current==='atari' ? 'Atari 800: full ca65/ld65 builds native .XEX homebrew; imports accept multi-segment XEX with RUNAD/INITAD and real D1 .ATR disk boot. ATR disks start read-only; writable copies, current ATR export and explicit local disk saves are separate from source projects. No autosave. Genuine Atari800 7.2.1 core (GPL-2.0-or-later) with permitted Altirra replacement OS/BASIC, not proprietary Atari firmware. Boot replacement BASIC from Atari options. Joystick mode: arrows move, Space fires, Enter starts. Keyboard mode: letters, digits, punctuation and modifiers; Enter is Return; F2 Option, F3 Select, F4 Start, F7 Break, Backquote Atari Escape. Escape releases capture. Real POKEY audio is opt-in and muted by default. Browser/device and general-game compatibility remain unverified; not all peripherals are exposed. See BROWSER-ATARI800.md.'
     : state.current==='spectrum' ? 'ZX Spectrum 48K: build ROM-free .SNA homebrew or import plain 48K .SNA / .Z80 snapshots. Optional local 16 KiB firmware enables ROM calls and booting; only use firmware you are entitled to use. Real Z80, ULA bitmap/attributes, keyboard matrix and Kempston joystick. Arrows move; Space fires. No firmware bundled. Beeper audio is opt-in and instruction-timed. No tape loading, cycle-accurate contention or general commercial-game compatibility claim. See BROWSER-SPECTRUM.md.'
     : state.current==='nes' && machine.live ? 'Build runs ca65 and ld65 locally in a browser Worker. 6502 assembly produces NTSC iNES mapper 0 (NROM) .NES cartridges. Native imports also accept MMC1B (1), UxROM (2), CNROM (3), MMC3B/C (4) and AxROM (7) within validated board sizes. MMC3 IRQ timing is scanline-approximate. No battery saves, PAL or general commercial compatibility is promised. Z = A, X = B, Enter = Start, right Shift = Select. Arrow keys move.'
-    : state.current==='atari2600' && machine.live ? 'Build runs full ca65 and ld65 in a browser Worker. The 6502.ts core emulates the real 6502/TIA/RIOT hardware locally. Source builds remain unbanked 4 KiB. Native .A26 imports accept unbanked 2K/4K, F8 (8K), F6 (16K) and F4 (32K), without cartridge RAM. Select the exact board in Atari 2600 import options before importing; raw files contain no board metadata. NTSC only. Arrows move; Space fires, Enter resets, right Shift selects. Audio muted. No Atari BIOS or game ROM is bundled. Browser/mobile acceptance is still unverified.'
+    : state.current==='atari2600' && machine.live ? 'Build runs full ca65 and ld65 in a browser Worker. The 6502.ts core emulates the real 6502/TIA/RIOT hardware locally. Source builds remain unbanked 4 KiB. Native .A26 imports accept unbanked 2K/4K, F8 (8K), F6 (16K) and F4 (32K), without cartridge RAM. Select the exact board in Atari 2600 import options before importing; raw files contain no board metadata. NTSC only. Arrows move; Space fires, Enter resets, right Shift selects. TIA audio is opt-in and starts muted; enable it in Atari 2600 options (no volume control). No Atari BIOS or game ROM is bundled. Browser/mobile acceptance is still unverified.'
     : state.current==='c64' && machine.live ? 'C64: native PRGs can load at any address in 64 KiB RAM without wrapping. Chips Auto runs a validated SYS stub; VICE Auto runs PRGs at $0801 through BASIC. Other PRGs load only. Options offer explicit RUN/SYS, firmware selection, reset and firmware-free machine-state downloads/restores. Compiler source builds retain SYS2061. PAL chips core, real SID audio (opt-in), keyboard and joystick ports 1/2. Default Open ROMs is incomplete; only use local firmware you are entitled to use. Select VICE compatibility for PAL/NTSC and local PRG, D64/G64, T64/TAP or CRT media. VICE requires local firmware, plus a 1541 ROM for disk media; SLc64 states are chips-only. Broad software compatibility is not certified.'
     : machine.live && compilers[state.current] ? 'Build runs RGBDS locally in a browser Worker. Z = A, X = B, Enter = Start, right Shift = Select. Arrow keys move.'
     : 'Planned machine: source notes only. No emulation, compiler or native export is available.';
@@ -437,6 +439,42 @@ function renderRuntime() {
   $('nesMute').textContent=controller.current==='nes' && adapter?.status.muted===false?'Mute sound':'Enable sound';
   $('nesVolume').disabled=controller.current!=='nes' || state!=='running' || busy;
   $('nesVolume').value=String(Math.round((adapter?.status.volume ?? 0.35)*100));
+  {
+    const gb=controller.current==='gameboy',gs=gb?adapter?.status:null,canSound=!!gs?.audioSupported&&gs.state==='running'&&!busy;
+    $('gameboyOptions').hidden=!gb;
+    $('gameboyMute').disabled=!canSound;
+    $('gameboyMute').textContent=gs?.muted===false?'Mute sound':'Enable sound';
+    $('gameboyVolume').disabled=!canSound;
+    $('gameboyVolume').value=String(Math.round((gs?.volume ?? 0.35)*100));
+    $('gameboyAudioStatus').textContent=!gs||!['running','paused'].includes(gs.state)?'Sound starts muted. Pause and Stop silence playback.'
+      :gs.debugSupported?'Sound is unavailable in Game Boy debug mode. Use regular Build & run for sound.'
+      :!gs.audioSupported?'This Game Boy runtime has no audio output.'
+      :gs.muted===false?(gs.state==='paused'?'Sound is on but silent while paused.':'Sound is on.'):'Sound is muted. Choose Enable sound to hear it.';
+  }
+  {
+    const a26=controller.current==='atari2600',as=a26?adapter?.status:null,canSound=!!as?.audioSupported&&as.state==='running'&&!busy;
+    $('atari2600Mute').disabled=!canSound;
+    $('atari2600Mute').textContent=as?.muted===false?'Mute sound':'Enable sound';
+    $('atari2600AudioStatus').textContent=!as||!['running','paused'].includes(as.state)?'Sound starts muted. Pause and Stop silence playback. There is no volume control.'
+      :!as.audioSupported?'This Atari 2600 runtime has no audio output.'
+      :as.muted===false?(as.state==='paused'?'Sound is on but silent while paused. There is no volume control.':'Sound is on. There is no volume control.')
+      :'Sound is muted. Choose Enable sound to hear it. There is no volume control.';
+  }
+  {
+    const dos=controller.current==='dos',ds=dos?adapter?.status:null,live=!!ds&&['running','paused'].includes(ds.state)&&!ds.debugSupported&&typeof adapter.enableSpeaker==='function';
+    if(!live&&!dosSpeakerBusy)dosSpeakerNote='';
+    const on=live&&ds.speakerEnabled===true;
+    // Enabling needs a running machine; an enabled speaker can still be muted while paused.
+    $('dosSpeaker').disabled=!live||busy||dosSpeakerBusy||(ds.state!=='running'&&!on);
+    $('dosSpeaker').textContent=on?'Mute PC speaker':'Enable PC speaker';
+    $('dosSpeaker').setAttribute('aria-pressed',String(on));
+    $('dosAudioStatus').textContent=dosSpeakerBusy?'Waiting for the browser to change PC speaker audio…'
+      :dosSpeakerNote?dosSpeakerNote
+      :ds?.debugSupported?'PC speaker is unavailable in DOS debug mode. Use regular Build & run for sound.'
+      :!live?'PC speaker starts muted. It can be enabled only while DOS is running. Pause and Stop silence playback.'
+      :on?(ds.state==='paused'?'PC speaker is on but silent while paused. PC speaker only; no Sound Blaster.':'PC speaker is on. PC speaker only; no Sound Blaster.')
+      :'PC speaker is muted. Choose Enable PC speaker to hear it. PC speaker only; no Sound Blaster.';
+  }
   $('spectrumMute').disabled=controller.current!=='spectrum' || state!=='running' || busy;
   $('spectrumMute').textContent=adapter?.status.muted===false?'Mute beeper':'Unmute beeper';
   $('spectrumBoot').disabled=controller.current!=='spectrum' || !spectrumFirmware || busy || active;
@@ -489,7 +527,7 @@ function renderRuntime() {
   $('saveSwitch').disabled=controller.saving;
   $('discardSwitch').disabled=controller.saving;
   const small=document.createElement('small');
-  small.textContent=active?`Real CPU emulation, local to this browser. ${adapter?.status.muted===false && controller.current==='spectrum'?'Beeper enabled.':adapter?.status.muted===false && controller.current==='atari'?'POKEY enabled.':adapter?.status.muted===false && controller.current==='c64'?'SID enabled.':adapter?.status.muted===false && controller.current==='nes'?'NES sound enabled.':'Audio muted.'}`:machine.live?'Build or run a native program to wake the machine.':'No emulator is running for this machine.';
+  small.textContent=active?`Real CPU emulation, local to this browser. ${adapter?.status.muted===false && controller.current==='spectrum'?'Beeper enabled.':adapter?.status.muted===false && controller.current==='atari'?'POKEY enabled.':adapter?.status.muted===false && controller.current==='c64'?'SID enabled.':adapter?.status.muted===false && controller.current==='nes'?'NES sound enabled.':adapter?.status.muted===false && controller.current==='gameboy'?'Game Boy sound enabled.':adapter?.status.muted===false && controller.current==='atari2600'?'Atari 2600 sound enabled.':controller.current==='dos' && adapter?.status.speakerEnabled===true?'PC speaker enabled.':'Audio muted.'}`:machine.live?'Build or run a native program to wake the machine.':'No emulator is running for this machine.';
   if(active&&lastBuild?.worldProof)small.textContent+=` Verified NES cartridge ${lastBuild.binarySha256.slice(0,12)} · source ${lastBuild.worldProof.sourceSha256.slice(0,12)} · ${lastBuild.worldProof.routeAttempts} verified attempts. Live play from reset, not the recorded replay or current editor.`;
   if(active&&lastBuild?.foundryProof)small.textContent+=` Measured Foundry cartridge ${lastBuild.binarySha256.slice(0,12)} · source snapshot ${lastBuild.foundryProof.sourceHash.slice(0,12)}. Live play, not the measured frame or current editor.`;
   $('liveNote').replaceChildren(document.createTextNode(active?`${state.toUpperCase()} ${machine.runtime}`:machine.live?'SCREEN OFF':'NOT IN THIS BUILD'),document.createElement('br'),small);
@@ -848,7 +886,7 @@ async function startSession(preferNative=false, bootFirmware=false, c64State=nul
       // Record the baseline before the first asynchronous snapshot or UI action.
       atariDisk={nativeIdentity:original,filename:build.filename,bytes:build.program.slice(),baseline:build.program.slice(),importBaseline:build.program.slice(),writable:$('atariDiskWritable').checked && build.program[15]===0,mayHaveWrites:$('atariDiskWritable').checked && build.program[15]===0,savedId:original?.saved?.id,revision:original?.saved?.revision};
     }
-    if(!preparedC64)await current.start({program:build.program,filename:['spectrum','atari','c64'].includes(id)?build.filename:'PROGRAM.'+MACHINES[id].extension.toUpperCase(),...(id==='atari'?{debug:debugAtari800,inputMode:atariInputMode,diskWritable:$('atariDiskWritable').checked,basicEnabled:$('atariDiskBasic').checked}:{}),...(id==='c64'?{inputMode:c64InputMode,joystickPort:c64JoystickPort,...(autoDemo?{engine:'chips',region:'pal',launch:'auto'}:c64Workbench.settings(preferNative)),...(c64State?{state:c64State}: {}),...(debugC64?{debug:true,launch:'run'}:{})}:{}),...(id==='atari2600'?{board:build.board||'4k'}:{}),...((id==='gameboy'&&debugGameBoy)||(id==='dos'&&debugDos)?{debug:true}:{}),...(id==='spectrum' && spectrumFirmware && !autoDemo ? {rom:spectrumFirmware} : {})});
+    if(!preparedC64)await current.start({program:build.program,filename:['spectrum','atari','c64'].includes(id)?build.filename:'PROGRAM.'+MACHINES[id].extension.toUpperCase(),...(id==='atari'?{debug:debugAtari800,inputMode:atariInputMode,diskWritable:$('atariDiskWritable').checked,basicEnabled:$('atariDiskBasic').checked}:{}),...(id==='c64'?{inputMode:c64InputMode,joystickPort:c64JoystickPort,...(autoDemo?{engine:'chips',region:'pal',launch:'auto'}:c64Workbench.settings(preferNative)),...(c64State?{state:c64State}: {}),...(debugC64?{debug:true,launch:'run'}:{})}:{}),...(id==='atari2600'?{board:build.board||'4k',audio:true}:{}),...((id==='gameboy'&&debugGameBoy)||(id==='dos'&&debugDos)?{debug:true}:{}),...(id==='spectrum' && spectrumFirmware && !autoDemo ? {rom:spectrumFirmware} : {})});
     if(epoch!==runtimeEpoch||!launchCurrent()){if(epoch===runtimeEpoch)await stopSession(false);else await releaseRuntime(current);return;}
     if(!['running','paused'].includes(current.status.state))throw new Error(current.status.error||'Runtime did not start.');
     if(atariDisk && current.status.disk)atariDisk.writable=current.status.disk.writable;
@@ -1130,7 +1168,29 @@ $('startBtn').addEventListener('click',async()=>{
 });$('nativeRunBtn').addEventListener('click',()=>startSession(true));$('stopBtn').addEventListener('click',()=>stopSession(true,{reportStatus:true}));
 $('nesMute').addEventListener('click',()=>{if(controller.current==='nes')adapter?.setMuted?.(adapter.status.muted===false);});
 $('nesVolume').addEventListener('input',()=>{if(controller.current==='nes')adapter?.setVolume?.(Number($('nesVolume').value)/100);});
+$('gameboyMute').addEventListener('click',()=>{if(controller.current==='gameboy'&&adapter?.status.audioSupported)void adapter.setMuted?.(adapter.status.muted===false);});
+$('gameboyVolume').addEventListener('input',()=>{if(controller.current==='gameboy'&&adapter?.status.audioSupported)adapter.setVolume?.(Number($('gameboyVolume').value)/100);});
 $('spectrumMute').addEventListener('click',()=>adapter?.setMuted?.(adapter.status.muted===false));
+$('atari2600Mute').addEventListener('click',()=>{if(controller.current==='atari2600'&&adapter?.status.audioSupported)void adapter.setMuted?.(adapter.status.muted===false).then(()=>renderRuntime(),()=>renderRuntime());});
+$('dosSpeaker').addEventListener('click',async()=>{
+  // Runs from the button's user gesture. The adapter may reject (autoplay or
+  // AudioContext failure), and the session may be replaced while it waits.
+  const current=adapter,epoch=runtimeEpoch;
+  if(controller.current!=='dos'||dosSpeakerBusy||!current||typeof current.enableSpeaker!=='function'||starting||stopping||diskBusy||diskGuard)return;
+  const before=current.status;
+  if(before.debugSupported||(before.state!=='running'&&!(before.state==='paused'&&before.speakerEnabled)))return;
+  const want=before.speakerEnabled!==true,stale=()=>adapter!==current||runtimeEpoch!==epoch||controller.current!=='dos';
+  dosSpeakerBusy=true;dosSpeakerNote='';renderRuntime();
+  try{
+    await current.enableSpeaker(want);
+    if(stale()){if(want)void Promise.resolve().then(()=>current.enableSpeaker(false)).catch(()=>{});return;}
+    message(current.status.speakerEnabled?'DOS PC speaker enabled. PC speaker only; no Sound Blaster.':'DOS PC speaker muted.');
+  }catch(error){
+    if(stale())return;
+    dosSpeakerNote='PC speaker could not be '+(want?'enabled':'muted')+': '+(error?.message||'the browser refused audio')+' Press the button to try again.';
+    message(dosSpeakerNote);
+  }finally{dosSpeakerBusy=false;renderRuntime();}
+});
 $('c64Boot').addEventListener('click',()=>{if(controller.current==='c64')startSession(false,true);});
 $('c64Mute').addEventListener('click',()=>{if(controller.current==='c64')adapter?.setMuted?.(adapter.status.muted===false);});
 $('atari2600Board').addEventListener('change',event=>{

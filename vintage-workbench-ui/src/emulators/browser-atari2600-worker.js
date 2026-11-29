@@ -7,16 +7,20 @@ self.onmessage = event => {
   try {
     if (!message || typeof message !== 'object') throw new Error('Invalid Atari 2600 worker message.');
     if (message.type === 'load') {
-      core?.dispose(); core = createAtari2600Core(message.program, {board:message.board});
-      self.postMessage({type: 'ready', debugSupported: core.debugSupported});
+      core?.dispose(); core = null;
+      core = createAtari2600Core(message.program, {board:message.board}, {audio:message.audio === true});
+      self.postMessage({type: 'ready', debugSupported: core.debugSupported, ...(core.audioSupported ? {audioSupported:true, audioSampleRate:core.audioSampleRate} : {})});
     } else if (message.type === 'frame') {
       if (!core) throw new Error('Atari 2600 cartridge has not been loaded.');
       if (core.debugSupported) core.setDebugBreakpoints(message.breakpoints || []);
       const before = core.frames;
-      const result = core.frame(message.count);
+      const result = core.frame(message.count, {audio: message.audio === true});
       const debug = result.debug && {...core.inspectDebug(message.address ?? 0x80), reason:result.debug.reason};
       const rgba = !debug || result.frames > before ? result.rgba : null;
-      self.postMessage({type:'frame', id:message.id, frames:result.frames, rgba, debug}, rgba ? [rgba.buffer] : []);
+      // Fresh audio only from completed game frames; never with a debugger stop.
+      const audio = !debug && result.audio ? result.audio.samples : undefined;
+      const transfer = [...(rgba ? [rgba.buffer] : []), ...(audio ? [audio.buffer] : [])];
+      self.postMessage({type:'frame', id:message.id, frames:result.frames, rgba, debug, ...(audio ? {audio, sampleRate:result.audio.sampleRate} : {})}, transfer);
     } else if (message.type === 'resume-debug') {
       if (!core) throw new Error('Atari 2600 cartridge has not been loaded.');
       core.resumeDebug();

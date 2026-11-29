@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import {createWorld,validateWorld} from '../src/world-foundry-core.mjs';
 import {createWorldPlaytest} from '../src/world-playtest.mjs';
 import {compareWorldRoutes,firstCheckpointDivergence,MAX_CHECKPOINT_INPUTS} from '../src/world-route-comparison.mjs';
-import {captureWorldReplay,validateWorldReplay,observedBy,CHECKPOINT_TARGETS} from '../src/world-replay-contract.mjs';
+import {captureWorldReplay,validateWorldReplay,observedBy,CHECKPOINT_TARGETS,REPLAY_MACHINES} from '../src/world-replay-contract.mjs';
 import {judgeTrace,runWorldReplayPair} from '../src/world-replay-pair.mjs';
 import {createSampleReplayInput} from '../src/world-replay-sample.mjs';
 import {createWorldReplayView} from '../src/world-replay-view.mjs';
@@ -81,27 +81,67 @@ test('an invalid machine reading at any checkpoint rejects the run',async()=>{
  }
 });
 
-test('capture only offers checkpoints on NES and Atari 2600 within the bound',()=>{
- assert.deepEqual([...CHECKPOINT_TARGETS],['nes','atari2600']);
- for(const target of CHECKPOINT_TARGETS)assert.equal(captureWorldReplay(sample(target,{checkpoints:true})).checkpoints,true);
- for(const target of ['gameboy','spectrum','c64','dos','atari'])assert.throws(()=>captureWorldReplay(sample(target,{checkpoints:true})),/Checkpoints are not available/);
+test('capture offers checkpoints on all seven machines within the bound',()=>{
+ assert.deepEqual([...CHECKPOINT_TARGETS],['nes','gameboy','spectrum','c64','dos','atari','atari2600']);
+ assert.deepEqual([...CHECKPOINT_TARGETS].sort(),Object.keys(REPLAY_MACHINES).sort());
+ for(const target of CHECKPOINT_TARGETS)assert.equal(captureWorldReplay(sample(target,{checkpoints:true})).checkpoints,true,target);
  assert.throws(()=>captureWorldReplay({...sample('nes',{checkpoints:true}),route:['down','right','right','left'],attempt:4,alternate:'up'}),/not available/);
+ assert.throws(()=>captureWorldReplay({...sample('dos',{checkpoints:true}),route:['down','right','right','left'],attempt:4,alternate:'up'}),/not available/);
  assert.throws(()=>captureWorldReplay(sample('nes',{checkpoints:1})),/not available/);
  assert.equal('checkpoints' in captureWorldReplay(sample('nes')),false);
  assert.equal('checkpoints' in captureWorldReplay(sample('dos',{checkpoints:false})),false);
 });
 
-test('validation accepts a genuine trace for NES and Atari 2600 and strips unknown fields',async()=>{
+test('validation accepts a genuine trace on every machine; DOS reports signals and a null position',async()=>{
  for(const target of CHECKPOINT_TARGETS){
   const request=captureWorldReplay(sample(target,{checkpoints:true}));
   const raw=await nativeResult(request);
-  raw.baseline.checkpoints[1].injected='x';
-  // Unknown keys on an entry are forged data, not noise.
-  assert.throws(()=>validateWorldReplay(raw,request),/checkpoints did not match/);
-  delete raw.baseline.checkpoints[1].injected;
   const checked=validateWorldReplay(raw,request);
-  assert.equal(checked.baseline.checkpoints.length,4);assert.equal(checked.alternate.checkpoints.length,4);
-  assert.deepEqual(checked.alternate.checkpoints.at(-1).reading,{tile:2,position:34,remaining:2});
+  assert.equal(checked.baseline.checkpoints.length,4,target);assert.equal(checked.alternate.checkpoints.length,4,target);
+  assert.deepEqual(checked.baseline.checkpoints.map(c=>c.reading.remaining),[2,2,2,1],target);
+  assert.deepEqual(checked.alternate.checkpoints.map(c=>c.reading.remaining),[2,2,2,2],target);
+  const positions=checked.alternate.checkpoints.map(c=>c.reading.position);
+  assert.deepEqual(positions,target==='dos'?[null,null,null,null]:[17,33,34,34],target);
+ }
+});
+
+test('DOS checkpoints that borrow a position are rejected, and RAM machines may not omit it',async()=>{
+ const dos=captureWorldReplay(sample('dos',{checkpoints:true}));
+ const good=await nativeResult(dos);
+ const borrowed=clone(good);borrowed.baseline.checkpoints[1].reading.position=33;
+ assert.throws(()=>validateWorldReplay(borrowed,dos),/checkpoints did not match/);
+ const nes=captureWorldReplay(sample('nes',{checkpoints:true}));
+ const raw=await nativeResult(nes);raw.baseline.checkpoints[1].reading.position=null;
+ assert.throws(()=>validateWorldReplay(raw,nes),/checkpoints did not match/);
+});
+
+test('every machine rejects missing, corrupt, stale and extra checkpoints',async()=>{
+ for(const target of CHECKPOINT_TARGETS){
+  const request=captureWorldReplay(sample(target,{checkpoints:true}));
+  const good=await nativeResult(request);
+  const cases={
+   missingList:r=>{delete r.baseline.checkpoints;},
+   missingOne:r=>{r.alternate.checkpoints.pop();},
+   extraEntry:r=>{r.baseline.checkpoints.push(clone(r.baseline.checkpoints[3]));},
+   forgedRemaining:r=>{r.alternate.checkpoints[1].reading.remaining=1;},
+   forgedBoot:r=>{r.baseline.checkpoints[0].reading.remaining=1;},
+   staleStep:r=>{r.baseline.checkpoints[2].step=1;},
+   staleDirection:r=>{r.baseline.checkpoints[1].direction='up';},
+   stalePrefix:r=>{r.alternate.checkpoints=clone(r.baseline.checkpoints);},
+   invalidNumber:r=>{r.baseline.checkpoints[1].reading.remaining=Number.NaN;},
+   invalidNull:r=>{r.baseline.checkpoints[0]=null;},
+   extraKey:r=>{r.baseline.checkpoints[0].reading.extra=1;},
+  };
+  for(const [name,mutate] of Object.entries(cases)){
+   const raw=clone(good);mutate(raw);
+   assert.throws(()=>validateWorldReplay(raw,request),/(checkpoints|emulator reading|Unexpected)/,`${target} ${name}`);
+  }
+  for(const lane of ['baseline','alternate'])for(let step=0;step<4;step++){
+   const raw=clone(good),entry=raw[lane].checkpoints[step];
+   entry.reading={...entry.reading,remaining:entry.reading.remaining+1};
+   assert.throws(()=>validateWorldReplay(raw,request),/checkpoints did not match/,`${target} ${lane} ${step}`);
+  }
+  assert.throws(()=>validateWorldReplay(good,{...request,checkpoints:undefined}),/Unexpected checkpoints/,target);
  }
 });
 
@@ -144,11 +184,12 @@ test('validation rejects missing, forged, stale, extra, invalid and wrong-target
   assert.notEqual(entry.reading.remaining,good[lane].checkpoints[step].reading.remaining,`${lane} ${step} mutated`);
   assert.throws(()=>validateWorldReplay(raw,request),/checkpoints did not match/,`${lane} ${step}`);
  }
- // Wrong target: trace not requested, or requested on an unsupported machine.
+ // Wrong target: trace not requested, or result for another machine.
  assert.throws(()=>validateWorldReplay(good,{...request,checkpoints:undefined}),/Unexpected checkpoints/);
- assert.throws(()=>validateWorldReplay(good,{...request,target:'dos',checkpoints:true}),/Unexpected replay result|not available/);
+ assert.throws(()=>validateWorldReplay(good,{...request,target:'dos',checkpoints:true}),/Unexpected replay result/);
  const dosRequest={...request,target:'dos'};
- assert.throws(()=>validateWorldReplay({...clone(good),target:'dos',observation:observedBy('dos')},dosRequest),/not available/);
+ // A RAM machine's positions are not DOS evidence.
+ assert.throws(()=>validateWorldReplay({...clone(good),target:'dos',observation:observedBy('dos')},dosRequest),/(emulator reading|checkpoints)/);
  assert.throws(()=>validateWorldReplay({...clone(good),target:'atari2600'},{...request,target:'nes'}),/Unexpected replay result/);
 });
 
@@ -177,18 +218,69 @@ test('pair: both machines are compared and only the recorded-versus-changed dive
  assert.equal(JSON.stringify(result.trace).includes('"tile"'),false);
 });
 
-test('pair: other machines run unchanged, mixed pairs get no trace, and non-opt-in input has no trace key',async()=>{
- for(const targets of [['nes','gameboy'],['gameboy','atari2600'],['spectrum','c64'],['dos','atari']]){
+test('pair: every machine pairing runs with checkpoints; DOS pairs compare signals only with null position',async()=>{
+ const ram=['nes','gameboy','spectrum','c64','atari','atari2600'];
+ for(const targets of [['nes','gameboy'],['gameboy','atari2600'],['spectrum','c64'],['atari','nes'],['dos','atari'],['c64','dos'],['dos','nes']]){
   const seen=[];
   const result=await runWorldReplayPair({...createSampleReplayInput(),checkpoints:true},{targets,run:async request=>{seen.push(request);return nativeResult(request);}});
-  assert.deepEqual(seen.map(r=>r.checkpoints===true),targets.map(t=>CHECKPOINT_TARGETS.includes(t)),targets.join());
+  assert.deepEqual(seen.map(r=>r.checkpoints),[true,true],targets.join());
   assert.ok(result.sides.every(s=>s.status==='complete'),targets.join());
-  assert.equal(result.trace,null,targets.join());
-  assert.ok(result.verdict);
+  assert.ok(result.verdict,targets.join());
+  const hasDos=targets.includes('dos');
+  assert.equal(result.trace.positionMeasured,!hasDos,targets.join());
+  assert.equal(result.trace.steps.length,4);
+  assert.equal(result.trace.divergence.step,3,targets.join());
+  assert.deepEqual(result.trace.steps.map(s=>s.same),[true,true,true,false],targets.join());
+  assert.deepEqual(result.trace.steps.map(s=>s.recorded.position),hasDos?[null,null,null,null]:[17,33,34,35],targets.join());
+  assert.deepEqual(result.trace.steps.map(s=>s.changed.position),hasDos?[null,null,null,null]:[17,33,34,34],targets.join());
+ }
+ // All six RAM-reading machines can be paired with each other and keep position.
+ for(const a of ram)for(const b of ram){
+  if(a===b)continue;
+  const result=await runWorldReplayPair({...createSampleReplayInput(),checkpoints:true},{targets:[a,b],run:async request=>nativeResult(request)});
+  assert.equal(result.trace.positionMeasured,true,`${a} ${b}`);
+  assert.equal(result.trace.divergence.recorded.position,35,`${a} ${b}`);
  }
  const plain=await runWorldReplayPair(createSampleReplayInput(),{run:async request=>{assert.equal('checkpoints' in request,false);return nativeResult(request);}});
  assert.equal('trace' in plain,false);assert.ok(plain.verdict);
  await assert.rejects(runWorldReplayPair({...createSampleReplayInput(),checkpoints:'yes'},{run:async()=>{}}),/checkpoint/);
+});
+
+test('pair: DOS and a RAM machine share signal evidence and never borrow a position',async()=>{
+ const result=await runWorldReplayPair({...createSampleReplayInput(),checkpoints:true},{targets:['atari','dos'],run:async request=>nativeResult(request)});
+ const [ram,dos]=result.sides;
+ assert.ok(ram.evidence.baseline.checkpoints.every(c=>Number.isInteger(c.reading.position)));
+ assert.ok(dos.evidence.baseline.checkpoints.every(c=>c.reading.position===null));
+ assert.ok(dos.evidence.alternate.checkpoints.every(c=>c.reading.position===null));
+ assert.deepEqual(result.trace.steps.map(s=>[s.recorded.remaining,s.changed.remaining]),[[2,2],[2,2],[2,2],[1,2]]);
+ assert.equal(JSON.stringify(result.trace).includes('33'),false);
+ // The view prints that the position was not measured. See the view test below.
+});
+
+test('pair: DOS and a RAM machine that genuinely disagree on signals give no trace and no verdict',async()=>{
+ const result=await runWorldReplayPair({...createSampleReplayInput(),checkpoints:true},{targets:['nes','dos'],run:async request=>{
+  const raw=await nativeResult(request);
+  if(request.target==='dos'){
+   // Corrupt but internally consistent: final reading and last checkpoint both claim 2 signals left.
+   raw.baseline.reading={...raw.baseline.reading,remaining:2};
+   raw.baseline.checkpoints[3]={...raw.baseline.checkpoints[3],reading:raw.baseline.reading};
+  }
+  return raw;
+ }});
+ assert.equal(result.sides[0].status,'complete');
+ assert.equal(result.sides[1].status,'failed');
+ assert.equal(result.trace,null);assert.equal(result.verdict,null);
+ // Two independently valid sides that disagree are refused by judgeTrace itself.
+ const agree=await runWorldReplayPair({...createSampleReplayInput(),checkpoints:true},{targets:['nes','dos'],run:async request=>nativeResult(request)});
+ const sides=clone(agree.sides);
+ sides[1].evidence.alternate.checkpoints[3].reading.remaining=1;
+ assert.equal(judgeTrace(sides),null);
+ const bad=clone(agree.sides);
+ bad[1].evidence.baseline.checkpoints[2].reading.position=34;
+ assert.equal(judgeTrace(bad),null,'a DOS position is never accepted');
+ const lost=clone(agree.sides);
+ lost[0].evidence.baseline.checkpoints[2].reading.position=null;
+ assert.equal(judgeTrace(lost),null,'a RAM machine may not omit position');
 });
 
 test('pair: a missing, forged or extra checkpoint fails that side and removes the trace but keeps the other side',async()=>{
@@ -293,7 +385,7 @@ test('view: sample shows an optional collapsed step table with the first diverge
  assert.ok(evidence.textContent.startsWith('Evidence'));
  assert.equal(trace.className,'world-replay-sample-trace');assert.equal(trace.open,false);
  assert.equal(trace.find('summary').textContent,'Step by step');
- assert.match(trace.textContent,/First difference: after input 3\. Recorded right is at row 3, column 4 with 1 signal left\. Changed up is at row 3, column 3 with 2 signals left\. NES and Atari 2600 agree at every step\./);
+ assert.match(trace.textContent,/First difference: after input 3\. Recorded right is at row 3, column 4 with 1 signal left\. Changed up is at row 3, column 3 with 2 signals left\. NES and Atari 2600 agree on position and signal count at every step\./);
  const steps=trace.find('table');
  assert.deepEqual(steps.find('tbody').children.map(tr=>tr.children.map(c=>c.textContent)),[
   ['Boot','row 2, column 2 · 2 signals left','row 2, column 2 · 2 signals left'],
@@ -308,21 +400,28 @@ test('view: sample shows an optional collapsed step table with the first diverge
  assert.equal(El.focusLog.some(([e])=>e===trace||e===steps),false);
 });
 
-test('view: an injected runner without the option, or a mixed pair, shows no trace and still works',async()=>{
+test('view: an injected runner without the option shows no trace and still works',async()=>{
  const requests=[];
  const q=mountView({run:async request=>{requests.push(request);return nativeResult(request,{checkpoints:false});}});
  q.run.click();await settle();
  assert.deepEqual(requests.map(r=>'checkpoints' in r),[false,false]);
  assert.equal(q.result.all().some(e=>e.className==='world-replay-sample-trace'),false);
  assert.ok(q.result.find('table'));
- const mixed=mountView({checkpoints:true,run:async request=>nativeResult(request)});
- const selects=mixed.section.all().filter(e=>e.tagName==='SELECT');
+});
+
+test('view: DOS pair shows signals only and labels position as not measured',async()=>{
+ const q=mountView({checkpoints:true,run:async request=>nativeResult(request)});
+ const selects=q.section.all().filter(e=>e.tagName==='SELECT');
  const second=selects.at(-2);
- assert.equal(second.children.some(o=>o._value==='gameboy'),true);
- second.value='gameboy';for(const f of second.listeners.input||[])f({});
- mixed.run.click();await settle();
- assert.equal(mixed.result.all().some(e=>e.className==='world-replay-sample-trace'),false);
- assert.match(mixed.result.textContent,/Same outcome on both machines/);
+ assert.equal(second.children.some(o=>o._value==='dos'),true);
+ second.value='dos';for(const f of second.listeners.input||[])f({});
+ q.run.click();await settle();
+ const trace=q.result.all().find(e=>e.className==='world-replay-sample-trace');
+ assert.ok(trace);
+ assert.match(trace.textContent,/Recorded right has 1 signal left \(position not measured\)\. Changed up has 2 signals left \(position not measured\)\./);
+ assert.match(trace.textContent,/NES and DOS agree on signal counts \(position not measured on DOS\) at every step/);
+ assert.doesNotMatch(trace.textContent,/row \d+, column/);
+ assert.match(q.result.textContent,/Same outcome on both machines/);
 });
 
 test('view: a forged checkpoint shows failure and no step table',async()=>{

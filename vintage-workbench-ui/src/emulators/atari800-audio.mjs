@@ -1,10 +1,12 @@
-// Bounded local Web Audio playback of the genuine Atari800 core's POKEY PCM.
+// Bounded local Web Audio playback of genuine emulator-core mono PCM (Atari800 POKEY by default).
 // The adapter creates this sink only after an explicit Unmute user gesture.
+// Other cores pass their own exact sample rate; Atari800 keeps 44100 Hz and the 4096-sample bound.
 export function createAtari800Audio({createContext = () => {
   const Audio = globalThis.AudioContext || globalThis.webkitAudioContext;
   if (!Audio) throw new Error('Web Audio is unavailable.');
   return new Audio();
-}} = {}) {
+}, sampleRate: expectedRate = 44100} = {}) {
+  if (!Number.isInteger(expectedRate) || expectedRate < 8000 || expectedRate > 96000) throw new RangeError('Audio sample rate must be an integer from 8000 to 96000 Hz.');
   const context = createContext(), sources = new Set();
   let next = 0, disposed = false;
   const filter = context.createBiquadFilter();
@@ -23,7 +25,7 @@ export function createAtari800Audio({createContext = () => {
     silence() { if (!disposed) clear(); },
     play(samples, sampleRate) {
       if (disposed) return;
-      if (!(samples instanceof Float32Array) || samples.length > 4096 || sampleRate !== 44100 || samples.some(value => !Number.isFinite(value) || Math.abs(value) > 1)) throw new Error('Invalid Atari800 audio buffer.');
+      if (!(samples instanceof Float32Array) || samples.length > 4096 || sampleRate !== expectedRate || samples.some(value => !Number.isFinite(value) || Math.abs(value) > 1)) throw new Error('Invalid Atari800 audio buffer.');
       if (context.state !== 'running' || !samples.length) return;
       // Never accumulate more than a quarter-second of stale playback.
       if (next + samples.length / sampleRate > context.currentTime + 0.25) clear();

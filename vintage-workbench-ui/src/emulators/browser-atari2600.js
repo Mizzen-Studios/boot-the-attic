@@ -2,6 +2,7 @@
 // Worker so Stop and watchdogs remain available even for a stalled cartridge.
 // Only constants/validation are imported here; the core is loaded in the Worker.
 import {ATARI2600_WIDTH as WIDTH, ATARI2600_HEIGHT as HEIGHT, ATARI2600_FRAMERATE, ATARI2600_KEYS, atari2600CartridgeInfo} from './atari2600-format.mjs';
+import {createAtari800Audio} from './atari800-audio.mjs';
 export {validateAtari2600ROM} from './atari2600-format.mjs';
 
 const word = value => Number.isInteger(value) && value >= 0 && value <= 0xffff;
@@ -17,6 +18,7 @@ function validateDebugSample(sample, address, reasons) {
 }
 export function createBrowserAtari2600Adapter({onFrame = () => {}, onStatus = () => {}, onOutput = () => {},
   workerFactory = () => new Worker(new URL('./browser-atari2600-worker.js', import.meta.url), {type: 'module'}),
+  audioFactory = options => createAtari800Audio(options),
   createCanvas = () => document.createElement('canvas'),
   requestFrame = callback => requestAnimationFrame(callback), cancelFrame = id => cancelAnimationFrame(id),
   setTimer = (callback, ms) => setTimeout(callback, ms), clearTimer = id => clearTimeout(id),
@@ -25,6 +27,7 @@ export function createBrowserAtari2600Adapter({onFrame = () => {}, onStatus = ()
   let generation = 0, resource = null, raf = null, timer = null, lastTime = null, debt = 0;
   let frameId = 0, pendingFrame = null, pendingStart = null;
   let pendingDebug = null, points = [], debugAddress = 0x80;
+  let audioIntent = 0, audioEnabled = false;
   const held = new Set();
   const safe = (callback, value) => { try { callback(value); } catch { /* Consumer exceptions cannot leak workers. */ } };
   const update = (state, error) => {
@@ -34,10 +37,11 @@ export function createBrowserAtari2600Adapter({onFrame = () => {}, onStatus = ()
   };
   const cancelWatchdog = () => { if (timer !== null) clearTimer(timer); timer = null; };
   const release = () => {
-    held.clear();
+    held.clear(); audioIntent++; resource?.audio?.silence();
     if (resource) resource.worker.postMessage({type: 'release'});
   };
   const cleanup = () => {
+    audioIntent++; audioEnabled = false; delete status.muted; delete status.audioSupported;
     if (raf !== null) cancelFrame(raf);
     raf = null; lastTime = null; debt = 0; pendingFrame = null;
     cancelWatchdog(); held.clear(); pendingDebug = null; points = []; debugAddress = 0x80;
@@ -46,6 +50,7 @@ export function createBrowserAtari2600Adapter({onFrame = () => {}, onStatus = ()
     if (old) {
       old.worker.onmessage = old.worker.onerror = old.worker.onmessageerror = null;
       old.worker.terminate();
+      old.audio?.dispose();
     }
   };
   const settleStart = error => {
@@ -74,9 +79,9 @@ export function createBrowserAtari2600Adapter({onFrame = () => {}, onStatus = ()
       const count = Math.floor(debt + 1e-8);
       if (!count) { schedule(token); return; }
       debt -= count;
-      pendingFrame = {id: ++frameId, count, address:debugAddress};
+      pendingFrame = {id: ++frameId, count, address:debugAddress, audioIntent, wantAudio: audioEnabled && status.muted === false};
       armWatchdog(token, 2000, 'Atari 2600 frame timed out; the runtime worker was stopped.');
-      resource.worker.postMessage({type:'frame', id:pendingFrame.id, count, breakpoints:points, address:debugAddress});
+      resource.worker.postMessage({type:'frame', id:pendingFrame.id, count, breakpoints:points, address:debugAddress, ...(pendingFrame.wantAudio ? {audio:true} : {})});
     } catch (error) { if (token === generation) fail(error); }
   }
   function sendDebug(mode, address=debugAddress) {
@@ -96,21 +101,23 @@ export function createBrowserAtari2600Adapter({onFrame = () => {}, onStatus = ()
     resource.context.putImageData(resource.image,0,0);
     safe(onFrame,resource.canvas);
   }
-  async function start({program, filename = 'PROGRAM.A26', board = 'auto'} = {}) {
+  async function start({program, filename = 'PROGRAM.A26', board = 'auto', audio = false} = {}) {
     const token = ++generation;
     cleanup(); settleStart(); status.frames = 0; delete status.board; update('loading');
     // A consumer may synchronously Stop or start another ROM from onStatus.
     if (token !== generation || status.state !== 'loading') return;
     try {
+      if (typeof audio !== 'boolean') throw new TypeError('Atari 2600 audio option must be a boolean.');
       const cartridge = atari2600CartridgeInfo(program, {board});
       const bytes = program.slice();
       status.board = cartridge.board;
+      if (audio) { audioEnabled = true; status.muted = true; status.audioSupported = false; }
       const canvas = createCanvas(); canvas.width = WIDTH; canvas.height = HEIGHT;
       const context = canvas.getContext('2d');
       if (!context) throw new Error('Canvas2D is unavailable.');
       const image = context.createImageData(WIDTH, HEIGHT);
       const worker = workerFactory();
-      resource = {worker, canvas, context, image};
+      resource = {worker, canvas, context, image, audio: null, audioRate: 0};
       const ready = new Promise((resolve, reject) => { pendingStart = {resolve, reject}; });
       // Observe synchronous postMessage failures as well as asynchronous startup.
       ready.catch(() => {});
@@ -122,6 +129,11 @@ export function createBrowserAtari2600Adapter({onFrame = () => {}, onStatus = ()
           if (message?.type === 'ready') {
             if (status.state !== 'loading' || !pendingStart) throw new Error('Unexpected Atari 2600 worker startup message.');
             status.debugSupported=cartridge.board==='4k' && message.debugSupported===true;
+            if (audio) {
+              if (message.audioSupported !== true || !Number.isInteger(message.audioSampleRate) || message.audioSampleRate < 8000 || message.audioSampleRate > 96000)
+                throw new Error('The Atari 2600 worker did not report a usable PCM audio channel.');
+              resource.audioRate = message.audioSampleRate; status.audioSupported = true;
+            }
             cancelWatchdog(); settleStart(); update('running');
             if (token !== generation || status.state !== 'running') return;
             safe(onOutput, `${filename}: running locally in 6502.ts (NTSC ${cartridge.board.toUpperCase()}, ${cartridge.byteLength} bytes, audio muted).`);
@@ -133,7 +145,11 @@ export function createBrowserAtari2600Adapter({onFrame = () => {}, onStatus = ()
             if (!Number.isSafeInteger(message.frames) || (stopped
               ? !status.debugSupported || advanced<0 || advanced>=pendingFrame.count
               : advanced!==pendingFrame.count)) throw new Error('Invalid Atari 2600 frame count.');
+            if (message.audio !== undefined && (!pendingFrame.wantAudio || stopped || !(message.audio instanceof Float32Array) || message.audio.length > 4096 ||
+                message.sampleRate !== resource.audioRate || message.audio.some(value => !Number.isFinite(value) || Math.abs(value) > 1)))
+              throw new Error('Invalid Atari 2600 audio frame.');
             const sample=stopped?validateDebugSample(message.debug,pendingFrame.address,['breakpoint']):null;
+            const completed=pendingFrame;
             cancelWatchdog();pendingFrame=null;status.frames=message.frames;
             if (sample) {
               status.debug=sample;status.debugBusy=false;
@@ -147,6 +163,8 @@ export function createBrowserAtari2600Adapter({onFrame = () => {}, onStatus = ()
                 throw new Error('Invalid Atari 2600 RGBA frame buffer.');
             }
             if(token!==generation||!resource)return;
+            if (message.audio && status.state==='running' && status.muted===false && completed.audioIntent===audioIntent)
+              resource.audio?.play(message.audio, message.sampleRate);
             if(status.state==='running'){safe(onStatus,{...status});schedule(token);}
             else if(!sample&&status.debugSupported)sendDebug('pause');
           } else if(message?.type==='debug') {
@@ -170,7 +188,7 @@ export function createBrowserAtari2600Adapter({onFrame = () => {}, onStatus = ()
       };
       worker.onmessageerror = () => { if (token === generation) fail(new Error('The Atari 2600 worker returned unreadable data.')); };
       armWatchdog(token, 10000, 'Atari 2600 startup timed out; check that the local runtime files are available.');
-      worker.postMessage({type: 'load', program: bytes, board:cartridge.board}, [bytes.buffer]);
+      worker.postMessage({type: 'load', program: bytes, board:cartridge.board, ...(audio ? {audio:true} : {})}, [bytes.buffer]);
       await ready;
     } catch (error) {
       if (token === generation && status.state !== 'error') fail(error);
@@ -185,6 +203,24 @@ export function createBrowserAtari2600Adapter({onFrame = () => {}, onStatus = ()
   return {
     start, stop, dispose: stop,
     get status() { return {...status}; },
+    /** Optional audio only; resolves true when audible. Must be called from a user gesture to unmute. */
+    async setMuted(muted = true) {
+      if (typeof muted !== 'boolean') throw new TypeError('Atari 2600 mute expects a boolean.');
+      const current = resource, token = generation, intent = ++audioIntent;
+      if (!current || !audioEnabled || !status.audioSupported || !['running', 'paused'].includes(status.state)) return false;
+      if (muted) { current.audio?.silence(); status.muted = true; update(status.state); return true; }
+      if (status.state !== 'running') return false;
+      try {
+        current.audio ||= audioFactory({sampleRate: current.audioRate});
+        await current.audio.resume();
+        if (token !== generation || resource !== current || intent !== audioIntent || status.state !== 'running') return false;
+        status.muted = false; update(status.state); return true;
+      } catch (error) {
+        if (token !== generation || resource !== current || intent !== audioIntent) return false;
+        current.audio?.dispose(); current.audio = null; status.muted = true;
+        safe(onOutput, `Atari 2600 audio unavailable: ${error.message || error}`); update(status.state); return false;
+      }
+    },
     releaseKeys() { try { release(); } catch (error) { fail(error); } },
     setDebugBreakpoints(addresses) {
       if (!status.debugSupported || !resource || !['running','paused'].includes(status.state) ||

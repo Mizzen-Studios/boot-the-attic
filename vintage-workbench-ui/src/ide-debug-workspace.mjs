@@ -177,6 +177,22 @@ export function bindIdeDebug({document:doc,context,getFileId,getFile,follow,buil
     if(!button||button.disabled)return false;
     button.click();return true;
   }
+  // DOS and Atari 800 have no dedicated debug Pause button. Their shared
+  // #pauseBtn toggles pause/continue on the native runtime, so it is the only
+  // fallback, and only for these two machines while a debug session is live.
+  const SHARED_PAUSE=new Set(['dos','atari','atari800']);
+  const sharedPause=c=>!$(prefix(c)+'DebugPause')&&SHARED_PAUSE.has(prefix(c))?$('pauseBtn'):null;
+  function canPause(c){
+    if(!SHARED_PAUSE.has(prefix(c))||$(prefix(c)+'DebugPause'))return true;
+    const shared=$('pauseBtn');
+    return !!c.ready&&!!shared&&!shared.disabled;
+  }
+  function pauseOrContinue(c){
+    const shared=sharedPause(c);
+    if(!shared)return invoke(c,'Pause');
+    if(!c.ready||shared.disabled)return false;
+    shared.click();return true;
+  }
   function cursorTargets(c){
     const fileId=getFileId(activePane.editor.id), line=caretLine(activePane.editor);
     return [...c.positions].filter(([pc,at])=>at.fileId===fileId&&at.line===line&&pc!==c.sample?.pc).map(([pc])=>pc);
@@ -194,7 +210,7 @@ export function bindIdeDebug({document:doc,context,getFileId,getFile,follow,buil
     buttons.Toggle.setAttribute('aria-label',label);buttons.Toggle.title=label+' (F5)';
     if(!c.enabled)buttons.Toggle.title=c.name+' has no source debugger';
     else if(!c.ready&&!c.canBuild)buttons.Toggle.title='Nothing to build for debugging';
-    buttons.Toggle.disabled=c.ready?(!!c.waiting||!!walking):(!c.enabled||!c.canBuild);
+    buttons.Toggle.disabled=c.ready?(!!c.waiting||!!walking||!canPause(c)):(!c.enabled||!c.canBuild);
     buttons.Marker.disabled=!getFileId(activePane.editor.id);
     buttons.Pick.hidden=c.enabled;
     const capability=$('ideEditorDebugCapability');
@@ -213,7 +229,7 @@ export function bindIdeDebug({document:doc,context,getFileId,getFile,follow,buil
       buttons[action].hidden=prefix(c)!=='nes';
       buttons[action].disabled=!ready||(action==='Out'&&!sample?.canStepOut);
     }
-    buttons.Cursor.disabled=!ready||!sample||!cursorTargets(c).length;
+    buttons.Cursor.disabled=!ready||!sample||!canPause(c)||!cursorTargets(c).length;
     buttons.Cursor.title=buttons.Cursor.disabled?'Run to cursor: choose a different executable line while paused':'Run to cursor';
     buttons.Stop.disabled=!c.stop;
     const registers=$('ideEditorDebugRegisters');
@@ -239,7 +255,7 @@ export function bindIdeDebug({document:doc,context,getFileId,getFile,follow,buil
     const {c}=state(),addresses=cursorTargets(c);
     if(buttons.Cursor.disabled||!addresses.length)return;
     temporary={key:c.key,engine:c.engine,positions:c.positions,addresses,running:false};
-    if(!apply(state())||!invoke(c,'Pause')){
+    if(!apply(state())||!pauseOrContinue(c)){
       temporary=null;apply(state());say('Could not run to cursor.');return;
     }
     say('Running to cursor…');render();
@@ -345,7 +361,7 @@ export function bindIdeDebug({document:doc,context,getFileId,getFile,follow,buil
   function toggleSession(){
     if(buttons.Toggle.disabled)return;
     const c=context();
-    if(c.ready)invoke(c,'Pause');
+    if(c.ready)pauseOrContinue(c);
     else build();
   }
   $('ideEditorDebugInspector').addEventListener('click',()=>{openOutput();select(2,true);render();});

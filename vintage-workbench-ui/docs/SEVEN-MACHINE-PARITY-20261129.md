@@ -1,0 +1,208 @@
+# Seven-machine parity matrix (source inspection)
+
+Private working document. Dated 2026-11-29 (workspace `attic-nasm-browser-candidate-20261129`).
+
+## Baseline and status
+
+- **Baseline:** this source audit is pinned to baseline revision `9483078`. Sections 1 to 4 below are that static reading and are kept as written, except for the two corrections noted in the update. Other workers own adjacent files, so a later reader should re-check the entry points against the tree they have. Section 5 records later verified results.
+- **No public release exists.** `room.html` labels the build "PRIVATE LOCAL PROTOTYPE". This document does not propose or imply one.
+- **Method (baseline audit):** static reading of exactly these files: `machine-catalog.js`, `room.html`, `console-inspector-core.mjs`, `console-inspector.mjs`, `ide-debug-workspace.mjs`, `world-replay-native.mjs`, `world-replay-contract.mjs`, `world-replay-pair.mjs`, `world-foundry-core.mjs`, and the seven `emulators/browser-*.js` adapters.
+- **No runtime claims in sections 1 to 4.** Nothing in them was built, run, or opened in a browser. "Present" means the inspected source declares or implements it. It is not evidence that it works, passes tests, or is accepted on any browser or device. Runtime results are only in section 5, each with its stated scope. No model, visual, device, hook or competition evidence is asserted.
+- **Not inspected, so unknown here:** the workers (`browser-*-worker.js`), `*-format.mjs`, `*-media.mjs`, `*-audio.mjs`, `room-startup.mjs`, `world-foundry-platforms.mjs`, `world-replay-dos.mjs`, `world-replay-gameboy.mjs`, `browser-dos.html`, and the compilers. Where a finding depends on them, it is marked "verify".
+
+## Legend
+
+- **Present:** implemented in the inspected source.
+- **Partial:** present with a narrower scope than the machine's name implies. The scope is stated.
+- **Absent (app):** the original hardware has this, and the app does not expose it. This is a gap.
+- **N/A (hardware):** the original hardware has no such feature, so there is nothing to build.
+
+## 1. Feature matrix
+
+### 1a. Build & Run, import/export
+
+All seven are registered in `machine-catalog.js` (`MACHINES`, `compilers`, `adapters`, `adapterLoaders`). `NES_READY`, `C64_READY` and `ATARI2600_READY` are `true`. Build & Run entry points are `idePrimaryAction`, `startBtn` and `nativeRunBtn` in `room.html`.
+
+| Machine | Source language / build output | Native import (per catalog and adapter) | Native export | Boot with no program |
+|---|---|---|---|---|
+| Game Boy | RGBDS SM83 to `.gb` | `.gb`. `validateGameBoyROM` checks size, header and checksum. | `.gb` | No |
+| NES | ca65 6502, NTSC NROM `.nes` | NROM, MMC1, UxROM, CNROM, MMC3, AxROM via `validateNesROM` and `inspectNesROM` | `.nes` | No |
+| ZX Spectrum 48K | Z80 subset assembler to `.sna` (49,179 bytes) | 48K `.sna` and `.z80` via `validateSpectrumSnapshot` | `.sna` | Yes, with a local 16 KiB ROM. The ROM stays in the tab and is not saved. |
+| C64 | ca65 6510 to `.prg` (SYS2061) | chips: PRG only. VICE: PRG, D64, G64, T64, TAP, CRT. Disk media needs a local 1541 ROM. | `.prg`. An imported T64 is exported unchanged. | Yes: replacement firmware via `c64Boot`, or local ROMs |
+| DOS | NASM 8086 to `.com` | Catalog has no validator. Validation sits inside `browser-dos.js` (`validateDosExecutable`, `prepareDosFiles`, `copyDosDisk`, `copyDosHardDisk`, `copyDosIso`). The `room.html` workbench has no DOS media controls. It links to `/browser-dos.html` (not inspected). | `.com` | Yes: `start({shell:true})` |
+| Atari 800 | ca65 6502 to `.xex` | XEX (segmented) and ATR via `validateAtari800Media`. An ATR boots as D1. | `.xex`. ATR through `atariDiskExport`. | Yes: replacement BASIC via `atariBoot` |
+| Atari 2600 | ca65 6507, NTSC unbanked 4 KiB `.a26` | 2K/4K, F8, F6, F4 (no RAM). The board comes from the `atari2600Board` selector, because raw files carry no board metadata. | `.a26` | No |
+
+Observations:
+- `#programFile` in `room.html` declares `accept=".gb"` statically. Per-machine accept values must be set by script. Verify in `room-startup.mjs`.
+- `room.html` shows the C64 and NES selector buttons as "PLANNED · VALIDATING". `machine-catalog.js` enables both. Verify that startup code rewrites the labels. If it does not, the labels are stale.
+
+### 1b. Debugger
+
+The shared editor chrome is `bindIdeDebug` in `ide-debug-workspace.mjs`. It provides gutter and F9 markers, breakpoints (up to 32), step line, run to cursor, and a register readout. Each adapter supplies `setDebugBreakpoints`, `debugCommand` and `pause`.
+
+| Machine | Debug scope enforced in adapter | Step | Breakpoint range | Registers shown in editor bar | Notes |
+|---|---|---|---|---|---|
+| Game Boy | `start({debug:true})` requires a 32 KiB ROM-only build (`bytes[0x147]===0`). It uses `debugFactory` (`gameboy-debug-module.mjs`). | `step` and `inspect` | PC below `$8000` | PC, A, SP | Reads WRAM `$C000..$DFF0`. Also exposes `inspectDebug` for a bounded live read. |
+| NES | Mapper 0 only (`debugSupported = ready && mapper===0`) | step, **over**, **out**, inspect | `$8000..$FFFF` | PC, A, X, Y, SP | Only machine with up to 8 RAM watches and "pause on change". Step over and out are shown only when the context key prefix is `nes`. |
+| Spectrum | Always `debugSupported = true` after `ready` | `step` and `inspect` | Any word, but below `$4000` only with local ROM | PC, A, SP | RAM `$4000..$FFF0`. Sample carries `screenBytes`. |
+| C64 | chips source runtime only (`debug` rejected for VICE and for state restore) | `step` and `inspect` | Any word | PC, A, X, Y, SP | State save is off while debugging (`stateSupported = !debugSupported`). |
+| DOS | `.COM` only, no mounted media, no shell, no snapshot | `step` and `inspect` | Words (offsets) | PC, SP | Registers are 16-bit (`ax..ss`). The editor bar prints only PC and SP. |
+| Atari 800 | XEX build only (`debugWorkerFactory`). Disk mount and capture are refused while debugging. | `step`, `inspect`, `resume`, `pause` | Any word | PC, A, X, Y, SP | `step` stops with an error after 12 frames with no retired instruction (`stepBudget`). |
+| Atari 2600 | Unbanked 4K only (`board==='4k'`) | `step` and `inspect` | Addresses with bit `$1000` set | PC, A, X, Y, SP | RAM `$80..$F0` only. |
+
+### 1c. Memory and visual inspector
+
+Implemented in `console-inspector.mjs` and `console-inspector-core.mjs`. It is read-only and uses paused snapshots. The memory view is a 16-byte window in 8-byte rows, with paging and byte-change highlighting.
+
+| Machine | Memory window (`memoryWindows`) | Disassembly decoder | Visual view |
+|---|---|---|---|
+| Game Boy | WRAM `$C000..$DFF0` | SM83 (base and CB) | **Tiles** (VRAM 6144 bytes, 2bpp, change highlight) |
+| NES | CPU RAM `$0000..$07F0` | official 6502 | **Tiles** (PPU pattern memory, 8192 bytes) |
+| Spectrum | `$4000..$FFF0` | Z80 base and CB. DD, ED and FD prefixes list as undecoded. | **Screen** (256x192 from 6912 bytes, cell address picker, changed cells) |
+| C64 | backing RAM `$0000..$FFF0` | official 6502 | None |
+| DOS | COM segment offsets `$0000..$FFF0` (initial `$100`) | Small 8086 subset (jumps, `MOV` reg/imm, `INT`, push/pop, a few flag ops). Most ALU and memory forms list as undecoded. | None |
+| Atari 800 | backing RAM `$0000..$FFF0` | official 6502 | None |
+| Atari 2600 | RIOT RAM `$80..$F0` | official 6502 | None |
+
+Feed gap to verify (superseded by §5.3). `capture()` in `console-inspector.mjs` builds the disassembly from `current.fetchBytes`, with a DOS-only fallback to `current.instruction`. In the adapters inspected at baseline, only Game Boy (`fetchBytes`) and NES (validated `fetchBytes`) produce that field, and DOS supplies `instruction`. The validators for Spectrum and C64 name a 3-byte `opcode` field. The Atari 800 validator names a 1 to 3 byte `instruction` field. The Atari 2600 sample has no instruction bytes. The baseline suspicion that the Code view shows "No trustworthy instruction bytes" for those four machines was later checked in the workers and did not hold. See §5.3.
+
+### 1d. Actual playable input
+
+Key handlers are `key(code, down)` on every adapter, with `releaseKeys()` or `release()` on pause and focus loss. Touch buttons are in `room.html` (`.touch-keys`, filtered by `data-machinekey`).
+
+| Machine | Input path in source | Notes |
+|---|---|---|
+| Game Boy | Arrows, `KeyZ`=A, `KeyX`=B, `Enter`=Start, `ShiftRight`=Select | Complete D-pad and button set. Touch has A/B, Start, Select. |
+| NES | `NES_KEYS` (`nes-format.mjs`, not inspected) | Same touch layout as Game Boy. |
+| Spectrum | `SPECTRUM_KEYS` (not inspected) | Touch buttons expose only arrows, Space and Enter. Full keyboard needs "Focus keyboard". |
+| C64 | `C64_KEYS`. Two modes (`setInputMode`): joystick or keyboard. Joystick port 1 or 2 (`setJoystickPort`). | Touch buttons cover the joystick only. |
+| DOS | `DOS_KEY_CODES` (scancode map, including E0-prefixed keys and Pause/PrintScreen), plus `mouse(dx,dy,buttons)` | No touch mouse control in the workbench. |
+| Atari 800 | Two modes: joystick (arrows, Space, Enter, plus F2/F3/F4/F7 console keys) or keyboard (`ATARI800_MACHINE_KEYS`) | Touch has Option, Select, Start and Break. |
+| Atari 2600 | `ATARI2600_KEYS` (not inspected) | Touch Space, Enter, Select. Paddles are unsupported per the `room.html` note. |
+
+### 1e. Opt-in audio
+
+Every adapter starts muted. The inspected adapters differ in what controls exist.
+
+| Machine | Audio source in app | Control |
+|---|---|---|
+| Game Boy | **Absent (app).** The adapter passes a 48000 Hz sample rate and a 4096-sample buffer to `_emulator_new_simple` but never reads audio. Output says "audio muted". The Game Boy has an APU. | None |
+| NES | APU via `createNesAudio` | `setMuted`, `setVolume` (`nesMute`, `nesVolume`). Only machine with a volume control. |
+| Spectrum | Instruction-timed beeper (`createSpectrumAudio`) | `setMuted` (`spectrumMute`) |
+| C64 | SID (`createC64Audio`) | `setMuted` (`c64Mute`) |
+| DOS | PC speaker (`createDosSpeaker`) | `enableSpeaker` in the adapter. No control in `room.html`. Verify `browser-dos.html`. |
+| Atari 800 | POKEY (`createAtari800Audio`) | `setMuted` (`atariMute`) |
+| Atari 2600 | **Absent (app).** No audio code or control. `room.html` states "sound output [is] unsupported". The 2600 has TIA audio. | None |
+
+### 1f. Native media or session save (emulator side)
+
+Browser-local only, explicit, no autosave. Statements about "no autosave" and "no upload" come from `room.html` text and adapter structure, not from storage code (not inspected).
+
+| Machine | Emulator-side save or media | Evidence |
+|---|---|---|
+| Game Boy | **None.** No state or battery-save API. The cartridge has no disk. | `browser-gameboy.js` |
+| NES | **None.** `room.html` says battery saves are unsupported. | `room.html` limitations text |
+| Spectrum | **None.** Snapshots import and export, but no machine-state capture exists. Tape loading is not implemented (**Absent (app)**). | `browser-spectrum.js` |
+| C64 | `captureState()` gives `.slc64` (chips) or `.slvice` (VICE) while paused. `captureDisk()` gives a writable D64 copy. Restore starts paused and muted. VICE snapshots cover firmware, PRG (including selected T64 entries) and D64 sessions only. The chips state is unavailable in debug sessions. | `browser-c64.js`, `c64Options` |
+| DOS | `saveState()`, `exportDisk('a'..'d')` (floppy A/B, hard disk C, ISO D) and `reset()`, and `start({snapshot})` restores. The adapter provides all of these. The workbench `room.html` exposes none of them. | `browser-dos.js` |
+| Atari 800 | ATR runtime copy: `mountDisk`, `captureDisk`, `warmReset`. UI: `atariDiskSave`, `atariDiskExport`, saved-ATR dialog, discard dialog. **No CPU/RAM state save.** | `browser-atari800.js`, `room.html` dialogs |
+| Atari 2600 | **None.** | `browser-atari2600.js` |
+
+### 1g. Shared editor/source saves versus emulator saves
+
+These are separate stores. The UI text says so explicitly, and this matrix keeps them apart.
+
+**Shared across all seven machines (source side):**
+- Save project (`saveBtn`, `ideSave`, Ctrl/Cmd+S). Open saved project (`ideProjectsOpen`, `diskDialog`). Export project (`exportBtn`). Import project (`importFile`).
+- Multi-file import (`ideSourceImport`), folder sync (`ideSyncDialog`), GitHub source control (`scmPanel`), library copy (`libraryCopy`), Kiro replacement with undo (`kiroUndo`).
+- Source projects contain source documents only. They do not contain ROMs, floppy images, ATR disks, firmware or emulator state. `room.html` says this in `diskDescription` and the limitations text.
+
+**Per machine, outside the project:**
+- Native program export (`binaryBtn`) is the compiled or imported bytes. It is neither source nor a saved game.
+- Emulator saves are in §1f: C64 states and D64, Atari 800 ATR, DOS states and disks (adapter only).
+- Local firmware (Spectrum ROM, C64 ROMs) is held in the tab and excluded from projects and states.
+
+**Gap:** Game Boy, NES, Spectrum and Atari 2600 have no emulator-side save at all, so for those four there is only the shared source save and native export.
+
+### 1h. World Foundry
+
+- **Generation** (`generateWorldSource` in `world-foundry-core.mjs`): hand-written Game Boy and NES generators are in this file. Other targets go through `generateTargetWorld` from `world-foundry-platforms.mjs` (not inspected). `WORLD_TARGETS` is Game Boy, NES and `WORLD_NATIVE_TARGETS` (contents not inspected). Any target outside `WORLD_TARGETS` throws "not implemented".
+- **Workbench UI:** `foundryTarget` in `room.html` has only Game Boy and NES options, and the review button reads "Review Game Boy source". Verify whether script adds the other targets.
+- **Replay** (`world-replay-native.mjs`): `buildFor` and `createWorldReplayAdapter` have entries for all seven. `REPLAY_MACHINES` in `world-replay-contract.mjs` also lists all seven. Replay builds only generated World Foundry source, never arbitrary editor programs. Input is injected as arrow-key presses through each core's `key()`. Observation differs by machine (`observedBy`):
+
+| Machine | Observation | Tile reading | Position | Checkpoints |
+|---|---|---|---|---|
+| Game Boy, NES, Spectrum, C64, Atari 800 | `ram` | yes | yes | NES only |
+| Atari 2600 | `packed-ram` (playfield bits) | yes, except the exit cell | yes | yes |
+| DOS | `vga-status` | no (`null`) | no (`null`) | no |
+
+- **Pair comparison** (`world-replay-pair.mjs`): defaults to NES and Atari 2600. A verdict exists only when both sides complete, pass `validateWorldReplay`, and report identical counts. Trace comparison needs checkpoints, which only NES and Atari 2600 provide.
+- **Not play:** replay uses fresh cores and is separate from the live session. It does not show a human playing the game.
+
+## 2. Gaps and concrete code entry points
+
+Each row is an absent app capability unless marked otherwise.
+
+| # | Gap | Machines | Entry point |
+|---|---|---|---|
+| 1 | No audio at all | Game Boy, Atari 2600 | `browser-gameboy.js` `tick()` and `start()` (audio buffer is allocated but unread). `browser-atari2600.js` has no audio path. Follow the pattern in `browser-nes.js` (`audioFactory`, `setMuted`, `validateNesAudio`). Add `#gameboyMute` / `#atari2600Mute` beside `nesMute` in `room.html`. |
+| 2 | No emulator save or state capture | Game Boy, NES, Spectrum, Atari 2600 | Add a `captureState` / `start({state})` pair like `browser-c64.js` (`capture('state')`, message types `saveState` and `state`). Cartridge battery RAM for Game Boy and NES is a separate item, and is a real hardware feature (**Absent (app)**). |
+| 3 | No CPU/RAM state save | Atari 800 (ATR disk only) | `browser-atari800.js`: add a capture request like `requestDisk('diskSnapshot')`. |
+| 4 | DOS save, disk export, speaker and mouse have no workbench controls | DOS | `browser-dos.js` exports `saveState`, `exportDisk`, `reset`, `enableSpeaker`, `mouse`. `room.html` has no DOS options block like `c64Options`. Verify `browser-dos.html` first. |
+| 5 | Code view may have no instruction bytes (baseline suspicion, corrected in §5.3: bounded `fetchBytes` is present) | C64, Spectrum, Atari 800, Atari 2600 | `console-inspector.mjs` `capture()`: widen `current.fetchBytes ?? (DOS ? instruction : null)` to also use `opcode` and `instruction`, only once the worker samples are confirmed. The 2600 sample needs an instruction-byte field in its worker and in `validateDebugSample`. |
+| 6 | Step over and step out exist only for NES | all others | `ide-debug-workspace.mjs` `renderEditor`: `buttons[action].hidden = prefix(c) !== 'nes'`. Needs a per-adapter call-depth tracker like NES `canStepOut`. |
+| 7 | Pause/continue and run-to-cursor may not reach DOS and Atari 800 | DOS, Atari 800 | `invoke(c,'Pause')` clicks `#<prefix>DebugPause`. `room.html` has `dosDebugStep` and `atari800DebugStep` but no `dosDebugPause` or `atari800DebugPause`. F5 toggle and `runToCursor` would find no button. Verify whether script creates them. `invoke(c,'Inspect')` likewise targets `#<prefix>DebugInspect`, while those panels use `...DebugRead`. |
+| 8 | Narrow debug scope | Game Boy (32 KiB ROM-only), NES (mapper 0), Atari 2600 (4K), Atari 800 (XEX only), DOS (COM, no media), C64 (chips) | The `debug` guards at the top of each adapter's `start()`. |
+| 9 | Visual inspector only for NES, Game Boy, Spectrum | C64, DOS, Atari 800, Atari 2600 | `console-inspector.mjs` `tilesFor`, `render()` and `consoleTilePixel` (2bpp planar only). The 2600 has no tile hardware (N/A). C64 character and sprite data and Atari character sets would need new view code. |
+| 10 | No chip-register or non-RAM memory views | all seven | `memoryWindows` limits reads to CPU-visible RAM. NES has no OAM, nametable or palette view. C64 has no VIC/SID/colour RAM view. Atari 800 has no ANTIC display list. 2600 has no TIA registers. |
+| 11 | Disassemblers are partial | DOS (small subset), Spectrum (no DD/ED/FD), all 6502 targets (official opcodes only) | `console-inspector-core.mjs`: `dos()`, `eighty()`, `rows6502`. |
+| 12 | Editor register bar is incomplete for DOS | DOS | `renderEditor` reads only `pc, a, x, y, sp`. The DOS sample has `ax, bx, cx, dx, cs, ds, ss, flags`. |
+| 13 | Workbench labels disagree with the catalog | C64, NES | `room.html` selector small-text and `c64Availability`, versus `NES_READY`/`C64_READY` in `machine-catalog.js`. Verify the startup code. |
+| 14 | World Foundry UI offers two targets | Spectrum, C64, Atari 800, Atari 2600, DOS | `room.html` `#foundryTarget`. The core and replay already accept more targets. |
+| 15 | Spectrum tape loading | Spectrum | Not implemented. `room.html` says so. |
+| 16 | Single native-import control | all | `#programFile` with `#nativeImport`. DOS media goes through a separate page. |
+
+## 3. Hardware-inapplicable versus absent in the app
+
+Do not count these as parity gaps:
+
+- **N/A (hardware):** keyboard text entry on the Game Boy, NES and Atari 2600. BASIC or a shell on those three cartridge machines. Disk media on cartridge machines. User-supplied firmware for Game Boy, NES and 2600 (the cartridge is the whole program). A mouse on every machine except DOS. A tile/pattern viewer for the 2600, which has no tile hardware. Original Commodore, Atari and Sinclair ROMs are not bundled for licensing reasons. That is a distribution limit, not a missing hardware feature.
+- **Absent (app), real hardware features:** Game Boy and 2600 audio. Battery saves on cartridges. Spectrum tape. 2600 paddles, PAL, and Superchip RAM. Atari 800 peripherals not exposed (`room.html`). Mouse or lightpen where the hardware had them. NES boards beyond the listed mappers. PAL on NES and VICE-less C64 NTSC (chips is PAL only).
+
+## 4. Limits of this document
+
+- It reads only the listed files (baseline `9483078`). Workers, formats and storage were not opened for sections 1 to 4. Findings that depend on them say "verify".
+- Sections 1 to 4 record what the source declares. They do not say any item builds, runs, plays or passes on a browser or device. Section 5 carries the later runtime results and their limits.
+- The Atari 800 row follows `room.html`: browser, device and general-game compatibility are unverified, and not all hardware diagnostics are claimed to pass.
+- No product code was changed by this document or its companion test update.
+
+## 5. Verified update (after baseline `9483078`)
+
+Results below were supplied by the people who ran them and are recorded here as reported. This edit did not rerun them. They apply only to the scope named in each line.
+
+### 5.1 Build, run, export and replay
+
+- **Desktop Chromium, default build and run:** an actual default Build & Run was performed for all seven machines. Native export bytes and hash were checked for all seven. The hash values are not recorded in this document.
+- **World Foundry replay tests:** 55 replay tests pass. Actual World Foundry traces cover all seven machines, on desktop and on 390 px mobile emulation. For DOS the traces are counts only, consistent with `vga-status` observation having no tile or position reading (§1h). Mobile emulation is a viewport emulation, not a physical device.
+
+### 5.2 IDE debugger and audio
+
+- **IDE pause, continue, pause:** works in actual runs for DOS and Atari 800. This narrows gap 7 for those two machines. Run to cursor and the Inspect button path were not part of this check.
+- **Opt-in native PCM audio, real emulator:** Game Boy and Atari 2600 each produce opt-in native PCM at 48000 Hz and 31440 Hz, with pause and stop behaviour checked. Only Game Boy has a volume control in this batch. Atari 2600 has no volume control yet. This supersedes the "Absent (app)" audio rows in §1e and gap 1 for those two machines.
+- **Limit on audio evidence:** tests that inject synthetic dependencies (fake audio contexts or fake factories) are not real audio device tests, and none is claimed as one. No claim is made about audible output on a physical device.
+- **DOS PC speaker:** the speaker logic already exists in `browser-dos.js`. Exposing it in the workbench is in progress, so it is not yet a workbench feature.
+
+### 5.3 Inspector caveat, corrected
+
+The baseline concern that the Code view might lack instruction bytes for Spectrum, C64, Atari 800 and Atari 2600 is corrected. A real bounded `fetchBytes` is present in all the suspected core and worker paths for those four machines. The visual views are still per hardware: tile or screen views exist only where §1c lists them, and this is not full parity.
+
+### 5.4 Outstanding
+
+- Save-state parity (§1f, gaps 2 and 3).
+- Instructions for hardware-specific media inputs.
+- Step Over and Step Out for machines other than NES (gap 6).
+- A deeper audit of the visual inspector (gaps 9 and 10).
+- Test baseline: the broad prior machine readiness suite has six failures, in C64 and the Kiro mocks. They are not fixed in this lane.
+- `test_machine_catalog.cjs` now checks lazy wrappers by exact enabled key set, callability and dispatch through a synthetic import callback, instead of identity against eager mocks. The strict C64 native-validator identity check is kept. It is a wiring test, not a real module or audio test.
+- No publication is made or implied.

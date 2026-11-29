@@ -1,6 +1,9 @@
 import {createGameBoyDebugModule} from './gameboy-debug-module.mjs';
+import {createNesAudio, validateNesAudio} from './nes-audio.mjs';
 // Browser-local binjgb WASM adapter. Vendor source is unchanged and MIT licensed.
 const WIDTH = 160, HEIGHT = 144, CLOCK = 4194304;
+// binjgb audio: 4096 stereo frames at 48 kHz, interleaved unsigned 8-bit PCM.
+const AUDIO_RATE = 48000, AUDIO_FRAMES = 4096, AUDIO_VALUES = AUDIO_FRAMES * 2, AUDIO_CAPACITY_MAX = 8704;
 const KEYS = Object.freeze({ArrowUp:'up', ArrowDown:'down', ArrowLeft:'left', ArrowRight:'right', KeyZ:'A', KeyX:'B', Enter:'start', ShiftRight:'select'});
 let factoryPromise;
 function loadFactory() {
@@ -31,21 +34,25 @@ export function createBrowserGameBoyAdapter({onFrame = () => {}, onStatus = () =
   // Dependency injection supports lifecycle and real-WASM tests without claiming browser QA.
   runtimeFactory, debugFactory=createGameBoyDebugModule, createCanvas = () => document.createElement('canvas'),
   requestFrame = callback => requestAnimationFrame(callback), cancelFrame = id => cancelAnimationFrame(id),
+  audioFactory = () => createNesAudio(),
 } = {}) {
-  let status = {state:'idle', frames:0, width:WIDTH, height:HEIGHT};
-  let generation = 0, resource = null, raf = null, lastTime = null;
+  let status = {state:'idle', frames:0, width:WIDTH, height:HEIGHT, muted:true, volume:0.35, audioSupported:false};
+  let generation = 0, resource = null, raf = null, lastTime = null, audioIntent = 0;
   const held = new Set();
   const safe = (callback, value) => { try { callback(value); } catch { /* UI exceptions cannot leak WASM allocations. */ } };
   const update = (state, error) => { status = {...status, state}; if (error) status.error = String(error.message || error); else delete status.error; safe(onStatus, {...status}); };
   const release = () => { const codes = [...held]; held.clear(); if (resource) for (const code of codes) resource.module['_set_joyp_' + KEYS[code]](resource.emulator, 0); };
   const cleanup = () => {
+    audioIntent++; status.muted = true; status.audioSupported = false;
     if (raf !== null) cancelFrame(raf);
     raf = null; lastTime = null;
     delete status.debug;delete status.debugSupported;
     // Teardown must reach the frees and the idle state even if the core traps on a key release.
     try { release(); } catch { /* best effort */ } finally {
       const old = resource; resource = null;
-      if (old) { try { if (old.emulator) old.module._emulator_delete(old.emulator); } finally { try { if (old.joypad) old.module._joypad_delete(old.joypad); } finally { if (old.rom) old.module._free(old.rom); } } }
+      if (old) { try { old.audio?.dispose(); } catch { /* audio teardown is best effort */ }
+        old.audio = null;
+        try { if (old.emulator) old.module._emulator_delete(old.emulator); } finally { try { if (old.joypad) old.module._joypad_delete(old.joypad); } finally { if (old.rom) old.module._free(old.rom); } } }
     }
   };
   const fail = error => { try { cleanup(); } finally { update('error', error); } };
@@ -72,6 +79,24 @@ export function createBrowserGameBoyAdapter({onFrame = () => {}, onStatus = () =
     new Uint16Array(m.HEAPU8.buffer,m._attic_debug_points(),32).set(points);
     if(!m._attic_debug_count(points.length))throw new Error('Game Boy breakpoint list rejected.');
   }
+  function readAudio(r) {
+    const m = r.module, capacity = m._get_audio_buffer_capacity(r.emulator), ptr = m._get_audio_buffer_ptr(r.emulator);
+    const heap = m.HEAPU8;
+    // Real ABI reports 8704 bytes for 4096 stereo frames; upstream reads only AUDIO_VALUES samples.
+    if (!Number.isInteger(capacity) || !Number.isInteger(ptr) || capacity < AUDIO_VALUES || capacity > AUDIO_CAPACITY_MAX ||
+        capacity % 2 || ptr < 0 || !heap || ptr + capacity > heap.length) throw new Error('Invalid Game Boy audio buffer.');
+    const samples = new Float32Array(AUDIO_VALUES);
+    for (let i = 0; i < AUDIO_VALUES; i++) samples[i] = heap[ptr + i] / 255;
+    validateNesAudio(samples, AUDIO_RATE);
+    return samples;
+  }
+  // Audio faults never stop video: drop sound, stay muted and tell the UI.
+  function dropAudio(r, why) {
+    audioIntent++;
+    try { r.audio?.dispose(); } catch { /* best effort */ }
+    r.audio = null; status.muted = true;
+    safe(onOutput, `Game Boy sound unavailable${why ? ': ' + why : ''}; video continues.`);
+  }
   function tick(time, token) {
     raf = null;
     if (token !== generation || status.state !== 'running' || !resource) return;
@@ -88,18 +113,24 @@ export function createBrowserGameBoyAdapter({onFrame = () => {}, onStatus = () =
       const seconds = lastTime === null ? 1 / 60 : Math.max(0, Math.min((time - lastTime) / 1000, 5 / 60));
       lastTime = time;
       const target = r.module._emulator_get_ticks_f64(r.emulator) + Math.floor(seconds * CLOCK);
-      let ended = false, changed = false;
+      let ended = false, changed = false, audioChanged = false;
       // Both emulated time and event count are bounded, including faulty runtimes.
       for (let events = 0; events < 128; events++) {
         const event = r.module._emulator_run_until_f64(r.emulator, target);
         if (event & 1) { status.frames++; changed = true; }
+        if (event & 2 && !r.debug && r.audio && !status.muted) {
+          try { r.audio.play(readAudio(r), AUDIO_RATE); }
+          catch (error) { dropAudio(r, error?.message); audioChanged = true; }
+        }
         if(r.debug&&(event&16))throw new Error('Game Boy CPU reached an invalid opcode.');
         if(r.debug&&(event&8)){
+          audioIntent++;r.audio?.silence();
           status.debug=sample(r.address,'breakpoint');release();lastTime=null;update('paused');ended=true;break;
         }
         if (event & 4) { ended = true; break; }
       }
       if (!ended) throw new Error('Game Boy runtime exceeded its frame event budget.');
+      if (audioChanged && token === generation && resource === r) update(status.state);
       if(changed&&token===generation&&resource===r){
         paint(r);
         if(token===generation&&status.state==='running')safe(onStatus,{...status});
@@ -109,7 +140,7 @@ export function createBrowserGameBoyAdapter({onFrame = () => {}, onStatus = () =
   }
   async function start({program, filename = 'PROGRAM.GB', debug=false} = {}) {
     const token = ++generation;
-    cleanup(); status.frames = 0; update('loading');
+    cleanup(); status.frames = 0; status.volume = 0.35; update('loading');
     try {
       const bytes = validateGameBoyROM(program).slice();
       if(debug&&(bytes.length!==32768||bytes[0x147]!==0))throw new Error('Game Boy source debugging requires a 32 KiB ROM-only build.');
@@ -134,9 +165,11 @@ export function createBrowserGameBoyAdapter({onFrame = () => {}, onStatus = () =
       if (!resource.context) throw new Error('Canvas2D is unavailable.');
       resource.image = resource.context.createImageData(WIDTH, HEIGHT);
       if(debug){status.debugSupported=true;status.debug=sample(0xc000,'pause');}
+      // The debug build can lack the audio exports; never offer sound there.
+      status.audioSupported = !debug && typeof module._get_audio_buffer_ptr === 'function' && typeof module._get_audio_buffer_capacity === 'function';
       update(debug?'paused':'running');
       if (token !== generation || !resource) return;
-      safe(onOutput, `${filename}: running locally in binjgb WASM (audio muted).`);
+      safe(onOutput, `${filename}: running locally in binjgb WASM (${debug?'audio unavailable in debug mode':status.audioSupported?'audio muted':'audio unavailable'}).`);
       if(token===generation&&debug)paint(resource);
       if(token===generation&&status.state==='running')schedule(token);
     } catch (error) { if (token === generation) { fail(error); throw error; } }
@@ -144,12 +177,37 @@ export function createBrowserGameBoyAdapter({onFrame = () => {}, onStatus = () =
   async function stop() { ++generation; update('stopping'); cleanup(); update('idle'); }
   return {
     start, stop, dispose: stop,
+    async setMuted(muted = true) {
+      if (typeof muted !== 'boolean') throw new TypeError('Game Boy mute expects a boolean.');
+      const current = resource, token = generation, intent = ++audioIntent;
+      if (!current || !['running', 'paused'].includes(status.state)) return false;
+      if (muted) { current.audio?.silence(); status.muted = true; update(status.state); return true; }
+      if (!status.audioSupported || current.debug || status.state !== 'running') return false;
+      try {
+        // Created synchronously so the browser sees the user gesture.
+        current.audio ||= audioFactory();
+        current.audio.setVolume(status.volume);
+        await current.audio.resume();
+        if (token !== generation || resource !== current || intent !== audioIntent || status.state !== 'running') return false;
+        status.muted = false; update(status.state); return true;
+      } catch (error) {
+        if (token !== generation || resource !== current || intent !== audioIntent) return false;
+        try { current.audio?.dispose(); } catch { /* best effort */ }
+        current.audio = null; status.muted = true;
+        safe(onOutput, `Game Boy sound unavailable: ${error?.message || error}`); update(status.state); return false;
+      }
+    },
+    setVolume(volume) {
+      if (!Number.isFinite(volume) || volume < 0 || volume > 1) throw new RangeError('Game Boy volume must be between 0 and 1.');
+      status.volume = volume; resource?.audio?.setVolume(volume); update(status.state);
+    },
     get status() { return {...status}; },
     pause(paused = true) {
       if (typeof paused !== 'boolean') throw new TypeError('Game Boy pause expects a boolean.');
       if (!resource || !['running','paused'].includes(status.state)) return;
       if (paused) {
         if(status.state==='paused')return;
+        audioIntent++;resource.audio?.silence();
         release();if(raf!==null)cancelFrame(raf);raf=null;lastTime=null;
         if(resource.debug)status.debug=sample(resource.address,'pause');
         update('paused');
