@@ -713,3 +713,30 @@ Results below were supplied by the people who ran them and are recorded as repor
 - No debugging of an imported XEX.
 - The 390 px run is viewport and touch emulation, not a physical phone. No physical device claim.
 - No release, deploy or video is made or implied.
+
+### 5.22 Follow-up verification: DOS COM source-debugger RAM value watches
+
+Results below were supplied by the people who ran them and are recorded as reported. This edit did not rerun them. The earlier statements that watchpoints exist only for NES, Spectrum, C64 chips, Game Boy, Atari 2600 and Atari 800, and that DOS has no watchpoints (gap 6, §1b, §5.4 to §5.8, §5.18 to §5.21), are kept as written. §5.22 supersedes them only for the DOS COM source debugger, for the scope below.
+
+**Scope.**
+- Up to eight read-only value watches at base-relative conventional RAM addresses of the bound COM.
+- A write that leaves the byte unchanged produces no event.
+- A change is reported when the bound COM resumes.
+- Source COM only. Normal v86 DOS runs and shell sessions are not covered.
+
+**Actual FreeDOS/v86 fixture (reported).**
+- A decoy write of `31` at `0210`, made with DS=CS+1, did not stop execution.
+- A write through an alias at `0200` changed `00` to `42` at `010F`.
+- A write with a CS override changed `42` to `57` at `0115`.
+- A real DOS root directory query changed the marker from `A5` to `00` at `010B`, with carry clear.
+
+**Private checkpoint (reported).** A private checkpoint taken at a watch stop restored the exact marker and IP. A repeated restore resumed without a stale watch hit.
+
+**Chrome (reported).** Actual desktop Chrome and touch emulation Chrome showed real source lines 9 and 10. The earlier checkpoint flow was validated again in the browser.
+
+**Tests and build (reported).** 20 focused tests passed. The pinned native binary was reproduced on a repeat build.
+
+**Limits.**
+- No claim beyond the source COM debugger.
+- The touch run is viewport and touch emulation, not a physical phone. No physical device claim.
+- No public release or deployment is made or implied.

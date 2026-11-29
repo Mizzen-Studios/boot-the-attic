@@ -61,6 +61,127 @@ pub unsafe fn attic_breakpoints_len(count: u32) -> u32 {
     1
 }
 
+// Pause-on-change byte watches (reason 6). Host state like breakpoints: up to 8
+// unique 16-bit offsets into the bound COM segment (physical base + offset, plain
+// conventional RAM below 0xa0000 and inside the runtime memory size). Bytes are
+// read directly from mem8 at an existing prefetch; no v86 memory API, I/O or
+// device is touched. A byte that cannot be read has baseline -1 and never reports.
+// Scans run only at a prefetch in real mode with CS == bound base and physical
+// prefetch == base + IP; elsewhere (e.g. BIOS/DOS handlers) baselines are kept, so a
+// change is reported at the next matching prefetch. The baseline is re-read when a
+// paused session resumes (host edits while paused do not report), at bind, and
+// after a config change or checkpoint restore. Same-value writes never report.
+// Reason 6 is used only if no higher-priority reason (2 pause, 3 step, 4
+// breakpoint) applies at that stop; hit evidence is recorded in every case.
+// With zero watches, the only per-instruction cost is one length test.
+const ATTIC_WATCH_MAX: usize = 8;
+// The host writes ATTIC_WATCH_STAGE only. ATTIC_WATCHES/ATTIC_WATCHES_LEN are the
+// active configuration, changed solely by a fully validated attic_watches_len().
+static mut ATTIC_WATCH_STAGE: [u16; ATTIC_WATCH_MAX] = [0; ATTIC_WATCH_MAX];
+static mut ATTIC_WATCHES: [u16; ATTIC_WATCH_MAX] = [0; ATTIC_WATCH_MAX];
+static mut ATTIC_WATCHES_LEN: u32 = 0;
+static mut ATTIC_WATCH_BASELINE: [i32; ATTIC_WATCH_MAX] = [-1; ATTIC_WATCH_MAX];
+static mut ATTIC_WATCH_DIRTY: bool = true;
+static mut ATTIC_WATCH_HITS: [u32; ATTIC_WATCH_MAX] = [0; ATTIC_WATCH_MAX];
+static mut ATTIC_WATCH_HIT_COUNT: u32 = 0;
+static mut ATTIC_WATCH_SERIAL: u32 = 0;
+
+#[no_mangle]
+/// Host staging buffer (8 u16 offsets). Writing it never changes active watches.
+pub unsafe fn attic_watches_ptr() -> *mut u16 { ptr::addr_of_mut!(ATTIC_WATCH_STAGE).cast() }
+
+/// Installs the first `count` (0..=8) staged offsets as the active watches.
+/// Returns 0 and changes nothing unless: count <= 8, staged offsets are unique,
+/// and, for count > 0, the program is stopped (reason != 0) at the live bound
+/// real-mode COM context and every base + offset is conventional RAM (< 0xa0000)
+/// inside the runtime memory size. count == 0 clears the watches at any time.
+/// On success the baselines are re-read and old hits are cleared. Watches cannot
+/// be staged ahead of binding; after a checkpoint restore the module is bound and
+/// paused, so the host installs them then.
+#[no_mangle]
+pub unsafe fn attic_watches_len(count: u32) -> u32 {
+    if count as usize > ATTIC_WATCH_MAX { return 0; }
+    let n = count as usize;
+    let stage = *ptr::addr_of!(ATTIC_WATCH_STAGE);
+    for i in 0..n {
+        for j in 0..i { if stage[i] == stage[j] { return 0; } }
+    }
+    if n != 0 {
+        if ATTIC_DEBUG_STATE == 0 { return 0; }
+        let base = match attic_live_bound_ip() { Some((base, _)) => base, None => return 0 };
+        for i in 0..n {
+            let address = base + stage[i] as u32;
+            if address >= 0xa0000 || address >= *memory_size { return 0; }
+        }
+    }
+    // Validated: commit.
+    let mut active = [0u16; ATTIC_WATCH_MAX];
+    active[..n].copy_from_slice(&stage[..n]);
+    ATTIC_WATCHES = active;
+    ATTIC_WATCHES_LEN = count;
+    ATTIC_WATCH_BASELINE = [-1; ATTIC_WATCH_MAX];
+    ATTIC_WATCH_DIRTY = true;
+    attic_watch_rebase();
+    1
+}
+
+/// Number of changed watches in the most recent stop (0 if none or after resume).
+#[no_mangle]
+pub unsafe fn attic_watch_hit_count() -> u32 { ATTIC_WATCH_HIT_COUNT }
+
+/// Packed hit `index`: offset | old byte << 16 | new byte << 24, or 0xffffffff.
+#[no_mangle]
+pub unsafe fn attic_watch_hit(index: u32) -> u32 {
+    if index >= ATTIC_WATCH_HIT_COUNT { return 0xffff_ffff; }
+    ATTIC_WATCH_HITS[index as usize]
+}
+
+/// Increments once per stop that carried watch hits, so hosts can detect fresh evidence.
+#[no_mangle]
+pub unsafe fn attic_watch_serial() -> u32 { ATTIC_WATCH_SERIAL }
+
+unsafe fn attic_watch_read(base: u32, offset: u16) -> i32 {
+    let address = base + offset as u32;
+    if address >= 0xa0000 || address >= *memory_size { return -1; }
+    *memory::mem8.offset(address as isize) as i32
+}
+
+unsafe fn attic_watch_rebase() {
+    ATTIC_WATCH_HIT_COUNT = 0;
+    ATTIC_WATCH_HITS = [0; ATTIC_WATCH_MAX];
+    if ATTIC_DEBUG_BASE < 0 { return; } // Rebased when the program binds. // Rebased when the program binds.
+    let base = ATTIC_DEBUG_BASE as u32;
+    for i in 0..ATTIC_WATCHES_LEN as usize {
+        ATTIC_WATCH_BASELINE[i] = attic_watch_read(base, ATTIC_WATCHES[i]);
+    }
+    ATTIC_WATCH_DIRTY = false;
+}
+
+/// Called only at a non-skipped prefetch of a bound program with watches active.
+unsafe fn attic_watch_scan(phys: u32) {
+    ATTIC_WATCH_HIT_COUNT = 0;
+    if *protected_mode || get_seg_cs() != ATTIC_DEBUG_BASE { return; }
+    let ip = get_real_eip();
+    if !(0..=0xffff).contains(&ip) || phys != ATTIC_DEBUG_BASE as u32 + ip as u32 { return; }
+    if ATTIC_WATCH_DIRTY { attic_watch_rebase(); return; }
+    let base = ATTIC_DEBUG_BASE as u32;
+    let mut hits = 0usize;
+    for i in 0..ATTIC_WATCHES_LEN as usize {
+        let offset = ATTIC_WATCHES[i];
+        let now = attic_watch_read(base, offset);
+        let old = ATTIC_WATCH_BASELINE[i];
+        if now != old {
+            if old >= 0 && now >= 0 {
+                ATTIC_WATCH_HITS[hits] = offset as u32 | (old as u32) << 16 | (now as u32) << 24;
+                hits += 1;
+            }
+            ATTIC_WATCH_BASELINE[i] = now;
+        }
+    }
+    ATTIC_WATCH_HIT_COUNT = hits as u32;
+    if hits != 0 { ATTIC_WATCH_SERIAL = ATTIC_WATCH_SERIAL.wrapping_add(1); }
+}
+
 #[no_mangle]
 pub unsafe fn attic_debug_command(mode: u32) -> u32 {
     if ATTIC_DEBUG_BASE < 0 || mode > 2 { return 0; }
@@ -69,6 +190,7 @@ pub unsafe fn attic_debug_command(mode: u32) -> u32 {
         ATTIC_DEBUG_MODE = 2; // Request pause at the next prefetch.
     } else {
         if ATTIC_DEBUG_STATE == 0 { return 0; }
+        attic_watch_rebase(); // Baseline before the first resumed opcode.
         ATTIC_DEBUG_STATE = 0;
         ATTIC_DEBUG_MODE = mode;
         ATTIC_DEBUG_RETIRED = false;
@@ -118,7 +240,7 @@ unsafe fn attic_checkpoint_geometry_ok(base: u32) -> bool {
 #[no_mangle]
 pub unsafe fn attic_debug_checkpoint_capture() -> u32 {
     let reason = ATTIC_DEBUG_STATE;
-    if !(1..=4).contains(&reason) || ATTIC_DEBUG_SKIP || ATTIC_DEBUG_MODE > 2 { return 0; }
+    if !matches!(reason, 1..=4 | 6) || ATTIC_DEBUG_SKIP || ATTIC_DEBUG_MODE > 2 { return 0; }
     let (base, ip) = match attic_live_bound_ip() { Some(v) => v, None => return 0 };
     if !attic_checkpoint_geometry_ok(base) { return 0; }
     if (reason == 3) != (ATTIC_DEBUG_RETIRED) { return 0; }
@@ -144,7 +266,7 @@ pub unsafe fn attic_debug_checkpoint_restore() -> u32 {
         (w[0], w[1], w[2], w[3], w[4], w[5], w[6], w[7]);
     let mode = packed & 3;
     let retired = packed & 4 != 0;
-    if magic != ATTIC_CHECKPOINT_MAGIC || !(1..=4).contains(&reason) || mode > 2 ||
+    if magic != ATTIC_CHECKPOINT_MAGIC || !matches!(reason, 1..=4 | 6) || mode > 2 ||
        packed & !7 != 0 || len != ATTIC_DEBUG_LEN || ip > 0xffff ||
        base > 0xa0000 || (reason == 3) != retired || (retired && mode != 1) ||
        !attic_checkpoint_geometry_ok(base) { return 0; }
@@ -166,6 +288,11 @@ pub unsafe fn attic_debug_checkpoint_restore() -> u32 {
     ATTIC_DEBUG_SKIP = false;
     ATTIC_DEBUG_RETIRED = retired;
     ATTIC_DEBUG_COUNT = count;
+    // Watches are not checkpointed. The module was unbound, so no watches are
+    // active (they can only be installed while bound). Clear stale hit metadata
+    // and baseline from current memory so the restored value does not re-fire.
+    ATTIC_WATCH_DIRTY = true;
+    attic_watch_rebase();
     1
 }
 
@@ -189,8 +316,11 @@ unsafe fn attic_stop(phys: u32) -> bool {
         if attic_is_program_start(phys) {
             ATTIC_DEBUG_BASE = get_seg_cs();
             ATTIC_DEBUG_STATE = 1; // Bound at entry, before its first instruction.
+            ATTIC_WATCH_DIRTY = true;
+            attic_watch_rebase();
         }
     } else if !ATTIC_DEBUG_SKIP {
+        if ATTIC_WATCHES_LEN != 0 { attic_watch_scan(phys); }
         if ATTIC_DEBUG_MODE == 2 {
             ATTIC_DEBUG_STATE = 2; // User pause.
         } else if ATTIC_DEBUG_MODE == 1 && ATTIC_DEBUG_RETIRED {
@@ -202,6 +332,9 @@ unsafe fn attic_stop(phys: u32) -> bool {
             ).contains(&(ip as u16)) {
                 ATTIC_DEBUG_STATE = 4; // Matching COM segment breakpoint.
             }
+        }
+        if ATTIC_DEBUG_STATE == 0 && ATTIC_WATCH_HIT_COUNT != 0 {
+            ATTIC_DEBUG_STATE = 6; // Watched byte changed; lower priority than 2-4.
         }
     }
     ATTIC_DEBUG_SKIP = false;

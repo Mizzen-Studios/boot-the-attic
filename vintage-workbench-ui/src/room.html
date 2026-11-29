@@ -236,6 +236,11 @@
 <div class="kiro-actions"><button id="dosDebugStep" type="button" data-debug-icon="into" aria-label="Step CPU instruction" disabled>Step instruction</button>
 <label>COM segment offset <input id="dosDebugAddress" value="0100" maxlength="4" size="5" autocomplete="off" spellcheck="false"></label>
 <button id="dosDebugRead" type="button" disabled>Read RAM</button></div>
+<div id="dosDebugWatchControls" hidden><label>Watch COM segment offsets <input id="dosDebugWatches" name="dosDebugWatches" maxlength="64" placeholder="0100, 0200" autocomplete="off" spellcheck="false" aria-describedby="dosDebugWatchHelp"></label>
+<button id="dosDebugApplyWatches" type="button" disabled>Set watches</button>
+<p id="dosDebugWatchHelp">Up to eight different hex offsets (0000–FFFF), separated by spaces or commas. Set watches while paused. Execution pauses when a watched byte changes; writes of the same value do not. The emulator rejects offsets it cannot prove are conventional RAM. The highlighted source line is the next instruction at the paused IP, not the instruction that wrote the byte. Empty clears them.</p>
+<p id="dosDebugWatchStatus" role="status"></p>
+<pre id="dosDebugWatchValues" aria-label="Watch values and byte changes"></pre></div>
 <pre id="dosDebugMemory" aria-label="8086 registers and read-only COM segment memory"></pre>
 <p>Debug mode runs flat 8086 COM builds. Use regular Run for other source formats and imported media.</p>
 <a href="./vendor/v86/DEBUG-BUILD.md">Debugger source and licence</a>

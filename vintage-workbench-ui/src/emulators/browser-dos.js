@@ -20,20 +20,59 @@ export function createDosConfig(filename='PROGRAM.COM',{cdrom=false}={}){if(file
 const textFile=(name,text)=>({name,contents:new TextEncoder().encode(text)});
 function scancodes(code,down){if(code===0x245)return down?[0xE1,0x1D,0x45,0xE1,0x9D,0xC5]:[];if(code===0x137)return down?[0xE0,0x2A,0xE0,0x37]:[0xE0,0xB7,0xE0,0xAA];const byte=(code&255)|(down?0:128);return code&256?[0xE0,byte]:[byte];}
 const debugWord=value=>Number.isInteger(value)&&value>=0&&value<=0xffff;
-function validateDebugSample({reason,registers,code,instruction,address,memory,count}){
- const kinds=['invalid','entry','pause','step','breakpoint','halted'];
+const debugByte=value=>Number.isInteger(value)&&value>=0&&value<=255;
+// lists: acceptable watch address lists (current, plus the in-flight one). support: null=unknown, else must match.
+// fresh: first stop of a freshly restored Worker, where native reason 6 may have no hits and is published as 'pause'.
+// nativeReason (optional) is the Worker's native stop reason. It equals reason, except native 6 may be published as 2
+// when a watch stop was restored or the watches changed/disarmed, and only without hits.
+function validateDebugSample({reason,nativeReason,registers,code,instruction,address,memory,count,debugWatchesSupported,watchValues,watchHits},{lists=[[]],support=null,fresh=false}={}){
+ const kinds=['invalid','entry','pause','step','breakpoint','halted','watch'];
  const validBytes=(values,max)=>Array.isArray(values)&&values.length<=max&&
   values.every(value=>Number.isInteger(value)&&value>=-1&&value<=255);
  if(!kinds[reason]||reason===0||!Array.isArray(registers)||registers.length!==13||
     !registers.every(debugWord)||typeof code!=='boolean'||!validBytes(instruction,15)||
     !debugWord(address)||address>0xfff0||!validBytes(memory,16)||memory.length!==16||
     !Number.isInteger(count)||count<0||count>0xffffffff)throw Error('Invalid DOS debugger sample.');
+ if(nativeReason!==undefined&&!(nativeReason===reason||(nativeReason===6&&reason===2)))throw Error('Invalid DOS debugger sample.');
+ const native=nativeReason??reason;
+ if(debugWatchesSupported!==undefined&&typeof debugWatchesSupported!=='boolean')throw Error('Invalid DOS debugger sample.');
+ const supported=debugWatchesSupported===true;
+ if(support!==null&&supported!==support)throw Error('Invalid DOS debugger sample.');
+ let published=kinds[reason],watch={},list=null;
+ if(!supported){if(watchValues!==undefined||watchHits!==undefined||native===6)throw Error('Invalid DOS debugger sample.');}
+ else{
+  const isWatch=item=>item&&typeof item==='object';
+  if(!Array.isArray(watchValues)||!watchValues.every(item=>isWatch(item)&&debugWord(item.address)&&debugByte(item.value)))throw Error('Invalid DOS debugger sample.');
+  list=lists.find(l=>l.length===watchValues.length&&watchValues.every((item,i)=>item.address===l[i]));
+  const hits=watchHits===undefined?[]:watchHits;
+  if(!list||!Array.isArray(hits)||hits.length>list.length||
+     !hits.every((hit,i)=>isWatch(hit)&&list.includes(hit.address)&&hits.findIndex(other=>other.address===hit.address)===i&&
+      debugByte(hit.before)&&debugByte(hit.after)&&hit.before!==hit.after&&
+      watchValues[list.indexOf(hit.address)].value===hit.after))throw Error('Invalid DOS debugger sample.');
+  if(native!==reason&&hits.length)throw Error('Invalid DOS debugger sample.');
+  if(native===6&&!hits.length){if(native===reason&&!fresh)throw Error('Invalid DOS debugger sample.');published='pause';}
+  watch={debugWatchesSupported:true,watchValues:watchValues.map(({address,value})=>({address,value})),watchHits:hits.map(({address,before,after})=>({address,before,after}))};
+ }
  const [ax,cx,dx,bx,sp,bp,si,di,pc,cs,flags,ds,ss]=registers;
- return {reason:kinds[reason],ax,cx,dx,bx,sp,bp,si,di,pc,cs,flags,ds,ss,atInstruction:reason!==5,code,instruction,address,memory,count};
+ const result={reason:published,ax,cx,dx,bx,sp,bp,si,di,pc,cs,flags,ds,ss,atInstruction:reason!==5,code,instruction,address,memory,count,...watch};
+ // Internal only: the Worker's native reason and the matched address list.
+ Object.defineProperty(result,'nativeReason',{value:native});
+ Object.defineProperty(result,'watchAddresses',{value:list?list.slice():null});
+ return result;
 }
 export function createBrowserDosAdapter({onFrame=()=>{},onStatus=()=>{},onOutput=()=>{},createCanvas=()=>document.createElement('canvas'),startupTimeoutMs=20000,audio={},...dependencies}={}){
  let state='idle',error=null,preparation=0,run=0,disposed=false,session=null,frames=0,width=0,height=0,canvas=null,context=null,image=null,rejectStart=null,timer=null,mouseButtons=0;const held=new Set(),speaker=createDosSpeaker(audio);
  let debugSupported=false,debugBusy=false,debugSample=null;
+ // Watch config: confirmed addresses, one in-flight install, and whether the Worker reported support (null until the first stop).
+ let debugWatches=[],pendingWatches=null,watchSupport=null;
+ // Validates a Worker stop against the current/in-flight watch list; adopts the in-flight list when the Worker reports it.
+ function acceptDebugSample(sample,fresh=false){
+  const lists=pendingWatches?[pendingWatches,debugWatches]:[debugWatches];
+  const next=validateDebugSample(sample,{lists,support:watchSupport,fresh});
+  if(watchSupport===null)watchSupport=next.debugWatchesSupported===true;
+  if(pendingWatches&&next.watchAddresses&&sameWords(next.watchAddresses,pendingWatches)){debugWatches=pendingWatches;pendingWatches=null;}
+  return next;
+ }
  // Same-run play state: one opaque latest slot, one serial capture/restore at a time.
  let slot=null,playOp=null,candidate=null,holdFrames=null;
  // Debug-only, private to this logical run: exact original COM and latest host breakpoints.
@@ -42,7 +81,7 @@ export function createBrowserDosAdapter({onFrame=()=>{},onStatus=()=>{},onOutput
  // Shared UI Save is offered in debug mode only at a paused COM instruction stop.
  const playStateSupported=()=>playStateReady()&&(!debugSupported||(state==='paused'&&!debugBusy&&!!debugSample?.code&&debugSample.atInstruction&&!!image&&frames>0));
  const sameWords=(a,b)=>Array.isArray(a)&&Array.isArray(b)&&a.length===b.length&&a.every((v,i)=>v===b[i]);
- const status=()=>({state,error,frames,width,height,debugSupported,debugBusy,debug:debugSample,playStateSupported:playStateSupported(),playStateBusy:!!playOp,runtime:'v86 + FreeDOS',version:DOS_RUNTIME_VERSION,location:'browser-worker',speakerEnabled:speaker.enabled});
+ const status=()=>({state,error,frames,width,height,debugSupported,debugBusy,debug:debugSample,debugWatchesSupported:watchSupport===true,debugWatches:[...debugWatches],playStateSupported:playStateSupported(),playStateBusy:!!playOp,runtime:'v86 + FreeDOS',version:DOS_RUNTIME_VERSION,location:'browser-worker',speakerEnabled:speaker.enabled});
  const notify=(fn,...args)=>{try{fn(...args);}catch(e){console.error('DOS consumer:',e);}};
  const setState=(next,detail=null)=>{state=next;error=detail;notify(onStatus,status());};
  function cancelCandidate(error=abortError()){
@@ -57,7 +96,7 @@ export function createBrowserDosAdapter({onFrame=()=>{},onStatus=()=>{},onOutput
   if(!canvas){canvas=createCanvas();context=canvas.getContext('2d',{alpha:false});}if(!context)throw Error('A 2D canvas is required for the DOS framebuffer.');
   if(w!==width||h!==height||!image){width=w;height=h;canvas.width=w;canvas.height=h;image=context.createImageData(w,h);}image.data.set(rgba);context.putImageData(image,0,0);frames++;notify(onFrame,canvas);if(frames===1)notify(onStatus,status());
  }
- function terminate(){cancelCandidate();slot=null;playOp=null;holdFrames=null;debugOrigin=null;debugPoints=[];debugSupported=false;debugBusy=false;debugSample=null;clearTimeout(timer);timer=null;session?.terminate();session=null;held.clear();mouseButtons=0;speaker.reset();speaker.pause(false);}
+ function terminate(){cancelCandidate();slot=null;playOp=null;holdFrames=null;debugOrigin=null;debugPoints=[];debugSupported=false;debugBusy=false;debugSample=null;debugWatches=[];pendingWatches=null;watchSupport=null;clearTimeout(timer);timer=null;session?.terminate();session=null;held.clear();mouseButtons=0;speaker.reset();speaker.pause(false);}
  function fail(e,g){if(g!==run||disposed)return;run++;const reject=rejectStart;rejectStart=null;terminate();reject?.(e);setState('error',e.message||String(e));}
  async function start({program,filename='PROGRAM.COM',files,entry=null,diskImage,diskImageB,hardDiskImage,isoImage,geometryBytes=DOS_DISK_BYTES,shell=false,snapshot,debug=false}={}){
   if(disposed)throw Error('DOS adapter has been disposed.');if(['loading','running','paused','stopping'].includes(state))throw Error('Stop the current DOS session before starting another.');
@@ -78,7 +117,7 @@ export function createBrowserDosAdapter({onFrame=()=>{},onStatus=()=>{},onOutput
   const own=createDosSession({...dependencies,onDebug:sample=>{
    if(g!==run||!debugSupported)return;
    try{
-    debugSample=validateDebugSample(sample);debugBusy=false;releaseKeys();speaker.pause(true);
+    debugSample=acceptDebugSample(sample);debugBusy=false;releaseKeys();speaker.pause(true);
     acceptEntry?.();acceptEntry=null;setState('paused');
    }catch(e){fail(e,g);}
   },onError:e=>fail(e,g),onSpeaker:value=>{if(g===run)speaker.signal(value);},onText:text=>{if(g===run)notify(onOutput,'[VGA text screen]\n'+text+'\n');},onFrame:frame=>{
@@ -122,9 +161,27 @@ export function createBrowserDosAdapter({onFrame=()=>{},onStatus=()=>{},onOutput
   return true;
  }
  function setDebugBreakpoints(addresses){
-  if(playOp||!session||!debugSupported||!Array.isArray(addresses)||addresses.length>32||!addresses.every(debugWord))return false;
+  if(playOp||pendingWatches||!session||!debugSupported||!Array.isArray(addresses)||addresses.length>32||!addresses.every(debugWord))return false;
   const g=run,own=session,points=[...addresses];
   void own.debugPoints(points).then(()=>{if(g===run&&session===own)debugPoints=points;},error=>{if(g===run)notify(onOutput,error.message);});return true;
+ }
+ // Synchronous accept/reject. While the Worker installs the list, other debug controls are refused (debugBusy).
+ function setDebugWatches(addresses){
+  if(playOp||!session||!debugSupported||state!=='paused'||debugBusy||pendingWatches||!debugSample||debugSample.debugWatchesSupported!==true||
+     typeof session.debugWatches!=='function'||!Array.isArray(addresses)||addresses.length>8||!addresses.every(debugWord)||
+     new Set(addresses).size!==addresses.length)return false;
+  const g=run,own=session,points=[...addresses];
+  pendingWatches=points;debugBusy=true;setState(state);
+  let task;try{task=Promise.resolve(own.debugWatches(points));}catch(e){task=Promise.reject(e);}
+  void task.then(()=>{
+   // A matching stop sample may already have adopted the list.
+   if(g!==run||session!==own||pendingWatches!==points)return;
+   debugWatches=points;pendingWatches=null;debugBusy=false;setState(state);
+  },error=>{
+   if(g!==run||session!==own||pendingWatches!==points)return;
+   pendingWatches=null;debugBusy=false;setState(state,error.message);notify(onOutput,error.message);
+  });
+  return true;
  }
  async function stop(){preparation++;if(state==='idle'&&!session)return;setState('stopping');releaseKeys();run++;rejectStart?.(abortError());rejectStart=null;terminate();setState('idle');}
  async function dispose(){if(disposed)return;disposed=true;await stop();speaker.dispose();canvas=context=image=null;}
@@ -187,11 +244,11 @@ export function createBrowserDosAdapter({onFrame=()=>{},onStatus=()=>{},onOutput
      if(mine.accepted){
       // Later stops of the adopted debug session, with the same guards as a fresh start.
       if(mine.g!==run||session!==mine.session||!debugSupported)return;
-      try{debugSample=validateDebugSample(sample);debugBusy=false;releaseKeys();speaker.pause(true);setState('paused');}catch(e){fail(e,mine.g);}
+      try{debugSample=acceptDebugSample(sample);debugBusy=false;releaseKeys();speaker.pause(true);setState('paused');}catch(e){fail(e,mine.g);}
       return;
      }
      if(mine.sample)return;
-     try{mine.sample=validateDebugSample(sample);firstDebug();}catch(e){cancelCandidate(e);}
+     try{mine.sample=acceptDebugSample(sample,true);firstDebug();}catch(e){cancelCandidate(e);}
     },
     onFrame:frame=>{
      if(mine.dead)return;
@@ -202,7 +259,7 @@ export function createBrowserDosAdapter({onFrame=()=>{},onStatus=()=>{},onOutput
    candidate=mine;
    mine.timer=setTimeout(()=>cancelCandidate(Error('DOS restore timed out. The current paused session was kept.')),startupTimeoutMs);
    const booting=mine.session.boot([],{...media,geometryBytes:disk.length,machineState,transferMedia:true,
-    ...(isDebug?{debugProgram:debugOrigin.slice(),debugCheckpoint:saved.debug.checkpoint.slice(),debugPoints:points,debugAddress:address}:{})});
+    ...(isDebug?{debugProgram:debugOrigin.slice(),debugCheckpoint:saved.debug.checkpoint.slice(),debugPoints:points,debugAddress:address,...(watchSupport?{watchAddresses:[...debugWatches]}:{})}:{})});
    booting.catch(()=>{});
    // The session owns these copies now.
    media.diskImage=media.diskImageB=media.hardDiskImage=media.isoImage=null;machineState=null;
@@ -212,7 +269,11 @@ export function createBrowserDosAdapter({onFrame=()=>{},onStatus=()=>{},onOutput
     // The forced observer must report the saved instruction fetch, at the address we asked for.
     const a=mine.sample,b=saved.debug.sample;
     const regs=['ax','cx','dx','bx','sp','bp','si','di','pc','cs','flags','ds','ss'];
-    if(!a||!a.code||!a.atInstruction||a.address!==address||a.reason!==b.reason||a.count!==b.count||
+    if(!a||!a.code||!a.atInstruction||a.address!==address||a.count!==b.count||
+       a.nativeReason!==b.nativeReason||a.debugWatchesSupported!==b.debugWatchesSupported||
+       // Watches are current host state: the list must equal it exactly. Only addresses also saved must keep their byte.
+       (watchSupport&&(!sameWords(a.watchAddresses,debugWatches)||
+        !a.watchValues.every(w=>{const old=b.watchValues?.find(item=>item.address===w.address);return !old||old.value===w.value;})))||
        !regs.every(name=>a[name]===b[name])||!sameWords(a.instruction,b.instruction)||
        (b.address===address&&!sameWords(a.memory,b.memory)))
      throw Error('DOS restored a different debugger position. The current paused session was kept.');
@@ -250,5 +311,5 @@ export function createBrowserDosAdapter({onFrame=()=>{},onStatus=()=>{},onOutput
  }
  async function reset(){if(playOp)throw Error('Wait for the DOS play-state operation to finish.');if(!session||!['running','paused'].includes(state))throw Error('Start DOS before resetting it.');const own=session,g=run;releaseKeys();slot=null;holdFrames=null;speaker.reset();await own.reset();if(g!==run||session!==own)throw abortError();}
  async function enableSpeaker(value){const enabled=await speaker.enable(!!value);notify(onStatus,status());return enabled;}
- return{start,key,mouse,debugCommand,setDebugBreakpoints,pause,releaseKeys,stop,dispose,exportDisk,saveState,capturePlayState,restorePlayState,reset,enableSpeaker,get status(){return status();}};
+ return{start,key,mouse,debugCommand,setDebugBreakpoints,setDebugWatches,pause,releaseKeys,stop,dispose,exportDisk,saveState,capturePlayState,restorePlayState,reset,enableSpeaker,get status(){return status();}};
 }

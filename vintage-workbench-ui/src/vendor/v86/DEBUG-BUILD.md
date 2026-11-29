@@ -50,12 +50,43 @@ slot is not a portable save or file, and it adds no import or export format.
 - **Unchanged:** the ordinary v86 runtime and the portable snapshot format.
 
 Local build hashes (SHA-256). The original source was rebuilt, and a second
-rebuild produced the same hashes:
+rebuild produced the same hashes. These are the previous ABI baseline:
 
 - raw: `26e783d1d5ce22e0da061828a92b35424564e667b5022ef568e20f02b37cce9f`
 - gzip: `5518e54b08f394992a520f39b482aa2f758290a3081c030c758cd9d470ed829a`
 
-## Verification
+Two local Rust rebuilds of the sidecar produced identical output. Recorded
+hashes (SHA-256):
+
+- raw: `88341a02e6a82f219824615cd15fec53722c255b21d9ed9d71d3fc079621e8bc`
+- gzip: `c9388d67cbe3ae16d221ab63f49167afee8ae4cc6967b7efdfcbc266eaa43b65`
+
+These hashes only record the local rebuilds. They are not a verification
+result for the watch design below, and the previous baseline hashes above are
+not replaced by this entry.
+
+## Design: read-only value watches (no tests yet)
+
+This section is a design. It has no tests and no verification yet, and none of
+it is claimed to work.
+
+- **Count and scope:** up to eight read-only value watches. Each watch targets
+  an offset in conventional RAM that is bound to the loaded COM. Offsets are not
+  DS-relative, and hardware I/O ports are not watched.
+- **When checked:** a watch is checked at a matching COM prefetch, that is, when
+  the program fetch is for the bound COM.
+- **Settings:** watches are host settings. They are not saved in the checkpoint
+  slot and are not part of any portable file.
+- **Checkpoint:** stop reason 6 at a verified paused watch is eligible for the
+  same ADC2 checkpoint. On restore the display is paused, and no new watch hit
+  is fabricated.
+- **Previous ABI baseline:** the exact verification in the next section was
+  recorded against the previous ABI. It remains that historical baseline and is
+  not re-verified for the watch design.
+- **Unchanged:** this entry changes no claim about the normal runtime, portable
+  snapshots or any release.
+
+## Verification (previous ABI baseline)
 
 - **Chrome, actual IDE, 1440 px and 390 px touch emulation:** source line
   7, 8, 7 (restored, immediately paused), 8. AX 5, 6, 5, 6. Repeat restore

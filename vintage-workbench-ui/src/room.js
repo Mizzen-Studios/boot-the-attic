@@ -125,7 +125,7 @@ function browserIndexedDB(){try{return globalThis.indexedDB??null;}catch{return 
 const atariDiskStore=createAtari800DiskStore({indexedDB:browserIndexedDB()});
 let atariDisk=null,diskBusy=false,diskGuard=null,atariListIntent=0,diskSwitchResume=null;
 let resettingAtari=false;
-let dosSpeakerBusy=false,dosSpeakerNote='';
+let dosSpeakerBusy=false,dosSpeakerNote='',dosWatch={adapter:null,addresses:[],note:''};
 let measuredPlayPending=false,worldPlayPending=false;
 // One opaque, volatile play-state slot for the current session. It is never
 // persisted, exported or accepted from a file; adapters own its contents.
@@ -649,7 +649,7 @@ async function stopSession(clear=true,{discardDisk=false,isCurrent=()=>true,repo
   let stopFailed=false;
   if(old){stopping=true;if(reportStatus)message('Stopping emulation…');renderRuntime();try{await releaseRuntime(old);}catch(error){stopFailed=true;if(stopEpoch===runtimeEpoch)message(error.message);}finally{stopping=false;}}
   if(stopEpoch!==runtimeEpoch)return false;
-  startupDemo=false;debugBuild=null;debugLines=null;nesDebugBuild=null;nesDebugLines=null;atari800DebugBuild=null;atari800DebugLines=null;dosDebugBuild=null;dosDebugLines=null;$('atari800DebugWatches').value='';$('atari800DebugWatchStatus').textContent='';spectrumDebug.reset();atari2600Debug.reset();c64Debug.reset();updateLiveDebug();
+  startupDemo=false;debugBuild=null;debugLines=null;nesDebugBuild=null;nesDebugLines=null;atari800DebugBuild=null;atari800DebugLines=null;dosDebugBuild=null;dosDebugLines=null;$('atari800DebugWatches').value='';$('atari800DebugWatchStatus').textContent='';resetDosWatches();spectrumDebug.reset();atari2600Debug.reset();c64Debug.reset();updateLiveDebug();
   if(clear)blankScreen();renderRuntime();
   // Internal replacement/navigation callers own their next message. Only an
   // explicit Stop should replace running/building guidance with a final status.
@@ -1388,9 +1388,37 @@ function renderDosDebug(){
   const sample=status?.state==='paused'?status.debug:null;
   $('dosDebugRead').disabled=!sample||!!status.debugBusy;
   $('dosDebugStep').disabled=!sample||sample.atInstruction===false||!!status.debugBusy;
+  const watchable=!!status?.debugSupported&&status.debugWatchesSupported===true&&['running','paused'].includes(status.state);
+  const dosBusy=starting||stopping||diskBusy||!!diskGuard;
   $('dosDebugState').textContent=status?.debugSupported?
-    (sample?(sample.atInstruction===false?'CPU halted at ':'Paused at ')+hexAtari(sample.cs,4)+':'+hexAtari(sample.pc,4)+(sample.code?'':' · outside the COM segment'):'Running'):
+    (sample?(sample.atInstruction===false?'CPU halted at ':sample.reason==='watch'?'Watch stop, next instruction at ':'Paused at ')+hexAtari(sample.cs,4)+':'+hexAtari(sample.pc,4)+(sample.code?'':' · outside the COM segment'):'Running'):
     'Choose Start debugging to stop at the entry of an editor-built COM.';
+  $('dosDebugWatchControls').hidden=!watchable;
+  $('dosDebugApplyWatches').disabled=!watchable||status.state!=='paused'||!!status.debugBusy||dosBusy;
+  // A note belongs to one session. Never show it after the debugger or watches go away.
+  const noteText=watchable&&dosWatch.adapter===adapter?dosWatch.note:'';
+  if($('dosDebugWatchStatus').textContent!==noteText)$('dosDebugWatchStatus').textContent=noteText;
+  const watchLines=[];
+  const watchHits=Array.isArray(sample?.watchHits)?sample.watchHits:[];
+  if(watchable&&sample&&(sample.reason==='watch'||watchHits.length)){
+    const byte=value=>Number.isInteger(value)?hexAtari(value&0xff,2):'??';
+    for(const hit of watchHits){
+      const offset=hit?.address??hit?.offset;
+      if(Number.isInteger(offset))watchLines.push(`Changed: ${hexAtari(offset,4)} ${byte(hit.before)} -> ${byte(hit.after??hit.value)}`);
+    }
+    watchLines.push(`Paused before IP ${hexAtari(sample.pc,4)}.`);
+  }
+  if(watchable&&sample&&Array.isArray(sample.watchValues)){
+    sample.watchValues.forEach((entry,index)=>{
+      const offset=Number.isInteger(entry?.address)?entry.address:dosWatch.adapter===adapter?dosWatch.addresses[index]:undefined;
+      const value=typeof entry==='object'&&entry!==null?entry.value:entry;
+      if(Number.isInteger(offset))watchLines.push(`${hexAtari(offset,4)} = ${Number.isInteger(value)?hexAtari(value&0xff,2):'??'}`);
+    });
+  }
+  const watchText=watchLines.join('\n');
+  if($('dosDebugWatchValues').textContent!==watchText)$('dosDebugWatchValues').textContent=watchText;
+  // The runtime stopped itself: captured keys must not stay held.
+  if(sample?.reason==='watch'&&keyboard)queueMicrotask(()=>{if(keyboard&&adapter?.status.state==='paused')releaseKeyboard();});
   $('dosDebugMemory').textContent=sample?
     ['ax','bx','cx','dx','si','di','bp','sp','ds','ss','flags'].map(key=>key.toUpperCase()+' '+hexAtari(sample[key],4)).join('  ')+'\n'+
     hexAtari(sample.address,4)+'  '+sample.memory.map(value=>value<0?'--':hexAtari(value,2)).join(' '):'';
@@ -1407,6 +1435,25 @@ $('dosDebugStep').addEventListener('click',()=>{
   if(controller.current==='dos')adapter?.debugCommand?.('step');
 });
 $('dosDebugAddress').addEventListener('input',event=>event.target.setCustomValidity(''));
+function resetDosWatches(){
+  dosWatch={adapter:null,addresses:[],note:''};
+  $('dosDebugWatches').value='';$('dosDebugWatchStatus').textContent='';$('dosDebugWatchValues').textContent='';
+}
+$('dosDebugApplyWatches').addEventListener('click',()=>{
+  const current=adapter,button=$('dosDebugApplyWatches');
+  if(controller.current!=='dos'||button.disabled||starting||stopping||diskBusy||diskGuard||current?.status.debugWatchesSupported!==true||typeof current.setDebugWatches!=='function')return;
+  const say=text=>{dosWatch={...dosWatch,adapter:current,note:text};renderRuntime();};
+  const values=$('dosDebugWatches').value.split(/[\s,]+/).filter(Boolean).map(token=>/^[0-9a-f]{1,4}$/i.test(token)?Number.parseInt(token,16):NaN);
+  if(values.some(Number.isNaN)){say('Use hexadecimal offsets from 0000 to FFFF.');return;}
+  const addresses=[...new Set(values)];
+  if(addresses.length>8){say('Use up to eight different offsets.');return;}
+  if(current.setDebugWatches(addresses)===true){
+    dosWatch={adapter:current,addresses,note:addresses.length?`${addresses.length} watch${addresses.length===1?'':'es'} armed. Execution pauses when a value changes.`:'Watches cleared.'};
+    const status=current.status;
+    if(addresses.length&&status.state==='paused'&&!status.debugBusy&&status.debug)current.debugCommand?.('inspect',status.debug.address);
+    renderRuntime();
+  }else say('Watches were not set. The emulator accepts only offsets it can prove are conventional RAM.');
+});
 function renderAtari800Debug(){
   const selected=controller.current==='atari',status=selected?adapter?.status:null;
   $('liveAtari800Debug').hidden=!selected;

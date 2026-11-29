@@ -46,9 +46,10 @@ function captureCheckpoint(){
 }
 async function haltEmulator(){if(!deferRun)await emulator.stop();}
 function resumeEmulator(){if(!paused&&!deferRun)emulator.run();}
-async function boot({files,assets,render=true,diskImage=null,diskImageB=null,hardDiskImage=null,isoImage=null,geometryBytes,machineState=null,debugProgram=null,debugCheckpoint=null,debugPoints=null,debugAddress:startAddress=null}){
+async function boot({files,assets,render=true,diskImage=null,diskImageB=null,hardDiskImage=null,isoImage=null,geometryBytes,machineState=null,debugProgram=null,debugCheckpoint=null,debugPoints=null,debugAddress:startAddress=null,watchAddresses=null}){
  const restoreDebug=debugCheckpoint!==null;
- if(!debugProgram&&(restoreDebug||debugPoints!==null||startAddress!==null))throw Error('Debug options require a debug program.');
+ if(!debugProgram&&(restoreDebug||debugPoints!==null||startAddress!==null||watchAddresses!==null))throw Error('Debug options require a debug program.');
+ if(watchAddresses!==null&&!watchList(watchAddresses))throw Error('Invalid DOS watchpoints.');
  if(debugProgram&&(!(debugProgram instanceof Uint8Array)||!debugProgram.length||debugProgram.length>0xff00||!render||
    (debugPoints!==null&&!wordList(debugPoints))||(startAddress!==null&&!(word(startAddress)&&startAddress<=0xfff0))))throw Error('Debug startup requires a source-built COM only.');
  if(debugProgram&&!restoreDebug&&(diskImage||diskImageB||hardDiskImage||isoImage||machineState))throw Error('Debug startup requires a source-built COM only.');
@@ -101,7 +102,9 @@ async function boot({files,assets,render=true,diskImage=null,diskImageB=null,har
      applyCheckpoint(debugCheckpoint);debugCheckpoint=null;
      setPoints(debugPoints||[]);debugPoints=null;
      if(!debug.attic_debug_reason())throw Error('DOS debug checkpoint did not restore a paused state.');
-     deferRun=true;debugLastReason=0;reportDebug(true);
+     // Live watches go onto the candidate only once its paused native state exists.
+     if(watchAddresses?.length)installWatches(watchAddresses);
+     deferRun=true;debugLastReason=0;reportDebug(true,true);
     }
     // Restore has copied the state into the emulator and validated every disk.
     // This listener persists, so release its now-unused envelope reference.
@@ -113,15 +116,54 @@ async function boot({files,assets,render=true,diskImage=null,diskImageB=null,har
  });
 }
 const word=value=>Number.isInteger(value)&&value>=0&&value<=0xffff;
-function reportDebug(force=false){
- const reason=debug.attic_debug_reason();
- if(!reason||(!force&&debugLastReason===reason))return;
- debugLastReason=reason;
+// Optional native watchpoint ABI. Absent or malformed exports mean unsupported.
+const WATCH_EXPORTS=['attic_watches_ptr','attic_watches_len','attic_watch_hit_count','attic_watch_hit','attic_watch_serial'];
+let liveWatches=[];
+function watchPtr(){
+ if(!debug||!WATCH_EXPORTS.every(name=>typeof debug[name]==='function'))return 0;
+ const ptr=debug.attic_watches_ptr();
+ if(!Number.isInteger(ptr)||ptr<=0||ptr%2||ptr+16>debug.memory.buffer.byteLength)return 0;
+ return Number.isInteger(debug.attic_watch_serial())?ptr:0;
+}
+const watchList=addresses=>Array.isArray(addresses)&&addresses.length<=8&&addresses.every(word)&&new Set(addresses).size===addresses.length;
+const debugByte=address=>{const value=debug.attic_debug_byte(address);return Number.isInteger(value)&&value>=0&&value<=0xff?value:-1;};
+function installWatches(addresses){
+ const ptr=watchPtr();
+ if(!ptr)throw Error('This DOS debug build has no watchpoint support.');
+ if(!watchList(addresses)||addresses.some(address=>debugByte(address)<0))throw Error('Choose up to 8 distinct DOS watch offsets from 0000 to FFFF.');
+ const stage=list=>{new Uint16Array(debug.memory.buffer,ptr,list.length).set(list);return debug.attic_watches_len(list.length);};
+ // A refused stage leaves the previous native list intact, so liveWatches is unchanged.
+ if(!stage(addresses))throw Error('Could not set DOS watchpoints.');
+ liveWatches=addresses.slice();
+}
+function readWatchHits(){
+ const hits=[];
+ if(!liveWatches.length)return hits;
+ const count=debug.attic_watch_hit_count();
+ if(!Number.isInteger(count)||count<0||count>8)throw Error('Invalid DOS watchpoint hit metadata.');
+ for(let i=0;i<count;i++){
+  const raw=debug.attic_watch_hit(i);
+  if(!Number.isInteger(raw))throw Error('Invalid DOS watchpoint hit metadata.');
+  const packed=raw>>>0,address=packed&0xffff;
+  if(!liveWatches.includes(address))throw Error('Invalid DOS watchpoint hit metadata.');
+  hits.push({address,before:(packed>>>16)&0xff,after:packed>>>24});
+ }
+ return hits;
+}
+function reportDebug(force=false,restored=false){
+ const native=debug.attic_debug_reason();
+ if(!native||(!force&&debugLastReason===native))return;
+ debugLastReason=native;
+ const supported=!!watchPtr(),hits=supported?readWatchHits():[];
+ // Native reason 6 without any hit (list changed or cleared, checkpoint restored,
+ // or a later inspect) is published as a plain pause (2).
+ const reason=native===6&&!hits.length?2:native;
  const registers=Array.from({length:13},(_,index)=>debug.attic_debug_reg(index));
  const base=debug.attic_debug_com_base(),code=registers[9]*16===base;
  const instruction=code?Array.from({length:Math.min(15,0x10000-registers[8])},(_,i)=>debug.attic_debug_byte(registers[8]+i)):[];
  send('debug',{reason,count:debug.attic_debug_count()>>>0,base,registers,code,instruction,
-   address:debugAddress,memory:Array.from({length:16},(_,i)=>debug.attic_debug_byte(debugAddress+i))});
+   address:debugAddress,memory:Array.from({length:16},(_,i)=>debug.attic_debug_byte(debugAddress+i)),debugWatchesSupported:supported,
+   ...(supported?{nativeReason:native,watchValues:liveWatches.map(address=>({address,value:debugByte(address)})).filter(item=>item.value>=0),...(hits.length?{watchHits:hits}:{})}:{})});
 }
 async function handle(data){try{
  switch(data.type){case 'boot':await boot(data);break;case 'frame-ack':frameInFlight=false;break;case 'speaker-ack':speakerInFlight=false;break;case 'key':
@@ -138,6 +180,10 @@ async function handle(data){try{
   // First resume or step of a restored candidate: input is queued, now let the guest run.
   if(deferRun){deferRun=false;paused=false;emulator.run();}
   debugLastReason=0;send('response',{id:data.id,result:true});break;}
+ case 'debug-watches':{
+  if(!debug||!debug.attic_debug_reason())throw Error('Pause DOS before changing watchpoints.');
+  installWatches(data.addresses);
+  reportDebug(true);send('response',{id:data.id,result:true});break;}
  case 'debug-breakpoints':{
   if(!debug||!wordList(data.points))throw Error('Invalid DOS breakpoints.');
   setPoints(data.points);
