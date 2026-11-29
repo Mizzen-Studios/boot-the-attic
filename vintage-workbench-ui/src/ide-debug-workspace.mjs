@@ -95,7 +95,7 @@ export function bindIdeDebug({document:doc,context,getFileId,getFile,follow,buil
     render();return true;
   }
   function resetSession() {
-    raw.delete(context().key); followed=null;appliedEngine=null;appliedPoints=null;note.textContent='';walking=null;temporary=null;say('');
+    raw.delete(context().key); followed=null;appliedEngine=null;appliedPoints=null;note.textContent='';walking=null;temporary=null;advancing=null;say('');
   }
   function toggle(pane,line) {
     const {c,all}=state();
@@ -193,6 +193,28 @@ export function bindIdeDebug({document:doc,context,getFileId,getFile,follow,buil
     if(!c.ready||shared.disabled)return false;
     shared.click();return true;
   }
+  // NES keeps its existing panel dispatch. ZX Spectrum is enabled only when the
+  // runtime reports advanced stepping (typed context field, or runtime.status).
+  const advanced=c=>prefix(c)==='nes'||(prefix(c)==='spectrum'&&!!(c.debugAdvancedSupported??c.runtime?.status?.debugAdvancedSupported));
+  const STOP_TEXT={breakpoint:'Stopped at a breakpoint.',return:'Returned to the caller.',limit:'Stopped: step limit reached.',
+    untracked:'Stopped: execution left tracked code.',halted:'Stopped: the CPU halted.'};
+  /** @type {{key:string,engine:object,last:DebugSample|null,action:string}|null} */
+  let advancing=null;
+  function stepAction(c,action){
+    if(prefix(c)==='nes')return invoke(c,action);
+    const before=c.sample||null;
+    // Prefer the panel control; otherwise use the typed context method.
+    const ok=$(prefix(c)+'Debug'+action)?invoke(c,action):!!c['step'+action]?.();
+    if(ok&&prefix(c)==='spectrum'){advancing={key:c.key,engine:c.engine,last:before,action};say('Step '+action.toLowerCase()+' running…');}
+    return ok;
+  }
+  function reportAdvance(c){
+    if(!advancing)return;
+    if(c.key!==advancing.key||c.engine!==advancing.engine||!c.ready){advancing=null;return;}
+    if(c.stop!=='paused'||c.waiting||!c.sample||c.sample===advancing.last)return;
+    const {reason}=c.sample,action=advancing.action;advancing=null;
+    say(STOP_TEXT[reason]||(reason==='step'?'Step '+action.toLowerCase()+' complete.':'Step '+action.toLowerCase()+' stopped.'));
+  }
   function cursorTargets(c){
     const fileId=getFileId(activePane.editor.id), line=caretLine(activePane.editor);
     return [...c.positions].filter(([pc,at])=>at.fileId===fileId&&at.line===line&&pc!==c.sample?.pc).map(([pc])=>pc);
@@ -225,9 +247,13 @@ export function bindIdeDebug({document:doc,context,getFileId,getFile,follow,buil
     buttons.Marker.title='Add or remove breakpoint on the cursor line (F9)';
     buttons.Stop.title='Stop debugging (Shift+F5)';
     buttons.Over.title='Step over (F10)';buttons.Out.title='Step out (Shift+F11)';
+    const spectrum=prefix(c)==='spectrum';
     for(const action of ['Over','Out']){
-      buttons[action].hidden=prefix(c)!=='nes';
-      buttons[action].disabled=!ready||(action==='Out'&&!sample?.canStepOut);
+      const button=buttons[action];
+      button.hidden=!advanced(c);
+      button.setAttribute('aria-label',action==='Over'?'Step over':'Step out');
+      button.disabled=!ready||(action==='Out'&&!sample?.canStepOut)||
+        (spectrum&&(!sample||sample.atInstruction===false||(action==='Over'&&!!advancing)));
     }
     buttons.Cursor.disabled=!ready||!sample||!canPause(c)||!cursorTargets(c).length;
     buttons.Cursor.title=buttons.Cursor.disabled?'Run to cursor: choose a different executable line while paused':'Run to cursor';
@@ -311,7 +337,7 @@ export function bindIdeDebug({document:doc,context,getFileId,getFile,follow,buil
     rendering=true;
     try {
       let s=state();if(updateRun(s))s=state();
-      const {c}=s;apply(s);driveStep(s);renderEditor(s);
+      const {c}=s;apply(s);driveStep(s);reportAdvance(c);renderEditor(s);
       $('ideDebugEngineNote').hidden=c.enabled||c.key.startsWith('gameboy:');
       $('ideDebugStop').disabled=!c.stop;
       $('ideDebugBuild').disabled=!c.canBuild;
@@ -369,7 +395,7 @@ export function bindIdeDebug({document:doc,context,getFileId,getFile,follow,buil
   buttons.Toggle.addEventListener('click',toggleSession);
   buttons.Pick.addEventListener('click',pick);
   buttons.Line.addEventListener('click',startStep);
-  for(const action of ['Over','Out'])buttons[action].addEventListener('click',()=>{if(!buttons[action].disabled)invoke(context(),action);});
+  for(const action of ['Over','Out'])buttons[action].addEventListener('click',()=>{if(!buttons[action].disabled&&!buttons[action].hidden)stepAction(context(),action);});
   buttons.Cursor.addEventListener('click',runToCursor);
   buttons.Stop.addEventListener('click',()=>{if(!buttons.Stop.disabled)stop();});
   function keys(event) {
@@ -387,9 +413,9 @@ export function bindIdeDebug({document:doc,context,getFileId,getFile,follow,buil
       if(event.shiftKey){if(c.ready)stop();}
       else toggleSession();
     }else if(event.key==='F10'){
-      if(!event.shiftKey&&!buttons.Over.hidden&&!buttons.Over.disabled)invoke(c,'Over');
+      if(!event.shiftKey&&!buttons.Over.hidden&&!buttons.Over.disabled)stepAction(c,'Over');
     }else if(event.shiftKey){
-      if(!buttons.Out.hidden&&!buttons.Out.disabled)invoke(c,'Out');
+      if(!buttons.Out.hidden&&!buttons.Out.disabled)stepAction(c,'Out');
     }else startStep();
   }
   for(const pane of panes){

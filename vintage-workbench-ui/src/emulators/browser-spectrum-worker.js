@@ -15,7 +15,7 @@ self.onmessage = async event => {
     if (message.type === 'load') {
       core?.dispose(); slot = null; nativeFrames = 0;
       core = await createSpectrumCore(message.program, {rom:message.rom,format:message.format});
-      self.postMessage({type: 'ready', playStateSupported: playSupported()});
+      self.postMessage({type: 'ready', playStateSupported: playSupported(), debugAdvancedSupported: core.debugAdvancedSupported === true});
     } else if (message.type === 'capture') {
       if (!core) throw new Error('Spectrum SNA has not been loaded.');
       if (!playSupported()) throw new Error('Spectrum core does not support play state.');
@@ -51,7 +51,9 @@ self.onmessage = async event => {
       self.postMessage({type: 'frame', id: message.id, ...result}, [result.rgba?.buffer,result.audio.buffer,result.debug?.ram.buffer,result.debug?.opcode.buffer,result.debug?.fetchBytes?.buffer,result.debug?.screenBytes.buffer].filter(Boolean));
     } else if (message.type === 'debug') {
       if (!core) throw new Error('Spectrum SNA has not been loaded.');
-      const result = core.debug(message.mode, message.address);
+      const advanced = message.mode === 'over' || message.mode === 'out';
+      if (advanced && core.debugAdvancedSupported !== true) throw new Error('Spectrum core does not support advanced debugging.');
+      const result = advanced ? core.debug(message.mode, message.address, message.breakpoints) : core.debug(message.mode, message.address);
       if (Number.isSafeInteger(result.frames)) nativeFrames = result.frames;
       self.postMessage({type: 'debug', id: message.id, ...result}, [result.rgba?.buffer,result.audio.buffer,result.debug.ram.buffer,result.debug.opcode.buffer,result.debug.fetchBytes?.buffer,result.debug.screenBytes.buffer].filter(Boolean));
     } else if (message.type === 'key') {

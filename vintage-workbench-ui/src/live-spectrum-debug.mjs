@@ -4,7 +4,7 @@ import {createDebugSourceMap,resolveDebugBreakpoints} from './live-debug-source.
 import {parseSpectrumSnapshot} from './emulators/spectrum-format.mjs';
 
 const hex = (value, width=2) => value.toString(16).toUpperCase().padStart(width,'0');
-const stopLabel = {breakpoint:'Breakpoint',paused:'Paused',step:'Stepped one instruction',halted:'CPU halted; resume to wait for an interrupt'};
+const stopLabel = {breakpoint:'Breakpoint',paused:'Paused',step:'Stepped one instruction',return:'Returned to the caller',limit:'Step limit reached',untracked:'Execution left tracked code',halted:'CPU halted; resume to wait for an interrupt'};
 const ramRange = /^([4-9a-f][0-9a-f]{3})$/i;
 const sourceRange = {min:0x6000,max:0xfeff,format:SPECTRUM_DEBUG_FORMAT};
 

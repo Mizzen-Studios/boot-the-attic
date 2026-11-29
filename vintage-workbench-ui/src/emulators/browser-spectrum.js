@@ -13,7 +13,10 @@ function validateDebugSample(sample, reasons, address) {
       !['a','b','c','d','e','h','l'].every(key => Number.isInteger(sample[key]) && sample[key]>=0 && sample[key]<=255) ||
       typeof sample.screenFlash !== 'boolean' || !(sample.screenBytes instanceof Uint8Array) || sample.screenBytes.length !== SPECTRUM_SCREEN_BYTES ||
       !(sample.ram instanceof Uint8Array) || sample.ram.length !== 16 ||
-      !(sample.opcode instanceof Uint8Array) || sample.opcode.length !== Math.min(3,0x10000-sample.pc)) throw new Error('Invalid Spectrum debug sample.');
+      !(sample.opcode instanceof Uint8Array) || sample.opcode.length !== Math.min(3,0x10000-sample.pc) ||
+      (sample.canStepOut !== undefined && typeof sample.canStepOut !== 'boolean')) throw new Error('Invalid Spectrum debug sample.');
+  // Fakes and older cores omit canStepOut; absent means false.
+  if (sample.canStepOut === undefined) sample.canStepOut = false;
   return sample;
 }
 
@@ -48,7 +51,7 @@ export function createBrowserSpectrumAdapter({onFrame = () => {}, onStatus = () 
     if (raf !== null) cancelFrame(raf);
     raf = null; lastTime = null; debt = 0; pendingFrame = null;
     cancelWatchdog(); held.clear(); pendingDebug = null; breakpoints = []; debugAddress = 0x4000;
-    delete status.debug; delete status.debugBusy; delete status.debugSupported; delete status.debugRom; delete status.playStateSupported;
+    delete status.debug; delete status.debugBusy; delete status.debugSupported; delete status.debugAdvancedSupported; delete status.debugRom; delete status.playStateSupported;
     const old = resource; resource = null;
     if (old) {
       old.worker.onmessage = old.worker.onerror = old.worker.onmessageerror = null;
@@ -129,6 +132,7 @@ export function createBrowserSpectrumAdapter({onFrame = () => {}, onStatus = () 
           if (message?.type === 'ready') {
             if (status.state !== 'loading' || !pendingStart) throw new Error('Unexpected Spectrum worker startup message.');
             cancelWatchdog(); settleStart(); status.debugSupported = true; status.debugRom = !!firmware;
+            status.debugAdvancedSupported = message.debugAdvancedSupported === true;
             status.playStateSupported = message.playStateSupported === true; update('running');
             if (token !== generation || status.state !== 'running') return;
             safe(onOutput, `${filename || (bytes ? '48K snapshot' : 'User-supplied firmware')}: running locally in MIT Z80 core (48K Spectrum, ${firmware ? 'local user-supplied firmware' : 'no firmware'}, audio muted).`);
@@ -203,12 +207,14 @@ export function createBrowserSpectrumAdapter({onFrame = () => {}, onStatus = () 
             if (token === generation && resource) { status.debugBusy = false; update('paused'); }
           } else if (message?.type === 'debug') {
             if (!pendingDebug || message.id !== pendingDebug.id || status.state !== 'paused') throw new Error('Unexpected Spectrum debug response.');
-            const reasons = pendingDebug.mode === 'inspect' ? ['paused'] : ['step','halted'];
+            const mode = pendingDebug.mode, isAdvanced = mode === 'over' || mode === 'out';
+            const reasons = mode === 'inspect' ? ['paused'] : isAdvanced ? ['step','breakpoint','return','limit','untracked','halted'] : ['step','halted'];
             const sample = validateDebugSample(message.debug, reasons, pendingDebug.address);
             const advanced = message.frames - status.frames;
-            if (!Number.isSafeInteger(message.frames) || advanced < 0 || advanced > (sample.reason === 'step' ? 1 : 0))
+            const budget = isAdvanced ? 3 : sample.reason === 'step' ? 1 : 0;
+            if (!Number.isSafeInteger(message.frames) || advanced < 0 || advanced > budget)
               throw new Error('Invalid Spectrum debug frame count.');
-            validateVideo(message.rgba, advanced === 1);
+            validateVideo(message.rgba, advanced > 0);
             pendingDebug = null; cancelWatchdog(); status.frames = message.frames;
             status.debug = sample; status.debugBusy = false;
             if (message.rgba) paint(message.rgba);
@@ -291,12 +297,16 @@ export function createBrowserSpectrumAdapter({onFrame = () => {}, onStatus = () 
     },
     debugCommand(mode, address = 0x4000) {
       if (!resource || status.state !== 'paused' || pendingFrame || pendingDebug || pendingPlay ||
-          !['inspect','step'].includes(mode) || !validRamAddress(address)) return false;
+          !['inspect','step','over','out'].includes(mode) || !validRamAddress(address)) return false;
+      const advanced = mode === 'over' || mode === 'out';
+      if (advanced && (status.debugAdvancedSupported !== true ||
+          (mode === 'over' ? status.debug?.atInstruction !== true : status.debug?.canStepOut !== true))) return false;
       const token = generation, worker = resource.worker;
       try {
         debugAddress = address; pendingDebug = {id: ++frameId, mode, address};
         status.debugBusy = true; armWatchdog(token, 2000, 'Spectrum debug command timed out.');
-        worker.postMessage({type:'debug', ...pendingDebug}); update('paused'); return true;
+        worker.postMessage(advanced ? {type:'debug', ...pendingDebug, breakpoints:[...breakpoints]} : {type:'debug', ...pendingDebug});
+        update('paused'); return true;
       } catch (error) { if (token === generation) fail(error); return false; }
     },
     pause(paused = true) {

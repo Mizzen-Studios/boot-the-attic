@@ -269,3 +269,29 @@ Results below were supplied by the people who ran them and are recorded as repor
 - No release, deploy or video is made or implied.
 
 **Still outstanding.** A runtime save slot for Atari 2600. Atari 800 CPU/RAM state (disk saves only today). Aligning the existing, different C64 and DOS persistence. Debugger Step Over, Step Out and watchpoints outside NES, and the visual-inspector gaps.
+
+### 5.7 Follow-up verification: Spectrum Step Over and Step Out
+
+Results below were supplied by the people who ran them and are recorded as reported. This edit did not rerun them. Advanced Spectrum Step Over and Step Out now supersede the earlier missing-row statements for Spectrum in gap 6, §1b, §5.4, §5.5 and §5.6, which are kept as written. Spectrum watchpoints are not covered and remain open.
+
+**Actual Chrome run.** Desktop clicks at 1440 px and a 390 px touch run. Program: the original recursive Z80 source, compiled in the workbench.
+- Real breakpoint at PC `8009`, SP `FFFE`, source line 8.
+- Clicking Over reached `800C`, SP `FFFE`, line 9. It did not stop in the inner call at SP `FFFC`.
+- Clicking Out reached `8005`, SP `0000`, line 4.
+- The editor highlight was visible at each stop.
+- The editor source was unchanged, and no external traffic was observed.
+- Touch emulation is a viewport and input emulation, not a physical device.
+
+**Scope.**
+- The tracker follows observed CALL, RST and RET only.
+- It is bounded, and conservative when execution is interrupted or the call state is unknown.
+- A breakpoint takes priority where it applies.
+- Restore clears the tracked calls.
+
+**Limits.**
+- No claim of arbitrary Z80 execution.
+- No watchpoint coverage for Spectrum.
+- Other machines besides NES and Spectrum are unchanged.
+- No release, deploy or video is made or implied.
+
+**Still outstanding.** Watchpoints outside NES, Step Over and Step Out for the remaining machines, a runtime save slot for Atari 2600, Atari 800 CPU/RAM state, C64 and DOS persistence alignment, and the visual-inspector gaps.

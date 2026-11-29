@@ -245,6 +245,9 @@ function debugContext(){
     sample:ready&&status.state==='paused'?status.debug:null, waiting:!!status?.debugBusy,
     step:()=>runtime?.debugCommand?.('step',status?.debug?.address ??
       (machine==='spectrum'?0x4000:machine==='gameboy'?0xc000:machine==='atari'?0x4000:['atari2600','c64'].includes(machine)?0x80:0))===true,
+    debugAdvancedSupported:machine==='spectrum'&&status?.debugAdvancedSupported===true,
+    stepOver:()=>runtime?.debugCommand?.('over',status?.debug?.address??0x4000)===true,
+    stepOut:()=>runtime?.debugCommand?.('out',status?.debug?.address??0x4000)===true,
     pendingInspection:ready&&status.state==='paused'&&!status.debug&&!status.debugBusy,
     points:addresses=>runtime?.setDebugBreakpoints?.(addresses)===true};
 }

@@ -29,11 +29,69 @@ export function createSpectrumCore(input, {rom, format} = {}) {
     drawSpectrumScreen(display,screenFlash(),rgba,W,32,24);
     return rgba;
   };
-  let interruptPrepared=false,skipBreakpoint=null;
+  let interruptPrepared=false,skipBreakpoint=null,interruptTaken=false,lastRendered=false;
+  // Cheap PC/SP mirror (refreshed once per retired instruction) and the bounded
+  // call-frame tracker. Frames are only created/popped from observed CALL/RST/RET
+  // outcomes (SP delta, pushed return bytes, resumed PC). Anything else drops them.
+  const MAX_FRAMES=64,DEBUG_MAX_TSTATES=2*SPECTRUM_FRAME_TSTATES,DEBUG_MAX_INSTRUCTIONS=DEBUG_MAX_TSTATES>>2;
+  const calls=[],NO_AUDIO={push(){}};
+  let curPc=0,curSp=0;
+  const sync=()=>{const s=cpu.getState();curPc=s.pc;curSp=s.sp;};
+  sync();
   function prepareInstruction(){
     if(interruptPrepared)return;
-    if(cycles<32)cpu.interrupt(false,0xff);
+    if(cycles<32){
+      const p=curPc,s=curSp;
+      cpu.interrupt(false,0xff);
+      sync();
+      // An accepted interrupt pushes PC (and moves PC); frames are not trusted past it.
+      if(curPc!==p||curSp!==s){calls.length=0;interruptTaken=true;}
+    }
     interruptPrepared=true;
+  }
+  // Executes one instruction and classifies call/return evidence.
+  // Returns {call:frame}, {ret:frame}, {invalid:true} or null.
+  function runTracked(audio){
+    const pc=curPc,sp=curSp,halted=cpu.is_halted();
+    let kind=0,len=0,target=0,addr=0;
+    if(!halted){
+      const op=memory[pc];
+      if(op===0xcd||(op&0xc7)===0xc4){kind=1;len=3;target=memory[(pc+1)&0xffff]|(memory[(pc+2)&0xffff]<<8);}
+      else if((op&0xc7)===0xc7){kind=1;len=1;target=op&0x38;}
+      else if(op===0xc9||(op&0xc7)===0xc0){kind=2;len=1;}
+      else if(op===0xed&&(memory[(pc+1)&0xffff]&0xc7)===0x45){kind=2;len=2;}
+      if(kind===2)addr=memory[sp]|(memory[(sp+1)&0xffff]<<8);
+    }
+    lastRendered=executeInstruction(audio);
+    sync();
+    let ev=null;
+    if(kind===1){
+      const ret=(pc+len)&0xffff;
+      if(curSp===((sp-2)&0xffff)&&curPc===target&&memory[curSp]===(ret&255)&&memory[(curSp+1)&0xffff]===(ret>>8)){
+        const f={ret,spAfter:curSp,spReturn:sp,from:pc};
+        calls.push(f);if(calls.length>MAX_FRAMES)calls.shift();
+        ev={call:f};
+      }else if(!(curPc===ret&&curSp===sp)){calls.length=0;ev={invalid:true};}
+    }else if(kind===2){
+      if(curSp===((sp+2)&0xffff)&&curPc===addr){
+        const top=calls[calls.length-1];
+        if(top&&top.spAfter===sp&&top.spReturn===curSp&&top.ret===addr){calls.pop();ev={ret:top};}
+        else if(top){calls.length=0;ev={invalid:true};}
+      }else if(!(curPc===((pc+len)&0xffff)&&curSp===sp)){calls.length=0;ev={invalid:true};}
+    }
+    // Wrap-safe depth relative to the top frame's SP after its push. Inside the
+    // callee SP is at or below spAfter (modular distance 0 or >=0x8000). Any
+    // distance 1..0x7fff means SP rose to or past the saved return slot without
+    // an observed RET, and the saved return bytes must also be unchanged.
+    if(calls.length&&!topIntact()){calls.length=0;if(!ev)ev={invalid:true};}
+    return ev;
+  }
+  function topIntact(){
+    const top=calls[calls.length-1];
+    if(!top)return false;
+    const d=(curSp-top.spAfter)&0xffff;
+    return d===0||d>=0x8000?
+      memory[top.spAfter]===(top.ret&255)&&memory[(top.spAfter+1)&0xffff]===(top.ret>>8):false;
   }
   function executeInstruction(audio){
     interruptPrepared=false;
@@ -50,7 +108,7 @@ export function createSpectrumCore(input, {rom, format} = {}) {
   }
   function debugSnapshot(reason,address){
     const state=cpu.getState();
-    return {reason,atInstruction:!cpu.is_halted(),pc:state.pc,sp:state.sp,a:state.a,b:state.b,c:state.c,d:state.d,
+    return {reason,atInstruction:!cpu.is_halted(),canStepOut:calls.length>0&&!cpu.is_halted()&&topIntact(),callDepth:calls.length,pc:state.pc,sp:state.sp,a:state.a,b:state.b,c:state.c,d:state.d,
       e:state.e,h:state.h,l:state.l,ix:state.ix,iy:state.iy,flags:state.flags,
       address,screenBytes:display.slice(),screenFlash:screenFlash(),ram:memory.slice(address,address+16),opcode:memory.slice(state.pc,state.pc+3),fetchBytes:state.pc>=0x4000||rom?memory.slice(state.pc,state.pc+24):null};
   }
@@ -60,6 +118,7 @@ export function createSpectrumCore(input, {rom, format} = {}) {
   const captured=new WeakMap();
   const finiteInt=(v,min=0)=>Number.isFinite(v)&&Number.isInteger(v)&&v>=min;
   return {
+    debugAdvancedSupported:true,
     captureState(){
       live();
       const data={
@@ -83,6 +142,8 @@ export function createSpectrumCore(input, {rom, format} = {}) {
       border=data.border;frames=data.frames;cycles=data.cycles;totalTstates=data.totalTstates;
       beeper=data.beeper;sampleIndex=data.sampleIndex;interruptPrepared=data.interruptPrepared;skipBreakpoint=data.skipBreakpoint;
       held.clear();
+      // Policy: Restore invalidates every tracked frame; none are captured.
+      calls.length=0;interruptTaken=false;sync();
       return true;
     },
     frame(count=1,breakpoints=[],address=0x4000){
@@ -94,30 +155,66 @@ export function createSpectrumCore(input, {rom, format} = {}) {
       const points=new Set(breakpoints),audio=[],startingFrames=frames;
       let skip=skipBreakpoint;skipBreakpoint=null;
       while(frames<startingFrames+count){
-        prepareInstruction();
+        prepareInstruction();interruptTaken=false;
         if(points.size&&!cpu.is_halted()){
-          const pc=cpu.getState().pc;
+          const pc=curPc;
           if(pc!==skip&&points.has(pc)){skipBreakpoint=pc;return result(audio,frames>startingFrames,debugSnapshot('breakpoint',address));}
           skip=null;
         }
-        executeInstruction(audio);
+        runTracked(audio);
       }
       return result(audio,true,null);
     },
-    debug(mode,address=0x4000){
+    debug(mode,address=0x4000,breakpoints=[]){
       live();
-      if(!['inspect','step'].includes(mode)||!Number.isInteger(address)||address<0x4000||address>0xfff0)throw new Error('Invalid Spectrum debugger request.');
+      if(!['inspect','step','over','out'].includes(mode)||!Number.isInteger(address)||address<0x4000||address>0xfff0)throw new Error('Invalid Spectrum debugger request.');
+      if(!Array.isArray(breakpoints)||breakpoints.length>32||breakpoints.some(pc=>!Number.isInteger(pc)||pc<(rom?0:0x4000)||pc>0xffff))
+        throw new Error('Invalid Spectrum breakpoints.');
       if(mode==='inspect')return result([],false,debugSnapshot('paused',address));
       prepareInstruction();
-      // While halted and without an accepted interrupt, one Z80 core tick
-      // is a refresh cycle, not a retired opcode. Stay paused and say so.
-      if(cpu.is_halted())return result([],false,debugSnapshot('halted',address));
+      if(mode==='step'){
+        interruptTaken=false;
+        // While halted and without an accepted interrupt, one Z80 core tick
+        // is a refresh cycle, not a retired opcode. Stay paused and say so.
+        if(cpu.is_halted())return result([],false,debugSnapshot('halted',address));
+        skipBreakpoint=null;
+        const audio=[];runTracked(audio);
+        return result(audio,lastRendered,debugSnapshot('step',address));
+      }
+      // Step Over / Step Out: bounded, honors user breakpoints in callees, never
+      // plays audio (samples are discarded), and renders once for all frames crossed.
       skipBreakpoint=null;
-      const audio=[],rendered=executeInstruction(audio);
-      return result(audio,rendered,debugSnapshot('step',address));
+      const startFrames=frames,startT=totalTstates,points=new Set(breakpoints);
+      const finish=reason=>{
+        const r=result([],frames>startFrames,debugSnapshot(reason,address));
+        r.framesAdvanced=frames-startFrames;r.tstates=totalTstates-startT;
+        return r;
+      };
+      if(interruptTaken){interruptTaken=false;return finish('untracked');}
+      if(cpu.is_halted())return finish('halted');
+      let target=null;
+      if(mode==='out'){target=calls[calls.length-1];if(!target)return finish('untracked');}
+      for(let n=0;;n++){
+        if(n>0){
+          prepareInstruction();
+          if(interruptTaken){interruptTaken=false;return finish('untracked');}
+          if(cpu.is_halted())return finish('halted');
+          if(points.has(curPc)){skipBreakpoint=curPc;return finish('breakpoint');}
+          if(totalTstates-startT>=DEBUG_MAX_TSTATES||n>=DEBUG_MAX_INSTRUCTIONS)return finish('limit');
+        }
+        const ev=runTracked(NO_AUDIO);
+        if(ev&&ev.invalid)return finish('untracked');
+        if(n===0&&mode==='over'){
+          if(!ev||!ev.call)return finish(cpu.is_halted()?'halted':'step');
+          target=ev.call;
+        }
+        if(ev&&ev.ret===target&&target)return finish(mode==='out'?'return':'step');
+        // Target frame evicted by the 64-frame cap: it can no longer be observed.
+        if(target&&!calls.includes(target))return finish('untracked');
+      }
     },
     key(code,down){if(down)held.add(code);else held.delete(code);},releaseKeys(){held.clear();},
-    dispose(){disposed=true;held.clear();},
+    dispose(){disposed=true;held.clear();calls.length=0;},
     // Read-only test/debug snapshots, never references to mutable machine memory.
     inspect(){return {state:cpu.getState(),memory:memory.slice(),border,frames,tstates:cycles,totalTstates,hasROM:!!rom};},
     readPort(port){return ioRead(port);},
