@@ -1736,6 +1736,11 @@
       "sha256": "683daad3f3267d53dc05c0e5d7b04db8e086875b45508f15148ac60e7538116d"
     },
     {
+      "path": "vendor/nasm/WASI-BUILD-PROVENANCE.md",
+      "bytes": 6335,
+      "sha256": "ae5a3a87eb597ec2b98f1206745aed76c91224809dd5efefec83fec448bc43f6"
+    },
+    {
       "path": "vendor/nasm/djgpp-2.05-library-source.zip",
       "bytes": 2047171,
       "sha256": "80690b6e44ff8bc6c6081fca1f4faeba1591c4490b76ef0ec8b35847baa5deea"
@@ -1751,9 +1756,19 @@
       "sha256": "1412a1c760bbd05db026b6c0d1657affd6631cd0a63cddb6f73cc6d4aa616148"
     },
     {
+      "path": "vendor/nasm/nasm-wasi.wasm",
+      "bytes": 1456366,
+      "sha256": "606b339d5230143017350f7f79d095020c228d235b5c1cf5b1b616a8119b25f1"
+    },
+    {
       "path": "vendor/nasm/nasmdoc.txt",
       "bytes": 938825,
       "sha256": "a60ca2569859f9784a258746b763ac73339ad2295e25751e94390930ab3af392"
+    },
+    {
+      "path": "vendor/nasm/rebuild-wasi.sh",
+      "bytes": 7192,
+      "sha256": "bf1af290c382f8a05b9a44be240cfd7a9749c447f338a6ad8e70256736b1be93"
     },
     {
       "path": "vendor/open-roms/COPYING",

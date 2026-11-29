@@ -13,7 +13,14 @@ const buildFor={
  c64:async()=> (await import('./compilers/c64-compiler-core.mjs')).compileC64InWorker,
  atari:async()=> (await import('./compilers/atari800-compiler-core.mjs')).compileAtari800InWorker,
  atari2600:async()=> (await import('./compilers/atari2600-compiler-core.mjs')).compileAtari2600InWorker,
- dos:async()=> (await import('./compilers/browser-nasm.js')).compileDos,
+ dos:async()=>{
+  // Inside the replay worker, assemble directly: nested module Workers fail there.
+  if(typeof WorkerGlobalScope!=='undefined'&&globalThis instanceof WorkerGlobalScope){
+   const {compileNasmInWorker}=await import('./compilers/nasm-wasi-worker.mjs');
+   return (source,{signal}={})=>compileNasmInWorker(source,{signal});
+  }
+  return (await import('./compilers/browser-nasm.js')).compileDos;
+ },
 };
 
 function framedAdapter(create, read, warm, step, world){

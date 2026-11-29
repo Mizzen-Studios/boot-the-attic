@@ -2,6 +2,8 @@ import {parseDosComDebug} from './nasm-com-debug.mjs';
 import {createDosSession,sha256,fetchDosAsset,abortError} from '../emulators/v86-dos-session.js';
 import {DOS_CONFIG} from '../emulators/browser-dos.js';
 import {unsupportedSourceAccess} from '../workspace-source.mjs';
+import {createNasmWasiCompiler} from './nasm-wasi-client.mjs';
+export {createNasmWasiCompiler};
 export const NASM_VERSION='2.16.03';
 export const MAX_DOS_SOURCE_BYTES=32768,MAX_DOS_COM_BYTES=65280;
 const ASSETS=[['NASM.EXE','7ab5f83057586051a6184d0a0f65cb1bca5db49cdac7727d6946d6891928ac2a'],['CWSDPMI.EXE','2de899fecaa90632b8b9bdfc0305cb0375e59ae252c37e32d06c1ed3f98a8f44']];
@@ -32,4 +34,4 @@ export function createBrowserNasmCompiler({onStatus=()=>{},fetchFile=(name,signa
  }
  function dispose(){cancel();disposed=true;}return{compile,cancel,dispose,get busy(){return operation!==null;}};
 }
-export async function compileDos(source,options={}){const compiler=createBrowserNasmCompiler();try{return await compiler.compile(source,options);}finally{compiler.dispose();}}
+export async function compileDos(source,options={}){const compiler=createNasmWasiCompiler({onStatus:options.onStatus,createWorker:options.createWorker,abortError});try{return await compiler.compile(source,options);}finally{compiler.dispose();}}
