@@ -4,7 +4,7 @@
 /** @typedef {{fileId:string,path:string,line:number,text:string}} SourceAnchor */
 /** @typedef {{pc:number,reason?:string,canStepOut?:boolean,a?:number,x?:number,y?:number,sp?:number,atInstruction?:boolean,address?:number}} DebugSample */
 /** @typedef {{key:string,name:string,enabled:boolean,ready:boolean,engine:object|null,positions:Map<number,SourcePosition>,location:SourcePosition|null,
- *  points:(addresses:number[])=>boolean,debugAdvancedSupported?:boolean,debugWatchesSupported?:boolean,stop?:string,sample?:DebugSample|null,waiting?:boolean,canBuild:boolean,step:()=>boolean}} DebugContext */
+ *  points:(addresses:number[])=>boolean,debugAdvancedSupported?:boolean,debugWatchesSupported?:boolean,refused?:string,stop?:string,sample?:DebugSample|null,waiting?:boolean,canBuild:boolean,step:()=>boolean}} DebugContext */
 const MAX_SOURCE_STEPS=48;
 const sameLine=(a,b)=>!!a&&!!b&&a.fileId===b.fileId&&a.line===b.line;
 const hex=(value,width)=>Number.isInteger(value)?'$'+value.toString(16).toUpperCase().padStart(width,'0'):'';
@@ -193,14 +193,15 @@ export function bindIdeDebug({document:doc,context,getFileId,getFile,follow,buil
     if(!c.ready||shared.disabled)return false;
     shared.click();return true;
   }
-  // NES keeps its existing panel dispatch. ZX Spectrum and C64 are enabled only
-  // when the runtime reports the capability (typed context field, or runtime.status).
-  const CAPABILITY_GATED=new Set(['spectrum','c64']);
+  // NES keeps its existing panel dispatch. ZX Spectrum, C64 and Game Boy are enabled
+  // only when the runtime reports the capability (typed context field, or runtime.status).
+  const CAPABILITY_GATED=new Set(['spectrum','c64','gameboy']);
   const gated=c=>CAPABILITY_GATED.has(prefix(c));
   const capable=(c,key)=>gated(c)&&!!(c[key]??c.runtime?.status?.[key]);
   const advanced=c=>prefix(c)==='nes'||capable(c,'debugAdvancedSupported');
-  const STOP_TEXT={breakpoint:'Stopped at a breakpoint.',return:'Returned to the caller.',limit:'Stopped: step limit reached.',
-    untracked:'Stopped: execution left tracked code.',halted:'Stopped: the CPU halted.',watchpoint:'Stopped at a memory watchpoint.'};
+  const STOP_TEXT={breakpoint:'Stopped at a breakpoint.',return:'Returned to the caller.',over:'Step over complete.',out:'Returned to the caller.',limit:'Stopped: step limit reached.',
+    untracked:'Stopped: execution left tracked code.',halted:'Stopped: the CPU halted.',watchpoint:'Stopped at a memory watchpoint.',
+    watch:'Stopped: a watched value changed.','watch-refused':'Watches turned off: no safe instruction boundary.'};
   /** @type {{key:string,engine:object,last:DebugSample|null,action:string}|null} */
   let advancing=null;
   function stepAction(c,action){
@@ -208,15 +209,19 @@ export function bindIdeDebug({document:doc,context,getFileId,getFile,follow,buil
     const before=c.sample||null;
     // Prefer the panel control; otherwise use the typed context method.
     const ok=$(prefix(c)+'Debug'+action)?invoke(c,action):!!c['step'+action]?.();
-    if(ok&&gated(c)){advancing={key:c.key,engine:c.engine,last:before,action};say('Step '+action.toLowerCase()+' running…');}
+    if(ok&&gated(c)){advancing={key:c.key,engine:c.engine,last:before,action};say('Step '+action.toLowerCase()+' running…');reportAdvance(context());}
     else if(!ok&&gated(c))say('Could not step '+action.toLowerCase()+'.');
     return ok;
   }
   function reportAdvance(c){
     if(!advancing)return;
     if(c.key!==advancing.key||c.engine!==advancing.engine||!c.ready){advancing=null;return;}
-    if(c.stop!=='paused'||c.waiting||!c.sample||c.sample===advancing.last)return;
-    const {reason}=c.sample,action=advancing.action;advancing=null;
+    if(c.stop!=='paused'||c.waiting)return;
+    const action=advancing.action;
+    // The adapter refused or stopped early; the sample may be unchanged.
+    if(c.refused){advancing=null;say('Step '+action.toLowerCase()+' stopped: '+String(c.refused).replace(/-/g,' ')+'.');return;}
+    if(!c.sample||c.sample===advancing.last)return;
+    const {reason}=c.sample;advancing=null;
     say(STOP_TEXT[reason]||(reason==='step'?'Step '+action.toLowerCase()+' complete.':'Step '+action.toLowerCase()+' stopped.'));
   }
   function cursorTargets(c){

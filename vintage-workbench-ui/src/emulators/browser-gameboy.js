@@ -57,7 +57,7 @@ export function createBrowserGameBoyAdapter({onFrame = () => {}, onStatus = () =
     audioIntent++; status.muted = true; status.audioSupported = false; status.playStateSupported = false;
     if (raf !== null) cancelFrame(raf);
     raf = null; lastTime = null;
-    delete status.debug;delete status.debugSupported;delete status.debugCheckpointSupported;
+    delete status.debug;delete status.debugSupported;delete status.debugCheckpointSupported;delete status.debugAdvancedSupported;delete status.debugWatchesSupported;delete status.debugWatches;delete status.debugRefused;
     if (latestDebugHandle) debugStates.delete(latestDebugHandle);
     latestDebugHandle = null;
     // Teardown must reach the frees and the idle state even if the core traps on a key release.
@@ -82,7 +82,7 @@ export function createBrowserGameBoyAdapter({onFrame = () => {}, onStatus = () =
     const patternBytes=Number.isInteger(vram)&&vram>0&&vram+6144<=m.HEAPU8.length?m.HEAPU8.slice(vram,vram+6144):null;
     return {reason,pc,a:m._emulator_get_A(emulator),sp:m._emulator_get_SP(emulator),flags:m._emulator_get_F(emulator),
       bc:m._emulator_get_BC(emulator),de:m._emulator_get_DE(emulator),hl:m._emulator_get_HL(emulator),
-      atInstruction:!m._attic_debug_waiting(emulator),address,
+      atInstruction:!m._attic_debug_waiting(emulator),address,canStepOut:canStepOut(target),
       fetchBytes:pc<0x8000?Uint8Array.from({length:Math.min(24,0x8000-pc)},(_,i)=>m._emulator_read_mem(emulator,pc+i)):null,
       patternBytes,
       ram:Array.from({length:16},(_,i)=>m._emulator_read_mem(emulator,address+i))};
@@ -90,6 +90,152 @@ export function createBrowserGameBoyAdapter({onFrame = () => {}, onStatus = () =
   function setPoints(points,m=resource.module){
     new Uint16Array(m.HEAPU8.buffer,m._attic_debug_points(),32).set(points);
     if(!m._attic_debug_count(points.length))throw new Error('Game Boy breakpoint list rejected.');
+  }
+  // ---- Source-debug watches and bounded Step Over / Out (host-side; no native watch ABI is assumed). ----
+  // Watches and call-frame tracking are adapter state. They are never stored in a checkpoint, so a
+  // restore re-reads baselines from the restored core and drops frame tracking.
+  // Budgets: one Game Boy frame is 70224 ticks. Armed play does at most one frame of work per RAF;
+  // Step Over / Out does at most two frames of emulated time, synchronously, then refuses with 'limit'.
+  const FRAME_TICKS = 70224;
+  const WATCH_MAX = 8, ARMED_STEPS = FRAME_TICKS, NAV_STEPS = 2 * FRAME_TICKS, NAV_TICKS = 2 * FRAME_TICKS, NAV_RETIRED = FRAME_TICKS / 2, UNSAFE_STEPS = 64, FRAMES_MAX = 16;
+  const ILLEGAL_OPCODES = new Set([0xd3,0xdb,0xdd,0xe3,0xe4,0xeb,0xec,0xed,0xf4,0xfc,0xfd]);
+  const NAV_EXPORTS = ['_attic_debug_retired','_attic_debug_waiting','_attic_debug_skip','_emulator_read_mem','_emulator_get_SP','_emulator_get_PC','_emulator_run_until_f64','_emulator_get_ticks_f64'];
+  const hasNavCore = m => NAV_EXPORTS.every(name => typeof m[name] === 'function');
+  // Only plain WRAM reads: 0xC000-0xCFFF always, 0xD000-0xDFFF only when the cartridge is not CGB-capable (banked).
+  const watchable = (r, a) => Number.isInteger(a) && a >= 0xc000 && (a <= 0xcfff || (!r.cgb && a <= 0xdfff));
+  const mem = (r, a) => r.module._emulator_read_mem(r.emulator, a) & 255;
+  const atBoundary = r => !r.module._attic_debug_waiting(r.emulator);
+  function syncWatches(r) {
+    if (r.watches.length) status.debugWatches = r.watches.map(w => ({address: w.address, value: w.value}));
+    else delete status.debugWatches;
+  }
+  function watchHits(r) {
+    const hits = [];
+    for (const w of r.watches) { const value = mem(r, w.address); if (value !== w.value) hits.push({address: w.address, before: w.value, after: value}); }
+    return hits;
+  }
+  function commitHits(r, hits) {
+    for (const h of hits) { const w = r.watches.find(x => x.address === h.address); if (w) w.value = h.after; }
+    syncWatches(r);
+  }
+  function stackWord(r, sp) {
+    const ok = a => (a >= 0xc000 && a <= 0xdfff) || (a >= 0xff80 && a <= 0xfffe);
+    if (!Number.isInteger(sp) || !ok(sp) || !ok(sp + 1)) return null;
+    return mem(r, sp) | (mem(r, sp + 1) << 8);
+  }
+  // Step Out is offered only when the innermost tracked frame still matches the real stack:
+  // SP is below the call site's SP and the return address stored there is the one recorded.
+  function canStepOut(t) {
+    try {
+      const f = t.calls?.at(-1);
+      if (!f || !hasNavCore(t.module) || t.module._attic_debug_waiting(t.emulator)) return false;
+      const sp = t.module._emulator_get_SP(t.emulator);
+      return sp < f.sp && stackWord(t, f.sp - 2) === f.ret;
+    } catch { return false; }
+  }
+  // A breakpoint stop remembers its PC so only a consumed breakpoint is skipped when resuming.
+  function markStop(r, reason) { r.bpPc = reason === 'breakpoint' ? r.module._emulator_get_PC(r.emulator) : null; }
+  function classifyCall(r, pc) {
+    if (pc >= 0x8000) return null;
+    const op = mem(r, pc);
+    if (op === 0xcd || op === 0xc4 || op === 0xcc || op === 0xd4 || op === 0xdc) {
+      if (pc + 2 >= 0x8000) return null;
+      return {conditional: op !== 0xcd, target: mem(r, pc + 1) | (mem(r, pc + 2) << 8), ret: pc + 3};
+    }
+    if ((op & 0xc7) === 0xc7) return {conditional: false, target: op & 0x38, ret: pc + 1};
+    return null;
+  }
+  // One emulated tick of progress; counts frames the way the normal loop does.
+  function micro(r, acc) {
+    const m = r.module, e = r.emulator;
+    const event = m._emulator_run_until_f64(e, m._emulator_get_ticks_f64(e) + 1);
+    if (event & 16) throw new Error('Game Boy CPU reached an invalid opcode.');
+    if (event & 1) { status.frames++; acc.changed = true; }
+    return event;
+  }
+  // Existing single-step semantics: run only while at an instruction boundary until one instruction retires.
+  function stepOne(r, acc) {
+    const m = r.module, e = r.emulator, before = m._attic_debug_retired(), pc = m._emulator_get_PC(e);
+    let reason = 'halted';
+    setPoints([]);
+    try {
+      for (let attempts = 0; attempts < 8 && !m._attic_debug_waiting(e); attempts++) {
+        micro(r, acc);
+        if (m._attic_debug_retired() !== before) { reason = 'step'; break; }
+        if (m._emulator_get_PC(e) !== pc) { reason = 'interrupt'; break; }
+      }
+    } finally { setPoints(r.points); }
+    return reason;
+  }
+  // Armed play: runs tick by tick and stops only when a watched byte changed AND the core is at an instruction boundary.
+  function runArmed(r, target) {
+    const m = r.module, e = r.emulator, acc = {changed: false};
+    let unsafe = 0;
+    const halt = (reason, extra) => {
+      audioIntent++; r.audio?.silence();
+      markStop(r, reason);
+      status.debug = {...sample(r.address, reason), ...extra}; release(); lastTime = null; update('paused');
+    };
+    for (let i = 0; i < ARMED_STEPS && m._emulator_get_ticks_f64(e) < target; i++) {
+      const event = micro(r, acc);
+      const hits = watchHits(r);
+      if (event & 8) { commitHits(r, hits); halt('breakpoint', hits.length ? {watch: hits} : {}); break; }
+      if (hits.length) {
+        if (atBoundary(r)) { commitHits(r, hits); halt('watch', {watch: hits}); break; }
+        if (++unsafe > UNSAFE_STEPS) {
+          // Cannot prove an opcode boundary: stop watching rather than report a guess.
+          r.watches = []; syncWatches(r); status.debugRefused = 'unknown-boundary';
+          halt('watch-refused'); safe(onOutput, 'Game Boy watch disarmed: no safe instruction boundary.'); break;
+        }
+      } else unsafe = 0;
+    }
+    return acc;
+  }
+  // Runs until the call whose return address is `ret` and whose pre-call SP is `sp0` has returned.
+  function runToReturn(r, ret, sp0, acc) {
+    const m = r.module, e = r.emulator, start = m._attic_debug_retired(), t0 = m._emulator_get_ticks_f64(e);
+    let unsafe = 0;
+    for (let i = 0; i < NAV_STEPS; i++) {
+      if (m._emulator_get_ticks_f64(e) - t0 > NAV_TICKS) break;
+      const event = micro(r, acc);
+      const hits = watchHits(r), ok = atBoundary(r);
+      if (event & 8) { commitHits(r, hits); return {why: 'breakpoint', hits}; }
+      if (hits.length) {
+        if (ok) { commitHits(r, hits); return {why: 'watch', hits}; }
+        if (++unsafe > UNSAFE_STEPS) { r.watches = []; syncWatches(r); return {why: 'unknown-boundary', hits: []}; }
+      }
+      if (ok) {
+        const pc = m._emulator_get_PC(e), sp = m._emulator_get_SP(e);
+        if (pc === ret && sp === sp0) return {why: 'done', hits: []};
+        // SP back at or above the call site without the matching return: identity lost.
+        if (sp >= sp0) return {why: 'return-mismatch', hits: []};
+      }
+      if (((m._attic_debug_retired() - start) >>> 0) > NAV_RETIRED) return {why: 'limit', hits: []};
+    }
+    return {why: 'limit', hits: []};
+  }
+  function refuse(r, why, mode) {
+    status.debugRefused = why;
+    safe(onOutput, `Game Boy debugger refused ${mode}: ${why}.`);
+    safe(onStatus, {...status});
+    return false;
+  }
+  // Pre-flight for Step Over / Out. Returns a refusal reason or null. Does not touch the core.
+  function navRefusal(r, mode) {
+    const m = r.module;
+    if (!hasNavCore(m)) return 'unsupported-core';
+    if (r.romBytes.length !== 32768 || r.romBytes[0x147] !== 0) return 'unsupported-cartridge';
+    if (!atBoundary(r)) return 'unknown-boundary';
+    const pc = m._emulator_get_PC(r.emulator), sp = m._emulator_get_SP(r.emulator);
+    if (!Number.isInteger(pc) || pc < 0 || pc >= 0x8000) return 'unsupported-code';
+    const op = mem(r, pc);
+    if (op === 0x76 || op === 0x10 || ILLEGAL_OPCODES.has(op)) return 'unsupported-opcode';
+    if (mode === 'out') {
+      const f = r.calls.at(-1);
+      if (!f) return 'no-frame';
+      if (!(sp < f.sp) || stackWord(r, f.sp - 2) !== f.ret) return 'return-mismatch';
+    } else if (classifyCall(r, pc) && stackWord(r, sp - 2) === null) return 'unsupported-stack';
+    return null;
   }
   function readAudio(r) {
     const m = r.module, capacity = m._get_audio_buffer_capacity(r.emulator), ptr = m._get_audio_buffer_ptr(r.emulator);
@@ -126,8 +272,10 @@ export function createBrowserGameBoyAdapter({onFrame = () => {}, onStatus = () =
       lastTime = time;
       const target = r.module._emulator_get_ticks_f64(r.emulator) + Math.floor(seconds * CLOCK);
       let ended = false, changed = false, audioChanged = false;
+      // Unarmed play keeps the original fast path; only armed watches use tick-by-tick checking.
+      if (r.debug && r.watches.length) { changed = runArmed(r, target).changed; ended = true; }
       // Both emulated time and event count are bounded, including faulty runtimes.
-      for (let events = 0; events < 128; events++) {
+      else for (let events = 0; events < 128; events++) {
         const event = r.module._emulator_run_until_f64(r.emulator, target);
         if (event & 1) { status.frames++; changed = true; }
         if (event & 2 && !r.debug && r.audio && !status.muted) {
@@ -137,7 +285,7 @@ export function createBrowserGameBoyAdapter({onFrame = () => {}, onStatus = () =
         if(r.debug&&(event&16))throw new Error('Game Boy CPU reached an invalid opcode.');
         if(r.debug&&(event&8)){
           audioIntent++;r.audio?.silence();
-          status.debug=sample(r.address,'breakpoint');release();lastTime=null;update('paused');ended=true;break;
+          markStop(r,'breakpoint');status.debug=sample(r.address,'breakpoint');release();lastTime=null;update('paused');ended=true;break;
         }
         if (event & 4) { ended = true; break; }
       }
@@ -164,7 +312,7 @@ export function createBrowserGameBoyAdapter({onFrame = () => {}, onStatus = () =
         printErr: line => { if (token === generation) safe(onOutput, String(line)); }};
       const module = await factory({...options});
       if (token !== generation) return;
-      resource = {module, rom:0, emulator:0, joypad:0, steps:0,debug,address:0xc000,points:[], romBytes:bytes, factory, options, busy:false};
+      resource = {module, rom:0, emulator:0, joypad:0, steps:0,debug,address:0xc000,points:[],watches:[],calls:[],bpPc:null,cgb:(bytes[0x143]&0x80)!==0, romBytes:bytes, factory, options, busy:false};
       resource.rom = module._malloc(bytes.length);
       if (!resource.rom) throw new Error('Game Boy ROM allocation failed.');
       module.HEAPU8.set(bytes, resource.rom);
@@ -178,7 +326,14 @@ export function createBrowserGameBoyAdapter({onFrame = () => {}, onStatus = () =
       resource.context = resource.canvas.getContext('2d');
       if (!resource.context) throw new Error('Canvas2D is unavailable.');
       resource.image = resource.context.createImageData(WIDTH, HEIGHT);
-      if(debug){status.debugSupported=true;status.debugCheckpointSupported=hasCheckpointApi(module);status.debug=sample(0xc000,'pause');}
+      if(debug){
+        status.debugSupported=true;status.debugCheckpointSupported=hasCheckpointApi(module);
+        // Advanced stepping and watches need the native navigation exports and the 32 KiB ROM-only runtime (checked above).
+        const advanced=hasNavCore(module)&&typeof module._attic_debug_points==='function'&&typeof module._attic_debug_count==='function'&&
+          bytes.length===32768&&bytes[0x147]===0;
+        if(advanced){status.debugAdvancedSupported=true;status.debugWatchesSupported=true;}
+        status.debug=sample(0xc000,'pause');
+      }
       // The debug build can lack the audio exports; never offer sound there.
       status.audioSupported = !debug && typeof module._get_audio_buffer_ptr === 'function' && typeof module._get_audio_buffer_capacity === 'function';
       status.playStateSupported = debug ? status.debugCheckpointSupported === true : hasStateApi(module);
@@ -348,7 +503,7 @@ export function createBrowserGameBoyAdapter({onFrame = () => {}, onStatus = () =
       if (!r.debug || !status.debugCheckpointSupported || status.state !== 'paused') throw new Error('Game Boy restore needs a paused debug session.');
       const current = () => token === generation && resource === r && status.state === 'paused' && handle === latestDebugHandle;
       r.busy = true;
-      let m = null, rom = 0, emulator = 0, joypad = 0, buffer = 0, view = null;
+      let m = null, rom = 0, emulator = 0, joypad = 0, buffer = 0, view = null, watchValues = [];
       const freeCandidate = () => {
         if (!m) return;
         try { if (buffer) m._free(buffer); } catch { /* best effort */ }
@@ -379,6 +534,8 @@ export function createBrowserGameBoyAdapter({onFrame = () => {}, onStatus = () =
         setPoints(r.points, m);
         for (const key of Object.values(KEYS)) m['_set_joyp_' + key](emulator, 0);
         view = sample(snap.address, 'pause', {module: m, emulator});
+        // Baselines come from the restored core, never from before the restore.
+        watchValues = r.watches.map(w => m._emulator_read_mem(emulator, w.address) & 255);
         if (!current()) throw new Error('Game Boy session changed during restore.');
       } catch (error) {
         freeCandidate();
@@ -394,6 +551,9 @@ export function createBrowserGameBoyAdapter({onFrame = () => {}, onStatus = () =
       // The old core is never touched here, so nothing can throw before it is replaced.
       held.clear();
       r.busy = false;
+      // Watch definitions persist; baselines are rebuilt and call-frame tracking is dropped (not in checkpoints).
+      r.watches = r.watches.map((w, i) => ({address: w.address, value: watchValues[i]}));
+      r.calls = []; r.bpPc = null; delete status.debugRefused; syncWatches(r);
       audioIntent++; try { r.audio?.silence(); } catch { /* best effort */ }
       lastTime = null; status.frames = snap.frames; status.debug = view;
       try { old.module._emulator_delete(old.emulator); } catch { /* best effort */ }
@@ -420,6 +580,8 @@ export function createBrowserGameBoyAdapter({onFrame = () => {}, onStatus = () =
         // A restore awaiting its candidate module must stay paused.
         if(resource.busy)return;
         if(resource.debug&&status.debug?.atInstruction)resource.module._attic_debug_skip();
+        // Free-running code invalidates any tracked call frames.
+        resource.calls=[];delete status.debugRefused;
         delete status.debug;update('running');if(status.state==='running')schedule(generation);
       }
     },
@@ -427,31 +589,70 @@ export function createBrowserGameBoyAdapter({onFrame = () => {}, onStatus = () =
       if(!resource?.debug||resource.busy||!Array.isArray(points)||points.length>32||points.some(pc=>!Number.isInteger(pc)||pc<0||pc>=0x8000))return false;
       resource.points=[...new Set(points)];setPoints(resource.points);return true;
     },
+    /** Arm up to eight distinct unbanked WRAM bytes for value-change stops. [] disarms. Needs a paused debug session at an instruction boundary. */
+    setDebugWatches(addresses){
+      const r=resource;
+      if(!r?.debug||r.busy||status.state!=='paused'||!Array.isArray(addresses)||addresses.length>WATCH_MAX||
+         new Set(addresses).size!==addresses.length||!addresses.every(a=>watchable(r,a)))return false;
+      try{
+        if(addresses.length&&(!hasNavCore(r.module)||!atBoundary(r)))return false;
+        r.watches=addresses.map(address=>({address,value:mem(r,address)}));
+        syncWatches(r);delete status.debugRefused;update('paused');return true;
+      }catch(error){fail(error);return false;}
+    },
+    /** Modes: step, over, out, inspect. over/out return false (with status.debugRefused) when refused. */
     debugCommand(mode,address=0xc000){
-      if(!resource?.debug||resource.busy||status.state!=='paused'||!['step','inspect'].includes(mode)||
-         !Number.isInteger(address)||address<0xc000||address>0xdff0)return false;
+      const nav=mode==='over'||mode==='out';
+      if(!resource?.debug||resource.busy||status.state!=='paused'||!['step','over','out','inspect'].includes(mode)||
+         !Number.isInteger(address)||address<0xc000||address>0xdff0){
+        return nav&&resource?.debug?refuse(resource,resource.busy?'busy':status.state==='paused'?'bad-address':'normal-play',mode):false;
+      }
       const r=resource, {module:m,emulator}=r;
       try{
-        r.address=address;
-        let reason='inspect', changed=false;
-        if(mode==='step'){
-          const before=m._attic_debug_retired(), pc=m._emulator_get_PC(emulator);
-          reason='halted';
-          setPoints([]);
-          try{
-            for(let attempts=0;attempts<8&&!m._attic_debug_waiting(emulator);attempts++){
-              const event=m._emulator_run_until_f64(emulator,m._emulator_get_ticks_f64(emulator)+1);
-              if(event&16)throw new Error('Game Boy CPU reached an invalid opcode.');
-              if(event&1){status.frames++;changed=true;}
-              if(m._attic_debug_retired()!==before){reason='step';break;}
-              if(m._emulator_get_PC(emulator)!==pc){reason='interrupt';break;}
-            }
-          }finally{setPoints(r.points);}
+        if(nav){const why=navRefusal(r,mode);if(why)return refuse(r,why,mode);}
+        r.address=address;delete status.debugRefused;
+        const acc={changed:false};
+        let reason='inspect', refused=null, hits=[];
+        if(mode==='step'||mode==='over'){
+          const pc0=m._emulator_get_PC(emulator), sp0=m._emulator_get_SP(emulator);
+          const call=hasNavCore(m)?classifyCall(r,pc0):null;
+          reason=stepOne(r,acc);
+          hits=r.watches.length&&atBoundary(r)?watchHits(r):[];if(hits.length)commitHits(r,hits);
+          const pc=m._emulator_get_PC(emulator), sp=m._emulator_get_SP(emulator);
+          if(reason!=='step'){r.calls=[];if(mode==='over')refused=reason;}
+          else if(call){
+            if(pc===call.ret&&sp===sp0){/* conditional call not taken: ordinary step */}
+            else if(sp===sp0-2&&pc===call.target&&stackWord(r,sp)===call.ret){
+              if(mode==='over'&&!hits.length){
+                const run=runToReturn(r,call.ret,sp0,acc);
+                hits=run.hits;
+                if(run.why==='done')reason='over';
+                else if(run.why==='breakpoint'||run.why==='watch')reason=run.why;
+                else refused=reason=run.why;
+              }else if(mode==='over')reason='watch';
+              else{r.calls.push({ret:call.ret,sp:sp0});if(r.calls.length>FRAMES_MAX)r.calls.shift();}
+            }else{r.calls=[];reason='interrupt';if(mode==='over')refused='interrupt';}
+          }else{
+            const top=r.calls.at(-1);
+            if(top&&sp>=top.sp){if(pc===top.ret&&sp===top.sp)r.calls.pop();else r.calls=[];}
+          }
+        }else if(mode==='out'){
+          const f=r.calls.at(-1);
+          // Skip only a breakpoint this stop actually consumed; after Step into, a breakpoint at the
+          // callee's first instruction has not fired yet and must still stop Step Out.
+          if(r.bpPc===m._emulator_get_PC(emulator))m._attic_debug_skip();
+          const run=runToReturn(r,f.ret,f.sp,acc);
+          hits=run.hits;
+          if(run.why==='done'){r.calls.pop();reason='out';}
+          else if(run.why==='breakpoint'||run.why==='watch')reason=run.why;
+          else refused=reason=run.why;
         }
-        status.debug=sample(address,reason);
-        if(changed)paint(r);
+        if(mode!=='inspect')markStop(r,reason);
+        status.debug={...sample(address,reason),...(hits.length?{watch:hits}:{})};
+        if(refused){status.debugRefused=refused;safe(onOutput,`Game Boy debugger stopped ${mode}: ${refused}.`);}
+        if(acc.changed)paint(r);
         if(resource===r)update('paused');
-        return true;
+        return !refused;
       }catch(error){fail(error);return false;}
     },
     /** Copy a bounded WRAM window; never read memory-mapped I/O. */

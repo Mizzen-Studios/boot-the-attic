@@ -632,3 +632,32 @@ Results below were supplied by the people who ran them and are recorded as repor
 - No physical phone claim. The 390 px run is viewport and touch emulation.
 - No all-RAM or full watchpoint parity claim.
 - No release, deploy or video is made or implied.
+
+### 5.19 Follow-up verification: Game Boy source-debugger Step Over, Step Out and WRAM change watches
+
+Results below were supplied by the people who ran them and are recorded as reported. This edit did not rerun them. The earlier statements that Step Over and Step Out exist only for NES, Spectrum and C64 chips, and that Game Boy has no watchpoints (gap 6, §1b, §5.4 to §5.8, §5.18), are kept as written. §5.19 supersedes them only for the Game Boy source debugger, for the scope below.
+
+**Scope.**
+- 32 KiB ROM-only debug builds, as in §1b.
+- Step Over is bounded. Step Out uses tracked frames.
+- Up to eight unbanked WRAM change watches. `C000` to `CFFF` is always allowed. `D000` to `DFFF` is allowed only in non-CGB mode.
+- Tracking clears on restore and on resume.
+
+**Real WASM interrupt fixture (reported).**
+- Step Over from `015C`/`CFF0` reached `015F`/`CFF0`, and the marker rose by 2.
+- Step Out from the nested ISR helper at `0170`/`CFEA` reached `0043`/`CFEC`, and the marker rose by 1.
+- Step Out with no tracked frame is refused.
+- A write that leaves the byte unchanged does not stop execution.
+- Restore re-baselines the watches.
+
+**Chrome flat IDE (reported).** Desktop at 1440 px and touch emulation at 390 px, with the source highlight visible at each stop.
+- Step Over after an interrupt reached line 17.
+- Step Into reached line 21.
+- Step Out reached line 18.
+- A watch on `C100` stopped at line 23.
+- The editor source was unchanged.
+
+**Limits.**
+- No all-cartridge claim. Banked WRAM is not covered.
+- The 390 px run is viewport and touch emulation, not a physical phone. No physical device claim.
+- No release, deploy or video is made or implied.

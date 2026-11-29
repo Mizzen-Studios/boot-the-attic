@@ -220,9 +220,9 @@ const ideDebug=bindIdeDebug({document,context:debugContext,
   follow:at=>revealDebugLine(at,false),build:()=>{if(['c64','gameboy','atari','dos'].includes(controller.current))void startOptInDebug();else $('startBtn').click();},stop:()=>$('stopBtn').click(),
   pick:()=>requestMachine('nes',{keepEditor:true}),openOutput:()=>modernWorkbench?.openOutput(),
   onInspector:()=>consoleInspector.render()});
-// Spectrum and C64 expose advanced stepping and watches only when the runtime
-// reports it. Other machines never claim these capabilities here.
-const CAPABILITY_GATED_DEBUG=['spectrum','c64'];
+// Spectrum, C64 and Game Boy source debugging expose advanced stepping and watches only when the
+// runtime reports it. Other machines never claim these capabilities here.
+const CAPABILITY_GATED_DEBUG=['spectrum','c64','gameboy'];
 const debugCapability=(machine,status,key)=>CAPABILITY_GATED_DEBUG.includes(machine)&&status?.[key]===true;
 const debugBaseAddress=machine=>machine==='spectrum'?0x4000:machine==='gameboy'?0xc000:machine==='atari'?0x4000:['atari2600','c64'].includes(machine)?0x80:0;
 function debugContext(){
@@ -251,6 +251,7 @@ function debugContext(){
     step:()=>runtime?.debugCommand?.('step',status?.debug?.address ?? debugBaseAddress(machine))===true,
     debugAdvancedSupported:debugCapability(machine,status,'debugAdvancedSupported'),
     debugWatchesSupported:debugCapability(machine,status,'debugWatchesSupported'),
+    refused:ready?status.debugRefused:undefined,
     stepOver:()=>runtime?.debugCommand?.('over',status?.debug?.address??debugBaseAddress(machine))===true,
     stepOut:()=>runtime?.debugCommand?.('out',status?.debug?.address??debugBaseAddress(machine))===true,
     pendingInspection:ready&&status.state==='paused'&&!status.debug&&!status.debugBusy,
@@ -1435,12 +1436,34 @@ $('atari800DebugStep').addEventListener('click',()=>{
 $('atari800DebugAddress').addEventListener('input',event=>event.target.setCustomValidity(''));
 function renderGameBoyDebugControls(busy){
   const active=controller.current==='gameboy'&&!!adapter?.status.debugSupported;
+  const gs=active?adapter.status:null;
   for(const id of ['Pause','Step','Inspect'])$('gameboyDebug'+id).hidden=!active;
   const paused=active&&adapter.status.state==='paused';
   const pause=$('gameboyDebugPause'),label=paused?'Continue':'Pause';
   pause.dataset.debugIcon=paused?'continue':'pause';pause.title=label;pause.setAttribute('aria-label',label);
   pause.disabled=busy||!active;$('gameboyDebugStep').disabled=$('gameboyDebugInspect').disabled=busy||!paused;
-  $('gameboyDebugNativeStatus').textContent=active?(paused?(adapter.status.debug?.reason==='halted'?'CPU is waiting for an interrupt.':'Paused at cartridge code.'):'Running'): 'Start debugging for ROM-only source breakpoints. Regular runs provide a sampled CPU view.';
+  // Advanced controls follow the adapter's explicit native-debug capabilities.
+  const sample=paused?gs.debug:null,ready=!busy&&paused&&!gs.debugBusy;
+  const advanced=active&&gs.debugAdvancedSupported===true,watches=active&&gs.debugWatchesSupported===true;
+  const atBoundary=sample?.atInstruction!==false;
+  $('gameboyDebugOver').hidden=$('gameboyDebugOut').hidden=!advanced;
+  $('gameboyDebugOver').disabled=!advanced||!ready||!sample||!atBoundary;
+  $('gameboyDebugOut').disabled=!advanced||!ready||!sample||!atBoundary||!sample.canStepOut;
+  $('gameboyDebugWatchControls').hidden=!watches;
+  $('gameboyDebugApplyWatches').disabled=!watches||!ready;
+  const hex=(n,width=2)=>Number.isInteger(n)?debugHex(n&(width>2?0xffff:0xff),width):'??';
+  const hits=watches&&sample&&Array.isArray(sample.watch)?sample.watch.map(h=>`Watch $${hex(h.address,4)} changed ${hex(h.before)} → ${hex(h.after)}`):[];
+  const values=watches&&sample&&Array.isArray(gs.debugWatches)?gs.debugWatches.map(w=>`$${hex(w.address,4)} = ${hex(w.value)}`):[];
+  const watchText=[...hits,...values].join('\n');
+  if($('gameboyDebugWatchValues').textContent!==watchText)$('gameboyDebugWatchValues').textContent=watchText;
+  // Refusals come from the adapter; show them once per change and keep other notes.
+  const refused=gs?.debugRefused||'',note=$('gameboyDebugNote');
+  if((note.dataset.refusal||'')!==refused){
+    note.dataset.refusal=refused;
+    note.textContent=refused?`Step refused: ${refused.replace(/-/g,' ')}.`:'';
+  }
+  const stops={watch:'Stopped: a watched value changed.','watch-refused':'Watches turned off: no safe instruction boundary.',over:'Stepped over a call.',out:'Stepped out of a call.'};
+  $('gameboyDebugNativeStatus').textContent=active?(paused?(stops[gs.debug?.reason]||(gs.debug?.reason==='halted'?'CPU is waiting for an interrupt.':'Paused at cartridge code.')):'Running'): 'Start debugging for ROM-only source breakpoints. Regular runs provide a sampled CPU view.';
 }
 function updateLiveDebug(){
   const state=adapter?.status.state;
@@ -1474,6 +1497,25 @@ $('gameboyDebugStep').addEventListener('click',()=>{
 });
 $('gameboyDebugInspect').addEventListener('click',()=>{
   if(controller.current==='gameboy'&&adapter?.status.debugSupported)adapter.debugCommand('inspect');
+});
+for(const [id,mode] of [['Over','over'],['Out','out']])$('gameboyDebug'+id).addEventListener('click',()=>{
+  const button=$('gameboyDebug'+id);
+  if(controller.current!=='gameboy'||button.disabled||adapter?.status.debugAdvancedSupported!==true)return;
+  adapter.debugCommand(mode,adapter.status.debug?.address??0xc000);
+});
+$('gameboyDebugApplyWatches').addEventListener('click',()=>{
+  const button=$('gameboyDebugApplyWatches'),note=$('gameboyDebugNote');
+  if(controller.current!=='gameboy'||button.disabled||adapter?.status.debugWatchesSupported!==true||typeof adapter.setDebugWatches!=='function')return;
+  const tokens=$('gameboyDebugWatches').value.split(/[\s,]+/).filter(Boolean);
+  const addresses=tokens.map(token=>/^[0-9a-f]{4}$/i.test(token)?Number.parseInt(token,16):NaN);
+  if(tokens.length>8||addresses.some(a=>!(a>=0xc000&&a<=0xdfff))||new Set(addresses).size!==addresses.length){
+    note.dataset.refusal='';note.textContent='Use up to eight different four-digit hex addresses from C000 to DFFF.';return;
+  }
+  const ok=adapter.setDebugWatches(addresses)===true;
+  note.dataset.refusal=adapter.status.debugRefused||'';
+  note.textContent=ok?(addresses.length?`${addresses.length} watch${addresses.length===1?'':'es'} armed. Execution pauses when a value changes.`:'Watches cleared.')
+    :'Watches were not set. Pause at an instruction and use unbanked work RAM.';
+  renderRuntime();
 });
 $('liveGameBoyDebug').addEventListener('toggle',()=>{if($('liveGameBoyDebug').open)updateLiveDebug();});
 $('liveGameBoyAddress').addEventListener('input',updateLiveDebug);
