@@ -448,3 +448,48 @@ Results below were supplied by the people who ran them and are recorded as repor
 - Not a portable save, not battery RAM, and no import or export.
 - No remote run, release, deploy or video is made or implied.
 - This does not establish full seven-machine parity. Other outstanding items are unchanged.
+
+### 5.13 Follow-up verification: Kiro DOS pause-only shared Save/Restore (normal v86)
+
+Results below were supplied by the people who ran them and are recorded as reported. This edit did not rerun them. The earlier statements that DOS has no workbench save control (§1f, gap 4) and that DOS debugging has no snapshot (§1b) are kept as written. §5.13 supersedes only the missing shared Save/Restore for normal v86 DOS, for the scope below.
+
+**Scope.**
+- Normal v86 DOS only. This is not the separate DOS debugger.
+- Pause-only: Save and Restore are available through the shared controls while paused.
+- One opaque slot, valid only for the same run.
+- Restore returns the CPU and VGA state. It rewinds only the live writable disk working copies.
+- No imported file and no previously exported file is overwritten.
+- The portable save envelope is unchanged.
+- A fresh candidate is verified before it replaces the current slot. After a failed candidate, the existing slot remains reusable.
+
+**Flat IDE flow, actual Chrome.** Desktop at 1440 px and touch emulation at 390 px. Steps: build, pause, shared Save, resume and pause again, shared Restore (still paused), then Stop, which invalidated the slot. The editor source was unchanged. No off-host requests and no page errors were observed.
+
+**Separate adapter matrix, real Chrome.** Run at the same two viewports, with drive A only and with drive A plus a managed drive C. An original generated guest program writes `MARK.BIN` to the drives.
+- The marker went A, then B, then A again across Save, continue and Restore.
+- The exact captured frame and count were restored.
+- A repeated restore worked.
+- After a restore, the real guest advanced from A to B again.
+- This is an emulator run in a browser. It is not hardware testing.
+
+**Separate all-drive run, real Chrome.** This is a different run from the matrix above, which stays as recorded (standalone A, and A plus C). It fully passed at 1440 px and at 390 px touch emulation.
+- The original guest wrote identical one-byte markers, A and then B, to the writable drives A, B and C.
+- An exact checkpoint rewound each of those three drives to marker A.
+- The real guest then advanced again.
+- The exact captured VGA frame and counter were restored.
+- A repeated restore worked.
+- An original read-only ISO on drive D stayed byte-identical, at the first restore and at the repeated restore.
+- This is an emulator run in a browser. It is not hardware testing. Touch emulation is a viewport and input emulation, not a physical device.
+
+**Controlled Worker fault and race cases.** These are separate deterministic tests that use real ArrayBuffer transfer. They are not part of the Chrome runs above.
+- A failed candidate kept the old export.
+- Retry and repeat.
+- Competing resume.
+- Stop during restore.
+- Reentrant Stop.
+
+**Limits.**
+- No separate debug-session save is claimed.
+- The 390 px run is viewport and touch emulation, not a physical phone. No physical device claim.
+- No 3D room claim.
+- No release, deploy or video is made or implied.
+- This does not establish full seven-machine parity. Other outstanding items are unchanged.
