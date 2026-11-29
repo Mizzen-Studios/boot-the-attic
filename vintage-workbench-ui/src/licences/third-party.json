@@ -367,7 +367,7 @@
         "vice/source/SOURCE-NOTICE-REPAIR.json",
         "vice/source/SDK-PROVENANCE.json"
       ],
-      "limits": "No Commodore firmware is included in this VICE lane or its source archive. Local entitled firmware is required; disk loading requires a drive ROM. Two clean builds reproduce JS/WASM. Full software, browser and device qualification remain open. The whole project remains private and release-gated."
+      "limits": "No Commodore firmware is included in this VICE lane or its source archive. Local entitled firmware is required; disk loading requires a drive ROM. Two clean builds in the repository layout reproduce JS/WASM. Rebuilding from the served licence-page files needs a remapped layout, pinned Emscripten 4.0.10 already installed, and separate VICE_BUILD and VICE_OUT; see native/c64-vice/README.md. That recipient-side process passed on 2026-11-29: 34 inputs were downloaded through the local served boundary with each hash verified, mapped into a clean directory and rebuilt offline with pinned Emscripten 4.0.10, giving vice.mjs bcd2680fc690dc9d1b5d051c30408185626d69bb41dabaff303e64d207d82435 and vice.wasm 5140c731e95bedd2a00e4f5a3dc0221028cacd0a959fd03416d1bdf3ad8817f2. It makes no public, hosted or rights claim and is not rights clearance. Full software, browser and device qualification remain open. The whole project remains private and release-gated."
     },
     {
       "id": "gcdrom",

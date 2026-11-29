@@ -16,7 +16,34 @@ Prerequisites: official Emscripten SDK **4.0.10**, with its toolchain/cache inst
 VICE_BUILD=/absolute/path/to/a/new/build-directory bash native/c64-vice/build.sh
 ```
 
-The script fixes `SOURCE_DATE_EPOCH=0`, `TZ=UTC`, `LC_ALL=C` and the Makefile `GIT_VERSION` to `" unknown"`, so build timestamps and surrounding Git repositories cannot change the binary. It verifies the archive and every extracted file, rejects a preexisting source directory, checks that firmware directories are absent and embedded ROMs are disabled, compiles x64sc with libretro-common, links the checked-in bridge, and records input/output SHA-256 hashes in `src/vendor/vice/BUILD-PROVENANCE.json`. Set `VICE_OUT` to a separate directory for a comparison build; set `JOBS` to change parallelism. It does not fetch source or firmware. Emscripten must already have its normal system-library cache available for fully offline use.
+The script fixes `SOURCE_DATE_EPOCH=0`, `TZ=UTC`, `LC_ALL=C` and the Makefile `GIT_VERSION` to `" unknown"`, so build timestamps and surrounding Git repositories cannot change the binary. It verifies the archive and every extracted file, rejects a preexisting source directory, checks that firmware directories are absent and embedded ROMs are disabled, compiles x64sc with libretro-common, links the checked-in bridge, and records input/output SHA-256 hashes in `src/vendor/vice/BUILD-PROVENANCE.json`. When `VICE_OUT` is set to a separate directory (for a comparison build), the new provenance goes into that override instead of the vendor folder; set `JOBS` to change parallelism. It does not fetch source or firmware. Emscripten must already have its normal system-library cache available for fully offline use.
+
+## Reconstructing from the static licence page (no repository clone)
+
+The rebuild recipe assumes the original repository layout. The served URL directories do not have that layout, so copying them as-is will not work. Map them into a new, empty UI root:
+
+| Served path | Place at (relative to the new UI root) |
+| --- | --- |
+| `/licences/build-inputs/native/c64-vice/*` | `native/c64-vice/*` |
+| `/vendor/vice/source/*` | `src/vendor/vice/source/*` |
+
+Keep the adjacent `/vendor/vice/COPYING`, `/vendor/vice/NOTICE.md` and `/vendor/vice/licenses/*` (the `src/vendor/vice/licenses/` directory) with any binary or source you redistribute, together with the no-firmware notice that applies. Place them at `src/vendor/vice/COPYING`, `src/vendor/vice/NOTICE.md` and `src/vendor/vice/licenses/*`. Save a copy of the served `/vendor/vice/BUILD-PROVENANCE.json` outside the build tree before you build. Without `VICE_OUT`, `build.sh` writes its own `src/vendor/vice/BUILD-PROVENANCE.json`. With `VICE_OUT` set, as in the steps below, it writes the new provenance into that override directory instead of the vendor folder. Keep the saved copy either way, since it holds the recorded hashes to compare against.
+
+Steps:
+
+1. Confirm the official, pinned Emscripten 4.0.10 SDK is already installed and activated (`emsdk_env.sh`). The recipe does not download it. Also confirm the other prerequisites listed above.
+2. Check the inputs against their SHA manifests, which are separate files with different scopes: `source/SHA256SUMS` pins the distributed source archive, `source/FILES.sha256` records every sanitized file inside it, and `RUNTIME-SHA256SUMS` is the runtime SHA manifest for the Emscripten runtime-source archive. `build.sh` re-checks the source archive and every extracted file, and stops on a mismatch.
+3. Choose two new, empty directories outside the UI root for `VICE_BUILD` (the build tree) and `VICE_OUT` (the output), and run `build.sh` as shown above with both set. They must differ from each other and from any earlier build.
+4. Compare the SHA-256 hashes of the two built binaries (the JS and the WASM) with the output hashes in the preserved `BUILD-PROVENANCE.json`. A difference means the result does not reproduce the recorded build. Do not describe it as reproduced.
+
+If a file the script expects is missing from the served tree, stop and report it. Do not substitute files from elsewhere.
+
+Status: this recipient-side process passed on 2026-11-29. The parent downloaded the 34 inputs through the local served boundary and verified each hash. It mapped the paths into a clean directory and rebuilt offline with the pinned Emscripten 4.0.10. The outputs matched these exact hashes:
+
+- `vice.mjs`: `bcd2680fc690dc9d1b5d051c30408185626d69bb41dabaff303e64d207d82435`
+- `vice.wasm`: `5140c731e95bedd2a00e4f5a3dc0221028cacd0a959fd03416d1bdf3ad8817f2`
+
+This is an engineering result from one local check. It makes no claim about public or hosted availability and is not general rights clearance. The reproducibility records above describe the repository layout, not this process.
 
 ## Source preparation and changes
 
