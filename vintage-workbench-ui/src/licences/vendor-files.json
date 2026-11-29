@@ -557,8 +557,8 @@
     },
     {
       "path": "vendor/atari800/README.md",
-      "bytes": 4985,
-      "sha256": "9942d8c272b41a8ea7935335750b641a33dea88899c65ec58c7d53b73c78bc81"
+      "bytes": 6068,
+      "sha256": "9369fc5be60d3b3fe42e02908d8e33c7b4b91eb72467b5aba9613a423699609e"
     },
     {
       "path": "vendor/atari800/atari800-7.2.1-src.tgz",
@@ -577,18 +577,18 @@
     },
     {
       "path": "vendor/atari800/atari800.mjs",
-      "bytes": 70667,
-      "sha256": "077d5998027dc9250898c2ddfa05ef2ad123a2abdc1daef16ad1abfff337ec9b"
+      "bytes": 71039,
+      "sha256": "20ece8727f4569b16415e9d9bfb2c03113f1ecac426fa1f3d1be83919490426e"
     },
     {
       "path": "vendor/atari800/atari800.wasm",
-      "bytes": 306355,
-      "sha256": "9f68b34f4802295537f96e9efa66283cc6af3dfb5cbb31a13c5d192b62b1d3c3"
+      "bytes": 317601,
+      "sha256": "60798fb8ba6318c3ced03b05a358e8d865d12dd5860b5a2cf58f0a89eb7908f1"
     },
     {
       "path": "vendor/atari800/build-provenance.json",
-      "bytes": 2587,
-      "sha256": "b5e2bd79e02ab0352c12e89c6fca4af69be700b896d969affadccd6094c4dcaf"
+      "bytes": 3252,
+      "sha256": "2cc1fe3fa21f40c0a9f9983e486c1a7d2deafb692aaf6825e83661f35bfb7687"
     },
     {
       "path": "vendor/atari800/compiler-version.txt",

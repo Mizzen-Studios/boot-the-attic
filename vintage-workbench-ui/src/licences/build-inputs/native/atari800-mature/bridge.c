@@ -38,6 +38,9 @@
 #define BRIDGE_IO_FAILED 103
 #define BRIDGE_INVALID_XEX 104
 #define BRIDGE_DISK_RESTORE_FAILED 105
+#ifndef ATTIC_DEBUG_HOOKS
+#define BRIDGE_STATE_UNAVAILABLE 106
+#endif
 
 static int lifecycle = 0; /* 0 new, 1 running, 2 terminated. */
 static int last_error = 0;
@@ -48,6 +51,40 @@ static uint8_t palette[256 * 4];
    never modified. The host retains the original File bytes separately. */
 static const char *disk_paths[2] = { "a8-disk-0.atr", "a8-disk-1.atr" };
 static int disk_slot = -1;
+
+#ifndef ATTIC_DEBUG_HOOKS
+/* Native-owned checkpoint slot. Never exposed to or filled from JS. */
+static emulator_state_t state_slot;
+static uint8_t state_rgba[WIDTH * HEIGHT * 4];
+static uint8_t state_palette[256 * 4];
+static int state_valid = 0;
+static int xex_loaded = 0;    /* a8_load_xex succeeded since the last invalidation */
+static int xex_completed = 0; /* a later CPU frame succeeded with BINLOAD finished */
+
+static void state_invalidate(void)
+{
+    state_valid = 0;
+    xex_loaded = 0;
+    xex_completed = 0;
+}
+
+/* Live upstream SIO drives are checked directly, not just the host slot. */
+static int state_media_clear(void)
+{
+    int i;
+    if (disk_slot >= 0 || BINLOAD_bin_file != NULL ||
+        BINLOAD_start_binloading || BINLOAD_loading_basic) return FALSE;
+    for (i = 0; i < SIO_MAX_DRIVES; ++i)
+        if (SIO_drive_status[i] != SIO_OFF && SIO_drive_status[i] != SIO_NO_DISK)
+            return FALSE;
+    return TRUE;
+}
+
+static int state_eligible(void)
+{
+    return lifecycle == 1 && xex_loaded && xex_completed && state_media_clear();
+}
+#endif
 
 static int valid_transfer(const void *bytes, int length)
 {
@@ -108,6 +145,11 @@ int a8_frame(void)
        not a CPU error. Do not skip the frame or synthesize graphics. */
     last_error = libatari800_error_code == LIBATARI800_DLIST_ERROR
         ? 0 : libatari800_error_code;
+#ifndef ATTIC_DEBUG_HOOKS
+    if (last_error) state_invalidate();
+    else if (xex_loaded && !BINLOAD_bin_file && !BINLOAD_start_binloading &&
+             !BINLOAD_loading_basic) xex_completed = 1;
+#endif
     return last_error;
 }
 
@@ -175,6 +217,9 @@ void a8_release(void) { libatari800_clear_input_array(&input); }
 int a8_reset(int cold)
 {
     if (lifecycle != 1) return last_error = BRIDGE_NOT_READY;
+#ifndef ATTIC_DEBUG_HOOKS
+    state_invalidate();
+#endif
     a8_release();
     libatari800_error_code = 0;
     CPU_cim_encountered = 0;
@@ -213,6 +258,9 @@ int a8_load_xex(const uint8_t *bytes, int length)
     int result;
     if (lifecycle != 1) return last_error = BRIDGE_NOT_READY;
     if (!valid_xex(bytes, length)) return last_error = BRIDGE_INVALID_XEX;
+#ifndef ATTIC_DEBUG_HOOKS
+    state_invalidate();
+#endif
     file = fopen(path, "wb");
     if (!file) return last_error = BRIDGE_IO_FAILED;
     result = fwrite(bytes, 1, (size_t)length, file) == (size_t)length;
@@ -227,6 +275,9 @@ int a8_load_xex(const uint8_t *bytes, int length)
        Do not write program bytes into RAM or jump directly to a RUN address. */
     result = BINLOAD_Loader(path);
     remove(path); /* The loader retains its open FILE until loading completes. */
+#ifndef ATTIC_DEBUG_HOOKS
+    xex_loaded = result ? 1 : 0;
+#endif
     return last_error = result ? 0 : BRIDGE_IO_FAILED;
 }
 
@@ -269,6 +320,9 @@ int a8_mount_atr(const uint8_t *bytes, int length, int writable, int boot, int b
     if ((writable != 0 && writable != 1) || (boot != 0 && boot != 1) ||
         (basic_enabled != 0 && basic_enabled != 1) || !valid_atr(bytes, length))
         return last_error = BRIDGE_BAD_ARGUMENT;
+#ifndef ATTIC_DEBUG_HOOKS
+    state_invalidate(); /* Conservative: any mount attempt may disturb media. */
+#endif
     /* fflush(NULL) includes the FILE private to upstream sio.c. This keeps
        upstream unmodified and flushes it without moving its file position. */
     if (fflush(NULL) != 0) return last_error = BRIDGE_IO_FAILED;
@@ -369,6 +423,9 @@ int a8_disk_writable(void)
 int a8_eject_disk(void)
 {
     if (lifecycle != 1) return last_error = BRIDGE_NOT_READY;
+#ifndef ATTIC_DEBUG_HOOKS
+    state_invalidate();
+#endif
     if (fflush(NULL) != 0) return last_error = BRIDGE_IO_FAILED;
     SIO_Dismount(1);
     if (disk_slot >= 0) remove(disk_paths[disk_slot]);
@@ -376,8 +433,60 @@ int a8_eject_disk(void)
     return last_error = 0;
 }
 
+#ifndef ATTIC_DEBUG_HOOKS
+int a8_state_available(void)
+{
+    /* Feature eligibility only; slot occupancy is checked by restore. */
+    return state_eligible() ? 1 : 0;
+}
+
+int a8_save_state(void)
+{
+    if (lifecycle != 1) return last_error = BRIDGE_NOT_READY;
+    if (!state_eligible()) {
+        state_invalidate();
+        return last_error = BRIDGE_STATE_UNAVAILABLE;
+    }
+    state_valid = 0; /* A partial write must never be restorable. */
+    memset(&state_slot, 0, sizeof(state_slot));
+    libatari800_get_current_state(&state_slot);
+    memcpy(state_rgba, rgba, sizeof(rgba));
+    memcpy(state_palette, palette, sizeof(palette));
+    state_valid = 1;
+    return last_error = 0;
+}
+
+int a8_restore_state(void)
+{
+    if (lifecycle != 1) return last_error = BRIDGE_NOT_READY;
+    if (!state_eligible()) {
+        state_invalidate();
+        return last_error = BRIDGE_STATE_UNAVAILABLE;
+    }
+    /* Eligible but nothing saved yet: keep eligibility so a first save works. */
+    if (!state_valid) return last_error = BRIDGE_STATE_UNAVAILABLE;
+    a8_release();
+    libatari800_error_code = 0;
+    CPU_cim_encountered = 0;
+    libatari800_restore_state(&state_slot);
+    /* No frame runs. Show the exact saved pixels without writing to the
+       upstream screen buffer, whose pointer is exposed read-only. */
+    memcpy(rgba, state_rgba, sizeof(rgba));
+    memcpy(palette, state_palette, sizeof(palette));
+    return last_error = 0;
+}
+
+void a8_clear_state(void)
+{
+    state_valid = 0; /* Keeps XEX eligibility so a later save is possible. */
+}
+#endif
+
 void a8_shutdown(void)
 {
+#ifndef ATTIC_DEBUG_HOOKS
+    state_invalidate();
+#endif
     if (lifecycle == 1) {
         a8_release();
         if (BINLOAD_bin_file) { fclose(BINLOAD_bin_file); BINLOAD_bin_file = NULL; }

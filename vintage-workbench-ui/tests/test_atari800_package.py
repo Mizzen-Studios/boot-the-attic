@@ -34,22 +34,26 @@ class Atari800PackageTest(unittest.TestCase):
         provenance = json.loads((VENDOR / 'build-provenance.json').read_text())
         self.assertEqual(provenance['upstream']['commit'], '63a381884175e3cbfc745ff00dfb3d70d928eb50')
         self.assertEqual(provenance['upstream']['upstream_source_changes'], [])
+        self.assertEqual(provenance['upstream']['source_archive']['sha256'], BUNDLED_SOURCE_SHA256)
+        self.assertEqual(provenance['upstream']['source_archive']['bytes'],
+                         (VENDOR / 'atari800-7.2.1-src.tgz').stat().st_size)
         self.assertEqual(provenance['toolchain']['emscripten'], '4.0.10')
+        self.assertFalse(provenance['machine']['snapshot_support'])
+        checkpoint = provenance['machine']['xex_play_checkpoint']
+        self.assertTrue(checkpoint['supported'])
+        self.assertFalse(checkpoint['persistent'])
+        self.assertFalse(checkpoint['portable_snapshot'])
+        self.assertIn('exact future PCM', checkpoint['unsupported'])
+        self.assertIn('ATR/mounted media', checkpoint['unsupported'])
+        self.assertIn('xex_play_checkpoint', (NATIVE / 'provenance.py').read_text())
         for name, record in provenance['files'].items():
             data = (VENDOR / name).read_bytes()
             self.assertEqual(len(data), record['bytes'])
             self.assertEqual(hashlib.sha256(data).hexdigest(), record['sha256'])
         for name, record in {**provenance['adapter'], **provenance.get('disk_verification_sources', {})}.items():
-            if name == 'build.sh':
-                # Historical record of the original-archive build. The current
-                # build.sh was intentionally changed; its recipe is verified by an
-                # independent build, not by this record. The record must keep the
-                # exact historic values and must no longer describe the current script.
-                self.assertEqual(record['bytes'], 4745)
-                self.assertEqual(record['sha256'], '0014ef62d4a1de480d75bf31d0f7d50283ab028236a2a62f5d40e2ff26e29c7d')
-                self.assertNotEqual(record['sha256'], hashlib.sha256((NATIVE / name).read_bytes()).hexdigest())
-                self.assertEqual(provenance['upstream']['source_archive']['sha256'], ORIGINAL_SOURCE_SHA256)
-                continue
+            # Current vendor provenance describes the current adapter and build.sh
+            # exactly. The older original-archive record lives in
+            # reports/disks/build-provenance.json and is not checked here.
             data = (NATIVE / name).read_bytes()
             self.assertEqual(len(data), record['bytes'])
             self.assertEqual(hashlib.sha256(data).hexdigest(), record['sha256'])

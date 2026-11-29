@@ -10,6 +10,25 @@ selection = sys.argv[6] if len(sys.argv) > 6 else 'unspecified'
 def record(path):
     data = path.read_bytes()
     return {'bytes': len(data), 'sha256': hashlib.sha256(data).hexdigest()}
+XEX_PLAY_CHECKPOINT = {
+    'supported': True,
+    'scope': 'normal-play XEX, no mounted media, one volatile same-run checkpoint via libatari800',
+    'persistent': False,
+    'portable_snapshot': False,
+    'unsupported': ['ATR/mounted media', 'BASIC-only', 'debug build',
+                    'portable/general snapshot', 'exact future PCM'],
+    'description': 'Emitted only when exports.json declares the checkpoint exports used '
+                   'by normal wasm outputs. It is not a portable snapshot; the checkpoint '
+                   'is lost on reload and does not reproduce future PCM exactly. Debug '
+                   'outputs are unaffected and never claim it.',
+}
+# The field is derived from the adapter's export list so builds without the
+# checkpoint exports (including debug) do not claim it.
+CHECKPOINT_EXPORTS = {'_a8_state_available', '_a8_save_state',
+                      '_a8_restore_state', '_a8_clear_state'}
+_exports = json.loads((root / 'exports.json').read_text())
+has_checkpoint = (isinstance(_exports, list)
+                  and CHECKPOINT_EXPORTS <= {e for e in _exports if isinstance(e, str)})
 result = {
     'upstream': {'project': 'Atari800', 'version': '7.2.1', 'tag': 'ATARI800_7_2_1',
         'commit': '63a381884175e3cbfc745ff00dfb3d70d928eb50',
@@ -28,6 +47,8 @@ result = {
     'disk_verification_sources': {name: record(root / name) for name in
         ['disk-fixtures.mjs','disk-test.mjs','disk-transaction-probe.c']},
 }
+if has_checkpoint:
+    result['machine']['xex_play_checkpoint'] = XEX_PLAY_CHECKPOINT
 (out / 'build-provenance.json').write_text(json.dumps(result, indent=2) + '\n')
 # Separate record: the upstream release is not necessarily the exact input used.
 used = record(archive)

@@ -94,8 +94,8 @@ if [[ "$MODE" == wasm-debug ]]; then
   if grep -Eq '^#define (HAVE_DOWNLOAD|NETSIO|R_IO_DEVICE|NTSC_FILTER) ' "$BUILD/src/config.h"; then
     echo 'Unexpected network/NTSC filter feature enabled.' >&2; exit 1
   fi
-  exports=$(python3 -c 'import json,sys; print(json.dumps(json.load(open(sys.argv[1]))+["_a8_debug_points","_a8_debug_configure","_a8_debug_count","_a8_debug_request"]))' "$ROOT/exports.json")
-  emcc -O2 -I"$BUILD/src" -I"$SRC/src" "$ROOT/bridge.c" "$ROOT/debug-bridge.c" "$BUILD/src/libatari800.a" -lm \
+  exports=$(python3 -c 'import json,sys; print(json.dumps([n for n in json.load(open(sys.argv[1])) if n not in {"_a8_state_available","_a8_save_state","_a8_restore_state","_a8_clear_state"}]+["_a8_debug_points","_a8_debug_configure","_a8_debug_count","_a8_debug_request"]))' "$ROOT/exports.json")
+  emcc -O2 -DATTIC_DEBUG_HOOKS -I"$BUILD/src" -I"$SRC/src" "$ROOT/bridge.c" "$ROOT/debug-bridge.c" "$BUILD/src/libatari800.a" -lm \
     --no-entry -sMODULARIZE=1 -sEXPORT_ES6=1 -sEXPORT_NAME=createAtari800DebugModule \
     -sENVIRONMENT=web,worker,node -sFILESYSTEM=1 -sALLOW_MEMORY_GROWTH=1 -sASYNCIFY=1 -sASYNCIFY_STACK_SIZE=65536 \
     -sINITIAL_MEMORY=33554432 -sMAXIMUM_MEMORY=134217728 -sSTACK_SIZE=1048576 \

@@ -344,3 +344,137 @@ test('warm reset timeout leaves the worker and disk reachable; late ack does not
   assert.equal(await stopping, false);
   assert.equal(h.timers.size, 0);
 });
+
+// Play State adapter tests use deterministic fake worker replies, not the real WASM core.
+async function startPlayable(h) {
+  const starting = h.adapter.start({program: fixture(), filename: 'play.xex'});
+  h.workers.at(-1).emit({type: 'ready', playStateSupported: true});
+  await starting;
+  return h.workers.at(-1);
+}
+async function captureOnce(h, w, token) {
+  const pending = h.adapter.capturePlayState();
+  const request = w.messages.at(-1);
+  assert.equal(request.type, 'capturePlayState');
+  w.emit({type: 'playStateCaptured', id: request.id, token, frames: h.adapter.status.frames});
+  return pending;
+}
+const pattern = () => { const rgba = new Uint8ClampedArray(384 * 240 * 4); for (let i = 0; i < rgba.length; i++) rgba[i] = (i * 7) % 251; return rgba; };
+
+test('play state: pause drains the pending frame, capture and exact restore stay paused, callbacks are guarded, and repeat works', async () => {
+  let frameCalls = 0, throwOnFrame = false;
+  const h = harness({onFrame() { frameCalls++; if (throwOnFrame) throw new Error('UI failed'); }});
+  const w = await startPlayable(h);
+  assert.equal(h.adapter.status.playStateSupported, true);
+  h.step();
+  h.adapter.pause(true);
+  assert.equal(h.adapter.status.playStateBusy, true);
+  await assert.rejects(h.adapter.capturePlayState(), /busy|has not displayed/);
+  w.frame();
+  assert.equal(frameCalls, 1, 'drained frame is painted before save');
+  assert.equal(h.adapter.status.frames, 1);
+  assert.equal(h.adapter.status.state, 'paused');
+  assert.equal(h.adapter.status.playStateBusy, false);
+  assert.equal(h.queued.size, 0);
+
+  const pendingCapture = h.adapter.capturePlayState();
+  const captureRequest = w.messages.at(-1);
+  assert.equal(h.adapter.status.playStateBusy, true);
+  h.adapter.pause(false);
+  assert.equal(h.adapter.status.state, 'paused', 'resume is blocked while an operation is pending');
+  assert.equal(h.queued.size, 0);
+  await assert.rejects(h.adapter.capturePlayState(), /busy/);
+  w.emit({type: 'playStateCaptured', id: captureRequest.id, token: 1, frames: 1});
+  const handle = await pendingCapture;
+  assert.equal(h.adapter.status.state, 'paused');
+  assert.equal(h.adapter.status.playStateBusy, false);
+
+  for (const guarded of [false, true]) {
+    throwOnFrame = guarded;
+    const restoring = h.adapter.restorePlayState(handle);
+    const request = w.messages.at(-1);
+    assert.deepEqual({type: request.type, token: request.token}, {type: 'restorePlayState', token: 1});
+    const rgba = pattern();
+    w.emit({type: 'playStateRestored', id: request.id, token: 1, frames: 1, rgba});
+    assert.equal(await restoring, true);
+    assert.deepEqual(h.pixels, rgba);
+    assert.equal(h.adapter.status.state, 'paused');
+    assert.equal(h.adapter.status.frames, 1);
+    assert.equal(h.queued.size, 0);
+  }
+  assert.equal(frameCalls, 3);
+  throwOnFrame = false;
+  const second = await captureOnce(h, w, 2);
+  const again = h.adapter.restorePlayState(second);
+  w.emit({type: 'playStateRestored', id: w.messages.at(-1).id, token: 2, frames: 1, rgba: pattern()});
+  assert.equal(await again, true);
+  assert.equal(h.adapter.status.state, 'paused');
+  await h.adapter.stop();
+  assert.equal(h.timers.size, 0);
+});
+
+test('play state: stale token after replacement and cross-worker handles are rejected', async () => {
+  const h = harness();
+  const first = await startPlayable(h);
+  h.step(); h.adapter.pause(true); first.frame();
+  const oldHandle = await captureOnce(h, first, 1);
+  const newHandle = await captureOnce(h, first, 2);
+  await assert.rejects(h.adapter.restorePlayState(oldHandle), /not valid/);
+  for (const bad of [undefined, null, {}, 1]) await assert.rejects(h.adapter.restorePlayState(bad), /not valid/);
+  assert.equal(first.messages.filter(m => m.type === 'restorePlayState').length, 0);
+  await h.adapter.stop();
+  const second = await startPlayable(h);
+  h.step(); h.adapter.pause(true); second.frame();
+  await assert.rejects(h.adapter.restorePlayState(newHandle), /needs a paused|not valid/);
+  const fresh = await captureOnce(h, second, 1);
+  await assert.rejects(h.adapter.restorePlayState(newHandle), /not valid/);
+  const restoring = h.adapter.restorePlayState(fresh);
+  second.emit({type: 'playStateRestored', id: second.messages.at(-1).id, token: 1, frames: 1, rgba: pattern()});
+  assert.equal(await restoring, true);
+  await h.adapter.stop();
+});
+
+test('play state: capture timeout ignores a late reply and stays paused; restore timeout fails closed and stops the worker', async () => {
+  const h = harness();
+  const w = await startPlayable(h);
+  h.step(); h.adapter.pause(true); w.frame();
+  const capturing = h.adapter.capturePlayState();
+  const request = w.messages.at(-1);
+  const rejected = assert.rejects(capturing, /capture timed out/);
+  h.timeout(); await rejected;
+  assert.equal(h.adapter.status.state, 'paused');
+  assert.equal(w.terminated, false);
+  w.emit({type: 'playStateCaptured', id: request.id, token: 1, frames: 1});
+  assert.equal(h.adapter.status.state, 'paused');
+  assert.equal(w.terminated, false);
+  const handle = await captureOnce(h, w, 1);
+  const restoring = h.adapter.restorePlayState(handle);
+  const failed = assert.rejects(restoring, /restore timed out/);
+  h.timeout(); await failed;
+  assert.equal(h.adapter.status.state, 'error');
+  assert.equal(w.terminated, true);
+  assert.equal(h.timers.size, 0);
+  await h.adapter.stop();
+});
+
+test('play state: read-only disk snapshot keeps a saved XEX state valid; a successful mount invalidates it', async () => {
+  const h = harness();
+  const w = await startPlayable(h);
+  h.step(); h.adapter.pause(true); w.frame();
+  const handle = await captureOnce(h, w, 1);
+  const snapshot = h.adapter.captureDisk();
+  w.emit({type: 'diskSnapshot', id: w.messages.at(-1).id, disk: null, playStateSupported: true});
+  assert.equal(await snapshot, null);
+  assert.equal(h.adapter.status.playStateSupported, true);
+  const restoring = h.adapter.restorePlayState(handle);
+  w.emit({type: 'playStateRestored', id: w.messages.at(-1).id, token: 1, frames: 1, rgba: pattern()});
+  assert.equal(await restoring, true);
+  const mounting = h.adapter.mountDisk(atrFixture());
+  const mount = w.messages.at(-1);
+  assert.equal(h.adapter.status.playStateSupported, false);
+  w.emit({type: 'diskMounted', id: mount.id, disk: {bytes: mount.program, writable: false}, playStateSupported: true});
+  await mounting;
+  assert.equal(h.adapter.status.playStateSupported, false);
+  await assert.rejects(h.adapter.restorePlayState(handle), /needs a paused|not valid/);
+  await h.adapter.stop();
+});

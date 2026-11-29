@@ -320,3 +320,26 @@ Results below were supplied by the people who ran them and are recorded as repor
 - No physical device claim.
 - Other machines besides NES and Spectrum are unchanged.
 - No product change elsewhere, and no release, deploy or video is made or implied.
+
+### 5.9 Follow-up verification: Atari 800 runtime save slot
+
+Results below were supplied by the people who ran them and are recorded as reported. This edit did not rerun them. The earlier statements that Atari 800 has no CPU/RAM state save (§1f, gap 3, §5.4, §5.5, §5.6 and §5.7) are kept as written. §5.9 supersedes them for the narrow scope below only.
+
+**Scope.** One volatile current-run slot for the Kiro Atari 800 path.
+- Applies to a normal XEX after the loader has finished, with no mounted disk.
+- BASIC-only and debug sessions are not covered.
+- Warm reset, disk mount and Stop invalidate the slot.
+
+**Native checks.**
+- Real CPU RAM at `$3000` and the exact saved RGBA and frame counts were checked.
+- A deterministic three-frame visual and RAM continuation was checked in the microprogram, including repeated restore.
+- Audio is not replayed on restore. No claim is made that future PCM will be exact.
+
+**Flat IDE flow.** Actual desktop Chrome at 1440 px and 390 px touch emulation. Steps: flat IDE, Build & Run, Save, Restore. The editor source was unchanged. Restore stayed paused. Stop cleared the slot. Touch emulation is a viewport and input emulation, not a physical device.
+
+**Tests.** The 100 existing Node tests pass, with the upstream wasm 12 integration checks and 15 disk checks. No browser hardware or physical device claim is made.
+
+**Limits.**
+- Disk-backed runtime saves remain unverified. Disk file export is unchanged.
+- Other platform gaps are unchanged.
+- No release, deploy or video is made or implied.

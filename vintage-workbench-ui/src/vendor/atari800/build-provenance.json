@@ -6,8 +6,8 @@
     "commit": "63a381884175e3cbfc745ff00dfb3d70d928eb50",
     "source_url": "https://github.com/atari800/atari800/releases/download/ATARI800_7_2_1/atari800-7.2.1-src.tgz",
     "source_archive": {
-      "bytes": 2020043,
-      "sha256": "b05b7b0932a19754eef42839aa0f04aa8a5ec1e55f51054ef3f802d83c7362f7"
+      "bytes": 2019857,
+      "sha256": "318ae6ace4c4747ed8a2c82dd821b51bf4aa67647acfb0b5cb8f9b01d7cc3210"
     },
     "upstream_source_changes": []
   },
@@ -32,16 +32,30 @@
       "writable_copy": true,
       "exact_disk_export": true,
       "max_bytes": 16777216
+    },
+    "xex_play_checkpoint": {
+      "supported": true,
+      "scope": "normal-play XEX, no mounted media, one volatile same-run checkpoint via libatari800",
+      "persistent": false,
+      "portable_snapshot": false,
+      "unsupported": [
+        "ATR/mounted media",
+        "BASIC-only",
+        "debug build",
+        "portable/general snapshot",
+        "exact future PCM"
+      ],
+      "description": "Emitted only when exports.json declares the checkpoint exports used by normal wasm outputs. It is not a portable snapshot; the checkpoint is lost on reload and does not reproduce future PCM exactly. Debug outputs are unaffected and never claim it."
     }
   },
   "files": {
     "atari800.mjs": {
-      "bytes": 70667,
-      "sha256": "077d5998027dc9250898c2ddfa05ef2ad123a2abdc1daef16ad1abfff337ec9b"
+      "bytes": 71039,
+      "sha256": "20ece8727f4569b16415e9d9bfb2c03113f1ecac426fa1f3d1be83919490426e"
     },
     "atari800.wasm": {
-      "bytes": 306355,
-      "sha256": "9f68b34f4802295537f96e9efa66283cc6af3dfb5cbb31a13c5d192b62b1d3c3"
+      "bytes": 317601,
+      "sha256": "60798fb8ba6318c3ced03b05a358e8d865d12dd5860b5a2cf58f0a89eb7908f1"
     },
     "config.h": {
       "bytes": 19855,
@@ -50,20 +64,20 @@
   },
   "adapter": {
     "bridge.c": {
-      "bytes": 14281,
-      "sha256": "fc5e615455f37deb20f522be83b4eae05c10ccec865f80f47dca22be65dc935c"
+      "bytes": 17592,
+      "sha256": "93bdb92af8943325055bb58d4c24eb58c959009acada70edc05daa67e296e259"
     },
     "bridge.h": {
-      "bytes": 1412,
-      "sha256": "0c994dac247e16cb8c63c8a61b543b17427bc6512ab3eed81033f01e9872f58d"
+      "bytes": 2219,
+      "sha256": "59cc46b9ee8f404c85b58d6fddeea8337333ac07635c7ae2ef8ef7a013fd6bc9"
     },
     "exports.json": {
-      "bytes": 419,
-      "sha256": "5c2c3b56baec3999e1e8bd715848a86dff4fc49e45266e68e561b223c2514953"
+      "bytes": 496,
+      "sha256": "e2a9e1257d3d8b6ea4578465d65b9b980bc4bc96cc6b72d23f38c9447c8ecf3a"
     },
     "build.sh": {
-      "bytes": 4745,
-      "sha256": "0014ef62d4a1de480d75bf31d0f7d50283ab028236a2a62f5d40e2ff26e29c7d"
+      "bytes": 5923,
+      "sha256": "e7250cbcad8b74b528953d53ffac9949ea467d8c773a5141f01d216281fe28f5"
     }
   },
   "disk_verification_sources": {
