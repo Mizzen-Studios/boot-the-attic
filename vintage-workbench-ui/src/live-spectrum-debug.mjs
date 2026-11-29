@@ -4,8 +4,36 @@ import {createDebugSourceMap,resolveDebugBreakpoints} from './live-debug-source.
 import {parseSpectrumSnapshot} from './emulators/spectrum-format.mjs';
 
 const hex = (value, width=2) => value.toString(16).toUpperCase().padStart(width,'0');
-const stopLabel = {breakpoint:'Breakpoint',paused:'Paused',step:'Stepped one instruction',return:'Returned to the caller',limit:'Step limit reached',untracked:'Execution left tracked code',halted:'CPU halted; resume to wait for an interrupt'};
+const stopLabel = {breakpoint:'Breakpoint',paused:'Paused',step:'Stepped one instruction',return:'Returned to the caller',limit:'Step limit reached',untracked:'Execution left tracked code',halted:'CPU halted; resume to wait for an interrupt',watchpoint:'Watchpoint: value changed'};
 const ramRange = /^([4-9a-f][0-9a-f]{3})$/i;
+const MAX_WATCHES = 8;
+
+/** Parse space/comma-separated hex RAM addresses; throws a user-readable message. */
+function parseWatches(text) {
+  const tokens=text.split(/[\s,]+/).filter(Boolean), addresses=[];
+  for(const token of tokens) {
+    if(!ramRange.test(token))throw new Error('Watch addresses must be hex RAM addresses from 4000 to FFFF.');
+    const address=Number.parseInt(token,16);
+    if(!addresses.includes(address))addresses.push(address);
+  }
+  if(addresses.length>MAX_WATCHES)throw new Error('Watch up to eight addresses.');
+  return addresses;
+}
+const byteText = value => Number.isInteger(value)?hex(value&0xff):'??';
+function watchHit(sample) {
+  const hit=sample?.watchHit;
+  if(!hit||!Number.isInteger(hit.address)||!Number.isInteger(hit.before)||!Number.isInteger(hit.value)
+    ||!Number.isInteger(hit.pc)||(hit.writer!=='instruction'&&hit.writer!=='interrupt'))return '';
+  return `Watch $${hex(hit.address,4)} changed ${byteText(hit.before)} -> ${byteText(hit.value)} (${hit.writer} write at $${hex(hit.pc,4)})`;
+}
+function watchLines(sample) {
+  const lines=[], hit=watchHit(sample);
+  if(hit)lines.push(hit);
+  if(Array.isArray(sample?.watches))for(const entry of sample.watches) {
+    if(Number.isInteger(entry?.address))lines.push(`$${hex(entry.address,4)} = ${byteText(entry.value)}`);
+  }
+  return lines;
+}
 const sourceRange = {min:0x6000,max:0xfeff,format:SPECTRUM_DEBUG_FORMAT};
 
 /** Bind to the room's single runtime and keep all panel-specific state here. */
@@ -34,6 +62,7 @@ export function bindSpectrumDebug({element,isSelected,getRuntime,isCurrent,pause
       }
     }
     field('Points').value='';field('Note').textContent='';
+    field('Watches').value='';field('WatchChanges').checked=false;field('WatchValues').textContent='';
   }
   function render(busy=false) {
     panel.hidden=!isSelected();
@@ -51,6 +80,10 @@ export function bindSpectrumDebug({element,isSelected,getRuntime,isCurrent,pause
     field('Pause').disabled=busy||!enabled||waiting;
     field('Step').disabled=field('Inspect').disabled=busy||!paused||waiting;
     field('Apply').disabled=busy||!enabled||waiting;
+    const watchable=!!enabled&&!!status.debugWatchesSupported;
+    element('spectrumDebugWatchControls').hidden=!watchable;
+    field('ApplyWatches').disabled=busy||!watchable||waiting;
+    field('WatchValues').textContent=watchable&&sample?watchLines(sample).join('\n'):'';
     field('Points').placeholder=status?.debugRom?'0038, MAIN.ASM:42':'8000, MAIN.ASM:42';
     const at=sample?position():null;
     field('Reveal').disabled=!at||busy||waiting;
@@ -74,6 +107,19 @@ export function bindSpectrumDebug({element,isSelected,getRuntime,isCurrent,pause
   onClick('Pause',()=>pause(getRuntime()?.status.state!=='paused'));
   onClick('Step',()=>command('step'));onClick('Inspect',()=>command('inspect'));
   onClick('Reveal',()=>{const at=position();if(at)reveal(at);});
+  onClick('ApplyWatches',()=>{
+    const runtime=getRuntime();
+    if(!runtime?.status.debugWatchesSupported||typeof runtime.setDebugWatches!=='function')return;
+    try {
+      const addresses=parseWatches(field('Watches').value);
+      const enabled=field('WatchChanges').checked&&addresses.length>0;
+      if(runtime.setDebugWatches(addresses,enabled)) {
+        field('Note').textContent=!addresses.length?'Watches cleared.':enabled?`${addresses.length} watch(es) armed.`:`${addresses.length} watch(es) set; pause on change is off.`;
+        const status=runtime.status;
+        if(status.state==='paused'&&!status.debugBusy)command('inspect');
+      }
+    }catch(error){field('Note').textContent=error.message;}
+  });
   onClick('Apply',()=>{
     const runtime=getRuntime();
     try {

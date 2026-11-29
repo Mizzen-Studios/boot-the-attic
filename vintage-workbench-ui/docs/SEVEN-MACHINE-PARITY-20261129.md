@@ -294,4 +294,29 @@ Results below were supplied by the people who ran them and are recorded as repor
 - Other machines besides NES and Spectrum are unchanged.
 - No release, deploy or video is made or implied.
 
-**Still outstanding.** Watchpoints outside NES, Step Over and Step Out for the remaining machines, a runtime save slot for Atari 2600, Atari 800 CPU/RAM state, C64 and DOS persistence alignment, and the visual-inspector gaps.
+**Still outstanding.** Watchpoints outside NES and Spectrum (see §5.8 for Spectrum), Step Over and Step Out for the remaining machines, a runtime save slot for Atari 2600, Atari 800 CPU/RAM state, C64 and DOS persistence alignment, and the visual-inspector gaps.
+
+### 5.8 Follow-up verification: Spectrum RAM watchpoints
+
+Results below were supplied by the people who ran them and are recorded as reported. This edit did not rerun them. The earlier statements that Spectrum has no watchpoints (§5.7 and the NES-only watch rows in §1b and §5.4) are kept as written. §5.8 supersedes them for Spectrum within the scope below.
+
+**Feature.**
+- Spectrum offers RAM value-change watches, up to eight RAM bytes.
+- There is no same-value pause: a write that leaves the byte unchanged does not stop execution.
+- A hit shows the old and new values and whether it came from an interrupt or an instruction.
+
+**Actual Chrome run (real build).** Desktop clicks at 1440 px and a 390 px touch run.
+- Watch `$8200`. The hit changed 42 to BD and was attributed to PC `$8002`.
+- Clear the watch and continue.
+- The editor source was unchanged.
+- Touch emulation is a viewport and input emulation, not a physical device.
+
+**Native tests.**
+- An interrupt stack write is reported before the handler runs, and the breakpoint and save phase are preserved.
+- A same-valued LDIR transfer is ignored.
+
+**Limits.**
+- RAM bytes only. No ROM or port watches are claimed.
+- No physical device claim.
+- Other machines besides NES and Spectrum are unchanged.
+- No product change elsewhere, and no release, deploy or video is made or implied.

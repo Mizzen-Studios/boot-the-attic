@@ -197,7 +197,7 @@ export function bindIdeDebug({document:doc,context,getFileId,getFile,follow,buil
   // runtime reports advanced stepping (typed context field, or runtime.status).
   const advanced=c=>prefix(c)==='nes'||(prefix(c)==='spectrum'&&!!(c.debugAdvancedSupported??c.runtime?.status?.debugAdvancedSupported));
   const STOP_TEXT={breakpoint:'Stopped at a breakpoint.',return:'Returned to the caller.',limit:'Stopped: step limit reached.',
-    untracked:'Stopped: execution left tracked code.',halted:'Stopped: the CPU halted.'};
+    untracked:'Stopped: execution left tracked code.',halted:'Stopped: the CPU halted.',watchpoint:'Stopped at a memory watchpoint.'};
   /** @type {{key:string,engine:object,last:DebugSample|null,action:string}|null} */
   let advancing=null;
   function stepAction(c,action){
@@ -298,10 +298,10 @@ export function bindIdeDebug({document:doc,context,getFileId,getFile,follow,buil
       const sample=c.sample;
       const selfLoop=sample.pc===walk.last.pc;
       walk.last=sample;
-      if(sample.reason!=='step'||permanent.includes(sample.pc)||selfLoop||
+      if(sample.reason!=='step'||sample.reason==='watchpoint'||!!sample.watch||permanent.includes(sample.pc)||selfLoop||
         (c.location&&!sameLine(walk.origin,c.location))||!walk.remaining){
         walking=null;
-        say(sample.reason!=='step'?'Source step stopped.':
+        say(sample.reason==='watchpoint'||sample.watch?'Stopped at a memory watchpoint.':sample.reason!=='step'?'Source step stopped.':
           permanent.includes(sample.pc)?'Reached breakpoint.':
           selfLoop?'Paused on an instruction that jumps to itself.':
           c.location&&!sameLine(walk.origin,c.location)?'': 'No new source line within 48 instructions.');

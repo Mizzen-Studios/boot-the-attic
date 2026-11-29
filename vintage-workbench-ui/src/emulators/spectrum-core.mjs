@@ -18,7 +18,13 @@ export function createSpectrumCore(input, {rom, format} = {}) {
     if(!(port&1)){let value=0xff;for(let row=0;row<8;row++)if(!(port&(1<<(row+8))))for(let bit=0;bit<5;bit++)if(held.has(ROWS[row][bit]))value&=~(1<<bit);return value;}
     return 0xff;
   };
-  const cpu=new Z80({mem_read(address){address&=0xffff;if(address<0x4000 && !rom)throw new Error('This program accessed the missing Spectrum ROM. Select your own 16 KiB 48K firmware, or use ROM-free homebrew.');return memory[address];},mem_write(address,value){address&=0xffff;if(address>=0x4000)memory[address]=value&255;},io_read:ioRead,io_write(port,value){if(!(port&1)){border=value&7;beeper=(value&16?0.2:0)+(value&8?0.04:0);}}});
+  // Value-change watchpoints. watchOn is only true during a command that asked
+  // for them; ordinary calls pay one boolean test per RAM write and allocate nothing.
+  const NO_WATCHES=Object.freeze([]);
+  let watchList=NO_WATCHES,watchOn=false,watchHit=null,writerInterrupt=false,writerPc=0;
+  const cpu=new Z80({mem_read(address){address&=0xffff;if(address<0x4000 && !rom)throw new Error('This program accessed the missing Spectrum ROM. Select your own 16 KiB 48K firmware, or use ROM-free homebrew.');return memory[address];},mem_write(address,value){address&=0xffff;if(address>=0x4000){value&=255;
+    if(watchOn&&watchHit===null&&memory[address]!==value){for(let i=0;i<watchList.length;i++)if(watchList[i]===address){watchHit={address,before:memory[address],value,writer:writerInterrupt?'interrupt':'instruction',pc:writerPc};break;}}
+    memory[address]=value;}},io_read:ioRead,io_write(port,value){if(!(port&1)){border=value&7;beeper=(value&16?0.2:0)+(value&8?0.04:0);}}});
   if (snapshot) cpu.setState({...cpu.getState(), ...snapshot.state});
   else { const state=cpu.getState(); state.sp=0xffff; cpu.setState(state); }
   const display=memory.subarray(SPECTRUM_SCREEN_START,SPECTRUM_SCREEN_START+SPECTRUM_SCREEN_BYTES);
@@ -42,7 +48,8 @@ export function createSpectrumCore(input, {rom, format} = {}) {
     if(interruptPrepared)return;
     if(cycles<32){
       const p=curPc,s=curSp;
-      cpu.interrupt(false,0xff);
+      writerInterrupt=true;writerPc=p;
+      try{cpu.interrupt(false,0xff);}finally{writerInterrupt=false;}
       sync();
       // An accepted interrupt pushes PC (and moves PC); frames are not trusted past it.
       if(curPc!==p||curSp!==s){calls.length=0;interruptTaken=true;}
@@ -62,6 +69,7 @@ export function createSpectrumCore(input, {rom, format} = {}) {
       else if(op===0xed&&(memory[(pc+1)&0xffff]&0xc7)===0x45){kind=2;len=2;}
       if(kind===2)addr=memory[sp]|(memory[(sp+1)&0xffff]<<8);
     }
+    writerInterrupt=false;writerPc=pc;
     lastRendered=executeInstruction(audio);
     sync();
     let ev=null;
@@ -106,9 +114,10 @@ export function createSpectrumCore(input, {rom, format} = {}) {
   function result(audio,rendered,debug){
     return {frames,rgba:rendered?render():null,audio:Float32Array.from(audio),sampleRate:44100,debug};
   }
-  function debugSnapshot(reason,address){
+  function debugSnapshot(reason,address,hit){
     const state=cpu.getState();
-    return {reason,atInstruction:!cpu.is_halted(),canStepOut:calls.length>0&&!cpu.is_halted()&&topIntact(),callDepth:calls.length,pc:state.pc,sp:state.sp,a:state.a,b:state.b,c:state.c,d:state.d,
+    const watches=watchList.length?watchList.map(a=>({address:a,value:memory[a]})):[];
+    return {reason,...(reason==='watchpoint'&&hit?{watchHit:hit}:null),watches,atInstruction:!cpu.is_halted(),canStepOut:calls.length>0&&!cpu.is_halted()&&topIntact(),callDepth:calls.length,pc:state.pc,sp:state.sp,a:state.a,b:state.b,c:state.c,d:state.d,
       e:state.e,h:state.h,l:state.l,ix:state.ix,iy:state.iy,flags:state.flags,
       address,screenBytes:display.slice(),screenFlash:screenFlash(),ram:memory.slice(address,address+16),opcode:memory.slice(state.pc,state.pc+3),fetchBytes:state.pc>=0x4000||rom?memory.slice(state.pc,state.pc+24):null};
   }
@@ -117,6 +126,88 @@ export function createSpectrumCore(input, {rom, format} = {}) {
   // handle exposes no bytes. The ROM is not serialized (it is this core's own).
   const captured=new WeakMap();
   const finiteInt=(v,min=0)=>Number.isFinite(v)&&Number.isInteger(v)&&v>=min;
+  // Validates and arms watches for one command; returns false-y state on throw.
+  function armWatches(watches,watchChanges){
+    if(!Array.isArray(watches)||watches.length>8||typeof watchChanges!=='boolean'||
+      watches.some((a,i)=>!Number.isInteger(a)||a<0x4000||a>0xffff||watches.indexOf(a)!==i))
+      throw new Error('Invalid Spectrum watchpoints.');
+    watchList=watches.length?watches.slice():NO_WATCHES;
+    watchOn=watchChanges&&watches.length>0;watchHit=null;
+  }
+  function disarmWatches(){watchOn=false;watchHit=null;watchList=NO_WATCHES;writerInterrupt=false;}
+  function takeHit(){const h=watchHit;watchHit=null;return h;}
+  function runFrame(count,breakpoints,address){
+      if(!Number.isInteger(count)||count<1||count>3)throw new Error('Spectrum frame count must be 1–3.');
+      if(!Array.isArray(breakpoints)||breakpoints.length>32||breakpoints.some(pc=>!Number.isInteger(pc)||pc<(rom?0:0x4000)||pc>0xffff))
+        throw new Error('Invalid Spectrum breakpoints.');
+      if(!Number.isInteger(address)||address<0x4000||address>0xfff0)throw new Error('Invalid Spectrum debug RAM address.');
+      const points=new Set(breakpoints),audio=[],startingFrames=frames;
+      let skip=skipBreakpoint;skipBreakpoint=null;
+      while(frames<startingFrames+count){
+        prepareInstruction();
+        if(watchHit){skipBreakpoint=null;return result(audio,frames>startingFrames,debugSnapshot('watchpoint',address,takeHit()));}
+        interruptTaken=false;
+        if(points.size&&!cpu.is_halted()){
+          const pc=curPc;
+          if(pc!==skip&&points.has(pc)){skipBreakpoint=pc;return result(audio,frames>startingFrames,debugSnapshot('breakpoint',address));}
+          skip=null;
+        }
+        runTracked(audio);
+        if(watchHit){skipBreakpoint=null;return result(audio,frames>startingFrames,debugSnapshot('watchpoint',address,takeHit()));}
+      }
+      return result(audio,true,null);
+  }
+  function runDebug(mode,address,breakpoints){
+      if(!['inspect','step','over','out'].includes(mode)||!Number.isInteger(address)||address<0x4000||address>0xfff0)throw new Error('Invalid Spectrum debugger request.');
+      if(!Array.isArray(breakpoints)||breakpoints.length>32||breakpoints.some(pc=>!Number.isInteger(pc)||pc<(rom?0:0x4000)||pc>0xffff))
+        throw new Error('Invalid Spectrum breakpoints.');
+      if(mode==='inspect')return result([],false,debugSnapshot('paused',address));
+      prepareInstruction();
+      if(watchHit){skipBreakpoint=null;return result([],false,debugSnapshot('watchpoint',address,takeHit()));}
+      if(mode==='step'){
+        interruptTaken=false;
+        // While halted and without an accepted interrupt, one Z80 core tick
+        // is a refresh cycle, not a retired opcode. Stay paused and say so.
+        if(cpu.is_halted())return result([],false,debugSnapshot('halted',address));
+        skipBreakpoint=null;
+        const audio=[];runTracked(audio);
+        if(watchHit)return result(audio,lastRendered,debugSnapshot('watchpoint',address,takeHit()));
+        return result(audio,lastRendered,debugSnapshot('step',address));
+      }
+      // Step Over / Step Out: bounded, honors user breakpoints in callees, never
+      // plays audio (samples are discarded), and renders once for all frames crossed.
+      skipBreakpoint=null;
+      const startFrames=frames,startT=totalTstates,points=new Set(breakpoints);
+      const finish=reason=>{
+        const r=result([],frames>startFrames,debugSnapshot(reason,address,reason==='watchpoint'?takeHit():null));
+        r.framesAdvanced=frames-startFrames;r.tstates=totalTstates-startT;
+        return r;
+      };
+      if(interruptTaken){interruptTaken=false;return finish('untracked');}
+      if(cpu.is_halted())return finish('halted');
+      let target=null;
+      if(mode==='out'){target=calls[calls.length-1];if(!target)return finish('untracked');}
+      for(let n=0;;n++){
+        if(n>0){
+          prepareInstruction();
+          if(watchHit)return finish('watchpoint');
+          if(interruptTaken){interruptTaken=false;return finish('untracked');}
+          if(cpu.is_halted())return finish('halted');
+          if(points.has(curPc)){skipBreakpoint=curPc;return finish('breakpoint');}
+          if(totalTstates-startT>=DEBUG_MAX_TSTATES||n>=DEBUG_MAX_INSTRUCTIONS)return finish('limit');
+        }
+        const ev=runTracked(NO_AUDIO);
+        if(watchHit)return finish('watchpoint');
+        if(ev&&ev.invalid)return finish('untracked');
+        if(n===0&&mode==='over'){
+          if(!ev||!ev.call)return finish(cpu.is_halted()?'halted':'step');
+          target=ev.call;
+        }
+        if(ev&&ev.ret===target&&target)return finish(mode==='out'?'return':'step');
+        // Target frame evicted by the 64-frame cap: it can no longer be observed.
+        if(target&&!calls.includes(target))return finish('untracked');
+      }
+  }
   return {
     debugAdvancedSupported:true,
     captureState(){
@@ -143,75 +234,19 @@ export function createSpectrumCore(input, {rom, format} = {}) {
       beeper=data.beeper;sampleIndex=data.sampleIndex;interruptPrepared=data.interruptPrepared;skipBreakpoint=data.skipBreakpoint;
       held.clear();
       // Policy: Restore invalidates every tracked frame; none are captured.
-      calls.length=0;interruptTaken=false;sync();
+      calls.length=0;interruptTaken=false;watchHit=null;sync();
       return true;
     },
-    frame(count=1,breakpoints=[],address=0x4000){
+    debugWatchesSupported:true,
+    frame(count=1,breakpoints=[],address=0x4000,watches=[],watchChanges=false){
       live();
-      if(!Number.isInteger(count)||count<1||count>3)throw new Error('Spectrum frame count must be 1–3.');
-      if(!Array.isArray(breakpoints)||breakpoints.length>32||breakpoints.some(pc=>!Number.isInteger(pc)||pc<(rom?0:0x4000)||pc>0xffff))
-        throw new Error('Invalid Spectrum breakpoints.');
-      if(!Number.isInteger(address)||address<0x4000||address>0xfff0)throw new Error('Invalid Spectrum debug RAM address.');
-      const points=new Set(breakpoints),audio=[],startingFrames=frames;
-      let skip=skipBreakpoint;skipBreakpoint=null;
-      while(frames<startingFrames+count){
-        prepareInstruction();interruptTaken=false;
-        if(points.size&&!cpu.is_halted()){
-          const pc=curPc;
-          if(pc!==skip&&points.has(pc)){skipBreakpoint=pc;return result(audio,frames>startingFrames,debugSnapshot('breakpoint',address));}
-          skip=null;
-        }
-        runTracked(audio);
-      }
-      return result(audio,true,null);
+      armWatches(watches,watchChanges);
+      try{return runFrame(count,breakpoints,address);}finally{disarmWatches();}
     },
-    debug(mode,address=0x4000,breakpoints=[]){
+    debug(mode,address=0x4000,breakpoints=[],watches=[],watchChanges=false){
       live();
-      if(!['inspect','step','over','out'].includes(mode)||!Number.isInteger(address)||address<0x4000||address>0xfff0)throw new Error('Invalid Spectrum debugger request.');
-      if(!Array.isArray(breakpoints)||breakpoints.length>32||breakpoints.some(pc=>!Number.isInteger(pc)||pc<(rom?0:0x4000)||pc>0xffff))
-        throw new Error('Invalid Spectrum breakpoints.');
-      if(mode==='inspect')return result([],false,debugSnapshot('paused',address));
-      prepareInstruction();
-      if(mode==='step'){
-        interruptTaken=false;
-        // While halted and without an accepted interrupt, one Z80 core tick
-        // is a refresh cycle, not a retired opcode. Stay paused and say so.
-        if(cpu.is_halted())return result([],false,debugSnapshot('halted',address));
-        skipBreakpoint=null;
-        const audio=[];runTracked(audio);
-        return result(audio,lastRendered,debugSnapshot('step',address));
-      }
-      // Step Over / Step Out: bounded, honors user breakpoints in callees, never
-      // plays audio (samples are discarded), and renders once for all frames crossed.
-      skipBreakpoint=null;
-      const startFrames=frames,startT=totalTstates,points=new Set(breakpoints);
-      const finish=reason=>{
-        const r=result([],frames>startFrames,debugSnapshot(reason,address));
-        r.framesAdvanced=frames-startFrames;r.tstates=totalTstates-startT;
-        return r;
-      };
-      if(interruptTaken){interruptTaken=false;return finish('untracked');}
-      if(cpu.is_halted())return finish('halted');
-      let target=null;
-      if(mode==='out'){target=calls[calls.length-1];if(!target)return finish('untracked');}
-      for(let n=0;;n++){
-        if(n>0){
-          prepareInstruction();
-          if(interruptTaken){interruptTaken=false;return finish('untracked');}
-          if(cpu.is_halted())return finish('halted');
-          if(points.has(curPc)){skipBreakpoint=curPc;return finish('breakpoint');}
-          if(totalTstates-startT>=DEBUG_MAX_TSTATES||n>=DEBUG_MAX_INSTRUCTIONS)return finish('limit');
-        }
-        const ev=runTracked(NO_AUDIO);
-        if(ev&&ev.invalid)return finish('untracked');
-        if(n===0&&mode==='over'){
-          if(!ev||!ev.call)return finish(cpu.is_halted()?'halted':'step');
-          target=ev.call;
-        }
-        if(ev&&ev.ret===target&&target)return finish(mode==='out'?'return':'step');
-        // Target frame evicted by the 64-frame cap: it can no longer be observed.
-        if(target&&!calls.includes(target))return finish('untracked');
-      }
+      armWatches(watches,watchChanges);
+      try{return runDebug(mode,address,breakpoints);}finally{disarmWatches();}
     },
     key(code,down){if(down)held.add(code);else held.delete(code);},releaseKeys(){held.clear();},
     dispose(){disposed=true;held.clear();calls.length=0;},

@@ -183,6 +183,11 @@
 <p id="spectrumDebugHelp">Comma-separated hex addresses or file:line. Empty clears them.</p>
 <p id="spectrumDebugNote" role="status"></p>
 <label>RAM address <input id="spectrumDebugAddress" value="4000" maxlength="4" size="5" autocomplete="off" spellcheck="false" title="Hex address 4000–FFF0"></label>
+<div id="spectrumDebugWatchControls" hidden><label>Watch RAM addresses <input id="spectrumDebugWatches" name="spectrumDebugWatches" maxlength="64" placeholder="8000, C000" autocomplete="off" spellcheck="false" aria-describedby="spectrumDebugWatchHelp"></label>
+<label><input type="checkbox" id="spectrumDebugWatchChanges" name="spectrumDebugWatchChanges"> Pause on value change</label>
+<button id="spectrumDebugApplyWatches" type="button" disabled>Set watches</button>
+<p id="spectrumDebugWatchHelp">Up to eight hex RAM addresses (4000–FFFF), separated by spaces or commas. Writes of the same value do not pause. Use Read registers and RAM to refresh values while paused.</p>
+<pre id="spectrumDebugWatchValues" aria-label="Watch values"></pre></div>
 <pre id="spectrumDebugMemory" aria-label="Z80 registers and read-only RAM"></pre>
 <p id="spectrumDebugSource"></p><button id="spectrumDebugReveal" type="button" disabled>Go to source line</button>
 </details><details id="liveAtari2600Debug" open hidden><summary>Atari 2600 live debugger</summary>
