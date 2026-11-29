@@ -47,8 +47,102 @@ test('browser adapter drains an in-flight frame and uses the real cartridge work
   assert.equal(drained.frames,1);assert.equal(drained.debug.atInstruction,true);
   const read=await statusAfter(()=>adapter.debugCommand('inspect',0xf0),s=>s.debug?.reason==='inspect');
   assert.equal(read.debug.address,0xf0);assert.equal(read.debug.bytes.length,16);
-  assert.equal(frames,0);
-  adapter.pause(false);await statusAfter(()=>tick(60),s=>s.frames===2);
+  // The supported pause drain now paints the settled frame (silently) so the picture matches save state.
   assert.equal(frames,1);
+  adapter.pause(false);await statusAfter(()=>tick(60),s=>s.frames===2);
+  assert.equal(frames,2);
+ }finally{await adapter.stop();}
+});
+
+test('actual 4k worker saves and restores exact frames, pixels and RAM through the adapter',async()=>{
+ let tick=null,clock=0,observe=()=>{};
+ const paints=[];
+ const adapter=createBrowserAtari2600Adapter({
+  workerFactory,requestFrame(fn){tick=fn;return 1;},cancelFrame(){tick=null;},
+  createCanvas:()=>({getContext:()=>({createImageData:(w,h)=>({data:new Uint8ClampedArray(w*h*4)}),putImageData(image){paints.push(new Uint8ClampedArray(image.data));}})}),
+  onStatus:state=>observe(state),
+ });
+ const until=(condition,action=()=>{})=>new Promise((resolve,reject)=>{
+  const timeout=setTimeout(()=>reject(new Error('Missed status: '+JSON.stringify(adapter.status))),4000);
+  const done=(state)=>{clearTimeout(timeout);observe=()=>{};resolve(state);};
+  observe=state=>{
+   if(state.state==='error'){clearTimeout(timeout);observe=()=>{};reject(new Error(state.error));}
+   else if(condition(state))done(state);
+  };
+  action();
+  if(condition(adapter.status))done(adapter.status);
+ });
+ const settled=s=>s.state==='paused'&&!s.debugBusy&&!s.playStateBusy&&!!s.debug;
+ const pauseSettled=async()=>{adapter.pause();return until(settled);};
+ const runFrames=async count=>{
+  const target=adapter.status.frames+count;
+  adapter.pause(false);
+  assert.equal(adapter.status.state,'running');
+  // Each real triggered RAF advances one frame; wait for that frame before the next tick.
+  while(adapter.status.frames<target){
+   const before=adapter.status.frames;
+   await until(s=>s.frames>before,()=>{
+    assert.equal(typeof tick,'function','tick callback is installed');
+    tick(clock+=20);
+   });
+  }
+  return pauseSettled();
+ };
+ const snapshot=()=>{const s=adapter.status;return {frames:s.frames,debug:s.debug,ram:Uint8Array.from(s.debug.bytes),pixels:paints.at(-1)};};
+ const assertRestored=(saved,note)=>{
+  const s=adapter.status;
+  assert.equal(s.state,'paused',note);
+  assert.equal(s.frames,saved.frames,note);
+  assert.deepEqual([...s.debug.bytes],[...saved.ram],note);
+  assert.equal(s.debug.address,saved.debug.address,note);
+  assert.equal(s.debug.pc,saved.debug.pc,note);
+  assert.equal(s.debug.a,saved.debug.a,note);
+  assert.equal(Buffer.compare(Buffer.from(paints.at(-1)),Buffer.from(saved.pixels)),0,note);
+ };
+ try{
+  await adapter.start({program:rom,board:'4k'});
+  assert.equal(adapter.status.debugSupported,true);
+  assert.equal(adapter.status.playStateSupported,true);
+  await pauseSettled();
+  assert.equal(adapter.status.debug.reason==='pause'||adapter.status.debug.reason==='unavailable'||adapter.status.debug.reason==='inspect',true);
+
+  const first=await adapter.capturePlayState();
+  assert.equal(typeof first,'object');assert.equal(Object.isFrozen(first),true);
+  assert.equal(adapter.status.state,'paused');
+  const saved1=snapshot();
+  assert.ok(saved1.pixels&&saved1.pixels.length>0,'capture paints the saved pixels');
+
+  await runFrames(2);
+  assert.ok(adapter.status.frames>saved1.frames,'running advanced frames');
+  assert.notEqual(adapter.status.debug.bytes[0],saved1.ram[0],'RAM changed while running');
+  assert.equal(await adapter.restorePlayState(first),true);
+  assertRestored(saved1,'first restore');
+
+  // Repeat: restoring the same handle again after more running is exact.
+  await runFrames(3);
+  assert.notEqual(adapter.status.debug.bytes[0],saved1.ram[0]);
+  assert.equal(await adapter.restorePlayState(first),true);
+  assertRestored(saved1,'repeated restore');
+
+  // A newer capture replaces the single slot; the earlier handle is rejected.
+  await runFrames(1);
+  const second=await adapter.capturePlayState();
+  const saved2=snapshot();
+  await assert.rejects(adapter.restorePlayState(first),/not valid/);
+  await runFrames(2);
+  assert.notEqual(adapter.status.debug.bytes[0],saved2.ram[0],'RAM changed after second capture');
+  assert.equal(await adapter.restorePlayState(second),true);
+  assertRestored(saved2,'second restore');
+
+  // Stop invalidates handles, and so does a restart of the same ROM.
+  await adapter.stop();
+  await assert.rejects(adapter.restorePlayState(second));
+  await adapter.start({program:rom,board:'4k'});
+  await pauseSettled();
+  await assert.rejects(adapter.restorePlayState(second),/not valid/);
+  await assert.rejects(adapter.restorePlayState(first),/not valid/);
+  const third=await adapter.capturePlayState();
+  assert.equal(await adapter.restorePlayState(third),true);
+  await assert.rejects(adapter.restorePlayState(second),/not valid/);
  }finally{await adapter.stop();}
 });

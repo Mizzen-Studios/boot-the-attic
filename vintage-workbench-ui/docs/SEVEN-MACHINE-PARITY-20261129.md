@@ -343,3 +343,46 @@ Results below were supplied by the people who ran them and are recorded as repor
 - Disk-backed runtime saves remain unverified. Disk file export is unchanged.
 - Other platform gaps are unchanged.
 - No release, deploy or video is made or implied.
+
+### 5.10 Audit: Atari 2600 checkpoint overlay build (core level)
+
+Results below were supplied by the people who ran them and are recorded as reported. This edit did not rerun them. Earlier sections, including the Atari 2600 "no emulator save" statements in §1f, gap 2, §5.4 to §5.9, are kept as written. The "browser room has not been checked" and "Atari 2600 no emulator save" statements are historical. The "Browser verification (added later)" block at the end of §5.10 supersedes them for the Atari 2600 runtime save slot only, within the scope stated there. No other section is changed.
+
+**Build.** `node native/atari2600/build-core.mjs` is the baseline command. `node native/atari2600/build-core.mjs --checkpoint-overlay` applies the fixed 16-file context patch `native/atari2600/checkpoint-overlay.patch` to temporary copies of vendored files. The upstream pinned files stay unchanged. Both compile through esbuild 0.28.2. See `src/vendor/6502ts/README-SECOND-LIFE.md` for the allowlist and containment rules.
+
+**Hashes (SHA-256).**
+- Patch: `ad46cc4171c896f00d3b74552828bfcf14b5154da777240f22ae47e096cb893c`.
+- Overlay hardware build: `22eef0dcddf00f010d8d3b80eb3a64a540e3a87c412aff5f9991c396c343a431`, reproduced twice.
+- Baseline hardware build, unchanged: `da261822f4b21181b0c05f5e7478e8842b8b9a4ebd96f64af3d139f4139ecb3c`.
+
+**Scope.** One volatile local checkpoint within the same run. There is no replay and no raw input recording.
+
+**Core-level checks.**
+- A probe that assembles a program through the genuine core and adapter verified F8, F6 and F4. After the active bank is restored, the real CPU writes `$42`. It would write `$BD` if the startup bank were used.
+- Direct core test, 2K cartridge: frame and RAM restore.
+- 4K Board proof from the previous wave: the next frames run, PCM is nonzero, and a real WSYNC halt was observed.
+
+**Limits.**
+- ~~Browser room verification is pending. No Chrome, flat-IDE, touch or device result exists for this checkpoint.~~ Superseded by the browser verification block below, for the scope stated there.
+- Not deployed. No release, deploy or video is made or implied.
+- The debugger is not introduced on non-4K boards. It remains limited to unbanked 4K (§1b).
+- ~~Atari 2600 runtime save slot stays outstanding until the room flow is verified.~~ Superseded below for the scope stated there.
+
+**Browser verification (added later).** Results below were supplied by the people who ran them and are recorded as reported. This edit did not rerun them.
+
+*Room flow, actual browser.* In the actual room at desktop 1440 px and at 390 px touch emulation: Atari 2600 was selected, the original 4 KiB "Signal Garden" was built, then paused, saved, resumed, paused again and restored. Stop cleared the slot. The editor source was unchanged. No external requests and no page errors were observed.
+
+*Worker and Canvas adapter, separate run.* A real browser Worker and Canvas adapter ran original homebrew-compatible fixtures for each of 2K, 4K, F8, F6 and F4, in both viewports.
+- Joystick input visibly changed a frame.
+- The first restore and a repeated restore painted the exact saved pixels and frame counter.
+- The session stayed paused throughout.
+- Stop invalidated the handle.
+
+*Bank resumption, separate coverage.* Non-startup bank resumption for F8, F6 and F4 was tested independently in the native Board and in the core, by an actual guest RAM write. It is not part of the browser Worker run above.
+
+*Boundaries.*
+- 390 px runs are viewport and touch emulation, not a physical phone. No physical device claim.
+- No remote run, release or deploy.
+- The banked debugger remains unsupported. The debugger stays limited to unbanked 4K.
+- This does not establish full seven-machine parity. Other outstanding items are unchanged.
+- No claim is made about later browser performance. The earlier 0.3 ms direct core result is a core measurement and is not a prediction for the browser.

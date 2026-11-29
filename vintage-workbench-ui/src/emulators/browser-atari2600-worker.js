@@ -1,15 +1,49 @@
 // No timers or animation loop live here. The owning adapter sends bounded work
 // and terminates this disposable Worker if the core hangs or the user stops.
+//
+// Play State (private, optional): when the core reports playStateSupported, `ready`
+// repeats it. `capturePlayState {id, generation, address}` calls the core, keeps the
+// opaque core handle in a single slot here and replies `playStateCaptured` with only
+// a fresh numeric token, frames, scanlines and the exact pixels. `restorePlayState
+// {id, generation, address, token}` restores only the slot whose token matches. 4k
+// replies include a fresh inspectDebug sample for `address`. No PCM is returned.
+// Failures reply `playStateError`; a failed capture also drops the slot.
 import {createAtari2600Core} from './atari2600-core.mjs';
 let core = null;
+let playSlot = null, playToken = 0;
+function playState(message, restore) {
+  const base = {id: message.id, generation: message.generation};
+  try {
+    if (!core) throw new Error('Atari 2600 cartridge has not been loaded.');
+    if (core.playStateSupported !== true) throw new Error('This Atari 2600 core does not support play state.');
+    let result, token;
+    if (restore) {
+      if (!playSlot || message.token !== playSlot.token) throw new Error('Atari 2600 play state token is not the saved state.');
+      result = core.restorePlayState(playSlot.handle); token = playSlot.token;
+    } else {
+      playSlot = null;
+      result = core.capturePlayState(); token = ++playToken;
+      playSlot = {token, handle: result.handle};
+    }
+    const rgba = result.rgba instanceof Uint8ClampedArray ? result.rgba.slice() : result.rgba;
+    const debug = core.debugSupported ? {...core.inspectDebug(message.address ?? 0x80), reason: 'inspect'} : undefined;
+    self.postMessage({type: restore ? 'playStateRestored' : 'playStateCaptured', ...base, token, frames: result.frames,
+      scanlines: result.scanlines, rgba, playStateSupported: true, ...(debug ? {debug} : {})}, rgba instanceof Uint8ClampedArray ? [rgba.buffer] : []);
+  } catch (error) {
+    if (!restore) playSlot = null;
+    self.postMessage({type: 'playStateError', ...base, error: String(error.message || error).slice(0, 300)});
+  }
+}
 self.onmessage = event => {
   const message = event.data;
   try {
     if (!message || typeof message !== 'object') throw new Error('Invalid Atari 2600 worker message.');
     if (message.type === 'load') {
-      core?.dispose(); core = null;
+      core?.dispose(); core = null; playSlot = null;
       core = createAtari2600Core(message.program, {board:message.board}, {audio:message.audio === true});
-      self.postMessage({type: 'ready', debugSupported: core.debugSupported, ...(core.audioSupported ? {audioSupported:true, audioSampleRate:core.audioSampleRate} : {})});
+      self.postMessage({type: 'ready', debugSupported: core.debugSupported, ...(core.playStateSupported !== undefined ? {playStateSupported: core.playStateSupported === true} : {}), ...(core.audioSupported ? {audioSupported:true, audioSampleRate:core.audioSampleRate} : {})});
+    } else if (message.type === 'capturePlayState' || message.type === 'restorePlayState') {
+      playState(message, message.type === 'restorePlayState');
     } else if (message.type === 'frame') {
       if (!core) throw new Error('Atari 2600 cartridge has not been loaded.');
       if (core.debugSupported) core.setDebugBreakpoints(message.breakpoints || []);
@@ -39,7 +73,7 @@ self.onmessage = event => {
       core?.releaseKeys();
     } else throw new Error('Unknown Atari 2600 worker command.');
   } catch (error) {
-    core?.dispose(); core = null;
+    core?.dispose(); core = null; playSlot = null;
     self.postMessage({type: 'error', error: String(error.message || error).slice(0, 1000)});
   }
 };

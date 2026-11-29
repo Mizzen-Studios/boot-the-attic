@@ -50,3 +50,64 @@ The original Javatari checkpoint remains in the original checkout and in local G
 ## CPU-only Atari 800 lane
 
 `cpu-entry.ts`, `cpu.mjs` and `cpu-build-inputs.json` add a separate CPU-only build from the same unchanged pinned MIT source. Rebuild with `native/atari800/build-core.mjs`; it verifies the existing source provenance and requires esbuild 0.28.2. This output has no TIA, RIOT, RNG or Event dependency. The workbench’s original focused ANTIC/GTIA/PIA implementation is separate from this upstream CPU. See BROWSER-ATARI800.md for strict hardware, licence and verification limits.
+
+## Atari 2600 checkpoint overlay build (added 2026-11-29)
+
+This section adds notes only. The provenance records and the "byte-for-byte unchanged" statement above are historical and remain as written.
+
+### Commands
+
+Run from `vintage-workbench-ui`. Set `ESBUILD_MODULE` to an installed esbuild 0.28.2 if you build offline. The build refuses any other esbuild version.
+
+```
+node native/atari2600/build-core.mjs
+node native/atari2600/build-core.mjs --checkpoint-overlay
+```
+
+- **Baseline (no option).** Builds as before. A `native/atari2600/checkpoint-overlay.patch` file beside the script is ignored.
+- **`--checkpoint-overlay`.** Applies the fixed, tracked `native/atari2600/checkpoint-overlay.patch`. The file must exist. The patch is a context patch over an allowlist of 16 vendored TypeScript files: StateMachineCpu, Board, Bus, Pia, KeypadsReader, Ball, DelayQueue, FrameManager, LatchedInput, Missile, PCMAudio, PCMChannel, PaddleReader, Player, Playfield and Tia.
+- Both modes write `src/vendor/6502ts/hardware.mjs` and `build-inputs.json`. The last build run decides which output is on disk. Run the baseline command to restore the baseline output.
+
+### How the overlay stays contained
+
+- The manifest check of every pinned file runs first, and the verified bytes are the bytes staged. The upstream pinned files in `src/vendor/6502ts` are not written and stay unchanged.
+- The script parses the patch strictly before use. It accepts only plain text modifications to allowlisted paths, once each. It rejects renames, copies, creations, deletions, mode changes, binary patches and unrecognised lines.
+- Only the 16 allowlisted files are copied to a fresh temporary directory, and `git apply` modifies the copies there. The script runs git without a shell, with global configuration disabled and repository discovery blocked.
+- An esbuild plugin supplies the patched text under each original path, so metafile paths match the baseline. esbuild 0.28.2 compiles it like any other source.
+- The temporary directory is removed in `finally` after its location is checked.
+
+### Recorded hashes
+
+These values were supplied from the build and probe runs and are recorded as reported. This edit did not rerun them.
+
+| Item | SHA-256 |
+|---|---|
+| `checkpoint-overlay.patch` | `ad46cc4171c896f00d3b74552828bfcf14b5154da777240f22ae47e096cb893c` |
+| Overlay `hardware.mjs` (hardware) | `22eef0dcddf00f010d8d3b80eb3a64a540e3a87c412aff5f9991c396c343a431`, reproduced twice |
+| Baseline `hardware.mjs`, unchanged | `da261822f4b21181b0c05f5e7478e8842b8b9a4ebd96f64af3d139f4139ecb3c` |
+
+### Scope of the checkpoint
+
+- One volatile, local, same-run checkpoint. There is no replay and no raw input recording. It is not an exported or imported save.
+- The patch adds no host API. The overlay build adds no network, terminal or filesystem endpoint to the browser runtime.
+
+### Verification recorded
+
+- **Assembly probe with the genuine core and adapter:** F8, F6 and F4 were all verified. After the active bank is restored, the real CPU writes `$42`. It would write `$BD` if the startup bank were used instead.
+- **Direct core, 2K cartridge:** frame and RAM restore.
+- **4K Board proof, from the previous wave:** the next frames run, PCM is nonzero, and a real WSYNC halt was observed.
+
+### Not claimed
+
+- ~~Browser room verification is pending. None of the above was run in the room in a browser.~~ Superseded by "Browser verification" below.
+- Nothing is deployed or released.
+- The debugger is not claimed for non-4K boards. It stays limited to unbanked 4K.
+
+### Browser verification (added later)
+
+Supplied by the people who ran it and recorded as reported. This edit did not rerun it.
+
+- **Room flow:** in the actual room at desktop 1440 px and 390 px touch emulation, Atari 2600 was selected and the original 4 KiB Signal Garden built, paused, saved, resumed, paused and restored. Stop cleared the slot. Source was unchanged, with no external requests and no page errors.
+- **Worker and Canvas adapter:** a real browser Worker and Canvas adapter ran original homebrew-compatible fixtures for 2K, 4K, F8, F6 and F4 in both viewports. Joystick input visibly changed a frame. First and repeated restore painted the exact saved pixels and frame counter while paused throughout. Stop invalidated the handle.
+- **Bank resumption:** F8, F6 and F4 non-startup bank resumption was tested separately in the native Board and core with an actual guest RAM write.
+- **Boundaries:** not a physical phone. No remote run, release or deploy. Banked debugger still unsupported. No full seven-machine parity claim. No browser performance promise is made from the earlier 0.3 ms direct core result.

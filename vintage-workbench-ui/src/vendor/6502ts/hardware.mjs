@@ -329,6 +329,7 @@ var Bus = class _Bus {
     this._cartridge = null;
     this._lastDataBusValue = 0;
     this._lastAddressBusValue = 0;
+    this._latestCheckpoint = null;
   }
   setTia(tia) {
     tia.trap.addHandler(
@@ -415,6 +416,31 @@ var Bus = class _Bus {
   getLastAddresBusValue() {
     return this._lastAddressBusValue;
   }
+  /**
+   * Capture the last address/data bus values in memory. Returns a frozen opaque
+   * handle; only the most recent handle from this instance can be restored.
+   */
+  captureCheckpoint() {
+    const handle = Object.freeze(/* @__PURE__ */ Object.create(null));
+    checkpointStates.set(handle, {
+      lastDataBusValue: this._lastDataBusValue,
+      lastAddressBusValue: this._lastAddressBusValue
+    });
+    this._latestCheckpoint = handle;
+    return handle;
+  }
+  /**
+   * Restore state captured by captureCheckpoint(). Writes the original fields only:
+   * no bus read/write, transition event, trap or callback is triggered.
+   */
+  restoreCheckpoint(handle) {
+    const state = handle !== null && typeof handle === "object" ? checkpointStates.get(handle) : void 0;
+    if (!state || handle !== this._latestCheckpoint) {
+      throw new Error("Bus: invalid or stale checkpoint handle");
+    }
+    this._lastDataBusValue = state.lastDataBusValue;
+    this._lastAddressBusValue = state.lastAddressBusValue;
+  }
   triggerTrap(reason, message) {
     if (this.event.trap.hasHandlers) {
       this.event.trap.dispatch(new _Bus.TrapPayload(reason, this, message));
@@ -423,6 +449,7 @@ var Bus = class _Bus {
     }
   }
 };
+var checkpointStates = /* @__PURE__ */ new WeakMap();
 ((Bus2) => {
   let TrapReason;
   ((TrapReason2) => {
@@ -2386,7 +2413,7 @@ var Compiler = class {
 var Compiler_default = Compiler;
 
 // src/vendor/6502ts/upstream/src/machine/cpu/StateMachineCpu.ts
-var StateMachineCpu = class {
+var StateMachineCpu = class _StateMachineCpu {
   constructor(_bus, _rng) {
     this._bus = _bus;
     this._rng = _rng;
@@ -2398,6 +2425,7 @@ var StateMachineCpu = class {
     this._halt = false;
     this._pollInterruptsAfterLastInstruction = false;
     this._lastInstructionPointer = 0;
+    this._fetchCheckpoint = null;
     this._operations = new Array(255);
     this._opBoot = boot(this.state);
     this._opIrq = irq(this.state);
@@ -2488,6 +2516,57 @@ var StateMachineCpu = class {
     }
     return this;
   }
+  canCaptureFetchCheckpoint() {
+    return this.executionState === CpuInterface.ExecutionState.fetch && this._lastResult === null;
+  }
+  captureFetchCheckpoint() {
+    if (!this.canCaptureFetchCheckpoint()) {
+      throw new Error("fetch checkpoint requires the CPU to be at an instruction fetch boundary");
+    }
+    const handle = new _StateMachineCpu.FetchCheckpoint();
+    if (!Object.isFrozen(handle)) {
+      Object.freeze(handle);
+    }
+    this._fetchCheckpoint = {
+      handle,
+      a: this.state.a,
+      x: this.state.x,
+      y: this.state.y,
+      s: this.state.s,
+      p: this.state.p,
+      flags: this.state.flags,
+      irq: this.state.irq,
+      nmi: this.state.nmi,
+      interruptPending: this._interruptPending,
+      nmiPending: this._nmiPending,
+      halt: this._halt,
+      lastInstructionPointer: this._lastInstructionPointer,
+      pollInterruptsAfterLastInstruction: this._pollInterruptsAfterLastInstruction
+    };
+    return handle;
+  }
+  restoreFetchCheckpoint(handle) {
+    const slot = this._fetchCheckpoint;
+    if (!slot || slot.handle !== handle) {
+      throw new Error("fetch checkpoint handle is not the latest checkpoint of this CPU");
+    }
+    this.state.a = slot.a;
+    this.state.x = slot.x;
+    this.state.y = slot.y;
+    this.state.s = slot.s;
+    this.state.p = slot.p;
+    this.state.flags = slot.flags;
+    this.state.irq = slot.irq;
+    this.state.nmi = slot.nmi;
+    this._interruptPending = slot.interruptPending;
+    this._nmiPending = slot.nmiPending;
+    this._halt = slot.halt;
+    this._lastInstructionPointer = slot.lastInstructionPointer;
+    this._pollInterruptsAfterLastInstruction = slot.pollInterruptsAfterLastInstruction;
+    this._lastResult = null;
+    this.executionState = CpuInterface.ExecutionState.fetch;
+    return this;
+  }
   _fetch() {
     if (this._pollInterruptsAfterLastInstruction) {
       this._pollInterrupts();
@@ -2527,6 +2606,11 @@ var StateMachineCpu = class {
     }
   }
 };
+((StateMachineCpu2) => {
+  class FetchCheckpoint {
+  }
+  StateMachineCpu2.FetchCheckpoint = FetchCheckpoint;
+})(StateMachineCpu || (StateMachineCpu = {}));
 var StateMachineCpu_default = StateMachineCpu;
 
 // src/vendor/6502ts/upstream/src/machine/cpu/ops.ts
@@ -3599,6 +3683,7 @@ var Pia = class _Pia {
     this._interruptFlag = 0;
     this._timerWrapped = false;
     this._flagSetDuringThisCycle = false;
+    this._latestCheckpoint = null;
     this.reset();
   }
   reset() {
@@ -3655,6 +3740,42 @@ var Pia = class _Pia {
   setBus(bus) {
     this._bus = bus;
     return this;
+  }
+  /**
+   * Capture RIOT RAM, timer and interrupt latch state in memory. Returns a frozen
+   * opaque handle; the data is held privately and is not reachable through it.
+   * Only the most recent handle captured from this instance can be restored.
+   */
+  captureCheckpoint() {
+    const handle = Object.freeze(/* @__PURE__ */ Object.create(null));
+    checkpointStates2.set(handle, {
+      ram: this.ram.slice(),
+      timerValue: this._timerValue,
+      subTimer: this._subTimer,
+      timerDivide: this._timerDivide,
+      interruptFlag: this._interruptFlag,
+      timerWrapped: this._timerWrapped,
+      flagSetDuringThisCycle: this._flagSetDuringThisCycle
+    });
+    this._latestCheckpoint = handle;
+    return handle;
+  }
+  /**
+   * Restore state captured by captureCheckpoint(). Writes the original fields only:
+   * no reset, bus access, event dispatch, callback or timer cycle is performed.
+   */
+  restoreCheckpoint(handle) {
+    const state = handle !== null && typeof handle === "object" ? checkpointStates2.get(handle) : void 0;
+    if (!state || handle !== this._latestCheckpoint) {
+      throw new Error("Pia: invalid or stale checkpoint handle");
+    }
+    this.ram.set(state.ram);
+    this._timerValue = state.timerValue;
+    this._subTimer = state.subTimer;
+    this._timerDivide = state.timerDivide;
+    this._interruptFlag = state.interruptFlag;
+    this._timerWrapped = state.timerWrapped;
+    this._flagSetDuringThisCycle = state.flagSetDuringThisCycle;
   }
   _writeIo(address, value) {
     switch (address) {
@@ -3726,6 +3847,7 @@ var Pia = class _Pia {
     }
   }
 };
+var checkpointStates2 = /* @__PURE__ */ new WeakMap();
 ((Pia2) => {
   let Registers;
   ((Registers2) => {
@@ -3969,6 +4091,9 @@ var WaveformAudio = class {
 };
 
 // src/vendor/6502ts/upstream/src/machine/stella/tia/PCMChannel.ts
+var PCMChannelCheckpoint = class {
+};
+var channelCheckpoints = /* @__PURE__ */ new WeakMap();
 var PCMChannel = class {
   constructor() {
     this._audv = 0;
@@ -3981,7 +4106,46 @@ var PCMChannel = class {
     this._divCounter = 0;
     this._noiseCounter = 0;
     this._pulseCounter = 0;
+    this._latestCheckpoint = null;
     this.reset();
+  }
+  captureCheckpoint() {
+    const handle = Object.freeze(new PCMChannelCheckpoint());
+    channelCheckpoints.set(handle, {
+      owner: this,
+      audv: this._audv,
+      audc: this._audc,
+      audf: this._audf,
+      clkEnable: this._clkEnable,
+      noiseFeedback: this._noiseFeedback,
+      noiseCounterBit4: this._noiseCounterBit4,
+      pulseCounterHold: this._pulseCounterHold,
+      divCounter: this._divCounter,
+      noiseCounter: this._noiseCounter,
+      pulseCounter: this._pulseCounter
+    });
+    this._latestCheckpoint = handle;
+    return handle;
+  }
+  // Returns true if the handle is the latest checkpoint of this very instance.
+  isRestorableCheckpoint(handle) {
+    return handle instanceof PCMChannelCheckpoint && handle === this._latestCheckpoint && channelCheckpoints.get(handle)?.owner === this;
+  }
+  restoreCheckpoint(handle) {
+    if (!this.isRestorableCheckpoint(handle)) {
+      throw new Error("PCMChannel: invalid or stale checkpoint");
+    }
+    const s = channelCheckpoints.get(handle);
+    this._audv = s.audv;
+    this._audc = s.audc;
+    this._audf = s.audf;
+    this._clkEnable = s.clkEnable;
+    this._noiseFeedback = s.noiseFeedback;
+    this._noiseCounterBit4 = s.noiseCounterBit4;
+    this._pulseCounterHold = s.pulseCounterHold;
+    this._divCounter = s.divCounter;
+    this._noiseCounter = s.noiseCounter;
+    this._pulseCounter = s.pulseCounter;
   }
   reset() {
     this._audc = this._audf = this._audv = 0;
@@ -4076,6 +4240,9 @@ var __init2;
     mixingTable[vol] = vol / VOL_MAX * (R_MAX + R * VOL_MAX) / (R_MAX + R * vol);
   }
 })(__init2 || (__init2 = {}));
+var PCMAudioCheckpoint = class {
+};
+var pcmCheckpoints = /* @__PURE__ */ new WeakMap();
 var PCMAudio = class {
   constructor(_config) {
     this._config = _config;
@@ -4088,6 +4255,7 @@ var PCMAudio = class {
     this._isActive = false;
     this._channel0 = new PCMChannel();
     this._channel1 = new PCMChannel();
+    this._latestCheckpoint = null;
     this._sampleRate = (this._config.tvMode === Config.TvMode.ntsc ? 60 * 262 : 50 * 312) * 2;
     this._frameSize = (this._config.tvMode === Config.TvMode.ntsc ? 262 : 312) * 4;
     this.reset();
@@ -4151,6 +4319,68 @@ var PCMAudio = class {
   getFrameSize() {
     return this._frameSize;
   }
+  // Captures the complete PCM state of this instance. Only the latest handle remains
+  // restorable. The handle is opaque and cannot be serialized or built externally.
+  captureCheckpoint() {
+    const buffer = this._currentOutputBuffer;
+    const index = this._bufferIndex;
+    let samples = null;
+    let bufferLength = -1;
+    if (buffer) {
+      const content = buffer.getContent();
+      bufferLength = buffer.getLength();
+      samples = new Float32Array(index);
+      for (let i = 0; i < index; i++) {
+        samples[i] = content[i];
+      }
+    }
+    const handle = Object.freeze(new PCMAudioCheckpoint());
+    pcmCheckpoints.set(handle, {
+      owner: this,
+      counter: this._counter,
+      bufferIndex: index,
+      isActive: this._isActive,
+      bufferLength,
+      samples,
+      channel0: this._channel0.captureCheckpoint(),
+      channel1: this._channel1.captureCheckpoint()
+    });
+    this._latestCheckpoint = handle;
+    return handle;
+  }
+  // Restores a checkpoint captured by this same instance. Does not dispatch events,
+  // does not emit audio, and leaves factory, subscribers and identity untouched.
+  // All validation and any buffer allocation happen before state is modified.
+  restoreCheckpoint(handle) {
+    if (!(handle instanceof PCMAudioCheckpoint) || handle !== this._latestCheckpoint) {
+      throw new Error("PCMAudio: invalid or stale checkpoint");
+    }
+    const s = pcmCheckpoints.get(handle);
+    if (!s || s.owner !== this || !this._channel0.isRestorableCheckpoint(s.channel0) || !this._channel1.isRestorableCheckpoint(s.channel1)) {
+      throw new Error("PCMAudio: invalid or stale checkpoint");
+    }
+    let target = this._currentOutputBuffer;
+    if (s.samples) {
+      if (!target || target.getLength() !== s.bufferLength) {
+        target = this._bufferFactory ? this._bufferFactory() : null;
+      }
+      if (!target || target.getLength() !== s.bufferLength || s.bufferIndex !== s.samples.length || s.samples.length > s.bufferLength || target.getContent().length < s.samples.length) {
+        throw new Error("PCMAudio: cannot restore checkpoint, no compatible output buffer");
+      }
+    }
+    if (s.samples) {
+      const content = target.getContent();
+      for (let i = 0; i < s.samples.length; i++) {
+        content[i] = s.samples[i];
+      }
+      this._currentOutputBuffer = target;
+    }
+    this._bufferIndex = s.bufferIndex;
+    this._counter = s.counter;
+    this._isActive = s.isActive;
+    this._channel0.restoreCheckpoint(s.channel0);
+    this._channel1.restoreCheckpoint(s.channel1);
+  }
   setFrameBufferFactory(factory) {
     this._bufferFactory = factory;
     if (!this._currentOutputBuffer && factory) {
@@ -4205,6 +4435,25 @@ decodes4[60] = 1;
 decodes6[28] = decodes6[60] = 1;
 
 // src/vendor/6502ts/upstream/src/machine/stella/tia/Missile.ts
+var MissileCheckpoint = class {
+  constructor(owner, color, collision, enabled, enam, resmp, hmmClocks, counter, moving, width, effectiveWidth, lastMovementTick, rendering, renderCounter, decodes) {
+    this.owner = owner;
+    this.color = color;
+    this.collision = collision;
+    this.enabled = enabled;
+    this.enam = enam;
+    this.resmp = resmp;
+    this.hmmClocks = hmmClocks;
+    this.counter = counter;
+    this.moving = moving;
+    this.width = width;
+    this.effectiveWidth = effectiveWidth;
+    this.lastMovementTick = lastMovementTick;
+    this.rendering = rendering;
+    this.renderCounter = renderCounter;
+    this.decodes = decodes;
+  }
+};
 var Missile = class {
   constructor(_collisionMask, _flushLineCache) {
     this._collisionMask = _collisionMask;
@@ -4223,6 +4472,7 @@ var Missile = class {
     this._rendering = false;
     this._renderCounter = -4 /* renderCounterOffset */;
     this._widths = new Uint8Array([1, 2, 4, 8]);
+    this._latestCheckpoint = null;
     this.reset();
   }
   reset() {
@@ -4351,9 +4601,69 @@ var Missile = class {
     }
     this.color = color;
   }
+  captureCheckpoint() {
+    const checkpoint = new MissileCheckpoint(
+      this,
+      this.color,
+      this.collision,
+      this._enabled,
+      this._enam,
+      this._resmp,
+      this._hmmClocks,
+      this._counter,
+      this._moving,
+      this._width,
+      this._effectiveWidth,
+      this._lastMovementTick,
+      this._rendering,
+      this._renderCounter,
+      this._decodes
+    );
+    this._latestCheckpoint = checkpoint;
+    return checkpoint;
+  }
+  restoreCheckpoint(handle) {
+    if (!(handle instanceof MissileCheckpoint) || handle.owner !== this || handle !== this._latestCheckpoint) {
+      throw new Error("Missile: checkpoint is invalid, foreign or superseded");
+    }
+    const checkpoint = handle;
+    this.color = checkpoint.color;
+    this.collision = checkpoint.collision;
+    this._enabled = checkpoint.enabled;
+    this._enam = checkpoint.enam;
+    this._resmp = checkpoint.resmp;
+    this._hmmClocks = checkpoint.hmmClocks;
+    this._counter = checkpoint.counter;
+    this._moving = checkpoint.moving;
+    this._width = checkpoint.width;
+    this._effectiveWidth = checkpoint.effectiveWidth;
+    this._lastMovementTick = checkpoint.lastMovementTick;
+    this._rendering = checkpoint.rendering;
+    this._renderCounter = checkpoint.renderCounter;
+    this._decodes = checkpoint.decodes;
+  }
 };
 
 // src/vendor/6502ts/upstream/src/machine/stella/tia/Playfield.ts
+var PlayfieldCheckpoint = class {
+  constructor(owner, collision, colorLeft, colorRight, color, colorP0, colorP1, colorMode, pattern, refp, reflected, pf0, pf1, pf2, x) {
+    this.owner = owner;
+    this.collision = collision;
+    this.colorLeft = colorLeft;
+    this.colorRight = colorRight;
+    this.color = color;
+    this.colorP0 = colorP0;
+    this.colorP1 = colorP1;
+    this.colorMode = colorMode;
+    this.pattern = pattern;
+    this.refp = refp;
+    this.reflected = reflected;
+    this.pf0 = pf0;
+    this.pf1 = pf1;
+    this.pf2 = pf2;
+    this.x = x;
+  }
+};
 var Playfield = class {
   constructor(_collisionMask, _flushLineCache) {
     this._collisionMask = _collisionMask;
@@ -4372,6 +4682,7 @@ var Playfield = class {
     this._pf1 = 0;
     this._pf2 = 0;
     this._x = 0;
+    this._latestCheckpoint = null;
     this.reset();
   }
   reset() {
@@ -4468,6 +4779,47 @@ var Playfield = class {
     }
     return colorIn;
   }
+  captureCheckpoint() {
+    const checkpoint = new PlayfieldCheckpoint(
+      this,
+      this.collision,
+      this._colorLeft,
+      this._colorRight,
+      this._color,
+      this._colorP0,
+      this._colorP1,
+      this._colorMode,
+      this._pattern,
+      this._refp,
+      this._reflected,
+      this._pf0,
+      this._pf1,
+      this._pf2,
+      this._x
+    );
+    this._latestCheckpoint = checkpoint;
+    return checkpoint;
+  }
+  restoreCheckpoint(handle) {
+    if (!(handle instanceof PlayfieldCheckpoint) || handle.owner !== this || handle !== this._latestCheckpoint) {
+      throw new Error("Playfield: checkpoint is invalid, foreign or superseded");
+    }
+    const checkpoint = handle;
+    this.collision = checkpoint.collision;
+    this._colorLeft = checkpoint.colorLeft;
+    this._colorRight = checkpoint.colorRight;
+    this._color = checkpoint.color;
+    this._colorP0 = checkpoint.colorP0;
+    this._colorP1 = checkpoint.colorP1;
+    this._colorMode = checkpoint.colorMode;
+    this._pattern = checkpoint.pattern;
+    this._refp = checkpoint.refp;
+    this._reflected = checkpoint.reflected;
+    this._pf0 = checkpoint.pf0;
+    this._pf1 = checkpoint.pf1;
+    this._pf2 = checkpoint.pf2;
+    this._x = checkpoint.x;
+  }
   _applyColors() {
     switch (this._colorMode) {
       case 0 /* normal */:
@@ -4482,6 +4834,29 @@ var Playfield = class {
 };
 
 // src/vendor/6502ts/upstream/src/machine/stella/tia/Player.ts
+var PlayerCheckpoint = class {
+  constructor(owner, color, collision, hmmClocks, counter, moving, divider, dividerPending, dividerChangeCounter, sampleCounter, rendering, renderCounter, renderCounterTripPoint, decodes, patternNew, patternOld, pattern, reflected, delaying) {
+    this.owner = owner;
+    this.color = color;
+    this.collision = collision;
+    this.hmmClocks = hmmClocks;
+    this.counter = counter;
+    this.moving = moving;
+    this.divider = divider;
+    this.dividerPending = dividerPending;
+    this.dividerChangeCounter = dividerChangeCounter;
+    this.sampleCounter = sampleCounter;
+    this.rendering = rendering;
+    this.renderCounter = renderCounter;
+    this.renderCounterTripPoint = renderCounterTripPoint;
+    this.decodes = decodes;
+    this.patternNew = patternNew;
+    this.patternOld = patternOld;
+    this.pattern = pattern;
+    this.reflected = reflected;
+    this.delaying = delaying;
+  }
+};
 var Player = class {
   constructor(_collisionMask, _flushLineCache) {
     this._collisionMask = _collisionMask;
@@ -4503,6 +4878,7 @@ var Player = class {
     this._pattern = 0;
     this._reflected = false;
     this._delaying = false;
+    this._latestCheckpoint = null;
     this.reset();
   }
   reset() {
@@ -4699,6 +5075,55 @@ var Player = class {
     }
     this.color = color;
   }
+  captureCheckpoint() {
+    const checkpoint = new PlayerCheckpoint(
+      this,
+      this.color,
+      this.collision,
+      this._hmmClocks,
+      this._counter,
+      this._moving,
+      this._divider,
+      this._dividerPending,
+      this._dividerChangeCounter,
+      this._sampleCounter,
+      this._rendering,
+      this._renderCounter,
+      this._renderCounterTripPoint,
+      this._decodes,
+      this._patternNew,
+      this._patternOld,
+      this._pattern,
+      this._reflected,
+      this._delaying
+    );
+    this._latestCheckpoint = checkpoint;
+    return checkpoint;
+  }
+  restoreCheckpoint(handle) {
+    if (!(handle instanceof PlayerCheckpoint) || handle.owner !== this || handle !== this._latestCheckpoint) {
+      throw new Error("Player: checkpoint is invalid, foreign or superseded");
+    }
+    const checkpoint = handle;
+    this.color = checkpoint.color;
+    this.collision = checkpoint.collision;
+    this._hmmClocks = checkpoint.hmmClocks;
+    this._counter = checkpoint.counter;
+    this._moving = checkpoint.moving;
+    this._divider = checkpoint.divider;
+    this._dividerPending = checkpoint.dividerPending;
+    this._dividerChangeCounter = checkpoint.dividerChangeCounter;
+    this._sampleCounter = checkpoint.sampleCounter;
+    this._rendering = checkpoint.rendering;
+    this._renderCounter = checkpoint.renderCounter;
+    this._renderCounterTripPoint = checkpoint.renderCounterTripPoint;
+    this._decodes = checkpoint.decodes;
+    this._patternNew = checkpoint.patternNew;
+    this._patternOld = checkpoint.patternOld;
+    this._pattern = checkpoint.pattern;
+    this._reflected = checkpoint.reflected;
+    this._delaying = checkpoint.delaying;
+  }
   _updatePattern() {
     this._pattern = this._delaying ? this._patternOld : this._patternNew;
     if (!this._reflected) {
@@ -4712,6 +5137,25 @@ var Player = class {
 };
 
 // src/vendor/6502ts/upstream/src/machine/stella/tia/Ball.ts
+var BallCheckpoint = class {
+  constructor(owner, color, collision, enabledOld, enabledNew, enabled, hmmClocks, counter, moving, width, effectiveWidth, lastMovementTick, rendering, renderCounter, delaying) {
+    this.owner = owner;
+    this.color = color;
+    this.collision = collision;
+    this.enabledOld = enabledOld;
+    this.enabledNew = enabledNew;
+    this.enabled = enabled;
+    this.hmmClocks = hmmClocks;
+    this.counter = counter;
+    this.moving = moving;
+    this.width = width;
+    this.effectiveWidth = effectiveWidth;
+    this.lastMovementTick = lastMovementTick;
+    this.rendering = rendering;
+    this.renderCounter = renderCounter;
+    this.delaying = delaying;
+  }
+};
 var Ball = class {
   constructor(_collisionMask, _flushLineCache) {
     this._collisionMask = _collisionMask;
@@ -4731,6 +5175,7 @@ var Ball = class {
     this._renderCounter = -4 /* renderCounterOffset */;
     this._widths = new Uint8Array([1, 2, 4, 8]);
     this._delaying = false;
+    this._latestCheckpoint = null;
     this.reset();
   }
   reset() {
@@ -4838,6 +5283,47 @@ var Ball = class {
     }
     this.color = color;
   }
+  captureCheckpoint() {
+    const checkpoint = new BallCheckpoint(
+      this,
+      this.color,
+      this.collision,
+      this._enabledOld,
+      this._enabledNew,
+      this._enabled,
+      this._hmmClocks,
+      this._counter,
+      this._moving,
+      this._width,
+      this._effectiveWidth,
+      this._lastMovementTick,
+      this._rendering,
+      this._renderCounter,
+      this._delaying
+    );
+    this._latestCheckpoint = checkpoint;
+    return checkpoint;
+  }
+  restoreCheckpoint(handle) {
+    if (!(handle instanceof BallCheckpoint) || handle.owner !== this || handle !== this._latestCheckpoint) {
+      throw new Error("Ball: checkpoint is invalid, foreign or superseded");
+    }
+    const checkpoint = handle;
+    this.color = checkpoint.color;
+    this.collision = checkpoint.collision;
+    this._enabledOld = checkpoint.enabledOld;
+    this._enabledNew = checkpoint.enabledNew;
+    this._enabled = checkpoint.enabled;
+    this._hmmClocks = checkpoint.hmmClocks;
+    this._counter = checkpoint.counter;
+    this._moving = checkpoint.moving;
+    this._width = checkpoint.width;
+    this._effectiveWidth = checkpoint.effectiveWidth;
+    this._lastMovementTick = checkpoint.lastMovementTick;
+    this._rendering = checkpoint.rendering;
+    this._renderCounter = checkpoint.renderCounter;
+    this._delaying = checkpoint.delaying;
+  }
   _updateEnabled() {
     this._enabled = this._delaying ? this._enabledOld : this._enabledNew;
   }
@@ -4849,6 +5335,7 @@ var LatchedInput = class {
     this._switch = _switch;
     this._modeLatched = false;
     this._latchedValue = 0;
+    this._latestCheckpoint = null;
     this.reset();
   }
   reset() {
@@ -4871,6 +5358,25 @@ var LatchedInput = class {
     }
     return value;
   }
+  captureCheckpoint() {
+    const handle = new LatchedInputCheckpoint(this, this._modeLatched, this._latchedValue);
+    this._latestCheckpoint = handle;
+    return handle;
+  }
+  restoreCheckpoint(handle) {
+    if (!(handle instanceof LatchedInputCheckpoint) || handle !== this._latestCheckpoint || handle.owner !== this) {
+      throw new Error("LatchedInput: invalid or stale checkpoint");
+    }
+    this._modeLatched = handle.modeLatched;
+    this._latchedValue = handle.latchedValue;
+  }
+};
+var LatchedInputCheckpoint = class {
+  constructor(owner, modeLatched, latchedValue) {
+    this.owner = owner;
+    this.modeLatched = modeLatched;
+    this.latchedValue = latchedValue;
+  }
 };
 
 // src/vendor/6502ts/upstream/src/machine/stella/tia/PaddleReader.ts
@@ -4887,6 +5393,7 @@ var PaddleReader = class {
     this._dumped = false;
     this._value = 0.5;
     this._timestamp = 0;
+    this._latestCheckpoint = null;
     this._cpuTimeProvider = null;
     this._uThresh = U * (1 - Math.exp(-LINES_FULL * 228 / clockFreq / (RPOT + R0) / C));
     this._paddle.valueChanged.addHandler((value) => {
@@ -4928,6 +5435,35 @@ var PaddleReader = class {
     this._u = U * (1 - (1 - this._u / U) * Math.exp(-(timestamp - this._timestamp) / (this._value * RPOT + R0) / C));
     this._timestamp = timestamp;
   }
+  captureCheckpoint() {
+    const handle = new PaddleReaderCheckpoint(
+      this,
+      this._u,
+      this._dumped,
+      this._value,
+      this._timestamp
+    );
+    this._latestCheckpoint = handle;
+    return handle;
+  }
+  restoreCheckpoint(handle) {
+    if (!(handle instanceof PaddleReaderCheckpoint) || handle !== this._latestCheckpoint || handle.owner !== this) {
+      throw new Error("PaddleReader: invalid or stale checkpoint");
+    }
+    this._u = handle.u;
+    this._dumped = handle.dumped;
+    this._value = handle.value;
+    this._timestamp = handle.timestamp;
+  }
+};
+var PaddleReaderCheckpoint = class {
+  constructor(owner, u, dumped, value, timestamp) {
+    this.owner = owner;
+    this.u = u;
+    this.dumped = dumped;
+    this.value = value;
+    this.timestamp = timestamp;
+  }
 };
 
 // src/vendor/6502ts/upstream/src/machine/stella/tia/FrameManager.ts
@@ -4947,6 +5483,7 @@ var FrameManager = class {
     this._surfaceFactory = null;
     this._surface = null;
     this._frameStart = -1;
+    this._latestCheckpoint = null;
     switch (this._config.tvMode) {
       case Config.TvMode.ntsc:
         this._vblankLines = 40 /* vblankNTSC */;
@@ -5085,7 +5622,78 @@ var FrameManager = class {
     this._state = newState;
     this._lineInState = 0;
   }
+  /**
+   * Capture in-flight frame state. The handle is opaque, valid only for this
+   * instance, and only the most recent capture can be restored. The partial
+   * framebuffer is deep copied.
+   */
+  captureCheckpoint() {
+    const buffer = this._surface && this.surfaceBuffer ? this.surfaceBuffer : null;
+    const data = {
+      owner: this,
+      state: this._state,
+      lineInState: this._lineInState,
+      linesWithoutVsync: this._linesWithoutVsync,
+      vsync: this._vsync,
+      vblank: this.vblank,
+      vblankLines: this._vblankLines,
+      kernelLines: this._kernelLines,
+      overscanLines: this._overscanLines,
+      frameStart: this._frameStart,
+      surface: buffer ? buffer.slice() : null
+    };
+    const handle = Object.freeze(/* @__PURE__ */ Object.create(null));
+    frameManagerSnapshots.set(handle, data);
+    this._latestCheckpoint = handle;
+    return handle;
+  }
+  /**
+   * Restore the latest handle from captureCheckpoint() of this instance. Never
+   * dispatches newFrame and never touches listeners, config or the surface
+   * factory. The partial framebuffer is copied into the live surface buffer when
+   * its size matches, otherwise a surface is obtained from the existing factory.
+   * Throws without modifying state if the handle is foreign, stale or
+   * incompatible.
+   */
+  restoreCheckpoint(handle) {
+    const data = typeof handle === "object" && handle !== null ? frameManagerSnapshots.get(handle) : void 0;
+    if (!data || data.owner !== this) {
+      throw new Error("invalid frame manager checkpoint");
+    }
+    if (handle !== this._latestCheckpoint) {
+      throw new Error("stale frame manager checkpoint");
+    }
+    if (data.vblankLines !== this._vblankLines || data.kernelLines !== this._kernelLines || data.overscanLines !== this._overscanLines || data.frameStart !== this._frameStart) {
+      throw new Error("frame manager checkpoint geometry mismatch");
+    }
+    let surface = null;
+    let buffer = null;
+    if (data.surface) {
+      if (this._surface && this.surfaceBuffer && this.surfaceBuffer.length === data.surface.length) {
+        surface = this._surface;
+        buffer = this.surfaceBuffer;
+      } else {
+        if (!this._surfaceFactory) {
+          throw new Error("frame manager checkpoint needs a surface factory");
+        }
+        surface = this._surfaceFactory();
+        buffer = surface.getBuffer();
+        if (buffer.length !== data.surface.length) {
+          throw new Error("frame manager checkpoint surface size mismatch");
+        }
+      }
+      buffer.set(data.surface);
+    }
+    this._surface = surface;
+    this.surfaceBuffer = buffer;
+    this._state = data.state;
+    this._lineInState = data.lineInState;
+    this._linesWithoutVsync = data.linesWithoutVsync;
+    this._vsync = data.vsync;
+    this.vblank = data.vblank;
+  }
 };
+var frameManagerSnapshots = /* @__PURE__ */ new WeakMap();
 
 // src/vendor/6502ts/upstream/src/machine/stella/tia/DelayQueue.ts
 var DelayQueue = class {
@@ -5093,6 +5701,7 @@ var DelayQueue = class {
     this._length = _length;
     this._nextIndex = 0;
     this._indices = new Uint8Array(255);
+    this._latestCheckpoint = null;
     this._queue = new Array(this._length);
     for (let i = 0; i < this._length; i++) {
       this._queue[i] = new QueueEntry(size);
@@ -5125,7 +5734,70 @@ var DelayQueue = class {
     }
     entry.nextIndex = 0;
   }
+  /**
+   * Capture the pending delayed writes. The returned handle is opaque, only
+   * valid for this instance, and only the most recent capture can be restored.
+   * All mutable arrays are deep copied.
+   */
+  captureCheckpoint() {
+    const entries = new Array(this._length);
+    for (let i = 0; i < this._length; i++) {
+      const entry = this._queue[i];
+      entries[i] = {
+        size: entry.size,
+        nextIndex: entry.nextIndex,
+        addresses: entry.addresses.slice(),
+        values: entry.values.slice()
+      };
+    }
+    const data = {
+      owner: this,
+      length: this._length,
+      nextIndex: this._nextIndex,
+      indices: this._indices.slice(),
+      entries
+    };
+    const handle = Object.freeze(/* @__PURE__ */ Object.create(null));
+    delayQueueSnapshots.set(handle, data);
+    this._latestCheckpoint = handle;
+    return handle;
+  }
+  /**
+   * Restore a handle returned by captureCheckpoint() of this instance. Pending
+   * writes are put back exactly as captured; none is executed. Throws, without
+   * modifying the queue, if the handle is foreign, stale (not the latest) or
+   * incompatible with this queue's shape.
+   */
+  restoreCheckpoint(handle) {
+    const data = typeof handle === "object" && handle !== null ? delayQueueSnapshots.get(handle) : void 0;
+    if (!data || data.owner !== this) {
+      throw new Error("invalid delay queue checkpoint");
+    }
+    if (handle !== this._latestCheckpoint) {
+      throw new Error("stale delay queue checkpoint");
+    }
+    if (data.length !== this._length || data.entries.length !== this._length || data.indices.length !== this._indices.length) {
+      throw new Error("delay queue checkpoint shape mismatch");
+    }
+    for (let i = 0; i < this._length; i++) {
+      const snapshot = data.entries[i];
+      const entry = this._queue[i];
+      if (snapshot.size !== entry.size || snapshot.addresses.length !== entry.addresses.length || snapshot.values.length !== entry.values.length) {
+        throw new Error("delay queue checkpoint shape mismatch");
+      }
+    }
+    for (let i = 0; i < this._length; i++) {
+      const snapshot = data.entries[i];
+      const entry = this._queue[i];
+      entry.addresses.set(snapshot.addresses);
+      entry.values.set(snapshot.values);
+      entry.nextIndex = snapshot.nextIndex;
+    }
+    this._indices.set(data.indices);
+    this._nextIndex = data.nextIndex;
+  }
 };
+var delayQueueSnapshots = /* @__PURE__ */ new WeakMap();
 var QueueEntry = class {
   constructor(size) {
     this.size = size;
@@ -5587,6 +6259,7 @@ var Tia = class _Tia {
     this._waveformAudio = new Array(2);
     this._pcmAudio = null;
     this._audio = new Array(2);
+    this._checkpoint = null;
     this._frameManager = new FrameManager(this._config);
     this._frameManager.newFrame.addHandler(_Tia._onNewFrame, this);
     this._palette = this._getPalette(this._config);
@@ -5903,6 +6576,93 @@ var Tia = class _Tia {
   }
   setBus(bus) {
     this._bus = bus;
+    return this;
+  }
+  /**
+   * Experimental, unpublished. True if this TIA can be captured exactly: the CPU
+   * and bus are attached and audio is either PCM (captured) or disabled by config.
+   * Waveform audio state is not captured, so waveform mode with audio enabled is refused.
+   */
+  canCaptureCheckpoint() {
+    return this._cpu !== null && this._bus !== null && (this._config.pcmAudio || !this._config.enableAudio);
+  }
+  /**
+   * Experimental, unpublished. Captures all mutable TIA and helper state into a
+   * private per-instance slot and returns an opaque handle. Only the latest handle
+   * stays valid. Does not call reset(), resume(), or any audio/input subscription.
+   */
+  captureCheckpoint() {
+    if (!this.canCaptureCheckpoint()) {
+      throw new Error("TIA checkpoint requires PCM audio or disabled audio, and an attached CPU and bus");
+    }
+    this._checkpoint = null;
+    const handle = Object.freeze(new _Tia.Checkpoint());
+    this._checkpoint = {
+      handle,
+      hstate: this._hstate,
+      hctr: this._hctr,
+      collisionUpdateRequired: this._collisionUpdateRequired,
+      movementClock: this._movementClock,
+      movementInProgress: this._movementInProgress,
+      extendedHblank: this._extendedHblank,
+      xDelta: this._xDelta,
+      linesSinceChange: this._linesSinceChange,
+      maxLinesTotal: this._maxLinesTotal,
+      colorBk: this._colorBk,
+      priority: this._priority,
+      collisionMask: this._collisionMask,
+      frameManager: this._frameManager.captureCheckpoint(),
+      delayQueue: this._delayQueue.captureCheckpoint(),
+      player0: this._player0.captureCheckpoint(),
+      player1: this._player1.captureCheckpoint(),
+      missile0: this._missile0.captureCheckpoint(),
+      missile1: this._missile1.captureCheckpoint(),
+      playfield: this._playfield.captureCheckpoint(),
+      ball: this._ball.captureCheckpoint(),
+      pcmAudio: this._pcmAudio.captureCheckpoint(),
+      input0: this._input0.captureCheckpoint(),
+      input1: this._input1.captureCheckpoint(),
+      paddles: this._paddles.map((paddle) => paddle.captureCheckpoint()),
+      keypads: this._keypads.captureCheckpoint()
+    };
+    return handle;
+  }
+  /**
+   * Experimental, unpublished. Restores the state captured by the latest handle.
+   * Device references, surface identity and event subscriptions are left intact.
+   */
+  restoreCheckpoint(handle) {
+    const slot = this._checkpoint;
+    if (!slot || slot.handle !== handle) {
+      throw new Error("TIA checkpoint handle is not the latest checkpoint of this TIA");
+    }
+    this._hstate = slot.hstate;
+    this._hctr = slot.hctr;
+    this._collisionUpdateRequired = slot.collisionUpdateRequired;
+    this._movementClock = slot.movementClock;
+    this._movementInProgress = slot.movementInProgress;
+    this._extendedHblank = slot.extendedHblank;
+    this._xDelta = slot.xDelta;
+    this._linesSinceChange = slot.linesSinceChange;
+    this._maxLinesTotal = slot.maxLinesTotal;
+    this._colorBk = slot.colorBk;
+    this._priority = slot.priority;
+    this._collisionMask = slot.collisionMask;
+    this._frameManager.restoreCheckpoint(slot.frameManager);
+    this._delayQueue.restoreCheckpoint(slot.delayQueue);
+    this._player0.restoreCheckpoint(slot.player0);
+    this._player1.restoreCheckpoint(slot.player1);
+    this._missile0.restoreCheckpoint(slot.missile0);
+    this._missile1.restoreCheckpoint(slot.missile1);
+    this._playfield.restoreCheckpoint(slot.playfield);
+    this._ball.restoreCheckpoint(slot.ball);
+    this._pcmAudio.restoreCheckpoint(slot.pcmAudio);
+    this._input0.restoreCheckpoint(slot.input0);
+    this._input1.restoreCheckpoint(slot.input1);
+    for (let i = 0; i < 4; i++) {
+      this._paddles[i].restoreCheckpoint(slot.paddles[i]);
+    }
+    this._keypads.restoreCheckpoint(slot.keypads);
     return this;
   }
   cycle() {
@@ -6271,6 +7031,12 @@ var Tia = class _Tia {
     Registers2[Registers2["_shuffleP1"] = 241] = "_shuffleP1";
     Registers2[Registers2["_shuffleBL"] = 242] = "_shuffleBL";
   })(Registers = Tia2.Registers || (Tia2.Registers = {}));
+  class Checkpoint {
+    constructor() {
+      this.checkpointKind = "tia-checkpoint";
+    }
+  }
+  Tia2.Checkpoint = Checkpoint;
   let TrapReason;
   ((TrapReason2) => {
     TrapReason2[TrapReason2["invalidRead"] = 0] = "invalidRead";
@@ -6385,6 +7151,7 @@ var KeypadsReader = class {
     this._swacnt = 0;
     this._swcha_out = 0;
     this._returnTimestamp = 0;
+    this._latestCheckpoint = null;
     this._cpuTimeProvider = null;
     this.reset();
   }
@@ -6421,6 +7188,32 @@ var KeypadsReader = class {
       s = s >>> 1;
     }
     return state ? 0 : 128;
+  }
+  captureCheckpoint() {
+    const handle = new KeypadsReaderCheckpoint(
+      this,
+      this._swacnt,
+      this._swcha_out,
+      this._returnTimestamp
+    );
+    this._latestCheckpoint = handle;
+    return handle;
+  }
+  restoreCheckpoint(handle) {
+    if (!(handle instanceof KeypadsReaderCheckpoint) || handle !== this._latestCheckpoint || handle.owner !== this) {
+      throw new Error("KeypadsReader: invalid or stale checkpoint");
+    }
+    this._swacnt = handle.swacnt;
+    this._swcha_out = handle.swchaOut;
+    this._returnTimestamp = handle.returnTimestamp;
+  }
+};
+var KeypadsReaderCheckpoint = class {
+  constructor(owner, swacnt, swchaOut, returnTimestamp) {
+    this.owner = owner;
+    this.swacnt = swacnt;
+    this.swchaOut = swchaOut;
+    this.returnTimestamp = returnTimestamp;
   }
 };
 
@@ -6491,6 +7284,8 @@ var Board = class _Board {
     this._clockMode = BoardInterface.ClockMode.lazy;
     this._cpuCycles = 0;
     this._trap = false;
+    this._executing = false;
+    this._checkpoint = null;
     this._audioEnabled = true;
     this._suspended = true;
     this._subClock = 0;
@@ -6585,12 +7380,18 @@ var Board = class _Board {
     if (this._cpu.executionState !== CpuInterface.ExecutionState.boot) {
       throw new Error("Already booted!");
     }
-    while (this._cpu.executionState !== CpuInterface.ExecutionState.fetch) {
-      this._cycle();
-      cycles++;
-      if (this._subClock === 0) {
-        cpuCycles++;
+    const wasExecuting = this._executing;
+    this._executing = true;
+    try {
+      while (this._cpu.executionState !== CpuInterface.ExecutionState.fetch) {
+        this._cycle();
+        cycles++;
+        if (this._subClock === 0) {
+          cpuCycles++;
+        }
       }
+    } finally {
+      this._executing = wasExecuting;
     }
     this.cpuClock.dispatch(cpuCycles);
     this.clock.dispatch(cycles);
@@ -6656,6 +7457,80 @@ ${this._pia.getDebugState()}
     return this._cpuCycles / Config.getClockHz(this._config) * 3;
   }
   tick(requestedCycles) {
+    const wasExecuting = this._executing;
+    this._executing = true;
+    try {
+      return this._tick(requestedCycles);
+    } finally {
+      this._executing = wasExecuting;
+    }
+  }
+  /**
+   * Experimental, unpublished. True if the board is idle (no running timer, active
+   * trap, boot or tick in progress), the CPU is a StateMachineCpu at an instruction
+   * fetch boundary, and audio is PCM or disabled by config (waveform mode is refused).
+   *
+   * The board cannot see the cartridge type. The integration must enforce the
+   * scoped eligibility (first unbanked 4K cartridge, ROM unchanged since boot)
+   * before calling captureCheckpoint(). Cartridge state is not captured.
+   */
+  canCaptureCheckpoint() {
+    const cpu = this._cpu;
+    return this._isCheckpointIdle() && (this._config.pcmAudio || !this._config.enableAudio) && cpu instanceof StateMachineCpu_default && cpu.canCaptureFetchCheckpoint() && this._tia.canCaptureCheckpoint();
+  }
+  /**
+   * Experimental, unpublished. Captures subclock, CPU cycle count, clock mode, CPU,
+   * bus, PIA and TIA into a private slot; only the latest handle stays valid.
+   * Physical input is not captured: restore keeps whatever the caller currently
+   * holds on the controllers (expected neutral). RNG state, the cartridge, the audio
+   * enabled/suspended flags and event subscriptions are not captured or touched.
+   */
+  captureCheckpoint() {
+    const cpu = this._cpu;
+    if (!this.canCaptureCheckpoint() || !(cpu instanceof StateMachineCpu_default)) {
+      throw new Error("board is not in a state that can be checkpointed");
+    }
+    this._checkpoint = null;
+    const handle = Object.freeze(new _Board.Checkpoint());
+    this._checkpoint = {
+      handle,
+      subClock: this._subClock,
+      cpuCycles: this._cpuCycles,
+      clockMode: this._clockMode,
+      cpu: cpu.captureFetchCheckpoint(),
+      bus: this._bus.captureCheckpoint(),
+      pia: this._pia.captureCheckpoint(),
+      tia: this._tia.captureCheckpoint()
+    };
+    return handle;
+  }
+  /**
+   * Experimental, unpublished. Restores the state of the latest handle. Does not
+   * call reset(), dispatch clock/cpuClock/systemReset/trap events, or touch the
+   * audio enable state.
+   */
+  restoreCheckpoint(handle) {
+    const slot = this._checkpoint;
+    const cpu = this._cpu;
+    if (!slot || slot.handle !== handle) {
+      throw new Error("board checkpoint handle is not the latest checkpoint of this board");
+    }
+    if (!this._isCheckpointIdle() || !(cpu instanceof StateMachineCpu_default)) {
+      throw new Error("board is not in a state that can be restored from a checkpoint");
+    }
+    cpu.restoreFetchCheckpoint(slot.cpu);
+    this._bus.restoreCheckpoint(slot.bus);
+    this._pia.restoreCheckpoint(slot.pia);
+    this._tia.restoreCheckpoint(slot.tia);
+    this._subClock = slot.subClock;
+    this._cpuCycles = slot.cpuCycles;
+    this._clockMode = slot.clockMode;
+    return this;
+  }
+  _isCheckpointIdle() {
+    return !this._runTask && !this._trap && !this._executing;
+  }
+  _tick(requestedCycles) {
     let i = 0, cycles = 0, cpuCycles = 0, lastExecutionState = this._cpu.executionState;
     this._trap = false;
     while (i++ < requestedCycles && !this._trap) {
@@ -6723,6 +7598,14 @@ ${this._pia.getDebugState()}
     this.triggerTrap(BoardInterface.TrapReason.cpu, "invalid instruction");
   }
 };
+((Board2) => {
+  class Checkpoint {
+    constructor() {
+      this.checkpointKind = "board-checkpoint";
+    }
+  }
+  Board2.Checkpoint = Checkpoint;
+})(Board || (Board = {}));
 
 // src/vendor/6502ts/upstream/src/machine/stella/cartridge/CartridgeInterface.ts
 var CartridgeInterface;

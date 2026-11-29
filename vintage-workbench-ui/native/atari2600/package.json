@@ -2,7 +2,8 @@
   "name": "second-life-atari2600-build",
   "private": true,
   "scripts": {
-    "build": "node build-core.mjs",
+    "build": "node build-core.mjs --checkpoint-overlay",
+    "build:baseline": "node build-core.mjs",
     "typecheck": "tsc -p tsconfig.json"
   },
   "devDependencies": {

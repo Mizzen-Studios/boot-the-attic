@@ -2,13 +2,13 @@
   "files": [
     {
       "path": "vendor/6502ts/README-SECOND-LIFE.md",
-      "bytes": 5489,
-      "sha256": "70e798e8206ac03cf0c46c7e02936ffdb2212f7e876e6634b564759733129e91"
+      "bytes": 10157,
+      "sha256": "1e0a77f68a6ea722f73e886b4f8b08ff8e4f4aa00297a047ffb420caac52dec2"
     },
     {
       "path": "vendor/6502ts/build-inputs.json",
-      "bytes": 65119,
-      "sha256": "8bfebd83419aa45e38d24338513183570454b5c7a33c0ac1f206511f3a15b1ed"
+      "bytes": 65312,
+      "sha256": "b46d25d5a503c784103b41c5edd46f6cde28d60b6bf1741ccb6248cf0e2f5a9f"
     },
     {
       "path": "vendor/6502ts/cpu-build-inputs.json",
@@ -77,8 +77,8 @@
     },
     {
       "path": "vendor/6502ts/hardware.mjs",
-      "bytes": 222836,
-      "sha256": "da261822f4b21181b0c05f5e7478e8842b8b9a4ebd96f64af3d139f4139ecb3c"
+      "bytes": 255525,
+      "sha256": "22eef0dcddf00f010d8d3b80eb3a64a540e3a87c412aff5f9991c396c343a431"
     },
     {
       "path": "vendor/6502ts/provenance.json",

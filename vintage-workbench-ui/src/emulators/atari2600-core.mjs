@@ -27,9 +27,10 @@ export function createAtari2600Core(program, options, {audio = false} = {}) {
   /** @type {Set<number>} */
   let points = new Set();
   const pixels = new Uint32Array(ATARI2600_WIDTH * ATARI2600_HEIGHT).fill(0xff000000);
+  const cartridge = new Atari2600Cartridge(bytes, options);
   const board = new Board(audio
     ? Config.create({enableAudio:true, pcmAudio:true, randomSeed:2600, frameStart:36})
-    : Config.create({enableAudio:false, randomSeed:2600, frameStart:36}), new Atari2600Cartridge(bytes, options));
+    : Config.create({enableAudio:false, randomSeed:2600, frameStart:36}), cartridge);
   let audioRate = 0;
   const audioOut = audio ? new Float32Array(MAX_AUDIO_SAMPLES) : null;
   if (audio) {
@@ -85,6 +86,11 @@ export function createAtari2600Core(program, options, {audio = false} = {}) {
     const {p, a, x, y, s, flags} = cpu.state;
     return {pc:p, a, x, y, sp:s, flags, halted:cpu.isHalt(), atInstruction:atFetch()};
   }
+  const playStateSupported = typeof board.canCaptureCheckpoint === 'function' && typeof board.captureCheckpoint === 'function' &&
+    typeof board.restoreCheckpoint === 'function' && typeof cartridge.saveBankState === 'function' &&
+    typeof cartridge.restoreBankState === 'function' && typeof cartridge.canRestoreBankState === 'function';
+  /** @type {null|{handle: object, bank: object, pixels: Uint32Array, generation: number, clocks: number, frames: number, scanlines: number, paused: boolean, resumeAddress: number|null}} */
+  let latest = null; // Private. Only the newest same-run handle is valid.
   function result() {
     const rgba = new Uint8ClampedArray(pixels.length * 4);
     // TIA palette words are ABGR. Conversion does not depend on host endian.
@@ -93,6 +99,38 @@ export function createAtari2600Core(program, options, {audio = false} = {}) {
   }
   return {
     debugSupported,
+    playStateSupported,
+    /** Capture at an instruction fetch boundary. Finishes at most 3 scanlines of a started instruction (never when the 4K debugger is paused). Host input is released first. */
+    capturePlayState() {
+      alive();
+      if (!playStateSupported) throw new Error('This 6502.ts build does not support play-state checkpoints.');
+      latest = null;
+      if (debugSupported && paused) {
+        if (!atFetch()) throw new Error('Paused debugger is not at an instruction boundary.');
+      } else {
+        for (let n = 0; !atFetch() && n < STEP_CLOCK_CAP; n++) tick();
+      }
+      if (!atFetch() || !board.canCaptureCheckpoint()) throw new Error('Atari 2600 is not at a checkpointable instruction boundary.');
+      releaseKeys(); // Controller input is not part of the checkpoint.
+      const handle = board.captureCheckpoint();
+      const bank = cartridge.saveBankState();
+      latest = {handle, bank, pixels: pixels.slice(), generation, clocks, frames, scanlines, paused, resumeAddress};
+      return {handle, ...result()};
+    },
+    /** Restores hardware, bank and presentation state. Runs no ticks and emits no audio. */
+    restorePlayState(handle) {
+      alive();
+      if (!playStateSupported) throw new Error('This 6502.ts build does not support play-state checkpoints.');
+      if (!latest || latest.handle !== handle) throw new Error('Play-state handle is not the latest checkpoint of this core.');
+      if (!cartridge.canRestoreBankState(latest.bank)) throw new Error('Cartridge state no longer matches this checkpoint.');
+      releaseKeys();
+      board.restoreCheckpoint(handle);
+      cartridge.restoreBankState(latest.bank);
+      pixels.set(latest.pixels);
+      ({generation, clocks, frames, scanlines, paused, resumeAddress} = latest);
+      stale = audio; capturing = false; audioCount = 0; // Any partial PCM buffer predates the restore.
+      return result();
+    },
     audioSupported: audio,
     audioSampleRate: audioRate,
     get frames() { return frames; },

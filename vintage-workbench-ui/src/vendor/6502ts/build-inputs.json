@@ -37,7 +37,7 @@
       "format": "esm"
     },
     "src/vendor/6502ts/upstream/src/machine/stella/Bus.ts": {
-      "bytes": 6016,
+      "bytes": 7570,
       "imports": [
         {
           "path": "src/vendor/6502ts/event-csp.mjs",
@@ -934,7 +934,7 @@
       "format": "esm"
     },
     "src/vendor/6502ts/upstream/src/machine/cpu/StateMachineCpu.ts": {
-      "bytes": 7062,
+      "bytes": 9934,
       "imports": [
         {
           "path": "src/vendor/6502ts/upstream/src/machine/cpu/CpuInterface.ts",
@@ -1064,7 +1064,7 @@
       "format": "esm"
     },
     "src/vendor/6502ts/upstream/src/machine/stella/Pia.ts": {
-      "bytes": 8730,
+      "bytes": 10962,
       "imports": [
         {
           "path": "src/vendor/6502ts/event-csp.mjs",
@@ -1177,12 +1177,12 @@
       "format": "esm"
     },
     "src/vendor/6502ts/upstream/src/machine/stella/tia/PCMChannel.ts": {
-      "bytes": 4939,
+      "bytes": 7504,
       "imports": [],
       "format": "esm"
     },
     "src/vendor/6502ts/upstream/src/machine/stella/tia/PCMAudio.ts": {
-      "bytes": 5327,
+      "bytes": 9175,
       "imports": [
         {
           "path": "src/vendor/6502ts/event-csp.mjs",
@@ -1223,7 +1223,7 @@
       "format": "esm"
     },
     "src/vendor/6502ts/upstream/src/machine/stella/tia/Missile.ts": {
-      "bytes": 6805,
+      "bytes": 9176,
       "imports": [
         {
           "path": "src/vendor/6502ts/upstream/src/machine/stella/tia/drawCounterDecodes.ts",
@@ -1239,12 +1239,12 @@
       "format": "esm"
     },
     "src/vendor/6502ts/upstream/src/machine/stella/tia/Playfield.ts": {
-      "bytes": 5489,
+      "bytes": 7753,
       "imports": [],
       "format": "esm"
     },
     "src/vendor/6502ts/upstream/src/machine/stella/tia/Player.ts": {
-      "bytes": 10303,
+      "bytes": 13251,
       "imports": [
         {
           "path": "src/vendor/6502ts/upstream/src/machine/stella/tia/drawCounterDecodes.ts",
@@ -1255,12 +1255,12 @@
       "format": "esm"
     },
     "src/vendor/6502ts/upstream/src/machine/stella/tia/Ball.ts": {
-      "bytes": 5964,
+      "bytes": 8360,
       "imports": [],
       "format": "esm"
     },
     "src/vendor/6502ts/upstream/src/machine/stella/tia/LatchedInput.ts": {
-      "bytes": 2054,
+      "bytes": 2902,
       "imports": [
         {
           "path": "../../io/SwitchInterface",
@@ -1271,7 +1271,7 @@
       "format": "esm"
     },
     "src/vendor/6502ts/upstream/src/machine/stella/tia/PaddleReader.ts": {
-      "bytes": 3293,
+      "bytes": 4325,
       "imports": [
         {
           "path": "../../io/Paddle",
@@ -1282,7 +1282,7 @@
       "format": "esm"
     },
     "src/vendor/6502ts/upstream/src/machine/stella/tia/FrameManager.ts": {
-      "bytes": 7502,
+      "bytes": 11652,
       "imports": [
         {
           "path": "src/vendor/6502ts/event-csp.mjs",
@@ -1308,7 +1308,7 @@
       "format": "esm"
     },
     "src/vendor/6502ts/upstream/src/machine/stella/tia/DelayQueue.ts": {
-      "bytes": 3679,
+      "bytes": 7340,
       "imports": [],
       "format": "esm"
     },
@@ -1318,7 +1318,7 @@
       "format": "esm"
     },
     "src/vendor/6502ts/upstream/src/machine/stella/tia/Tia.ts": {
-      "bytes": 34825,
+      "bytes": 40784,
       "imports": [
         {
           "path": "src/vendor/6502ts/event-csp.mjs",
@@ -1518,7 +1518,7 @@
       "format": "esm"
     },
     "src/vendor/6502ts/upstream/src/machine/stella/KeypadsReader.ts": {
-      "bytes": 2796,
+      "bytes": 3794,
       "imports": [
         {
           "path": "../io/KeypadController",
@@ -1598,7 +1598,7 @@
       "format": "esm"
     },
     "src/vendor/6502ts/upstream/src/machine/stella/Board.ts": {
-      "bytes": 12424,
+      "bytes": 16991,
       "imports": [
         {
           "path": "src/vendor/6502ts/event-csp.mjs",
@@ -1734,6 +1734,11 @@
           "path": "src/vendor/6502ts/upstream/src/machine/cpu/Factory.ts",
           "kind": "import-statement",
           "original": "../cpu/Factory"
+        },
+        {
+          "path": "src/vendor/6502ts/upstream/src/machine/cpu/StateMachineCpu.ts",
+          "kind": "import-statement",
+          "original": "../cpu/StateMachineCpu"
         }
       ],
       "format": "esm"
@@ -1893,7 +1898,7 @@
           "bytesInOutput": 1023
         },
         "src/vendor/6502ts/upstream/src/machine/stella/Bus.ts": {
-          "bytesInOutput": 3784
+          "bytesInOutput": 4890
         },
         "src/vendor/6502ts/upstream/src/machine/cpu/statemachine/StateMachineInterface.ts": {
           "bytesInOutput": 409
@@ -1983,7 +1988,7 @@
           "bytesInOutput": 13423
         },
         "src/vendor/6502ts/upstream/src/machine/cpu/StateMachineCpu.ts": {
-          "bytesInOutput": 4364
+          "bytesInOutput": 6370
         },
         "src/vendor/6502ts/upstream/src/machine/cpu/ops.ts": {
           "bytesInOutput": 12996
@@ -1998,7 +2003,7 @@
           "bytesInOutput": 1192
         },
         "src/vendor/6502ts/upstream/src/machine/stella/Pia.ts": {
-          "bytesInOutput": 5804
+          "bytesInOutput": 7374
         },
         "src/vendor/6502ts/upstream/src/tools/AudioOutputBuffer.ts": {
           "bytesInOutput": 365
@@ -2013,43 +2018,43 @@
           "bytesInOutput": 1493
         },
         "src/vendor/6502ts/upstream/src/machine/stella/tia/PCMChannel.ts": {
-          "bytesInOutput": 2721
+          "bytesInOutput": 4246
         },
         "src/vendor/6502ts/upstream/src/machine/stella/tia/PCMAudio.ts": {
-          "bytesInOutput": 2750
+          "bytesInOutput": 5435
         },
         "src/vendor/6502ts/upstream/src/machine/stella/tia/drawCounterDecodes.ts": {
           "bytesInOutput": 743
         },
         "src/vendor/6502ts/upstream/src/machine/stella/tia/Missile.ts": {
-          "bytesInOutput": 4209
+          "bytesInOutput": 6225
         },
         "src/vendor/6502ts/upstream/src/machine/stella/tia/Playfield.ts": {
-          "bytesInOutput": 3335
+          "bytesInOutput": 5181
         },
         "src/vendor/6502ts/upstream/src/machine/stella/tia/Player.ts": {
-          "bytesInOutput": 6885
+          "bytesInOutput": 9535
         },
         "src/vendor/6502ts/upstream/src/machine/stella/tia/Ball.ts": {
-          "bytesInOutput": 3758
+          "bytesInOutput": 5834
         },
         "src/vendor/6502ts/upstream/src/machine/stella/tia/LatchedInput.ts": {
-          "bytesInOutput": 583
+          "bytesInOutput": 1301
         },
         "src/vendor/6502ts/upstream/src/machine/stella/tia/PaddleReader.ts": {
-          "bytesInOutput": 1483
+          "bytesInOutput": 2317
         },
         "src/vendor/6502ts/upstream/src/machine/stella/tia/FrameManager.ts": {
-          "bytesInOutput": 4444
+          "bytesInOutput": 7364
         },
         "src/vendor/6502ts/upstream/src/machine/stella/tia/DelayQueue.ts": {
-          "bytesInOutput": 1894
+          "bytesInOutput": 4382
         },
         "src/vendor/6502ts/upstream/src/machine/stella/tia/palette.ts": {
           "bytesInOutput": 5471
         },
         "src/vendor/6502ts/upstream/src/machine/stella/tia/Tia.ts": {
-          "bytesInOutput": 26839
+          "bytesInOutput": 30811
         },
         "src/vendor/6502ts/upstream/src/machine/io/Switch.ts": {
           "bytesInOutput": 411
@@ -2064,7 +2069,7 @@
           "bytesInOutput": 324
         },
         "src/vendor/6502ts/upstream/src/machine/stella/KeypadsReader.ts": {
-          "bytesInOutput": 1120
+          "bytesInOutput": 1956
         },
         "src/vendor/6502ts/upstream/src/machine/io/Paddle.ts": {
           "bytesInOutput": 321
@@ -2079,7 +2084,7 @@
           "bytesInOutput": 173
         },
         "src/vendor/6502ts/upstream/src/machine/stella/Board.ts": {
-          "bytesInOutput": 7054
+          "bytesInOutput": 10495
         },
         "src/vendor/6502ts/entry.ts": {
           "bytesInOutput": 0
@@ -2100,7 +2105,7 @@
           "bytesInOutput": 1148
         }
       },
-      "bytes": 222836
+      "bytes": 255525
     }
   }
 }

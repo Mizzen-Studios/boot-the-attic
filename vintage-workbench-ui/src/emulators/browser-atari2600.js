@@ -5,6 +5,31 @@ import {ATARI2600_WIDTH as WIDTH, ATARI2600_HEIGHT as HEIGHT, ATARI2600_FRAMERAT
 import {createAtari800Audio} from './atari800-audio.mjs';
 export {validateAtari2600ROM} from './atari2600-format.mjs';
 
+// Play State (private, optional). The worker advertises `playStateSupported` in its
+// `ready` reply when the core exposes capturePlayState()/restorePlayState(handle).
+// An old core or bundle omits it and the adapter stays fully usable without the
+// status.playStateSupported/playStateBusy fields or the two methods succeeding.
+//  - capturePlayState() -> Promise<opaque frozen handle>; restorePlayState(handle) -> Promise<true>.
+//    Both need a paused session. Only the latest capture is valid (one slot); the raw
+//    core state never leaves the worker, only a numeric token that is strictly newer
+//    for each capture.
+//  - Requests are serialized: one operation at a time, and while a snapshot operation
+//    or a pending frame/debug drain exists (status.playStateBusy) the adapter refuses
+//    Resume, frame ticks and debug commands.
+//  - Capture may advance the core by at most one observable frame (2k/banked boards
+//    look for a safe CPU fetch). The reply counter must be +0 or +1 and the exact
+//    captured pixels are painted. Restore rolls the counter, scanlines and pixels back
+//    exactly to the capture and leaves the session paused. No PCM is ever produced.
+//  - A 4k session is already paused by its debugger: the operation first waits for the
+//    pending debug pause to settle, then the worker returns a fresh inspectDebug sample
+//    for the requested debug address, which replaces status.debug.
+//  - Replies are validated for tag, id, generation, token, support flag, pixels,
+//    counters and debug sample. Late replies for timed-out operations are ignored.
+//    Timeouts are 5000 ms: a capture timeout drops the slot and stays paused; a
+//    restore timeout or any restore failure stops the runtime (state is ambiguous).
+//  - A frame still in flight when the user pauses is painted silently when play state
+//    is supported, so the picture and frame counter match the saved state.
+
 const word = value => Number.isInteger(value) && value >= 0 && value <= 0xffff;
 const byte = value => Number.isInteger(value) && value >= 0 && value <= 0xff;
 const ramAddress = value => byte(value) && value >= 0x80 && value <= 0xf0;
@@ -29,9 +54,26 @@ export function createBrowserAtari2600Adapter({onFrame = () => {}, onStatus = ()
   let pendingDebug = null, points = [], debugAddress = 0x80;
   let audioIntent = 0, audioEnabled = false;
   const held = new Set();
+  const PLAY_TIMEOUT_MS = 5000;
+  /** @type {{id:number, kind:'capture'|'restore', record?:object, owner:object, posted:boolean, address:number, resolve:Function, reject:Function, timer:any}|null} */
+  let pendingPlay = null;
+  /** @type {{generation:number, owner:object, token:number, frames:number, scanlines:number}|null} */
+  let playSlot = null;
+  let playId = 0;
+  const playHandles = new WeakMap(), retiredPlayIds = new Set();
+  const playBusy = () => !!pendingPlay || (status.playStateSupported === true && !!(pendingFrame || pendingDebug));
   const safe = (callback, value) => { try { callback(value); } catch { /* Consumer exceptions cannot leak workers. */ } };
+  const settlePlay = (error, value) => {
+    const pending = pendingPlay; pendingPlay = null;
+    if (!pending) return;
+    clearTimer(pending.timer);
+    retiredPlayIds.add(pending.id);
+    if (retiredPlayIds.size > 128) retiredPlayIds.delete(retiredPlayIds.values().next().value);
+    if (error) pending.reject(error); else pending.resolve(value);
+  };
   const update = (state, error) => {
     status = {...status, state};
+    if (status.playStateSupported !== undefined) status.playStateBusy = status.playStateSupported === true && state === 'paused' && playBusy();
     if (error) status.error = String(error.message || error); else delete status.error;
     safe(onStatus, {...status});
   };
@@ -41,6 +83,9 @@ export function createBrowserAtari2600Adapter({onFrame = () => {}, onStatus = ()
     if (resource) resource.worker.postMessage({type: 'release'});
   };
   const cleanup = () => {
+    settlePlay(Object.assign(new Error('Atari 2600 play state request cancelled because the runtime changed.'), {name: 'AbortError'}));
+    playSlot = null; retiredPlayIds.clear();
+    delete status.playStateSupported; delete status.playStateBusy;
     audioIntent++; audioEnabled = false; delete status.muted; delete status.audioSupported;
     if (raf !== null) cancelFrame(raf);
     raf = null; lastTime = null; debt = 0; pendingFrame = null;
@@ -58,6 +103,7 @@ export function createBrowserAtari2600Adapter({onFrame = () => {}, onStatus = ()
     if (pending) { if (error) pending.reject(error); else pending.resolve(); }
   };
   const fail = error => {
+    settlePlay(error);
     cleanup(); settleStart(error); update('error', error);
   };
   const armWatchdog = (token, ms, message) => {
@@ -71,7 +117,7 @@ export function createBrowserAtari2600Adapter({onFrame = () => {}, onStatus = ()
   };
   function tick(time, token) {
     raf = null;
-    if (token !== generation || status.state !== 'running' || !resource || pendingFrame !== null) return;
+    if (token !== generation || status.state !== 'running' || !resource || pendingFrame !== null || pendingPlay) return;
     try {
       if (!Number.isFinite(time)) throw new Error('Invalid Atari 2600 animation timestamp.');
       debt = Math.min(3, debt + (lastTime === null ? 1 : Math.max(0, time - lastTime) * ATARI2600_FRAMERATE / 1000));
@@ -85,15 +131,56 @@ export function createBrowserAtari2600Adapter({onFrame = () => {}, onStatus = ()
     } catch (error) { if (token === generation) fail(error); }
   }
   function sendDebug(mode, address=debugAddress) {
-    if (!resource || pendingFrame || pendingDebug || status.state !== 'paused' || !status.debugSupported) return false;
+    if (!resource || pendingFrame || pendingDebug || pendingPlay?.posted || status.state !== 'paused' || !status.debugSupported) return false;
     const token=generation;
     try {
       pendingDebug={id:++frameId,mode,address}; status.debugBusy=true;
       armWatchdog(token,2000,'Atari 2600 debugger timed out; the runtime worker was stopped.');
       resource.worker.postMessage({type:'debug',...pendingDebug});
-      if (token===generation) safe(onStatus,{...status});
+      if (token===generation) { if (status.playStateSupported !== undefined) status.playStateBusy = status.playStateSupported === true; safe(onStatus,{...status}); }
       return true;
     } catch(error) { if(token===generation)fail(error); return false; }
+  }
+  // Sends a waiting play state request once the frame/debug drain has settled.
+  function pumpPlay() {
+    const op = pendingPlay, current = resource, token = generation;
+    if (!op || op.posted || !current || op.owner !== current || status.state !== 'paused' || pendingFrame || pendingDebug) return;
+    if (status.debugSupported && (status.debugBusy || !status.debug)) {
+      settlePlay(new Error('Atari 2600 has no settled debugger stop to save or restore.')); update('paused'); return;
+    }
+    try {
+      op.posted = true; op.address = debugAddress;
+      current.worker.postMessage(op.kind === 'capture'
+        ? {type: 'capturePlayState', id: op.id, generation: token, address: op.address}
+        : {type: 'restorePlayState', id: op.id, generation: token, address: op.address, token: op.record.token});
+    } catch (error) { if (token === generation) fail(error); }
+  }
+  function startPlay(kind, handle) {
+    const current = resource, token = generation;
+    if (!current || status.playStateSupported !== true || status.state !== 'paused')
+      return Promise.reject(new Error('Atari 2600 play state needs a paused session that supports it.'));
+    if (pendingPlay) return Promise.reject(new Error('An Atari 2600 play state operation is already in progress.'));
+    let record;
+    if (kind === 'restore') {
+      record = handle && typeof handle === 'object' ? playHandles.get(handle) : undefined;
+      if (!record || record !== playSlot || record.generation !== token || record.owner !== current)
+        return Promise.reject(new Error('Atari 2600 play state handle is not valid for this session.'));
+    }
+    return new Promise((resolve, reject) => {
+      const id = ++playId;
+      const timer = setTimer(() => {
+        if (generation !== token || resource !== current || pendingPlay?.id !== id) return;
+        const op = pendingPlay;
+        if (kind === 'restore' && op.posted) { fail(new Error('Atari 2600 play state restore timed out; the runtime was stopped.')); return; }
+        // A lost capture leaves the worker slot unknown: drop the saved state and stay paused.
+        if (kind === 'capture' && op.posted) playSlot = null;
+        settlePlay(new Error(`Atari 2600 play state ${kind} timed out.`));
+        update('paused');
+      }, PLAY_TIMEOUT_MS);
+      pendingPlay = {id, kind, record, owner: current, posted: false, address: debugAddress, resolve, reject, timer};
+      pumpPlay();
+      if (token === generation && resource === current && pendingPlay?.id === id) update('paused');
+    });
   }
   function paint(buffer) {
     if (!(buffer instanceof Uint8ClampedArray) || buffer.length!==WIDTH*HEIGHT*4) throw new Error('Invalid Atari 2600 RGBA frame buffer.');
@@ -117,7 +204,7 @@ export function createBrowserAtari2600Adapter({onFrame = () => {}, onStatus = ()
       if (!context) throw new Error('Canvas2D is unavailable.');
       const image = context.createImageData(WIDTH, HEIGHT);
       const worker = workerFactory();
-      resource = {worker, canvas, context, image, audio: null, audioRate: 0};
+      resource = {worker, canvas, context, image, audio: null, audioRate: 0, playToken: 0};
       const ready = new Promise((resolve, reject) => { pendingStart = {resolve, reject}; });
       // Observe synchronous postMessage failures as well as asynchronous startup.
       ready.catch(() => {});
@@ -129,6 +216,10 @@ export function createBrowserAtari2600Adapter({onFrame = () => {}, onStatus = ()
           if (message?.type === 'ready') {
             if (status.state !== 'loading' || !pendingStart) throw new Error('Unexpected Atari 2600 worker startup message.');
             status.debugSupported=cartridge.board==='4k' && message.debugSupported===true;
+            if (message.playStateSupported !== undefined) {
+              if (typeof message.playStateSupported !== 'boolean') throw new Error('Invalid Atari 2600 play state support flag.');
+              status.playStateSupported = message.playStateSupported && (cartridge.board !== '4k' || status.debugSupported);
+            }
             if (audio) {
               if (message.audioSupported !== true || !Number.isInteger(message.audioSampleRate) || message.audioSampleRate < 8000 || message.audioSampleRate > 96000)
                 throw new Error('The Atari 2600 worker did not report a usable PCM audio channel.');
@@ -158,7 +249,7 @@ export function createBrowserAtari2600Adapter({onFrame = () => {}, onStatus = ()
             }
             if(token!==generation||!resource)return;
             if(message.rgba || !stopped || advanced>0) {
-              if(status.state==='running'||sample)paint(message.rgba);
+              if(status.state==='running'||sample||(status.state==='paused'&&status.playStateSupported===true&&!stopped))paint(message.rgba);
               else if (!(message.rgba instanceof Uint8ClampedArray) || message.rgba.length!==WIDTH*HEIGHT*4)
                 throw new Error('Invalid Atari 2600 RGBA frame buffer.');
             }
@@ -166,7 +257,11 @@ export function createBrowserAtari2600Adapter({onFrame = () => {}, onStatus = ()
             if (message.audio && status.state==='running' && status.muted===false && completed.audioIntent===audioIntent)
               resource.audio?.play(message.audio, message.sampleRate);
             if(status.state==='running'){safe(onStatus,{...status});schedule(token);}
-            else if(!sample&&status.debugSupported)sendDebug('pause');
+            else if(!sample){
+              if(status.debugSupported)sendDebug('pause');
+              else if(status.playStateSupported!==undefined)update('paused');
+            }
+            if(status.state==='paused')pumpPlay();
           } else if(message?.type==='debug') {
             if(!pendingDebug || message.id!==pendingDebug.id || status.state!=='paused')throw new Error('Unexpected Atari 2600 debug response.');
             const {mode,address}=pendingDebug;
@@ -178,6 +273,50 @@ export function createBrowserAtari2600Adapter({onFrame = () => {}, onStatus = ()
             cancelWatchdog();pendingDebug=null;status.frames=message.frames;status.debug=sample;status.debugBusy=false;
             if(advanced||message.rgba)paint(message.rgba);
             if(token===generation&&resource)update('paused');
+            pumpPlay();
+          } else if (message?.type==='playStateCaptured'||message?.type==='playStateRestored'||message?.type==='playStateError') {
+            if (Number.isSafeInteger(message.id) && retiredPlayIds.has(message.id)) return;
+            const op = pendingPlay;
+            if (!op || !op.posted || message.id !== op.id || op.owner !== resource || status.state !== 'paused' || pendingFrame || pendingDebug)
+              throw new Error('Unexpected Atari 2600 play state response.');
+            if (message.generation !== token) throw new Error('Atari 2600 play state response belongs to another runtime.');
+            if (message.type === 'playStateError') {
+              const reason = String(message.error || 'Atari 2600 play state operation failed.').slice(0, 300);
+              if (op.kind === 'restore') throw new Error(`Atari 2600 play state restore failed; the runtime was stopped. ${reason}`);
+              playSlot = null; settlePlay(new Error(reason)); update('paused'); return;
+            }
+            if (message.type !== (op.kind === 'capture' ? 'playStateCaptured' : 'playStateRestored')) throw new Error('Invalid Atari 2600 play state response type.');
+            if (message.playStateSupported !== true || status.playStateSupported !== true || !Number.isSafeInteger(message.token) || message.token < 1 ||
+                !Number.isSafeInteger(message.frames) || message.frames < 0 || !Number.isInteger(message.scanlines) || message.scanlines < 0 || message.scanlines > 1024 ||
+                !(message.rgba instanceof Uint8ClampedArray) || message.rgba.length !== WIDTH * HEIGHT * 4)
+              throw new Error('Invalid Atari 2600 play state response.');
+            const sample = status.debugSupported ? validateDebugSample(message.debug, op.address, ['inspect']) : null;
+            if (!status.debugSupported && message.debug !== undefined) throw new Error('Unexpected Atari 2600 play state debug sample.');
+            let record = op.record;
+            if (op.kind === 'capture') {
+              const advanced = message.frames - status.frames;
+              if (advanced < 0 || advanced > 1) throw new Error('Invalid Atari 2600 play state frame count.');
+              // Each capture must carry a strictly newer token than any this worker has issued.
+              if (message.token <= resource.playToken) throw new Error('Atari 2600 reused a previous play state token.');
+              record = {generation: token, owner: resource, token: message.token, frames: message.frames, scanlines: message.scanlines};
+            } else if (message.token !== record.token || record !== playSlot || message.frames !== record.frames || message.scanlines !== record.scanlines)
+              throw new Error('Atari 2600 restored an unexpected play state.');
+            const current = resource;
+            current.audio?.silence(); held.clear(); audioIntent++;
+            current.image.data.set(message.rgba);
+            current.context.putImageData(current.image, 0, 0);
+            status.frames = message.frames; lastTime = null; debt = 0;
+            if (sample) { status.debug = sample; status.debugBusy = false; }
+            let result = true;
+            if (op.kind === 'capture') {
+              current.playToken = message.token;
+              result = Object.freeze(Object.create(null));
+              playHandles.set(result, record); playSlot = record;
+            }
+            settlePlay(null, result);
+            safe(onFrame, current.canvas);
+            // onFrame may synchronously Stop or restart; never touch newer state.
+            if (token === generation && resource === current && status.state === 'paused') update('paused');
           } else throw new Error('Invalid Atari 2600 worker response.');
         } catch (error) { if (token === generation) fail(error); }
       };
@@ -222,13 +361,15 @@ export function createBrowserAtari2600Adapter({onFrame = () => {}, onStatus = ()
       }
     },
     releaseKeys() { try { release(); } catch (error) { fail(error); } },
+    capturePlayState() { return startPlay('capture'); },
+    restorePlayState(handle) { return startPlay('restore', handle); },
     setDebugBreakpoints(addresses) {
       if (!status.debugSupported || !resource || !['running','paused'].includes(status.state) ||
           !Array.isArray(addresses) || addresses.length>32 || addresses.some(address=>!word(address)||!(address&0x1000))) return false;
       points=[...new Set(addresses)]; return true;
     },
     debugCommand(mode,address=0x80) {
-      if (!['step','inspect'].includes(mode) || !ramAddress(address) ||
+      if (!['step','inspect'].includes(mode) || !ramAddress(address) || pendingPlay ||
           !status.debug || (mode==='step'&&!status.debug.atInstruction))return false;
       if (!sendDebug(mode,address))return false;
       debugAddress=address;return true;
@@ -244,7 +385,7 @@ export function createBrowserAtari2600Adapter({onFrame = () => {}, onStatus = ()
           if(status.debugSupported)status.debugBusy=true;
           update('paused');
           if(token===generation && status.debugSupported && !pendingFrame)sendDebug('pause');
-        } else if (!paused && status.state==='paused' && !status.debugBusy) {
+        } else if (!paused && status.state==='paused' && !status.debugBusy && !playBusy()) {
           if(status.debugSupported)resource.worker.postMessage({type:'resume-debug'});
           delete status.debug;update('running');if(pendingFrame===null)schedule(generation);
         }
