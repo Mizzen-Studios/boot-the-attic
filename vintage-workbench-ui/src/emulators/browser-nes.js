@@ -17,6 +17,8 @@ export function createBrowserNesAdapter({onFrame = () => {}, onStatus = () => {}
   let audioIntent = 0, frameId = 0, pendingFrame = null, pendingStart = null;
   let breakpoints=[],watches=[],watchChanges=false;
   const held = new Set();
+  const playStates = new WeakMap();
+  const STATE_MAX_CHARS = 24 * 1024 * 1024;
   function validDebug(sample,reasons){
     return sample&&reasons.includes(sample.reason)&&Number.isInteger(sample.pc)&&sample.pc>=0&&sample.pc<=0xffff&&
       Number.isInteger(sample.address)&&sample.address>=0&&sample.address<=0x7f0&&
@@ -30,6 +32,18 @@ export function createBrowserNesAdapter({onFrame = () => {}, onStatus = () => {}
        sample.watches.some(w=>w.address===sample.watchHit.address&&w.value===sample.watchHit.value)));
   }
   const safe = (callback, value) => { try { callback(value); } catch { /* Consumer exceptions cannot leak workers. */ } };
+  // Play-state requests are refused from inside onFrame so a consumer cannot
+  // re-enter a restore/capture while a frame or restored image is being emitted.
+  let inFrameCallback = false;
+  const emitFrame = canvas => {
+    const was = inFrameCallback; inFrameCallback = true;
+    try { safe(onFrame, canvas); } finally { inFrameCallback = was; }
+  };
+  const validImage = data => {
+    if (!(data instanceof Uint8ClampedArray) || data.length !== WIDTH * HEIGHT * 4) return false;
+    for (let i = 3; i < data.length; i += 4) if (data[i] !== 255) return false;
+    return true;
+  };
   const update = (state, error) => {
     status = {...status, state};
     if (error) status.error = String(error.message || error); else delete status.error;
@@ -42,9 +56,11 @@ export function createBrowserNesAdapter({onFrame = () => {}, onStatus = () => {}
   };
   const cleanup = () => {
     audioIntent++; status.muted = true;
+    const cancelled = pendingFrame;
     if (raf !== null) cancelFrame(raf);
     raf = null; lastTime = null; debt = 0; pendingFrame = null;
-    cancelWatchdog(); held.clear();breakpoints=[];watches=[];watchChanges=false;delete status.debug;delete status.debugSupported;delete status.debugBusy;
+    cancelWatchdog(); held.clear();breakpoints=[];watches=[];watchChanges=false;delete status.debug;delete status.debugSupported;delete status.debugBusy;delete status.playStateSupported;
+    try { cancelled?.reject?.(new Error('NES play-state request was cancelled.')); } catch { /* Settled already. */ }
     const old = resource; resource = null;
     if (old) {
       old.worker.onmessage = old.worker.onerror = old.worker.onmessageerror = null;
@@ -97,22 +113,58 @@ export function createBrowserNesAdapter({onFrame = () => {}, onStatus = () => {}
       if (!context) throw new Error('Canvas2D is unavailable.');
       const image = context.createImageData(WIDTH, HEIGHT);
       const worker = workerFactory();
-      resource = {worker, canvas, context, image};
+      resource = {worker, canvas, context, image, drawn: false};
       const ready = new Promise((resolve, reject) => { pendingStart = {resolve, reject}; });
       // Observe synchronous postMessage failures as well as asynchronous startup.
       ready.catch(() => {});
       worker.onmessage = event => {
         if (token !== generation || !resource) return;
+        // A state request whose pendingFrame was already cleared must still settle on a malformed reply.
+        let taken = null;
         try {
           const message = event.data;
           if (message?.type === 'error') throw new Error(String(message.error || 'NES worker failed.'));
           if (message?.type === 'ready') {
             if (status.state !== 'loading' || !pendingStart) throw new Error('Unexpected NES worker startup message.');
-            cancelWatchdog(); settleStart(); status.debugSupported=message.debugSupported===true&&cartridge.mapper===0;update('running');
+            cancelWatchdog(); settleStart(); status.debugSupported=message.debugSupported===true&&cartridge.mapper===0;
+            status.playStateSupported=message.playStateSupported===true&&cartridge.mapper===0;update('running');
             if (token !== generation || status.state !== 'running') return;
             safe(onOutput, `${filename}: running locally in JSNES 2.1.0 (NTSC ${cartridge.board} mapper ${cartridge.mapper}, audio muted).`);
             if (cartridge.mapper === 4) safe(onOutput, 'MMC3 IRQ timing is scanline-approximate; timing-sensitive software is not yet qualified.');
             schedule(token);
+          } else if (message?.type === 'captured' || message?.type === 'restored' || message?.type === 'stateError') {
+            const request = pendingFrame;
+            if (!request?.state || message.id !== request.id) throw new Error('Unexpected NES worker state response.');
+            cancelWatchdog(); pendingFrame = null; taken = request;
+            if (message.type === 'stateError') {
+              request.reject(new Error(String(message.error || 'NES state request failed.').slice(0, 500)));
+              return;
+            }
+            if (message.type !== (request.state === 'capture' ? 'captured' : 'restored')) throw new Error('Unexpected NES worker state response.');
+            if (request.state === 'capture') {
+              const s = message.state;
+              if (!s || s.version !== 1 || s.mapper !== 0 || s.frames !== status.frames || typeof s.json !== 'string' ||
+                  !s.json.length || s.json.length > STATE_MAX_CHARS || !Number.isSafeInteger(s.romLength) || !Number.isSafeInteger(s.romSum))
+                throw new Error('Invalid NES state from worker.');
+              const handle = Object.freeze(Object.create(null));
+              if (!validImage(request.image)) throw new Error('Invalid NES screen snapshot.');
+              playStates.set(handle, {token, resource, image: request.image, state: Object.freeze({version: 1, mapper: 0, frames: s.frames,
+                romLength: s.romLength, romSum: s.romSum, json: s.json})});
+              request.resolve(handle);
+            } else {
+              if (message.frames !== request.frames) throw new Error('Invalid NES restored frame count.');
+              if (!validImage(request.image)) throw new Error('Invalid NES screen snapshot.');
+              // Commit: drop stale debugger samples and input, then redraw the exact saved image.
+              const current = resource;
+              audioIntent++; release(); current.audio?.silence();
+              status.frames = message.frames; lastTime = null; debt = 0; delete status.debug;
+              current.image.data.set(request.image);
+              current.context.putImageData(current.image, 0, 0);
+              current.drawn = true;
+              request.resolve(true);
+              emitFrame(current.canvas);
+              if (token === generation && resource === current) safe(onStatus, {...status});
+            }
           } else if (message?.type === 'frame'||message?.type === 'debug') {
             const request=pendingFrame;
             const isCommand=message.type==='debug';
@@ -133,21 +185,27 @@ export function createBrowserNesAdapter({onFrame = () => {}, onStatus = () => {}
             if(hit){
               audioIntent++;release();resource.audio?.silence();lastTime=null;debt=0;
             }
-            if(delta>0&&(status.state==='running'||hit||isCommand)){
-              if(!hit&&!isCommand&&!status.muted&&message.audio){
+            // A frame completed after Pause is painted (silently) only when play state is supported,
+            // so pixels match native state for save/restore. Unsupported sessions still discard late frames.
+            if(delta>0&&(status.state==='running'||hit||isCommand||status.playStateSupported===true)){
+              if(!hit&&!isCommand&&status.state==='running'&&!status.muted&&message.audio){
                 try {resource.audio?.play(message.audio,message.sampleRate);}
                 catch {resource.audio?.dispose();resource.audio=null;status.muted=true;safe(onOutput,'NES sound unavailable; video continues.');}
               }
               resource.image.data.set(message.rgba);
               resource.context.putImageData(resource.image,0,0);
-              safe(onFrame,resource.canvas);
+              resource.drawn=true;
+              emitFrame(resource.canvas);
             }
             if(token!==generation||!resource)return;
             if(sample)status.debug={...sample,ram:Array.from(sample.ram)};
             if(hit)update('paused');else safe(onStatus,{...status});
             schedule(token);
           } else throw new Error('Invalid NES worker response.');
-        } catch (error) { if (token === generation) fail(error); }
+        } catch (error) {
+          if (token === generation) fail(error);
+          try { taken?.reject?.(error); } catch { /* Settled already. */ }
+        }
       };
       worker.onerror = event => {
         if (token !== generation) return;
@@ -162,6 +220,27 @@ export function createBrowserNesAdapter({onFrame = () => {}, onStatus = () => {}
       if (token === generation && status.state !== 'error') fail(error);
       if (token === generation) throw error;
     }
+  }
+  function stateRequest(kind, state, frames, savedImage) {
+    return new Promise((resolve, reject) => {
+      if (inFrameCallback) throw new Error('NES play state cannot be requested from a frame callback.');
+      if (!resource || status.playStateSupported !== true || status.state !== 'paused' || pendingFrame)
+        throw new Error('NES play state requires a paused, idle, supported session.');
+      if (kind === 'capture' && !resource.drawn) throw new Error('NES play state requires a drawn frame.');
+      // Paused and idle, so the last drawn image cannot change before the reply.
+      const image = kind === 'capture' ? resource.image.data.slice() : savedImage;
+      if (!validImage(image)) throw new Error('Invalid NES screen snapshot.');
+      const token = generation, request = {id: ++frameId, state: kind, count: 0, frames, image, resolve, reject};
+      try {
+        release(); resource.audio?.silence();
+        pendingFrame = request;
+        armWatchdog(token, 8000, 'NES play-state request timed out; the runtime worker was stopped.');
+        resource.worker.postMessage(kind === 'capture' ? {type: 'capture', id: request.id} : {type: 'restore', id: request.id, state});
+      } catch (error) {
+        if (token === generation) fail(error);
+        reject(error);
+      }
+    });
   }
   async function stop() {
     const token = ++generation;
@@ -193,6 +272,15 @@ export function createBrowserNesAdapter({onFrame = () => {}, onStatus = () => {}
       status.volume = volume; resource?.audio?.setVolume(volume); update(status.state);
     },
     get status() { return {...status}; },
+    // Opaque same-session handles only; no external bytes are ever accepted.
+    capturePlayState() {
+      return stateRequest('capture', null, status.frames);
+    },
+    async restorePlayState(handle) {
+      const entry = handle !== null && typeof handle === 'object' ? playStates.get(handle) : undefined;
+      if (!entry || entry.token !== generation || entry.resource !== resource) throw new Error('NES play state does not belong to this session.');
+      return stateRequest('restore', entry.state, entry.state.frames, entry.image);
+    },
     releaseKeys() { try { release(); } catch (error) { fail(error); } },
     pause(paused = true) {
       if (typeof paused !== 'boolean') throw new TypeError('NES pause expects a boolean.');
@@ -201,7 +289,7 @@ export function createBrowserNesAdapter({onFrame = () => {}, onStatus = () => {}
         if (paused) {
           audioIntent++; release(); resource.audio?.silence(); if (raf !== null) cancelFrame(raf);
           raf = null; lastTime = null; debt = 0; status.debugBusy=!!pendingFrame; update('paused');
-        } else if (status.state === 'paused'&&!pendingFrame?.mode) {
+        } else if (status.state === 'paused'&&!pendingFrame?.mode&&!pendingFrame?.state) {
           delete status.debug;delete status.debugBusy;update('running'); if (pendingFrame === null) schedule(generation);
         }
       } catch (error) { fail(error); }

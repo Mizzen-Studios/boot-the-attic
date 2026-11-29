@@ -17,7 +17,7 @@ self.onmessage = event => {
     if (!message || typeof message !== 'object') throw new Error('Invalid NES worker message.');
     if (message.type === 'load') {
       core?.dispose(); core = createNesCore(message.program);
-      self.postMessage({type: 'ready',debugSupported:core.debugSupported});
+      self.postMessage({type: 'ready',debugSupported:core.debugSupported,playStateSupported:core.playStateSupported});
     } else if (message.type === 'frame') {
       if (!core) throw new Error('NES cartridge has not been loaded.');
       sendResult('frame',message.id,core.frame(message.count,message.breakpoints,message.watches,message.watchChanges));
@@ -29,6 +29,17 @@ self.onmessage = event => {
       core.key(message.code, message.down);
     } else if (message.type === 'release') {
       core?.releaseKeys();
+    } else if (message.type === 'capture' || message.type === 'restore') {
+      // Snapshot failures are reported without disposing the active core.
+      try {
+        if (!core) throw new Error('NES cartridge has not been loaded.');
+        if (!Number.isSafeInteger(message.id)) throw new Error('Invalid NES state request.');
+        if (message.type === 'capture') self.postMessage({type: 'captured', id: message.id, state: core.captureState()});
+        else { const {frames} = core.restoreState(message.state); self.postMessage({type: 'restored', id: message.id, frames}); }
+      } catch (error) {
+        self.postMessage({type: 'stateError', id: Number.isSafeInteger(message.id) ? message.id : -1,
+          error: String(error.message || error).slice(0, 500)});
+      }
     } else throw new Error('Unknown NES worker command.');
   } catch (error) {
     core?.dispose(); core = null;

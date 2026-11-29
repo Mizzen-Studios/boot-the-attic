@@ -30,23 +30,49 @@ export function createNesCore(program) {
   const pcm = new Float32Array(8192);
   // Capture actual APU output; device playback remains a separate user opt-in.
   // A fixed buffer bounds even malformed ROM output for the three-frame batch.
-  let nes = new NES({sampleRate: 48000, onFrame: frame => { latest = frame; },
-    onAudioSample: (left, right) => {
-      if (audioLength + 2 > pcm.length || !Number.isFinite(left) || !Number.isFinite(right) || Math.abs(left) > 1 || Math.abs(right) > 1) throw new Error('Invalid NES APU samples.');
-      pcm[audioLength++] = left; pcm[audioLength++] = right;
-    }});
-  nes.loadROM(program);
-  if (nes.rom.mapperType === 1) installMmc1(nes);
-  else if (nes.rom.mapperType === 4) {
-    installNesCiram(nes);
-    installMmc3(nes);
+  function makeNes() {
+    const instance = new NES({sampleRate: 48000, onFrame: frame => { latest = frame; },
+      onAudioSample: (left, right) => {
+        if (audioLength + 2 > pcm.length || !Number.isFinite(left) || !Number.isFinite(right) || Math.abs(left) > 1 || Math.abs(right) > 1) throw new Error('Invalid NES APU samples.');
+        pcm[audioLength++] = left; pcm[audioLength++] = right;
+      }});
+    instance.loadROM(program);
+    if (instance.rom.mapperType === 1) installMmc1(instance);
+    else if (instance.rom.mapperType === 4) {
+      installNesCiram(instance);
+      installMmc3(instance);
+    }
+    else if (instance.rom.mapperType === 7) {
+      installNesCiram(instance);
+      instance.ppu.setMirroring(instance.rom.SINGLESCREEN_MIRRORING);
+    }
+    // Preserve all 256×240 emulated pixels, including the normally clipped border.
+    instance.ppu.clipToTvSize = false;
+    return instance;
   }
-  else if (nes.rom.mapperType === 7) {
-    installNesCiram(nes);
-    nes.ppu.setMirroring(nes.rom.SINGLESCREEN_MIRRORING);
+  let nes = makeNes();
+  // Play-state snapshots: NROM only (no mapper-side state beyond JSNES toJSON).
+  // Mid-frame debugger stops are not frame boundaries and cannot be captured.
+  const STATE_MAX_CHARS = 24 * 1024 * 1024;
+  let atBoundary = true;
+  const romLength = program.length;
+  const romSum = (() => {
+    let hash = 0x811c9dc5;
+    for (let i = 0; i < romLength; i++) {
+      hash ^= (typeof program === 'string' ? program.charCodeAt(i) : program[i]) & 255;
+      hash = Math.imul(hash, 0x01000193) >>> 0;
+    }
+    return hash;
+  })();
+  // Builds a fresh core from serialized state and proves an exact round trip.
+  function verifiedFresh(json) {
+    const fresh = makeNes();
+    if (fresh.rom.mapperType !== 0) throw new Error('NES play state supports NROM only.');
+    fresh.fromJSON(JSON.parse(json));
+    if (fresh.rom.mapperType !== 0 || JSON.stringify(fresh.toJSON()) !== json) throw new Error('NES state did not round-trip exactly.');
+    fresh.ppu.clipToTvSize = false;
+    return fresh;
   }
-  // Preserve all 256×240 emulated pixels, including the normally clipped border.
-  nes.ppu.clipToTvSize = false;
   const alive = () => { if (disposed) throw new Error('NES core is disposed.'); };
   const releaseKeys = () => {
     if (disposed) return;
@@ -80,7 +106,7 @@ export function createNesCore(program) {
       alive();
       if (!Number.isInteger(count) || count < 1 || count > 3) throw new Error('NES frame batch must be between 1 and 3.');
       const stops=configuration(breakpoints,watches);
-      latest=null; audioLength=0;
+      latest=null; audioLength=0; atBoundary=false;
       if((breakpoints.length||watchChanges&&watches.length)&&!runner)runner=createNesInstructionRunner(nes,frames);
       if(runner){
         for(let i=0;i<count;i++){
@@ -89,6 +115,7 @@ export function createNesCore(program) {
         }
       }else for(let i=0;i<count;i++){nes.frame();frames++;}
       if(!latest)throw new Error('NES runtime produced no frame.');
+      atBoundary=true;
       return result(null);
     },
     debug(mode,address,breakpoints=[],watches=[],watchChanges=false){
@@ -99,6 +126,7 @@ export function createNesCore(program) {
       const stops=configuration(breakpoints,watches);
       runner??=createNesInstructionRunner(nes,frames);
       if(mode==='inspect')return result(snapshot(address,'paused',undefined,watches));
+      atBoundary=false;
       const stop=runner.runCommand(mode,stops,watchChanges?watches:[]);frames=stop.frames;
       return result(snapshot(address,stop.reason,stop.pc,watches,stop.watchHit));
     },
@@ -110,6 +138,28 @@ export function createNesCore(program) {
       return true;
     },
     releaseKeys,
+    playStateSupported: nes.rom.mapperType === 0,
+    // Serializes with JSNES toJSON; never mutates the live core.
+    captureState() {
+      alive();
+      if (nes.rom.mapperType !== 0) throw new Error('NES play state supports NROM only.');
+      if (!atBoundary) throw new Error('NES play state can only be captured at a frame boundary.');
+      const json = JSON.stringify(nes.toJSON());
+      if (typeof json !== 'string' || json.length > STATE_MAX_CHARS) throw new Error('NES state is missing or too large.');
+      verifiedFresh(json);
+      return {version: 1, mapper: 0, romLength, romSum, frames, json};
+    },
+    // Builds and verifies a fresh core first; swaps only after every check passes.
+    restoreState(state) {
+      alive();
+      if (!state || state.version !== 1 || state.mapper !== 0 || state.romLength !== romLength || state.romSum !== romSum ||
+          !Number.isSafeInteger(state.frames) || state.frames < 0 || typeof state.json !== 'string' || state.json.length > STATE_MAX_CHARS)
+        throw new Error('NES state does not match the loaded cartridge.');
+      const fresh = verifiedFresh(state.json);
+      releaseKeys();
+      nes = fresh; runner = null; frames = state.frames; audioLength = 0; atBoundary = true;
+      return {frames};
+    },
     // Read-only CPU address-space snapshot for original hardware diagnostics.
     // No mutable references, debugger writes or alternate execution path.
     inspect(address = 0, length = 128) {

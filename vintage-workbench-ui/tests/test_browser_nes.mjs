@@ -104,6 +104,20 @@ test('pause releases input, drops pending rendering, and resume never accumulate
   h.adapter.pause(false); h.step(999999); assert.equal(w.messages.at(-1).count, 1); w.frame();
   assert.equal(h.frameCalls, 1); await h.adapter.stop();
 });
+test('fake-worker transport only: a supported mapper 0 session paints one in-flight frame completed after pause, schedules nothing, then resumes one frame', async () => {
+  const h = harness(); const starting = h.adapter.start({program: fixture()}); const w = h.workers[0];
+  w.emit({type: 'ready', playStateSupported: true}); await starting;
+  assert.equal(h.adapter.status.playStateSupported, true);
+  h.step(0); assert.equal(w.messages.filter(m => m.type === 'frame').length, 1);
+  h.adapter.pause(true); assert.equal(h.queued.size, 0);
+  w.frame();
+  assert.equal(h.frameCalls, 1); assert.equal(h.pixels.length, 245760); assert.equal(h.adapter.status.frames, 1);
+  assert.equal(h.adapter.status.state, 'paused'); assert.equal(h.adapter.status.muted, true);
+  assert.equal(h.queued.size, 0); assert.equal(h.timers.size, 0); assert.equal(w.messages.filter(m => m.type === 'frame').length, 1);
+  h.adapter.pause(false); h.step(999999);
+  assert.equal(w.messages.filter(m => m.type === 'frame').length, 2); assert.equal(w.messages.at(-1).count, 1); w.frame();
+  assert.equal(h.frameCalls, 2); assert.equal(h.adapter.status.frames, 2); await h.adapter.stop();
+});
 test('stop during load resolves startup, terminates the worker and ignores late messages', async () => {
   const h = harness(); const pending = h.adapter.start({program: fixture()}); const w = h.workers[0];
   const stale = w.onmessage; await h.adapter.stop(); await pending;

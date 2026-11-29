@@ -39,11 +39,15 @@ export function createBrowserGameBoyAdapter({onFrame = () => {}, onStatus = () =
   let status = {state:'idle', frames:0, width:WIDTH, height:HEIGHT, muted:true, volume:0.35, audioSupported:false};
   let generation = 0, resource = null, raf = null, lastTime = null, audioIntent = 0;
   const held = new Set();
+  // Handles are opaque frozen objects; payloads live only here and never leave the adapter.
+  const playStates = new WeakMap();
+  const STATE_EXPORTS = ['state_file_data_new', 'emulator_read_state', 'emulator_write_state', 'get_file_data_ptr', 'get_file_data_size', 'file_data_delete'];
+  const hasStateApi = m => STATE_EXPORTS.every(name => typeof m['_' + name] === 'function');
   const safe = (callback, value) => { try { callback(value); } catch { /* UI exceptions cannot leak WASM allocations. */ } };
   const update = (state, error) => { status = {...status, state}; if (error) status.error = String(error.message || error); else delete status.error; safe(onStatus, {...status}); };
   const release = () => { const codes = [...held]; held.clear(); if (resource) for (const code of codes) resource.module['_set_joyp_' + KEYS[code]](resource.emulator, 0); };
   const cleanup = () => {
-    audioIntent++; status.muted = true; status.audioSupported = false;
+    audioIntent++; status.muted = true; status.audioSupported = false; status.playStateSupported = false;
     if (raf !== null) cancelFrame(raf);
     raf = null; lastTime = null;
     delete status.debug;delete status.debugSupported;
@@ -61,7 +65,7 @@ export function createBrowserGameBoyAdapter({onFrame = () => {}, onStatus = () =
     const ptr=r.module._get_frame_buffer_ptr(r.emulator),length=r.module._get_frame_buffer_size(r.emulator);
     if(length!==WIDTH*HEIGHT*4||ptr<0||ptr+length>r.module.HEAPU8.length)throw new Error('Invalid Game Boy frame buffer.');
     r.image.data.set(r.module.HEAPU8.subarray(ptr,ptr+length));
-    r.context.putImageData(r.image,0,0);safe(onFrame,r.canvas);
+    r.context.putImageData(r.image,0,0);r.painted=true;safe(onFrame,r.canvas);
   }
   function sample(address,reason){
     const {module:m,emulator}=resource, pc=m._emulator_get_PC(emulator);
@@ -146,11 +150,13 @@ export function createBrowserGameBoyAdapter({onFrame = () => {}, onStatus = () =
       if(debug&&(bytes.length!==32768||bytes[0x147]!==0))throw new Error('Game Boy source debugging requires a 32 KiB ROM-only build.');
       const factory = debug?debugFactory:runtimeFactory || await loadFactory();
       if (token !== generation) return;
-      const module = await factory({locateFile: name => new URL('../vendor/binjgb/' + name, import.meta.url).href,
+      // Kept so a restore can build its candidate in a fresh, separate WASM module.
+      const options = {locateFile: name => new URL('../vendor/binjgb/' + name, import.meta.url).href,
         print: line => { if (token === generation) safe(onOutput, String(line)); },
-        printErr: line => { if (token === generation) safe(onOutput, String(line)); }});
+        printErr: line => { if (token === generation) safe(onOutput, String(line)); }};
+      const module = await factory({...options});
       if (token !== generation) return;
-      resource = {module, rom:0, emulator:0, joypad:0, steps:0,debug,address:0xc000,points:[]};
+      resource = {module, rom:0, emulator:0, joypad:0, steps:0,debug,address:0xc000,points:[], romBytes:bytes, factory, options, busy:false};
       resource.rom = module._malloc(bytes.length);
       if (!resource.rom) throw new Error('Game Boy ROM allocation failed.');
       module.HEAPU8.set(bytes, resource.rom);
@@ -167,6 +173,7 @@ export function createBrowserGameBoyAdapter({onFrame = () => {}, onStatus = () =
       if(debug){status.debugSupported=true;status.debug=sample(0xc000,'pause');}
       // The debug build can lack the audio exports; never offer sound there.
       status.audioSupported = !debug && typeof module._get_audio_buffer_ptr === 'function' && typeof module._get_audio_buffer_capacity === 'function';
+      status.playStateSupported = !debug && hasStateApi(module);
       update(debug?'paused':'running');
       if (token !== generation || !resource) return;
       safe(onOutput, `${filename}: running locally in binjgb WASM (${debug?'audio unavailable in debug mode':status.audioSupported?'audio muted':'audio unavailable'}).`);
@@ -202,6 +209,98 @@ export function createBrowserGameBoyAdapter({onFrame = () => {}, onStatus = () =
       status.volume = volume; resource?.audio?.setVolume(volume); update(status.state);
     },
     get status() { return {...status}; },
+    /** Snapshot native core state of the active paused normal-play session. */
+    async capturePlayState() {
+      const r = resource, token = generation;
+      if (!r || r.debug || r.busy || !status.playStateSupported || status.state !== 'paused') throw new Error('Game Boy snapshots need a paused, loaded normal-play session that is not busy.');
+      // Frame-ready gate: only output that was actually drawn can be recaptured.
+      if (!r.painted) throw new Error('Game Boy snapshot needs a displayed frame; resume until one is drawn, then pause.');
+      const m = r.module;
+      let fd = 0;
+      try {
+        fd = m._state_file_data_new(r.emulator);
+        if (!fd) throw new Error('Game Boy state buffer allocation failed.');
+        if (m._emulator_write_state(r.emulator, fd) !== 0) throw new Error('Game Boy core could not write its state.');
+        const ptr = m._get_file_data_ptr(fd), size = m._get_file_data_size(fd);
+        if (!Number.isInteger(ptr) || !Number.isInteger(size) || size <= 0 || ptr < 0 || ptr + size > m.HEAPU8.length) throw new Error('Invalid Game Boy state buffer.');
+        const state = m.HEAPU8.slice(ptr, ptr + size);
+        // The last drawn pixels, not the native buffer, which is blank in a freshly restored core.
+        const frame = Uint8ClampedArray.from(r.image.data);
+        if (frame.length !== WIDTH * HEIGHT * 4) throw new Error('Invalid Game Boy frame buffer.');
+        if (token !== generation || resource !== r || status.state !== 'paused') throw new Error('Game Boy session changed during capture.');
+        const handle = Object.freeze(Object.create(null));
+        playStates.set(handle, {token, resource: r, state, frame, frames: status.frames});
+        return handle;
+      } finally { if (fd) try { m._file_data_delete(fd); } catch { /* best effort */ } }
+    },
+    /** Restore a handle from this same session; the current emulator is replaced only after success. */
+    async restorePlayState(handle) {
+      const snap = handle !== null && typeof handle === 'object' ? playStates.get(handle) : undefined;
+      const r = resource, token = generation;
+      if (!snap || !r || snap.resource !== r || snap.token !== token) throw new Error('Game Boy snapshot does not belong to this session.');
+      if (r.busy) throw new Error('Game Boy restore is already in progress.');
+      if (r.debug || !status.playStateSupported || status.state !== 'paused') throw new Error('Game Boy restore needs a paused, loaded normal-play session.');
+      const current = () => token === generation && resource === r && status.state === 'paused';
+      // Set before the first await so a second call, capture or resume sees the busy state.
+      r.busy = true;
+      // The candidate lives in its own WASM module, so a native exit() or heap fault
+      // there cannot poison the active module. Every address below belongs to `m`.
+      let m = null, rom = 0, emulator = 0, joypad = 0, fd = 0;
+      const freeCandidate = () => {
+        if (!m) return;
+        try { if (fd) m._file_data_delete(fd); } catch { /* best effort */ }
+        try { if (emulator) m._emulator_delete(emulator); } catch { /* best effort */ }
+        try { if (joypad) m._joypad_delete(joypad); } catch { /* best effort */ }
+        try { if (rom) m._free(rom); } catch { /* best effort */ }
+        fd = emulator = joypad = rom = 0;
+      };
+      try {
+        m = await r.factory({...r.options});
+        if (!current()) throw new Error('Game Boy session changed during restore.');
+        if (!hasStateApi(m)) throw new Error('Game Boy restore core lacks state support.');
+        rom = m._malloc(r.romBytes.length);
+        if (!rom) throw new Error('Game Boy ROM allocation failed.');
+        m.HEAPU8.set(r.romBytes, rom);
+        emulator = m._emulator_new_simple(rom, r.romBytes.length, AUDIO_RATE, AUDIO_FRAMES, 2);
+        if (!emulator) throw new Error('Game Boy restore could not create an emulator.');
+        joypad = m._joypad_new();
+        if (!joypad) throw new Error('Game Boy joypad allocation failed.');
+        m._emulator_set_default_joypad_callback(emulator, joypad);
+        m._emulator_set_builtin_palette(emulator, 79);
+        fd = m._state_file_data_new(emulator);
+        if (!fd) throw new Error('Game Boy state buffer allocation failed.');
+        const ptr = m._get_file_data_ptr(fd), size = m._get_file_data_size(fd);
+        if (size !== snap.state.length || !Number.isInteger(ptr) || ptr < 0 || ptr + size > m.HEAPU8.length) throw new Error('Game Boy snapshot does not match this core.');
+        m.HEAPU8.set(snap.state, ptr);
+        if (m._emulator_read_state(emulator, fd) !== 0) throw new Error('Game Boy core rejected the snapshot.');
+        if (!current()) throw new Error('Game Boy session changed during restore.');
+      } catch (error) {
+        freeCandidate();
+        r.busy = false;
+        throw error;
+      }
+      // No await from the final check to the end of the commit.
+      try { m._file_data_delete(fd); } catch { /* best effort */ }
+      fd = 0;
+      // Commit: module and its three addresses swap together; the old ones are freed
+      // with the old module only.
+      const old = {module: r.module, emulator: r.emulator, joypad: r.joypad, rom: r.rom};
+      Object.assign(r, {module: m, emulator, joypad, rom, steps: 0});
+      r.busy = false;
+      audioIntent++; try { r.audio?.silence(); } catch { /* best effort after commit */ }
+      lastTime = null; status.frames = snap.frames;
+      // Cleanup of the replaced core cannot undo or fail a committed restore.
+      // Like upstream, delete the emulator and also free its ROM allocation.
+      try { old.module._emulator_delete(old.emulator); } catch { /* best effort */ }
+      try { old.module._joypad_delete(old.joypad); } catch { /* best effort */ }
+      try { old.module._free(old.rom); } catch { /* best effort */ }
+      // The captured frame is shown because a paused core is never advanced to redraw.
+      try { r.image.data.set(snap.frame); r.context.putImageData(r.image, 0, 0); r.painted = true; } catch { /* keep prior canvas */ }
+      // onFrame may call stop(); only report state if this session is still current.
+      safe(onFrame, r.canvas);
+      if (token === generation && resource === r && status.state === 'paused') update('paused');
+      return true;
+    },
     pause(paused = true) {
       if (typeof paused !== 'boolean') throw new TypeError('Game Boy pause expects a boolean.');
       if (!resource || !['running','paused'].includes(status.state)) return;
@@ -212,6 +311,8 @@ export function createBrowserGameBoyAdapter({onFrame = () => {}, onStatus = () =
         if(resource.debug)status.debug=sample(resource.address,'pause');
         update('paused');
       }else if(status.state==='paused'){
+        // A restore awaiting its candidate module must stay paused.
+        if(resource.busy)return;
         if(resource.debug&&status.debug?.atInstruction)resource.module._attic_debug_skip();
         delete status.debug;update('running');if(status.state==='running')schedule(generation);
       }

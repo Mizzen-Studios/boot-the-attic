@@ -127,6 +127,10 @@ let atariDisk=null,diskBusy=false,diskGuard=null,atariListIntent=0,diskSwitchRes
 let resettingAtari=false;
 let dosSpeakerBusy=false,dosSpeakerNote='';
 let measuredPlayPending=false,worldPlayPending=false;
+// One opaque, volatile play-state slot for the current session. It is never
+// persisted, exported or accepted from a file; adapters own its contents.
+let playStateSlot=null,playStateBusy=false,playStateIntent=0;
+function clearPlayState(){playStateSlot=null;playStateBusy=false;++playStateIntent;}
 let starting = false, stopping = false, keyboard = false, overview = false;
 let pendingDemoMachine=null;
 let overviewKeysMuted=false, startupDemo=false, debugBuild=null, debugLines=null, debugSampleAt=0, nesDebugBuild=null, nesDebugLines=null, atari800DebugBuild=null, atari800DebugLines=null, dosDebugBuild=null, dosDebugLines=null;
@@ -288,7 +292,7 @@ function renderState(state, type='initial') {
   });
   document.querySelectorAll('[data-key]').forEach(button=>{button.hidden=!!button.dataset.machinekey && !button.dataset.machinekey.split(' ').includes(state.current);});
   if (state.current!==previousMachine || type==='load') {
-    previousMachine=state.current;
+    previousMachine=state.current;clearPlayState();
     // The controller emits only after confirmation succeeds. Cancel never gets here.
     lastBuild=null;lastBuildError=null;buildFailure=null;
     const shutdown=stopSession(false,{discardDisk:true});
@@ -504,8 +508,17 @@ function renderRuntime() {
   $('atariDiscardCancel').disabled=diskBusy;$('atariDiscardContinue').disabled=diskBusy;
   $('atariDiscardSave').disabled=diskBusy;$('atariDiscardExport').disabled=diskBusy;
   $('atariDiskStatus').textContent=atariDisk?`D1: ${atariDisk.filename} · ${atariDisk.writable?'writable runtime copy; save/export before leaving':'read-only'}${atariDisk.savedId?` · saved copy revision ${atariDisk.revision}`:''}. No autosave.`:nativePrograms.get('atari')?.filename.toLowerCase().endsWith('.atr')?`Selected: ${nativePrograms.get('atari').filename}. Choose Run imported file to boot D1.`:'No ATR disk mounted. Import an .atr or select a saved disk.';
-  $('pauseBtn').disabled=!active || busy;
+  $('pauseBtn').disabled=!active || busy || playStateBusy;
   $('pauseBtn').textContent=state==='paused'?'Resume':'Pause';
+  {
+    const supported=!!adapter?.status.playStateSupported;
+    const ready=supported&&state==='paused'&&!busy&&!playStateBusy&&!adapter.status.debugBusy&&!adapter.status.playStateBusy;
+    const kept=!!playStateSlot&&playStateSlot.adapter===adapter&&playStateSlot.epoch===runtimeEpoch;
+    $('playStateSave').hidden=!supported;
+    $('playStateRestore').hidden=!supported;
+    $('playStateSave').disabled=!ready;
+    $('playStateRestore').disabled=!ready||!kept;
+  }
   $('focusBtn').disabled=state!=='running' || busy;
   $('focusBtn').textContent=keyboard?'Release keyboard':'Focus keyboard';
   $('keyboardState').textContent=keyboard?'Keyboard captured · Esc to release':deskKeyboardAvailable()&&active?'Room controls active · Esc to release':'Keyboard released';
@@ -620,6 +633,7 @@ async function stopSession(clear=true,{discardDisk=false,isCurrent=()=>true,repo
   if(!discardDisk && c64Workbench?.confirmDiscard('stopping or replacing the runtime')===false)return false;
   if(!discardDisk && (diskBusy || diskGuard || atariDisk?.mayHaveWrites) && !await protectAtariDisk('stopping or replacing the runtime'))return false;
   if(!isCurrent()){resumeDiskRuntime(adapter,true);return false;}
+  clearPlayState();
   const wasStarting=starting,stopEpoch=++runtimeEpoch;buildAbort?.abort();buildAbort=null;starting=false;buildingSource=null;buildingWorkspace=null;
   releaseKeyboard();
   const old=adapter;adapter=null;atariDisk=null;
@@ -770,6 +784,7 @@ async function startSession(preferNative=false, bootFirmware=false, c64State=nul
   if(id==='c64'&&!autoDemo){try{c64Workbench.settings(preferNative);if(preferNative&&!bootFirmware&&!c64State){const imported=nativePrograms.get(id);c64Workbench.validateMedia(imported.program,imported.filename);}}catch(error){message(error.message);return;}}
   if(adapter && !await stopSession(false))return;
   if(controller.current!==id || stopping || !launchCurrent())return;
+  clearPlayState();
   const epoch=++runtimeEpoch,project=demoSource===null?controller.project:createProject(id,demoSource);
   let capturedWorkspace=null, buildPhase=null;
   const failureRevision=documentRevision, failureProjectIdentity=serializeProject(project), failureEntryPath=buildEntry().path, failureContentGeneration=contentGeneration, failureContentIdentity=projectContent(project);
@@ -1460,7 +1475,7 @@ $('liveGameBoyPause').addEventListener('click',()=>{
 });
 function pauseRuntime(paused,{hidden=false}={}) {
   const current=adapter;
-  if(!current||!['running','paused'].includes(current.status.state))return;
+  if(!current||playStateBusy||!['running','paused'].includes(current.status.state))return;
   releaseKeyboard();current.pause(paused);renderRuntime();
   if(adapter!==current||!['running','paused'].includes(current.status.state))return;
   const isPaused=current.status.state==='paused';
@@ -1474,6 +1489,40 @@ function pauseRuntime(paused,{hidden=false}={}) {
   message(status);
 }
 $('pauseBtn').addEventListener('click',()=>pauseRuntime(adapter?.status.state!=='paused'));
+// Save/Restore state: paused, idle and adapter-supported only. A callback that
+// resolves after Stop, a target change or a new start is ignored.
+async function playStateAction(action){
+  const current=adapter,epoch=runtimeEpoch,intent=playStateIntent;
+  if(!current||!current.status.playStateSupported||current.status.state!=='paused'||playStateBusy||current.status.debugBusy||current.status.playStateBusy||
+    starting||stopping||diskBusy||diskGuard||resettingAtari)return;
+  const save=action==='save';
+  if(save?typeof current.capturePlayState!=='function':typeof current.restorePlayState!=='function'||!playStateSlot||playStateSlot.adapter!==current||playStateSlot.epoch!==epoch)return;
+  const stale=()=>adapter!==current||runtimeEpoch!==epoch||playStateIntent!==intent;
+  const handle=save?null:playStateSlot.handle;
+  releaseKeyboard();playStateBusy=true;renderRuntime();
+  message(save?'Saving state…':'Restoring state…');
+  try{
+    if(save){
+      const captured=await current.capturePlayState();
+      if(stale())return;
+      if(captured===undefined||captured===null)throw new Error('The emulator returned no state.');
+      playStateSlot={handle:captured,adapter:current,epoch};
+      message('State saved in this tab only. It replaces any earlier saved state and is lost on Stop.');
+    }else{
+      const restored=await current.restorePlayState(handle);
+      if(stale())return;
+      if(restored!==true)throw new Error('The emulator did not confirm the restore.');
+      message('State restored. The machine is paused. Choose Resume to continue.');
+    }
+  }catch(error){
+    if(stale())return;
+    message((save?'State was not saved: ':'State was not restored: ')+(error?.message||'the emulator refused.'));
+  }finally{
+    if(!stale()){playStateBusy=false;renderRuntime();}
+  }
+}
+$('playStateSave').addEventListener('click',()=>{void playStateAction('save');});
+$('playStateRestore').addEventListener('click',()=>{void playStateAction('restore');});
 $('focusBtn').addEventListener('click',()=>{if(keyboard)releaseKeyboard();else captureKeyboard();});
 $('viewBtn').addEventListener('click',event=>{
   releaseKeyboard();setOverview(!overview);

@@ -191,7 +191,7 @@ Results below were supplied by the people who ran them and are recorded here as 
 - **IDE pause, continue, pause:** works in actual runs for DOS and Atari 800. This narrows gap 7 for those two machines. Run to cursor and the Inspect button path were not part of this check.
 - **Opt-in native PCM audio, real emulator:** Game Boy and Atari 2600 each produce opt-in native PCM at 48000 Hz and 31440 Hz, with pause and stop behaviour checked. Only Game Boy has a volume control in this batch. Atari 2600 has no volume control yet. This supersedes the "Absent (app)" audio rows in §1e and gap 1 for those two machines.
 - **Limit on audio evidence:** tests that inject synthetic dependencies (fake audio contexts or fake factories) are not real audio device tests, and none is claimed as one. No claim is made about audible output on a physical device.
-- **DOS PC speaker:** the speaker logic already exists in `browser-dos.js`. Exposing it in the workbench is in progress, so it is not yet a workbench feature.
+- **DOS PC speaker:** the speaker logic already exists in `browser-dos.js`. It is now exposed with an opt-in mute control, and that was checked in Chrome (see §5.5). This supersedes the earlier "in progress" status. No Sound Blaster claim is made.
 
 ### 5.3 Inspector caveat, corrected
 
@@ -199,10 +199,47 @@ The baseline concern that the Code view might lack instruction bytes for Spectru
 
 ### 5.4 Outstanding
 
-- Save-state parity (§1f, gaps 2 and 3).
+- Save-state parity (§1f, gaps 2 and 3). Narrowed by §5.5: Game Boy (ROM-only) and NES (NROM) now have a volatile current-run slot. Still open: full runtime saves for Spectrum and Atari 2600, CPU/RAM state for Atari 800 (disk only today), and aligning the existing, different C64 and DOS persistence.
 - Instructions for hardware-specific media inputs.
-- Step Over and Step Out for machines other than NES (gap 6).
-- A deeper audit of the visual inspector (gaps 9 and 10).
+- Step Over and Step Out for machines other than NES (gap 6). Watchpoints beyond NES also remain open.
+- A deeper audit of the visual inspector (gaps 9 and 10). Visual-inspector gaps remain open.
 - Test baseline: the broad prior machine readiness suite has six failures, in C64 and the Kiro mocks. They are not fixed in this lane.
 - `test_machine_catalog.cjs` now checks lazy wrappers by exact enabled key set, callability and dispatch through a synthetic import callback, instead of identity against eager mocks. The strict C64 native-validator identity check is kept. It is a wiring test, not a real module or audio test.
 - No publication is made or implied.
+
+### 5.5 Follow-up verification: runtime save slot (Game Boy, NES) and DOS speaker
+
+Results below were supplied by the people who ran them and are recorded as reported. This edit did not rerun them. They narrow the "no emulator save" rows in §1f and gap 2 for the two machines named, within the scope stated here.
+
+**Scope.** Real Chrome, local stock Game Boy (binjgb, ROM-only) running Ghost Garden, and NROM NES running Lantern Patrol, both on the native runtime.
+
+**Native runtime checks (both machines):**
+- Capture while paused.
+- Move right and confirm the rendered image changes.
+- Restore: the exact saved frame and the frame counter come back, paused.
+- Resume: play continues from the saved position.
+- Repeated restore and recapture work.
+- A foreign state, and a stale state after restart, are rejected.
+
+**Additional native NES tests:**
+- Exact RAM and deterministic continuation after restore.
+- Rejection of a state from another ROM identity.
+- Mid-frame debugger step.
+
+**Flat IDE flow.** Verified for both machines with a desktop click run at 1440 px and a touch-emulation run at 390 px. Steps: build, pause, save, resume and pause, restore, confirm still paused, confirm the original editor source is unchanged, then Stop clears the slot. Zero page errors and zero off-host requests were observed. Touch emulation is a viewport and input emulation, not a physical device.
+
+**Limits.**
+- It is a single volatile current-run slot. It is not an imported or exported save, and it is not battery RAM.
+- No Game Boy debug-sidecar claim.
+- No non-NROM NES claim.
+- No physical device claim.
+
+**DOS PC speaker.** The existing speaker is exposed in the workbench with an opt-in mute, checked in Chrome. No Sound Blaster claim.
+
+**Still outstanding.**
+- Full runtime saves for Spectrum and Atari 2600.
+- Atari 800 has only disk saves, with no CPU/RAM state.
+- Align the existing, different C64 and DOS persistence.
+- Debugger Step Over, Step Out and watchpoints outside NES, and the visual-inspector gaps.
+
+No release or deploy is made or implied.
