@@ -150,6 +150,22 @@ function readWatchHits(){
  }
  return hits;
 }
+// Optional native advanced-step ABI (step over/out). All four exports must exist.
+const ADVANCED_EXPORTS=['attic_debug_step_over','attic_debug_step_out','attic_debug_adv_result','attic_debug_frames'];
+const advancedSupported=()=>!!debug&&ADVANCED_EXPORTS.every(name=>typeof debug[name]==='function');
+function advancedStatus(){
+ if(!advancedSupported())return{advancedSupported:false};
+ const advancedFrames=debug.attic_debug_frames(),rawResult=debug.attic_debug_adv_result();
+ // The result only describes an observed stop (0..5); a refusal leaves it unchanged.
+ const advancedResult=rawResult;
+ if(!Number.isInteger(advancedFrames)||advancedFrames<0||advancedFrames>16||!Number.isInteger(advancedResult)||advancedResult<0||advancedResult>5)throw Error('Invalid DOS advanced debug metadata.');
+ return{advancedSupported:true,advancedFrames,advancedResult};
+}
+const ADVANCED_REFUSALS={16:'the debugger is at the wrong stop or context for this step',17:'the instruction is not a tracked E8 call, or the call-frame depth is full',18:'no intact observed call frame is available'};
+function advancedRefusal(mode,code){
+ const detail=ADVANCED_REFUSALS[code];
+ return 'DOS step '+mode+' was refused'+(detail?': '+detail:Number.isInteger(code)?' (native return code '+code+')':'')+'. The debugger is still paused at the previous stop.';
+}
 function reportDebug(force=false,restored=false){
  const native=debug.attic_debug_reason();
  if(!native||(!force&&debugLastReason===native))return;
@@ -163,7 +179,7 @@ function reportDebug(force=false,restored=false){
  const instruction=code?Array.from({length:Math.min(15,0x10000-registers[8])},(_,i)=>debug.attic_debug_byte(registers[8]+i)):[];
  send('debug',{reason,count:debug.attic_debug_count()>>>0,base,registers,code,instruction,
    address:debugAddress,memory:Array.from({length:16},(_,i)=>debug.attic_debug_byte(debugAddress+i)),debugWatchesSupported:supported,
-   ...(supported?{nativeReason:native,watchValues:liveWatches.map(address=>({address,value:debugByte(address)})).filter(item=>item.value>=0),...(hits.length?{watchHits:hits}:{})}:{})});
+   ...(supported?{nativeReason:native,watchValues:liveWatches.map(address=>({address,value:debugByte(address)})).filter(item=>item.value>=0),...(hits.length?{watchHits:hits}:{})}:{}),...advancedStatus()});
 }
 async function handle(data){try{
  switch(data.type){case 'boot':await boot(data);break;case 'frame-ack':frameInFlight=false;break;case 'speaker-ack':speakerInFlight=false;break;case 'key':
@@ -179,6 +195,17 @@ async function handle(data){try{
   if(data.mode===0&&deferredKeys.length)await emulator.keyboard_send_scancodes(deferredKeys.splice(0));
   // First resume or step of a restored candidate: input is queued, now let the guest run.
   if(deferRun){deferRun=false;paused=false;emulator.run();}
+  debugLastReason=0;send('response',{id:data.id,result:true});break;}
+ case 'debug-advanced':{
+  if(!debug||!debug.attic_debug_reason())throw Error('Pause DOS before an advanced debug step.');
+  if(data.mode!=='over'&&data.mode!=='out')throw Error('Choose advanced debug mode over or out.');
+  if(!advancedSupported())throw Error('This DOS debug build has no step over/out support.');
+  const code=debug[data.mode==='over'?'attic_debug_step_over':'attic_debug_step_out']();
+  if(code!==1)throw Error(advancedRefusal(data.mode,code));
+  if(deferRun){deferRun=false;paused=false;emulator.run();}
+  // Clear the dedupe marker so this accepted action is reported even when the
+  // next stop repeats the previous address and reason. The acknowledgement is
+  // posted first; the 50 ms status poll posts any completion afterwards.
   debugLastReason=0;send('response',{id:data.id,result:true});break;}
  case 'debug-watches':{
   if(!debug||!debug.attic_debug_reason())throw Error('Pause DOS before changing watchpoints.');

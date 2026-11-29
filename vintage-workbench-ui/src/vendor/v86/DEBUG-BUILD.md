@@ -55,15 +55,80 @@ rebuild produced the same hashes. These are the previous ABI baseline:
 - raw: `26e783d1d5ce22e0da061828a92b35424564e667b5022ef568e20f02b37cce9f`
 - gzip: `5518e54b08f394992a520f39b482aa2f758290a3081c030c758cd9d470ed829a`
 
-Two local Rust rebuilds of the sidecar produced identical output. Recorded
-hashes (SHA-256):
+Current sidecar hashes (SHA-256), final native build. Two network-isolated
+builds produced identical output:
+
+- raw: `844a38248be80b7fc813a4cb1c2d76cf640fc47f8a900c7fe5dc288282d3ccb5`
+- gzip: `82e2b0cc5ddb775e3e3f96a44bb101c14abd1c041971a1adbfd3050ca9052791`
+
+Historical sidecar hashes (superseded, kept for the record only; not the
+current build):
 
 - raw: `88341a02e6a82f219824615cd15fec53722c255b21d9ed9d71d3fc079621e8bc`
 - gzip: `c9388d67cbe3ae16d221ab63f49167afee8ae4cc6967b7efdfcbc266eaa43b65`
 
-These hashes only record the local rebuilds. They are not a verification
-result for the watch design below, and the previous baseline hashes above are
-not replaced by this entry.
+These hashes only record the builds. They are not a verification result for
+the watch design below. Results for the final binary and the restricted stepping
+are recorded in the "Verification (restricted stepping, final binary)" section.
+The previous ABI baseline hashes above are historical and are not replaced by
+this entry.
+
+## Restricted DOS stepping (source-built COM)
+
+Stepping past a call or return is restricted to the source-built COM. The
+sidecar applies these rules:
+
+- **Scope:** only the COM built from the editor source. CS must be the same
+  real-mode code segment as the bound COM. SS must be the same as at the
+  observed CALL, which is not necessarily the SS at initial entry.
+- **Frames:** it tracks near frames that it observes. An `E8` near call pushes a
+  frame and a `C3` near return pops one. Frames it did not observe are not
+  inferred.
+- **Conservative abort:** if the state is no longer provable, tracking ends
+  and the step stops as untracked instead of reporting a false success. This
+  includes a CS change, an SS that differs from the observed CALL, and a return
+  that does not match an observed frame.
+- **Caps:** at most 200000 instructions per step and 16 tracked frames.
+- **Not covered:** far calls and returns, interrupts and disk or other DOS
+  media as general debug targets. There is no general far-call or disk
+  debugging.
+
+A checkpoint is refused when the stop reason is 7 to 9. The established
+checkpoints for ordinary stops (breakpoint, watch and the like) are unchanged.
+Tracked frames are not persisted in the slot, so a restore starts with none.
+
+Results for this stepping and the final binary are in the "Verification
+(restricted stepping, final binary)" section below. The "Verification (previous
+ABI baseline)" section stays the previous ABI baseline.
+
+## Verification (restricted stepping, final binary)
+
+Results below were supplied by the people who ran them and are recorded as
+reported. This edit did not rerun them. They cover only the source-built COM
+stepping described above, against the final hashes recorded in this file.
+
+- **Focused Node tests:** 15 passed. They include a real v86 Worker case where a
+  DS-only change (DS becomes CS+1 and SS stays unchanged), and a step that
+  stopped at the caller (`0109`, SP `0300`, marker zero).
+- **Rejections:** a negative SS+1 decoy and a POP+JMP sequence were each
+  rejected as untracked, for both step controls.
+- **Refusal:** a refusal on a non-call preserves the stop, including through
+  Inspect.
+- **Coincident breakpoint:** a breakpoint at the same stop keeps the breakpoint
+  outcome. The ordinary debugger capture and restore cases pass.
+- **Not verified:** a checkpoint at a coincident stop. The fixture rendered no
+  frame, so that case has no result.
+- **Browser:** 8 toolbar flows in local, sandboxed Chrome, at desktop 1440 px
+  and mobile emulation at 390 px. On the actual source, line 9 was a tracked
+  success and line 14 stopped as untracked. The source was unchanged.
+- **Licence package and links:** 18 licence package tests and 527 link byte
+  checks passed.
+
+Limits: this is not general x86 or DOS coverage. It covers observed near
+`E8`/`C3` frames in the source-built COM only, with the restrictions listed
+above. The 390 px run is viewport and touch emulation, not a physical phone.
+No deployment, public release, physical-device or video claim is made or
+implied.
 
 ## Design: read-only value watches (no tests yet)
 

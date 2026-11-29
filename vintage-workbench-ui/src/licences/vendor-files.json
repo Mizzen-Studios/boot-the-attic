@@ -1912,8 +1912,8 @@
     },
     {
       "path": "vendor/v86/DEBUG-BUILD.md",
-      "bytes": 5807,
-      "sha256": "dfe35d90ce20764614c44a18cea56bc986dafb2d1504b138921429d7793b0ca4"
+      "bytes": 9283,
+      "sha256": "0e5bff5916cac8a378182b80866724667d2caae23b1d82fbf11445c3d4d02879"
     },
     {
       "path": "vendor/v86/LICENSE",
@@ -1962,8 +1962,8 @@
     },
     {
       "path": "vendor/v86/attic-dos-debug.wasm.gz",
-      "bytes": 291941,
-      "sha256": "c9388d67cbe3ae16d221ab63f49167afee8ae4cc6967b7efdfcbc266eaa43b65"
+      "bytes": 292995,
+      "sha256": "82e2b0cc5ddb775e3e3f96a44bb101c14abd1c041971a1adbfd3050ca9052791"
     },
     {
       "path": "vendor/v86/libv86.mjs",

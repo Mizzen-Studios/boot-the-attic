@@ -149,7 +149,7 @@ unsafe fn attic_watch_read(base: u32, offset: u16) -> i32 {
 unsafe fn attic_watch_rebase() {
     ATTIC_WATCH_HIT_COUNT = 0;
     ATTIC_WATCH_HITS = [0; ATTIC_WATCH_MAX];
-    if ATTIC_DEBUG_BASE < 0 { return; } // Rebased when the program binds. // Rebased when the program binds.
+    if ATTIC_DEBUG_BASE < 0 { return; } // Rebased when the program binds.
     let base = ATTIC_DEBUG_BASE as u32;
     for i in 0..ATTIC_WATCHES_LEN as usize {
         ATTIC_WATCH_BASELINE[i] = attic_watch_read(base, ATTIC_WATCHES[i]);
@@ -182,14 +182,258 @@ unsafe fn attic_watch_scan(phys: u32) {
     if hits != 0 { ATTIC_WATCH_SERIAL = ATTIC_WATCH_SERIAL.wrapping_add(1); }
 }
 
+// Bounded Step Over / Step Out (advanced, opt-in; separate exports, never via
+// attic_debug_command). Supports only a proven same-CS, 16-bit, unprefixed native
+// E8 near CALL and the matching unprefixed C3 near RET, in a real-mode COM context.
+//
+// Side tracking (not checkpointed): a frame stack of up to 16 frames, each with
+// return IP (call IP + 3), SP/SS after the CALL push (SP addresses the return word).
+// A frame is pushed only after the E8 retired and was verified: CS unchanged, SS
+// unchanged, SP == SP0 - 2, IP == IP0 + 3 + rel16, and the stack word in plain
+// conventional RAM (< 0xa0000, < memory size, SP != 0xffff) equals the return IP.
+// A frame is popped only when a real C3 retired at exactly SP == frame SP with the
+// stack word still equal to the return IP and ended at SP + 2, IP == return IP.
+// Any other way of reaching the same PC/SP (POP+JMP, prefixed/REP RET, edited return
+// word, SP games) leaves SP above the top frame, which is detected as untracked.
+//
+// Detection is by observed state only. The code does not decode far transfers, INT,
+// IRET, or faults, and makes no claim about arbitrary x86 behavior. Before and after
+// every tracked instruction (generic ones included) it requires: real mode, not
+// 32-bit, CS == bound COM CS, IP in 0..=0xffff, SS unchanged, SP not above the top
+// frame's SP, and the top frame's return word still readable and equal to its return
+// IP. Any violation, a frame depth > 16, an unreadable stack word, or a change of
+// CS/IP/SP/SS across timer/IRQ servicing between instruction batches, ends tracking
+// (reason 8 in an advanced run). Unprefixed POP SS (17) and MOV SS (8E /2) are
+// untracked after retiring even if SS is unchanged; a prefixed form is caught only
+// if SS actually changes. A same-CS transfer that keeps every invariant above is not
+// distinguishable from a generic instruction and stays tracked; completion still
+// needs an unprefixed C3 at exactly the frame SP. HLT also stops with reason 8
+// (result 5) and is never treated as a return. Budget: ATTIC_ADV_BUDGET retired
+// instructions, then reason 9.
+// Reason 7: the target frame returned (a breakpoint at the return address reports
+// reason 4 instead; completion is still recorded in the result; watch hits stay
+// recorded and 7 outranks 6). Reasons 2/4/6 stop a run early; frames stay intact
+// except that a pause (attic_debug_command mode 2) drops them.
+// Advanced modes use ATTIC_DEBUG_MODE 3 (over) / 4 (out). When an advanced run stops
+// or bails, the mode is reset to 0 (plain run), so an ordinary breakpoint or watch
+// stop during an advanced run is capturable exactly like one from a plain run.
+// Frames are never checkpointed. Capture still rejects a live advanced run, mode > 2,
+// and reasons 7-9, so checkpoint scope is unchanged.
+//
+// Step Out needs an intact observed frame: a plain single step (mode 1) that retires a
+// verified E8 (Step Into), or a prior tracked stop. Frames stay valid across plain
+// steps whose invariants hold and are dropped by run, pause, restore, HLT, or any
+// uncertainty.
+const ATTIC_FRAME_MAX: usize = 16;
+const ATTIC_ADV_BUDGET: u32 = 200_000;
+static mut ATTIC_FR_RET: [u16; ATTIC_FRAME_MAX] = [0; ATTIC_FRAME_MAX];
+static mut ATTIC_FR_SP: [u16; ATTIC_FRAME_MAX] = [0; ATTIC_FRAME_MAX];
+static mut ATTIC_FR_SS: [u16; ATTIC_FRAME_MAX] = [0; ATTIC_FRAME_MAX];
+static mut ATTIC_FR_N: u32 = 0;
+static mut ATTIC_FR_OK: bool = false;
+static mut ATTIC_ADV: u32 = 0; // 0 none, 1 over, 2 out
+static mut ATTIC_ADV_FLOOR: u32 = 0;
+static mut ATTIC_ADV_LEFT: u32 = 0;
+static mut ATTIC_ADV_DONE: bool = false;
+static mut ATTIC_ADV_RESULT: u32 = 0;
+
+#[derive(Clone, Copy)]
+struct AtticPre { kind: u8, ip: u16, sp: u16, ss: u16, rel: u16 }
+
+unsafe fn attic_trk_drop() {
+    ATTIC_FR_N = 0;
+    ATTIC_FR_OK = false;
+    ATTIC_ADV = 0;
+    ATTIC_ADV_DONE = false;
+}
+
+unsafe fn attic_trk_ctx() -> Option<(u16, u16, u16)> {
+    if ATTIC_DEBUG_BASE < 0 || *protected_mode || *is_32 || get_seg_cs() != ATTIC_DEBUG_BASE {
+        return None;
+    }
+    let ip = get_real_eip();
+    if !(0..=0xffff).contains(&ip) { return None; }
+    Some((ip as u16, read_reg16(4) as u16, *sreg.offset(SS as isize) as u16))
+}
+
+unsafe fn attic_trk_word(ss: u16, sp: u16) -> Option<u16> {
+    if sp == 0xffff { return None; }
+    let a = ((ss as u32) << 4) + sp as u32;
+    if a + 2 > 0xa0000 || a + 2 > *memory_size { return None; }
+    Some(*memory::mem8.offset(a as isize) as u16 | (*memory::mem8.offset(a as isize + 1) as u16) << 8)
+}
+
+/// True if the first `n` frames are empty or the top one is consistent with the
+/// given SP/SS: same SS, SP not above the frame SP, return word readable and intact.
+unsafe fn attic_trk_top_ok(n: usize, sp: u16, ss: u16) -> bool {
+    n == 0 || (ss == ATTIC_FR_SS[n - 1] && sp <= ATTIC_FR_SP[n - 1] &&
+        attic_trk_word(ss, ATTIC_FR_SP[n - 1]) == Some(ATTIC_FR_RET[n - 1]))
+}
+
+/// At a prefetch, before the instruction runs. None = tracking is uncertain.
+/// kinds: 0 generic, 1 E8 CALL, 2 C3 RET at the top frame, 3 POP SS / MOV SS.
+unsafe fn attic_trk_pre(phys: u32) -> Option<AtticPre> {
+    let (ip, sp, ss) = attic_trk_ctx()?;
+    if phys != ATTIC_DEBUG_BASE as u32 + ip as u32 { return None; }
+    let n = ATTIC_FR_N as usize;
+    if !attic_trk_top_ok(n, sp, ss) { return None; }
+    let mut p = AtticPre { kind: 0, ip, sp, ss, rel: 0 };
+    let op = *memory::mem8.offset(phys as isize);
+    if op == 0xe8 {
+        if ip > 0xfffc || sp < 2 || n >= ATTIC_FRAME_MAX || phys + 3 > 0xa0000 ||
+           phys + 3 > *memory_size { return None; }
+        p.kind = 1;
+        p.rel = *memory::mem8.offset(phys as isize + 1) as u16 |
+            (*memory::mem8.offset(phys as isize + 2) as u16) << 8;
+    } else if op == 0xc3 && n > 0 && sp == ATTIC_FR_SP[n - 1] {
+        p.kind = 2; // Top word already verified by attic_trk_top_ok.
+    } else if op == 0x17 || op == 0x8e {
+        if phys + 2 > 0xa0000 || phys + 2 > *memory_size { return None; }
+        let modrm = *memory::mem8.offset(phys as isize + 1);
+        if op == 0x17 || (modrm >> 3) & 7 == 2 { p.kind = 3; }
+    }
+    Some(p)
+}
+
+/// After the instruction retired. false = tracking lost.
+unsafe fn attic_trk_post(p: &AtticPre) -> bool {
+    let (ip2, sp2, ss2) = match attic_trk_ctx() { Some(v) => v, None => return false };
+    // Fail closed at the first SS change for every kind, and after POP SS / MOV SS
+    // even when the value is unchanged (interrupt-shadow instruction).
+    if p.kind == 3 || ss2 != p.ss { return false; }
+    let n = ATTIC_FR_N as usize;
+    match p.kind {
+        1 => {
+            let ret = p.ip.wrapping_add(3);
+            // The CALL must not sit on a substituted stack: SS equals the top frame's
+            // SS and the existing top return word is still intact.
+            if n >= ATTIC_FRAME_MAX || sp2 != p.sp.wrapping_sub(2) ||
+               ip2 != ret.wrapping_add(p.rel) || attic_trk_word(ss2, sp2) != Some(ret) ||
+               !attic_trk_top_ok(n, sp2, ss2) {
+                return false;
+            }
+            ATTIC_FR_RET[n] = ret;
+            ATTIC_FR_SP[n] = sp2;
+            ATTIC_FR_SS[n] = ss2;
+            ATTIC_FR_N += 1;
+        }
+        2 => {
+            if n == 0 || sp2 != ATTIC_FR_SP[n - 1].wrapping_add(2) ||
+               ip2 != ATTIC_FR_RET[n - 1] || !attic_trk_top_ok(n - 1, sp2, ss2) { return false; }
+            ATTIC_FR_N -= 1;
+        }
+        _ => {
+            if !attic_trk_top_ok(n, sp2, ss2) { return false; }
+        }
+    }
+    true
+}
+
+unsafe fn attic_adv_bail(reason: u32, code: u32) -> f64 {
+    attic_trk_drop();
+    ATTIC_DEBUG_STATE = reason;
+    ATTIC_ADV_RESULT = code;
+    if ATTIC_DEBUG_MODE > 2 { ATTIC_DEBUG_MODE = 0; }
+    20.0
+}
+
+unsafe fn attic_adv_finish() {
+    if ATTIC_ADV_DONE { ATTIC_ADV_RESULT = if ATTIC_ADV == 1 { 1 } else { 2 }; }
+    ATTIC_ADV = 0;
+    ATTIC_ADV_DONE = false;
+    // Advanced modes are not checkpoint modes; a stop is equivalent to a plain run's.
+    if ATTIC_DEBUG_MODE > 2 { ATTIC_DEBUG_MODE = 0; }
+}
+
+/// Returns 1 if started, else the refusal code 16/17/18. A refusal never writes
+/// ATTIC_ADV_RESULT, which keeps describing the last observed stop.
+unsafe fn attic_adv_start(kind: u32) -> u32 {
+    if ATTIC_DEBUG_STATE == 0 || ATTIC_ADV != 0 || ATTIC_DEBUG_SKIP ||
+       !matches!(ATTIC_DEBUG_STATE, 1..=4 | 6 | 7) { return 16; }
+    let ip = match attic_live_bound_ip() { Some((_, ip)) => ip as u16, None => return 16 };
+    let (_, sp, ss) = match attic_trk_ctx() { Some(v) => v, None => return 16 };
+    if !ATTIC_FR_OK { ATTIC_FR_N = 0; }
+    let n = ATTIC_FR_N as usize;
+    let phys = ATTIC_DEBUG_BASE as u32 + ip as u32;
+    let floor;
+    if kind == 1 {
+        if *memory::mem8.offset(phys as isize) != 0xe8 || ip > 0xfffc || sp < 2 ||
+           n >= ATTIC_FRAME_MAX || phys + 3 > 0xa0000 || phys + 3 > *memory_size { return 17; }
+        // Existing frames must still match the live stack, else stale frames could
+        // be extended on a substituted stack.
+        if !attic_trk_top_ok(n, sp, ss) {
+            attic_trk_drop();
+            return 17;
+        }
+        floor = n as u32;
+    } else {
+        if !ATTIC_FR_OK || n == 0 { return 18; }
+        let t = n - 1;
+        if !attic_trk_top_ok(n, sp, ss) {
+            attic_trk_drop();
+            return 18;
+        }
+        floor = t as u32;
+    }
+    ATTIC_ADV_RESULT = 0;
+    attic_watch_rebase();
+    ATTIC_ADV = kind;
+    ATTIC_ADV_FLOOR = floor;
+    ATTIC_ADV_LEFT = ATTIC_ADV_BUDGET;
+    ATTIC_ADV_DONE = false;
+    ATTIC_FR_OK = true;
+    ATTIC_DEBUG_STATE = 0;
+    ATTIC_DEBUG_MODE = 2 + kind; // 3 over, 4 out
+    ATTIC_DEBUG_RETIRED = false;
+    ATTIC_DEBUG_SKIP = true;
+    1
+}
+
+/// Step Over the E8 CALL at the stop. Returns 1 if started, else the refusal reason
+/// 16/17/18 (ATTIC_ADV_RESULT is left unchanged on refusal).
+#[no_mangle]
+pub unsafe fn attic_debug_step_over() -> u32 { attic_adv_start(1) }
+
+/// Run until the innermost observed frame returns via C3. Returns 1 if started, else
+/// the refusal reason 16/17/18 (ATTIC_ADV_RESULT is left unchanged on refusal).
+#[no_mangle]
+pub unsafe fn attic_debug_step_out() -> u32 { attic_adv_start(2) }
+
+/// Last observed advanced outcome: 0 none, 1 over done, 2 out done, 3 untracked,
+/// 4 budget, 5 untracked HLT. Refusals are reported only by the start functions'
+/// return value: 16 (not stopped/bound/real-mode COM context or state), 17 (not a
+/// provable E8, or frame depth full), 18 (no intact frame); they never change this.
+#[no_mangle]
+pub unsafe fn attic_debug_adv_result() -> u32 { ATTIC_ADV_RESULT }
+
+/// Intact observed frame count (0 when tracking is not valid).
+#[no_mangle]
+pub unsafe fn attic_debug_frames() -> u32 { if ATTIC_FR_OK { ATTIC_FR_N } else { 0 } }
+
+/// Frame field: 0 return IP, 1 SP of return word, 2 SS; -1 if unavailable. Index 0 = outermost.
+#[no_mangle]
+pub unsafe fn attic_debug_frame(index: u32, field: u32) -> i32 {
+    if !ATTIC_FR_OK || index >= ATTIC_FR_N { return -1; }
+    let i = index as usize;
+    match field {
+        0 => ATTIC_FR_RET[i] as i32,
+        1 => ATTIC_FR_SP[i] as i32,
+        2 => ATTIC_FR_SS[i] as i32,
+        _ => -1,
+    }
+}
+
 #[no_mangle]
 pub unsafe fn attic_debug_command(mode: u32) -> u32 {
     if ATTIC_DEBUG_BASE < 0 || mode > 2 { return 0; }
     if mode == 2 {
         if ATTIC_DEBUG_STATE != 0 { return 0; }
+        attic_trk_drop();
         ATTIC_DEBUG_MODE = 2; // Request pause at the next prefetch.
     } else {
         if ATTIC_DEBUG_STATE == 0 { return 0; }
+        ATTIC_ADV_RESULT = 0;
+        if mode == 0 { attic_trk_drop(); } else if !ATTIC_FR_OK { ATTIC_FR_N = 0; }
         attic_watch_rebase(); // Baseline before the first resumed opcode.
         ATTIC_DEBUG_STATE = 0;
         ATTIC_DEBUG_MODE = mode;
@@ -240,7 +484,8 @@ unsafe fn attic_checkpoint_geometry_ok(base: u32) -> bool {
 #[no_mangle]
 pub unsafe fn attic_debug_checkpoint_capture() -> u32 {
     let reason = ATTIC_DEBUG_STATE;
-    if !matches!(reason, 1..=4 | 6) || ATTIC_DEBUG_SKIP || ATTIC_DEBUG_MODE > 2 { return 0; }
+    if !matches!(reason, 1..=4 | 6) || ATTIC_DEBUG_SKIP || ATTIC_DEBUG_MODE > 2 ||
+       ATTIC_ADV != 0 { return 0; }
     let (base, ip) = match attic_live_bound_ip() { Some(v) => v, None => return 0 };
     if !attic_checkpoint_geometry_ok(base) { return 0; }
     if (reason == 3) != (ATTIC_DEBUG_RETIRED) { return 0; }
@@ -288,6 +533,8 @@ pub unsafe fn attic_debug_checkpoint_restore() -> u32 {
     ATTIC_DEBUG_SKIP = false;
     ATTIC_DEBUG_RETIRED = retired;
     ATTIC_DEBUG_COUNT = count;
+    attic_trk_drop(); // Step Over/Out side tracking is never restored.
+    ATTIC_ADV_RESULT = 0;
     // Watches are not checkpointed. The module was unbound, so no watches are
     // active (they can only be installed while bound). Clear stale hit metadata
     // and baseline from current memory so the restored value does not re-fire.
@@ -333,9 +580,13 @@ unsafe fn attic_stop(phys: u32) -> bool {
                 ATTIC_DEBUG_STATE = 4; // Matching COM segment breakpoint.
             }
         }
-        if ATTIC_DEBUG_STATE == 0 && ATTIC_WATCH_HIT_COUNT != 0 {
-            ATTIC_DEBUG_STATE = 6; // Watched byte changed; lower priority than 2-4.
+        if ATTIC_DEBUG_STATE == 0 && ATTIC_ADV_DONE {
+            ATTIC_DEBUG_STATE = 7; // Step Over/Out target frame returned via C3.
         }
+        if ATTIC_DEBUG_STATE == 0 && ATTIC_WATCH_HIT_COUNT != 0 {
+            ATTIC_DEBUG_STATE = 6; // Watched byte changed; lower priority than 2-4, 7.
+        }
+        if ATTIC_ADV != 0 && ATTIC_DEBUG_STATE != 0 { attic_adv_finish(); }
     }
     ATTIC_DEBUG_SKIP = false;
     ATTIC_DEBUG_STATE != 0
@@ -346,7 +597,9 @@ unsafe fn attic_debug_loop() -> f64 {
     let start = js::microtick();
     loop {
         if *in_hlt {
+            if ATTIC_ADV != 0 { return attic_adv_bail(8, 5); }
             if ATTIC_DEBUG_MODE == 1 || ATTIC_DEBUG_MODE == 2 {
+                attic_trk_drop();
                 ATTIC_DEBUG_STATE = 5; // HLT: no next instruction is runnable.
                 return 20.0;
             }
@@ -360,6 +613,19 @@ unsafe fn attic_debug_loop() -> f64 {
             *previous_ip = ip;
             let phys = match get_phys_eip() { Ok(address) => address, Err(_) => break };
             if attic_stop(phys) { return 20.0; }
+            let track = ATTIC_ADV != 0 || ATTIC_DEBUG_MODE == 1;
+            let mut pre: Option<AtticPre> = None;
+            if track {
+                if ATTIC_ADV != 0 {
+                    if ATTIC_ADV_LEFT == 0 { return attic_adv_bail(9, 4); }
+                    ATTIC_ADV_LEFT -= 1;
+                }
+                pre = attic_trk_pre(phys);
+                if pre.is_none() {
+                    if ATTIC_ADV != 0 { return attic_adv_bail(8, 3); }
+                    attic_trk_drop();
+                }
+            }
             let opcode = *memory::mem8.offset(phys as isize) as i32;
             *instruction_pointer += 1;
             jit_block_boundary = false;
@@ -368,16 +634,48 @@ unsafe fn attic_debug_loop() -> f64 {
             ATTIC_DEBUG_COUNT = ATTIC_DEBUG_COUNT.wrapping_add(1);
             if ATTIC_DEBUG_MODE == 1 { ATTIC_DEBUG_RETIRED = true; }
             if *in_hlt {
+                if ATTIC_ADV != 0 { return attic_adv_bail(8, 5); }
                 if ATTIC_DEBUG_MODE == 1 {
+                    attic_trk_drop();
                     ATTIC_DEBUG_STATE = 5;
                     return 20.0;
                 }
                 break;
             }
+            if let Some(p) = pre {
+                if !attic_trk_post(&p) {
+                    if ATTIC_ADV != 0 { return attic_adv_bail(8, 3); }
+                    attic_trk_drop();
+                } else if ATTIC_ADV != 0 {
+                    if p.kind == 2 && ATTIC_FR_N == ATTIC_ADV_FLOOR {
+                        ATTIC_ADV_DONE = true;
+                        // Stop here, before any IRQ delivery, with normal priorities/evidence.
+                        match get_phys_eip() {
+                            Ok(next) => { if attic_stop(next) { return 20.0; } }
+                            Err(_) => return attic_adv_bail(8, 3),
+                        }
+                    }
+                } else {
+                    ATTIC_FR_OK = true; // Plain step: frame state observed intact.
+                }
+            }
         }
+        // IRQ delivery pushes onto the stack and may land in the same CS, which the
+        // per-instruction checks would not flag. Any change of CS/IP/SP/SS across
+        // timer/IRQ servicing ends tracking.
+        let before = (*instruction_pointer as i32, read_reg16(4), *sreg.offset(SS as isize) as i32,
+            *sreg.offset(CS as isize) as i32);
         let now = js::microtick();
         let delay = js::run_hardware_timers(*acpi_enabled, now);
         handle_irqs();
+        if ATTIC_ADV != 0 || ATTIC_FR_OK {
+            let after = (*instruction_pointer as i32, read_reg16(4), *sreg.offset(SS as isize) as i32,
+                *sreg.offset(CS as isize) as i32);
+            if after != before {
+                if ATTIC_ADV != 0 { return attic_adv_bail(8, 3); }
+                attic_trk_drop();
+            }
+        }
         if *in_hlt { return delay; }
         if now - start > TIME_PER_FRAME { return 0.0; }
     }

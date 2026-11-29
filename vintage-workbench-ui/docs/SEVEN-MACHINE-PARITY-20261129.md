@@ -768,3 +768,37 @@ Results below were supplied by the people who ran them and are recorded as repor
 - The 390 px runs are viewport and touch emulation. No physical phone claim.
 - No further browser or test result is claimed beyond what is recorded in this section. Any further verification must be recorded separately.
 - No release, publish, preview or video is made or implied. No editor checkpoint is made or implied.
+
+### 5.24 Update: DOS COM debugger restricted stepping and sidecar hashes
+
+Build facts below were supplied by the people who ran them and are recorded as reported. This edit did not execute anything. The earlier statements in gap 6, §1b, §5.4 and §5.14 to §5.23 are kept as written. See `src/vendor/v86/DEBUG-BUILD.md`.
+
+**Sidecar hashes (SHA-256), final native build.** Two network-isolated builds were equal.
+- Current raw: `844a38248be80b7fc813a4cb1c2d76cf640fc47f8a900c7fe5dc288282d3ccb5`
+- Current gzip: `82e2b0cc5ddb775e3e3f96a44bb101c14abd1c041971a1adbfd3050ca9052791`
+
+**Restricted stepping (description).**
+- Source-built COM only. CS is the same real-mode code segment as the bound COM. SS is the same as at the observed CALL, not necessarily the SS at initial entry.
+- Observed `E8` and `C3` near frames only.
+- Conservative abort when the call state is not provable.
+- Capped at 200000 instructions and 16 frames.
+- No far-call or disk general debugging.
+
+**Checkpoint.** A checkpoint is refused for stop reasons 7 to 9. The established checkpoints for ordinary stops (breakpoint, watch and the like) are unchanged. Tracked frames are not persisted in the slot.
+
+**Limits.**
+- No release, deploy or video is made or implied.
+
+**Verification (reported, final binary).** Results below were supplied by the people who ran them and are recorded as reported. This edit did not rerun them. They cover the final hashes above and the restricted DOS COM stepping only. See `src/vendor/v86/DEBUG-BUILD.md`.
+- 15 focused Node tests passed. They include a real v86 Worker case with a DS-only change (DS becomes CS+1 and SS stays unchanged), and a step that stopped at the caller (`0109`, SP `0300`, marker zero).
+- A negative SS+1 decoy and a POP+JMP sequence were each rejected as untracked, for both step controls.
+- A refusal on a non-call preserves the stop, including through Inspect.
+- A coincident breakpoint keeps the breakpoint outcome. The ordinary debugger capture and restore cases pass.
+- **Not verified:** a checkpoint at a coincident stop. The fixture rendered no frame, so there is no result for it.
+- Local, sandboxed Chrome ran 8 toolbar flows at desktop 1440 px and mobile emulation at 390 px. On the actual source, line 9 was a tracked success and line 14 stopped as untracked. The source was unchanged.
+- 18 licence package tests and 527 link byte checks passed.
+
+**Verification limits.**
+- Scope is observed near `E8`/`C3` frames in the source-built COM. This is not full x86 or general DOS coverage, and Step Over and Step Out for DOS media, far calls and interrupts remain unsupported.
+- The 390 px runs are viewport and touch emulation. No physical phone claim.
+- No deployment, public release, preview or video is made or implied.

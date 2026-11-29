@@ -222,15 +222,18 @@ const ideDebug=bindIdeDebug({document,context:debugContext,
   onInspector:()=>consoleInspector.render()});
 // Spectrum, C64 and Game Boy source debugging expose advanced stepping and watches only when the
 // runtime reports it. Other machines never claim these capabilities here.
-const CAPABILITY_GATED_DEBUG=['spectrum','c64','gameboy','atari2600','atari'];
-const debugCapability=(machine,status,key)=>CAPABILITY_GATED_DEBUG.includes(machine)&&status?.[key]===true;
+const CAPABILITY_GATED_DEBUG=['spectrum','c64','gameboy','atari2600','atari','dos'];
+// DOS keeps its own watch panel, so only advanced stepping is capability-gated here.
+const debugCapability=(machine,status,key)=>CAPABILITY_GATED_DEBUG.includes(machine)&&!(machine==='dos'&&key!=='debugAdvancedSupported')&&status?.[key]===true;
 const debugBaseAddress=machine=>machine==='spectrum'?0x4000:machine==='gameboy'?0xc000:machine==='atari'?0x4000:['atari2600','c64'].includes(machine)?0x80:0;
 // Atari 800 sends only an address its inspector accepts (0000-FFF0); otherwise the default.
 const debugCommandAddress=(machine,status)=>{
   const address=status?.debug?.address;
-  if(machine!=='atari')return address??debugBaseAddress(machine);
+  if(machine!=='atari'&&machine!=='dos')return address??debugBaseAddress(machine);
   return Number.isInteger(address)&&address>=0&&address<=0xfff0?address:debugBaseAddress(machine);
 };
+const dosAdvancedStepReady=status=>status?.debugSupported===true&&status.debugAdvancedSupported===true&&status.state==='paused'&&!status.debugBusy&&
+  !!status.debug?.code&&status.debug.atInstruction!==false&&!starting&&!stopping&&!diskBusy&&!diskGuard;
 function debugContext(){
   const machine=controller.current, runtime=adapter, status=runtime?.status;
   const enabled=['nes','spectrum','atari2600','gameboy','atari','dos'].includes(machine)||c64DebugAvailable();
@@ -258,8 +261,9 @@ function debugContext(){
     debugAdvancedSupported:debugCapability(machine,status,'debugAdvancedSupported'),
     debugWatchesSupported:debugCapability(machine,status,'debugWatchesSupported')||(machine==='atari'&&status?.debugWatchesSupported===true),
     refused:ready?status.debugRefused:undefined,
-    stepOver:()=>runtime?.debugCommand?.('over',debugCommandAddress(machine,status))===true,
-    stepOut:()=>runtime?.debugCommand?.('out',debugCommandAddress(machine,status))===true,
+    // DOS advanced steps need the live paused sample inside the COM segment, at an instruction boundary.
+    stepOver:()=>(machine!=='dos'||dosAdvancedStepReady(status))&&runtime?.debugCommand?.('over',debugCommandAddress(machine,status))===true,
+    stepOut:()=>(machine!=='dos'||(dosAdvancedStepReady(status)&&status.debug.canStepOut===true))&&runtime?.debugCommand?.('out',debugCommandAddress(machine,status))===true,
     pendingInspection:ready&&status.state==='paused'&&!status.debug&&!status.debugBusy,
     points:addresses=>runtime?.setDebugBreakpoints?.(addresses)===true};
 }
@@ -1396,9 +1400,13 @@ function renderDosDebug(){
   $('dosDebugStep').disabled=!sample||sample.atInstruction===false||!!status.debugBusy;
   const watchable=!!status?.debugSupported&&status.debugWatchesSupported===true&&['running','paused'].includes(status.state);
   const dosBusy=starting||stopping||diskBusy||!!diskGuard;
-  $('dosDebugState').textContent=status?.debugSupported?
+  const advancedNote=status?.debugSupported&&status.debugAdvancedSupported===true?(status.debugRefused?` Step refused: ${String(status.debugRefused).replace(/-/g,' ')}.`
+    :sample?.reason==='limit'?' Stopped: step limit reached.':sample?.reason==='untracked'?' Stopped: execution left tracked code.':sample?.reason==='halted'?' Stopped: the CPU halted.'
+    :sample?.reason==='return'||sample?.reason==='out'?' Returned to the caller.':sample?.reason==='over'?' Step over complete.'
+    :sample&&sample.atInstruction!==false&&sample.canStepOut!==true?' Step out unavailable: no intact call frame.':''):'';
+  $('dosDebugState').textContent=(status?.debugSupported?
     (sample?(sample.atInstruction===false?'CPU halted at ':sample.reason==='watch'?'Watch stop, next instruction at ':'Paused at ')+hexAtari(sample.cs,4)+':'+hexAtari(sample.pc,4)+(sample.code?'':' · outside the COM segment'):'Running'):
-    'Choose Start debugging to stop at the entry of an editor-built COM.';
+    'Choose Start debugging to stop at the entry of an editor-built COM.')+advancedNote;
   $('dosDebugWatchControls').hidden=!watchable;
   $('dosDebugApplyWatches').disabled=!watchable||status.state!=='paused'||!!status.debugBusy||dosBusy;
   // A note belongs to one session. Never show it after the debugger or watches go away.

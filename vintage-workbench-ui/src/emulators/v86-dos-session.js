@@ -28,13 +28,13 @@ export function createDosSession({createWorker=(url)=>new Worker(url,{type:'modu
   // Private copies: the posted message must not alias the caller's checkpoint or point list.
   if(debugCheckpoint)debugCheckpoint=debugCheckpoint.slice();if(debugPoints)debugPoints=debugPoints.slice();if(watchAddresses)watchAddresses=watchAddresses.slice();
   booting=true;debugSession=!!debugProgram;
-  const selected=debugProgram?{...ASSETS,wasm:['v86/attic-dos-debug.wasm.gz','c9388d67cbe3ae16d221ab63f49167afee8ae4cc6967b7efdfcbc266eaa43b65']}:ASSETS;
+  const selected=debugProgram?{...ASSETS,wasm:['v86/attic-dos-debug.wasm.gz','82e2b0cc5ddb775e3e3f96a44bb101c14abd1c041971a1adbfd3050ca9052791']}:ASSETS;
   let assets=Object.fromEntries(await Promise.all(Object.entries({...selected,...(isoImage?CD_ASSETS:{})}).map(async([key,[path,hash]])=>{const bytes=await fetchAsset(path,controller.signal);if(closed)throw abortError();if(await sha256(bytes)!==hash)throw Error('Integrity check failed for '+path+'.');return[key,bytes.slice()];})));
   if(debugProgram){
    if(!globalThis.DecompressionStream)throw Error('DOS debugging requires browser gzip decompression.');
    const stream=new Blob([assets.wasm]).stream().pipeThrough(new DecompressionStream('gzip'));
    const binary=new Uint8Array(await new Response(stream).arrayBuffer());
-   if(await sha256(binary)!=='88341a02e6a82f219824615cd15fec53722c255b21d9ed9d71d3fc079621e8bc')throw Error('DOS debugger integrity check failed.');
+   if(await sha256(binary)!=='844a38248be80b7fc813a4cb1c2d76cf640fc47f8a900c7fe5dc288282d3ccb5')throw Error('DOS debugger integrity check failed.');
    assets.wasm=binary;delete assets.fallback;
   }
   if(closed)throw abortError();
@@ -50,5 +50,5 @@ export function createDosSession({createWorker=(url)=>new Worker(url,{type:'modu
  }
  function send(data){if(!closed&&worker)worker.postMessage(data);}
  function request(type,data={}){if(closed||!worker)return Promise.reject(abortError());const id=++nextId;return new Promise((resolve,reject)=>{const timer=setTimeout(()=>{pending.delete(id);reject(Error('DOS worker request timed out. The current guest disk has not been discarded.'));},requestTimeoutMs);pending.set(id,{resolve,reject,timer});try{send({type,id,...data});}catch(error){pending.delete(id);clearTimeout(timer);reject(error);}});}
- return{boot,terminate,key:codes=>send({type:'key',codes}),pause:paused=>send({type:'pause',paused}),mouse:data=>send({type:'mouse',...data}),reset:()=>request('reset'),saveState:()=>request('save-state'),saveDebugState:()=>debugSession?request('save-debug-state'):Promise.reject(Error('Private debug state needs a debug session.')),files:()=>request('files'),read:(name,max)=>request('read',{name,max}),debugCommand:mode=>request('debug-command',{mode}),debugPoints:points=>request('debug-breakpoints',{points}),debugWatches:addresses=>request('debug-watches',{addresses}),debugInspect:address=>request('debug-inspect',{address}),exportDisk:(drive='a')=>request('export-disk',{drive})};
+ return{boot,terminate,key:codes=>send({type:'key',codes}),pause:paused=>send({type:'pause',paused}),mouse:data=>send({type:'mouse',...data}),reset:()=>request('reset'),saveState:()=>request('save-state'),saveDebugState:()=>debugSession?request('save-debug-state'):Promise.reject(Error('Private debug state needs a debug session.')),files:()=>request('files'),read:(name,max)=>request('read',{name,max}),debugCommand:mode=>request('debug-command',{mode}),debugAdvanced:mode=>mode==='over'||mode==='out'?request('debug-advanced',{mode}):Promise.reject(Error('Choose advanced debug mode over or out.')),debugPoints:points=>request('debug-breakpoints',{points}),debugWatches:addresses=>request('debug-watches',{addresses}),debugInspect:address=>request('debug-inspect',{address}),exportDisk:(drive='a')=>request('export-disk',{drive})};
 }

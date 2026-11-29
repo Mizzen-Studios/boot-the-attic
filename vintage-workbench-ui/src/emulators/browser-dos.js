@@ -25,8 +25,17 @@ const debugByte=value=>Number.isInteger(value)&&value>=0&&value<=255;
 // fresh: first stop of a freshly restored Worker, where native reason 6 may have no hits and is published as 'pause'.
 // nativeReason (optional) is the Worker's native stop reason. It equals reason, except native 6 may be published as 2
 // when a watch stop was restored or the watches changed/disarmed, and only without hits.
-function validateDebugSample({reason,nativeReason,registers,code,instruction,address,memory,count,debugWatchesSupported,watchValues,watchHits},{lists=[[]],support=null,fresh=false}={}){
- const kinds=['invalid','entry','pause','step','breakpoint','halted','watch'];
+// Advanced (Step Over/Out) fields: advancedSupported boolean, advancedFrames 0..16, advancedResult 0..5. Absent means unsupported/0/0.
+// Native reasons 7 completed, 8 untracked/halted, 9 limit require advancedSupported and a matching advancedResult:
+// 7 needs result 1 (over) or 2 (out), 8 needs 3 (untracked) or 5 (halted, no instruction), 9 needs 4 (limit).
+// Every other reason needs result 0. A native 4 or 6 report during an advanced step keeps that reason; it is never rewritten to 7..9.
+// Native 7 may coincide with real watch hits. expectMode: undefined=unchecked, null=no advanced step requested, 'over'|'out'=requested.
+function validateDebugSample({reason,nativeReason,registers,code,instruction,address,memory,count,debugWatchesSupported,watchValues,watchHits,advancedSupported,advancedFrames,advancedResult},{lists=[[]],support=null,fresh=false,advancedSupport=null,expectMode,repeat=false}={}){
+ const kinds=['invalid','entry','pause','step','breakpoint','halted','watch','completed','untracked','limit'];
+ if((advancedSupported!==undefined&&typeof advancedSupported!=='boolean')||(advancedFrames!==undefined&&!(Number.isInteger(advancedFrames)&&advancedFrames>=0&&advancedFrames<=16))||
+    (advancedResult!==undefined&&!(Number.isInteger(advancedResult)&&advancedResult>=0&&advancedResult<=5)))throw Error('Invalid DOS debugger sample.');
+ const advanced=advancedSupported===true;
+ if((advancedSupport!==null&&advanced!==advancedSupport)||(!advanced&&((advancedFrames??0)!==0||(advancedResult??0)!==0||reason>=7)))throw Error('Invalid DOS debugger sample.');
  const validBytes=(values,max)=>Array.isArray(values)&&values.length<=max&&
   values.every(value=>Number.isInteger(value)&&value>=-1&&value<=255);
  if(!kinds[reason]||reason===0||!Array.isArray(registers)||registers.length!==13||
@@ -35,6 +44,14 @@ function validateDebugSample({reason,nativeReason,registers,code,instruction,add
     !Number.isInteger(count)||count<0||count>0xffffffff)throw Error('Invalid DOS debugger sample.');
  if(nativeReason!==undefined&&!(nativeReason===reason||(nativeReason===6&&reason===2)))throw Error('Invalid DOS debugger sample.');
  const native=nativeReason??reason;
+ const aResult=advancedResult??0;
+ // A breakpoint (4) may coincide with a native over/out completion (result 1/2). That needs a matching pending request
+ // or an exact repeat of the prior validated stop (inspect/watch refresh). Reason 4 with result 0 is the normal case.
+ const coincident=reason===4&&(aResult===1||aResult===2);
+ if(aResult!==(reason===7?(aResult===1||aResult===2?aResult:-1):reason===8?(aResult===3||aResult===5?aResult:-1):reason===9?(aResult===4?4:-1):coincident?aResult:0))throw Error('Invalid DOS debugger sample.');
+ // A same-stop refresh (repeat) is not a new advanced outcome. Anything else must have been requested.
+ if(!repeat&&((reason>=7&&expectMode!==undefined&&(expectMode===null||(reason===7&&aResult!==(expectMode==='over'?1:2))))||
+    (coincident&&(expectMode===undefined||expectMode===null||aResult!==(expectMode==='over'?1:2)))))throw Error('Invalid DOS debugger sample.');
  if(debugWatchesSupported!==undefined&&typeof debugWatchesSupported!=='boolean')throw Error('Invalid DOS debugger sample.');
  const supported=debugWatchesSupported===true;
  if(support!==null&&supported!==support)throw Error('Invalid DOS debugger sample.');
@@ -49,12 +66,18 @@ function validateDebugSample({reason,nativeReason,registers,code,instruction,add
      !hits.every((hit,i)=>isWatch(hit)&&list.includes(hit.address)&&hits.findIndex(other=>other.address===hit.address)===i&&
       debugByte(hit.before)&&debugByte(hit.after)&&hit.before!==hit.after&&
       watchValues[list.indexOf(hit.address)].value===hit.after))throw Error('Invalid DOS debugger sample.');
-  if(native!==reason&&hits.length)throw Error('Invalid DOS debugger sample.');
+  if((native!==reason||native>=8)&&hits.length)throw Error('Invalid DOS debugger sample.');
   if(native===6&&!hits.length){if(native===reason&&!fresh)throw Error('Invalid DOS debugger sample.');published='pause';}
   watch={debugWatchesSupported:true,watchValues:watchValues.map(({address,value})=>({address,value})),watchHits:hits.map(({address,before,after})=>({address,before,after}))};
  }
+ if(reason===8&&aResult===5)published='halted';
+ // Native 7 is published as the requested advanced step: result 1 'over', result 2 'out' (already validated above).
+ if(reason===7)published=aResult===1?'over':'out';
+ const atInstruction=reason!==5&&!(reason===8&&aResult===5);
+ const frames=advancedFrames??0;
  const [ax,cx,dx,bx,sp,bp,si,di,pc,cs,flags,ds,ss]=registers;
- const result={reason:published,ax,cx,dx,bx,sp,bp,si,di,pc,cs,flags,ds,ss,atInstruction:reason!==5,code,instruction,address,memory,count,...watch};
+ const result={reason:published,ax,cx,dx,bx,sp,bp,si,di,pc,cs,flags,ds,ss,atInstruction,code,instruction,address,memory,count,advancedSupported:advanced,advancedFrames:frames,advancedResult:aResult,
+  advancedOutcome:['','over','out','untracked','limit','halted'][aResult],canStepOut:advanced&&frames>0&&code&&atInstruction,...watch};
  // Internal only: the Worker's native reason and the matched address list.
  Object.defineProperty(result,'nativeReason',{value:native});
  Object.defineProperty(result,'watchAddresses',{value:list?list.slice():null});
@@ -62,14 +85,20 @@ function validateDebugSample({reason,nativeReason,registers,code,instruction,add
 }
 export function createBrowserDosAdapter({onFrame=()=>{},onStatus=()=>{},onOutput=()=>{},createCanvas=()=>document.createElement('canvas'),startupTimeoutMs=20000,audio={},...dependencies}={}){
  let state='idle',error=null,preparation=0,run=0,disposed=false,session=null,frames=0,width=0,height=0,canvas=null,context=null,image=null,rejectStart=null,timer=null,mouseButtons=0;const held=new Set(),speaker=createDosSpeaker(audio);
- let debugSupported=false,debugBusy=false,debugSample=null;
+ let debugSupported=false,debugBusy=false,debugSample=null,debugRefused='',pendingAdvanced=null;
  // Watch config: confirmed addresses, one in-flight install, and whether the Worker reported support (null until the first stop).
- let debugWatches=[],pendingWatches=null,watchSupport=null;
+ let debugWatches=[],pendingWatches=null,watchSupport=null,advancedSupport=null;
  // Validates a Worker stop against the current/in-flight watch list; adopts the in-flight list when the Worker reports it.
  function acceptDebugSample(sample,fresh=false){
   const lists=pendingWatches?[pendingWatches,debugWatches]:[debugWatches];
-  const next=validateDebugSample(sample,{lists,support:watchSupport,fresh});
+  // Inspect/watch refresh: the Worker repeats the exact reason/count/pc/result of the paused, validated stop.
+  const prior=debugSample,raw=sample||{};
+  const repeat=!fresh&&pendingAdvanced===null&&state==='paused'&&!!prior&&Array.isArray(raw.registers)&&
+   (raw.nativeReason??raw.reason)===prior.nativeReason&&raw.count===prior.count&&raw.registers[8]===prior.pc&&(raw.advancedResult??0)===prior.advancedResult;
+  const next=validateDebugSample(sample,{lists,support:watchSupport,fresh,advancedSupport,expectMode:fresh?undefined:pendingAdvanced,repeat});
+  pendingAdvanced=fresh?pendingAdvanced:null;
   if(watchSupport===null)watchSupport=next.debugWatchesSupported===true;
+  if(advancedSupport===null)advancedSupport=next.advancedSupported===true;
   if(pendingWatches&&next.watchAddresses&&sameWords(next.watchAddresses,pendingWatches)){debugWatches=pendingWatches;pendingWatches=null;}
   return next;
  }
@@ -79,9 +108,11 @@ export function createBrowserDosAdapter({onFrame=()=>{},onStatus=()=>{},onOutput
  let debugOrigin=null,debugPoints=[];
  const playStateReady=()=>!disposed&&!!session&&['running','paused'].includes(state)&&(!debugSupported||typeof session.saveDebugState==='function');
  // Shared UI Save is offered in debug mode only at a paused COM instruction stop.
- const playStateSupported=()=>playStateReady()&&(!debugSupported||(state==='paused'&&!debugBusy&&!!debugSample?.code&&debugSample.atInstruction&&!!image&&frames>0));
+ const playStateSupported=()=>playStateReady()&&(!debugSupported||(state==='paused'&&!debugBusy&&checkpointable(debugSample)&&!!image&&frames>0));
+ // Checkpoints exist only at instruction stops published by entry/pause/step/breakpoint/watch, never after advanced reasons 7-9.
+ const checkpointable=sample=>!!sample&&sample.code&&sample.atInstruction&&sample.nativeReason<7;
  const sameWords=(a,b)=>Array.isArray(a)&&Array.isArray(b)&&a.length===b.length&&a.every((v,i)=>v===b[i]);
- const status=()=>({state,error,frames,width,height,debugSupported,debugBusy,debug:debugSample,debugWatchesSupported:watchSupport===true,debugWatches:[...debugWatches],playStateSupported:playStateSupported(),playStateBusy:!!playOp,runtime:'v86 + FreeDOS',version:DOS_RUNTIME_VERSION,location:'browser-worker',speakerEnabled:speaker.enabled});
+ const status=()=>({state,error,frames,width,height,debugSupported,debugBusy,debug:debugSample,debugWatchesSupported:watchSupport===true,debugWatches:[...debugWatches],debugAdvancedSupported:advancedSupport===true,debugRefused,advancedFrames:debugSample?.advancedFrames??0,advancedResult:debugSample?.advancedResult??0,playStateSupported:playStateSupported(),playStateBusy:!!playOp,runtime:'v86 + FreeDOS',version:DOS_RUNTIME_VERSION,location:'browser-worker',speakerEnabled:speaker.enabled});
  const notify=(fn,...args)=>{try{fn(...args);}catch(e){console.error('DOS consumer:',e);}};
  const setState=(next,detail=null)=>{state=next;error=detail;notify(onStatus,status());};
  function cancelCandidate(error=abortError()){
@@ -96,7 +127,7 @@ export function createBrowserDosAdapter({onFrame=()=>{},onStatus=()=>{},onOutput
   if(!canvas){canvas=createCanvas();context=canvas.getContext('2d',{alpha:false});}if(!context)throw Error('A 2D canvas is required for the DOS framebuffer.');
   if(w!==width||h!==height||!image){width=w;height=h;canvas.width=w;canvas.height=h;image=context.createImageData(w,h);}image.data.set(rgba);context.putImageData(image,0,0);frames++;notify(onFrame,canvas);if(frames===1)notify(onStatus,status());
  }
- function terminate(){cancelCandidate();slot=null;playOp=null;holdFrames=null;debugOrigin=null;debugPoints=[];debugSupported=false;debugBusy=false;debugSample=null;debugWatches=[];pendingWatches=null;watchSupport=null;clearTimeout(timer);timer=null;session?.terminate();session=null;held.clear();mouseButtons=0;speaker.reset();speaker.pause(false);}
+ function terminate(){cancelCandidate();slot=null;playOp=null;holdFrames=null;debugOrigin=null;debugPoints=[];debugSupported=false;debugBusy=false;debugSample=null;debugRefused='';pendingAdvanced=null;debugWatches=[];pendingWatches=null;watchSupport=null;advancedSupport=null;clearTimeout(timer);timer=null;session?.terminate();session=null;held.clear();mouseButtons=0;speaker.reset();speaker.pause(false);}
  function fail(e,g){if(g!==run||disposed)return;run++;const reject=rejectStart;rejectStart=null;terminate();reject?.(e);setState('error',e.message||String(e));}
  async function start({program,filename='PROGRAM.COM',files,entry=null,diskImage,diskImageB,hardDiskImage,isoImage,geometryBytes=DOS_DISK_BYTES,shell=false,snapshot,debug=false}={}){
   if(disposed)throw Error('DOS adapter has been disposed.');if(['loading','running','paused','stopping'].includes(state))throw Error('Stop the current DOS session before starting another.');
@@ -110,7 +141,7 @@ export function createBrowserDosAdapter({onFrame=()=>{},onStatus=()=>{},onOutput
   else if(files!==undefined){if(program!==undefined)throw Error('Choose one program or a file set, not both.');({files:media,entry:launch}=prepareDosFiles(files,entry,geometryBytes,{cdrom:!!iso}));}
   else if(shell){if(program!==undefined)throw Error('Choose a program or an empty shell.');}
   else{if(!(program instanceof Uint8Array)||program.length<1||(filename.toUpperCase().endsWith('.COM')&&program.length>65280))throw Error('A DOS .COM program must contain 1–65,280 bytes.');launch=validateDosExecutable(program,filename);media=[{name:launch,contents:program.slice()}];}
-  const restoring=!!machineState,batch=createDosConfig(launch,{cdrom:!!iso}),g=++run;frames=width=height=0;image=null;debugOrigin=debug?program.slice():null;debugPoints=[];debugSupported=debug;debugBusy=debug;debugSample=null;speaker.pause(!!machineState);setState('loading');if(g!==run||disposed)throw abortError();
+  const restoring=!!machineState,batch=createDosConfig(launch,{cdrom:!!iso}),g=++run;frames=width=height=0;image=null;debugOrigin=debug?program.slice():null;debugPoints=[];debugSupported=debug;debugBusy=debug;debugSample=null;debugRefused='';pendingAdvanced=null;speaker.pause(!!machineState);setState('loading');if(g!==run||disposed)throw abortError();
   const aborted=new Promise((_,reject)=>{rejectStart=reject;});
   let acceptEntry;
   const entryReady=debug?new Promise(resolve=>{acceptEntry=resolve;}):null;
@@ -144,29 +175,49 @@ export function createBrowserDosAdapter({onFrame=()=>{},onStatus=()=>{},onOutput
   if(debugSupported){debugCommand(paused?'pause':'resume');return;}
   if(!paused)holdFrames=null;
   releaseKeys();session.pause(!!paused);speaker.pause(paused);setState(paused?'paused':'running');}
+ function setRefused(message){debugRefused=message;notify(onStatus,status());}
  function debugCommand(mode,address=debugSample?.address??0x100){
-  if(playOp||!session||!debugSupported||debugBusy||!['pause','resume','step','inspect'].includes(mode))return false;
-  if(mode==='pause'?state!=='running':state!=='paused')return false;
-  if(mode==='inspect'&&(!debugWord(address)||address>0xfff0))return false;
+  const advanced=mode==='over'||mode==='out';
+  const hadRefusal=debugRefused!=='';debugRefused='';
+  const reject=message=>{if(advanced)setRefused(message);else if(hadRefusal)notify(onStatus,status());return false;};
+  if(!['pause','resume','step','over','out','inspect'].includes(mode))return reject('');
+  if(playOp||!session||!debugSupported||debugBusy)return reject('Step Over and Step Out are unavailable while DOS is busy.');
+  if(mode==='pause'?state!=='running':state!=='paused')return reject('Step Over and Step Out need DOS paused at an instruction.');
+  if(mode==='inspect'&&(!debugWord(address)||address>0xfff0))return reject('');
+  // Advanced steps need a current paused instruction stop from a Worker that reported the capability.
+  if(advanced){
+   if(pendingWatches||advancedSupport!==true||typeof session.debugAdvanced!=='function'||!debugSample||debugSample.advancedSupported!==true)return reject('This DOS runtime does not support Step Over or Step Out.');
+   if(!debugSample.code||!debugSample.atInstruction)return reject('Step Over and Step Out need a stop at a program instruction.');
+   if(mode==='out'&&!debugSample.canStepOut)return reject('Step Out is unavailable: no tracked call frame to return from.');
+  }
   const g=run,own=session,prior=debugSample;
+  pendingAdvanced=advanced?mode:null;
   debugBusy=mode!=='resume';
-  if(mode==='resume'||mode==='step'){holdFrames=null;debugSample=null;speaker.pause(false);setState('running');}
+  if(mode==='resume'||mode==='step'||advanced){holdFrames=null;debugSample=null;speaker.pause(false);setState('running');}
   else setState(state);
-  const task=mode==='inspect'?own.debugInspect(address):own.debugCommand(mode==='pause'?2:mode==='step'?1:0);
+  let task;
+  try{task=Promise.resolve(mode==='inspect'?own.debugInspect(address):advanced?own.debugAdvanced(mode):own.debugCommand(mode==='pause'?2:mode==='step'?1:0));}
+  catch(e){task=Promise.reject(e);}
+  // The ack only means the Worker accepted the request. Completion is published solely by a validated stop sample.
   void task.catch(error=>{
    if(g!==run||session!==own)return;
-   debugBusy=false;debugSample=prior;
+   // A stop sample that already arrived is the authoritative evidence; do not overwrite it.
+   if(advanced&&debugSample)return;
+   debugBusy=false;debugSample=prior;pendingAdvanced=null;
+   if(advanced&&prior){debugRefused=error.message||'The DOS debugger refused that step.';speaker.pause(true);setState('paused');notify(onOutput,debugRefused);return;}
    speaker.pause(!!prior);setState(prior?'paused':'running',error.message);notify(onOutput,error.message);
   });
   return true;
  }
  function setDebugBreakpoints(addresses){
+  if(debugRefused){debugRefused='';notify(onStatus,status());}
   if(playOp||pendingWatches||!session||!debugSupported||!Array.isArray(addresses)||addresses.length>32||!addresses.every(debugWord))return false;
   const g=run,own=session,points=[...addresses];
   void own.debugPoints(points).then(()=>{if(g===run&&session===own)debugPoints=points;},error=>{if(g===run)notify(onOutput,error.message);});return true;
  }
  // Synchronous accept/reject. While the Worker installs the list, other debug controls are refused (debugBusy).
  function setDebugWatches(addresses){
+  if(debugRefused){debugRefused='';notify(onStatus,status());}
   if(playOp||!session||!debugSupported||state!=='paused'||debugBusy||pendingWatches||!debugSample||debugSample.debugWatchesSupported!==true||
      typeof session.debugWatches!=='function'||!Array.isArray(addresses)||addresses.length>8||!addresses.every(debugWord)||
      new Set(addresses).size!==addresses.length)return false;
@@ -193,7 +244,7 @@ export function createBrowserDosAdapter({onFrame=()=>{},onStatus=()=>{},onOutput
   if(!image||frames<1)throw Error('DOS has not rendered a frame to save.');
   const isDebug=debugSupported,before=debugSample;
   // Debug capture is only safe at a paused, actual COM instruction fetch.
-  if(isDebug&&(debugBusy||!before||!before.code||!before.atInstruction))throw Error('Pause DOS at a program instruction before saving its debug play state.');
+  if(isDebug&&(debugBusy||!checkpointable(before)))throw Error(before&&before.nativeReason>=7?'Debug play state cannot be saved after Step Over or Step Out. Single-step first.':'Pause DOS at a program instruction before saving its debug play state.');
   const op=Object.freeze({kind:'capture'});playOp=op;const own=session,g=run;
   try{
    releaseKeys();const result=await(isDebug?own.saveDebugState():own.saveState());
@@ -270,7 +321,7 @@ export function createBrowserDosAdapter({onFrame=()=>{},onStatus=()=>{},onOutput
     const a=mine.sample,b=saved.debug.sample;
     const regs=['ax','cx','dx','bx','sp','bp','si','di','pc','cs','flags','ds','ss'];
     if(!a||!a.code||!a.atInstruction||a.address!==address||a.count!==b.count||
-       a.nativeReason!==b.nativeReason||a.debugWatchesSupported!==b.debugWatchesSupported||
+       a.nativeReason!==b.nativeReason||a.debugWatchesSupported!==b.debugWatchesSupported||a.advancedSupported!==b.advancedSupported||
        // Watches are current host state: the list must equal it exactly. Only addresses also saved must keep their byte.
        (watchSupport&&(!sameWords(a.watchAddresses,debugWatches)||
         !a.watchValues.every(w=>{const old=b.watchValues?.find(item=>item.address===w.address);return !old||old.value===w.value;})))||
@@ -292,7 +343,7 @@ export function createBrowserDosAdapter({onFrame=()=>{},onStatus=()=>{},onOutput
    session=mine.session;holdFrames=mine.session;
    held.clear();mouseButtons=0;
    // Debug mode is adopted (never regular play), publishing the restored stop immediately.
-   debugSupported=isDebug;debugBusy=false;debugSample=isDebug?mine.sample:null;
+   debugSupported=isDebug;debugBusy=false;debugSample=isDebug?mine.sample:null;debugRefused='';pendingAdvanced=null;
    state='paused';error=null;
    // The swap is irrevocable. Host audio and old-Worker teardown are best effort and must not reject it.
    const quiet=fn=>{try{fn();}catch(e){console.error('DOS post-restore cleanup:',e);}};
