@@ -19,7 +19,7 @@ export function createBrowserAtari800Adapter({onFrame = () => {}, onStatus = () 
   let status = {state: 'idle', frames: 0, width: WIDTH, height: HEIGHT, muted: true, inputMode: 'joystick'};
   let generation = 0, resource = null, raf = null, timer = null, lastTime = null, debt = 0;
   let audioIntent = 0, frameId = 0, pendingFrame = null, pendingStart = null;
-  let debugAction=null, stepBudget=0;
+  let debugAction=null, stepBudget=0, watches=[];
   let diskId = 0, pendingDisk = null, recoveryDisk = null;
   /** @type {{id:number, resolve:(value:boolean)=>void, timer:ReturnType<typeof setTimeout>}|null} */
   let pendingReset = null;
@@ -96,7 +96,7 @@ export function createBrowserAtari800Adapter({onFrame = () => {}, onStatus = () 
   const cleanup = () => {
     settlePlay(cancelled()); playSlot = null; retiredPlayIds.clear();
     delete status.playStateSupported; delete status.playStateBusy;
-    debugAction=null;stepBudget=0;status.debugSupported=false;status.debugBusy=false;status.debug=null;
+    debugAction=null;stepBudget=0;watches=[];delete status.debugWatchesSupported;status.debugSupported=false;status.debugBusy=false;status.debug=null;
     audioIntent++; status.muted = true;
     settleDisk(cancelled()); retiredDiskIds.clear();
     settleReset(false);
@@ -267,6 +267,9 @@ export function createBrowserAtari800Adapter({onFrame = () => {}, onStatus = () 
             if (message.disk !== undefined && message.disk !== null && (typeof message.disk.writable !== 'boolean' || !Number.isSafeInteger(message.disk.byteLength))) throw new Error('Invalid Atari800 disk metadata.');
             status.disk = message.disk ? {...message.disk} : null;
             applyPlaySupport(message.playStateSupported);
+            if(message.debugWatchesSupported!==undefined&&typeof message.debugWatchesSupported!=='boolean')throw new Error('Invalid Atari800 debug watch support flag.');
+            // Only source-debug sessions expose the flag; normal play and legacy workers never gain it.
+            if(debug&&message.debugWatchesSupported!==undefined)status.debugWatchesSupported=message.debugWatchesSupported;
             cancelWatchdog(); if(!debug)settleStart(); update('running');
             if (token !== generation || status.state !== 'running') return;
             safe(onOutput, `${filename || (bytes ? 'Native XEX' : 'Replacement BASIC')}: running locally in Atari800 7.2.1 (GPL-2.0-or-later), with Altirra replacement OS/BASIC. POKEY audio muted. Browser and general-game compatibility acceptance remains unverified.`);
@@ -277,6 +280,9 @@ export function createBrowserAtari800Adapter({onFrame = () => {}, onStatus = () 
             if(!validSample(sample))throw new Error('Invalid Atari800 debugger sample.');
             if(raf!==null)cancelFrame(raf);
             raf=null;lastTime=null;debt=0;
+            // A watch install settles only on its own paused reply: an inspect stop, or a native stop carrying a hit.
+            if(debugAction==='watches'&&(!Array.isArray(sample.watchValues)||(sample.reason!=='inspect'&&sample.watchHit===undefined)))
+              throw new Error('Atari800 debugger did not acknowledge the watch list.');
             cancelWatchdog();debugAction=null;
             status.debug=sample;status.debugBusy=false;
             if(status.state!=='paused')release();
@@ -396,9 +402,25 @@ export function createBrowserAtari800Adapter({onFrame = () => {}, onStatus = () 
     });
   }
   const bytes=(list,min,max)=>Array.isArray(list)&&list.length>=min&&list.length<=max&&list.every(value=>word(value,255));
+  const watchOk=value=>Number.isInteger(value)&&value>=0x2000&&value<=0xbfff;
+  const plain=value=>!!value&&typeof value==='object'&&!Array.isArray(value);
+  // Watch fields are checked against the list most recently sent to this worker; legacy samples omit them.
+  const validWatch=value=>{
+    const on=status.debugWatchesSupported===true, {watchValues,watchHit,watchStatus}=value;
+    if(!on)return watchValues===undefined&&watchHit===undefined&&watchStatus===undefined&&value.reason!=='watch';
+    if(watchValues!==undefined&&(!Array.isArray(watchValues)||watchValues.length!==watches.length||
+      !watchValues.every((entry,index)=>plain(entry)&&entry.address===watches[index]&&word(entry.value,255))))return false;
+    // Only numeric 2 (native rejection) is a valid watch status.
+    if(watchStatus!==undefined&&watchStatus!==2)return false;
+    if(watchHit===undefined)return value.reason!=='watch';
+    // A hit may accompany the watch reason or a higher-priority pause/step/breakpoint stop.
+    if(!['watch','pause','step','breakpoint'].includes(value.reason)||!plain(watchHit)||!watches.includes(watchHit.address)||
+      !word(watchHit.before,255)||!word(watchHit.after,255)||watchHit.before===watchHit.after||!Array.isArray(watchValues))return false;
+    return watchValues.find(entry=>entry.address===watchHit.address)?.value===watchHit.after;
+  };
   const validSample=value=>value&&word(value.pc)&&word(value.address,0xfff0)&&
     ['a','x','y','sp','flags'].every(key=>word(value[key],255))&&bytes(value.memory,16,16)&&
-    bytes(value.instruction,1,3)&&value.atInstruction===true&&['entry','pause','step','breakpoint'].includes(value.reason);
+    bytes(value.instruction,1,3)&&value.atInstruction===true&&['entry','pause','step','breakpoint','watch','inspect'].includes(value.reason)&&validWatch(value);
   function debugCommand(mode,address=status.debug?.address??0x4000){
     if(!resource||!status.debugSupported||status.debugBusy||!word(address))return false;
     const paused=status.state==='paused';
@@ -422,6 +444,21 @@ export function createBrowserAtari800Adapter({onFrame = () => {}, onStatus = () 
       if(!resource||!status.debugSupported||!Array.isArray(addresses)||addresses.length>32||!addresses.every(value=>word(value)))return false;
       try{resource.worker.postMessage({type:'debugBreakpoints',addresses});return true;}
       catch(error){fail(error);return false;}
+    },
+    /** Replace the debugger watch list (max 8 distinct addresses in 2000-BFFF; [] clears). Paused only. */
+    setDebugWatches(addresses){
+      if(!resource||!status.debugSupported||status.debugWatchesSupported!==true||status.state!=='paused'||status.debugBusy||
+        !Array.isArray(addresses)||addresses.length>8||!addresses.every(watchOk)||new Set(addresses).size!==addresses.length)return false;
+      const list=[...addresses];
+      // Pending is recorded before posting. The open frame stays suspended; only a matching paused sample settles it.
+      const {watchStatus,watchHit,...rest}=status.debug||{};
+      watches=list;debugAction='watches';status.debugBusy=true;
+      if(status.debug)status.debug=rest;
+      try{
+        resource.worker.postMessage({type:'debugWatches',addresses:list});
+        armWatchdog(generation,2000,'Atari800 debugger did not acknowledge the watch list.');
+        update('paused');return true;
+      }catch(error){fail(error);return false;}
     },
     /** @returns {Promise<boolean>} Whether the current worker acknowledged the warm start. */
     warmReset() {

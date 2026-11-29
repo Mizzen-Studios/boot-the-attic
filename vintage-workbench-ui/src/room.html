@@ -223,6 +223,11 @@
 <div class="kiro-actions"><button id="atari800DebugStep" type="button" data-debug-icon="into" aria-label="Step CPU instruction" disabled>Step instruction</button>
 <label>Backing RAM <input id="atari800DebugAddress" value="4000" maxlength="4" size="5" autocomplete="off" spellcheck="false"></label>
 <button id="atari800DebugRead" type="button" disabled>Read RAM</button></div>
+<div id="atari800DebugWatchControls" hidden><label>Watch RAM addresses <input id="atari800DebugWatches" name="atari800DebugWatches" maxlength="64" placeholder="2000, 4010" autocomplete="off" spellcheck="false" aria-describedby="atari800DebugWatchHelp"></label>
+<button id="atari800DebugApplyWatches" type="button" disabled>Set watches</button>
+<p id="atari800DebugWatchHelp">Up to eight different four-digit hex addresses (2000–BFFF), separated by spaces or commas. Execution pauses when a watched value changes; writes of the same value do not. The stop and highlighted line show where the debugger stopped, not the instruction that wrote the value. Empty clears them.</p>
+<p id="atari800DebugWatchStatus" role="status"></p>
+<pre id="atari800DebugWatchValues" aria-label="Watch values and changes"></pre></div>
 <pre id="atari800DebugMemory" aria-label="6502 registers and read-only backing RAM"></pre>
 <p>Debug mode runs editor-built XEX programs. Use regular Run for disks and BASIC.</p>
 <a href="./vendor/atari800/DEBUG-BUILD.md">Debugger source and licence</a>

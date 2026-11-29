@@ -10,6 +10,56 @@ const held=new Set();
 let inputMode='joystick',dirty=false;
 const instructionReasons=['invalid','pause','step','breakpoint'];
 const uint16=value=>Number.isInteger(value)&&value>=0&&value<=0xffff;
+// Optional native watch control. Only present when both exports and safe heap
+// ranges exist. Writes happen directly to the heap while the frame is suspended.
+let watch=null, watchAddresses=[], watchGeneration=0, watchSeen=0, watchHit=null;
+const WATCH_CONFIG_BYTES=24, WATCH_STATE_BYTES=20;
+function safePointer(value,length){
+  return Number.isInteger(value)&&value>0&&value%4===0&&value+length<=module.HEAPU8.byteLength;
+}
+function probeWatch(){
+  if(typeof module._a8_debug_watch_config!=='function'||typeof module._a8_debug_watch_state!=='function')return null;
+  const config=module._a8_debug_watch_config(),state=module._a8_debug_watch_state();
+  if(!safePointer(config,WATCH_CONFIG_BYTES)||!safePointer(state,WATCH_STATE_BYTES))return null;
+  if(config<state+WATCH_STATE_BYTES&&state<config+WATCH_CONFIG_BYTES)return null;
+  return {config,state};
+}
+function watchState(){
+  if(!watch||!safePointer(watch.state,WATCH_STATE_BYTES))return null;
+  const view=new DataView(module.HEAPU8.buffer);
+  return {applied:view.getUint32(watch.state,true),status:view.getUint32(watch.state+4,true),
+    sequence:view.getUint32(watch.state+8,true),address:view.getUint16(watch.state+12,true),
+    before:view.getUint8(watch.state+14),after:view.getUint8(watch.state+15),
+    index:view.getUint8(watch.state+16),mask:view.getUint8(watch.state+17)};
+}
+// A hit is fresh only if native applied the current generation, the sequence
+// is new, and index/mask/address agree with the configured list.
+function consumeWatchHit(){
+  const state=watchState();
+  if(!state)return null;
+  const fresh=state.sequence!==watchSeen;
+  watchSeen=state.sequence;
+  if(!fresh||state.status!==1||state.before===state.after||
+    state.applied!==watchGeneration||state.index>=watchAddresses.length||
+    watchAddresses[state.index]!==state.address||!(state.mask&(1<<state.index)))return null;
+  return {address:state.address,before:state.before,after:state.after};
+}
+function setWatches(addresses){
+  if(!watch)throw new Error('Atari800 native watches are unsupported.');
+  if(!stop)throw new Error('Atari800 watches can only change while stopped.');
+  if(!Array.isArray(addresses)||addresses.length>8||new Set(addresses).size!==addresses.length||
+    !addresses.every(value=>Number.isInteger(value)&&value>=0x2000&&value<=0xbfff))throw new Error('Invalid Atari800 watches.');
+  if(!safePointer(watch.config,WATCH_CONFIG_BYTES))throw new Error('Invalid Atari800 watch memory range.');
+  const view=new DataView(module.HEAPU8.buffer);
+  watchGeneration=(watchGeneration+1)>>>0;
+  view.setUint32(watch.config+4,addresses.length,true);
+  for(let i=0;i<8;i++)view.setUint16(watch.config+8+i*2,addresses[i]??0,true);
+  view.setUint32(watch.config,watchGeneration,true);
+  watchAddresses=[...addresses];
+  watchHit=null;
+  const state=watchState();
+  if(state)watchSeen=state.sequence;
+}
 function control(){
   const {count,points}=pointers, next=entering?[0x2000]:breakpoints;
   const view=new DataView(module.HEAPU8.buffer);
@@ -21,8 +71,17 @@ function sample(){
   const start=Math.min(address,0xfff0);
   const memory=module.HEAPU8.slice(pointers.ram+start,pointers.ram+start+16);
   const instruction=module.HEAPU8.slice(pointers.ram+pc,pointers.ram+Math.min(pc+3,0x10000));
-  self.postMessage({type:'debug',debug:{pc,a,x,y,sp,flags,address:start,memory:[...memory],
-    instruction:[...instruction],fetchBytes:pc>=0x2000&&pc<0xc000?[...module.HEAPU8.slice(pointers.ram+pc,pointers.ram+Math.min(pc+24,0xc000))]:null,reason,atInstruction:true}});
+  const debug={pc,a,x,y,sp,flags,address:start,memory:[...memory],
+    instruction:[...instruction],fetchBytes:pc>=0x2000&&pc<0xc000?[...module.HEAPU8.slice(pointers.ram+pc,pointers.ram+Math.min(pc+24,0xc000))]:null,reason,atInstruction:true};
+  if(watch){
+    debug.watchValues=watchAddresses.map(watchAddress=>({address:watchAddress,value:module.HEAPU8[pointers.ram+watchAddress]}));
+    if(watchHit)debug.watchHit={...watchHit};
+    else{
+      const state=watchState();
+      if(state&&state.applied===watchGeneration&&state.status===2)debug.watchStatus=state.status;
+    }
+  }
+  self.postMessage({type:'debug',debug});
 }
 function flushInput(){
   if(!dirty)return;
@@ -42,11 +101,17 @@ async function dispatch(msg) {
       if(!Number.isInteger(pointers[key])||pointers[key]<=0||pointers[key]+length>module.HEAPU8.byteLength)throw new Error('Invalid Atari800 debugger memory range.');
     }
     module.atticDebugStopped=registers=>new Promise(resolve=>{
-      const reason=entering?'entry':instructionReasons[registers.reason];
-      entering=false;stop={registers,reason,resolve};control();sample();
+      const reason=entering?'entry':registers.reason===4&&watch?'watch':instructionReasons[registers.reason];
+      entering=false;stop={registers,reason,resolve};
+      // Hit evidence is consumed once per stop and kept for Inspect resamples,
+      // alongside pause/step/breakpoint reasons.
+      watchHit=watch?consumeWatchHit():null;
+      control();sample();
     });
+    watch=probeWatch();
+    if(watch)watchSeen=watchState().sequence;
     control();
-    self.postMessage({type:'ready',disk:null});
+    self.postMessage({type:'ready',disk:null,...(watch?{debugWatchesSupported:true}:{})});
     return;
   }
   if(!core)throw new Error('Atari800 debugger is not ready.');
@@ -71,6 +136,10 @@ async function dispatch(msg) {
   }else if(msg?.type==='debugBreakpoints'){
     if(!Array.isArray(msg.addresses)||msg.addresses.length>32||!msg.addresses.every(uint16))throw new Error('Invalid Atari800 breakpoints.');
     breakpoints=[...new Set(msg.addresses)];control();
+  }else if(msg?.type==='debugWatches'){
+    setWatches(msg.addresses);
+    // The old stop reason may be 'watch', which is invalid without a hit.
+    stop.reason='inspect';sample();
   }else if(msg?.type==='key'){
     if(Object.hasOwn(ATARI800_MACHINE_KEYS,msg.code)&&typeof msg.down==='boolean'){
       if(msg.down)held.add(msg.code);else held.delete(msg.code);

@@ -250,7 +250,7 @@ function debugContext(){
     sample:ready&&status.state==='paused'?status.debug:null, waiting:!!status?.debugBusy,
     step:()=>runtime?.debugCommand?.('step',status?.debug?.address ?? debugBaseAddress(machine))===true,
     debugAdvancedSupported:debugCapability(machine,status,'debugAdvancedSupported'),
-    debugWatchesSupported:debugCapability(machine,status,'debugWatchesSupported'),
+    debugWatchesSupported:debugCapability(machine,status,'debugWatchesSupported')||(machine==='atari'&&status?.debugWatchesSupported===true),
     refused:ready?status.debugRefused:undefined,
     stepOver:()=>runtime?.debugCommand?.('over',status?.debug?.address??debugBaseAddress(machine))===true,
     stepOut:()=>runtime?.debugCommand?.('out',status?.debug?.address??debugBaseAddress(machine))===true,
@@ -649,7 +649,7 @@ async function stopSession(clear=true,{discardDisk=false,isCurrent=()=>true,repo
   let stopFailed=false;
   if(old){stopping=true;if(reportStatus)message('Stopping emulation…');renderRuntime();try{await releaseRuntime(old);}catch(error){stopFailed=true;if(stopEpoch===runtimeEpoch)message(error.message);}finally{stopping=false;}}
   if(stopEpoch!==runtimeEpoch)return false;
-  startupDemo=false;debugBuild=null;debugLines=null;nesDebugBuild=null;nesDebugLines=null;atari800DebugBuild=null;atari800DebugLines=null;dosDebugBuild=null;dosDebugLines=null;spectrumDebug.reset();atari2600Debug.reset();c64Debug.reset();updateLiveDebug();
+  startupDemo=false;debugBuild=null;debugLines=null;nesDebugBuild=null;nesDebugLines=null;atari800DebugBuild=null;atari800DebugLines=null;dosDebugBuild=null;dosDebugLines=null;$('atari800DebugWatches').value='';$('atari800DebugWatchStatus').textContent='';spectrumDebug.reset();atari2600Debug.reset();c64Debug.reset();updateLiveDebug();
   if(clear)blankScreen();renderRuntime();
   // Internal replacement/navigation callers own their next message. Only an
   // explicit Stop should replace running/building guidance with a final status.
@@ -1415,7 +1415,23 @@ function renderAtari800Debug(){
   const active=!!status?.debugSupported;
   $('atari800DebugRead').disabled=!sample||!!status.debugBusy;
   $('atari800DebugStep').disabled=!sample||!!status.debugBusy;
-  $('atari800DebugState').textContent=active?(sample?'Paused at '+hexAtari(sample.pc,4):'Running'):'Choose Start debugging to stop at the entry of a source-built XEX.';
+  const watchable=active&&status.debugWatchesSupported===true&&['running','paused'].includes(status.state);
+  $('atari800DebugState').textContent=active?(sample?(sample.reason==='watch'?'Watchpoint stop at ':'Paused at ')+hexAtari(sample.pc,4):'Running'):'Choose Start debugging to stop at the entry of a source-built XEX.';
+  $('atari800DebugWatchControls').hidden=!watchable;
+  $('atari800DebugApplyWatches').disabled=!watchable||status.state!=='paused'||!!status?.debugBusy;
+  if(!watchable&&$('atari800DebugWatchStatus').textContent)$('atari800DebugWatchStatus').textContent='';
+  const watchLines=[];
+  if(sample?.watchStatus===2)watchLines.push('Watches disarmed: address is not plain RAM on this machine.');
+  if(watchable&&sample){
+    const hit=sample.watchHit,byte=value=>Number.isInteger(value)?hexAtari(value&0xff,2):'??';
+    if(hit&&Number.isInteger(hit.address))watchLines.push(`Changed: $${hexAtari(hit.address,4)} ${byte(hit.before)} -> ${byte(hit.after)}; paused before $${hexAtari(sample.pc,4)}.`);
+    for(const entry of Array.isArray(sample.watchValues)?sample.watchValues:Array.isArray(status.watchValues)?status.watchValues:[])
+      if(Number.isInteger(entry?.address))watchLines.push(`$${hexAtari(entry.address,4)} = ${byte(entry.value)}`);
+  }
+  const watchText=watchLines.join('\n');
+  if($('atari800DebugWatchValues').textContent!==watchText)$('atari800DebugWatchValues').textContent=watchText;
+  // The runtime stopped itself: captured keys must not stay held.
+  if(sample?.reason==='watch'&&keyboard)queueMicrotask(()=>{if(keyboard&&adapter?.status.state==='paused')releaseKeyboard();});
   $('atari800DebugMemory').textContent=sample?
     ['PC '+hexAtari(sample.pc,4),...['a','x','y','sp','flags'].map(key=>key.toUpperCase()+' '+hexAtari(sample[key],2))].join('  ')+'\n'+
     hexAtari(sample.address,4)+'  '+sample.memory.map(value=>hexAtari(value,2)).join(' '):'';
@@ -1434,6 +1450,22 @@ $('atari800DebugStep').addEventListener('click',()=>{
   if(controller.current==='atari')adapter?.debugCommand?.('step');
 });
 $('atari800DebugAddress').addEventListener('input',event=>event.target.setCustomValidity(''));
+$('atari800DebugApplyWatches').addEventListener('click',()=>{
+  const button=$('atari800DebugApplyWatches'),note=$('atari800DebugWatchStatus');
+  if(controller.current!=='atari'||button.disabled||adapter?.status.debugWatchesSupported!==true||typeof adapter.setDebugWatches!=='function')return;
+  const tokens=$('atari800DebugWatches').value.split(/[\s,]+/).filter(Boolean);
+  const addresses=[...new Set(tokens.map(token=>/^[0-9a-f]{4}$/i.test(token)?Number.parseInt(token,16):NaN))];
+  if(addresses.length>8||addresses.some(a=>!(a>=0x2000&&a<=0xbfff))){
+    note.textContent='Use up to eight different four-digit hex addresses from 2000 to BFFF.';return;
+  }
+  const current=adapter;
+  if(current.setDebugWatches(addresses)===true){
+    note.textContent=addresses.length?`${addresses.length} watch${addresses.length===1?'':'es'} armed. Execution pauses when a value changes.`:'Watches cleared.';
+    const status=current.status;
+    if(addresses.length&&status.state==='paused'&&!status.debugBusy&&status.debug)current.debugCommand?.('inspect',status.debug.address);
+  }else note.textContent='Watches could not be set.';
+  renderRuntime();
+});
 function renderGameBoyDebugControls(busy){
   const active=controller.current==='gameboy'&&!!adapter?.status.debugSupported;
   const gs=active?adapter.status:null;

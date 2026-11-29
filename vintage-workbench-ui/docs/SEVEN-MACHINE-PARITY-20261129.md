@@ -684,3 +684,32 @@ Results below were supplied by the people who ran them and are recorded as repor
 - No new banked debugger. The debugger stays limited to unbanked 4K.
 - The 390 px run is viewport and touch emulation, not a physical phone. No physical device claim.
 - No public release, deploy or video is made or implied.
+
+### 5.21 Follow-up verification: Atari 800 XEX source-debugger RAM watches
+
+Results below were supplied by the people who ran them and are recorded as reported. This edit did not rerun them. The earlier statements that watchpoints exist only for NES, Spectrum, C64 chips, Game Boy and Atari 2600, and that Atari 800 has no watchpoints (gap 6, §1b, §5.4 to §5.8, §5.18 to §5.20), are kept as written. §5.21 supersedes them only for the Atari 800 XEX source debugger, for the scope below.
+
+**Scope.**
+- Up to eight watches on plain RAM addresses `$2000` to `$BFFF`.
+- The build used for normal Atari800 runs is unchanged.
+
+**Real Wasm and worker (reported).**
+- A write that stores the same value is ignored.
+- A replacement made while paused was caught by the immediate next INC.
+- Address `4000` changed 10 to 11, with next PC `200E`.
+- Address `4100` changed 10 to 11, with next PC `2011`.
+- When a breakpoint and a watch coincide, the watch hit is kept.
+- The raw PC is the stop location. It is not the address of the writer.
+
+**Chrome, actual editor (reported).** Desktop at 1440 px and mobile Chrome touch emulation at 390 px. The source line went 7, then 8, with the inspected RAM shown and the editor source unchanged.
+
+**Build and tests (reported).**
+- Offline builds with pinned Emscripten 4.0.10 reproduced identical JS and WASM.
+- 80 focused tests passed.
+
+**Limits.**
+- No Step Over or Step Out for Atari 800.
+- No debugger save.
+- No debugging of an imported XEX.
+- The 390 px run is viewport and touch emulation, not a physical phone. No physical device claim.
+- No release, deploy or video is made or implied.
