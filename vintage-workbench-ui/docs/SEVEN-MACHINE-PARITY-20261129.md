@@ -321,6 +321,7 @@ Results below were supplied by the people who ran them and are recorded as repor
 - Other machines besides NES and Spectrum are unchanged.
 - No product change elsewhere, and no release, deploy or video is made or implied.
 
+
 ### 5.9 Follow-up verification: Atari 800 runtime save slot
 
 Results below were supplied by the people who ran them and are recorded as reported. This edit did not rerun them. The earlier statements that Atari 800 has no CPU/RAM state save (§1f, gap 3, §5.4, §5.5, §5.6 and §5.7) are kept as written. §5.9 supersedes them for the narrow scope below only.
@@ -414,3 +415,36 @@ Results below were supplied by the people who ran them and are recorded as repor
 - VICE is not covered.
 - The existing portable state format and its validation are unchanged. The slot is not a portable save.
 - No release, deploy or video is made or implied.
+
+### 5.12 Follow-up verification: Game Boy source-debugger same-run Save/Restore
+
+Results below were supplied by the people who ran them and are recorded as reported. This edit did not rerun them. The earlier statements that Game Boy has no debug-sidecar save claim (§5.5 "No Game Boy debug-sidecar claim") are kept as written. §5.12 supersedes only that statement, for the scope below.
+
+**Scope.**
+- Game Boy debug sidecar, ABI v2 (see `src/vendor/binjgb/DEBUG-BUILD.md`). The sidecar hash there was updated to `0e12023f025368eac41f395161b4f1de066f031e95004c4e8bec0746e8aaa90b`.
+- One volatile, opaque private checkpoint, valid only for the current run.
+- 32 KiB ROM-only debug builds, as in §1b.
+
+**Flat IDE flow, actual Chrome.** Desktop at 1440 px and touch emulation at 390 px, using the shared save and restore controls. The original small RGBDS sample was compiled in the workbench with a breakpoint at line 10.
+- Save while paused at line 10.
+- Continue to line 11.
+- Restore returned to line 10, still paused.
+- Continue reached line 11 again.
+- A repeated restore worked.
+- Stop cleared the slot.
+- The editor source was unchanged. No off-host requests and no page errors were observed.
+
+**Native and build verification (reported).** This replaces the earlier provisional statement that no native partial-pixel test was claimed.
+- Two fresh builds of the sidecar matched byte-for-byte at the current hash above.
+- Eight Game Boy debugger tests and 33 normal Game Boy tests passed, with no skips.
+- An independent restored-versus-uninterrupted Wasm twin comparison covered the saved partial pixels, a distinct first completed frame, the PC and register state, and the tick and event sequence across two audio-full rollovers.
+- Extra check: 100 Ghost Garden checkpoint restores matched ticks, PC and native pixels.
+- The twin comparison verifies timing. It does not verify host PCM output or audible audio.
+
+**Limits.**
+- No host PCM or audible-audio claim.
+- The 390 px run is viewport and touch emulation, not a physical phone. No physical device claim.
+- No 3D room claim.
+- Not a portable save, not battery RAM, and no import or export.
+- No remote run, release, deploy or video is made or implied.
+- This does not establish full seven-machine parity. Other outstanding items are unchanged.

@@ -30,7 +30,11 @@ export async function createGameBoyDebugModule({readAsset=async url=>{
  };
  const {instance:{exports:e}}=await WebAssembly.instantiate(await readAsset(SIDE_CAR),{wasi_snapshot_preview1:wasi});
  memory=e.memory;e._initialize();
- if(e.attic_debug_abi()!==1)throw new Error('Unsupported Game Boy debugger build.');
+ // ABI v1 is the original debugger; v2 adds opaque same-run checkpoints and must export all three calls.
+ const abi=e.attic_debug_abi();
+ if(abi!==1&&abi!==2)throw new Error('Unsupported Game Boy debugger build.');
+ if(abi===2&&!['size','write','read'].every(name=>typeof e['attic_debug_checkpoint_'+name]==='function'))
+  throw new Error('Unsupported Game Boy debugger build.');
  return {get HEAPU8(){return new Uint8Array(memory.buffer);},
   ...Object.fromEntries(Object.entries(e).map(([name,value])=>['_'+name,value]))};
 }

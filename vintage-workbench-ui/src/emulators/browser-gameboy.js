@@ -43,6 +43,13 @@ export function createBrowserGameBoyAdapter({onFrame = () => {}, onStatus = () =
   const playStates = new WeakMap();
   const STATE_EXPORTS = ['state_file_data_new', 'emulator_read_state', 'emulator_write_state', 'get_file_data_ptr', 'get_file_data_size', 'file_data_delete'];
   const hasStateApi = m => STATE_EXPORTS.every(name => typeof m['_' + name] === 'function');
+  // Debug checkpoints are opaque, same-run, and only one (the latest) handle is valid.
+  const debugStates = new WeakMap();
+  let latestDebugHandle = null;
+  const CHECKPOINT_MAX = 16 * 1024 * 1024;
+  const hasCheckpointApi = m => typeof m._attic_debug_abi === 'function' && m._attic_debug_abi() === 2 &&
+    ['size', 'write', 'read'].every(name => typeof m['_attic_debug_checkpoint_' + name] === 'function') &&
+    typeof m._malloc === 'function' && typeof m._free === 'function';
   const safe = (callback, value) => { try { callback(value); } catch { /* UI exceptions cannot leak WASM allocations. */ } };
   const update = (state, error) => { status = {...status, state}; if (error) status.error = String(error.message || error); else delete status.error; safe(onStatus, {...status}); };
   const release = () => { const codes = [...held]; held.clear(); if (resource) for (const code of codes) resource.module['_set_joyp_' + KEYS[code]](resource.emulator, 0); };
@@ -50,7 +57,9 @@ export function createBrowserGameBoyAdapter({onFrame = () => {}, onStatus = () =
     audioIntent++; status.muted = true; status.audioSupported = false; status.playStateSupported = false;
     if (raf !== null) cancelFrame(raf);
     raf = null; lastTime = null;
-    delete status.debug;delete status.debugSupported;
+    delete status.debug;delete status.debugSupported;delete status.debugCheckpointSupported;
+    if (latestDebugHandle) debugStates.delete(latestDebugHandle);
+    latestDebugHandle = null;
     // Teardown must reach the frees and the idle state even if the core traps on a key release.
     try { release(); } catch { /* best effort */ } finally {
       const old = resource; resource = null;
@@ -67,8 +76,8 @@ export function createBrowserGameBoyAdapter({onFrame = () => {}, onStatus = () =
     r.image.data.set(r.module.HEAPU8.subarray(ptr,ptr+length));
     r.context.putImageData(r.image,0,0);r.painted=true;safe(onFrame,r.canvas);
   }
-  function sample(address,reason){
-    const {module:m,emulator}=resource, pc=m._emulator_get_PC(emulator);
+  function sample(address,reason,target=resource){
+    const {module:m,emulator}=target, pc=m._emulator_get_PC(emulator);
     const vram=m._attic_debug_vram?.(emulator);
     const patternBytes=Number.isInteger(vram)&&vram>0&&vram+6144<=m.HEAPU8.length?m.HEAPU8.slice(vram,vram+6144):null;
     return {reason,pc,a:m._emulator_get_A(emulator),sp:m._emulator_get_SP(emulator),flags:m._emulator_get_F(emulator),
@@ -78,8 +87,7 @@ export function createBrowserGameBoyAdapter({onFrame = () => {}, onStatus = () =
       patternBytes,
       ram:Array.from({length:16},(_,i)=>m._emulator_read_mem(emulator,address+i))};
   }
-  function setPoints(points){
-    const {module:m}=resource;
+  function setPoints(points,m=resource.module){
     new Uint16Array(m.HEAPU8.buffer,m._attic_debug_points(),32).set(points);
     if(!m._attic_debug_count(points.length))throw new Error('Game Boy breakpoint list rejected.');
   }
@@ -170,10 +178,10 @@ export function createBrowserGameBoyAdapter({onFrame = () => {}, onStatus = () =
       resource.context = resource.canvas.getContext('2d');
       if (!resource.context) throw new Error('Canvas2D is unavailable.');
       resource.image = resource.context.createImageData(WIDTH, HEIGHT);
-      if(debug){status.debugSupported=true;status.debug=sample(0xc000,'pause');}
+      if(debug){status.debugSupported=true;status.debugCheckpointSupported=hasCheckpointApi(module);status.debug=sample(0xc000,'pause');}
       // The debug build can lack the audio exports; never offer sound there.
       status.audioSupported = !debug && typeof module._get_audio_buffer_ptr === 'function' && typeof module._get_audio_buffer_capacity === 'function';
-      status.playStateSupported = !debug && hasStateApi(module);
+      status.playStateSupported = debug ? status.debugCheckpointSupported === true : hasStateApi(module);
       update(debug?'paused':'running');
       if (token !== generation || !resource) return;
       safe(onOutput, `${filename}: running locally in binjgb WASM (${debug?'audio unavailable in debug mode':status.audioSupported?'audio muted':'audio unavailable'}).`);
@@ -182,7 +190,7 @@ export function createBrowserGameBoyAdapter({onFrame = () => {}, onStatus = () =
     } catch (error) { if (token === generation) { fail(error); throw error; } }
   }
   async function stop() { ++generation; update('stopping'); cleanup(); update('idle'); }
-  return {
+  const api = {
     start, stop, dispose: stop,
     async setMuted(muted = true) {
       if (typeof muted !== 'boolean') throw new TypeError('Game Boy mute expects a boolean.');
@@ -211,6 +219,7 @@ export function createBrowserGameBoyAdapter({onFrame = () => {}, onStatus = () =
     get status() { return {...status}; },
     /** Snapshot native core state of the active paused normal-play session. */
     async capturePlayState() {
+      if (resource?.debug) return saveDebugCheckpoint();
       const r = resource, token = generation;
       if (!r || r.debug || r.busy || !status.playStateSupported || status.state !== 'paused') throw new Error('Game Boy snapshots need a paused, loaded normal-play session that is not busy.');
       // Frame-ready gate: only output that was actually drawn can be recaptured.
@@ -235,6 +244,7 @@ export function createBrowserGameBoyAdapter({onFrame = () => {}, onStatus = () =
     },
     /** Restore a handle from this same session; the current emulator is replaced only after success. */
     async restorePlayState(handle) {
+      if (resource?.debug) return restoreDebugCheckpoint(handle);
       const snap = handle !== null && typeof handle === 'object' ? playStates.get(handle) : undefined;
       const r = resource, token = generation;
       if (!snap || !r || snap.resource !== r || snap.token !== token) throw new Error('Game Boy snapshot does not belong to this session.');
@@ -301,6 +311,102 @@ export function createBrowserGameBoyAdapter({onFrame = () => {}, onStatus = () =
       if (token === generation && resource === r && status.state === 'paused') update('paused');
       return true;
     },
+  };
+  /** Save an opaque same-run checkpoint of the paused source debugger. Returns a handle; only the latest stays valid. */
+  async function saveDebugCheckpoint() {
+      const r = resource, token = generation;
+      if (!r || !r.debug || r.busy || !status.debugCheckpointSupported || status.state !== 'paused') throw new Error('Game Boy debugger checkpoints need a paused debug session that is not busy.');
+      if (!r.painted) throw new Error('Game Boy checkpoint needs a displayed frame.');
+      const m = r.module;
+      let ptr = 0;
+      try {
+        const size = m._attic_debug_checkpoint_size(r.emulator);
+        if (!Number.isInteger(size) || size <= 0 || size > CHECKPOINT_MAX) throw new Error('Invalid Game Boy checkpoint size.');
+        ptr = m._malloc(size);
+        if (!ptr) throw new Error('Game Boy checkpoint allocation failed.');
+        if (!Number.isInteger(ptr) || ptr < 0 || ptr + size > m.HEAPU8.length) throw new Error('Invalid Game Boy checkpoint buffer.');
+        if (m._attic_debug_checkpoint_write(r.emulator, ptr, size) !== 1) throw new Error('Game Boy core refused the checkpoint.');
+        const bytes = m.HEAPU8.slice(ptr, ptr + size);
+        // Exactly what is displayed, not the native framebuffer, which can be partial.
+        const frame = Uint8ClampedArray.from(r.image.data);
+        if (frame.length !== WIDTH * HEIGHT * 4) throw new Error('Invalid Game Boy frame buffer.');
+        if (token !== generation || resource !== r || r.module !== m || status.state !== 'paused') throw new Error('Game Boy session changed during checkpoint.');
+        const handle = Object.freeze(Object.create(null));
+        // Drop the previous payload so a held old handle retains nothing.
+        if (latestDebugHandle) debugStates.delete(latestDebugHandle);
+        debugStates.set(handle, {token, resource: r, bytes, frame, frames: status.frames, address: r.address});
+        latestDebugHandle = handle;
+        return handle;
+      } finally { if (ptr) try { m._free(ptr); } catch { /* best effort */ } }
+  }
+  /** Restore the latest checkpoint of this run; the live core is replaced only after the candidate is fully ready. */
+  async function restoreDebugCheckpoint(handle) {
+      const snap = handle !== null && typeof handle === 'object' ? debugStates.get(handle) : undefined;
+      const r = resource, token = generation;
+      if (!snap || !r || snap.resource !== r || snap.token !== token || handle !== latestDebugHandle) throw new Error('Game Boy checkpoint does not belong to this run or is not the latest.');
+      if (r.busy) throw new Error('Game Boy restore is already in progress.');
+      if (!r.debug || !status.debugCheckpointSupported || status.state !== 'paused') throw new Error('Game Boy restore needs a paused debug session.');
+      const current = () => token === generation && resource === r && status.state === 'paused' && handle === latestDebugHandle;
+      r.busy = true;
+      let m = null, rom = 0, emulator = 0, joypad = 0, buffer = 0, view = null;
+      const freeCandidate = () => {
+        if (!m) return;
+        try { if (buffer) m._free(buffer); } catch { /* best effort */ }
+        try { if (emulator) m._emulator_delete(emulator); } catch { /* best effort */ }
+        try { if (joypad) m._joypad_delete(joypad); } catch { /* best effort */ }
+        try { if (rom) m._free(rom); } catch { /* best effort */ }
+        buffer = emulator = joypad = rom = 0;
+      };
+      try {
+        m = await r.factory({...r.options});
+        if (!current()) throw new Error('Game Boy session changed during restore.');
+        if (!hasCheckpointApi(m)) throw new Error('Game Boy restore core lacks checkpoint support.');
+        rom = m._malloc(r.romBytes.length);
+        if (!rom) throw new Error('Game Boy ROM allocation failed.');
+        m.HEAPU8.set(r.romBytes, rom);
+        emulator = m._emulator_new_simple(rom, r.romBytes.length, AUDIO_RATE, AUDIO_FRAMES, 2);
+        if (!emulator) throw new Error('Game Boy restore could not create an emulator.');
+        joypad = m._joypad_new();
+        if (!joypad) throw new Error('Game Boy joypad allocation failed.');
+        m._emulator_set_default_joypad_callback(emulator, joypad);
+        m._emulator_set_builtin_palette(emulator, 79);
+        if (m._attic_debug_checkpoint_size(emulator) !== snap.bytes.length) throw new Error('Game Boy checkpoint does not match this core.');
+        buffer = m._malloc(snap.bytes.length);
+        if (!buffer || !Number.isInteger(buffer) || buffer < 0 || buffer + snap.bytes.length > m.HEAPU8.length) throw new Error('Game Boy checkpoint allocation failed.');
+        m.HEAPU8.set(snap.bytes, buffer);
+        if (m._attic_debug_checkpoint_read(emulator, buffer, snap.bytes.length) !== 1) throw new Error('Game Boy core rejected the checkpoint.');
+        // Current breakpoint definitions, not whatever the checkpoint held.
+        setPoints(r.points, m);
+        for (const key of Object.values(KEYS)) m['_set_joyp_' + key](emulator, 0);
+        view = sample(snap.address, 'pause', {module: m, emulator});
+        if (!current()) throw new Error('Game Boy session changed during restore.');
+      } catch (error) {
+        freeCandidate();
+        r.busy = false;
+        throw error;
+      }
+      // No await from the final check to the end of the commit; nothing below may throw before the swap.
+      try { m._free(buffer); } catch { /* best effort */ }
+      buffer = 0;
+      const old = {module: r.module, emulator: r.emulator, joypad: r.joypad, rom: r.rom};
+      Object.assign(r, {module: m, emulator, joypad, rom, steps: 0, address: snap.address});
+      // The candidate's keys were zeroed above; only the host-side held set needs clearing.
+      // The old core is never touched here, so nothing can throw before it is replaced.
+      held.clear();
+      r.busy = false;
+      audioIntent++; try { r.audio?.silence(); } catch { /* best effort */ }
+      lastTime = null; status.frames = snap.frames; status.debug = view;
+      try { old.module._emulator_delete(old.emulator); } catch { /* best effort */ }
+      try { old.module._joypad_delete(old.joypad); } catch { /* best effort */ }
+      try { old.module._free(old.rom); } catch { /* best effort */ }
+      // Show the saved image only now; the candidate's native framebuffer is not the display.
+      try { r.image.data.set(snap.frame); r.context.putImageData(r.image, 0, 0); r.painted = true; } catch { /* keep prior canvas */ }
+      safe(onFrame, r.canvas);
+      if (token === generation && resource === r && status.state === 'paused') update('paused');
+      return true;
+  }
+  Object.assign(api, {
+    saveDebugCheckpoint, restoreDebugCheckpoint,
     pause(paused = true) {
       if (typeof paused !== 'boolean') throw new TypeError('Game Boy pause expects a boolean.');
       if (!resource || !['running','paused'].includes(status.state)) return;
@@ -318,11 +424,11 @@ export function createBrowserGameBoyAdapter({onFrame = () => {}, onStatus = () =
       }
     },
     setDebugBreakpoints(points){
-      if(!resource?.debug||!Array.isArray(points)||points.length>32||points.some(pc=>!Number.isInteger(pc)||pc<0||pc>=0x8000))return false;
+      if(!resource?.debug||resource.busy||!Array.isArray(points)||points.length>32||points.some(pc=>!Number.isInteger(pc)||pc<0||pc>=0x8000))return false;
       resource.points=[...new Set(points)];setPoints(resource.points);return true;
     },
     debugCommand(mode,address=0xc000){
-      if(!resource?.debug||status.state!=='paused'||!['step','inspect'].includes(mode)||
+      if(!resource?.debug||resource.busy||status.state!=='paused'||!['step','inspect'].includes(mode)||
          !Number.isInteger(address)||address<0xc000||address>0xdff0)return false;
       const r=resource, {module:m,emulator}=r;
       try{
@@ -366,5 +472,6 @@ export function createBrowserGameBoyAdapter({onFrame = () => {}, onStatus = () =
       resource.module['_set_joyp_' + KEYS[code]](resource.emulator, down ? 1 : 0);
       return true;
     },
-  };
+  });
+  return api;
 }

@@ -687,8 +687,8 @@
     },
     {
       "path": "vendor/binjgb/DEBUG-BUILD.md",
-      "bytes": 1303,
-      "sha256": "1f442fee839e2f44e5e6405aec17396880c0d4b117e1dff7c4d02fb02dc70c5c"
+      "bytes": 2656,
+      "sha256": "7b1856428be39358770cd6e9462b5b2247a4b287c5764899d54b517fa2293503"
     },
     {
       "path": "vendor/binjgb/EMSCRIPTEN-LICENSE",
@@ -712,8 +712,8 @@
     },
     {
       "path": "vendor/binjgb/binjgb-debug.wasm",
-      "bytes": 110734,
-      "sha256": "1ce8d47c4202945465aae10c6204d25a1db350b78044cdae12f1b9e6f4133464"
+      "bytes": 114049,
+      "sha256": "0e12023f025368eac41f395161b4f1de066f031e95004c4e8bec0746e8aaa90b"
     },
     {
       "path": "vendor/binjgb/binjgb.js",
