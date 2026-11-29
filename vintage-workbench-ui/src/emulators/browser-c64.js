@@ -12,13 +12,49 @@ export {validateC64PRG} from './c64-format.mjs';
 const word=value=>Number.isInteger(value)&&value>=0&&value<=0xffff;
 const byte=value=>Number.isInteger(value)&&value>=0&&value<=255;
 const validRam=value=>word(value)&&value<=0xfff0;
-function validateDebug(sample,allowed,address){
+// Chips debug core caps: watches are plain RAM $0002-$9FFF, at most 8; over/out run at most 19656 instructions.
+const validWatch=value=>Number.isInteger(value)&&value>=0x0002&&value<=0x9fff;
+const MAX_COMMAND_INSTRUCTIONS=63*312,MAX_CALL_DEPTH=48;
+// `watch` is the request snapshot {addresses,stop} or null. `expectWatches` says whether the core reports
+// watch values for this response (always for debug commands with a request; only when armed for frames).
+function validateWatchData(sample,watch,expectWatches){
+ const addresses=watch?.addresses||[],hit=sample.watchHit;
+ if(expectWatches&&addresses.length){
+  if(!Array.isArray(sample.watches)||sample.watches.length!==addresses.length||
+     !sample.watches.every((item,i)=>item&&item.address===addresses[i]&&byte(item.value)))throw new Error('Invalid C64 debug watches.');
+ }else if(sample.watches!==undefined)throw new Error('Invalid C64 debug watches.');
+ if(sample.reason==='watchpoint'){
+  if(!addresses.length||watch.stop!==true||!expectWatches||!hit||typeof hit!=='object'||!addresses.includes(hit.address)||
+     !byte(hit.before)||!byte(hit.value)||hit.before===hit.value||!word(hit.pc)||!word(hit.nextPc)||hit.nextPc!==sample.pc||
+     sample.watches.find(item=>item.address===hit.address).value!==hit.value)throw new Error('Invalid C64 watchpoint.');
+ }else if(hit!==undefined)throw new Error('Unexpected C64 watchpoint data.');
+}
+// `ctx` is optional so older callers and mocks keep the original checks.
+// {watch,expectWatches,breakpoints} also checks watch data and that a breakpoint stop sits on a requested address.
+function validateDebug(sample,allowed,address,ctx){
  if(!sample||!allowed.includes(sample.reason)||!word(sample.pc)||typeof sample.atInstruction!=='boolean'||
     sample.address!==address||!['a','x','y','sp','flags'].every(key=>byte(sample[key]))||
     !Array.isArray(sample.bytes)||sample.bytes.length!==16||!sample.bytes.every(byte)||
-    !Array.isArray(sample.opcode)||sample.opcode.length!==Math.min(3,65536-sample.pc)||!sample.opcode.every(byte))
+    !Array.isArray(sample.opcode)||sample.opcode.length!==Math.min(3,65536-sample.pc)||!sample.opcode.every(byte)||
+    (sample.canStepOut!==undefined&&typeof sample.canStepOut!=='boolean')||
+    (sample.callDepth!==undefined&&(!Number.isInteger(sample.callDepth)||sample.callDepth<0||sample.callDepth>MAX_CALL_DEPTH)))
   throw new Error('Invalid C64 debugger response.');
+ if(ctx){
+  validateWatchData(sample,ctx.watch,ctx.expectWatches);
+  if(sample.reason==='breakpoint'&&ctx.breakpoints&&(sample.atInstruction!==true||!ctx.breakpoints.includes(sample.pc)))
+   throw new Error('Invalid C64 breakpoint stop.');
+ }
  return sample;
+}
+// Step Over/Out report the frames and instructions they used; the frames must match the counter.
+function validateTravel(sample,mode,advanced){
+ const travel=mode==='over'||mode==='out';
+ if(!travel){
+  if(sample.framesAdvanced!==undefined||sample.instructions!==undefined)throw new Error('Unexpected C64 step statistics.');
+  return;
+ }
+ if(sample.framesAdvanced!==advanced||!Number.isInteger(sample.instructions)||sample.instructions<0||sample.instructions>MAX_COMMAND_INSTRUCTIONS)
+  throw new Error('Invalid C64 step statistics.');
 }
 // Equal-length RGBA comparison; 32-bit words when both views are aligned, bytes otherwise.
 function sameRgba(a, b) {
@@ -42,6 +78,9 @@ export function createBrowserC64Adapter({onFrame = () => {}, onStatus = () => {}
   let generation = 0, resource = null, raf = null, timer = null, lastTime = null, debt = 0;
   let audioIntent = 0, frameId = 0, pendingFrame = null, pendingStart = null, pendingState = null, stateId = 0;
   let recoveryDisk = null, pendingDebug=null, breakpoints=[], debugAddress=0x80;
+  let watchAddresses=[], watchStop=false;
+  // Snapshot of the active watch request, or null so older cores and mocks see unchanged messages.
+  const watchRequest=()=>status.debugWatchesSupported===true&&watchAddresses.length?{addresses:[...watchAddresses],stop:watchStop}:null;
   // Play State (opt-in chips source debugger only). Handles are opaque frozen objects mapped to adapter-private
   // records; only the latest capture of the current run is valid. One operation at a time.
   let pendingPlay = null, playSlot = null, playId = 0;
@@ -76,8 +115,8 @@ export function createBrowserC64Adapter({onFrame = () => {}, onStatus = () => {}
     if (pendingState) { clearTimer(pendingState.timer); pendingState.reject(new Error('C64 state capture cancelled.')); pendingState=null; }
     if (raf !== null) cancelFrame(raf);
     raf = null; lastTime = null; debt = 0; pendingFrame = null;
-    cancelWatchdog(); held.clear();pendingDebug=null;breakpoints=[];debugAddress=0x80;
-    delete status.debug;delete status.debugBusy;delete status.debugSupported;
+    cancelWatchdog(); held.clear();pendingDebug=null;breakpoints=[];debugAddress=0x80;watchAddresses=[];watchStop=false;
+    delete status.debug;delete status.debugBusy;delete status.debugSupported;delete status.debugAdvancedSupported;delete status.debugWatchesSupported;
     const old = resource; resource = null;
     if (old) {
       old.worker.onmessage = old.worker.onerror = old.worker.onmessageerror = null;
@@ -119,19 +158,25 @@ export function createBrowserC64Adapter({onFrame = () => {}, onStatus = () => {}
       const count = Math.floor(debt + 1e-8);
       if (!count) { schedule(token); return; }
       debt -= count;
-      pendingFrame = {id: ++frameId, count,address:debugAddress};
+      const watch=status.debugSupported?watchRequest():null;
+      pendingFrame = {id: ++frameId, count,address:debugAddress,watch,breakpoints:[...breakpoints]};
       armWatchdog(token, 2000, 'C64 frame timed out; the runtime worker was stopped.');
-      resource.worker.postMessage({type: 'frame', id:pendingFrame.id, count,...(status.debugSupported?{breakpoints,address:debugAddress}:{})});
+      resource.worker.postMessage({type: 'frame', id:pendingFrame.id, count,...(status.debugSupported?{breakpoints,address:debugAddress}:{}),
+        ...(watch?{watches:watch.addresses,watchChanges:watch.stop}:{})});
     } catch (error) { if (token === generation) fail(error); }
   }
   function debugRequest(mode,address=debugAddress){
     if(!resource||!status.debugSupported||status.state!=='paused'||pendingFrame||pendingDebug||pendingPlay)return false;
     const token=generation;
     try {
-      pendingDebug={id:++frameId,mode,address};status.debugBusy=true;
+      const advanced=mode==='over'||mode==='out',watch=watchRequest();
+      pendingDebug={id:++frameId,mode,address,watch,breakpoints:[...breakpoints]};status.debugBusy=true;
       if(status.playStateSupported===true)status.playStateBusy=true;
       armWatchdog(token,2000,'C64 debugger timed out; the worker was stopped.');
-      resource.worker.postMessage({type:'debug',...pendingDebug});
+      const {watch:_watch,breakpoints:_points,...request}=pendingDebug;
+      resource.worker.postMessage({type:'debug',...request,
+        ...(advanced||watch?{breakpoints:[...breakpoints]}:{}),
+        ...(watch?{watches:watch.addresses,watchChanges:watch.stop}:{})});
       if(token===generation)safe(onStatus,publicStatus());
       return true;
     }catch(error){if(token===generation)fail(error);return false;}
@@ -198,6 +243,12 @@ export function createBrowserC64Adapter({onFrame = () => {}, onStatus = () => {}
             status.t64Entry=extracted?{...extracted.entry}:null;
             status.region=message.region||region;status.debugSupported=debug&&engine==='chips'&&message.debugSupported===true;
             if(debug&&!status.debugSupported)throw new Error('C64 debug core did not start.');
+            for(const flag of ['debugAdvancedSupported','debugWatchesSupported'])
+              if(message[flag]!==undefined&&typeof message[flag]!=='boolean')throw new Error('Invalid C64 debug support flag.');
+            // Extra debugger features exist only for the chips source debugger and need an explicit true.
+            status.debugAdvancedSupported=status.debugSupported&&message.debugAdvancedSupported===true;
+            status.debugWatchesSupported=status.debugSupported&&message.debugWatchesSupported===true;
+            if(!status.debugSupported){delete status.debugAdvancedSupported;delete status.debugWatchesSupported;}
             if(status.debugSupported)status.debug=validateDebug(message.debug,['breakpoint'],debugAddress);
             if(message.playStateSupported!==undefined&&typeof message.playStateSupported!=='boolean')throw new Error('Invalid C64 play state support flag.');
             // Debug sessions require the debugger; regular sessions use the worker's declaration alone.
@@ -305,7 +356,8 @@ export function createBrowserC64Adapter({onFrame = () => {}, onStatus = () => {}
             if (!Number.isSafeInteger(message.frames) || (hit
               ? !status.debugSupported||advanced<0||advanced>pendingFrame.count
               : advanced!==pendingFrame.count)) throw new Error('Invalid C64 frame count.');
-            const sample=hit?validateDebug(message.debug,['breakpoint'],pendingFrame.address):null;
+            const sample=hit?validateDebug(message.debug,pendingFrame.watch?.stop?['breakpoint','watchpoint']:['breakpoint'],pendingFrame.address,
+              {watch:pendingFrame.watch,expectWatches:pendingFrame.watch?.stop===true,breakpoints:pendingFrame.watch?pendingFrame.breakpoints:undefined}):null;
             resize(message);
             if (!(message.rgba instanceof Uint8ClampedArray) || message.rgba.length !== status.width * status.height * 4) throw new Error('Invalid C64 RGBA frame buffer.');
             if (message.audio !== undefined && (!(message.audio instanceof Float32Array) || message.audio.length > (engine==='vice'?24576:3072) || message.sampleRate !== 44100 || message.audio.some(x => !Number.isFinite(x) || Math.abs(x) > 1))) throw new Error('Invalid C64 audio frame.');
@@ -331,11 +383,15 @@ export function createBrowserC64Adapter({onFrame = () => {}, onStatus = () => {}
             schedule(token);
           } else if(message?.type==='debug'){
             if(!pendingDebug||message.id!==pendingDebug.id||status.state!=='paused')throw new Error('Unexpected C64 debugger message.');
-            const {mode,address}=pendingDebug;
-            const sample=validateDebug(message.debug,[mode,'unavailable'],address);
+            const {mode,address}=pendingDebug,isAdvanced=mode==='over'||mode==='out',watch=pendingDebug.watch;
+            const reasons=isAdvanced?['breakpoint','watchpoint','limit','untracked','unavailable',mode==='over'?'step':'return']
+              :mode==='step'?[mode,'watchpoint','unavailable']:[mode,'unavailable'];
+            const sample=validateDebug(message.debug,reasons,address,
+              {watch,expectWatches:!!watch,breakpoints:isAdvanced||watch?pendingDebug.breakpoints:undefined});
             const advanced=message.frames-status.frames;
-            if(!Number.isSafeInteger(message.frames)||advanced<0||advanced>(mode==='inspect'?0:1))
+            if(!Number.isSafeInteger(message.frames)||advanced<0||advanced>(mode==='inspect'?0:isAdvanced?3:1))
               throw new Error('Invalid C64 debugger frame count.');
+            validateTravel(sample,mode,advanced);
             cancelWatchdog();pendingDebug=null;status.frames=message.frames;status.debug=sample;status.debugBusy=false;update('paused');
           } else throw new Error('Invalid C64 worker response.');
         } catch (error) { if (token === generation) fail(error); }
@@ -463,9 +519,16 @@ export function createBrowserC64Adapter({onFrame = () => {}, onStatus = () => {}
       if(!resource||!status.debugSupported||!Array.isArray(points)||points.length>32||!points.every(word))return false;
       breakpoints=[...new Set(points)];return true;
     },
+    setDebugWatches(addresses,stopOnChange=false){
+      if(!resource||status.debugWatchesSupported!==true||!['running','paused'].includes(status.state)||
+         !Array.isArray(addresses)||addresses.length>8||typeof stopOnChange!=='boolean'||!addresses.every(validWatch))return false;
+      watchAddresses=[...new Set(addresses)];watchStop=watchAddresses.length?stopOnChange:false;return true;
+    },
     debugCommand(mode,address=0x80){
-      if(!['step','inspect'].includes(mode)||!validRam(address)||!status.debug||
-         (mode==='step'&&!status.debug.atInstruction))return false;
+      const advanced=mode==='over'||mode==='out';
+      if(!['step','inspect'].includes(mode)&&!(advanced&&status.debugAdvancedSupported===true))return false;
+      if(!validRam(address)||!status.debug||
+         (mode!=='inspect'&&!status.debug.atInstruction)||(mode==='out'&&status.debug.canStepOut!==true))return false;
       if(!debugRequest(mode,address))return false;
       debugAddress=address;return true;
     },

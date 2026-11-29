@@ -4,7 +4,7 @@
 /** @typedef {{fileId:string,path:string,line:number,text:string}} SourceAnchor */
 /** @typedef {{pc:number,reason?:string,canStepOut?:boolean,a?:number,x?:number,y?:number,sp?:number,atInstruction?:boolean,address?:number}} DebugSample */
 /** @typedef {{key:string,name:string,enabled:boolean,ready:boolean,engine:object|null,positions:Map<number,SourcePosition>,location:SourcePosition|null,
- *  points:(addresses:number[])=>boolean,stop?:string,sample?:DebugSample|null,waiting?:boolean,canBuild:boolean,step:()=>boolean}} DebugContext */
+ *  points:(addresses:number[])=>boolean,debugAdvancedSupported?:boolean,debugWatchesSupported?:boolean,stop?:string,sample?:DebugSample|null,waiting?:boolean,canBuild:boolean,step:()=>boolean}} DebugContext */
 const MAX_SOURCE_STEPS=48;
 const sameLine=(a,b)=>!!a&&!!b&&a.fileId===b.fileId&&a.line===b.line;
 const hex=(value,width)=>Number.isInteger(value)?'$'+value.toString(16).toUpperCase().padStart(width,'0'):'';
@@ -193,9 +193,12 @@ export function bindIdeDebug({document:doc,context,getFileId,getFile,follow,buil
     if(!c.ready||shared.disabled)return false;
     shared.click();return true;
   }
-  // NES keeps its existing panel dispatch. ZX Spectrum is enabled only when the
-  // runtime reports advanced stepping (typed context field, or runtime.status).
-  const advanced=c=>prefix(c)==='nes'||(prefix(c)==='spectrum'&&!!(c.debugAdvancedSupported??c.runtime?.status?.debugAdvancedSupported));
+  // NES keeps its existing panel dispatch. ZX Spectrum and C64 are enabled only
+  // when the runtime reports the capability (typed context field, or runtime.status).
+  const CAPABILITY_GATED=new Set(['spectrum','c64']);
+  const gated=c=>CAPABILITY_GATED.has(prefix(c));
+  const capable=(c,key)=>gated(c)&&!!(c[key]??c.runtime?.status?.[key]);
+  const advanced=c=>prefix(c)==='nes'||capable(c,'debugAdvancedSupported');
   const STOP_TEXT={breakpoint:'Stopped at a breakpoint.',return:'Returned to the caller.',limit:'Stopped: step limit reached.',
     untracked:'Stopped: execution left tracked code.',halted:'Stopped: the CPU halted.',watchpoint:'Stopped at a memory watchpoint.'};
   /** @type {{key:string,engine:object,last:DebugSample|null,action:string}|null} */
@@ -205,7 +208,8 @@ export function bindIdeDebug({document:doc,context,getFileId,getFile,follow,buil
     const before=c.sample||null;
     // Prefer the panel control; otherwise use the typed context method.
     const ok=$(prefix(c)+'Debug'+action)?invoke(c,action):!!c['step'+action]?.();
-    if(ok&&prefix(c)==='spectrum'){advancing={key:c.key,engine:c.engine,last:before,action};say('Step '+action.toLowerCase()+' running…');}
+    if(ok&&gated(c)){advancing={key:c.key,engine:c.engine,last:before,action};say('Step '+action.toLowerCase()+' running…');}
+    else if(!ok&&gated(c))say('Could not step '+action.toLowerCase()+'.');
     return ok;
   }
   function reportAdvance(c){
@@ -247,13 +251,13 @@ export function bindIdeDebug({document:doc,context,getFileId,getFile,follow,buil
     buttons.Marker.title='Add or remove breakpoint on the cursor line (F9)';
     buttons.Stop.title='Stop debugging (Shift+F5)';
     buttons.Over.title='Step over (F10)';buttons.Out.title='Step out (Shift+F11)';
-    const spectrum=prefix(c)==='spectrum';
+    const native=gated(c);
     for(const action of ['Over','Out']){
       const button=buttons[action];
       button.hidden=!advanced(c);
       button.setAttribute('aria-label',action==='Over'?'Step over':'Step out');
       button.disabled=!ready||(action==='Out'&&!sample?.canStepOut)||
-        (spectrum&&(!sample||sample.atInstruction===false||(action==='Over'&&!!advancing)));
+        (native&&(!sample||sample.atInstruction===false||(action==='Over'&&!!advancing)));
     }
     buttons.Cursor.disabled=!ready||!sample||!canPause(c)||!cursorTargets(c).length;
     buttons.Cursor.title=buttons.Cursor.disabled?'Run to cursor: choose a different executable line while paused':'Run to cursor';

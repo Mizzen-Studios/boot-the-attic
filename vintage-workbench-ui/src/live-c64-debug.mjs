@@ -2,7 +2,28 @@ import {C64_DEBUG_FORMAT} from './compilers/cc65-debug.mjs';
 import {createDebugSourceMap,resolveDebugBreakpoints} from './live-debug-source.mjs';
 const code={format:C64_DEBUG_FORMAT,min:0x080d,max:0x9fff};
 const hex=(value,width=2)=>value.toString(16).toUpperCase().padStart(width,'0');
-const reasons={breakpoint:'Breakpoint',pause:'Paused',inspect:'Paused',step:'Stepped one instruction',unavailable:'No instruction retired'};
+const reasons={breakpoint:'Breakpoint',pause:'Paused',inspect:'Paused',step:'Stepped one instruction',unavailable:'No instruction retired',watchpoint:'Watchpoint: value changed'};
+const MAX_WATCHES=8;
+/** Parse space/comma-separated hex RAM addresses ($0002-$9FFF, at most eight distinct). */
+function parseWatches(text){
+ const addresses=[];
+ for(const token of text.split(/[\s,]+/).filter(Boolean)){
+  const address=Number.parseInt(token,16);
+  if(!/^[0-9a-f]{1,4}$/i.test(token)||address<0x0002||address>0x9fff)throw new Error('Watch addresses must be hex RAM addresses from 0002 to 9FFF.');
+  if(!addresses.includes(address))addresses.push(address);
+ }
+ if(addresses.length>MAX_WATCHES)throw new Error('Watch up to eight addresses.');
+ return addresses;
+}
+const byteText=value=>Number.isInteger(value)?hex(value&0xff):'??';
+function watchLines(sample){
+ const lines=[],hit=sample?.watchHit;
+ if(hit&&Number.isInteger(hit.address)&&Number.isInteger(hit.before)&&Number.isInteger(hit.value)&&Number.isInteger(hit.pc))
+  lines.push(`Watch $${hex(hit.address,4)} changed ${byteText(hit.before)} -> ${byteText(hit.value)} (write at $${hex(hit.pc,4)})`);
+ if(Array.isArray(sample?.watches))for(const entry of sample.watches)
+  if(Number.isInteger(entry?.address))lines.push(`$${hex(entry.address,4)} = ${byteText(entry.value)}`);
+ return lines;
+}
 
 export function bindC64Debug({element,isSelected,getRuntime,isCurrent,pause,reveal,setManual,available}){
  const panel=element('liveC64Debug'),field=name=>element('c64Debug'+name),empty=new Map();
@@ -19,6 +40,7 @@ export function bindC64Debug({element,isSelected,getRuntime,isCurrent,pause,reve
  function reset(candidate=null){
   build=candidate?.kind==='compiled'?candidate:null;map=createDebugSourceMap(build,code);
   field('Points').value='';field('Note').textContent='';
+  field('Watches').value='';field('WatchChanges').checked=false;field('WatchValues').textContent='';
  }
  function render(busy=false){
   panel.hidden=!isSelected();
@@ -35,6 +57,10 @@ export function bindC64Debug({element,isSelected,getRuntime,isCurrent,pause,reve
   field('Inspect').disabled=busy||waiting||!sample;
   field('Apply').disabled=busy||waiting||!enabled;
   field('Reveal').disabled=busy||waiting||!at;
+  const watchable=!!enabled&&!!status.debugWatchesSupported;
+  element('c64DebugWatchControls').hidden=!watchable;
+  field('ApplyWatches').disabled=busy||!watchable||waiting;
+  field('WatchValues').textContent=watchable&&sample?watchLines(sample).join('\n'):'';
   field('Source').textContent=at?`${at.path}:${at.line} · ${at.source}`:sample?'No exact source maps to these bytes. Rebuild after editing.':'';
   field('Memory').textContent=sample?[
    `PC ${hex(sample.pc,4)}  SP ${hex(sample.sp)}  P ${hex(sample.flags)}`,
@@ -54,6 +80,19 @@ export function bindC64Debug({element,isSelected,getRuntime,isCurrent,pause,reve
  onClick('Pause',()=>pause(getRuntime()?.status.state!=='paused'));
  onClick('Step',()=>command('step'));onClick('Inspect',()=>command('inspect'));
  onClick('Reveal',()=>{const at=position();if(at)reveal(at);});
+ onClick('ApplyWatches',()=>{
+  const runtime=getRuntime();
+  if(!runtime?.status.debugWatchesSupported||typeof runtime.setDebugWatches!=='function')return;
+  try{
+   const addresses=parseWatches(field('Watches').value);
+   const enabled=field('WatchChanges').checked&&addresses.length>0;
+   if(runtime.setDebugWatches(addresses,enabled)){
+    field('Note').textContent=!addresses.length?'Watches cleared.':enabled?`${addresses.length} watch(es) armed.`:`${addresses.length} watch(es) set; pause on change is off.`;
+    const status=runtime.status;
+    if(status.state==='paused'&&!status.debugBusy)command('inspect');
+   }
+  }catch(error){field('Note').textContent=error.message;}
+ });
  onClick('Apply',()=>{try{
   const points=resolveDebugBreakpoints(field('Points').value,locations(),{min:0,max:0xffff});
   if(setManual(points))field('Note').textContent=points.length?`${points.length} breakpoint(s) armed.`:'Breakpoints cleared.';

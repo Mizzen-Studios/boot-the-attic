@@ -611,3 +611,24 @@ Results below were supplied by the people who ran them and are recorded as repor
 - No general compatibility claim. No full register coverage (the fixtures read PC only). No exact PCM.
 - No debug or warm-start support.
 - The legacy XEX checkpoint record is unchanged.
+
+### 5.18 Follow-up verification: C64 chips built-source Step Over, Step Out and RAM watches
+
+Results below were supplied by the people who ran them and are recorded as reported. This edit did not rerun them. The earlier statements that Step Over and Step Out exist only for NES and Spectrum, and that watchpoints exist only for NES and Spectrum (gap 6, §1b, §5.4 to §5.8), are kept as written. §5.18 supersedes them only for the C64 chips built-source debugger, for the scope below.
+
+**Scope.**
+- Step Over and Step Out are bounded. They cannot follow an untrusted frame across interrupt or stack tricks.
+- Up to eight RAM watches, in `$0002` to `$9FFF`.
+- A write that leaves the byte unchanged does not stop execution.
+- A watch starts at an instruction boundary and is not applied retrospectively.
+- State restore clears the tracked return frames.
+
+**Reported results.**
+- WASM cases: recursive same-address breakpoint, step and watch.
+- Chrome at desktop 1440 px and touch emulation at 390 px: source lines 2, 3, 4, 6, 5 in that order. A watch on `$4010` stopped at line 7. The checkpoint regression passed.
+
+**Limits.**
+- No VICE coverage. VICE and the normal (non-debug) runtime are unchanged.
+- No physical phone claim. The 390 px run is viewport and touch emulation.
+- No all-RAM or full watchpoint parity claim.
+- No release, deploy or video is made or implied.

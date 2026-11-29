@@ -220,6 +220,11 @@ const ideDebug=bindIdeDebug({document,context:debugContext,
   follow:at=>revealDebugLine(at,false),build:()=>{if(['c64','gameboy','atari','dos'].includes(controller.current))void startOptInDebug();else $('startBtn').click();},stop:()=>$('stopBtn').click(),
   pick:()=>requestMachine('nes',{keepEditor:true}),openOutput:()=>modernWorkbench?.openOutput(),
   onInspector:()=>consoleInspector.render()});
+// Spectrum and C64 expose advanced stepping and watches only when the runtime
+// reports it. Other machines never claim these capabilities here.
+const CAPABILITY_GATED_DEBUG=['spectrum','c64'];
+const debugCapability=(machine,status,key)=>CAPABILITY_GATED_DEBUG.includes(machine)&&status?.[key]===true;
+const debugBaseAddress=machine=>machine==='spectrum'?0x4000:machine==='gameboy'?0xc000:machine==='atari'?0x4000:['atari2600','c64'].includes(machine)?0x80:0;
 function debugContext(){
   const machine=controller.current, runtime=adapter, status=runtime?.status;
   const enabled=['nes','spectrum','atari2600','gameboy','atari','dos'].includes(machine)||c64DebugAvailable();
@@ -243,11 +248,11 @@ function debugContext(){
     canBuild:['c64','gameboy','atari','dos'].includes(machine)?enabled&&!starting&&!stopping&&!diskBusy&&!diskGuard:!$('startBtn').disabled,
     stop:['running','paused'].includes(status?.state)?status.state:null,
     sample:ready&&status.state==='paused'?status.debug:null, waiting:!!status?.debugBusy,
-    step:()=>runtime?.debugCommand?.('step',status?.debug?.address ??
-      (machine==='spectrum'?0x4000:machine==='gameboy'?0xc000:machine==='atari'?0x4000:['atari2600','c64'].includes(machine)?0x80:0))===true,
-    debugAdvancedSupported:machine==='spectrum'&&status?.debugAdvancedSupported===true,
-    stepOver:()=>runtime?.debugCommand?.('over',status?.debug?.address??0x4000)===true,
-    stepOut:()=>runtime?.debugCommand?.('out',status?.debug?.address??0x4000)===true,
+    step:()=>runtime?.debugCommand?.('step',status?.debug?.address ?? debugBaseAddress(machine))===true,
+    debugAdvancedSupported:debugCapability(machine,status,'debugAdvancedSupported'),
+    debugWatchesSupported:debugCapability(machine,status,'debugWatchesSupported'),
+    stepOver:()=>runtime?.debugCommand?.('over',status?.debug?.address??debugBaseAddress(machine))===true,
+    stepOut:()=>runtime?.debugCommand?.('out',status?.debug?.address??debugBaseAddress(machine))===true,
     pendingInspection:ready&&status.state==='paused'&&!status.debug&&!status.debugBusy,
     points:addresses=>runtime?.setDebugBreakpoints?.(addresses)===true};
 }
@@ -872,7 +877,7 @@ async function startSession(preferNative=false, bootFirmware=false, c64State=nul
       onStatus(status){
         if(epoch!==runtimeEpoch || (launchPending&&!launchCurrent()))return;
         if(status.state!=='running')nativeTaps.cancelAll();
-        if(['nes','spectrum'].includes(id)&&['breakpoint','watchpoint'].includes(status.debug?.reason)&&status.state==='paused'&&keyboard)releaseKeyboard();
+        if(['nes',...CAPABILITY_GATED_DEBUG].includes(id)&&['breakpoint','watchpoint'].includes(status.debug?.reason)&&status.state==='paused'&&keyboard)releaseKeyboard();
         // Runtimes publish frame counters at 50–60 Hz, but no workbench control
         // displays them. Rebuilding all controls and source/dependency identity
         // on every video frame adds work on the same thread as typing and 3D.

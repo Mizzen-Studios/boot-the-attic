@@ -205,6 +205,11 @@
 <div class="kiro-actions"><button id="c64DebugPause" type="button" data-debug-icon="pause" aria-label="Pause" disabled>Pause</button><button id="c64DebugStep" type="button" data-debug-icon="into" aria-label="Step CPU instruction" disabled>Step instruction</button><button id="c64DebugInspect" type="button" disabled>Read registers and RAM</button></div>
 <label>CPU breakpoints <input id="c64DebugPoints" maxlength="2048" placeholder="080D, MAIN.ASM:42" autocomplete="off" spellcheck="false"></label><button id="c64DebugApply" type="button" disabled>Set breakpoints</button>
 <label>Backing RAM <input id="c64DebugAddress" value="0080" maxlength="4" size="5" autocomplete="off" spellcheck="false" title="Hex address 0000–FFF0"></label>
+<div id="c64DebugWatchControls" hidden><label>Watch RAM addresses <input id="c64DebugWatches" name="c64DebugWatches" maxlength="64" placeholder="0002, 0800" autocomplete="off" spellcheck="false" aria-describedby="c64DebugWatchHelp"></label>
+<label><input type="checkbox" id="c64DebugWatchChanges" name="c64DebugWatchChanges"> Pause on value change</label>
+<button id="c64DebugApplyWatches" type="button" disabled>Set watches</button>
+<p id="c64DebugWatchHelp">Up to eight hex RAM addresses (0002–9FFF), separated by spaces or commas. Values are read-only. Writes of the same value do not pause. Use Read registers and RAM to refresh values while paused.</p>
+<pre id="c64DebugWatchValues" aria-label="Watch values"></pre></div>
 <p id="c64DebugNote" role="status"></p><pre id="c64DebugMemory" aria-label="6510 registers and read-only backing RAM"></pre>
 <p id="c64DebugSource"></p><button id="c64DebugReveal" type="button" disabled>Go to source line</button>
 <p>C64 debug sessions use the chips source runtime. Use regular Build &amp; Run to save or restore machine states. VICE is unchanged.</p>

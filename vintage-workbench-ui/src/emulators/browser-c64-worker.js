@@ -120,16 +120,28 @@ self.onmessage = event => { queue = queue.then(async () => {
       runContext = {engine: message.engine === 'vice' ? 'vice' : 'chips', region: message.region, filename: message.filename, firmware: cloneFirmware(message.firmware)};
       const rgba=core.screen();
       const playStateSupported = isDebugCore(core) ? core.status.playStateSupported : regularPlaySupported(core);
-      self.postMessage({type: 'ready', ...core.status, playStateSupported, rgba},[rgba.buffer]);
+      self.postMessage({type: 'ready', ...core.status, playStateSupported,
+        // Explicit booleans for the chips source debugger only; other cores keep the old ready shape.
+        ...(isDebugCore(core) ? {debugAdvancedSupported: core.status.debugAdvancedSupported === true, debugWatchesSupported: core.status.debugWatchesSupported === true} : {}),
+        rgba},[rgba.buffer]);
     } else if (message.type === 'frame') {
       if (!core) throw new Error('C64 PRG has not been loaded.');
-      const result = core.frame(message.count,message.breakpoints,message.address);
+      const watching = message.watches !== undefined;
+      if (watching && !(isDebugCore(core) && core.status.debugWatchesSupported === true)) throw new Error('C64 core does not support debug watches.');
+      const result = watching ? core.frame(message.count,message.breakpoints,message.address,message.watches,message.watchChanges===true)
+        : core.frame(message.count,message.breakpoints,message.address);
       self.postMessage({type: 'frame', id: message.id, ...result}, [result.rgba.buffer, result.audio.buffer]);
     } else if (message.type === 'capturePlayState' || message.type === 'restorePlayState') {
       await playStateCommand(message);
     } else if(message.type==='debug'){
       if(!core?.status.debugSupported)throw new Error('C64 debugger is not running.');
-      self.postMessage({type:'debug',id:message.id,...core.debugCommand(message.mode,message.address)});
+      const advanced = message.mode === 'over' || message.mode === 'out', watching = message.watches !== undefined;
+      if (advanced && core.status.debugAdvancedSupported !== true) throw new Error('C64 core does not support advanced debugging.');
+      if (watching && core.status.debugWatchesSupported !== true) throw new Error('C64 core does not support debug watches.');
+      const result = advanced || watching
+        ? core.debugCommand(message.mode, message.address, message.breakpoints ?? [], watching ? message.watches : [], watching && message.watchChanges === true)
+        : core.debugCommand(message.mode, message.address);
+      self.postMessage({type:'debug',id:message.id,...result});
     } else if (message.type === 'key') {
       if (!core) throw new Error('C64 PRG has not been loaded.');
       core.key(message.code, message.down);

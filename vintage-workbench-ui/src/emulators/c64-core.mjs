@@ -120,7 +120,7 @@ export async function createC64Core(program, {readAsset = fetchAsset, inputMode 
     bootScreen,
     screen() { alive(); const pointer=e.screen();return new Uint8ClampedArray(memory.slice(pointer,pointer+C64_WIDTH*C64_HEIGHT*4)); },
     get status() { return {frames:clock?.frames??frames,inputMode,joystickPort,firmware:firmware?'user':'replacement',launch,
-      ...(clock?{debugSupported:true,debug:initialDebug,stateSupported:false,playStateSupported}:{})}; },
+      ...(clock?{debugSupported:true,debugAdvancedSupported:true,debugWatchesSupported:true,debug:initialDebug,stateSupported:false,playStateSupported}:{})}; },
     capturePlayState(address=0x80){
       requirePlay();
       releaseKeys();
@@ -159,13 +159,21 @@ export async function createC64Core(program, {readAsset = fetchAsset, inputMode 
     reset() { alive(); if(clock)throw new Error('Restart the source build to reset C64 debug.'); releaseKeys(); e.reset(); },
     setInputMode(mode) { alive(); validateC64InputMode(mode); releaseKeys(); inputMode = mode; },
     setJoystickPort(port) { alive(); validateC64JoystickPort(port); releaseKeys(); joystickPort = port; },
-    frame(count = 1,breakpoints=[],address=0x80) {
+    /**
+     * Runs 1-3 frames. With armed watches the clock retires instructions one at a time
+     * and stops on the first RAM value change; otherwise this is the unchanged fast path.
+     * @param {number} [count] @param {number[]} [breakpoints] @param {number} [address]
+     * @param {number[]} [watches] RAM addresses 0002-9FFF, at most 8.
+     * @param {boolean} [watchChanges] Stop when a watched byte changes.
+     */
+    frame(count = 1,breakpoints=[],address=0x80,watches=[],watchChanges=false) {
       alive();
       if (!Number.isInteger(count) || count < 1 || count > 3) throw new Error('C64 frame batch must be between 1 and 3.');
+      if(!clock&&(watches?.length||watchChanges))throw new Error('C64 watchpoints require a source debug session.');
       let pointer, hit=null; const chunks = [];
       for (let i = 0; i < count; i++) {
         if(clock){
-          const result=clock.frame(breakpoints,address);
+          const result=clock.frame(breakpoints,address,watches,watchChanges);
           if(result.sample)hit=result.sample;
           pointer=e.screen();
           if(!result.ended)break;
@@ -193,10 +201,16 @@ export async function createC64Core(program, {readAsset = fetchAsset, inputMode 
       rgba.set(memory.subarray(pointer, pointer + rgba.length));
       return {frames:clock?.frames??frames, rgba, audio, sampleRate:44100,...(hit?{debug:hit}:{})};
     },
-    debugCommand(mode,address){
+    /**
+     * @param {'inspect'|'pause'|'step'|'over'|'out'} mode
+     * @param {number} address RAM view start, 0000-FFF0.
+     * @param {number[]} [breakpoints] Honored by over/out inside callees.
+     * @param {number[]} [watches] @param {boolean} [watchChanges]
+     */
+    debugCommand(mode,address,breakpoints=[],watches=[],watchChanges=false){
       alive();if(!clock)throw new Error('C64 debug core is not enabled.');
       const before=clock.frames;
-      const debug=clock.command(mode,address);
+      const debug=clock.command(mode,address,breakpoints,watches,watchChanges);
       // A crossed frame makes the clock discard its partial PCM, so the prefix is stale too.
       if(clock.frames!==before)pendingPrefix=new Float32Array(0);
       return {frames:clock.frames,debug};
