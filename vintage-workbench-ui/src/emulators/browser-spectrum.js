@@ -28,6 +28,8 @@ export function createBrowserSpectrumAdapter({onFrame = () => {}, onStatus = () 
   let generation = 0, resource = null, raf = null, timer = null, lastTime = null, debt = 0;
   let breakpoints = [], debugAddress = 0x4000, pendingDebug = null;
   let audioIntent = 0, frameId = 0, pendingFrame = null, pendingStart = null;
+  let pendingPlay = null, playSlot = null;
+  const playHandles = new WeakMap();
   const held = new Set();
   const safe = (callback, value) => { try { callback(value); } catch { /* Consumer exceptions cannot leak workers. */ } };
   const update = (state, error) => {
@@ -41,11 +43,12 @@ export function createBrowserSpectrumAdapter({onFrame = () => {}, onStatus = () 
     if (resource) resource.worker.postMessage({type: 'release'});
   };
   const cleanup = () => {
+    settlePlay(new Error('Spectrum play state operation was cancelled.')); playSlot = null;
     audioIntent++; status.muted = true;
     if (raf !== null) cancelFrame(raf);
     raf = null; lastTime = null; debt = 0; pendingFrame = null;
     cancelWatchdog(); held.clear(); pendingDebug = null; breakpoints = []; debugAddress = 0x4000;
-    delete status.debug; delete status.debugBusy; delete status.debugSupported; delete status.debugRom;
+    delete status.debug; delete status.debugBusy; delete status.debugSupported; delete status.debugRom; delete status.playStateSupported;
     const old = resource; resource = null;
     if (old) {
       old.worker.onmessage = old.worker.onerror = old.worker.onmessageerror = null;
@@ -58,8 +61,12 @@ export function createBrowserSpectrumAdapter({onFrame = () => {}, onStatus = () 
     const pending = pendingStart; pendingStart = null;
     if (pending) { if (error) pending.reject(error); else pending.resolve(); }
   };
+  const settlePlay = (error, value) => {
+    const pending = pendingPlay; pendingPlay = null;
+    if (pending) { if (error) pending.reject(error); else pending.resolve(value); }
+  };
   const fail = error => {
-    cleanup(); settleStart(error); update('error', error);
+    settlePlay(error); cleanup(); settleStart(error); update('error', error);
   };
   const armWatchdog = (token, ms, message) => {
     cancelWatchdog(); timer = setTimer(() => {
@@ -88,6 +95,7 @@ export function createBrowserSpectrumAdapter({onFrame = () => {}, onStatus = () 
   function paint(rgba) {
     const current = resource;
     current.image.data.set(rgba);
+    current.painted = true;
     current.context.putImageData(current.image, 0, 0);
     safe(onFrame, current.canvas);
   }
@@ -120,7 +128,8 @@ export function createBrowserSpectrumAdapter({onFrame = () => {}, onStatus = () 
           if (message?.type === 'error') throw new Error(String(message.error || 'Spectrum worker failed.'));
           if (message?.type === 'ready') {
             if (status.state !== 'loading' || !pendingStart) throw new Error('Unexpected Spectrum worker startup message.');
-            cancelWatchdog(); settleStart(); status.debugSupported = true; status.debugRom = !!firmware; update('running');
+            cancelWatchdog(); settleStart(); status.debugSupported = true; status.debugRom = !!firmware;
+            status.playStateSupported = message.playStateSupported === true; update('running');
             if (token !== generation || status.state !== 'running') return;
             safe(onOutput, `${filename || (bytes ? '48K snapshot' : 'User-supplied firmware')}: running locally in MIT Z80 core (48K Spectrum, ${firmware ? 'local user-supplied firmware' : 'no firmware'}, audio muted).`);
             schedule(token);
@@ -140,6 +149,11 @@ export function createBrowserSpectrumAdapter({onFrame = () => {}, onStatus = () 
               return;
             }
             if (status.state === 'paused') {
+              // Supported sessions finish the in-flight frame silently so the image matches the counter.
+              const current = resource;
+              if (status.playStateSupported && message.rgba) paint(message.rgba);
+              // onFrame may synchronously Stop or start another run; never touch that newer state.
+              if (token !== generation || resource !== current || status.state !== 'paused') return;
               status.debugBusy = false; update('paused'); return;
             }
             if (status.state === 'running') {
@@ -158,6 +172,35 @@ export function createBrowserSpectrumAdapter({onFrame = () => {}, onStatus = () 
               if (token === generation && status.state === 'running') safe(onStatus, {...status});
             }
             schedule(token);
+          } else if (message?.type === 'capture' || message?.type === 'restore') {
+            const op = pendingPlay;
+            if (!op || op.kind !== message.type || message.id !== op.id || status.state !== 'paused' || pendingFrame || pendingDebug)
+              throw new Error('Unexpected Spectrum play state response.');
+            cancelWatchdog();
+            if (message.ok === false) {
+              // Ordinary failure: the session and the existing save slot stay as they were.
+              settlePlay(new Error(String(message.error || 'Spectrum play state operation failed.').slice(0, 300)));
+              status.debugBusy = false; update('paused'); return;
+            }
+            if (message.ok !== true || !Number.isSafeInteger(message.frames) || message.frames < 0) throw new Error('Invalid Spectrum play state response.');
+            if (message.type === 'capture') {
+              if (typeof message.token !== 'string' || !message.token || message.frames !== op.frames) throw new Error('Invalid Spectrum play state capture.');
+              const handle = Object.freeze(Object.create(null));
+              const record = {session: token, owner: resource, token: message.token, frames: message.frames, image: op.image};
+              playHandles.set(handle, record); playSlot = record;
+              settlePlay(null, handle);
+            } else {
+              if (message.frames !== op.record.frames) throw new Error('Spectrum restored an unexpected frame counter.');
+              const current = resource;
+              current.image.data.set(op.record.image);
+              current.context.putImageData(current.image, 0, 0);
+              current.painted = true;
+              current.audio?.silence();
+              status.frames = message.frames; delete status.debug; lastTime = null; debt = 0;
+              safe(onFrame, current.canvas);
+              settlePlay(null, true);
+            }
+            if (token === generation && resource) { status.debugBusy = false; update('paused'); }
           } else if (message?.type === 'debug') {
             if (!pendingDebug || message.id !== pendingDebug.id || status.state !== 'paused') throw new Error('Unexpected Spectrum debug response.');
             const reasons = pendingDebug.mode === 'inspect' ? ['paused'] : ['step','halted'];
@@ -187,6 +230,28 @@ export function createBrowserSpectrumAdapter({onFrame = () => {}, onStatus = () 
       if (token === generation) throw error;
     }
   }
+  function startPlay(kind, handle) {
+    return new Promise((resolve, reject) => {
+      const current = resource, token = generation;
+      if (!current || !status.playStateSupported || status.state !== 'paused' || pendingFrame || pendingDebug || pendingPlay)
+        throw new Error('Spectrum play state needs a paused, drained session that supports it.');
+      const op = {id: ++frameId, kind, resolve, reject};
+      if (kind === 'capture') {
+        if (!current.painted || !(status.frames > 0)) throw new Error('Spectrum has not rendered a frame yet.');
+        op.frames = status.frames; op.image = current.image.data.slice();
+      } else {
+        const record = handle && typeof handle === 'object' ? playHandles.get(handle) : undefined;
+        if (!record || record !== playSlot || record.session !== token || record.owner !== current)
+          throw new Error('Spectrum play state handle is not valid for this session.');
+        op.record = record;
+      }
+      pendingPlay = op; status.debugBusy = true;
+      try {
+        armWatchdog(token, 2000, 'Spectrum play state command timed out.');
+        current.worker.postMessage(kind === 'capture' ? {type: 'capture', id: op.id} : {type: 'restore', id: op.id, token: op.record.token});
+      } catch (error) { if (token === generation) fail(error); }
+    });
+  }
   async function stop() {
     const token = ++generation;
     cleanup(); settleStart(); update('stopping');
@@ -211,6 +276,12 @@ export function createBrowserSpectrumAdapter({onFrame = () => {}, onStatus = () 
       }
     },
     get status() { return {...status}; },
+    capturePlayState() {
+      return startPlay('capture');
+    },
+    restorePlayState(handle) {
+      return startPlay('restore', handle);
+    },
     releaseKeys() { try { release(); } catch (error) { fail(error); } },
     setDebugBreakpoints(points) {
       if (!resource || !status.debugSupported || !['running','paused'].includes(status.state) ||
@@ -219,7 +290,7 @@ export function createBrowserSpectrumAdapter({onFrame = () => {}, onStatus = () 
       breakpoints = [...new Set(points)]; return true;
     },
     debugCommand(mode, address = 0x4000) {
-      if (!resource || status.state !== 'paused' || pendingFrame || pendingDebug ||
+      if (!resource || status.state !== 'paused' || pendingFrame || pendingDebug || pendingPlay ||
           !['inspect','step'].includes(mode) || !validRamAddress(address)) return false;
       const token = generation, worker = resource.worker;
       try {
@@ -235,7 +306,7 @@ export function createBrowserSpectrumAdapter({onFrame = () => {}, onStatus = () 
         if (paused) {
           release(); resource.audio?.silence(); if (raf !== null) cancelFrame(raf);
           raf = null; lastTime = null; debt = 0; status.debugBusy = !!(pendingFrame || pendingDebug); update('paused');
-        } else if (status.state === 'paused' && !pendingDebug) {
+        } else if (status.state === 'paused' && !pendingDebug && !pendingPlay) {
           delete status.debug; status.debugBusy = false; update('running'); if (pendingFrame === null) schedule(generation);
         }
       } catch (error) { fail(error); }

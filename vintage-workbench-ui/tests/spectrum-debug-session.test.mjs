@@ -38,6 +38,7 @@ test('browser adapter waits for real worker acknowledgement and operates the Z80
  });
  try{
   await adapter.start({program:compiled.program,filename:'Demo.sna'});
+  assert.equal(adapter.status.playStateSupported,true,'real worker advertises verified paused-frame support');
   assert.equal(adapter.setDebugBreakpoints([0x0038]),false);
   assert.equal(adapter.setDebugBreakpoints([0x8001]),true);
   const hit=await statusAfter(()=>tick(20),s=>s.debug?.reason==='breakpoint');
@@ -57,9 +58,10 @@ test('browser adapter waits for real worker acknowledgement and operates the Z80
   const snapshot=await statusAfter(()=>adapter.debugCommand('inspect'),s=>s.debug?.reason==='paused'&&!s.debugBusy);
   assert.equal(snapshot.debug.ram[0],6);
   assert.equal(snapshot.debug.screenBytes.length,6912);assert.equal(snapshot.debug.screenBytes[0],6);
-  assert.equal(frames,0,'pause drains acknowledgement without showing the in-flight frame');
+  assert.equal(frames,1,'pause paints exactly the one in-flight frame while draining');
+  assert.equal(snapshot.frames,1,'inspect while paused renders no extra frame');
   adapter.pause(false);
   await statusAfter(()=>tick(60),s=>s.frames===2);
-  assert.equal(frames,1);
+  assert.equal(frames,2,'explicit resume renders one more frame, two in total');
  }finally{await adapter.stop();}
 });

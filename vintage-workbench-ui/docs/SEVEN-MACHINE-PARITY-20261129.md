@@ -199,7 +199,7 @@ The baseline concern that the Code view might lack instruction bytes for Spectru
 
 ### 5.4 Outstanding
 
-- Save-state parity (§1f, gaps 2 and 3). Narrowed by §5.5: Game Boy (ROM-only) and NES (NROM) now have a volatile current-run slot. Still open: full runtime saves for Spectrum and Atari 2600, CPU/RAM state for Atari 800 (disk only today), and aligning the existing, different C64 and DOS persistence.
+- Save-state parity (§1f, gaps 2 and 3). Narrowed by §5.5: Game Boy (ROM-only) and NES (NROM) now have a volatile current-run slot. **Spectrum part superseded by §5.6.** Still open: a runtime save slot for Atari 2600, CPU/RAM state for Atari 800 (disk only today), and aligning the existing, different C64 and DOS persistence.
 - Instructions for hardware-specific media inputs.
 - Step Over and Step Out for machines other than NES (gap 6). Watchpoints beyond NES also remain open.
 - A deeper audit of the visual inspector (gaps 9 and 10). Visual-inspector gaps remain open.
@@ -237,9 +237,35 @@ Results below were supplied by the people who ran them and are recorded as repor
 **DOS PC speaker.** The existing speaker is exposed in the workbench with an opt-in mute, checked in Chrome. No Sound Blaster claim.
 
 **Still outstanding.**
-- Full runtime saves for Spectrum and Atari 2600.
+- ~~Full runtime saves for Spectrum and Atari 2600.~~ Superseded for Spectrum by §5.6. Atari 2600 remains open.
 - Atari 800 has only disk saves, with no CPU/RAM state.
 - Align the existing, different C64 and DOS persistence.
 - Debugger Step Over, Step Out and watchpoints outside NES, and the visual-inspector gaps.
 
 No release or deploy is made or implied.
+
+### 5.6 Follow-up verification: Spectrum runtime save slot
+
+Results below were supplied by the people who ran them and are recorded as reported. This edit did not rerun them. §1f, gap 2, §5.4 and §5.5 are kept as written. Where they say Spectrum has no emulator save or that a Spectrum runtime save is outstanding, §5.6 supersedes that statement for the scope below only.
+
+**Native Chrome Worker, normal play.** Program: generated Spectrum "Lights". Steps and results:
+- Pause and save.
+- Movement changed the frame.
+- Restore reproduced the exact pixel hash and frame counter, and stayed paused (no resume).
+- Resume continued from the saved position.
+- Repeated restore worked.
+- Stale and forged handles were rejected.
+
+**Firmware cases.** The same browser probe passed without firmware, and with a scratch 16 KiB zero-filled test ROM. The scratch ROM is a test fixture only. This is not a claim of official ROM compatibility.
+
+**Flat IDE flow.** Shared Build/Run and save/restore were verified in desktop Chrome at 1440 px and in 390 px touch-emulation Chrome. The editor source was unchanged. Stop cleared the slot. No outside requests and no errors were observed. Touch emulation is a viewport and input emulation, not a physical device.
+
+**Actual Z80 tests.** These confirmed byte-equivalent PCM with a one-shot beep, and visual FLASH restoration across frame 16.
+
+**Limits.**
+- One volatile current-run local slot only.
+- No portable save file, no import or export, and no arbitrary state input.
+- No physical device claim.
+- No release, deploy or video is made or implied.
+
+**Still outstanding.** A runtime save slot for Atari 2600. Atari 800 CPU/RAM state (disk saves only today). Aligning the existing, different C64 and DOS persistence. Debugger Step Over, Step Out and watchpoints outside NES, and the visual-inspector gaps.

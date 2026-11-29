@@ -1,20 +1,58 @@
 // Disposable worker owns every CPU cycle. Adapter bounds batches and watchdogs.
 import {createSpectrumCore} from './spectrum-core.mjs';
 let core = null;
+// The real core handle never leaves this worker. Only one latest slot exists; the adapter sees just its token.
+let slot = null, nativeFrames = 0, tokenCounter = 0;
+const playSupported = () => typeof core?.captureState === 'function' && typeof core?.restoreState === 'function';
+const currentFrames = fallback => {
+  let frames; try { frames = core.inspect?.().frames; } catch { frames = undefined; }
+  return Number.isSafeInteger(frames) && frames >= 0 ? frames : fallback;
+};
 self.onmessage = async event => {
   const message = event.data;
   try {
     if (!message || typeof message !== 'object') throw new Error('Invalid Spectrum worker message.');
     if (message.type === 'load') {
-      core?.dispose(); core = await createSpectrumCore(message.program, {rom:message.rom,format:message.format});
-      self.postMessage({type: 'ready'});
+      core?.dispose(); slot = null; nativeFrames = 0;
+      core = await createSpectrumCore(message.program, {rom:message.rom,format:message.format});
+      self.postMessage({type: 'ready', playStateSupported: playSupported()});
+    } else if (message.type === 'capture') {
+      if (!core) throw new Error('Spectrum SNA has not been loaded.');
+      if (!playSupported()) throw new Error('Spectrum core does not support play state.');
+      let handle, frames;
+      try {
+        handle = core.captureState();
+        if (handle === undefined || handle === null) throw new Error('Spectrum core returned no play state.');
+        frames = currentFrames(nativeFrames);
+      } catch (error) {
+        // Ordinary failed snapshot: keep the worker and the previous slot.
+        self.postMessage({type: 'capture', id: message.id, ok: false, error: String(error.message || error).slice(0, 300)});
+        return;
+      }
+      slot = {handle, token: `s${++tokenCounter}`, frames};
+      self.postMessage({type: 'capture', id: message.id, ok: true, token: slot.token, frames});
+    } else if (message.type === 'restore') {
+      if (!core) throw new Error('Spectrum SNA has not been loaded.');
+      if (!playSupported()) throw new Error('Spectrum core does not support play state.');
+      if (!slot || message.token !== slot.token) {
+        self.postMessage({type: 'restore', id: message.id, ok: false, error: 'Spectrum play state is no longer available.'});
+        return;
+      }
+      // A throwing restore may leave the core half-written, so it falls through to the fatal handler.
+      if (core.restoreState(slot.handle) !== true) throw new Error('Spectrum play state restore failed.');
+      nativeFrames = slot.frames;
+      const frames = currentFrames(slot.frames);
+      if (frames !== slot.frames) throw new Error('Spectrum restored an unexpected frame counter.');
+      self.postMessage({type: 'restore', id: message.id, ok: true, frames});
     } else if (message.type === 'frame') {
       if (!core) throw new Error('Spectrum SNA has not been loaded.');
       const result = core.frame(message.count, message.breakpoints, message.address);
+      if (Number.isSafeInteger(result.frames)) nativeFrames = result.frames;
       self.postMessage({type: 'frame', id: message.id, ...result}, [result.rgba?.buffer,result.audio.buffer,result.debug?.ram.buffer,result.debug?.opcode.buffer,result.debug?.fetchBytes?.buffer,result.debug?.screenBytes.buffer].filter(Boolean));
     } else if (message.type === 'debug') {
       if (!core) throw new Error('Spectrum SNA has not been loaded.');
       const result = core.debug(message.mode, message.address);
+      if (Number.isSafeInteger(result.frames)) nativeFrames = result.frames;
       self.postMessage({type: 'debug', id: message.id, ...result}, [result.rgba?.buffer,result.audio.buffer,result.debug.ram.buffer,result.debug.opcode.buffer,result.debug.fetchBytes?.buffer,result.debug.screenBytes.buffer].filter(Boolean));
     } else if (message.type === 'key') {
       if (!core) throw new Error('Spectrum SNA has not been loaded.');
@@ -22,7 +60,7 @@ self.onmessage = async event => {
     } else if (message.type === 'release') core?.releaseKeys();
     else throw new Error('Unknown Spectrum worker command.');
   } catch (error) {
-    core?.dispose(); core = null;
+    core?.dispose(); core = null; slot = null;
     self.postMessage({type: 'error', error: String(error.message || error).slice(0, 1000)});
   }
 };

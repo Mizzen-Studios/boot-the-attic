@@ -118,6 +118,44 @@ test('consumer exceptions and reentrant stop from callbacks cannot leak or resta
   await reentrant.start(); reentrant.step(); reentrant.workers[0].frame(); assert.equal(b.status.state, 'idle'); assert.equal(reentrant.queued.size, 0);
 });
 
+async function startSupported(h) {
+  const p = h.adapter.start({program: fixture()}); const w = h.workers.at(-1);
+  w.emit({type: 'ready', playStateSupported: true}); await p; return w;
+}
+test('callback Stop while finishing a paused supported frame stays Idle', async () => {
+  let a; let mode = 'stop'; let h;
+  h = harness({onFrame() { if (mode === 'stop') a.stop(); else if (mode === 'start') { mode = 'none'; a.start({program: fixture(2)}).catch(() => {}); } }});
+  a = h.adapter; mode = 'none';
+  const w = await startSupported(h); h.step(); a.pause(true); assert.equal(a.status.debugBusy, true);
+  mode = 'stop'; h.statuses.length = 0;
+  w.frame();
+  assert.equal(a.status.state, 'idle'); assert.equal(a.status.debugBusy, undefined);
+  assert.equal(h.statuses.some(s => s.state === 'paused'), false); assert.equal(w.terminated, true);
+  assert.equal(h.queued.size, 0); assert.equal(h.timers.size, 0);
+  // A callback that starts another run must keep that run's loading state and flags.
+  const h2 = harness({onFrame() { if (mode === 'start') { mode = 'none'; b.start({program: fixture(2)}).catch(() => {}); } }}); const b = h2.adapter;
+  mode = 'none'; const w2 = await startSupported(h2); h2.step(); b.pause(true); mode = 'start'; h2.statuses.length = 0;
+  w2.frame();
+  assert.equal(b.status.state, 'loading'); assert.equal(h2.workers.length, 2);
+  assert.equal(h2.statuses.some(s => s.state === 'paused'), false); assert.equal(w2.terminated, true);
+  h2.workers[1].emit({type: 'ready'}); await b.stop();
+});
+test('non-advertising fake still finishes a paused frame without painting', async () => {
+  const h = harness(); await h.start(); const w = h.workers[0]; h.step(); h.adapter.pause(true); w.frame();
+  assert.equal(h.adapter.status.state, 'paused'); assert.equal(h.adapter.status.debugBusy, false); assert.equal(h.frameCalls, 0);
+  await h.adapter.stop();
+});
+test('snapshot capture cancelled by Stop rejects and ignores the late worker reply', async () => {
+  const h = harness(); const w = await startSupported(h); h.step(); w.frame(); h.adapter.pause(true);
+  const late = w.onmessage; const pending = h.adapter.capturePlayState();
+  const request = w.messages.findLast(m => m.type === 'capture'); assert.ok(request);
+  const rejected = assert.rejects(pending, /cancelled/);
+  await h.adapter.stop(); await rejected;
+  late({data: {type: 'capture', id: request.id, ok: true, frames: 1, token: 'late'}});
+  assert.equal(h.adapter.status.state, 'idle'); assert.equal(h.adapter.status.debugBusy, undefined);
+  await assert.rejects(h.adapter.capturePlayState(), /paused, drained/);
+});
+
 test('firmware and Z80 transport copy input bytes and retain their real format',async()=>{
  const h=harness(),rom=new Uint8Array(16384);rom[0]=0x76;
  let starting=h.adapter.start({rom});h.workers[0].ready();await starting;const message=h.workers[0].messages[0];assert.equal(message.program,undefined);assert.notEqual(message.rom,rom);assert.equal(message.rom[0],0x76);rom[0]=0;assert.equal(message.rom[0],0x76);await h.adapter.stop();

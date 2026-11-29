@@ -55,7 +55,36 @@ export function createSpectrumCore(input, {rom, format} = {}) {
       address,screenBytes:display.slice(),screenFlash:screenFlash(),ram:memory.slice(address,address+16),opcode:memory.slice(state.pc,state.pc+3),fetchBytes:state.pc>=0x4000||rom?memory.slice(state.pc,state.pc+24):null};
   }
   const live=()=>{if(disposed)throw new Error('Spectrum core was disposed.');};
+  // Opaque same-core capture handles. Data lives only in this WeakMap; the
+  // handle exposes no bytes. The ROM is not serialized (it is this core's own).
+  const captured=new WeakMap();
+  const finiteInt=(v,min=0)=>Number.isFinite(v)&&Number.isInteger(v)&&v>=min;
   return {
+    captureState(){
+      live();
+      const data={
+        cpu:structuredClone(cpu.getState()),
+        ram:memory.slice(0x4000),
+        border,frames,cycles,totalTstates,beeper,sampleIndex,interruptPrepared,skipBreakpoint,
+      };
+      const handle=Object.freeze(Object.create(null));
+      captured.set(handle,Object.freeze(data));
+      return handle;
+    },
+    restoreState(handle){
+      live();
+      const data=(handle!==null&&typeof handle==='object')?captured.get(handle):undefined;
+      if(!data)throw new Error('Invalid Spectrum state handle.');
+      if(data.ram.length!==0x10000-0x4000||!finiteInt(data.frames)||!finiteInt(data.cycles)||!finiteInt(data.totalTstates)||!finiteInt(data.sampleIndex)||
+        !Number.isInteger(data.border)||data.border<0||data.border>7)throw new Error('Invalid Spectrum state handle.');
+      // Everything validated; mutate now. Never executes an instruction.
+      memory.set(data.ram,0x4000);
+      cpu.setState(structuredClone(data.cpu));
+      border=data.border;frames=data.frames;cycles=data.cycles;totalTstates=data.totalTstates;
+      beeper=data.beeper;sampleIndex=data.sampleIndex;interruptPrepared=data.interruptPrepared;skipBreakpoint=data.skipBreakpoint;
+      held.clear();
+      return true;
+    },
     frame(count=1,breakpoints=[],address=0x4000){
       live();
       if(!Number.isInteger(count)||count<1||count>3)throw new Error('Spectrum frame count must be 1–3.');
