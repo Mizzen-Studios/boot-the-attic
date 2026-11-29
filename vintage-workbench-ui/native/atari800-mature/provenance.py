@@ -49,6 +49,29 @@ result = {
 }
 if has_checkpoint:
     result['machine']['xex_play_checkpoint'] = XEX_PLAY_CHECKPOINT
+# Separate from the legacy XEX record above. Standalone Altirra BASIC needs only the
+# normal checkpoint exports, so it is recorded for plain and overlay builds alike.
+# Native fixtures only: no browser result is claimed here.
+BASIC_LIMITS = [
+    'native fixtures only; browser not separately verified here',
+    'no writable guest mutation in BASIC measured',
+    'no general game, disk or BASIC compatibility',
+    'no full register coverage (PC only is read; not A, X, Y, S or P)',
+    'no exact future PCM',
+    'no debug build, warm start or mid-SIO checkpoint',
+    'not a portable snapshot; not persistent',
+]
+if has_checkpoint:
+    result['machine']['basic_checkpoint'] = {
+        'supported': True,
+        'scope': 'normal-build standalone Altirra BASIC, no media, one volatile same-run '
+                 'checkpoint available only after a latched live Ready proof',
+        'verified_fidelity': 'Targeted native fixtures: exact PC, RAM, pixels and frame '
+                 'after restore, and a restored run matches an unrewound twin.',
+        'persistent': False,
+        'portable_snapshot': False,
+        'unsupported': BASIC_LIMITS,
+    }
 # Optional guarded mounted-checkpoint overlay. A8_MOUNTED_SIO_PROBE defaults to
 # '1' (normal build). It is recorded only when the normal checkpoint exports are
 # present (debug/other exports never claim it) and the named adapter file exists.
@@ -73,15 +96,22 @@ if probe_value == '1' and has_checkpoint and probe_path.is_file():
         },
         'scope': 'normal-runtime checkpoint verified on a single owned D1 ATR with '
                  'BASIC disabled on ATR boot after 180 frames or around completed XEX '
-                 'landings',
+                 'landings; also a BASIC-enabled boot of one owned D1 ATR '
+                 '(read-only, writable or header-protected) after a latched live Ready proof',
         'verified_fidelity': 'Verified for a single owned D1 ATR in normal runtime: '
                  '103 rollback, 106 busy refusal, 105 backup recovery, and exact '
-                 'immediate pixels and disk bytes.',
+                 'immediate pixels and disk bytes. BASIC-enabled ATR boot: targeted '
+                 'native fixtures restore exact PC, RAM, pixels, frame and D1 bytes and '
+                 'match an unrewound twin.',
+        'basic_enabled_atr': {
+            'unsupported': BASIC_LIMITS,
+        },
         'persistent': False,
         'portable_snapshot': False,
-        'unsupported': ['mid-SIO checkpoint', 'BASIC-enabled checkpoint',
-                        'standalone BASIC', 'debug build', 'portable/general snapshot',
-                        'exact future PCM'],
+        'unsupported': ['mid-SIO checkpoint', 'debug build', 'warm start',
+                        'portable/general snapshot', 'exact future PCM',
+                        'writable guest mutation under BASIC (not measured)',
+                        'full register coverage', 'general compatibility'],
     }
 (out / 'build-provenance.json').write_text(json.dumps(result, indent=2) + '\n')
 # Separate record: the upstream release is not necessarily the exact input used.

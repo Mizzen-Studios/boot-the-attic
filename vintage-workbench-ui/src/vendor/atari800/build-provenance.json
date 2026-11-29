@@ -47,6 +47,22 @@
       ],
       "description": "Emitted only when exports.json declares the checkpoint exports used by normal wasm outputs. It is not a portable snapshot; the checkpoint is lost on reload and does not reproduce future PCM exactly. Debug outputs are unaffected and never claim it."
     },
+    "basic_checkpoint": {
+      "supported": true,
+      "scope": "normal-build standalone Altirra BASIC, no media, one volatile same-run checkpoint available only after a latched live Ready proof",
+      "verified_fidelity": "Targeted native fixtures: exact PC, RAM, pixels and frame after restore, and a restored run matches an unrewound twin.",
+      "persistent": false,
+      "portable_snapshot": false,
+      "unsupported": [
+        "native fixtures only; browser not separately verified here",
+        "no writable guest mutation in BASIC measured",
+        "no general game, disk or BASIC compatibility",
+        "no full register coverage (PC only is read; not A, X, Y, S or P)",
+        "no exact future PCM",
+        "no debug build, warm start or mid-SIO checkpoint",
+        "not a portable snapshot; not persistent"
+      ]
+    },
     "mounted_checkpoint_overlay": {
       "recorded": true,
       "environment": {
@@ -65,17 +81,30 @@
         "build_source_identical_to_pristine_archive": false,
         "note": "The overlay is applied to the build source after extraction. The patched scratch source is not the pristine upstream archive; upstream.source_archive and upstream_source_changes describe the archive input only."
       },
-      "scope": "normal-runtime checkpoint verified on a single owned D1 ATR with BASIC disabled on ATR boot after 180 frames or around completed XEX landings",
-      "verified_fidelity": "Verified for a single owned D1 ATR in normal runtime: 103 rollback, 106 busy refusal, 105 backup recovery, and exact immediate pixels and disk bytes.",
+      "scope": "normal-runtime checkpoint verified on a single owned D1 ATR with BASIC disabled on ATR boot after 180 frames or around completed XEX landings; also a BASIC-enabled boot of one owned D1 ATR (read-only, writable or header-protected) after a latched live Ready proof",
+      "verified_fidelity": "Verified for a single owned D1 ATR in normal runtime: 103 rollback, 106 busy refusal, 105 backup recovery, and exact immediate pixels and disk bytes. BASIC-enabled ATR boot: targeted native fixtures restore exact PC, RAM, pixels, frame and D1 bytes and match an unrewound twin.",
+      "basic_enabled_atr": {
+        "unsupported": [
+          "native fixtures only; browser not separately verified here",
+          "no writable guest mutation in BASIC measured",
+          "no general game, disk or BASIC compatibility",
+          "no full register coverage (PC only is read; not A, X, Y, S or P)",
+          "no exact future PCM",
+          "no debug build, warm start or mid-SIO checkpoint",
+          "not a portable snapshot; not persistent"
+        ]
+      },
       "persistent": false,
       "portable_snapshot": false,
       "unsupported": [
         "mid-SIO checkpoint",
-        "BASIC-enabled checkpoint",
-        "standalone BASIC",
         "debug build",
+        "warm start",
         "portable/general snapshot",
-        "exact future PCM"
+        "exact future PCM",
+        "writable guest mutation under BASIC (not measured)",
+        "full register coverage",
+        "general compatibility"
       ]
     }
   },
@@ -85,8 +114,8 @@
       "sha256": "3f122459f036ddfab78524ed095056e76dfbe693e7da82452080bd4185ce2e67"
     },
     "atari800.wasm": {
-      "bytes": 321375,
-      "sha256": "6a117b0ce1f18063d66e3ded7d8d75061b0ed6aa0f27daaef4ba827ff0ba43d6"
+      "bytes": 323581,
+      "sha256": "3568d781516e64f881ab50df3e340101ce75d566e1f9b5c56f1af2b879fc66fb"
     },
     "config.h": {
       "bytes": 19855,
@@ -95,8 +124,8 @@
   },
   "adapter": {
     "bridge.c": {
-      "bytes": 33027,
-      "sha256": "515aad5cdda169bd9d02d38a577faf11d9a448730bb04d96478f14fbd93d6370"
+      "bytes": 38942,
+      "sha256": "8fe58da6595258517978533f8ad2ad16f511c7df85e8ef0384c5b9420b2d52ac"
     },
     "bridge.h": {
       "bytes": 2219,
@@ -117,8 +146,8 @@
       "sha256": "2018c29c0e1f781095a6a4026888b6fe036bfcaccbab1aaeb0668ee459b89905"
     },
     "disk-test.mjs": {
-      "bytes": 25195,
-      "sha256": "03a8243530a37e200782c5605557c6a9923ee453351d8ffd1bc026f4ef011b69"
+      "bytes": 29875,
+      "sha256": "8804ec11a494c12716816bdff86db3867e13559ea9f8f8aef03c270b128ab356"
     },
     "disk-transaction-probe.c": {
       "bytes": 3033,

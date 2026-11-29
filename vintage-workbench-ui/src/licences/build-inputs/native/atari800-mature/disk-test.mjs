@@ -160,13 +160,58 @@ if(runCheckpoint&&probeBuild){
   assert.equal(m._a8_restore_state(),0);assert.deepEqual(observe(m),saved);assert.deepEqual(snapshot(m),savedDisk);m._a8_shutdown();
   pass('ATR boot followed by a completed XEX restores D1 bytes, frame, RAM and RGBA');
  }
- // BASIC-enabled boot: fidelity of the Ready screen and BASIC banking is not proven, so it is refused.
+ // BASIC-enabled ATR boot: eligible only after the live Ready proof latches, never by boot timing.
+ // The twin runs the identical frame sequence; saved/restored runs must match it exactly.
  {
-  const m=await fresh();assert.equal(mount(m,bootAtr(),1,1,1),0);frames(m,300);
-  const text=(()=>{const r=ram(m),a=r[88]+256*r[89];return Array.from(r.subarray(a,a+960),v=>String.fromCharCode((v&127)<64?(v&127)+32:(v&127)<96?(v&127)-64:v&127)).join('')})();assert.match(text,/Ready/);
-  const before=observe(m);assert.equal(m._a8_state_available(),0);assert.equal(m._a8_save_state(),106);assert.equal(m._a8_restore_state(),106);assert.deepEqual(observe(m),before);m._a8_shutdown();
-  pass('BASIC-enabled ATR boot reaches Ready but checkpoint is refused with 106 and the machine is untouched');
+  const text=m=>{const r=ram(m),a=r[88]+256*r[89];return Array.from(r.subarray(a,a+960),v=>String.fromCharCode((v&127)<64?(v&127)+32:(v&127)<96?(v&127)-64:v&127)).join('')};
+  const full=m=>({...observe(m),pc:m._a8_pc(),samples:m._a8_audio_samples()});
+  const settle=m=>{let n=0;while(!m._a8_state_available()&&n++<900)frames(m,1);assert.equal(m._a8_state_available(),1,'BASIC Ready proof never latched');return n};
+  const type=(m,ch)=>{m._a8_key(ch.charCodeAt(0),0,0);frames(m,4);m._a8_release();frames(m,6)};
+  for(const [name,writable,protectedHeader,expectWritable] of [['readonly',0,false,0],['writable',1,false,1],['protected',1,true,0]]){
+   const boot=bootAtr(protectedHeader),mk=async()=>{const m=await fresh();assert.equal(mount(m,boot,writable,1,1),0);return m};
+   const m=await mk(),twin=await mk();
+   frames(m,179);assert.equal(m._a8_state_available(),0,`${name}: below settle budget`);
+   const nm=settle(m),nt=settle(twin);assert.equal(m._a8_frame_number(),twin._a8_frame_number(),`${name}: latch frame is deterministic`);assert.ok(nm>=1&&nt>=1);
+   assert.match(text(m),/Ready/);assert.ok(m._a8_pc()>=0xd800);assert.equal(m._a8_disk_writable(),expectWritable);
+   const saved=full(m),savedDisk=snapshot(m);assert.equal(m._a8_save_state(),0);assert.deepEqual(full(m),saved,`${name}: save changed machine`);
+   type(m,'A');type(m,'B');frames(m,23);assert.notEqual(m._a8_frame_number(),saved.frames);
+   assert.equal(m._a8_restore_state(),0);assert.deepEqual(full(m),saved,`${name}: BASIC restore PC/RAM/frame/pixels exact`);assert.deepEqual(snapshot(m),savedDisk);
+   assert.deepEqual(savedDisk,boot);
+   frames(m,37);frames(twin,37);assert.deepEqual(full(m),full(twin),`${name}: restored BASIC run matches uninterrupted twin`);
+   type(m,'Z');type(twin,'Z');assert.deepEqual(full(m),full(twin));assert.deepEqual(snapshot(m),snapshot(twin));
+   assert.equal(m._a8_restore_state(),0);assert.deepEqual(snapshot(m),boot);assert.equal(m._a8_disk_writable(),expectWritable);
+   m._a8_shutdown();twin._a8_shutdown();
+  }
+  // Warm start, eject and BASIC boot of a never-settled machine stay refused (106) and untouched.
+  const w=await fresh();assert.equal(mount(w,bootAtr(),1,1,1),0);settle(w);assert.equal(w._a8_save_state(),0);
+  assert.equal(w._a8_reset(0),0);assert.equal(w._a8_state_available(),0);frames(w,400);assert.equal(w._a8_state_available(),0,'warm start never latches Ready lineage');
+  const before=observe(w);assert.equal(w._a8_save_state(),106);assert.equal(w._a8_restore_state(),106);assert.deepEqual(observe(w),before);
+  assert.equal(w._a8_reset(1),0);frames(w,179);assert.equal(w._a8_state_available(),0);settle(w);assert.equal(w._a8_eject_disk(),0);assert.equal(w._a8_state_available(),0);w._a8_shutdown();
+  pass('BASIC-enabled owned D1 ATR (read-only, writable, protected) latches Ready, restores PC/RAM/frame/pixels/disk and matches an uninterrupted twin; warm start and eject fail closed');
  }
+}
+if(runCheckpoint){
+ // Standalone BASIC-enabled machine (no media): works in plain and probe builds.
+ const full=m=>({frames:m._a8_frame_number(),pc:m._a8_pc(),ram:hash(ram(m)),screen:hash(m.HEAPU8.subarray(m._a8_rgba(),m._a8_rgba()+384*240*4)),samples:m._a8_audio_samples()});
+ const settle=m=>{let n=0;while(!m._a8_state_available()&&n++<900)frames(m,1);assert.equal(m._a8_state_available(),1,'BASIC Ready proof never latched');};
+ const type=(m,ch)=>{m._a8_key(ch.charCodeAt(0),0,0);frames(m,4);m._a8_release();frames(m,6)};
+ const mk=async()=>{const m=await create({wasmBinary,printErr:()=>{}});assert.equal(m._a8_init(44100),0);return m};
+ const m=await mk(),twin=await mk();
+ frames(m,179);assert.equal(m._a8_state_available(),0,'below settle budget');
+ settle(m);settle(twin);assert.equal(m._a8_frame_number(),twin._a8_frame_number());
+ const r=ram(m),a=r[88]+256*r[89],t=Array.from(r.subarray(a,a+960),v=>String.fromCharCode((v&127)<64?(v&127)+32:(v&127)<96?(v&127)-64:v&127)).join('');assert.match(t,/Ready/);assert.ok(m._a8_pc()>=0xd800);
+ const saved=full(m);assert.equal(m._a8_save_state(),0);assert.deepEqual(full(m),saved);
+ type(m,'A');type(m,'B');frames(m,23);assert.notEqual(m._a8_frame_number(),saved.frames);
+ assert.equal(m._a8_restore_state(),0);assert.deepEqual(full(m),saved,'standalone BASIC restore PC/RAM/frame/pixels exact');
+ frames(m,37);frames(twin,37);assert.deepEqual(full(m),full(twin),'restored BASIC run matches uninterrupted twin');
+ type(m,'Q');type(twin,'Q');assert.deepEqual(full(m),full(twin));
+ assert.equal(m._a8_restore_state(),0);assert.deepEqual(full(m),saved);
+ // Warm start never counts; cold start re-earns the proof; XEX load replaces the lineage.
+ assert.equal(m._a8_reset(0),0);assert.equal(m._a8_state_available(),0);frames(m,400);assert.equal(m._a8_state_available(),0);
+ const before=full(m);assert.equal(m._a8_save_state(),106);assert.equal(m._a8_restore_state(),106);assert.deepEqual(full(m),before);
+ assert.equal(m._a8_reset(1),0);frames(m,179);assert.equal(m._a8_state_available(),0);settle(m);
+ m._a8_shutdown();twin._a8_shutdown();
+ pass('Standalone BASIC-enabled play latches a live Ready proof, restores PC/RAM/frame/pixels exactly and matches an uninterrupted twin; warm start is refused');
 }
 if(runCheckpoint&&probeBuild){
  // Private prototype checks with a diverging twin. Uses the real core and guest SIO through sio(); nothing is mocked.

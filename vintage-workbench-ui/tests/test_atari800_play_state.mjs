@@ -260,15 +260,42 @@ test('write-protected ATR never changes, with or without a writable request',asy
   }
 });
 
-test('BASIC-enabled ATR boot refuses play state',async()=>{
+test('BASIC-enabled ATR boot latches play state after 180 frames and restores exactly',async()=>{
   const atr=makeBootATR(),originalHash=hash(atr);
   const machine=await bootDisk(atr,true,{basicEnabled:true});
+  const total=()=>{const {frames,startupFrames}=machine.inspect();return frames+startupFrames;};
   try {
-    // Well past the 80-frame window used when BASIC is off.
-    steps(machine,300);
+    // Not eligible immediately, and never before 180 emulated frames in total.
     assert.equal(machine.playStateSupported,false);
     assert.throws(()=>machine.capturePlayState(),message(/not supported/));
     assert.throws(()=>machine.restorePlayState({}),message(/not supported/));
-    assert.equal(hash(atr),originalHash);
+    let guard=0;
+    while(!machine.playStateSupported&&guard++<600) {
+      assert.ok(total()<180,'not eligible before 180 frames');
+      machine.frame(1);
+    }
+    assert.equal(machine.playStateSupported,true,'BASIC-enabled boot latches eligibility');
+    assert.ok(total()>=180,`eligible only at or after 180 frames (got ${total()})`);
+
+    // The latch holds on later frames.
+    steps(machine,2);
+    assert.equal(machine.playStateSupported,true,'eligibility stays latched');
+
+    const handle=machine.capturePlayState();
+    const savedFrames=machine.inspect().frames,savedRam=ram(machine);
+    const savedDisk=machine.captureDisk();
+    const first=steps(machine,3),firstRam=ram(machine);
+
+    const restored=machine.restorePlayState(handle);
+    assert.equal(restored.frames,savedFrames);
+    assert.deepEqual(ram(machine),savedRam,'restored RAM equals captured RAM');
+    assert.equal(hash(machine.captureDisk().bytes),hash(savedDisk.bytes),'D1 bytes restored');
+    assert.equal(machine.playStateSupported,true);
+
+    const second=steps(machine,3);
+    assert.equal(second.frames,first.frames);
+    assert.equal(hash(second.rgba),hash(first.rgba),'continuation pixels match first run');
+    assert.deepEqual(ram(machine),firstRam,'continuation RAM matches first run');
+    assert.equal(hash(atr),originalHash,'caller ATR bytes untouched');
   }finally {machine.dispose();}
 });

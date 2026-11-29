@@ -594,3 +594,20 @@ Results below were supplied by the people who ran them and are recorded as repor
 - The 390 px run is viewport and touch emulation, not a physical phone. No physical device claim.
 - No release, deploy or video is made or implied.
 - This does not establish full seven-machine parity. Other outstanding items are unchanged.
+
+### 5.17 Follow-up verification: Atari 800 BASIC-enabled same-run checkpoint (native)
+
+Results below were supplied by the people who ran them and are recorded as reported. This edit did not rerun them. The §5.16 "Not supported" entries for BASIC-enabled boot and standalone BASIC are kept as written. §5.17 supersedes only those two entries, for the native scope below.
+
+**Scope.** Standalone Altirra BASIC, and BASIC-enabled boot of one owned D1 ATR (read-only, writable or header-protected). A checkpoint is available only after a latched live Ready proof.
+
+**Native checks (reported, targeted fixtures).** Restore matched exact PC, RAM, pixels and frame, and D1 bytes for the ATR cases. A restored run matched an unrewound twin.
+
+**Browser verification (added later).** Results below were supplied by the people who ran them and are recorded as reported. This edit did not rerun them. Real Chrome, desktop at 1440 px and touch emulation at 390 px, each run independently, four passes in total. Flow for both the actual standalone "Boot replacement BASIC" and "Enable replacement BASIC on next ATR boot": pause, Save, resume, pause, Restore. The session stayed paused after Restore, the editor source was untouched, and Stop cleared the slot.
+
+**Limits.**
+- No browser-pixel-comparison claim for this slice. Exact pixel equality is claimed only in the native checks above. The 390 px runs are viewport and touch emulation, not a physical phone.
+- No writable guest mutation under BASIC was measured.
+- No general compatibility claim. No full register coverage (the fixtures read PC only). No exact PCM.
+- No debug or warm-start support.
+- The legacy XEX checkpoint record is unchanged.

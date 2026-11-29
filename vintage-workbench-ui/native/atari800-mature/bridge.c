@@ -161,12 +161,92 @@ static struct {
    the Altirra OS boot tests use. This is a conservative minimum, not proof that
    an arbitrary boot program finished. SIO patching makes each disk transfer
    atomic, and the raw-SIO quiet guard still applies at every save/restore.
-   BASIC-enabled boots are refused (see state_media_clear). */
+   BASIC-enabled boots need the latched live Ready proof (see basic_ready_proof). */
 #define BOOT_SETTLE_FRAMES 180
 static int boot_pending = 0;
 static int boot_frames = 0;
 static const char *backup_path = "a8-disk-backup.atr";
 static const char *staged_path = "a8-disk-restore.atr";
+
+/* BASIC-enabled lineage. basic_pending is set only by a cold start (the
+   initial a8_init start, or a cold reset/boot mount) with BASIC enabled and no
+   XEX/cartridge. basic_ready latches at a frame boundary once the settle budget
+   passed AND a live BASIC-Ready proof holds (see basic_ready_proof). Any
+   invalidation, XEX load, eject, failed mount or reset clears it, so a warm
+   start or an unproven boot is never eligible. */
+#define BASIC_SETTLE_FRAMES 180
+static int basic_pending = 0;
+static int basic_frames = 0;
+static int basic_ready = 0;
+
+/* Fingerprint of the CPU-visible BASIC window ($A000-$BFFF) and mode. Native
+   restore must reproduce it exactly or the restore is treated as failed. */
+struct basic_fp {
+    int enabled;
+    uint32_t hash;
+};
+static struct basic_fp basic_saved;
+
+static void basic_capture(struct basic_fp *fp)
+{
+    memset(fp, 0, sizeof(*fp));
+    fp->enabled = !Atari800_disable_basic;
+    if (fp->enabled) {
+        uint32_t h = 2166136261u;
+        int a;
+        for (a = 0xa000; a < 0xc000; ++a)
+            h = (h ^ MEMORY_dGetByte(a)) * 16777619u;
+        fp->hash = h;
+    }
+}
+
+static int basic_same(const struct basic_fp *want)
+{
+    struct basic_fp now;
+    basic_capture(&now);
+    return now.enabled == want->enabled && now.hash == want->hash;
+}
+
+/* Screen-editor text contains READY (case-insensitive, internal codes). */
+static int screen_has_ready(const uint8_t *r)
+{
+    static const char word[] = "READY";
+    int base = r[0x58] | r[0x59] << 8, i, j;
+    if (base < 0x100 || base > 0xc000 - 960) return FALSE;
+    for (i = 0; i + 5 <= 960; ++i) {
+        for (j = 0; j < 5; ++j) {
+            int v = r[base + i + j] & 127;
+            int c = v < 64 ? v + 32 : v < 96 ? v - 64 : v;
+            if (c >= 'a' && c <= 'z') c -= 32;
+            if (c != word[j]) break;
+        }
+        if (j == 5) return TRUE;
+    }
+    return FALSE;
+}
+
+/* Live proof that BASIC is sitting at its Ready prompt: BASIC mapped and
+   unmodified machine type, no loader/cartridge, serial idle, PC in OS ROM
+   (editor/keyboard wait), sane BASIC memory pointers and Ready on screen. */
+static int basic_ready_proof(int has_disk)
+{
+    const uint8_t *r = libatari800_get_main_memory_ptr();
+    int lomem, memtop, i;
+    if (!r || Atari800_disable_basic) return FALSE;
+    if (BINLOAD_bin_file != NULL || BINLOAD_start_binloading || BINLOAD_loading_basic)
+        return FALSE;
+    if (CARTRIDGE_main.type != CARTRIDGE_NONE) return FALSE;
+    if (sio_busy(has_disk)) return FALSE;
+    if (CPU_regPC < 0xd800) return FALSE;
+    lomem = r[0x80] | r[0x81] << 8;
+    memtop = r[0x90] | r[0x91] << 8;
+    if (lomem < 0x0700 || memtop <= lomem || memtop > 0xc000) return FALSE;
+    for (i = 0x82; i <= 0x8e; i += 2) {
+        int p = r[i] | r[i + 1] << 8;
+        if (p < lomem - 1 || p > memtop) return FALSE;
+    }
+    return screen_has_ready(r);
+}
 
 static void state_invalidate(void)
 {
@@ -175,6 +255,10 @@ static void state_invalidate(void)
     xex_completed = 0;
     boot_pending = 0;
     boot_frames = 0;
+    basic_pending = 0;
+    basic_frames = 0;
+    basic_ready = 0;
+    memset(&basic_saved, 0, sizeof(basic_saved));
     free(disk_state.bytes);
     memset(&disk_state, 0, sizeof(disk_state));
 }
@@ -196,9 +280,9 @@ static int d1_identity_ok(int status)
 }
 
 /* Live upstream SIO drives are checked directly, not just the host slot.
-   Either no disk anywhere, or one private D1 ATR with BASIC disabled. BASIC
-   boots stay refused: Ready-screen timing and BASIC RAM/ROM banking after a
-   disk boot are not proven to round-trip, so no checkpoint is offered. */
+   Either no disk anywhere, or one private D1 ATR. With BASIC disabled the ATR
+   boot lineage applies. With BASIC enabled only the latched Ready proof does:
+   boot timing alone is never accepted, and restore verifies the BASIC window. */
 static int state_media_clear(void)
 {
     int i;
@@ -209,7 +293,8 @@ static int state_media_clear(void)
 #ifndef ATTIC_MOUNTED_SIO_PROBE
         return FALSE; /* Mounted checkpoints need the opt-in SIO hooks. */
 #endif
-        return Atari800_disable_basic &&
+        /* BASIC-enabled D1 needs the proven Ready lineage, never boot timing. */
+        return (Atari800_disable_basic || basic_ready) &&
             (status == SIO_READ_ONLY || status == SIO_READ_WRITE) &&
             d1_identity_ok(status) && other_drives_idle();
     }
@@ -221,8 +306,13 @@ static int state_media_clear(void)
 
 static int state_eligible(void)
 {
-    int lineage = (xex_loaded && xex_completed) ||
-        (boot_pending && disk_slot >= 0 && boot_frames >= BOOT_SETTLE_FRAMES);
+    int lineage;
+    if (Atari800_disable_basic)
+        lineage = (xex_loaded && xex_completed) ||
+            (boot_pending && disk_slot >= 0 && boot_frames >= BOOT_SETTLE_FRAMES);
+    else /* BASIC mapped: only the latched Ready lineage on a plain machine. */
+        lineage = basic_ready && !xex_loaded && !BINLOAD_loading_basic &&
+            CARTRIDGE_main.type == CARTRIDGE_NONE;
     return lifecycle == 1 && lineage && state_media_clear();
 }
 
@@ -300,6 +390,11 @@ int a8_init(int sample_rate)
     libatari800_continue_emulation_on_brk(TRUE);
     libatari800_clear_input_array(&input);
     lifecycle = 1;
+#ifndef ATTIC_DEBUG_HOOKS
+    /* The initial start is a cold start with BASIC enabled and no media. */
+    basic_pending = !Atari800_disable_basic;
+    basic_frames = 0;
+#endif
     convert_frame();
     return last_error = 0;
 }
@@ -321,6 +416,16 @@ int a8_frame(void)
         if (xex_loaded && !BINLOAD_bin_file && !BINLOAD_start_binloading &&
             !BINLOAD_loading_basic) xex_completed = 1;
         if (boot_pending && boot_frames < BOOT_SETTLE_FRAMES) ++boot_frames;
+        if (basic_pending && !basic_ready) {
+            if (Atari800_disable_basic) basic_pending = 0;
+            else {
+                if (basic_frames < BASIC_SETTLE_FRAMES) ++basic_frames;
+                if (basic_frames >= BASIC_SETTLE_FRAMES && basic_ready_proof(disk_slot >= 0)) {
+                    basic_ready = 1;
+                    basic_pending = 0;
+                }
+            }
+        }
     }
 #endif
     return last_error;
@@ -403,6 +508,10 @@ int a8_reset(int cold)
     /* A cold start with a mounted D1 boots that disk. Warm starts do not. */
     boot_pending = cold && disk_slot >= 0;
     boot_frames = 0;
+    basic_pending = cold && !Atari800_disable_basic && !BINLOAD_bin_file &&
+        !BINLOAD_start_binloading && !BINLOAD_loading_basic &&
+        CARTRIDGE_main.type == CARTRIDGE_NONE;
+    basic_frames = 0;
 #endif
     return last_error = 0;
 }
@@ -498,7 +607,7 @@ int a8_mount_atr(const uint8_t *bytes, int length, int writable, int boot, int b
     int result, slot, old_writable, old_status, old_size, old_count;
     struct sio_io old_io;
 #ifndef ATTIC_DEBUG_HOOKS
-    int keep_xex = 0;
+    int keep_xex = 0, keep_basic = 0;
 #endif
     if (lifecycle != 1) return last_error = BRIDGE_NOT_READY;
     if (recovery_pending) return last_error = BRIDGE_DISK_RESTORE_FAILED;
@@ -510,6 +619,7 @@ int a8_mount_atr(const uint8_t *bytes, int length, int writable, int boot, int b
        machine's lineage if raw serial traffic is idle. A failed mount, or any
        boot mount, still invalidates everything below. */
     keep_xex = !boot && xex_loaded && xex_completed && !sio_busy(TRUE);
+    keep_basic = !boot && basic_ready && !Atari800_disable_basic && !sio_busy(TRUE);
     state_invalidate(); /* Conservative: any mount attempt may disturb media. */
 #endif
     /* fflush(NULL) includes the FILE private to upstream sio.c. This keeps
@@ -555,6 +665,7 @@ int a8_mount_atr(const uint8_t *bytes, int length, int writable, int boot, int b
     if (!boot) {
 #ifndef ATTIC_DEBUG_HOOKS
         if (keep_xex) { xex_loaded = 1; xex_completed = 1; }
+        if (keep_basic) basic_ready = 1;
 #endif
         return last_error = 0;
     }
@@ -703,6 +814,7 @@ int a8_save_state(void)
     }
     memset(&state_slot, 0, sizeof(state_slot));
     libatari800_get_current_state(&state_slot);
+    basic_capture(&basic_saved);
     memcpy(state_rgba, rgba, sizeof(rgba));
     memcpy(state_palette, palette, sizeof(palette));
     state_valid = 1;
@@ -724,9 +836,11 @@ static int restore_with_disk(void)
     const char *path;
     int cur_len, cur_status, cur_size, cur_count, result = BRIDGE_IO_FAILED, ok, pf_status;
     struct sio_io cur_io;
+    struct basic_fp cur_fp;
     if (recovery_pending) return BRIDGE_DISK_RESTORE_FAILED;
     if (sio_busy(TRUE)) return BRIDGE_STATE_UNAVAILABLE; /* temporary: touch nothing */
     if (!disk_state.present || disk_state.slot != disk_slot ||
+        basic_saved.enabled != !Atari800_disable_basic ||
         !d1_identity_ok(disk_state.status)) {
         state_invalidate();
         return BRIDGE_STATE_UNAVAILABLE;
@@ -736,6 +850,7 @@ static int restore_with_disk(void)
     cur_size = SIO_format_sectorsize[0];
     cur_count = SIO_format_sectorcount[0];
     capture_io(&cur_io);
+    basic_capture(&cur_fp);
     if (fflush(NULL) != 0) return BRIDGE_IO_FAILED;
     cur_len = a8_disk_size();
     if (cur_len <= 0) return cur_len < 0 ? -cur_len : BRIDGE_IO_FAILED;
@@ -767,7 +882,7 @@ static int restore_with_disk(void)
         goto uncertain;
     }
     libatari800_restore_state(&state_slot);
-    if (d1_identity_ok(disk_state.status) && other_drives_idle() &&
+    if (d1_identity_ok(disk_state.status) && other_drives_idle() && basic_same(&basic_saved) &&
         fflush(NULL) == 0 && file_matches(path, disk_state.bytes, disk_state.length)) {
         SIO_format_sectorsize[0] = disk_state.sectorsize;
         SIO_format_sectorcount[0] = disk_state.sectorcount;
@@ -784,7 +899,7 @@ static int restore_with_disk(void)
         libatari800_error_code = 0;
         CPU_cim_encountered = 0;
         libatari800_restore_state(roll);
-        if (d1_identity_ok(cur_status) && other_drives_idle() &&
+        if (d1_identity_ok(cur_status) && other_drives_idle() && basic_same(&cur_fp) &&
             fflush(NULL) == 0 && file_matches(path, cur, cur_len)) {
             SIO_format_sectorsize[0] = cur_size;
             SIO_format_sectorcount[0] = cur_count;
@@ -831,6 +946,40 @@ int a8_restore_state(void)
         return last_error = BRIDGE_STATE_UNAVAILABLE;
     }
     if (disk_state.present) return last_error = restore_with_disk();
+    if (basic_saved.enabled != !Atari800_disable_basic) {
+        state_invalidate();
+        return last_error = BRIDGE_STATE_UNAVAILABLE;
+    }
+    if (basic_saved.enabled) {
+        /* BASIC-enabled standalone: verify the banked BASIC window after the
+           native restore, otherwise roll back to the pre-restore state. */
+        struct basic_fp cur_fp;
+        emulator_state_t *roll = (emulator_state_t *)malloc(sizeof(*roll));
+        if (!roll) return last_error = BRIDGE_STATE_UNAVAILABLE; /* nothing touched */
+        basic_capture(&cur_fp);
+        memset(roll, 0, sizeof(*roll));
+        libatari800_get_current_state(roll);
+        a8_release();
+        libatari800_error_code = 0;
+        CPU_cim_encountered = 0;
+        libatari800_restore_state(&state_slot);
+        if (basic_same(&basic_saved)) {
+            free(roll);
+            memcpy(rgba, state_rgba, sizeof(rgba));
+            memcpy(palette, state_palette, sizeof(palette));
+            return last_error = 0;
+        }
+        libatari800_restore_state(roll);
+        free(roll);
+        if (basic_same(&cur_fp)) {
+            state_invalidate();
+            return last_error = BRIDGE_STATE_UNAVAILABLE;
+        }
+        recovery_pending = 1; /* execution could not be proven intact */
+        recovery_writable = 0;
+        state_invalidate();
+        return last_error = BRIDGE_DISK_RESTORE_FAILED;
+    }
     a8_release();
     libatari800_error_code = 0;
     CPU_cim_encountered = 0;
