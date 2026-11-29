@@ -493,3 +493,31 @@ Results below were supplied by the people who ran them and are recorded as repor
 - No 3D room claim.
 - No release, deploy or video is made or implied.
 - This does not establish full seven-machine parity. Other outstanding items are unchanged.
+
+### 5.14 Follow-up verification: DOS debugger same-run Save/Restore
+
+Results below were supplied by the people who ran them and are recorded as reported. This edit did not rerun them. The §5.13 statement that no separate debug-session save is claimed is kept as written. §5.14 supersedes it only for the DOS COM debugger and the scope below. See `src/vendor/v86/DEBUG-BUILD.md`.
+
+**Scope.** One opaque slot, valid only for the current run. The original COM and the current breakpoints are owned by the run and are not serialized in the slot. It is not a portable file.
+
+**Actual Chrome, flat IDE.** Desktop at 1440 px and touch emulation at 390 px.
+- Source line 7, 8, 7 (restored, immediately paused), 8.
+- AX 5, 6, 5, 6.
+- A repeated restore worked.
+- Stop invalidated the slot.
+- The source was unchanged. No off-host requests and no page errors were observed.
+
+**Actual v86 in Node.** Two breakpoints with the same stop reason.
+- Exact registers, count and native RAM bytes matched.
+- Branch JNS was driven by the preserved effective sign.
+- The current breakpoints were retained.
+- Repeat used the latest handle.
+- A HLT stop was refused.
+
+**Tests and build.** 26 focused tests passed, plus a separate HLT invocation. The existing baseline binary was reproduced, and the final build was reproduced twice.
+
+**Limits.**
+- The 390 px run is viewport and touch emulation, not a physical phone. No physical device claim.
+- No 3D room claim.
+- No public release, deploy or video is made or implied.
+- This does not establish full seven-machine parity. Other outstanding items are unchanged.

@@ -14,18 +14,26 @@ export const abortError=()=>Object.assign(Error('DOS operation cancelled.'),{nam
 export async function sha256(bytes){if(!globalThis.crypto?.subtle)throw Error('DOS needs HTTPS or localhost for asset verification.');return [...new Uint8Array(await crypto.subtle.digest('SHA-256',bytes))].map(x=>x.toString(16).padStart(2,'0')).join('');}
 export const fetchDosAsset=async(path,signal)=>{const response=await fetch(new URL('../vendor/'+path,import.meta.url),{signal,cache:'force-cache'});if(!response.ok)throw Error('Could not load local '+path+' ('+response.status+').');return new Uint8Array(await response.arrayBuffer());};
 export function createDosSession({createWorker=(url)=>new Worker(url,{type:'module'}),fetchAsset=fetchDosAsset,workerUrl=new URL('./v86-dos-worker.js',import.meta.url),onFrame=()=>{},onText=()=>{},onError=()=>{},onDebug=()=>{},onSpeaker=()=>{},requestTimeoutMs=15000}={}){
- let worker=null,closed=false,booting=false,nextId=0,rejectBoot=null;const pending=new Map(),controller=new AbortController();
+ let worker=null,closed=false,booting=false,debugSession=false,nextId=0,rejectBoot=null;const pending=new Map(),controller=new AbortController();
  function terminate(error=abortError()){if(closed)return;closed=true;controller.abort();worker?.terminate();worker=null;rejectBoot?.(error);rejectBoot=null;for(const {reject,timer} of pending.values()){clearTimeout(timer);reject(error);}pending.clear();}
  function fail(error){if(closed)return;terminate(error);onError(error);}
- async function boot(files,{render=true,diskImage=null,diskImageB=null,hardDiskImage=null,isoImage=null,geometryBytes,machineState=null,transferMedia=false,debugProgram=null}={}){
-  if(closed)throw abortError();if(booting)throw Error('DOS session already booted.');booting=true;
-  const selected=debugProgram?{...ASSETS,wasm:['v86/attic-dos-debug.wasm.gz','707e2721adb685f5cae421d1b5bb756373bee0d9c0a26b1a61ca41c08495f8d8']}:ASSETS;
+ async function boot(files,{render=true,diskImage=null,diskImageB=null,hardDiskImage=null,isoImage=null,geometryBytes,machineState=null,transferMedia=false,debugProgram=null,debugCheckpoint=null,debugPoints=null,debugAddress=null}={}){
+  if(closed)throw abortError();if(booting)throw Error('DOS session already booted.');
+  if(!debugProgram&&(debugCheckpoint!==null||debugPoints!==null||debugAddress!==null))throw Error('Debug options require a debug program.');
+  const word=value=>Number.isInteger(value)&&value>=0&&value<=0xffff;
+  if(debugCheckpoint!==null&&(!(debugCheckpoint instanceof Uint32Array)||debugCheckpoint.length!==8))throw Error('A DOS debug checkpoint must be 8 32-bit words.');
+  if(debugPoints!==null&&(!Array.isArray(debugPoints)||debugPoints.length>32||!debugPoints.every(word)))throw Error('Invalid DOS breakpoints.');
+  if(debugAddress!==null&&(!word(debugAddress)||debugAddress>0xfff0))throw Error('Invalid DOS debug address.');
+  // Private copies: the posted message must not alias the caller's checkpoint or point list.
+  if(debugCheckpoint)debugCheckpoint=debugCheckpoint.slice();if(debugPoints)debugPoints=debugPoints.slice();
+  booting=true;debugSession=!!debugProgram;
+  const selected=debugProgram?{...ASSETS,wasm:['v86/attic-dos-debug.wasm.gz','5518e54b08f394992a520f39b482aa2f758290a3081c030c758cd9d470ed829a']}:ASSETS;
   let assets=Object.fromEntries(await Promise.all(Object.entries({...selected,...(isoImage?CD_ASSETS:{})}).map(async([key,[path,hash]])=>{const bytes=await fetchAsset(path,controller.signal);if(closed)throw abortError();if(await sha256(bytes)!==hash)throw Error('Integrity check failed for '+path+'.');return[key,bytes.slice()];})));
   if(debugProgram){
    if(!globalThis.DecompressionStream)throw Error('DOS debugging requires browser gzip decompression.');
    const stream=new Blob([assets.wasm]).stream().pipeThrough(new DecompressionStream('gzip'));
    const binary=new Uint8Array(await new Response(stream).arrayBuffer());
-   if(await sha256(binary)!=='b2261c76afa0296d2c7c10aa72b4edc78b366e73026130aed119ee5158d2da7c')throw Error('DOS debugger integrity check failed.');
+   if(await sha256(binary)!=='26e783d1d5ce22e0da061828a92b35424564e667b5022ef568e20f02b37cce9f')throw Error('DOS debugger integrity check failed.');
    assets.wasm=binary;delete assets.fallback;
   }
   if(closed)throw abortError();
@@ -33,13 +41,13 @@ export function createDosSession({createWorker=(url)=>new Worker(url,{type:'modu
   return new Promise((resolve,reject)=>{rejectBoot=reject;try{worker=createWorker(workerUrl);worker.onerror=e=>{e.preventDefault?.();fail(Error(e.message||'DOS worker failed.'));};worker.onmessageerror=()=>fail(Error('DOS worker sent an unreadable message.'));worker.onmessage=({data})=>{if(closed)return;try{switch(data.type){case 'ready':rejectBoot=null;resolve();break;case 'frame':try{onFrame(data);}finally{send({type:'frame-ack'});}break;case 'text':onText(data.text);break;case 'debug':if(debugBoot)onDebug(data);break;case 'speaker':try{onSpeaker(data);}finally{send({type:'speaker-ack'});}break;case 'error':fail(Error(data.message));break;case 'response':{const item=pending.get(data.id);if(item){pending.delete(data.id);clearTimeout(item.timer);data.error?item.reject(Error(data.error)):item.resolve(data.result);}break;}}}catch(e){fail(e);}};// The adapter may surrender its private validated copies. Direct session
    // callers keep clone-by-default semantics and retain their input buffers.
    const transfer=transferMedia?[...new Set([diskImage,diskImageB,hardDiskImage,isoImage,...Object.values(machineState||{})].filter(value=>value instanceof Uint8Array).map(value=>value.buffer))]:[];
-   worker.postMessage({type:'boot',files,assets,render,diskImage,diskImageB,hardDiskImage,isoImage,geometryBytes,machineState,debugProgram},transfer);
+   worker.postMessage({type:'boot',files,assets,render,diskImage,diskImageB,hardDiskImage,isoImage,geometryBytes,machineState,debugProgram,debugCheckpoint,debugPoints,debugAddress},transfer);
    // postMessage has synchronously cloned/transferred the payload. The persistent message
    // handler shares this boot closure; do not retain its media/state copies.
-   files=assets=diskImage=diskImageB=hardDiskImage=isoImage=machineState=debugProgram=null;
+   files=assets=diskImage=diskImageB=hardDiskImage=isoImage=machineState=debugProgram=debugCheckpoint=debugPoints=null;
   }catch(e){fail(e);}});
  }
  function send(data){if(!closed&&worker)worker.postMessage(data);}
  function request(type,data={}){if(closed||!worker)return Promise.reject(abortError());const id=++nextId;return new Promise((resolve,reject)=>{const timer=setTimeout(()=>{pending.delete(id);reject(Error('DOS worker request timed out. The current guest disk has not been discarded.'));},requestTimeoutMs);pending.set(id,{resolve,reject,timer});try{send({type,id,...data});}catch(error){pending.delete(id);clearTimeout(timer);reject(error);}});}
- return{boot,terminate,key:codes=>send({type:'key',codes}),pause:paused=>send({type:'pause',paused}),mouse:data=>send({type:'mouse',...data}),reset:()=>request('reset'),saveState:()=>request('save-state'),files:()=>request('files'),read:(name,max)=>request('read',{name,max}),debugCommand:mode=>request('debug-command',{mode}),debugPoints:points=>request('debug-breakpoints',{points}),debugInspect:address=>request('debug-inspect',{address}),exportDisk:(drive='a')=>request('export-disk',{drive})};
+ return{boot,terminate,key:codes=>send({type:'key',codes}),pause:paused=>send({type:'pause',paused}),mouse:data=>send({type:'mouse',...data}),reset:()=>request('reset'),saveState:()=>request('save-state'),saveDebugState:()=>debugSession?request('save-debug-state'):Promise.reject(Error('Private debug state needs a debug session.')),files:()=>request('files'),read:(name,max)=>request('read',{name,max}),debugCommand:mode=>request('debug-command',{mode}),debugPoints:points=>request('debug-breakpoints',{points}),debugInspect:address=>request('debug-inspect',{address}),exportDisk:(drive='a')=>request('export-disk',{drive})};
 }
