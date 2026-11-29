@@ -222,7 +222,7 @@ const ideDebug=bindIdeDebug({document,context:debugContext,
   onInspector:()=>consoleInspector.render()});
 // Spectrum, C64 and Game Boy source debugging expose advanced stepping and watches only when the
 // runtime reports it. Other machines never claim these capabilities here.
-const CAPABILITY_GATED_DEBUG=['spectrum','c64','gameboy'];
+const CAPABILITY_GATED_DEBUG=['spectrum','c64','gameboy','atari2600'];
 const debugCapability=(machine,status,key)=>CAPABILITY_GATED_DEBUG.includes(machine)&&status?.[key]===true;
 const debugBaseAddress=machine=>machine==='spectrum'?0x4000:machine==='gameboy'?0xc000:machine==='atari'?0x4000:['atari2600','c64'].includes(machine)?0x80:0;
 function debugContext(){
@@ -878,7 +878,7 @@ async function startSession(preferNative=false, bootFirmware=false, c64State=nul
       onStatus(status){
         if(epoch!==runtimeEpoch || (launchPending&&!launchCurrent()))return;
         if(status.state!=='running')nativeTaps.cancelAll();
-        if(['nes',...CAPABILITY_GATED_DEBUG].includes(id)&&['breakpoint','watchpoint'].includes(status.debug?.reason)&&status.state==='paused'&&keyboard)releaseKeyboard();
+        if(['nes',...CAPABILITY_GATED_DEBUG].includes(id)&&['breakpoint','watchpoint','watch'].includes(status.debug?.reason)&&status.state==='paused'&&keyboard)releaseKeyboard();
         // Runtimes publish frame counters at 50–60 Hz, but no workbench control
         // displays them. Rebuilding all controls and source/dependency identity
         // on every video frame adds work on the same thread as typing and 3D.

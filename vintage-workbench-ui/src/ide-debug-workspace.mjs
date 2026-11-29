@@ -195,7 +195,7 @@ export function bindIdeDebug({document:doc,context,getFileId,getFile,follow,buil
   }
   // NES keeps its existing panel dispatch. ZX Spectrum, C64 and Game Boy are enabled
   // only when the runtime reports the capability (typed context field, or runtime.status).
-  const CAPABILITY_GATED=new Set(['spectrum','c64','gameboy']);
+  const CAPABILITY_GATED=new Set(['spectrum','c64','gameboy','atari2600']);
   const gated=c=>CAPABILITY_GATED.has(prefix(c));
   const capable=(c,key)=>gated(c)&&!!(c[key]??c.runtime?.status?.[key]);
   const advanced=c=>prefix(c)==='nes'||capable(c,'debugAdvancedSupported');

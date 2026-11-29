@@ -7,6 +7,9 @@ import {ATARI2600_WIDTH, ATARI2600_HEIGHT, atari2600CartridgeInfo} from './atari
 const FETCH = 1, EXECUTE = 2;
 const FRAME_CLOCK_CAP = 300 * 228;
 const STEP_CLOCK_CAP = 3 * 228;
+// Step Over/Out stop at the next fetch boundary after this many color clocks (three frame batches).
+const RUN_CLOCK_CAP = 3 * FRAME_CLOCK_CAP;
+const WATCH_LIMIT = 8, FRAME_LIMIT = 64, JSR = 0x20, RTS = 0x60;
 
 // One game frame is about 524 samples; a 3-frame batch plus one partial buffer fits well below this.
 const MAX_AUDIO_SAMPLES = 4096, MAX_PCM_BUFFER = 2048;
@@ -22,6 +25,12 @@ export function createAtari2600Core(program, options, {audio = false} = {}) {
   const bytes = program.slice();
   let disposed = false, frames = 0, generation = 0, scanlines = 0, clocks = 0;
   let paused = false, resumeAddress = null;
+  // Debug-only state. Watches are read-only byte comparisons at fetch boundaries. Call tracking is a shadow
+  // of real JSR/RTS retirements, proven against the 6507 stack bytes. It is dropped whenever continuity is unknown.
+  let totalClocks = 0, observed = false, lost = false, pending = null;
+  let watchAddrs = [], watchBase = [];
+  /** @type {{sp: number, ret: number}[]} */
+  const callFrames = [];
   // Audio is accepted only from ticks inside frame(); any other tick makes the partly filled buffer stale.
   let capturing = false, stale = false, audioCount = 0;
   /** @type {Set<number>} */
@@ -73,6 +82,7 @@ export function createAtari2600Core(program, options, {audio = false} = {}) {
     const before = generation;
     if (audio && !capturing) stale = true;
     board.tick(1);
+    observed = false; totalClocks++;
     clocks++;
     if (generation !== before || clocks === FRAME_CLOCK_CAP) {
       if (generation === before) pixels.fill(0xff000000);
@@ -85,6 +95,84 @@ export function createAtari2600Core(program, options, {audio = false} = {}) {
   function snapshot() {
     const {p, a, x, y, s, flags} = cpu.state;
     return {pc:p, a, x, y, sp:s, flags, halted:cpu.isHalt(), atInstruction:atFetch()};
+  }
+  function dropTracking() { callFrames.length = 0; pending = null; observed = false; lost = false; }
+  function loseFrames() { callFrames.length = 0; lost = true; }
+  // Stack slot s lives at $0100+s. The 6507 decodes only A7 and A9 for RIOT RAM, so slots $80-$FF are the
+  // same bytes as $0080-$00FF. Slots below $80 would hit TIA mirrors and cannot be proven.
+  const stackIsRam = slot => (slot & 0x80) !== 0;
+  function returnPushed(sp0, callPc, spNow) {
+    const lo = (sp0 - 1) & 255;
+    if (spNow !== ((sp0 - 2) & 255) || !stackIsRam(sp0) || !stackIsRam(lo)) return false;
+    return (((bus.peek(sp0) << 8) | bus.peek(lo)) & 0x1fff) === ((callPc + 2) & 0x1fff);
+  }
+  /** Idempotent per fetch boundary. Classifies the instruction that just retired, then records the next one. */
+  function observe() {
+    if (observed) return;
+    observed = true;
+    const prev = pending; pending = null;
+    const {p, s} = cpu.state;
+    if (prev) {
+      if (prev.op === JSR) {
+        if (callFrames.length < FRAME_LIMIT && returnPushed(prev.s, prev.pc, s)) callFrames.push({sp: prev.s, ret: (prev.pc + 3) & 0x1fff});
+        else loseFrames();
+      } else if (prev.op < 0) loseFrames();
+      else if (callFrames.length) {
+        const top = callFrames[callFrames.length - 1], depth = (top.sp - s) & 255;
+        if (prev.op === RTS) {
+          if (s === top.sp && (p & 0x1fff) === top.ret) callFrames.pop(); else loseFrames();
+        } else if (depth < 2 || depth >= 0x80) loseFrames();
+      }
+    }
+    // A WSYNC halt at a real fetch only delays this instruction. Keep its opcode so JSR/RTS classify after release.
+    pending = {op: p & 0x1000 ? bus.peek(p) : -1, pc: p, s};
+  }
+  function readWatchBaseline() { watchBase = watchAddrs.map(address => bus.peek(address)); }
+  /** Value comparison against the last reported baseline. Same-value writes never differ. Updates the baseline. */
+  function watchChanges() {
+    let out = null;
+    for (let i = 0; i < watchAddrs.length; i++) {
+      const after = bus.peek(watchAddrs[i]);
+      if (after !== watchBase[i]) { (out ??= []).push({address: watchAddrs[i], before: watchBase[i], after}); watchBase[i] = after; }
+    }
+    return out;
+  }
+  function needBoundary() { if (!paused || !atFetch()) throw new Error('Pause at an instruction boundary before stepping.'); }
+  /** Runs one started-at-fetch instruction to its next fetch boundary. False if it did not retire. */
+  function retireInstruction() {
+    const initial = cpu.state.p;
+    let executed = false;
+    for (let n=0; n<STEP_CLOCK_CAP; n++) {
+      tick();
+      if (cpu.executionState === EXECUTE) executed = true;
+      else if (atFetch() && executed) return true;
+      else if (atFetch() && cpu.state.p !== initial) return false; // An unsupported opcode did not retire.
+    }
+    return false;
+  }
+  function stepOnce() {
+    observe();
+    const ok = retireInstruction();
+    let changes = null;
+    if (atFetch()) { observe(); changes = watchChanges(); }
+    return {...snapshot(), reason: ok ? 'step' : 'unavailable', ...(changes ? {watches: changes} : {})};
+  }
+  function report(reason, changes, detail) {
+    return {...snapshot(), reason, depth: callFrames.length, ...(detail ? {detail} : {}), ...(changes ? {watches: changes} : {})};
+  }
+  /** Runs whole instructions until the tracked call depth is at most target. Watches outrank lost-frame failure. */
+  function runToDepth(target) {
+    const start = totalClocks;
+    for (;;) {
+      if (!retireInstruction()) return report('unavailable', atFetch() ? watchChanges() : null, 'not-retired');
+      observe();
+      const changes = watchChanges(), pc = cpu.state.p;
+      if (!lost && callFrames.length <= target) return report('step', changes);
+      if (changes) return report('watch', changes);
+      if (points.has(pc) && resumeAddress !== pc) { resumeAddress = pc; return report('breakpoint', null); }
+      if (lost) return report('unavailable', null, 'frame-lost');
+      if (totalClocks - start >= RUN_CLOCK_CAP) return report('limit', null);
+    }
   }
   const playStateSupported = typeof board.canCaptureCheckpoint === 'function' && typeof board.captureCheckpoint === 'function' &&
     typeof board.restoreCheckpoint === 'function' && typeof cartridge.saveBankState === 'function' &&
@@ -129,6 +217,7 @@ export function createAtari2600Core(program, options, {audio = false} = {}) {
       pixels.set(latest.pixels);
       ({generation, clocks, frames, scanlines, paused, resumeAddress} = latest);
       stale = audio; capturing = false; audioCount = 0; // Any partial PCM buffer predates the restore.
+      dropTracking(); readWatchBaseline(); // Old call frames and watch values belong to the replaced timeline.
       return result();
     },
     audioSupported: audio,
@@ -141,11 +230,18 @@ export function createAtari2600Core(program, options, {audio = false} = {}) {
       if (!Number.isInteger(count) || count < 1 || count > 3) throw new Error('Atari 2600 frame batch must be between 1 and 3.');
       const until = frames + count;
       capturing = audio && wantAudio === true; audioCount = 0;
+      const watching = debugSupported && (points.size > 0 || watchAddrs.length > 0);
+      if (debugSupported && !watching && !paused) dropTracking(); // Unobserved instructions would break call tracking.
       try {
         while (!paused && frames < until) {
-          if (points.size && atFetch() && !cpu.isHalt() && resumeAddress !== cpu.state.p && points.has(cpu.state.p)) {
-            paused = true; resumeAddress = cpu.state.p; stale = audio;
-            return {...result(), debug:{...snapshot(), reason:'breakpoint'}};
+          if (watching && atFetch() && !cpu.isHalt()) {
+            observe();
+            const changes = watchChanges(), pc = cpu.state.p;
+            const hit = points.size > 0 && resumeAddress !== pc && points.has(pc);
+            if (hit || changes) {
+              paused = true; if (hit) resumeAddress = pc; stale = audio;
+              return {...result(), debug:{...snapshot(), reason: hit ? 'breakpoint' : 'watch', ...(changes ? {watches: changes} : {})}};
+            }
           }
           tick();
         }
@@ -164,27 +260,47 @@ export function createAtari2600Core(program, options, {audio = false} = {}) {
       requireDebug();
       for (let n=0; !atFetch() && n<STEP_CLOCK_CAP; n++) tick();
       paused = true;
-      return {...snapshot(), reason:atFetch() ? 'pause' : 'unavailable'};
+      const changes = atFetch() && watchAddrs.length ? watchChanges() : null;
+      return {...snapshot(), reason:atFetch() ? 'pause' : 'unavailable', ...(changes ? {watches: changes} : {})};
     },
     resumeDebug() { requireDebug(); paused = false; stale = audio; },
     stepDebug() {
+      requireDebug(); needBoundary();
+      return stepOnce();
+    },
+    /** Up to eight read-only watches on $0080-$00FF. [] clears. Baseline is read now. */
+    setDebugWatches(addresses) {
       requireDebug();
-      if (!paused || !atFetch()) throw new Error('Pause at an instruction boundary before stepping.');
-      const initial = cpu.state.p;
-      let executed = false;
-      for (let n=0; n<STEP_CLOCK_CAP; n++) {
-        tick();
-        if (cpu.executionState === EXECUTE) executed = true;
-        else if (atFetch() && executed) return {...snapshot(), reason:'step'};
-        else if (atFetch() && cpu.state.p !== initial) break; // An unsupported opcode did not retire.
-      }
-      return {...snapshot(), reason:'unavailable'};
+      if (!Array.isArray(addresses) || addresses.length > WATCH_LIMIT || new Set(addresses).size !== addresses.length ||
+          addresses.some(address => !Number.isInteger(address) || address < 0x80 || address > 0xff)) throw new RangeError('Use up to 8 distinct RIOT RAM addresses from $80 to $FF.');
+      watchAddrs = addresses.slice();
+      readWatchBaseline();
+      return {watches: watchAddrs.map((address, i) => ({address, value: watchBase[i]}))};
+    },
+    /** Steps one instruction. A JSR runs to its matching RTS (same stack pointer and return address). */
+    stepOverDebug() {
+      requireDebug(); needBoundary();
+      observe(); lost = false;
+      const pc = cpu.state.p;
+      if (!(pc & 0x1000) || bus.peek(pc) !== JSR) return stepOnce();
+      const sp = cpu.state.s;
+      if (!stackIsRam(sp) || !stackIsRam((sp - 1) & 255)) return report('unavailable', null, 'stack-not-ram');
+      if (callFrames.length >= FRAME_LIMIT) return report('unavailable', null, 'frame-limit');
+      return runToDepth(callFrames.length);
+    },
+    /** Runs until the innermost tracked frame returns. Fails closed when no frame was observed entering. */
+    stepOutDebug() {
+      requireDebug(); needBoundary();
+      observe(); lost = false;
+      if (!callFrames.length) return report('unavailable', null, 'no-tracked-frame');
+      return runToDepth(callFrames.length - 1);
     },
     inspectDebug(address) {
       requireDebug();
       if (!paused || !Number.isInteger(address) || address < 0x80 || address > 0xf0) throw new RangeError('Pause and choose an internal RAM address from $80 to $F0.');
       const cpuState=snapshot(),pc=cpuState.pc;
-      return {...cpuState,address,bytes:Uint8Array.from({length:16},(_,i)=>bus.peek(address+i)),
+      return {...cpuState,address,depth:callFrames.length,canStepOut:callFrames.length>0&&!lost,
+        watchValues:watchAddrs.map((a,i)=>({address:a,value:bus.peek(a)})),bytes:Uint8Array.from({length:16},(_,i)=>bus.peek(address+i)),
         fetchBytes:pc&0x1000?Uint8Array.from({length:Math.min(24,0x1000-(pc&0xfff))},(_,i)=>bus.peek(pc+i)):null};
     },
     key(code, down) {

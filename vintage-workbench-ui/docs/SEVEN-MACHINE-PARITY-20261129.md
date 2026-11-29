@@ -661,3 +661,26 @@ Results below were supplied by the people who ran them and are recorded as repor
 - No all-cartridge claim. Banked WRAM is not covered.
 - The 390 px run is viewport and touch emulation, not a physical phone. No physical device claim.
 - No release, deploy or video is made or implied.
+
+### 5.20 Follow-up verification: Atari 2600 4K advanced stepping and RIOT RAM watches
+
+Results below were supplied by the people who ran them and are recorded as reported. This edit did not rerun them. The earlier statements that Step Over and Step Out exist only for NES, Spectrum, C64 chips and Game Boy, and that Atari 2600 has no watchpoints (gap 6, §1b, §5.4 to §5.8, §5.18, §5.19), are kept as written. §5.20 supersedes them only for the Atari 2600 source debugger, for the scope below.
+
+**Scope.**
+- Unbanked 4K only, as in §1b.
+- Advanced stepping uses bounded tracked returns.
+- Up to eight distinct RIOT RAM value watches, in `$80` to `$FF`.
+
+**Native checks (reported).**
+- Flags held WSYNC at `F022`/`3022`.
+- Step Out retired the remaining subroutine and reached `F00E`, SP `FF`, RAM `$80` = 1.
+- A watch on the canonical `FE` address caught the JSR write of `$0D` through `$01FE`.
+
+**Chrome flat IDE (reported).** Desktop at 1440 px and touch emulation at 390 px. Source lines: Over 7, Into 9, WSYNC-held 10, Out 8. A change to `$80` stopped with line 11 highlighted.
+
+**Tests.** 53 focused tests passed, including the existing 4K exact checkpoint and the banked game regression.
+
+**Limits.**
+- No new banked debugger. The debugger stays limited to unbanked 4K.
+- The 390 px run is viewport and touch emulation, not a physical phone. No physical device claim.
+- No public release, deploy or video is made or implied.

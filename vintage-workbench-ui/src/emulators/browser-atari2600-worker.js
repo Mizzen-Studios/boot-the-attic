@@ -8,9 +8,23 @@
 // {id, generation, address, token}` restores only the slot whose token matches. 4k
 // replies include a fresh inspectDebug sample for `address`. No PCM is returned.
 // Failures reply `playStateError`; a failed capture also drops the slot.
+//
+// Advanced debugger (4k only, optional). `ready` adds debugOverSupported,
+// debugOutSupported and debugWatchSupported when the core has stepOverDebug,
+// stepOutDebug and setDebugWatches. `debug` modes: pause, step, over, out, inspect
+// and watch. `watch` carries `watches` (up to 8 distinct $80-$FF addresses) and
+// calls the core only when the list differs from the armed one, so the baseline
+// is read again only on a list change. Samples keep the core's depth, canStepOut,
+// watchValues and fetchBytes, and add `watches` (hits) and `detail` when reported.
 import {createAtari2600Core} from './atari2600-core.mjs';
 let core = null;
 let playSlot = null, playToken = 0;
+let armedWatches = [];
+const debugAddress = value => Number.isInteger(value) && value >= 0x80 && value <= 0xf0;
+const watchList = value => Array.isArray(value) && value.length <= 8 && new Set(value).size === value.length &&
+  value.every(address => Number.isInteger(address) && address >= 0x80 && address <= 0xff);
+const extras = stop => ({...(Array.isArray(stop?.watches) && stop.watches.length ? {watches: stop.watches.map(({address, before, after}) => ({address, before, after}))} : {}),
+  ...(typeof stop?.detail === 'string' ? {detail: stop.detail} : {})});
 function playState(message, restore) {
   const base = {id: message.id, generation: message.generation};
   try {
@@ -39,9 +53,12 @@ self.onmessage = event => {
   try {
     if (!message || typeof message !== 'object') throw new Error('Invalid Atari 2600 worker message.');
     if (message.type === 'load') {
-      core?.dispose(); core = null; playSlot = null;
+      core?.dispose(); core = null; playSlot = null; armedWatches = [];
       core = createAtari2600Core(message.program, {board:message.board}, {audio:message.audio === true});
-      self.postMessage({type: 'ready', debugSupported: core.debugSupported, ...(core.playStateSupported !== undefined ? {playStateSupported: core.playStateSupported === true} : {}), ...(core.audioSupported ? {audioSupported:true, audioSampleRate:core.audioSampleRate} : {})});
+      const advanced = core.debugSupported === true;
+      self.postMessage({type: 'ready', debugSupported: core.debugSupported,
+        ...(advanced ? {debugOverSupported: typeof core.stepOverDebug === 'function', debugOutSupported: typeof core.stepOutDebug === 'function',
+          debugWatchSupported: typeof core.setDebugWatches === 'function'} : {}), ...(core.playStateSupported !== undefined ? {playStateSupported: core.playStateSupported === true} : {}), ...(core.audioSupported ? {audioSupported:true, audioSampleRate:core.audioSampleRate} : {})});
     } else if (message.type === 'capturePlayState' || message.type === 'restorePlayState') {
       playState(message, message.type === 'restorePlayState');
     } else if (message.type === 'frame') {
@@ -49,7 +66,7 @@ self.onmessage = event => {
       if (core.debugSupported) core.setDebugBreakpoints(message.breakpoints || []);
       const before = core.frames;
       const result = core.frame(message.count, {audio: message.audio === true});
-      const debug = result.debug && {...core.inspectDebug(message.address ?? 0x80), reason:result.debug.reason};
+      const debug = result.debug && {...core.inspectDebug(message.address ?? 0x80), reason:result.debug.reason, ...extras(result.debug)};
       const rgba = !debug || result.frames > before ? result.rgba : null;
       // Fresh audio only from completed game frames; never with a debugger stop.
       const audio = !debug && result.audio ? result.audio.samples : undefined;
@@ -60,10 +77,19 @@ self.onmessage = event => {
       core.resumeDebug();
     } else if (message.type === 'debug') {
       if (!core) throw new Error('Atari 2600 cartridge has not been loaded.');
+      const mode=message.mode;
+      if (!['pause','step','over','out','inspect','watch'].includes(mode)) throw new Error('Unknown Atari 2600 debug command.');
+      if (!debugAddress(message.address)) throw new Error('Invalid Atari 2600 debug address.');
+      if ((mode==='over' && typeof core.stepOverDebug!=='function') || (mode==='out' && typeof core.stepOutDebug!=='function') ||
+          (mode==='watch' && typeof core.setDebugWatches!=='function')) throw new Error('This Atari 2600 core does not support that debug command.');
       const before=core.frames;
-      const stop=message.mode==='pause'?core.pauseDebug():message.mode==='step'?core.stepDebug():null;
-      if (!stop && message.mode!=='inspect') throw new Error('Unknown Atari 2600 debug command.');
-      const sample={...core.inspectDebug(message.address),reason:stop?.reason || 'inspect'};
+      if (mode==='watch') {
+        if (!watchList(message.watches)) throw new Error('Use up to 8 distinct RIOT RAM addresses from $80 to $FF.');
+        const same=message.watches.length===armedWatches.length && message.watches.every((address,i)=>address===armedWatches[i]);
+        if (!same) { core.setDebugWatches(message.watches); armedWatches=message.watches.slice(); }
+      }
+      const stop=mode==='pause'?core.pauseDebug():mode==='step'?core.stepDebug():mode==='over'?core.stepOverDebug():mode==='out'?core.stepOutDebug():null;
+      const sample={...core.inspectDebug(message.address),reason:stop?.reason || 'inspect',...extras(stop)};
       const rgba=core.frames!==before ? core.currentFrame().rgba : null;
       self.postMessage({type:'debug',id:message.id,frames:core.frames,debug:sample,rgba},rgba?[rgba.buffer]:[]);
     } else if (message.type === 'key') {
@@ -73,7 +99,7 @@ self.onmessage = event => {
       core?.releaseKeys();
     } else throw new Error('Unknown Atari 2600 worker command.');
   } catch (error) {
-    core?.dispose(); core = null; playSlot = null;
+    core?.dispose(); core = null; playSlot = null; armedWatches = [];
     self.postMessage({type: 'error', error: String(error.message || error).slice(0, 1000)});
   }
 };

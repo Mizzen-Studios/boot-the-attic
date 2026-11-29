@@ -33,12 +33,35 @@ export {validateAtari2600ROM} from './atari2600-format.mjs';
 const word = value => Number.isInteger(value) && value >= 0 && value <= 0xffff;
 const byte = value => Number.isInteger(value) && value >= 0 && value <= 0xff;
 const ramAddress = value => byte(value) && value >= 0x80 && value <= 0xf0;
-function validateDebugSample(sample, address, reasons) {
+const watchAddress = value => byte(value) && value >= 0x80;
+const validWatchList = list => Array.isArray(list) && list.length <= 8 && new Set(list).size === list.length && list.every(watchAddress);
+const sameList = (a, b) => a.length === b.length && a.every((value, i) => value === b[i]);
+const STEP_REASONS = ['step', 'watch', 'breakpoint', 'limit', 'unavailable'];
+// Optional advanced fields are checked strictly when present; samples from older cores omit them.
+function validateDebugSample(sample, address, reasons, armed = []) {
   if (!sample || !word(sample.pc) || !['a','x','y','sp','flags'].every(key=>byte(sample[key])) ||
       typeof sample.atInstruction!=='boolean' || typeof sample.halted!=='boolean' ||
       sample.address!==address || !reasons.includes(sample.reason) ||
       !(sample.bytes instanceof Uint8Array) || sample.bytes.length!==16)
     throw new Error('Invalid Atari 2600 debug snapshot.');
+  const bad = () => { throw new Error('Invalid Atari 2600 advanced debug snapshot.'); };
+  if (sample.depth !== undefined && !(Number.isInteger(sample.depth) && sample.depth >= 0 && sample.depth <= 64)) bad();
+  if (sample.canStepOut !== undefined && (typeof sample.canStepOut !== 'boolean' || (sample.canStepOut && !(sample.depth > 0)))) bad();
+  if (sample.fetchBytes !== undefined && sample.fetchBytes !== null && (!(sample.fetchBytes instanceof Uint8Array) || sample.fetchBytes.length < 1 || sample.fetchBytes.length > 24)) bad();
+  if (sample.watchValues !== undefined && (!Array.isArray(sample.watchValues) || sample.watchValues.length !== armed.length ||
+      !sample.watchValues.every((entry, i) => entry && entry.address === armed[i] && byte(entry.value)))) bad();
+  if (sample.watches !== undefined) {
+    const seen = new Set();
+    if (sample.reason === 'inspect' || !Array.isArray(sample.watches) || !sample.watches.length || sample.watches.length > armed.length ||
+        !sample.watches.every(hit => {
+          const index = hit ? armed.indexOf(hit.address) : -1;
+          if (index < 0 || seen.has(hit.address) || !byte(hit.before) || !byte(hit.after) || hit.before === hit.after) return false;
+          seen.add(hit.address);
+          return sample.watchValues === undefined || sample.watchValues[index].value === hit.after;
+        })) bad();
+  }
+  if (sample.reason === 'watch' && sample.watches === undefined) bad();
+  if (sample.detail !== undefined && (sample.reason !== 'unavailable' || typeof sample.detail !== 'string' || !/^[a-z][a-z-]{0,31}$/.test(sample.detail))) bad();
   return sample;
 }
 export function createBrowserAtari2600Adapter({onFrame = () => {}, onStatus = () => {}, onOutput = () => {},
@@ -51,7 +74,7 @@ export function createBrowserAtari2600Adapter({onFrame = () => {}, onStatus = ()
   let status = {state: 'idle', frames: 0, width: WIDTH, height: HEIGHT};
   let generation = 0, resource = null, raf = null, timer = null, lastTime = null, debt = 0;
   let frameId = 0, pendingFrame = null, pendingStart = null;
-  let pendingDebug = null, points = [], debugAddress = 0x80;
+  let pendingDebug = null, points = [], debugAddress = 0x80, watchArmed = [];
   let audioIntent = 0, audioEnabled = false;
   const held = new Set();
   const PLAY_TIMEOUT_MS = 5000;
@@ -89,8 +112,10 @@ export function createBrowserAtari2600Adapter({onFrame = () => {}, onStatus = ()
     audioIntent++; audioEnabled = false; delete status.muted; delete status.audioSupported;
     if (raf !== null) cancelFrame(raf);
     raf = null; lastTime = null; debt = 0; pendingFrame = null;
-    cancelWatchdog(); held.clear(); pendingDebug = null; points = []; debugAddress = 0x80;
+    cancelWatchdog(); held.clear(); pendingDebug = null; points = []; debugAddress = 0x80; watchArmed = [];
     delete status.debug; delete status.debugSupported; delete status.debugBusy;
+    delete status.debugOverSupported; delete status.debugOutSupported; delete status.debugWatchSupported;
+    delete status.debugAdvancedSupported; delete status.debugWatchesSupported;
     const old = resource; resource = null;
     if (old) {
       old.worker.onmessage = old.worker.onerror = old.worker.onmessageerror = null;
@@ -130,11 +155,11 @@ export function createBrowserAtari2600Adapter({onFrame = () => {}, onStatus = ()
       resource.worker.postMessage({type:'frame', id:pendingFrame.id, count, breakpoints:points, address:debugAddress, ...(pendingFrame.wantAudio ? {audio:true} : {})});
     } catch (error) { if (token === generation) fail(error); }
   }
-  function sendDebug(mode, address=debugAddress) {
+  function sendDebug(mode, address=debugAddress, watches) {
     if (!resource || pendingFrame || pendingDebug || pendingPlay?.posted || status.state !== 'paused' || !status.debugSupported) return false;
     const token=generation;
     try {
-      pendingDebug={id:++frameId,mode,address}; status.debugBusy=true;
+      pendingDebug={id:++frameId,mode,address,...(watches?{watches}:{})}; status.debugBusy=true;
       armWatchdog(token,2000,'Atari 2600 debugger timed out; the runtime worker was stopped.');
       resource.worker.postMessage({type:'debug',...pendingDebug});
       if (token===generation) { if (status.playStateSupported !== undefined) status.playStateBusy = status.playStateSupported === true; safe(onStatus,{...status}); }
@@ -216,6 +241,12 @@ export function createBrowserAtari2600Adapter({onFrame = () => {}, onStatus = ()
           if (message?.type === 'ready') {
             if (status.state !== 'loading' || !pendingStart) throw new Error('Unexpected Atari 2600 worker startup message.');
             status.debugSupported=cartridge.board==='4k' && message.debugSupported===true;
+            for (const flag of ['debugOverSupported','debugOutSupported','debugWatchSupported']) {
+              if (message[flag] !== undefined && typeof message[flag] !== 'boolean') throw new Error(`Invalid Atari 2600 ${flag} flag.`);
+              if (status.debugSupported && message[flag] === true) status[flag] = true;
+            }
+            if (status.debugOverSupported === true && status.debugOutSupported === true) status.debugAdvancedSupported = true;
+            if (status.debugWatchSupported === true) status.debugWatchesSupported = true;
             if (message.playStateSupported !== undefined) {
               if (typeof message.playStateSupported !== 'boolean') throw new Error('Invalid Atari 2600 play state support flag.');
               status.playStateSupported = message.playStateSupported && (cartridge.board !== '4k' || status.debugSupported);
@@ -239,7 +270,7 @@ export function createBrowserAtari2600Adapter({onFrame = () => {}, onStatus = ()
             if (message.audio !== undefined && (!pendingFrame.wantAudio || stopped || !(message.audio instanceof Float32Array) || message.audio.length > 4096 ||
                 message.sampleRate !== resource.audioRate || message.audio.some(value => !Number.isFinite(value) || Math.abs(value) > 1)))
               throw new Error('Invalid Atari 2600 audio frame.');
-            const sample=stopped?validateDebugSample(message.debug,pendingFrame.address,['breakpoint']):null;
+            const sample=stopped?validateDebugSample(message.debug,pendingFrame.address,['breakpoint','watch'],watchArmed):null;
             const completed=pendingFrame;
             cancelWatchdog();pendingFrame=null;status.frames=message.frames;
             if (sample) {
@@ -264,13 +295,14 @@ export function createBrowserAtari2600Adapter({onFrame = () => {}, onStatus = ()
             if(status.state==='paused')pumpPlay();
           } else if(message?.type==='debug') {
             if(!pendingDebug || message.id!==pendingDebug.id || status.state!=='paused')throw new Error('Unexpected Atari 2600 debug response.');
-            const {mode,address}=pendingDebug;
-            const reasons=mode==='inspect'?['inspect']:[mode,'unavailable'];
-            const sample=validateDebugSample(message.debug,address,reasons);
+            const {mode,address,watches}=pendingDebug;
+            const reasons=mode==='inspect'||mode==='watch'?['inspect']:mode==='over'||mode==='out'?STEP_REASONS:[mode,'unavailable'];
+            const sample=validateDebugSample(message.debug,address,reasons,watches||watchArmed);
             const advanced=message.frames-status.frames;
-            if(!Number.isSafeInteger(message.frames)||advanced<0||advanced>(mode==='inspect'?0:1))
+            if(!Number.isSafeInteger(message.frames)||advanced<0||advanced>(mode==='inspect'||mode==='watch'?0:mode==='over'||mode==='out'?4:1))
               throw new Error('Invalid Atari 2600 debug frame count.');
             cancelWatchdog();pendingDebug=null;status.frames=message.frames;status.debug=sample;status.debugBusy=false;
+            if(watches)watchArmed=watches;
             if(advanced||message.rgba)paint(message.rgba);
             if(token===generation&&resource)update('paused');
             pumpPlay();
@@ -290,7 +322,7 @@ export function createBrowserAtari2600Adapter({onFrame = () => {}, onStatus = ()
                 !Number.isSafeInteger(message.frames) || message.frames < 0 || !Number.isInteger(message.scanlines) || message.scanlines < 0 || message.scanlines > 1024 ||
                 !(message.rgba instanceof Uint8ClampedArray) || message.rgba.length !== WIDTH * HEIGHT * 4)
               throw new Error('Invalid Atari 2600 play state response.');
-            const sample = status.debugSupported ? validateDebugSample(message.debug, op.address, ['inspect']) : null;
+            const sample = status.debugSupported ? validateDebugSample(message.debug, op.address, ['inspect'], watchArmed) : null;
             if (!status.debugSupported && message.debug !== undefined) throw new Error('Unexpected Atari 2600 play state debug sample.');
             let record = op.record;
             if (op.kind === 'capture') {
@@ -368,9 +400,18 @@ export function createBrowserAtari2600Adapter({onFrame = () => {}, onStatus = ()
           !Array.isArray(addresses) || addresses.length>32 || addresses.some(address=>!word(address)||!(address&0x1000))) return false;
       points=[...new Set(addresses)]; return true;
     },
+    setDebugWatches(addresses) {
+      if (!status.debugWatchSupported || !resource || status.state !== 'paused' || pendingPlay || pendingFrame || pendingDebug ||
+          !status.debug || status.debugBusy || !status.debug.atInstruction || !validWatchList(addresses)) return false;
+      // An identical list keeps the existing baseline; only a changed list rebaselines.
+      if (sameList(addresses, watchArmed)) return true;
+      return sendDebug('watch', debugAddress, addresses.slice());
+    },
     debugCommand(mode,address=0x80) {
-      if (!['step','inspect'].includes(mode) || !ramAddress(address) || pendingPlay ||
-          !status.debug || (mode==='step'&&!status.debug.atInstruction))return false;
+      if (!['step','over','out','inspect'].includes(mode) || !ramAddress(address) || pendingPlay ||
+          !status.debug || (mode!=='inspect'&&!status.debug.atInstruction) ||
+          (mode==='over'&&status.debugOverSupported!==true) ||
+          (mode==='out'&&(status.debugOutSupported!==true||status.debug.canStepOut!==true)))return false;
       if (!sendDebug(mode,address))return false;
       debugAddress=address;return true;
     },
