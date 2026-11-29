@@ -16,7 +16,7 @@ import {compileAtari2600InWorker as atari2600} from '../src/compilers/atari2600-
 import {compileAtari800InWorker as atari} from '../src/compilers/atari800-compiler-core.mjs';
 import {compileSpectrumInWorker as spectrum} from '../src/compilers/spectrum-compiler-core.mjs';
 import {createBrowserDosAdapter} from '../src/emulators/browser-dos.js';
-import {createBrowserNasmCompiler} from '../src/compilers/browser-nasm.js';
+import {createBrowserNasmCompiler} from './fixtures/legacy-dos-nasm.mjs';
 import {createAtari800Machine} from '../src/emulators/atari800-machine.mjs';
 import {createBrowserGameBoyAdapter} from '../src/emulators/browser-gameboy.js';
 const read=path=>readFile(new URL(path,import.meta.url)),sha=value=>createHash('sha256').update(value).digest('hex');
@@ -39,7 +39,7 @@ for(const lesson of LEARNING_LESSONS.filter(item=>item.machineId!=='dos'))test(l
 test('DOS lesson: genuine NASM/v86 compiles original and edited banner',{timeout:180000},async()=>{
  const threads=[];
  const createWorker=script=>{const thread=new Worker(new URL('./fixtures/v86-node-worker.mjs',import.meta.url),{workerData:{script:String(script)}});threads.push(thread);const wrapper={postMessage:(...args)=>thread.postMessage(...args),terminate:()=>thread.terminate()};thread.on('message',data=>wrapper.onmessage?.({data}));thread.on('error',error=>wrapper.onerror?.(error));return wrapper;};
- const compiler=createBrowserNasmCompiler({createWorker,fetchAsset:async name=>new Uint8Array(await read('../src/vendor/'+name)),fetchFile:async name=>new Uint8Array(await read('../src/vendor/nasm/'+name))});
+ const compiler=createBrowserNasmCompiler({createWorker,fetchAsset:async name=>new Uint8Array(await read('../src/vendor/'+name)),fetchFile:async name=>new Uint8Array(await read('./fixtures/private-legacy-nasm/'+name))});
  try{const lesson=LEARNING_LESSONS.find(item=>item.machineId==='dos'),sample=(await read('../src/programs/dos/KEYPROOF.asm')).toString('utf8'),source=lessonVariant(lesson,sample),a=await compiler.compile(sample),b=await compiler.compile(source);assert.notEqual(a.binarySha256,b.binarySha256);assert.ok(Buffer.from(b.program).includes(Buffer.from('MY FIRST / BROWSER-BUILT DOS')));let stdout='',frameCount=0;const adapter=createBrowserDosAdapter({createWorker,fetchAsset:async name=>new Uint8Array(await read('../src/vendor/'+name)),onOutput:text=>{stdout+=text;},onFrame:()=>frameCount++,createCanvas:()=>({getContext:()=>({createImageData:(width,height)=>({data:new Uint8ClampedArray(width*height*4)}),putImageData(){}})})});
   const wait=ms=>new Promise(resolve=>setTimeout(resolve,ms));
   try{await adapter.start({program:b.program});for(let n=0;n<500&&!stdout.includes('MY FIRST / BROWSER-BUILT DOS');n++)await wait(20);assert.ok(stdout.includes('MY FIRST / BROWSER-BUILT DOS'));adapter.key('ShiftLeft',true);adapter.key('KeyA',true);await wait(40);adapter.key('KeyA',false);adapter.key('ShiftLeft',false);for(let n=0;n<500&&!stdout.includes('0x41');n++)await wait(20);assert.ok(stdout.includes('0x41'),'Shift+A reaches the actual DOS program as ASCII 0x41');assert.ok(frameCount>0);}finally{await adapter.dispose();}

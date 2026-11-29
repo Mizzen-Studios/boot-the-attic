@@ -3,58 +3,21 @@
   "version": "2.16.03",
   "sourceCommit": "b9b8718a0878523d5c45f0ab583261a3ab835ae6",
   "license": "BSD-2-Clause",
-  "binaryDistribution": "https://www.nasm.us/pub/nasm/releasebuilds/2.16.03/dos/nasm-2.16.03-dos.zip",
-  "binaryDistributionSha256": "62fa32cce8014b154fa1ac6559b1cd12cbf6de8bb991e8059d67e1e633829269",
   "sourceArchive": "https://www.nasm.us/pub/nasm/releasebuilds/2.16.03/nasm-2.16.03.tar.xz",
-  "acquisition": "Official upstream downloads via HTTPS; recorded SHA-256 pins, no signed-artifact claim.",
-  "dependency": {
-    "name": "CWSDPMI",
-    "version": "release 7",
-    "origin": "Unmodified executable included in the official NASM DOS distribution",
-    "licenseNotice": "CWSDPMI-LICENSE-AND-DOC.txt",
-    "terms": "GPL or the unchanged-binary redistribution permission in the included notice; users retain the right to source code and binary updates."
+  "sourceArchiveSha256": "1412a1c760bbd05db026b6c0d1657affd6631cd0a63cddb6f73cc6d4aa616148",
+  "acquisition": "Official upstream source download via HTTPS; recorded SHA-256 pin, no signed-artifact claim.",
+  "distribution": "WASI WebAssembly build only. Legacy DOS binaries, DPMI extender, DJGPP files and their notices are preserved outside the served tree.",
+  "execution": "NASM WASI build (nasm-wasi.wasm) runs locally in the browser. Not a native host process.",
+  "wasi": {
+    "output": "nasm-wasi.wasm",
+    "recipe": "rebuild-wasi.sh",
+    "provenance": "WASI-BUILD-PROVENANCE.md",
+    "scope": "One independently exercised rebuild on 2026-11-29. Not rights or release clearance."
   },
-  "execution": "Official NASM DOS binary runs in a browser-owned v86 + FreeDOS WASM Worker, not a native host process and not a direct NASM WASM port.",
   "files": {
-    "CWSDPMI-LICENSE-AND-DOC.txt": {
-      "bytes": 9623,
-      "sha256": "4d278854e4ae881ebad408bb9c94dc4072f954875f29dc502b7847e06ba65978"
-    },
-    "CWSDPMI.EXE": {
-      "bytes": 21325,
-      "sha256": "2de899fecaa90632b8b9bdfc0305cb0375e59ae252c37e32d06c1ed3f98a8f44"
-    },
-    "DJGPP-COPYING": {
-      "bytes": 18092,
-      "sha256": "8177f97513213526df2cf6184d8ff986c675afb514d4e68a404010521b880643"
-    },
-    "DJGPP-COPYING.DJ": {
-      "bytes": 2089,
-      "sha256": "f7b76a85cfe1407ea99a933699f1b9e79e74b7689cf6db9dc7c406f3c02dc884"
-    },
-    "DJGPP-COPYING.LIB": {
-      "bytes": 26530,
-      "sha256": "dc626520dcd53a22f727af3ee42c770e56c97a64fe3adb063799d8ab032fe551"
-    },
-    "DJGPP-NOTICE-PROVENANCE.json": {
-      "bytes": 1530,
-      "sha256": "8edda073215e5cfba406fb6f8b52bc1fa8e71fc5f70b7adbfe6bccbc71c2bc78"
-    },
-    "DJGPP-RUNTIME-NOTICE.md": {
-      "bytes": 5233,
-      "sha256": "cc6f39e59f2d0fc7b7c6b7df559fea800304e2116892208b2a80bb944bc1f1a5"
-    },
     "LICENSE.txt": {
       "bytes": 1550,
       "sha256": "7c22a2d3d099a1167c281e437f48340dfad88634630c97afee927e5705626f7a"
-    },
-    "NASM.EXE": {
-      "bytes": 1560576,
-      "sha256": "7ab5f83057586051a6184d0a0f65cb1bca5db49cdac7727d6946d6891928ac2a"
-    },
-    "README.md": {
-      "bytes": 3778,
-      "sha256": "86544abf0c8f6b08b483bef344765f9d167ffb84e1a6c763e08a4ed1119cc497"
     },
     "UPSTREAM-README.txt": {
       "bytes": 756,
@@ -64,22 +27,13 @@
       "bytes": 1032388,
       "sha256": "1412a1c760bbd05db026b6c0d1657affd6631cd0a63cddb6f73cc6d4aa616148"
     },
+    "nasm-wasi.wasm": {
+      "bytes": 1456366,
+      "sha256": "606b339d5230143017350f7f79d095020c228d235b5c1cf5b1b616a8119b25f1"
+    },
     "nasmdoc.txt": {
       "bytes": 938825,
       "sha256": "a60ca2569859f9784a258746b763ac73339ad2295e25751e94390930ab3af392"
-    },
-    "DJGPP-HISTORICAL-PACKAGE-EVIDENCE.json": {
-      "bytes": 3104,
-      "sha256": "bbd6c89c1800562274bd73a193e3c468eb50a818a20f99eb875e48fcf6b9b44a"
-    },
-    "djgpp-2.05-library-source.zip": {
-      "bytes": 2047171,
-      "sha256": "80690b6e44ff8bc6c6081fca1f4faeba1591c4490b76ef0ec8b35847baa5deea"
     }
-  },
-  "historicalRuntimeReference": {
-    "source": "djgpp-2.05-library-source.zip",
-    "evidence": "DJGPP-HISTORICAL-PACKAGE-EVIDENCE.json",
-    "scope": "Historical source/notices verified; exact NASM runtime correspondence unverified. Official inspected libc build string differs."
   }
 }

@@ -316,7 +316,8 @@ test('DOS: real NASM in v86 produces identical split-source COM bytes and maps i
   skip: process.env.WORKSPACE_TEST_NASM !== '1' ? 'Set WORKSPACE_TEST_NASM=1 to run the slower genuine DOS NASM/v86 compiler.' : false,
   timeout: 180000,
 }, async () => {
-  const { createBrowserNasmCompiler, DEFAULT_DOS_ASM } = await import('../src/compilers/browser-nasm.js');
+  const { createBrowserNasmCompiler } = await import('./fixtures/legacy-dos-nasm.mjs');
+  const { DEFAULT_DOS_ASM } = await import('../src/compilers/browser-nasm.js');
   const workers = [];
   const createWorker = script => {
     const thread = new NodeWorker(new URL('./fixtures/v86-node-worker.mjs', import.meta.url), {
@@ -334,7 +335,7 @@ test('DOS: real NASM in v86 produces identical split-source COM bytes and maps i
   const compiler = createBrowserNasmCompiler({
     createWorker,
     fetchAsset: async name => new Uint8Array(await read(`../src/vendor/${name}`)),
-    fetchFile: async name => new Uint8Array(await read(`../src/vendor/nasm/${name}`)),
+    fetchFile: async name => new Uint8Array(await read(`./fixtures/private-legacy-nasm/${name}`)),
   });
   try {
     const store = splitExample('dos', '%include', DEFAULT_DOS_ASM);
@@ -383,7 +384,7 @@ test('source gate preserves comment and string text while ordinary NASM macros s
  assert.equal(prepareWorkspaceBuild(workspace('dos',[{id:'main',path:'main.asm',source}]).snapshot).source,source);
 });
 test('direct single-source NASM rejects unsupported file access before fetching assets or creating workers',async()=>{
- const {createBrowserNasmCompiler}=await import('../src/compilers/browser-nasm.js');let fetched=0,workers=0;
+ const {createBrowserNasmCompiler}=await import('./fixtures/legacy-dos-nasm.mjs');let fetched=0,workers=0;
  const compiler=createBrowserNasmCompiler({fetchFile:async()=>{fetched++;throw Error('Unexpected fetch');},fetchAsset:async()=>{fetched++;throw Error('Unexpected fetch');},createWorker:()=>{workers++;throw Error('Unexpected worker');}});
  try{for(const source of ['%include "PROGRAM.ASM"','incbin "FDCONFIG.SYS"','%deftok reader "incbin"\nreader "NASM.EXE"','%define name inc %+ bin\nname "NASM.EXE"','inc\\\nbin "NASM.EXE"']){await assert.rejects(compiler.compile(source),/PROGRAM.ASM:1: (?:External, binary or dynamic includes|NASM dynamic token construction)/);assert.equal(compiler.busy,false);}assert.equal(fetched,0);assert.equal(workers,0);}finally{compiler.dispose();}
 });

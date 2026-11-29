@@ -5,10 +5,11 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('n
 const root=path.resolve(__dirname,'..'),src=path.join(root,'src'),wait=ms=>new Promise(r=>setTimeout(r,ms));
 (async()=>{
  const {createBrowserDosAdapter}=await import(pathToFileURL(path.join(src,'emulators/browser-dos.js')));
- const {createBrowserNasmCompiler,DEFAULT_DOS_ASM}=await import(pathToFileURL(path.join(src,'compilers/browser-nasm.js')));
+ const {createBrowserNasmCompiler}=await import(pathToFileURL(path.join(__dirname,'fixtures/legacy-dos-nasm.mjs')));
+ const {DEFAULT_DOS_ASM}=await import(pathToFileURL(path.join(src,'compilers/browser-nasm.js')));
  let workers=0,terminated=0,nested=0,output='',frames=0;const nestedUrls=[];
  const options={fetchAsset:async name=>new Uint8Array(fs.readFileSync(path.join(src,'vendor',name))),createWorker:script=>{workers++;const thread=new Worker(path.join(__dirname,'fixtures/v86-node-worker.mjs'),{workerData:{script:script.href,browserScheduler:true}});let done=false;const w={postMessage:(...args)=>thread.postMessage(...args),terminate(){if(!done){done=true;terminated++;thread.terminate();}}};thread.on('message',data=>{if(data.testScheduler==='created'){nested++;nestedUrls.push(data.url);}else w.onmessage?.({data});});thread.on('error',e=>w.onerror?.(e));return w;}};
- const compiler=createBrowserNasmCompiler({...options,fetchFile:async name=>new Uint8Array(fs.readFileSync(path.join(src,'vendor/nasm',name)))});
+ const compiler=createBrowserNasmCompiler({...options,fetchFile:async name=>new Uint8Array(fs.readFileSync(path.join(__dirname,'fixtures/private-legacy-nasm',name)))});
  const built=await compiler.compile(DEFAULT_DOS_ASM,{timeoutMs:30000});assert.equal(nested,1);assert.equal(built.binarySha256,'ae7d9d3b7182464f6158da260bb40277d78c74ba503fe7426917beec3810a8ea');
  const canvas={getContext:()=>({createImageData:(w,h)=>({data:new Uint8ClampedArray(w*h*4)}),putImageData(){}})};
  const adapter=createBrowserDosAdapter({...options,startupTimeoutMs:30000,createCanvas:()=>canvas,onOutput:t=>output+=t,onFrame:()=>frames++});

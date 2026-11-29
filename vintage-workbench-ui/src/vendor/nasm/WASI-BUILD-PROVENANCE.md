@@ -9,9 +9,9 @@ not cover DOS, FreeDOS or v86 media, and it is not release clearance.
 - `rebuild-wasi.sh` is the portable rebuild recipe. It was independently
   exercised on 2026-11-29 (see "Recorded rebuild result").
 - This WASI build is the actual browser compilation candidate. The inherited
-  NASM DOS executable, CWSDPMI and DJGPP files, and their notices, remain in this
-  private candidate for legacy tests only. They are not part of the intended
-  future public snapshot.
+  NASM DOS executable, CWSDPMI and DJGPP files, and their notices, were moved out
+  of the served tree. The old controls are preserved in
+  `tests/fixtures/private-legacy-nasm` for legacy tests only.
 
 ## Recorded rebuild result
 
@@ -123,7 +123,8 @@ under `vendor/cc65`. See [`../cc65/REBUILD-PROVENANCE.md`](../cc65/REBUILD-PROVE
 for how those packs correspond to the libc and compiler-rt sources above.
 
 NASM is under the 2-clause BSD licence: see the local `LICENSE.txt` and the
-local NASM documentation in this directory.
+local NASM documentation in this directory. No overall rights clearance is
+claimed.
 
 ## Limits
 

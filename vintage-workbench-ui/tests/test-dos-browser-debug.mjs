@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import {Worker} from 'node:worker_threads';
-import {createBrowserNasmCompiler} from '../src/compilers/browser-nasm.js';
+import {createBrowserNasmCompiler} from './fixtures/legacy-dos-nasm.mjs';
 import {createBrowserDosAdapter} from '../src/emulators/browser-dos.js';
 
 function createWorker(url){
@@ -13,7 +13,7 @@ function createWorker(url){
  return port;
 }
 const fetchAsset=async path=>new Uint8Array(await readFile(new URL('../src/vendor/'+path,import.meta.url)));
-const compiler=createBrowserNasmCompiler({createWorker,fetchAsset,fetchFile:name=>fetchAsset('nasm/'+name)});
+const compiler=createBrowserNasmCompiler({createWorker,fetchAsset,fetchFile:async name=>new Uint8Array(await readFile(new URL('./fixtures/private-legacy-nasm/'+name,import.meta.url)))});
 // Includes a real BIOS call and HLT, not only ordinary opcodes.
 const source='bits 16\ncpu 8086\norg 100h\n mov ax,3\n int 0x10\n mov ax,0x1234\n inc ax\n loopback: jmp loopback\n cli\n hlt\n';
 const haltSource='bits 16\ncpu 8086\norg 100h\n cli\n hlt\n nop\n';

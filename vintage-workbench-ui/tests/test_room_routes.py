@@ -1,5 +1,6 @@
 """Product static serving/module wiring. Native runtime is no longer a product route."""
 import http.client
+import hashlib
 from pathlib import Path
 import re
 import threading
@@ -81,8 +82,15 @@ class RoomRouteTests(unittest.TestCase):
         for path,size in (('basic_generic.rom',8192),('kernal_generic.rom',8192),('chargen_openroms.rom',4096)):
             code,headers,body=self.request('/vendor/open-roms/'+path)
             self.assertEqual(code,200,path);self.assertEqual(len(body),size,path)
-        for path in ('/programs/dos/KEYPROOF.asm','/vendor/nasm/NASM.EXE','/vendor/nasm/CWSDPMI.EXE','/examples/lantern-patrol.asm','/compilers/cc65-worker.js','/emulators/browser-nes-worker.js','/emulators/nes-core.mjs','/vendor/jsnes/src/nes.js','/vendor/cc65/wasishim.mjs'):
+        for path in ('/programs/dos/KEYPROOF.asm','/examples/lantern-patrol.asm','/compilers/cc65-worker.js','/emulators/browser-nes-worker.js','/emulators/nes-core.mjs','/vendor/jsnes/src/nes.js','/vendor/cc65/wasishim.mjs'):
             self.assertEqual(self.request(path)[0],200,path)
+        code,headers,body=self.request('/vendor/nasm/nasm-wasi.wasm');self.assertEqual(code,200)
+        self.assertEqual(headers['content-type'],'application/wasm');self.assertEqual(body[:4],b'\x00asm')
+        self.assertEqual((len(body),hashlib.sha256(body).hexdigest()),(1456366,'606b339d5230143017350f7f79d095020c228d235b5c1cf5b1b616a8119b25f1'))
+        for path in ('manifest.json','README.md','WASI-BUILD-PROVENANCE.md','LICENSE.txt','nasm-2.16.03-source.tar.xz','rebuild-wasi.sh'):
+            self.assertEqual(self.request('/vendor/nasm/'+path)[0],200,path)
+        for path in ('NASM.EXE','CWSDPMI.EXE','djgpp-2.05-library-source.zip'):
+            self.assertEqual(self.request('/vendor/nasm/'+path)[0],404,path)
     def test_no_runtime_api_or_private_files(self):
         for route in ('/api/bootstrap','/api/compile','/api/live/frame','/api/live/start','/server.py','/live_dos.py','/.connection-token','/.git/config','/../server.py','/%2e%2e/server.py','/vendor/%2e%2e/%2e%2e/server.py','/vendor/'):
             self.assertEqual(self.request(route)[0],404,route)

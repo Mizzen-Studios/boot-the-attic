@@ -16,6 +16,28 @@ BUILD_INPUT_DIRS = ('atari2600', 'atari800', 'atari800-mature', 'c64',
                     'c64-vice', 'dos-cdrom', 'dos-debug', 'gameboy')
 IGNORED_INPUT_DIRS = {'node_modules', 'build', 'debug-build', '__pycache__'}
 
+NES_SW_02_SERVED = ('nes-switch-shape.mjs', 'licences/NES-SW-02-COPYING.txt')
+NES_SW_02_MIRRORED = ('docs/NES-SW-02-ASSET.md',
+                      'tools/nes-sw-02/make_body.py',
+                      'tools/nes-sw-02/trace_copper.py',
+                      'tools/nes-sw-02/pack_nes_switch.py')
+
+
+def nes_sw_02_files():
+    """Verify the fixed NES-SW-02 source/notice files; return (served, mirrored) paths."""
+    served, mirrored = [], []
+    for name in NES_SW_02_SERVED:
+        path = SRC / name
+        if not path.is_file():
+            raise ValueError(f'Missing NES-SW-02 served file: {name}')
+        served.append((name, path))
+    for name in NES_SW_02_MIRRORED:
+        path = UI / name
+        if not path.is_file():
+            raise ValueError(f'Missing NES-SW-02 build input: {name}')
+        mirrored.append((name, path))
+    return served, mirrored
+
 
 def sorted_paths(paths, base):
     """Sort by raw, case-sensitive path parts (the POSIX Path order), on any OS."""
@@ -47,6 +69,7 @@ def vendor_records():
 def outputs():
     build_inputs = list(original_build_inputs())
     records = vendor_records()
+    nes_served, nes_mirrored = nes_sw_02_files()
     teardown = [inventory_record(path) for folder in ('teardown-photos', 'teardown-pcb')
                 for path in sorted_paths((SRC / folder).rglob('*'), SRC / folder) if path.is_file()]
     records_by_path = {item['path']: item for item in records}
@@ -90,6 +113,19 @@ def outputs():
                 chunks.append(f'<li><a href="/{quote(name)}">{escape(name)}</a></li>')
             chunks.append('</ul>')
         chunks.append(f'<p>{escape(component["limits"])}</p></section>')
+    chunks.append('<section id="nes-sw-02"><h2>NES-SW-02 source and notice</h2>'
+                  '<p>The served NES-SW-02 switch-board geometry is derived from scans in deiol\'s NES-PCB repository, which is distributed separately under GPL-3.0. '
+                  'The notice below is that separate GPL text. This section links the files present in this tree. It does not state that licensing or source correspondence has been cleared or is complete.</p>'
+                  '<h3>Served geometry and notice</h3><ul>')
+    for name, _path in nes_served:
+        chunks.append(f'<li><a href="/{quote(name)}">/{escape(name)}</a></li>')
+    chunks.append('</ul><h3>Regeneration document and scripts</h3>'
+                  '<p>Byte-identical copies of the regeneration document and its three generator scripts. '
+                  'The document refers to an upstream repository link; that link and the upstream scan images are not mirrored or downloaded here. '
+                  'Optional photo files mentioned for explanation are not mirrored.</p><ul>')
+    for name, _path in nes_mirrored:
+        chunks.append(f'<li><a href="/licences/build-inputs/{quote(name)}">{escape(name)}</a></li>')
+    chunks.append('</ul></section>')
     chunks.extend(['<section id="build-inputs"><h2>Original integration build inputs</h2>',
                    '<p>Byte-identical copies of the original integration build inputs, including the C64, Game Boy, Atari 800 and DOS debugger recipes. Restore these native paths alongside the src/vendor source files to rebuild; required SDK/build tools are separately obtained and pinned in the scripts or package metadata. These files do not supply missing third-party runtime correspondence.</p><ul>'])
     for path in build_inputs:
@@ -105,6 +141,8 @@ def outputs():
                  DEST/'vendor-files.json': (json.dumps({'files': records, 'integration': [integration[key] for key in sorted(integration)]},indent=2)+'\n').encode()}
     for path in build_inputs:
         generated[DEST/'build-inputs'/path.relative_to(UI)] = path.read_bytes()
+    for name, path in nes_mirrored:
+        generated[DEST/'build-inputs'/name] = path.read_bytes()
     for source, target in [('LICENSE','LICENSE.txt'),('LICENSING.md','LICENSING.md'),
                            ('ASSET-PROVENANCE.md','ASSET-PROVENANCE.md'),('RELEASE-COMPLIANCE.md','RELEASE-COMPLIANCE.md'),
                            ('RELEASE-READINESS.md','RELEASE-READINESS.md')]:

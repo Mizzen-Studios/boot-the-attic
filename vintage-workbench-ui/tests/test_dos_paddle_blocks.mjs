@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {readFile,writeFile,mkdir} from 'node:fs/promises';
 import {createHash} from 'node:crypto';
 import {Worker} from 'node:worker_threads';
-import {createBrowserNasmCompiler} from '../src/compilers/browser-nasm.js';
+import {createBrowserNasmCompiler} from './fixtures/legacy-dos-nasm.mjs';
 import {createBrowserDosAdapter} from '../src/emulators/browser-dos.js';
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
 const hash=b=>createHash('sha256').update(b).digest('hex');
@@ -20,7 +20,7 @@ const createWorker=script=>{
 const settle=async()=>{await Promise.all(records.map(r=>r.exit).filter(Boolean));assert.equal(live,0);};
 const read=async path=>new Uint8Array(await readFile(new URL(path,import.meta.url)));
 const deps={createWorker,fetchAsset:name=>read('../src/vendor/'+name)};
-async function build(text){const compiler=createBrowserNasmCompiler({...deps,fetchFile:name=>read('../src/vendor/nasm/'+name)});try{return await compiler.compile(text,{timeoutMs:60000});}finally{compiler.dispose();await settle();}}
+async function build(text){const compiler=createBrowserNasmCompiler({...deps,fetchFile:name=>read('./fixtures/private-legacy-nasm/'+name)});try{return await compiler.compile(text,{timeoutMs:60000});}finally{compiler.dispose();await settle();}}
 const observations=[];
 function observe(label,details={}){observations.push({label,...details});console.log(label,details);}
 function createRun(){

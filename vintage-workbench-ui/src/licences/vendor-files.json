@@ -1676,59 +1676,14 @@
       "sha256": "f636996439d03179aade01e1fa02bb09e73633e1f9d63514486d5bbfd2078382"
     },
     {
-      "path": "vendor/nasm/CWSDPMI-LICENSE-AND-DOC.txt",
-      "bytes": 9623,
-      "sha256": "4d278854e4ae881ebad408bb9c94dc4072f954875f29dc502b7847e06ba65978"
-    },
-    {
-      "path": "vendor/nasm/CWSDPMI.EXE",
-      "bytes": 21325,
-      "sha256": "2de899fecaa90632b8b9bdfc0305cb0375e59ae252c37e32d06c1ed3f98a8f44"
-    },
-    {
-      "path": "vendor/nasm/DJGPP-COPYING",
-      "bytes": 18092,
-      "sha256": "8177f97513213526df2cf6184d8ff986c675afb514d4e68a404010521b880643"
-    },
-    {
-      "path": "vendor/nasm/DJGPP-COPYING.DJ",
-      "bytes": 2089,
-      "sha256": "f7b76a85cfe1407ea99a933699f1b9e79e74b7689cf6db9dc7c406f3c02dc884"
-    },
-    {
-      "path": "vendor/nasm/DJGPP-COPYING.LIB",
-      "bytes": 26530,
-      "sha256": "dc626520dcd53a22f727af3ee42c770e56c97a64fe3adb063799d8ab032fe551"
-    },
-    {
-      "path": "vendor/nasm/DJGPP-HISTORICAL-PACKAGE-EVIDENCE.json",
-      "bytes": 3104,
-      "sha256": "bbd6c89c1800562274bd73a193e3c468eb50a818a20f99eb875e48fcf6b9b44a"
-    },
-    {
-      "path": "vendor/nasm/DJGPP-NOTICE-PROVENANCE.json",
-      "bytes": 1530,
-      "sha256": "8edda073215e5cfba406fb6f8b52bc1fa8e71fc5f70b7adbfe6bccbc71c2bc78"
-    },
-    {
-      "path": "vendor/nasm/DJGPP-RUNTIME-NOTICE.md",
-      "bytes": 5233,
-      "sha256": "cc6f39e59f2d0fc7b7c6b7df559fea800304e2116892208b2a80bb944bc1f1a5"
-    },
-    {
       "path": "vendor/nasm/LICENSE.txt",
       "bytes": 1550,
       "sha256": "7c22a2d3d099a1167c281e437f48340dfad88634630c97afee927e5705626f7a"
     },
     {
-      "path": "vendor/nasm/NASM.EXE",
-      "bytes": 1560576,
-      "sha256": "7ab5f83057586051a6184d0a0f65cb1bca5db49cdac7727d6946d6891928ac2a"
-    },
-    {
       "path": "vendor/nasm/README.md",
-      "bytes": 3778,
-      "sha256": "86544abf0c8f6b08b483bef344765f9d167ffb84e1a6c763e08a4ed1119cc497"
+      "bytes": 1607,
+      "sha256": "6866e9fd2b93ee2c5ee2584cbaad8c98593fc0f4940f0d17cec4e96960276db5"
     },
     {
       "path": "vendor/nasm/UPSTREAM-README.txt",
@@ -1737,18 +1692,13 @@
     },
     {
       "path": "vendor/nasm/WASI-BUILD-PROVENANCE.md",
-      "bytes": 6335,
-      "sha256": "ae5a3a87eb597ec2b98f1206745aed76c91224809dd5efefec83fec448bc43f6"
-    },
-    {
-      "path": "vendor/nasm/djgpp-2.05-library-source.zip",
-      "bytes": 2047171,
-      "sha256": "80690b6e44ff8bc6c6081fca1f4faeba1591c4490b76ef0ec8b35847baa5deea"
+      "bytes": 6390,
+      "sha256": "897b0dd2f15764af006706b08fd605fde0fe03b00a252bbc056f2f3b81ab1c56"
     },
     {
       "path": "vendor/nasm/manifest.json",
-      "bytes": 3472,
-      "sha256": "4d2e897b0d6fa7c7751bd12a2c7b478bdcbc8e88d636da6ecee03faaeb8212fb"
+      "bytes": 1634,
+      "sha256": "6c5ccc8f68d7280bfd3dd2e3bf94e04cccf5037b5ee75a5fbe300843312f2e41"
     },
     {
       "path": "vendor/nasm/nasm-2.16.03-source.tar.xz",

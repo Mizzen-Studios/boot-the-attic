@@ -179,26 +179,49 @@ class LicencePackageTest(unittest.TestCase):
             self.assertIn('source/ke2046/kernel/makefile',{n.lower() for n in source.namelist()})
 
     def test_notice_evidence_is_retained_without_false_clearance(self):
-        dj=(VENDOR/'nasm/DJGPP-RUNTIME-NOTICE.md').read_text()
+        legacy=UI/'tests/fixtures/private-legacy-nasm'
+        dj=(legacy/'DJGPP-RUNTIME-NOTICE.md').read_text()
         self.assertIn('not verified corresponding source',dj)
         self.assertIn('exact package used to build NASM is not identified',dj)
-        evidence=json.loads((VENDOR/'nasm/DJGPP-HISTORICAL-PACKAGE-EVIDENCE.json').read_text())
+        evidence=json.loads((legacy/'DJGPP-HISTORICAL-PACKAGE-EVIDENCE.json').read_text())
         package=evidence['packages'][0]
-        raw=(VENDOR/'nasm'/package['retained_path']).read_bytes()
+        raw=(legacy/package['retained_path']).read_bytes()
         self.assertEqual(digest(raw),package['sha256'])
         with zipfile.ZipFile(io.BytesIO(raw)) as archive:
             self.assertEqual(len(archive.infolist()),package['zip_members'])
             for member,notice in package['notices'].items():
-                self.assertEqual(archive.read(member),(VENDOR/'nasm'/notice['byte_identical_to']).read_bytes())
+                self.assertEqual(archive.read(member),(legacy/notice['byte_identical_to']).read_bytes())
         for package in evidence['packages'][1:]:
             self.assertNotEqual(package['libc']['build_strings'],evidence['nasm_embedded_build_strings'])
-        binary=(VENDOR/'nasm/NASM.EXE').read_bytes()
+        binary=(legacy/'NASM.EXE').read_bytes()
         self.assertIn(b'go32stub, v 2.05T',binary)
         self.assertIn(b'DJGPP libc built Oct 18 2015',binary)
         cc=(VENDOR/'cc65/WASI-PROVENANCE-REVIEW.md').read_text()
         for pin in ['2fc32bc81b9f07f8d9525edea59bfbaf760c06d6','161b3195fc2558d2b1ba3eb9ffae3b2b47407623']:
             self.assertIn(pin,cc)
         self.assertIn('not a unique libc identifier',cc)
+
+    def test_nasm_served_tree_is_wasi_only(self):
+        wasm_sha='606b339d5230143017350f7f79d095020c228d235b5c1cf5b1b616a8119b25f1'
+        wasm=(VENDOR/'nasm/nasm-wasi.wasm').read_bytes()
+        self.assertEqual((len(wasm),digest(wasm)),(1456366,wasm_sha))
+        manifest=json.loads((VENDOR/'nasm/manifest.json').read_text())
+        self.assertEqual(manifest['files']['nasm-wasi.wasm'],{'bytes':1456366,'sha256':wasm_sha})
+        for name in ['NASM.EXE','CWSDPMI.EXE','djgpp-2.05-library-source.zip']:
+            self.assertFalse((VENDOR/'nasm'/name).exists(),name)
+            self.assertNotIn(name,manifest['files'])
+        readme=(VENDOR/'nasm/README.md').read_text(encoding='utf-8')
+        self.assertIn(wasm_sha,readme);self.assertIn('private-legacy-nasm',readme)
+        self.assertIn('private-legacy-nasm',(VENDOR/'nasm/WASI-BUILD-PROVENANCE.md').read_text(encoding='utf-8'))
+        component=next(c for c in json.loads((SRC/'licences/third-party.json').read_text())['components'] if c['id']=='nasm')
+        self.assertIn(wasm_sha,component['limits'])
+        linked=component['notices']+component['sources']+component['provenance']
+        self.assertTrue([n for n in linked if n.startswith('nasm/')])
+        for name in linked:
+            self.assertNotRegex(name,r'(?i)djgpp|cwsdpmi|NASM\.EXE')
+        self.assertIn('nasm/rebuild-wasi.sh',component['sources'])
+        self.assertIn('nasm/WASI-BUILD-PROVENANCE.md',component['provenance'])
+        self.assertFalse([p for p in VENDOR.rglob('*') if p.is_file() and re.search(r'(?i)djgpp|cwsdpmi',p.name) and 'nasm' in p.parts])
 
     def test_discoverable_new_tab_link_and_no_active_index_code(self):
         page=Links();page.feed((SRC/'licences.html').read_text(encoding='utf-8'))

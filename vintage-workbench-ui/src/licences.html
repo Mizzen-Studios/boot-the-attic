@@ -118,29 +118,33 @@
 <li><a href="/vendor/freedos/build-logs/official-ke2046-kwc8616.map">freedos/build-logs/official-ke2046-kwc8616.map</a></li>
 </ul>
 <p>Official package kernel map identifies linker, 49 modules and only internal device.lib. Release source tags are compared. Exact FreeCOM runtime and kernel compiler/configuration remain unresolved; full distribution compatibility review is still needed.</p></section>
-<section id="nasm"><h3>NASM 2.16.03 (WASI browser build) / legacy DOS NASM, DJGPP, CWSDPMI r7</h3>
-<p>Browser compilation candidate: NASM WASI WebAssembly assembler. Legacy tests only: inherited DOS assembler executable and DOS extender. Terms: NASM BSD-2-Clause; DJGPP exceptions/per-component terms; CWSDPMI unchanged-binary permission.</p>
+<section id="nasm"><h3>NASM 2.16.03 (WASI browser build)</h3>
+<p>Browser compilation candidate: NASM WASI WebAssembly assembler. Terms: NASM BSD-2-Clause; WASI libc, WASI and compiler-rt components keep the terms in the linked cc65 runtime notices.</p>
 <h4>Notices</h4><ul>
 <li><a href="/vendor/nasm/LICENSE.txt">nasm/LICENSE.txt</a></li>
-<li><a href="/vendor/nasm/CWSDPMI-LICENSE-AND-DOC.txt">nasm/CWSDPMI-LICENSE-AND-DOC.txt</a></li>
-<li><a href="/vendor/nasm/DJGPP-COPYING.DJ">nasm/DJGPP-COPYING.DJ</a></li>
-<li><a href="/vendor/nasm/DJGPP-COPYING">nasm/DJGPP-COPYING</a></li>
-<li><a href="/vendor/nasm/DJGPP-COPYING.LIB">nasm/DJGPP-COPYING.LIB</a></li>
+<li><a href="/vendor/cc65/WASI-LIBC-LICENSE.txt">cc65/WASI-LIBC-LICENSE.txt</a></li>
+<li><a href="/vendor/cc65/WASI-APACHE-LICENSE.txt">cc65/WASI-APACHE-LICENSE.txt</a></li>
+<li><a href="/vendor/cc65/WASI-APACHE-LLVM-LICENSE.txt">cc65/WASI-APACHE-LLVM-LICENSE.txt</a></li>
+<li><a href="/vendor/cc65/WASI-MIT-LICENSE.txt">cc65/WASI-MIT-LICENSE.txt</a></li>
+<li><a href="/vendor/cc65/MUSL-COPYRIGHT.txt">cc65/MUSL-COPYRIGHT.txt</a></li>
+<li><a href="/vendor/cc65/CLOUDLIBC-LICENSE.txt">cc65/CLOUDLIBC-LICENSE.txt</a></li>
+<li><a href="/vendor/cc65/LLVM-COMPILER-RT-LICENSE.txt">cc65/LLVM-COMPILER-RT-LICENSE.txt</a></li>
 </ul>
 <h4>Source / build inputs</h4><ul>
 <li><a href="/vendor/nasm/nasm-2.16.03-source.tar.xz">nasm/nasm-2.16.03-source.tar.xz</a></li>
-<li><a href="/vendor/nasm/djgpp-2.05-library-source.zip">nasm/djgpp-2.05-library-source.zip</a></li>
 <li><a href="/vendor/nasm/rebuild-wasi.sh">nasm/rebuild-wasi.sh</a></li>
+<li><a href="/vendor/cc65/runtime-sources/WASI-59cbe140561db52fc505555e859de884e0ee7f00.tar.gz">cc65/runtime-sources/WASI-59cbe140561db52fc505555e859de884e0ee7f00.tar.gz</a></li>
+<li><a href="/vendor/cc65/runtime-sources/compiler-rt-4434dabb69916856b824f68a64b029c67175e532-source.tar.gz">cc65/runtime-sources/compiler-rt-4434dabb69916856b824f68a64b029c67175e532-source.tar.gz</a></li>
+<li><a href="/vendor/cc65/runtime-sources/wasi-libc-2fc32bc81b9f07f8d9525edea59bfbaf760c06d6.tar.gz">cc65/runtime-sources/wasi-libc-2fc32bc81b9f07f8d9525edea59bfbaf760c06d6.tar.gz</a></li>
+<li><a href="/vendor/cc65/runtime-sources/wasi-sdk-2e6b578a6986005e29e01c10b94843fdb2a76f0a.tar.gz">cc65/runtime-sources/wasi-sdk-2e6b578a6986005e29e01c10b94843fdb2a76f0a.tar.gz</a></li>
 </ul>
 <h4>Provenance and limits</h4><ul>
 <li><a href="/vendor/nasm/WASI-BUILD-PROVENANCE.md">nasm/WASI-BUILD-PROVENANCE.md</a></li>
 <li><a href="/vendor/nasm/README.md">nasm/README.md</a></li>
 <li><a href="/vendor/nasm/manifest.json">nasm/manifest.json</a></li>
-<li><a href="/vendor/nasm/DJGPP-RUNTIME-NOTICE.md">nasm/DJGPP-RUNTIME-NOTICE.md</a></li>
-<li><a href="/vendor/nasm/DJGPP-NOTICE-PROVENANCE.json">nasm/DJGPP-NOTICE-PROVENANCE.json</a></li>
-<li><a href="/vendor/nasm/DJGPP-HISTORICAL-PACKAGE-EVIDENCE.json">nasm/DJGPP-HISTORICAL-PACKAGE-EVIDENCE.json</a></li>
+<li><a href="/vendor/cc65/REBUILD-PROVENANCE.md">cc65/REBUILD-PROVENANCE.md</a></li>
 </ul>
-<p>The actual browser compilation candidate is nasm/nasm-wasi.wasm (1456366 bytes, SHA256 606b339d5230143017350f7f79d095020c228d235b5c1cf5b1b616a8119b25f1). Its portable recipe nasm/rebuild-wasi.sh was independently exercised on 2026-11-29 under offline bubblewrap with pinned WASI SDK 31 and a supplied host library directory, and exactly reproduced that WASM; the SDK itself was not rebuilt. See nasm/WASI-BUILD-PROVENANCE.md for scope. The inherited DOS NASM executable, CWSDPMI and DJGPP files and notices stay in this private candidate for legacy tests only and are not part of the intended future public snapshot. DJGPP notices match historical official 2.05 packages exactly and full library source is retained. Their libc build strings differ from NASM: exact linked runtime/libgcc and exception conditions remain unresolved. CWSDPMI source/update rights remain. FreeDOS and v86 claims are separate (see the freedos and v86 entries) and are not supported by the WASI rebuild. This is not release clearance; the project remains private and release-gated.</p></section>
+<p>The served distribution is the WASI build only: nasm/nasm-wasi.wasm (1456366 bytes, SHA256 606b339d5230143017350f7f79d095020c228d235b5c1cf5b1b616a8119b25f1). Its portable recipe nasm/rebuild-wasi.sh was independently exercised on 2026-11-29 under offline bubblewrap with pinned WASI SDK 31 and a supplied host library directory, and exactly reproduced that WASM; the SDK itself was not rebuilt. See nasm/WASI-BUILD-PROVENANCE.md for scope. The old DOS NASM executable, CWSDPMI, DJGPP files and their notices were moved out of the served tree to tests/fixtures/private-legacy-nasm, where they are preserved for legacy tests only. No legacy asset is served or linked from this entry. FreeDOS and v86 claims are separate (see the freedos and v86 entries) and are not supported by the WASI rebuild. This is not release or rights clearance; the project remains private and release-gated.</p></section>
 <section id="cc65"><h3>cc65 ca65 / ld65 and WASI shim</h3>
 <p>NES, C64 and Atari assemblers/linkers. Terms: cc65 zlib-style; shim MIT; LLVM runtime Apache-2.0 with LLVM exceptions; WASI libc component terms.</p>
 <h4>Notices</h4><ul>
@@ -354,6 +358,15 @@
 <li><a href="/vendor/dos-cdrom/README.md">dos-cdrom/README.md</a></li>
 </ul>
 <p>Unmodified author source at pinned commit 5ea0787549f60270df5f70a0d6b8d4d9f5cb49da, independently source-built using NASM 2.16.03. Not Microsoft MSCDEX, not public domain and not GPL. Retain license, attribution and source provenance. Overall private-release gates remain open.</p></section>
+<section id="nes-sw-02"><h2>NES-SW-02 source and notice</h2><p>The served NES-SW-02 switch-board geometry is derived from scans in deiol's NES-PCB repository, which is distributed separately under GPL-3.0. The notice below is that separate GPL text. This section links the files present in this tree. It does not state that licensing or source correspondence has been cleared or is complete.</p><h3>Served geometry and notice</h3><ul>
+<li><a href="/nes-switch-shape.mjs">/nes-switch-shape.mjs</a></li>
+<li><a href="/licences/NES-SW-02-COPYING.txt">/licences/NES-SW-02-COPYING.txt</a></li>
+</ul><h3>Regeneration document and scripts</h3><p>Byte-identical copies of the regeneration document and its three generator scripts. The document refers to an upstream repository link; that link and the upstream scan images are not mirrored or downloaded here. Optional photo files mentioned for explanation are not mirrored.</p><ul>
+<li><a href="/licences/build-inputs/docs/NES-SW-02-ASSET.md">docs/NES-SW-02-ASSET.md</a></li>
+<li><a href="/licences/build-inputs/tools/nes-sw-02/make_body.py">tools/nes-sw-02/make_body.py</a></li>
+<li><a href="/licences/build-inputs/tools/nes-sw-02/trace_copper.py">tools/nes-sw-02/trace_copper.py</a></li>
+<li><a href="/licences/build-inputs/tools/nes-sw-02/pack_nes_switch.py">tools/nes-sw-02/pack_nes_switch.py</a></li>
+</ul></section>
 <section id="build-inputs"><h2>Original integration build inputs</h2>
 <p>Byte-identical copies of the original integration build inputs, including the C64, Game Boy, Atari 800 and DOS debugger recipes. Restore these native paths alongside the src/vendor source files to rebuild; required SDK/build tools are separately obtained and pinned in the scripts or package metadata. These files do not supply missing third-party runtime correspondence.</p><ul>
 <li><a href="/licences/build-inputs/native/atari2600/build-core.mjs">native/atari2600/build-core.mjs</a></li>
@@ -769,21 +782,11 @@
 <li><a href="/vendor/minzx/cpu-fixes.json">vendor/minzx/cpu-fixes.json</a> (10,024 bytes)</li>
 <li><a href="/vendor/minzx/provenance.json">vendor/minzx/provenance.json</a> (1,035 bytes)</li>
 <li><a href="/vendor/minzx/z80.mjs">vendor/minzx/z80.mjs</a> (86,557 bytes)</li>
-<li><a href="/vendor/nasm/CWSDPMI-LICENSE-AND-DOC.txt">vendor/nasm/CWSDPMI-LICENSE-AND-DOC.txt</a> (9,623 bytes)</li>
-<li><a href="/vendor/nasm/CWSDPMI.EXE">vendor/nasm/CWSDPMI.EXE</a> (21,325 bytes)</li>
-<li><a href="/vendor/nasm/DJGPP-COPYING">vendor/nasm/DJGPP-COPYING</a> (18,092 bytes)</li>
-<li><a href="/vendor/nasm/DJGPP-COPYING.DJ">vendor/nasm/DJGPP-COPYING.DJ</a> (2,089 bytes)</li>
-<li><a href="/vendor/nasm/DJGPP-COPYING.LIB">vendor/nasm/DJGPP-COPYING.LIB</a> (26,530 bytes)</li>
-<li><a href="/vendor/nasm/DJGPP-HISTORICAL-PACKAGE-EVIDENCE.json">vendor/nasm/DJGPP-HISTORICAL-PACKAGE-EVIDENCE.json</a> (3,104 bytes)</li>
-<li><a href="/vendor/nasm/DJGPP-NOTICE-PROVENANCE.json">vendor/nasm/DJGPP-NOTICE-PROVENANCE.json</a> (1,530 bytes)</li>
-<li><a href="/vendor/nasm/DJGPP-RUNTIME-NOTICE.md">vendor/nasm/DJGPP-RUNTIME-NOTICE.md</a> (5,233 bytes)</li>
 <li><a href="/vendor/nasm/LICENSE.txt">vendor/nasm/LICENSE.txt</a> (1,550 bytes)</li>
-<li><a href="/vendor/nasm/NASM.EXE">vendor/nasm/NASM.EXE</a> (1,560,576 bytes)</li>
-<li><a href="/vendor/nasm/README.md">vendor/nasm/README.md</a> (3,778 bytes)</li>
+<li><a href="/vendor/nasm/README.md">vendor/nasm/README.md</a> (1,607 bytes)</li>
 <li><a href="/vendor/nasm/UPSTREAM-README.txt">vendor/nasm/UPSTREAM-README.txt</a> (756 bytes)</li>
-<li><a href="/vendor/nasm/WASI-BUILD-PROVENANCE.md">vendor/nasm/WASI-BUILD-PROVENANCE.md</a> (6,335 bytes)</li>
-<li><a href="/vendor/nasm/djgpp-2.05-library-source.zip">vendor/nasm/djgpp-2.05-library-source.zip</a> (2,047,171 bytes)</li>
-<li><a href="/vendor/nasm/manifest.json">vendor/nasm/manifest.json</a> (3,472 bytes)</li>
+<li><a href="/vendor/nasm/WASI-BUILD-PROVENANCE.md">vendor/nasm/WASI-BUILD-PROVENANCE.md</a> (6,390 bytes)</li>
+<li><a href="/vendor/nasm/manifest.json">vendor/nasm/manifest.json</a> (1,634 bytes)</li>
 <li><a href="/vendor/nasm/nasm-2.16.03-source.tar.xz">vendor/nasm/nasm-2.16.03-source.tar.xz</a> (1,032,388 bytes)</li>
 <li><a href="/vendor/nasm/nasm-wasi.wasm">vendor/nasm/nasm-wasi.wasm</a> (1,456,366 bytes)</li>
 <li><a href="/vendor/nasm/nasmdoc.txt">vendor/nasm/nasmdoc.txt</a> (938,825 bytes)</li>

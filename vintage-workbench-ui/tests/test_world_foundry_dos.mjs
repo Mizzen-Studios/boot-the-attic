@@ -7,7 +7,7 @@ import {Worker} from 'node:worker_threads';
 import {createHash} from 'node:crypto';
 import {generateWorldSource} from '../src/world-foundry-core.mjs';
 import {generateDOSWorld} from '../src/world-foundry-dos.mjs';
-import {createBrowserNasmCompiler} from '../src/compilers/browser-nasm.js';
+import {createBrowserNasmCompiler} from './fixtures/legacy-dos-nasm.mjs';
 import {createBrowserDosAdapter} from '../src/emulators/browser-dos.js';
 import {runWorldReplay,createWorldReplayAdapter} from '../src/world-replay-native.mjs';
 import {captureWorldReplay,validateWorldReplay} from '../src/world-replay-contract.mjs';
@@ -33,7 +33,7 @@ test('real DOS generated game: collision, all signals, exit, freeze and restart'
  const settle=async()=>{await Promise.all(records.map(r=>r.exit).filter(Boolean));assert.equal(live,0);};
  const read=async path=>new Uint8Array(await readFile(new URL(path,import.meta.url)));
  const deps={createWorker,fetchAsset:name=>read('../src/vendor/'+name)};
- const compiler=createBrowserNasmCompiler({...deps,fetchFile:name=>read('../src/vendor/nasm/'+name)});
+ const compiler=createBrowserNasmCompiler({...deps,fetchFile:name=>read('./fixtures/private-legacy-nasm/'+name)});
  let build;
  try{build=await compiler.compile(generateWorldSource('dos',Array(64).fill(3),options.world).source,{timeoutMs:60000});}finally{compiler.dispose();await settle();}
  const canvas={width:0,height:0,getContext:()=>({createImageData:(w,h)=>({data:new Uint8ClampedArray(w*h*4)}),putImageData:image=>{last=image.data.slice();}})};

@@ -20,7 +20,7 @@ import {createC64Core} from '../src/emulators/c64-core.mjs';
 import {createAtari800Machine} from '../src/emulators/atari800-machine.mjs';
 import {createAtari2600Core} from '../src/emulators/atari2600-core.mjs';
 import {createSpectrumCore} from '../src/emulators/spectrum-core.mjs';
-import {createBrowserNasmCompiler} from '../src/compilers/browser-nasm.js';
+import {createBrowserNasmCompiler} from './fixtures/legacy-dos-nasm.mjs';
 import {createBrowserDosAdapter} from '../src/emulators/browser-dos.js';
 const read=p=>readFile(new URL(p,import.meta.url)),hash=x=>createHash('sha256').update(x).digest('hex');
 const cc=Object.fromEntries(await Promise.all(['ca65','ld65'].map(async n=>[n,await read('../src/vendor/cc65/'+n+'.wasm')])));
@@ -38,7 +38,7 @@ for(const item of GAME_LIBRARY.filter(x=>x.rightsStatus==='project-original'&&x.
 });
 for(const item of GAME_LIBRARY.filter(x=>x.rightsStatus==='project-original'&&x.machineId==='dos'))test(item.id+': exact NASM source executes in real FreeDOS/v86',{timeout:180000},async()=>{
  const workers=[],createWorker=script=>{const worker=new Worker(new URL('./fixtures/library-v86-node-worker.mjs',import.meta.url),{workerData:{script:String(script)}});workers.push(worker);const bridge={postMessage:(...a)=>worker.postMessage(...a),terminate:()=>worker.terminate()};worker.on('message',data=>bridge.onmessage?.({data}));worker.on('error',e=>bridge.onerror?.(e));return bridge;};
- const fetchAsset=async name=>new Uint8Array(await read('../src/vendor/'+name)),compiler=createBrowserNasmCompiler({createWorker,fetchAsset,fetchFile:async name=>new Uint8Array(await read('../src/vendor/nasm/'+name))});let output='',pixels=null,count=0;
+ const fetchAsset=async name=>new Uint8Array(await read('../src/vendor/'+name)),compiler=createBrowserNasmCompiler({createWorker,fetchAsset,fetchFile:async name=>new Uint8Array(await read('./fixtures/private-legacy-nasm/'+name))});let output='',pixels=null,count=0;
  const adapter=createBrowserDosAdapter({createWorker,fetchAsset,onOutput:s=>output+=s,onFrame:()=>count++,createCanvas:()=>({getContext:()=>({createImageData:(w,h)=>({data:new Uint8ClampedArray(w*h*4)}),putImageData:im=>pixels=im.data.slice()})})});const wait=ms=>new Promise(r=>setTimeout(r,ms));
  try{const source=(await read('../src/'+item.sourcePath.slice(2))).toString();await verifyLibrarySource(item.id,source);const input=prepareWorkspaceBuild(createLibraryProject(item.id,source),'main.asm'),build=await compiler.compile(input.source);await adapter.start({program:build.program});for(let i=0;i<500&&(count<5||item.kind==='example'&&!output.includes('BROWSER-BUILT DOS'));i++)await wait(20);assert.ok(count>=5);await wait(500);const initial=hash(pixels);
  if(item.kind==='example'){assert.match(output,/BROWSER-BUILT DOS/);adapter.key('ShiftLeft',true);adapter.key('KeyA',true);await wait(40);adapter.key('KeyA',false);adapter.key('ShiftLeft',false);for(let i=0;i<500&&!output.includes('0x41');i++)await wait(20);assert.match(output,/0x41/);}else{adapter.key('ArrowRight',true);await wait(150);adapter.key('ArrowRight',false);await wait(500);assert.notEqual(hash(pixels),initial);}

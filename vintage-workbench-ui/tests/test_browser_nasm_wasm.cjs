@@ -7,7 +7,8 @@ const root=path.resolve(__dirname,'..'),src=path.join(root,'src');
 
 global.ImageData=class{constructor(data,width,height){this.data=data;this.width=width;this.height=height;}};
 (async()=>{
- const {createBrowserNasmCompiler,DEFAULT_DOS_ASM}=await import(pathToFileURL(path.join(src,'compilers/browser-nasm.js')));
+ const {createBrowserNasmCompiler}=await import(pathToFileURL(path.join(__dirname,'fixtures/legacy-dos-nasm.mjs')));
+ const {DEFAULT_DOS_ASM}=await import(pathToFileURL(path.join(src,'compilers/browser-nasm.js')));
  const {createBrowserDosAdapter}=await import(pathToFileURL(path.join(src,'emulators/browser-dos.js')));
  let workers=0,terminated=0;const states=[],exits=[],jitConfigurations=[];
  // Node's Worker.terminate() returns an exit promise. Await actual exits before
@@ -20,7 +21,7 @@ global.ImageData=class{constructor(data,width,height){this.data=data;this.width=
   thread.on('message',data=>{if(data.testJitConfiguration)jitConfigurations.push(data.testJitConfiguration);else wrapper.onmessage?.({data});});thread.on('error',e=>wrapper.onerror?.(e));return wrapper;
  };
  const common={createWorker,fetchAsset:async name=>new Uint8Array(fs.readFileSync(path.join(src,'vendor',name)))};
- const compiler=createBrowserNasmCompiler({...common,fetchFile:async name=>new Uint8Array(fs.readFileSync(path.join(src,'vendor/nasm',name))),onStatus:s=>states.push(s.state)});
+ const compiler=createBrowserNasmCompiler({...common,fetchFile:async name=>new Uint8Array(fs.readFileSync(path.join(__dirname,'fixtures/private-legacy-nasm',name))),onStatus:s=>states.push(s.state)});
  const start=performance.now();const original=await compiler.compile(DEFAULT_DOS_ASM);const firstBuildMs=Math.round(performance.now()-start);assert.equal(compiler.busy,false);await settleWorkers();
  assert.equal(workers,1);assert.equal(terminated,1);assert.equal(compiler.busy,false);assert.equal(original.sourceSha256,crypto.createHash('sha256').update(DEFAULT_DOS_ASM).digest('hex'));
  assert.equal(original.binarySha256,crypto.createHash('sha256').update(original.program).digest('hex'));

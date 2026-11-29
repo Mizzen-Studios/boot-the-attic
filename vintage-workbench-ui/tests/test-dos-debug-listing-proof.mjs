@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import {Worker} from 'node:worker_threads';
-import {createBrowserNasmCompiler,DEFAULT_DOS_ASM} from '../src/compilers/browser-nasm.js';
+import {createBrowserNasmCompiler} from './fixtures/legacy-dos-nasm.mjs';
+import {DEFAULT_DOS_ASM} from '../src/compilers/browser-nasm.js';
 function createWorker(url){
  const worker=new Worker(new URL('./fixtures/library-v86-node-worker.mjs',import.meta.url),{workerData:{script:url.href}});
  return new class {
@@ -17,7 +18,7 @@ function createWorker(url){
 const fetchAsset=async path=>new Uint8Array(await readFile(new URL('../src/vendor/'+path,import.meta.url)));
 
 const source='bits 16\ncpu 8086\norg 0x100\nstart: mov ax,1\n    inc ax\n    int 0x10\n.loop: jmp .loop\n    db 7,8\n';
-const compiler=createBrowserNasmCompiler({createWorker,fetchAsset,fetchFile:name=>fetchAsset('nasm/'+name)});
+const compiler=createBrowserNasmCompiler({createWorker,fetchAsset,fetchFile:async name=>new Uint8Array(await readFile(new URL('./fixtures/private-legacy-nasm/'+name,import.meta.url)))});
 try{
  const result=await compiler.compile(source,{timeoutMs:30000,debug:true});
  const map=result.debugInfo;

@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import {readFile,writeFile,mkdir} from 'node:fs/promises';
 import {Worker} from 'node:worker_threads';
 import {LEARNING_LESSONS,lessonVariant} from '../src/learning-catalog.mjs';
-import {createBrowserNasmCompiler} from '../src/compilers/browser-nasm.js';
+import {createBrowserNasmCompiler} from './fixtures/legacy-dos-nasm.mjs';
 import {createBrowserDosAdapter} from '../src/emulators/browser-dos.js';
 const read=p=>readFile(new URL(p,import.meta.url)),wait=ms=>new Promise(resolve=>setTimeout(resolve,ms)),results=[];
 const source=(await read('../src/programs/dos/KEYPROOF.asm')).toString();
@@ -27,7 +27,7 @@ const createWorker=script=>{
 async function settleWorkers(){await Promise.all(workers.map(record=>record.exit).filter(Boolean));assert.equal(liveWorkers.size,0,'all Node guest exits are awaited');}
 
 const dependencies={createWorker,fetchAsset:async name=>new Uint8Array(await read('../src/vendor/'+name))};
-const compiler=createBrowserNasmCompiler({...dependencies,fetchFile:async name=>new Uint8Array(await read('../src/vendor/nasm/'+name))});
+const compiler=createBrowserNasmCompiler({...dependencies,fetchFile:async name=>new Uint8Array(await read('./fixtures/private-legacy-nasm/'+name))});
 let original;
 async function compileAndSettle(text){try{return await compiler.compile(text);}finally{await settleWorkers();}}
 async function until(predicate,label){for(let n=0;n<750&&!predicate();n++)await wait(20);assert.ok(predicate(),label);}

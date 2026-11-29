@@ -2,13 +2,13 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import {Worker} from 'node:worker_threads';
-import {createBrowserNasmCompiler} from '../src/compilers/browser-nasm.js';
+import {createBrowserNasmCompiler} from './fixtures/legacy-dos-nasm.mjs';
 import {createBrowserDosAdapter} from '../src/emulators/browser-dos.js';
 import {decodeDosSnapshot} from '../src/emulators/dos-state.mjs';
 const src=new URL('../src/',import.meta.url),delay=ms=>new Promise(r=>setTimeout(r,ms));
 const exits=[];let workers=0,terminated=0,text='',frames=0,lastPixels=null;
 const common={fetchAsset:async name=>new Uint8Array(fs.readFileSync(new URL('vendor/'+name,src))),createWorker(script){workers++;const thread=new Worker(new URL('./fixtures/v86-node-worker.mjs',import.meta.url),{workerData:{script:script.href}});let stopped=false;const result={postMessage:(...args)=>thread.postMessage(...args),terminate(){if(!stopped){stopped=true;exits.push(thread.terminate().then(()=>terminated++));}}};thread.on('message',data=>result.onmessage?.({data}));thread.on('error',error=>result.onerror?.(error));return result;}};
-const compiler=createBrowserNasmCompiler({...common,fetchFile:async name=>new Uint8Array(fs.readFileSync(new URL('vendor/nasm/'+name,src)))});
+const compiler=createBrowserNasmCompiler({...common,fetchFile:async name=>new Uint8Array(fs.readFileSync(new URL('./fixtures/private-legacy-nasm/'+name,import.meta.url)))});
 const adapter=createBrowserDosAdapter({...common,createCanvas:()=>({getContext:()=>({createImageData:(w,h)=>({data:new Uint8ClampedArray(w*h*4)}),putImageData(image){frames++;lastPixels=image.data.slice();}})}),onOutput:t=>text=(text+t).slice(-80000)});
 const until=async predicate=>{for(let i=0;i<800;i++){if(await predicate())return;if(adapter.status.state==='error')throw Error(adapter.status.error);await delay(25);}throw Error('Timeout: '+JSON.stringify(adapter.status)+' pixels='+lastPixels?.slice(0,12)+' '+text);};
 const tap=async code=>{adapter.key(code,true);await delay(35);adapter.key(code,false);await delay(30);};

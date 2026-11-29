@@ -8,7 +8,7 @@ import {Worker} from 'node:worker_threads';
 import {createHash} from 'node:crypto';
 import {prepareKiroRequest, approvedProposalSource} from '../src/kiro-proposals.mjs';
 import {createKiroHandoff, parseKiroHandoffReply} from '../src/kiro-handoff.mjs';
-import {createBrowserNasmCompiler} from '../src/compilers/browser-nasm.js';
+import {createBrowserNasmCompiler} from './fixtures/legacy-dos-nasm.mjs';
 import {createBrowserDosAdapter} from '../src/emulators/browser-dos.js';
 const root=fileURLToPath(new URL('../',import.meta.url));
 const input=JSON.parse(fs.readFileSync(path.join(root,'artifacts/kiro-native-handoff/native-request-input.json'),'utf8'));
@@ -29,7 +29,7 @@ const createWorker=script=>{
  thread.on('message',data=>{if(data.testJitConfiguration)jitConfigurations.push(data.testJitConfiguration);else wrapper.onmessage?.({data});});thread.on('error',e=>wrapper.onerror?.(e));return wrapper;
 };
 const common={createWorker,fetchAsset:async name=>new Uint8Array(fs.readFileSync(path.join(root,'src/vendor',name)))};
-const compiler=createBrowserNasmCompiler({...common,fetchFile:async name=>new Uint8Array(fs.readFileSync(path.join(root,'src/vendor/nasm',name)))});
+const compiler=createBrowserNasmCompiler({...common,fetchFile:async name=>new Uint8Array(fs.readFileSync(path.join(root,'tests/fixtures/private-legacy-nasm',name)))});
 let adapter;
 try {
  const compiled=await compiler.compile(source);await settle();

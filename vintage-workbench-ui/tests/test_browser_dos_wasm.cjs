@@ -5,11 +5,11 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('n
 const {Worker}=require('node:worker_threads'),{pathToFileURL}=require('node:url');
 const root=path.resolve(__dirname,'..'),src=path.join(root,'src'),delay=ms=>new Promise(r=>setTimeout(r,ms));
 (async()=>{
- const {createBrowserNasmCompiler}=await import(pathToFileURL(path.join(src,'compilers/browser-nasm.js')));
+ const {createBrowserNasmCompiler}=await import(pathToFileURL(path.join(__dirname,'fixtures/legacy-dos-nasm.mjs')));
  const {createBrowserDosAdapter}=await import(pathToFileURL(path.join(src,'emulators/browser-dos.js')));
  let workers=0,terminated=0,frames=0,graphics=null,text='',last=null;const hashes=new Set();
  const common={fetchAsset:async name=>new Uint8Array(fs.readFileSync(path.join(src,'vendor',name))),createWorker:script=>{workers++;const t=new Worker(path.join(__dirname,'fixtures/v86-node-worker.mjs'),{workerData:{script:script.href}});let stopped=false;const w={postMessage:(...a)=>t.postMessage(...a),terminate(){if(!stopped){stopped=true;terminated++;t.terminate();}}};t.on('message',data=>w.onmessage?.({data}));t.on('error',e=>w.onerror?.(e));return w;}};
- const compiler=createBrowserNasmCompiler({...common,fetchFile:async name=>new Uint8Array(fs.readFileSync(path.join(src,'vendor/nasm',name)))});
+ const compiler=createBrowserNasmCompiler({...common,fetchFile:async name=>new Uint8Array(fs.readFileSync(path.join(__dirname,'fixtures/private-legacy-nasm',name)))});
  const source=`bits 16\ncpu 8086\norg 0x100\nmov ax,0x13\nint 0x10\nmov ax,0xa000\nmov es,ax\nxor di,di\nmov ax,0x0404\nmov cx,32000\ncld\nrep stosw\nmov byte [es:0],1\nmov byte [es:321],2\nxor ax,ax\nint 0x16\nmov ax,3\nint 0x10\nmov dx,msg\nmov ah,9\nint 0x21\nagain: jmp again\nmsg: db 'GRAPHICS RETURNED TO TEXT',13,10,'$'\n`;
  const result=await compiler.compile(source);
  const canvas={width:0,height:0,getContext:()=>({createImageData:(w,h)=>({data:new Uint8ClampedArray(w*h*4)}),putImageData(image){last=image.data.slice();hashes.add(crypto.createHash('sha256').update(last).digest('hex'));}})};

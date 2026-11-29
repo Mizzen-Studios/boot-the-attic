@@ -4,14 +4,14 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import {Worker} from 'node:worker_threads';
 import {createHash} from 'node:crypto';
-import {createBrowserNasmCompiler} from '../src/compilers/browser-nasm.js';
+import {createBrowserNasmCompiler} from './fixtures/legacy-dos-nasm.mjs';
 import {createBrowserDosAdapter} from '../src/emulators/browser-dos.js';
 import {readFat12} from '../src/emulators/dos-fat12.js';
 const src=new URL('../src/',import.meta.url),delay=ms=>new Promise(r=>setTimeout(r,ms)),hash=b=>createHash('sha256').update(b).digest('hex');
 let workers=0,terminated=0,text='',frames=0,frequency=0,volume=0;
 const exits=[];const settleWorkers=()=>Promise.all(exits); // Node terminate() is asynchronous, unlike the browser API.
 const common={fetchAsset:async name=>new Uint8Array(fs.readFileSync(new URL('vendor/'+name,src))),createWorker(script){workers++;const thread=new Worker(new URL('./fixtures/v86-node-worker.mjs',import.meta.url),{workerData:{script:script.href}});let stopped=false;const result={postMessage:(...args)=>thread.postMessage(...args),terminate(){if(!stopped){stopped=true;exits.push(thread.terminate().then(()=>terminated++));}}};thread.on('message',data=>result.onmessage?.({data}));thread.on('error',error=>result.onerror?.(error));return result;}};
-const compiler=createBrowserNasmCompiler({...common,fetchFile:async name=>new Uint8Array(fs.readFileSync(new URL('vendor/nasm/'+name,src)))});
+const compiler=createBrowserNasmCompiler({...common,fetchFile:async name=>new Uint8Array(fs.readFileSync(new URL('./fixtures/private-legacy-nasm/'+name,import.meta.url)))});
 const canvas={getContext:()=>({createImageData:(w,h)=>({data:new Uint8ClampedArray(w*h*4)}),putImageData(){frames++;}})};
 const context={state:'running',currentTime:0,resume:async()=>{},close:async()=>{},createOscillator:()=>({frequency:{setValueAtTime(n){frequency=n;}},connect(){},start(){},stop(){},disconnect(){}}),createGain:()=>({gain:{setValueAtTime(n){volume=n;}},connect(){},disconnect(){}})};
 const adapter=createBrowserDosAdapter({...common,createCanvas:()=>canvas,onOutput:t=>text=(text+t).slice(-80000),audio:{createContext:()=>context}});
