@@ -70,7 +70,14 @@ test('renders the photographed donor’s 89 inventoried main-board bodies withou
   const [,invType,x,y]=expectedExtra.get(ref);
   assert.equal(type,invType,ref+' keeps its inventory type');
   assert.ok(typeof label==='string'&&label.startsWith(ref+' ')&&label.length>ref.length+1,ref+' has a meaningful label');
-  assert.ok(typeof info==='string'&&info.includes(label)&&info.length>label.length,ref+' has descriptive info');
+  assert.ok(typeof info==='string'&&info.length>label.length,ref+' has descriptive info');
+  // The info text opens with what the part does. It must not repeat the title.
+  const firstSentence=info.split('. ')[0];
+  assert.ok(!info.startsWith(label)&&!firstSentence.includes(label),ref+' first sentence does not repeat the title');
+  assert.ok(firstSentence.length>label.length,ref+' first sentence says what the part does');
+  // Geometry and uncertainty wording stay in every description.
+  assert.ok(info.includes('the envelope is approximate'),ref+' says the envelope is approximate');
+  assert.ok(/not (identified|confirmed|traced|verified)/.test(info),ref+' says what is not confirmed');
   // Canonical rendered body, with the donor tag, exists for this ref.
   const rendered=opticalBodies.get(ref);
   assert.ok(rendered&&rendered.userData.nesCpu07.ref===ref&&rendered.userData.nesCpu07.type===invType);
@@ -87,6 +94,16 @@ test('renders the photographed donor’s 89 inventoried main-board bodies withou
          &&Math.abs(centre.z-(y*ch/(vh*ih)-.5)*depth)<1e-9,ref+' proxy is centred on the donor XY');
  }
  assert.deepEqual([...seenRefs].sort(),[...expectedExtra.keys()].sort());
+ // U2 (latch) and U3 (decoder) have separate roles in the source guide.
+ const byRef=new Map(extraIds.map(partId=>[chips.get(partId).ref,chips.get(partId)]));
+ const latch=byRef.get('U2'),decoder=byRef.get('U3');
+ assert.ok(latch&&decoder,'U2 and U3 are registered');
+ assert.ok(latch.label.startsWith('U2 74LS373 octal transparent latch'),'U2 keeps its title');
+ assert.ok(decoder.label.startsWith('U3 74LS139 dual 2-to-4 decoder'),'U3 keeps its title');
+ assert.ok(latch.info.startsWith('Stores eight bits at once:'),'U2 opens with its latch role');
+ assert.ok(/latches/.test(latch.info)&&!/decod|select/i.test(latch.info),'U2 describes a latch, not a decoder');
+ assert.ok(decoder.info.startsWith('Turns a two-bit input code into one active-low output'),'U3 opens with its decode role');
+ assert.ok(/select/.test(decoder.info)&&!/latch|stores/i.test(decoder.info),'U3 describes a decoder, not a latch');
 });
 
 test('donor optical masks are static, supported by the proxy holes and separated from the 15 checked spans',()=>{

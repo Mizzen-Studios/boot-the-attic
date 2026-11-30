@@ -6227,7 +6227,7 @@
     "vintage-workbench-ui/tests/test_nes_audio_independent.mjs": "cf556843b1b090eaf1ea031a2873dcbd4c4f361b8716b480569d73df5fdd4c1b",
     "vintage-workbench-ui/tests/test_nes_audio_native.mjs": "b9e3909ee6438939b7907801ae790a6bbb1350c738ec2fe8ccfb335e5c6813e4",
     "vintage-workbench-ui/tests/test_nes_cpu07_rear_runtime.mjs": "55895f8428a7ae993a07588b5c34c414d8367b375022bddbe16849627a858637",
-    "vintage-workbench-ui/tests/test_nes_cpu07_visible_coverage.mjs": "ad5331cdd663af0f0a57559616a905bfb80bc6ca6143590493ae004fd482d432",
+    "vintage-workbench-ui/tests/test_nes_cpu07_visible_coverage.mjs": "ffeac4f560226e79183e857989680ee7d03512600e17e1792a7361872e8d8975",
     "vintage-workbench-ui/tests/test_nes_e2e.mjs": "2f1c9e2948a89036d611d7ab51ef82125cb340035da91d25b3a686263316c666",
     "vintage-workbench-ui/tests/test_nes_factory_frame.cjs": "f3e5662057f2e8931f33c40c656fbfc5c4e4724ddcbdae787c0eca6c84fc14dd",
     "vintage-workbench-ui/tests/test_nes_instruction_runner.mjs": "da2189ae0d5968cfbf59302df5169df4865d33c287052b771cf2c5d893a933e9",
