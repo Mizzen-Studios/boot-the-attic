@@ -43,13 +43,50 @@ test('renders the photographed donor’s 89 inventoried main-board bodies withou
               &&Math.abs(centre.z-(y*ch/(vh*ih)-.5)*depth)<1e-12,ref+' uses the donor XY');
  }
  assert.equal(id.size,89);
- assert.deepEqual([...chips.keys()].sort(),['cart','cpu','expansion','ppu','ram','vram']);
- for(const [name,{body,backing}] of chips){
+ // The six original named chips keep their exact ids, names and pick regions.
+ const originalIds=['cart','cpu','expansion','ppu','ram','vram'];
+ const originalRefs=new Set(['U1','U4','U5','U6','P1','P2']);
+ for(const name of originalIds){
+  const entry=chips.get(name);
+  assert.ok(entry,name+' remains registered');
+  const {body,backing}=entry;
   assert.equal(body.name,'teardown-chip-'+name);
   assert.equal(body.userData.teardownChip,name);
   assert.equal(backing.visible,false);
   assert.ok(parent.getObjectByName('teardown-region-'+name));
  }
+ // Every other rendered inventory body registers exactly once from the same inventory.
+ const extraIds=[...chips.keys()].filter(k=>!originalIds.includes(k));
+ assert.equal(chips.size,89);
+ assert.equal(extraIds.length,83);
+ assert.equal(new Set(extraIds).size,83);
+ const expectedExtra=new Map(nesCpu07Components.filter(([ref])=>!originalRefs.has(ref)).map(c=>[c[0],c]));
+ assert.equal(expectedExtra.size,83);
+ const seenRefs=new Set();
+ for(const partId of extraIds){
+  const {body,backing,label,info,ref,type}=chips.get(partId);
+  assert.ok(expectedExtra.has(ref),partId+' maps to an inventoried, non-original ref');
+  assert.ok(!seenRefs.has(ref),ref+' registers once');seenRefs.add(ref);
+  const [,invType,x,y]=expectedExtra.get(ref);
+  assert.equal(type,invType,ref+' keeps its inventory type');
+  assert.ok(typeof label==='string'&&label.startsWith(ref+' ')&&label.length>ref.length+1,ref+' has a meaningful label');
+  assert.ok(typeof info==='string'&&info.includes(label)&&info.length>label.length,ref+' has descriptive info');
+  // Canonical rendered body, with the donor tag, exists for this ref.
+  const rendered=opticalBodies.get(ref);
+  assert.ok(rendered&&rendered.userData.nesCpu07.ref===ref&&rendered.userData.nesCpu07.type===invType);
+  // Active proxy geometry: named, tagged, hidden material, on the donor XY above the board.
+  assert.ok(body.isMesh&&body.material.visible===false);
+  assert.equal(body.name,'teardown-region-'+partId);
+  assert.equal(body.userData.teardownChip,partId);
+  assert.equal(parent.getObjectByName('teardown-region-'+partId),body);
+  assert.ok(backing&&backing.visible===false);
+  body.updateWorldMatrix(true,false);
+  const bb=new THREE.Box3().setFromObject(body),centre=bb.getCenter(new THREE.Vector3());
+  assert.ok(bb.max.x>bb.min.x&&bb.max.z>bb.min.z&&bb.max.y>bb.min.y&&bb.max.y>boardTop,ref+' proxy has volume above the board');
+  assert.ok(Math.abs(centre.x-(x*cw/(vw*iw)-.5)*width)<1e-9
+         &&Math.abs(centre.z-(y*ch/(vh*ih)-.5)*depth)<1e-9,ref+' proxy is centred on the donor XY');
+ }
+ assert.deepEqual([...seenRefs].sort(),[...expectedExtra.keys()].sort());
 });
 
 test('donor optical masks are static, supported by the proxy holes and separated from the 15 checked spans',()=>{

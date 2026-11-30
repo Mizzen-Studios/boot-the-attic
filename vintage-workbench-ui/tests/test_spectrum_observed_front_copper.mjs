@@ -15,6 +15,15 @@ const mesh=(g,m,x,y,z,p)=>{
 };
 const box=(w,h,d,x,y,z,m,p)=>mesh(new THREE.BoxGeometry(w,h,d),m,x,y,z,p);
 const cylinder=(r,h,x,y,z,m,p)=>mesh(new THREE.CylinderGeometry(r,r,h,12),m,x,y,z,p);
+const originalChipIds=['cpu','ula','lowram','highram','rom'];
+const passiveChipId=/^spectrum-passive-opt-\d{3}$/;
+function assertChipIds(chips){
+ for(const id of originalChipIds)assert(chips.has(id),id+' must stay registered');
+ const extra=[...chips.keys()].filter(id=>!originalChipIds.includes(id));
+ assert.equal(extra.filter(id=>passiveChipId.test(id)).length,120);
+ assert.equal(extra.filter(id=>!passiveChipId.test(id)).length,15);
+ assert.equal(chips.size,140);
+}
 
 function makeBoard(key){
  const parent=new THREE.Group();
@@ -30,7 +39,7 @@ test('renders '+count+' observed Spectrum front segments as one named noninterac
  const object=parent.getObjectByName(name);
  assert(object?.isMesh); assert.equal(object.userData.observedCopperSegments,count);
  assert.equal(object.castShadow,false); assert.equal(object.receiveShadow,false);
- assert.deepEqual([...chips.keys()],['cpu','ula','lowram','highram','rom']);
+ assertChipIds(chips);
  assert(study.holdoutErrorsPx?.every(e=>e<=2)??study.previewComparisonPixelCorrelation>.90);
  const position=object.geometry.getAttribute('position');
  const normals=object.geometry.getAttribute('normal');

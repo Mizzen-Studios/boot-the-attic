@@ -51,7 +51,11 @@ const hitMaterial=new THREE.MeshBasicMaterial({visible:false,depthWrite:false,si
  */
 export function tagIbm5150Component(registry,body,{key,label,info,size,center,floor=0}){
  const dims=size.map(v=>Math.max(v*1.1,floor));
- const at=center||[0,size[1]/2,0];
+ // The proxy is enlarged by 1.1 (or raised to the floor), so a centre taken
+ // from the unscaled size would put its underside below the board. Keep the
+ // vertical centre at or above half the finalized height.
+ const at=[...(center||[0,size[1]/2,0])];
+ at[1]=Math.max(at[1],dims[1]/2);
  const backing=new THREE.Mesh(hitGeometry,hitMaterial);
  backing.name=key+'-hit';
  backing.scale.set(dims[0],dims[1],dims[2]);

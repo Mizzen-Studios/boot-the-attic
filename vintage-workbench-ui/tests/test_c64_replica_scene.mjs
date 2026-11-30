@@ -44,7 +44,32 @@ test('scene represents every named placement, preserves measured parts, and labe
  assert.equal(new Set(c64ReplicaPlacements.map(p=>p[0])).size,215);
  assert.equal(c64ReplicaPlacements.find(p=>p[0]==='C88')[1],'470uF/50V','retain exact WG variant');
  assert(c64ReplicaPlacements.filter(p=>p[4]==='WG-optical-XY').length===8);
- assert.equal(chips.size,6);
+ // The six pre-existing selectable parts remain, and the mounted connector panel
+ // adds seven physical pieces: one bracket, two retainers and four DE9 fasteners.
+ const panelParts=new Map([
+  ['c64-panel-251095-01-bracket','Connector panel bracket 251095-01'],
+  ['c64-panel-retainer-1','Panel retaining screw 1'],
+  ['c64-panel-retainer-2','Panel retaining screw 2'],
+  ['c64-DE9-upper-fastener-1','DE9 upper fastener 1'],
+  ['c64-DE9-upper-fastener-2','DE9 upper fastener 2'],
+  ['c64-DE9-upper-fastener-3','DE9 upper fastener 3'],
+  ['c64-DE9-upper-fastener-4','DE9 upper fastener 4'],
+ ]);
+ const existingIds=[...chips.keys()].filter(id=>!panelParts.has(id));
+ assert.equal(existingIds.length,6,'the original six selectable parts are all still present');
+ assert(existingIds.includes('vic'));
+ assert.deepEqual([...chips.keys()].filter(id=>panelParts.has(id)).sort(),[...panelParts.keys()].sort());
+ assert.equal(chips.size,13);
+ for(const [id,label] of panelParts){
+  const entry=chips.get(id);
+  assert(entry.body?.isObject3D,id);
+  assert.equal(entry.backing.userData.teardownChip,id,id+' pick surface tag');
+  assert.equal(entry.backing.raycast,THREE.Mesh.prototype.raycast,id+' has exactly one raycast surface');
+  assert.equal(entry.body.userData.teardownChip,id,id+' body tag');
+  assert.equal(entry.label,label);
+  assert.equal(typeof entry.info,'string');
+  assert(entry.info.length>0,id);
+ }
  const fitted=parent.getObjectByName('c64-fitted-ic-sockets');
  assert.equal(fitted.children.length,9);
  for(const [ref,count] of [['U1',40],['U2',40],['U3',24],['U4',24],['U5',24],['U7',40],['U17',28],['U18',28],['U19',40]]){

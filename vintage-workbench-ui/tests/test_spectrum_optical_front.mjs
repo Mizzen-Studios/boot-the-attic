@@ -8,6 +8,15 @@ import { decodeSpectrumOpticalFront } from '../src/room-spectrum-optical-front.m
 import { spectrumIssue4bOpticalFront } from '../src/spectrum-issue4b-optical-front-data.mjs';
 import { spectrumObservedPassives } from '../src/room-spectrum-observed-passives-data.mjs';
 import { spectrumObservedSupport } from '../src/room-spectrum-observed-support.mjs';
+const originalChipIds=['cpu','ula','lowram','highram','rom'];
+const passiveChipId=/^spectrum-passive-opt-\d{3}$/;
+function assertChipIds(chips){
+ for(const id of originalChipIds)assert(chips.has(id),id+' must stay registered');
+ const extra=[...chips.keys()].filter(id=>!originalChipIds.includes(id));
+ assert.equal(extra.filter(id=>passiveChipId.test(id)).length,120);
+ assert.equal(extra.filter(id=>!passiveChipId.test(id)).length,15);
+ assert.equal(chips.size,140);
+}
 
 test('optical copper has broad coverage and no image colours',()=>{
  const { width, height, rgba }=decodeSpectrumOpticalFront();
@@ -60,7 +69,11 @@ test('installed Spectrum optical layer is clipped, inert, and below verified cop
    const intersects=[];
    THREE.Mesh.prototype.raycast.call(heatSink,ray,intersects);
    assert.equal(intersects.length>0,expectsMetal);
-   assert.equal(ray.intersectObject(fittings,true).length,0);
+   for(const hit of ray.intersectObject(fittings,true)){
+    let node=hit.object;
+    while(node&&node.userData.teardownChip===undefined)node=node.parent;
+    assert(node,'fitted ray hit at '+u+','+v+' has no registered part ID');
+   }
  }
 
  const power=fittings.getObjectByName('spectrum-fitted-power-jack');
@@ -76,7 +89,11 @@ test('installed Spectrum optical layer is clipped, inert, and below verified cop
   const hits=[];
   THREE.Mesh.prototype.raycast.call(hollow,ray,hits);
   assert.equal(hits.length>0,solid,'open rear mouth retains its shell wall');
-  assert.equal(ray.intersectObject(power,true).length,0);
+  for(const hit of ray.intersectObject(power,true)){
+   let node=hit.object;
+   while(node&&node.userData.teardownChip===undefined)node=node.parent;
+   assert(node,'power shell hit has no registered part ID');
+  }
  }
  const cassette=fittings.getObjectByName('spectrum-fitted-cassette-socket');
  const mouth=cassette.getObjectByName('spectrum-cassette-open-mouth');
@@ -120,11 +137,13 @@ test('installed Spectrum optical layer is clipped, inert, and below verified cop
  assert(converter.getObjectByName('spectrum-converter-coil-winding').isMesh);
  assert(converter.getObjectByName('spectrum-converter-coil-cap').isMesh);
  assert.equal(converter.getObjectByName('spectrum-converter-coil-visible-tail').geometry.type,'TubeGeometry');
- const links=converter.children.filter(o=>o.name==='spectrum-converter-raised-link');
+ const linkFitting=fittings.getObjectByName('spectrum-fitted-converter-links');
+ const links=linkFitting.children.filter(o=>o.name==='spectrum-converter-raised-link');
  assert.equal(links.length,2);
- const diode=converter.getObjectByName('spectrum-d19-body');
+ const diode=fittings.getObjectByName('spectrum-d19-body');
  assert.equal(diode.rotation.z,Math.PI/2);
- const diodeLeads=converter.children.filter(o=>o.name==='spectrum-d19-lead');
+ const diodeFitting=fittings.getObjectByName('spectrum-fitted-d19');
+ const diodeLeads=diodeFitting.children.filter(o=>o.name==='spectrum-d19-lead');
  assert.equal(diodeLeads.length,2);
  for(const [i,path] of diodeLeads.entries()){
   const points=path.geometry.parameters.path.points;
@@ -137,10 +156,14 @@ test('installed Spectrum optical layer is clipped, inert, and below verified cop
   assert.equal(points[0].y,boardTop);
   assert.equal(points.at(-1).y,boardTop);
   assert(points[1].y>boardTop && points[2].y>boardTop);
-  assert.equal(ray.intersectObject(link).length,0);
+  if(link.parent?.name==='spectrum-fitted-converter-links'){
+   assert(ray.intersectObject(link).every(h=>h.object===link),'tagged link may only hit itself');
+  }else{
+   assert.equal(ray.intersectObject(link).length,0);
+  }
  }
  ray.ray.direction.set(0,-1,0);
- assert.deepEqual([...chips.keys()],['cpu','ula','lowram','highram','rom']);
+ assertChipIds(chips);
  const support=parent.getObjectByName('spectrum-photo-support-components');
  assert.equal(support.userData.observedBodyCount,18);
  assert.equal(new Set(spectrumObservedSupport.map(row=>row[0])).size,18);

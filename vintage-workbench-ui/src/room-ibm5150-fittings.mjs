@@ -14,7 +14,7 @@ export const ibmIsaHeight=.054;
  * to German's 16–64 KiB specimen. Socket contacts, levers and latches are
  * representative and must not be interpreted as a pinout or switch settings.
  */
-export const ibmIsaSlotUv=index=>[ibmIsaSlots[index][0]/1400,ibmIsaSlots[index][1]/1002];
+export const ibmIsaSlotUv=index=>[ibmIsaSlots[index][0]/960,ibmIsaSlots[index][1]/687];
 
 export function addIbm5150Fittings({width,depth,boardTop,parent,box,cylinder,mat,batch,teardownChips}){
  const base=new THREE.Group();base.name='ibm5150-fittings';parent.add(base);
@@ -48,7 +48,10 @@ export function addIbm5150Fittings({width,depth,boardTop,parent,box,cylinder,mat
   pinCount(c,6);
   tag(c,'power-'+(index+1),'Power connector '+(index+1),
    'Six-contact power-supply connector position with a cream housing. Contacts are representative, not a pinout.',
-   [w*1.15,H*.9,d*1.0]);
+   // tagIbm5150Component enlarges every dimension by 1.1, so divide it out of
+   // the width: the pick box matches the housing and neighbours 0.084 apart
+   // (housing 0.080 wide) cannot overlap. Height and depth keep their clearance.
+   [w/1.1,H*.9,d*1.0]);
   batch(c);
  }
  for(const [index,v] of [.120,.340].entries()){
@@ -174,16 +177,18 @@ export function addIbm5150Fittings({width,depth,boardTop,parent,box,cylinder,mat
  // Slot number counts from the left as seen from the front: the comment above
  // says image y increases leftward, so array index 4 is slot 1.
  {
-  const pitchV=(ibmIsaSlots[1][1]-ibmIsaSlots[0][1])/1002*depth;
   for(const index of ibmIsaSlots.keys()){
    const number=ibmIsaSlots.length-index,[u,v]=ibmIsaSlotUv(index);
    const slot=group('isa-connector-'+number,u,v);
    pinCount(slot,ibmIsaFingersPerSide*2);
-   const H=unit*ibmIsaHeight;
+   // Visible size matches the rendered slots: width ibmIsaWidthPx*width/960,
+   // depth 31*depth/687, height unit*ibmIsaHeight. tagIbm5150Component
+   // enlarges every size by 1.1, so each dimension is divided by 1.1 first.
+   const W=ibmIsaWidthPx*width/960,D=ibmIsaFingersPerSide*depth/687,H=unit*ibmIsaHeight;
    tag(slot,'isa-connector-'+number,'Expansion slot '+number,
     'ISA expansion-card connector, slot '+number+' of '+ibmIsaSlots.length+'. '+
     ibmIsaFingersPerSide*2+' contacts ('+ibmIsaFingersPerSide+' per side) are grouped as one connector; individual pins and signals are not modelled.',
-    [ibmIsaWidthPx/1400*width,H,pitchV*.5]);
+    [W/1.1,H/1.1,D/1.1],[0,H/2,0]);
   }
  }
  addIbm5150DonorPassives({width,depth,boardTop,parent:base,mat,box,cylinder,batch,teardownChips:chips});
