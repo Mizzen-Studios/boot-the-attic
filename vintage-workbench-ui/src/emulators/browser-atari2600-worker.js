@@ -20,6 +20,11 @@
 // calls the core only when the list differs from the armed one, so the baseline
 // is read again only on a list change. Samples keep the core's depth, canStepOut,
 // watchValues and fetchBytes, and add `watches` (hits) and `detail` when reported.
+// TIA activity: the factory always receives tiaActivity:true. `ready` adds
+// debugTiaActivitySupported:true only when debugSupported is true. The core's
+// inspectDebug returns an owned optional `tiaWrites` array (up to 32 {address,register,
+// value,clock}); existing samples (frame, debug, play state) carry it unchanged, with no
+// extra run messages. After a successful restore the core has cleared history, so it is [].
 import {createAtari2600Core} from './atari2600-core.mjs';
 let core = null;
 let playSlot = null, playToken = 0;
@@ -59,11 +64,12 @@ self.onmessage = event => {
     if (message.type === 'load') {
       core?.dispose(); core = null; playSlot = null; armedWatches = [];
       const bankedBoard = ['f8', 'f6', 'f4'].includes(String(message.board).toLowerCase());
-      core = createAtari2600Core(message.program, {board:message.board}, {audio:message.audio === true, ...(bankedBoard ? {bankedCalls:true} : {})});
+      core = createAtari2600Core(message.program, {board:message.board}, {audio:message.audio === true, tiaActivity:true, ...(bankedBoard ? {bankedCalls:true} : {})});
       const advanced = core.debugSupported === true;
       const calls = advanced && core.debugCallsSupported === true;
       const banked = advanced && bankedBoard;
       self.postMessage({type: 'ready', debugSupported: core.debugSupported,
+        ...(advanced ? {debugTiaActivitySupported: true} : {}),
         ...(banked ? {debugBankSupported: true} : {}),
         ...(banked && core.debugCallsSupported === true ? {debugBankedCallsSupported: true} : {}),
         ...(advanced ? {debugOverSupported: calls && typeof core.stepOverDebug === 'function', debugOutSupported: calls && typeof core.stepOutDebug === 'function',

@@ -1025,3 +1025,40 @@ Results below were supplied by the people who ran them and are recorded as repor
 - A vertically scrolled LMS (load memory scan) can stop with the cursor on an operand in the pinned upstream code. Raw bytes are therefore shown without decoding.
 - No physical device or hardware validation is claimed.
 - Nothing was pushed or deployed. No release, deploy or video is made or implied.
+
+### 5.32 Follow-up verification: Atari 2600 debugger TIA writes disclosure
+
+Results below were supplied by the people who ran them and are recorded as reported. This edit did not run any command and did not rerun them. The earlier statements that the Atari 2600 has no chip-register view and no TIA register visibility (§1c, gap 10 and §5.4 to §5.31) are kept as written. §5.32 supersedes them only for the TIA writes disclosure described below.
+
+**What the disclosure shows.** The Atari 2600 debugger has a TIA writes disclosure. It lists actual CPU bus writes to TIA, as observed on the bus. It shows the newest 32 entries. Each entry has:
+- the raw 13-bit bus address, including its mirror (for example `$004D`);
+- the canonical TIA register that the address maps to (for example `$0D` PF0);
+- the value written;
+- a relative observation clock, counted since the last load or successful Restore.
+
+**What it does not show.**
+- It never reads a TIA register back.
+- It does not show the pixel or scanline position of a write.
+- It does not show delayed or applied TIA state. An entry records that the CPU wrote a value, not when or whether the chip acted on it.
+
+**History and Restore.**
+- A successful Restore intentionally clears the history, and recording then resumes.
+- An invalid Restore preserves the existing history.
+
+**Actual ROM and shipped core (reported).** The actual ROM was run on the shipped core. The proven bus observations were:
+- `$004D` mapped to `$0D` PF0 with value `$A5`;
+- then `$000D` mapped to `$0D` PF0 with value `$57`.
+
+RIOT writes are ignored by the disclosure. The history is bounded.
+
+**Browser verification (reported).** Chrome on localhost, with all off-origin requests blocked and none observed. Both runs used an actual imported original test ROM, and no source edits were made.
+- Desktop at 1440 px, with an unbanked 4K cartridge.
+- 390 px touch emulation, with an F8 cartridge.
+- In both runs, Restore cleared the history and recording then resumed.
+
+**Tests (reported).** 92 focused checks were recorded. This is a focused-suite result for this slice only, not a total for any broader suite.
+
+**Limits.**
+- The 390 px run is viewport and touch emulation, not a physical phone. No physical device claim.
+- The disclosure is a log of bus writes. It is not a TIA register view, a raster or video view, or a hardware timing claim.
+- No release, deployment or video is made or implied.

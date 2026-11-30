@@ -43,6 +43,28 @@ function watchLines(sample,current){
  return lines;
 }
 
+const TIA_WRITE_NAMES=['VSYNC','VBLANK','WSYNC','RSYNC','NUSIZ0','NUSIZ1','COLUP0','COLUP1','COLUPF','COLUBK','CTRLPF','REFP0','REFP1',
+ 'PF0','PF1','PF2','RESP0','RESP1','RESM0','RESM1','RESBL','AUDC0','AUDC1','AUDF0','AUDF1','AUDV0','AUDV1','GRP0','GRP1',
+ 'ENAM0','ENAM1','ENABL','HMP0','HMP1','HMM0','HMM1','HMBL','VDELP0','VDELP1','VDELBL','RESMP0','RESMP1','HMOVE','HMCLR','CXCLR'];
+const TIA_WRITE_LIMIT=32;
+function tiaRegisterText(register){
+ if(!Number.isInteger(register))return '??';
+ return `${hex(register)} ${TIA_WRITE_NAMES[register]||'TIA_'+hex(register)}`;
+}
+function tiaWriteLines(writes){
+ const rows=writes.slice(-TIA_WRITE_LIMIT).reverse().map(entry=>{
+  const address=Number.isInteger(entry?.address)?'$'+hex(entry.address,4):'$????';
+  const register=Number.isInteger(entry?.register)?entry.register:Number.isInteger(entry?.address)?entry.address&0x3f:null;
+  const value=Number.isInteger(entry?.value)?'$'+hex(entry.value&0xff):'$??';
+  const clock=Number.isInteger(entry?.clock)?String(entry.clock):'?';
+  return [address,tiaRegisterText(register),value,clock];
+ });
+ const head=['Bus addr','Register','Value','Clock'];
+ const widths=head.map((title,index)=>Math.max(title.length,...rows.map(row=>row[index].length)));
+ const format=row=>row.map((cell,index)=>cell.padEnd(widths[index])).join('  ').trimEnd();
+ return [format(head),...rows.map(format)];
+}
+
 export function bindAtari2600Debug({element,isSelected,getRuntime,isCurrent,pause,reveal,setManual}) {
  const panel=element('liveAtari2600Debug'), field=name=>element('atari2600Debug'+name);
  const empty=new Map();
@@ -61,7 +83,7 @@ export function bindAtari2600Debug({element,isSelected,getRuntime,isCurrent,paus
  }
  function render(busy=false){
   panel.hidden=!isSelected();
-  if(panel.hidden)return;
+  if(panel.hidden){renderTia(null);return;}
   const status=getRuntime()?.status;
   const enabled=status?.debugSupported&&['running','paused'].includes(status.state);
   const paused=enabled&&status.state==='paused', waiting=!!status?.debugBusy;
@@ -91,6 +113,33 @@ export function bindAtari2600Debug({element,isSelected,getRuntime,isCurrent,paus
    `A ${hex(sample.a)}  X ${hex(sample.x)}  Y ${hex(sample.y)}`,
    '$'+hex(sample.address,4)+'  '+Array.from(sample.bytes,value=>hex(value)).join(' '),
   ].join('\n'):'';
+  renderTia(status?.debugTiaActivitySupported===true&&sample&&Array.isArray(sample.tiaWrites)?sample.tiaWrites:null);
+ }
+ let tia=null;
+ function renderTia(writes){
+  if(!writes){
+   // Stale-clear: drop old rows and hide when there is no current paused sample or capability.
+   if(tia){tia.details.hidden=true;tia.body.textContent='';}
+   return;
+  }
+  if(!tia){
+   const memory=field('Memory');
+   if(!memory?.parentNode)return;
+   const doc=memory.ownerDocument;
+   const details=doc.createElement('details'),summary=doc.createElement('summary');
+   const note=doc.createElement('p'),body=doc.createElement('pre');
+   summary.textContent='TIA writes';
+   body.tabIndex=0;body.setAttribute('aria-label','Recent TIA writes');
+   details.append(summary,note,body);
+   memory.after(details);
+   tia={details,note,body};
+  }
+  tia.details.hidden=false;
+  tia.note.textContent=writes.length
+   ?`Actual CPU bus writes to TIA, newest first, up to ${TIA_WRITE_LIMIT} most recent. Not register readback or raster effects. Clock counts from program load or Restore.`
+   :'No TIA writes recorded. Restore starts a fresh history. These are actual bus writes, not readback or raster effects.';
+  tia.body.textContent=writes.length?tiaWriteLines(writes).join('\n'):'';
+  tia.body.hidden=!writes.length;
  }
  function command(mode){
   const text=field('Address').value.trim(),address=Number.parseInt(text,16);

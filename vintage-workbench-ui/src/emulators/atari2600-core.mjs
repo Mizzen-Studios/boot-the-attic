@@ -17,12 +17,16 @@ const MAX_AUDIO_SAMPLES = 4096, MAX_PCM_BUFFER = 2048;
 /**
  * @param {Uint8Array} program
  * @param {object} [options] Cartridge options, unchanged.
- * @param {{audio?: boolean, bankedCalls?: boolean}} [features] Both are opt-in and off for every existing caller.
+ * @param {{audio?: boolean, bankedCalls?: boolean, tiaActivity?: boolean}} [features] All are opt-in and off for every existing caller.
+ * tiaActivity keeps the newest 32 observed CPU bus writes that decode to TIA ($00..$2c) and reports them as
+ * optional inspectDebug().tiaWrites. The clock is observation time (core color clocks since load or the last
+ * successful restore) at the bus-write call. It is not a raster position and not when TIA applies the write.
  * bankedCalls (detached proof prototype) enables Step Over/Out on F8/F6/F4 from opcodes observed on the real CPU
  * bus read. It has no effect on 2K/4K boards.
  */
-export function createAtari2600Core(program, options, {audio = false, bankedCalls = false} = {}) {
+export function createAtari2600Core(program, options, {audio = false, bankedCalls = false, tiaActivity = false} = {}) {
   if (typeof audio !== 'boolean') throw new TypeError('Atari 2600 audio option must be a boolean.');
+  if (typeof tiaActivity !== 'boolean') throw new TypeError('Atari 2600 tiaActivity option must be a boolean.');
   if (typeof bankedCalls !== 'boolean') throw new TypeError('Atari 2600 bankedCalls option must be a boolean.');
   const {board: boardId} = atari2600CartridgeInfo(program, options);
   const bytes = program.slice();
@@ -108,6 +112,27 @@ export function createAtari2600Core(program, options, {audio = false, bankedCall
   };
   const releaseKeys = () => { if (!disposed) for (const control of Object.values(switches)) control.toggle(false); };
   const atFetch = () => cpu.executionState === FETCH;
+  // Opt-in TIA write history: fixed ring of the newest TIA_WRITE_LIMIT events. No subscription unless enabled.
+  // The clock origin is rebased on restore, so totalClocks (used by the debugger) is never altered.
+  const TIA_WRITE_LIMIT = 32;
+  let tiaBase = 0, tiaHead = 0, tiaCount = 0;
+  const tiaRing = tiaActivity ? Array.from({length: TIA_WRITE_LIMIT}, () => ({address: 0, register: 0, value: 0, clock: 0})) : null;
+  if (tiaActivity) {
+    bus.event.write.addHandler(() => {
+      if (disposed) return;
+      const address = bus.getLastAddresBusValue() & 0x1fff;
+      if ((address & 0x1080) !== 0) return;
+      const register = address & 0x3f;
+      if (register > 0x2c) return;
+      const slot = tiaRing[(tiaHead + tiaCount) % TIA_WRITE_LIMIT];
+      slot.address = address; slot.register = register; slot.value = bus.getLastDataBusValue() & 255; slot.clock = totalClocks - tiaBase;
+      if (tiaCount < TIA_WRITE_LIMIT) tiaCount++; else tiaHead = (tiaHead + 1) % TIA_WRITE_LIMIT;
+    });
+  }
+  const tiaHistory = () => Array.from({length: tiaCount}, (_, i) => {
+    const {address, register, value, clock} = tiaRing[(tiaHead + i) % TIA_WRITE_LIMIT];
+    return {address, register, value, clock};
+  });
   if (proofCalls) {
     // Records the first actual opcode read of a bracketed tick: CPU in FETCH, no IRQ/NMI, address bus at raw PC.
     bus.event.read.addHandler(() => {
@@ -303,6 +328,7 @@ export function createAtari2600Core(program, options, {audio = false, bankedCall
       ({generation, clocks, frames, scanlines, paused, resumeAddress} = latest);
       stale = audio; capturing = false; audioCount = 0; // Any partial PCM buffer predates the restore.
       dropTracking(); readWatchBaseline(); // Old call frames and watch values belong to the replaced timeline.
+      if (tiaActivity) { tiaHead = 0; tiaCount = 0; tiaBase = totalClocks; }
       return result();
     },
     audioSupported: audio,
@@ -396,7 +422,8 @@ export function createAtari2600Core(program, options, {audio = false, bankedCall
       const cpuState=snapshot(),pc=cpuState.pc;
       return {...cpuState,address,depth:callFrames.length,canStepOut:callFrames.length>0&&!lost,
         watchValues:watchAddrs.map((a,i)=>({address:a,value:bus.peek(a)})),bytes:Uint8Array.from({length:16},(_,i)=>bus.peek(address+i)),
-        fetchBytes:peekCalls&&(pc&0x1000)?Uint8Array.from({length:Math.min(24,0x1000-(pc&0xfff))},(_,i)=>bus.peek(pc+i)):null};
+        fetchBytes:peekCalls&&(pc&0x1000)?Uint8Array.from({length:Math.min(24,0x1000-(pc&0xfff))},(_,i)=>bus.peek(pc+i)):null,
+        ...(tiaActivity ? {tiaWrites: tiaHistory()} : {})};
     },
     key(code, down) {
       alive(); if (typeof down !== 'boolean') throw new TypeError('Atari 2600 key expects a boolean state.');

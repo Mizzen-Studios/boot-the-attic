@@ -333,6 +333,75 @@ test("f8 banked call: proof is opt-in and a checkpoint restore drops it", () => 
   }
 });
 
+// Genuine original 4 KiB image: LDA #$A5, STA $4D (TIA mirror of $0D), NOP, LDA #$57, STA $0D,
+// INC $80 (RIOT RAM, not a TIA write), JMP $F000. Reset vector F000, everything else NOP.
+function buildTiaActivityRom() {
+  const rom = new Uint8Array(4096).fill(0xea);
+  rom.set([0xa9, 0xa5, 0x85, 0x4d, 0xea, 0xa9, 0x57, 0x85, 0x0d, 0xe6, 0x80, 0x4c, 0x00, 0xf0], 0x000);
+  rom.set([0x00, 0xf0], 0xffc);
+  return rom;
+}
+
+test("tiaActivity: opt-in TIA write timeline, checkpoint restore and detached copies", () => {
+  const core = createAtari2600Core(buildTiaActivityRom(), { board: "4k" }, { tiaActivity: true });
+  const plain = createAtari2600Core(buildTiaActivityRom(), { board: "4k" });
+  try {
+    plain.pauseDebug();
+    plain.stepDebug();
+    plain.stepDebug();
+    assert.equal(plain.inspectDebug(0x80).tiaWrites, undefined);
+
+    core.pauseDebug();
+    core.stepDebug();
+    core.stepDebug();
+    const first = core.inspectDebug(0x80).tiaWrites;
+    assert.equal(first.length, 1);
+    assert.equal(first[0].address, 0x4d);
+    assert.equal(first[0].register, 0x0d);
+    assert.equal(first[0].value, 0xa5);
+    const firstCopy = structuredClone(first);
+
+    const { handle } = core.capturePlayState();
+    assert.ok(handle);
+    for (let n = 0; n < 5; n++) core.stepDebug();
+    const second = core.inspectDebug(0x80).tiaWrites;
+    assert.equal(second.length, 2);
+    assert.equal(second[1].address, 0x0d);
+    assert.equal(second[1].register, 0x0d);
+    assert.equal(second[1].value, 0x57);
+    assert.ok(second[1].clock > second[0].clock);
+    assert.ok(second.every((write) => write.address !== 0x80));
+
+    // Earlier snapshot is detached: the second write and mutation of a later copy do not reach it.
+    assert.deepEqual(first, firstCopy);
+    assert.notEqual(first, second);
+    assert.notEqual(first[0], second[0]);
+    second[0].value = 0;
+    assert.equal(core.inspectDebug(0x80).tiaWrites[0].value, 0xa5);
+
+    // An invalid restore rejects and leaves the timeline untouched.
+    const before = structuredClone(core.inspectDebug(0x80).tiaWrites);
+    assert.throws(() => core.restorePlayState({}));
+    assert.deepEqual(core.inspectDebug(0x80).tiaWrites, before);
+
+    core.restorePlayState(handle);
+    assert.deepEqual(core.inspectDebug(0x80).tiaWrites, []);
+
+    // Repeated steps keep only the last 32 TIA writes, in monotonic clock order.
+    // From F004 the 7-instruction loop's third step is STA $0D, so 7 * 40 - 4 steps end on it.
+    for (let n = 0; n < 7 * 40 - 4; n++) core.stepDebug();
+    const capped = core.inspectDebug(0x80).tiaWrites;
+    assert.equal(capped.length, 32);
+    for (let n = 1; n < capped.length; n++) assert.ok(capped[n].clock > capped[n - 1].clock);
+    assert.ok(capped.every((write) => (write.address === 0x4d && write.value === 0xa5) || (write.address === 0x0d && write.value === 0x57)));
+    assert.ok(capped.every((write) => write.address !== 0x80));
+    assert.equal(capped[31].value, 0x57);
+  } finally {
+    core.dispose();
+    plain.dispose();
+  }
+});
+
 // Real banked images. The reset vector enters the last bank, which jumps to the hotspot
 // address. The first hotspot access selects bank 0, whose opcode 4C then reads the operand
 // bytes through the following hotspots, ending in JMP $F020 in bank 1 (F8) or bank 2 (F6, F4).
