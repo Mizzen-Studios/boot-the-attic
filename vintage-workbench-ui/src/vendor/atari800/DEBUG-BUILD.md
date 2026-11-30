@@ -17,9 +17,11 @@ Python 3.12+, and the same verified Atari800 7.2.1 archive (original or bundled 
 from the corresponding build-inputs directory. The output is separate from the
 original runtime. The currently shipped debugger hashes, measured on the
 private candidate, are WebAssembly SHA-256
-`b03cf1886c86148fd1bbebe788de3a910cd83c07d2c725250f050f19d03e669c`
-and JavaScript SHA-256
-`ff4a66b58da1b7bc043cc79bf0d4a1fb13ac83dd2dadeef99adb5a3fb7e1d245`.
+`eab9d8951bf67b78a03f6dc7940f2677ba5bf38c4886bf1f8a514f57a3b24058`
+and JavaScript glue SHA-256
+`58d2de60165d57878f564ced8e3b59281929c4b0b768c4ee990544fd22f07534`.
+Both were reproduced twice offline with pinned Emscripten 4.0.10 and the
+reduced exact source.
 
 The emulator Worker uses an asynchronous prefetch stop. No WebAssembly export
 is called while a frame is suspended. The 16-byte RAM view is read-only backing
@@ -45,6 +47,26 @@ budget is 100,000 instructions and the maximum is 120,000. Breakpoints and
 RAM watches still pause an in-progress Step Over/Out under their existing
 policy. The existing watch and normal run/step paths are unchanged. The debugger
 does not alter checkpoints or the normal sidecar.
+
+## Optional ANTIC fetch view
+
+The source debugger can return a raw 96-byte copy that starts at the live ANTIC
+fetch cursor. The cursor is treated as a 1 KiB window and wraps within it. Only
+RAM in 2000-BFFF is read, and only while DMA is enabled. The view can point to an
+operand byte. It does not decode display lists or graphics modes and does not
+show raster output.
+
+The copy is read at a real stop, before the Worker suspends. No WebAssembly
+export is called while the frame is suspended.
+
+Evidence from actual Worker tests and Chrome desktop and 390 px touch tests:
+
+- DMACTL enabled reads `$22` and CHBASE reads `$44`.
+- `$27FF`+1 wraps to `$2400`.
+- A captured `$41` changes to `$55`, and Restore rewinds it.
+- With DMA disabled, the data is hidden.
+
+No remote release is made or implied.
 
 ## Same-run memory Save/Restore (cold replay)
 

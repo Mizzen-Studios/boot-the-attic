@@ -35,7 +35,15 @@ export function bindConsoleInspector({document:doc,context}){
  let ramPages=new Map(),memory=[],memoryChanges=new Set(),rows=[],finishedAt=null,sample=null,memoryBase=null,wasPaused=false;
  let screen=null,screenFlash=false,screenCell=0,screenChanges=new Set(),screenAddressCell=null;
  let c64TextNull=false,c64Reveal=false,dosTextNull=false,dosReveal=false;
+ let antic=null,anticChanges=new Set(),anticBox=null,anticSeen=false,anticNull=false;
  const spectrumCanvasLabel=screenCanvas.getAttribute?.('aria-label')??null;
+ const screenButton=$('inspectorScreenBtn'),screenButtonLabel=screenButton.textContent;
+ const wrapOf=control=>control.closest?.('label')||control;
+ const atariWraps=[screenCol,screenRow,screenFollow].map(control=>{const wrap=wrapOf(control);return [wrap,wrap.hidden];});
+ const anticAddress=(cursor,i)=>(cursor&0xfc00)|((cursor+i)&0x3ff);
+ const anticShape=a=>a!==null&&typeof a==='object'&&Number.isInteger(a.cursor)&&a.cursor>=0&&a.cursor<=0xffff&&
+  Number.isInteger(a.dmactl)&&a.dmactl>=0&&a.dmactl<=255&&Number.isInteger(a.chbase)&&a.chbase>=0&&a.chbase<=255&&
+  a.bytes instanceof Uint8Array&&a.bytes.length===96;
  function content(node,value){if(node.textContent!==value)node.textContent=value;}
  function visible(){return !box.hidden&&!$('ideOutput').hidden;}
  function changeView(view){
@@ -59,22 +67,29 @@ export function bindConsoleInspector({document:doc,context}){
   machine=id;session=engine;seen=null;tiles=[];tileChanges=new Set();tile=0;sample=null;rows=[];finishedAt=null;memoryBase=null;wasPaused=false;
   ramPages=new Map();memory=[];memoryChanges=new Set();
   screen=null;screenFlash=false;screenCell=0;screenChanges=new Set();screenAddressCell=null;
+  antic=null;anticChanges=new Set();anticSeen=false;anticNull=false;
+  if(anticBox){anticBox.replaceChildren();anticBox.hidden=true;}
   c64TextNull=false;c64Reveal=false;dosTextNull=false;dosReveal=false;
   initScreenControls(id);
   address.value=consoleHex(memoryWindows[id]?.[0]??0,4);
   address.setCustomValidity?.('');
-  if((!tilesFor(id)&&selected==='Tiles')||(id!=='spectrum'&&id!=='c64'&&id!=='dos'&&selected==='Screen'))changeView('Memory');
+  if((!tilesFor(id)&&selected==='Tiles')||(id!=='spectrum'&&id!=='c64'&&id!=='dos'&&id!=='atari'&&selected==='Screen'))changeView('Memory');
  }
  function table(root,head,values){
   const table=doc.createElement('table'),thead=doc.createElement('thead'),header=doc.createElement('tr'),body=doc.createElement('tbody');
   for(const label of head){const cell=doc.createElement('th');cell.setAttribute('scope','col');cell.textContent=label;header.append(cell);}
   thead.append(header);table.append(thead,body);
-  for(const {cells,current,changed} of values){
+  for(const {cells,current,changed,marked,titles} of values){
    const row=doc.createElement('tr');if(current)row.setAttribute('aria-current','step');
    cells.forEach((value,index)=>{
     const cell=doc.createElement(index===0?'th':'td');
     if(index===0)cell.setAttribute('scope','row');
     cell.textContent=value;if(changed?.has(index)){cell.dataset.delta='true';cell.title='Changed since the previous sample';}
+    if(marked?.has(index)){
+     cell.dataset.cursor='true';cell.style.outline='2px solid '+markerColours.selected;
+     cell.title=(cell.title?cell.title+'. ':'')+'ANTIC fetch cursor byte';
+    }
+    if(titles?.[index])cell.title=titles[index]+(cell.title?'. '+cell.title:'');
     row.append(cell);
    });body.append(row);
   }
@@ -101,6 +116,19 @@ export function bindConsoleInspector({document:doc,context}){
    if(changes.size||!['paused','inspect'].includes(current.reason)||!screen)screenChanges=changes;
    screen=nextScreen;screenFlash=current.screenFlash===true;
    if(screenFollow.checked&&changes.size)screenCell=changes.values().next().value;
+  }
+  if(machine==='atari'){
+   const a=current.antic;
+   // undefined: field absent (legacy worker). null: capability known, mode unsupported. Either way drop stale bytes.
+   if(a!==undefined)anticSeen=true;
+   anticNull=a===null;
+   if(anticShape(a)){
+    const old=antic,old_at=new Map(old?Array.from(old.bytes,(b,i)=>[anticAddress(old.cursor,i),b]):[]);
+    const changes=new Set();
+    a.bytes.forEach((b,i)=>{const was=old_at.get(anticAddress(a.cursor,i));if(was!==undefined&&was!==b)changes.add(i);});
+    if(changes.size||!['paused','inspect'].includes(current.reason)||!old)anticChanges=changes;
+    antic={cursor:a.cursor,dmactl:a.dmactl,chbase:a.chbase,bytes:a.bytes.slice()};
+   }else{antic=null;anticChanges=new Set();}
   }
   if(machine==='c64'){
    const text=current.vicText;
@@ -169,7 +197,27 @@ export function bindConsoleInspector({document:doc,context}){
    }
   }
  }
+ function renderAntic(){
+  const hint=$('inspectorScreenHint');
+  screenCanvas.hidden=true;
+  if(!antic){
+   if(anticBox){anticBox.replaceChildren();anticBox.hidden=true;}
+   content(hint,anticNull?'ANTIC capture is unsupported for the current mode.':'No ANTIC data in this sample. Pause the Atari to capture it.');
+   return;
+  }
+  if(!anticBox){anticBox=doc.createElement('div');$('inspectorScreen').append(anticBox);}
+  anticBox.hidden=false;
+  content(hint,'Live fetch cursor $'+consoleHex(antic.cursor,4)+'. First byte may be an operand. Addresses wrap within 1 KiB. DMACTL $'+
+   consoleHex(antic.dmactl)+' · CHBASE $'+consoleHex(antic.chbase)+' · '+anticChanges.size+' changed.');
+  table(anticBox,['Addr',...Array.from({length:8},(_,i)=>'+'+i)],Array.from({length:12},(_,r)=>({
+   cells:[consoleHex(anticAddress(antic.cursor,r*8),4),...Array.from(antic.bytes.slice(r*8,r*8+8),b=>consoleHex(b))],
+   titles:[null,...Array.from({length:8},(_,j)=>'Address $'+consoleHex(anticAddress(antic.cursor,r*8+j),4))],
+   changed:new Set(Array.from({length:8},(_,j)=>j).filter(j=>anticChanges.has(r*8+j)).map(j=>j+1)),
+   marked:r===0?new Set([1]):undefined})));
+ }
  function renderScreen(){
+  if(anticBox&&machine!=='atari')anticBox.hidden=true;
+  if(machine==='atari'){renderAntic();return;}
   const geo=screenGeometry(machine,screen),c64=machine==='c64',dos=machine==='dos';
   if(screenCanvas.width!==geo.width)screenCanvas.width=geo.width;
   if(screenCanvas.height!==geo.height)screenCanvas.height=geo.height;
@@ -263,11 +311,13 @@ export function bindConsoleInspector({document:doc,context}){
   if(state==='paused'&&current&&seen!==current){
    capture(current);renderKey='';
   }
-  $('inspectorScreenBtn').hidden=!(id==='spectrum'||(id==='c64'&&(screen||c64Reveal))||(id==='dos'&&(screen||dosReveal)));
-  if((id==='c64'||id==='dos')&&selected==='Screen'&&$('inspectorScreenBtn').hidden){changeView('Memory');return;}
+  content(screenButton,id==='atari'?'ANTIC':screenButtonLabel);
+  for(const [wrap,was] of atariWraps)wrap.hidden=id==='atari'||was;
+  $('inspectorScreenBtn').hidden=!(id==='spectrum'||(id==='atari'&&(antic||anticSeen))||(id==='c64'&&(screen||c64Reveal))||(id==='dos'&&(screen||dosReveal)));
+  if((id==='c64'||id==='dos'||id==='atari')&&selected==='Screen'&&$('inspectorScreenBtn').hidden){changeView('Memory');return;}
   const addressWrap=screenAddress.closest?.('label')||screenAddress.parentElement;
-  if(addressWrap)addressWrap.hidden=id==='c64'||id==='dos';
-  $('inspectorScreenRead').hidden=id==='c64'||id==='dos';
+  if(addressWrap)addressWrap.hidden=id==='c64'||id==='dos'||id==='atari';
+  $('inspectorScreenRead').hidden=id==='c64'||id==='dos'||id==='atari';
   $('inspectorScreenRead').disabled=$('inspectorRead').disabled||!screen||id!=='spectrum';
   if(state==='paused'&&finishedAt!==(source??null)){finishedAt=source??null;renderKey='';}
   if(state!=='paused'&&wasPaused)renderKey='';

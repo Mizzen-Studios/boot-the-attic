@@ -276,6 +276,22 @@ function control(){
   for(let i=0;i<next.length;i++)view.setUint16(points+i*2,next[i],true);
   view.setUint32(count,next.length,true);
 }
+// Optional ANTIC snapshot block (104 bytes): [0] ABI 1, [1] status 0|1, [2] DMACTL,
+// [3] CHBASE, [4..5] cursor LE, [6..7] payload length LE (96 or 0), [8..] payload.
+// Read from the existing heap only while stopped; no C calls. The cursor is the raw
+// fetch position and may point at an operand, so nothing is decoded here.
+let antic=null;
+const ANTIC_BYTES=104, ANTIC_ABI=1, ANTIC_PAYLOAD=96;
+function anticSnapshot(){
+  if(!antic||!safePointer(antic.pointer,ANTIC_BYTES))return null;
+  const view=new DataView(module.HEAPU8.buffer),base=antic.pointer;
+  if(view.getUint8(base)!==ANTIC_ABI)return null;
+  const status=view.getUint8(base+1),length=view.getUint16(base+6,true);
+  if(status!==1||length!==ANTIC_PAYLOAD)return null;
+  const dmactl=view.getUint8(base+2),chbase=view.getUint8(base+3),cursor=view.getUint16(base+4,true);
+  if(cursor<0x2000||cursor>0xbfff||(dmactl&0x20)===0)return null;
+  return {cursor,dmactl,chbase,bytes:module.HEAPU8.slice(base+8,base+8+ANTIC_PAYLOAD)};
+}
 function sample(){
   const {registers,reason}=stop,{pc,a,x,y,sp,flags}=registers;
   const start=Math.min(address,0xfff0);
@@ -284,6 +300,7 @@ function sample(){
   const debug={pc,a,x,y,sp,flags,address:start,memory:[...memory],
     instruction:[...instruction],fetchBytes:pc>=0x2000&&pc<0xc000?[...module.HEAPU8.slice(pointers.ram+pc,pointers.ram+Math.min(pc+24,0xc000))]:null,reason,atInstruction:true};
   if(advanced&&typeof stop.canStepOut==='boolean')debug.canStepOut=stop.canStepOut;
+  if(antic)debug.antic=anticSnapshot();
   if(watch){
     debug.watchValues=watchAddresses.map(watchAddress=>({address:watchAddress,value:module.HEAPU8[pointers.ram+watchAddress]}));
     if(watchHit)debug.watchHit={...watchHit};
@@ -352,9 +369,23 @@ async function dispatch(msg) {
       const initial=probeStatus();
       if(!initial||initial.ordinal!==0)throw new Error('Invalid Atari800 cold-replay status.');
     }
+    // Optional ANTIC snapshot: the export is called exactly once, here, after all
+    // other pointers exist and before any frame can run. The native block stays
+    // zero until the first stop, so only the range is validated now.
+    if(typeof module._a8_debug_antic_snapshot==='function'){
+      const pointer=module._a8_debug_antic_snapshot();
+      const overlaps=(start,length)=>pointer<start+length&&start<pointer+ANTIC_BYTES;
+      if(!safePointer(pointer,ANTIC_BYTES)||overlaps(pointers.points,64)||overlaps(pointers.count,4)||
+        overlaps(pointers.request,4)||overlaps(pointers.ram,65536)||
+        (watch&&(overlaps(watch.config,WATCH_CONFIG_BYTES)||overlaps(watch.state,WATCH_STATE_BYTES)))||
+        (advanced&&overlaps(advanced.pointer,ADVANCED_BYTES))||
+        (probe&&overlaps(probe.status,PROBE_STATUS_BYTES)))throw new Error('Invalid Atari800 ANTIC snapshot range.');
+      antic={pointer};
+    }
     control();
     self.postMessage({type:'ready',disk:null,...(watch?{debugWatchesSupported:true}:{}),
-      ...(advanced?{debugAdvancedSupported:true}:{}),...(probe?{checkpointProbeSupported:true}:{})});
+      ...(advanced?{debugAdvancedSupported:true}:{}),...(antic?{debugAnticSupported:true}:{}),
+      ...(probe?{checkpointProbeSupported:true}:{})});
     return;
   }
   if(!core)throw new Error('Atari800 debugger is not ready.');

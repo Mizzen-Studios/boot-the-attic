@@ -64,4 +64,42 @@ try{
   adapter.pause(true);
   assert.equal((await pausedAt(0x200b)).reason,'pause');
   console.log('Production adapter + Worker + Wasm: launch, step, live breakpoint edits, WSYNC, same-PC step, RAM, playback, pause.');
+
+  // Second session: real ca65/ld65 program exercising the ANTIC DMA inspector.
+  await adapter.stop();
+  const anticLines=['.segment "CODE"',' sei',' lda #$00',' sta $D40E',' lda #$00',' sta $D400',
+    'Off: nop',' lda #$42',' sta $27FF',' lda #$41',' sta $2400',' lda #$40',' sta $2401',
+    ' lda #$FF',' sta $D402',' lda #$27',' sta $D403',' lda #$44',' sta $D409',' lda #$22',' sta $D400',
+    'Enabled: nop',' lda #$55',' sta $2400','Changed: nop','Done: jmp Done',''];
+  const anticCompiled=await compileAtari800InWorker(anticLines.join('\n'),{wasmBinary});
+  const labelPc=name=>{
+    const line=anticLines.findIndex(text=>text.startsWith(name+':'))+1;
+    assert.ok(line>0,name);
+    const location=anticCompiled.debugInfo.locations.find(entry=>entry[1]===line);
+    assert.ok(location,'no location for '+name);
+    return location[0];
+  };
+  const offPc=labelPc('Off'),enabledPc=labelPc('Enabled'),changedPc=labelPc('Changed');
+  await adapter.start({program:anticCompiled.program,filename:'ANTIC.XEX',debug:true});
+  assert.equal(adapter.status.debugAnticSupported,true);
+  await pausedAt(0x2000);
+  assert.equal(adapter.setDebugBreakpoints([offPc,enabledPc,changedPc]),true);
+  adapter.pause(false);
+  const off=await pausedAt(offPc);
+  assert.equal(off.antic,null);
+  adapter.pause(false);
+  const enabled=await pausedAt(enabledPc);
+  assert.equal(enabled.antic.cursor,0x27ff);
+  assert.deepEqual(Array.from(enabled.antic.bytes.slice(0,3)),[0x42,0x41,0x40]);
+  assert.equal(enabled.antic.dmactl,0x22);
+  assert.equal(enabled.antic.chbase,0x44);
+  const packet=structuredClone(enabled.antic);
+  assert.equal(adapter.debugCommand('inspect',0x2400),true);
+  const inspected=await waitFor(s=>s.state==='paused'&&!s.debugBusy&&s.debug?.pc===enabledPc&&s.debug?.address===0x2400);
+  assert.deepEqual(inspected.debug.antic,packet);
+  adapter.pause(false);
+  const changed=await pausedAt(changedPc);
+  assert.equal(changed.antic.bytes[1],0x55);
+  assert.equal(enabled.antic.bytes[1],0x41);
+  console.log('Production adapter + Worker + Wasm: ca65 ANTIC DMA inspector off/enabled/wrap/inspect/change.');
 }finally{await adapter.stop();}

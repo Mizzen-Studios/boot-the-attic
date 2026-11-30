@@ -994,3 +994,34 @@ Results below were supplied by the people who ran them and are recorded as repor
 - No raster or video.
 - ~~No browser result is claimed for this slice. No test counts are claimed here.~~ Superseded by the browser verification and tests above, for the scope stated there. No physical device claim.
 - Nothing was pushed or deployed. No release, deploy or video is made or implied.
+
+### 5.31 Follow-up verification: Atari 800 ANTIC raw display-list byte inspector view
+
+Results below were supplied by the people who ran them and are recorded as reported. This edit did not run any command and did not rerun them. The earlier statements that the Atari 800 has no visual view and no ANTIC display data (§1c, gap 9, gap 10 and §5.4 to §5.30) are kept as written. §5.31 supersedes them only for the raw ANTIC display-list byte view below.
+
+**Actual native Worker (reported).**
+- With ANTIC DMA off, the view reported `null`.
+- With DMA enabled, it reported DMACTL `$22` and CHBASE `$44`.
+- The view is exactly 96 raw display-list bytes.
+- The live cursor at `$27FF` pointed to raw `$42`. The next two raw display-list bytes were `$41` and `$40`, at `$2400` and `$2401`. The cursor address wraps within the 1 KiB ANTIC display-list address page. It does not wrap within a screen memory block.
+- A memory write changed the byte from `$41` to `$55`.
+- Repeated Inspect returned the same result.
+- Copy isolation: a later guest write did not alter the earlier retained snapshot. QA did not write to the snapshot.
+
+**Browser verification (reported).** Local Chrome, flat fallback in `room.html`, at desktop 1440 px and at 390 px touch emulation. Both runs used an actual compiler and runtime fixture.
+- The view showed the exact wrapped raw display-list byte address.
+- The changed byte was highlighted.
+- When the view was unavailable, the table was hidden.
+- Save then Restore rewound `$55` to `$41`. Continuing changed it again.
+- No browser source edits were made after the fixture was filled, and no external requests were observed.
+- The 390 px run is viewport and touch emulation, not a physical phone.
+
+**Build (reported).** Two offline debug builds matched. No hash is recorded in this document.
+
+**Tests (reported).** 178 focused Node checks passed. This is a focused-suite result for this slice only, not a total for any broader suite.
+
+**Limits.**
+- The view shows raw display-list bytes only. It does not decode display-list instructions, characters, glyphs or colour, and it is not a raster or video rendering.
+- A vertically scrolled LMS (load memory scan) can stop with the cursor on an operand in the pinned upstream code. Raw bytes are therefore shown without decoding.
+- No physical device or hardware validation is claimed.
+- Nothing was pushed or deployed. No release, deploy or video is made or implied.

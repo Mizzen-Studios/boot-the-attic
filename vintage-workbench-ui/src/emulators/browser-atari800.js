@@ -104,7 +104,7 @@ export function createBrowserAtari800Adapter({onFrame = () => {}, onStatus = () 
   const cleanup = () => {
     settlePlay(cancelled()); playSlot = null; retiredPlayIds.clear();
     delete status.playStateSupported; delete status.playStateBusy;
-    debugAction=null;stepBudget=0;watches=[];breakpoints=[];delete status.debugWatchesSupported;delete status.debugAdvancedSupported;status.debugSupported=false;status.debugBusy=false;status.debug=null;
+    debugAction=null;stepBudget=0;watches=[];breakpoints=[];delete status.debugWatchesSupported;delete status.debugAdvancedSupported;delete status.debugAnticSupported;status.debugSupported=false;status.debugBusy=false;status.debug=null;
     audioIntent++; status.muted = true;
     settleDisk(cancelled()); retiredDiskIds.clear();
     settleReset(false);
@@ -288,6 +288,9 @@ export function createBrowserAtari800Adapter({onFrame = () => {}, onStatus = () 
             if(message.debugAdvancedSupported!==undefined&&typeof message.debugAdvancedSupported!=='boolean')throw new Error('Invalid Atari800 debug advanced support flag.');
             // Source-debug sessions only; normal play and legacy workers never advertise advanced stepping.
             if(debug&&message.debugAdvancedSupported!==undefined)status.debugAdvancedSupported=message.debugAdvancedSupported;
+            if(message.debugAnticSupported!==undefined&&typeof message.debugAnticSupported!=='boolean')throw new Error('Invalid Atari800 debug ANTIC support flag.');
+            // Source-debug sessions only; a legacy worker omits the flag and the status never gains it.
+            if(debug&&message.debugAnticSupported!==undefined)status.debugAnticSupported=message.debugAnticSupported;
             if(message.checkpointProbeSupported!==undefined&&typeof message.checkpointProbeSupported!=='boolean')throw new Error('Invalid Atari800 checkpoint support flag.');
             // Eligibility is advertised only for a source-debug session whose Worker confirmed the checkpoint feature.
             if(useCheckpoint&&message.checkpointProbeSupported===true&&resource.program)status.playStateSupported=true;
@@ -305,7 +308,7 @@ export function createBrowserAtari800Adapter({onFrame = () => {}, onStatus = () 
             if(debugAction==='watches'&&(!Array.isArray(sample.watchValues)||(sample.reason!=='inspect'&&sample.watchHit===undefined)))
               throw new Error('Atari800 debugger did not acknowledge the watch list.');
             cancelWatchdog();debugAction=null;
-            status.debug=sample;status.debugBusy=false;
+            status.debug=ownAntic(sample);status.debugBusy=false;
             if(status.state!=='paused')release();
             settleStart();update('paused');
           } else if (message?.type === 'frame') {
@@ -442,7 +445,14 @@ export function createBrowserAtari800Adapter({onFrame = () => {}, onStatus = () 
       !word(watchHit.before,255)||!word(watchHit.after,255)||watchHit.before===watchHit.after||!Array.isArray(watchValues))return false;
     return watchValues.find(entry=>entry.address===watchHit.address)?.value===watchHit.after;
   };
-  const validSample=value=>value&&word(value.pc)&&word(value.address,0xfff0)&&
+  // ANTIC packet: absent unless advertised; when advertised it is null (no packet) or a complete valid packet.
+  const anticPacket=value=>plain(value)&&Number.isInteger(value.cursor)&&value.cursor>=0x2000&&value.cursor<=0xbfff&&
+    word(value.dmactl,255)&&(value.dmactl&0x20)!==0&&word(value.chbase,255)&&value.bytes instanceof Uint8Array&&value.bytes.length===96;
+  const anticOk=value=>status.debugAnticSupported===true?(value.antic===null||anticPacket(value.antic)):value.antic===undefined;
+  const copyAntic=a=>a&&{cursor:a.cursor,dmactl:a.dmactl,chbase:a.chbase,bytes:new Uint8Array(a.bytes)};
+  // Own the native bytes; null and absent keep their distinct meanings.
+  const ownAntic=sample=>sample.antic===undefined?sample:{...sample,antic:copyAntic(sample.antic)};
+  const validSample=value=>value&&word(value.pc)&&anticOk(value)&&word(value.address,0xfff0)&&
     ['a','x','y','sp','flags'].every(key=>word(value[key],255))&&bytes(value.memory,16,16)&&
     bytes(value.instruction,1,3)&&value.atInstruction===true&&
     ['entry','pause','step','breakpoint','watch','inspect',...(status.debugAdvancedSupported===true?ADVANCED_REASONS:[])].includes(value.reason)&&
@@ -459,8 +469,11 @@ export function createBrowserAtari800Adapter({onFrame = () => {}, onStatus = () 
   const sameList = (a, b) => a.length === b.length && a.every((value, index) => value === b[index]);
   const regsOk = value => plain(value) && word(value.pc) && ['a', 'x', 'y', 'sp', 'flags'].every(key => word(value[key], 255));
   const codeState = s => ({pc: s.pc, a: s.a, x: s.x, y: s.y, sp: s.sp, flags: s.flags, address: s.address, memory: [...s.memory],
-    instruction: [...s.instruction], fetchBytes: Array.isArray(s.fetchBytes) ? [...s.fetchBytes] : null, atInstruction: true});
-  const sameCode = (a, b) => sameRegs(a, b) && a.address === b.address && sameList(a.memory, b.memory) &&
+    instruction: [...s.instruction], fetchBytes: Array.isArray(s.fetchBytes) ? [...s.fetchBytes] : null, atInstruction: true,
+    ...(s.antic === undefined ? {} : {antic: copyAntic(s.antic)})});
+  const sameAntic = (a, b) => a === undefined || b === undefined || a === null || b === null ? a === b :
+    a.cursor === b.cursor && a.dmactl === b.dmactl && a.chbase === b.chbase && sameList(a.bytes, b.bytes);
+  const sameCode = (a, b) => sameRegs(a, b) && a.address === b.address && sameList(a.memory, b.memory) && sameAntic(a.antic, b.antic) &&
     sameList(a.instruction, b.instruction) && (a.fetchBytes === null || b.fetchBytes === null ? a.fetchBytes === b.fetchBytes : sameList(a.fetchBytes, b.fetchBytes));
   const cleanTranscript = t => {
     if (!plain(t) || t.version !== 1 || !MODES.includes(t.initialMode) || !Array.isArray(t.batches) || t.batches.length < 1 || t.batches.length > CP_MAX_FRAMES) return null;
@@ -479,7 +492,7 @@ export function createBrowserAtari800Adapter({onFrame = () => {}, onStatus = () 
   const ordinary = (s, reasons, list) => {
     if (!(plain(s) && word(s.pc) && word(s.address, 0xfff0) && ['a', 'x', 'y', 'sp', 'flags'].every(key => word(s[key], 255)) &&
         bytes(s.memory, 16, 16) && bytes(s.instruction, 1, 3) && (s.fetchBytes === null || bytes(s.fetchBytes, 0, 24)) &&
-        s.atInstruction === true && reasons.includes(s.reason) && s.watchHit === undefined && s.watchStatus === undefined &&
+        anticOk(s) && s.atInstruction === true && reasons.includes(s.reason) && s.watchHit === undefined && s.watchStatus === undefined &&
         s.canStepOut === undefined)) return false;
     if (status.debugWatchesSupported !== true) return s.watchValues === undefined;
     return Array.isArray(s.watchValues) && s.watchValues.length === list.length &&
@@ -553,7 +566,8 @@ export function createBrowserAtari800Adapter({onFrame = () => {}, onStatus = () 
       if (stage.phase === 'ready') {
         if (message?.type !== 'ready' || message.checkpointProbeSupported !== true || (message.disk !== undefined && message.disk !== null) ||
             (message.debugWatchesSupported === true) !== (status.debugWatchesSupported === true) ||
-            (message.debugAdvancedSupported === true) !== (status.debugAdvancedSupported === true)) refuse('candidate capabilities differ');
+            (message.debugAdvancedSupported === true) !== (status.debugAdvancedSupported === true) ||
+            message.debugAnticSupported !== status.debugAnticSupported) refuse('candidate capabilities differ');
         stage.phase = 'replay'; armOp(op, CP_MS.replay);
         stage.worker.postMessage({type: 'probeReplay', id: op.id, target: record.target, transcript: record.transcript});
       } else if (stage.phase === 'replay') {

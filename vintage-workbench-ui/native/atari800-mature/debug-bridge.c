@@ -6,6 +6,8 @@
 
 #ifdef __EMSCRIPTEN__
 #include <emscripten.h>
+#include "antic.h"
+#define ATTIC_ANTIC_TELEMETRY 1
 EM_ASYNC_JS(int, attic_wait_for_debugger, (int pc,int a,int x,int y,int s,int p,int reason),{
   if(typeof Module.atticDebugStopped!=='function') throw new Error('Missing Atari debugger stop handler');
   return await Module.atticDebugStopped({pc,a,x,y,sp:s,flags:p,reason});
@@ -293,6 +295,50 @@ static int cold_tick(void){
  if(state==2&&cold_status.ordinal==cold_status.target){cold_status.state=3;return 1;}
  return 0;
 }
+#ifdef ATTIC_ANTIC_TELEMETRY
+/* ANTIC display-list telemetry prototype (Emscripten build only).
+ * a8_debug_antic_snapshot() returns a static 104-byte packet. The host calls
+ * it only during worker initialization to learn the pointer, and reads the
+ * packet only while Wasm is suspended; it never re-enters the emulator.
+ *   +0 ABI (1)  +1 status (0 unavailable, 1 present)  +2 raw ANTIC_DMACTL
+ *   +3 raw ANTIC_CHBASE  +4..5 u16 LE live display-list fetch cursor
+ *   (ANTIC_dlist: the current hardware cursor, not the frame start)
+ *   +6..7 u16 LE payload length (96 or 0)  +8..103 payload.
+ * The payload is a read-only view of the upcoming display-list bytes, not a
+ * rendered screen. Byte i is MEMORY_mem[(cursor&0xfc00)|((cursor+i)&0x3ff)],
+ * matching ANTIC's 1 KiB display-list wrap. It is captured once per real
+ * debugger stop and only for an Atari 800 with 48 KiB, display-list DMA on
+ * (DMACTL bit 0x20) and every byte read in plain RAM $2000..$BFFF. Otherwise
+ * the whole packet is zeroed except the ABI byte (no stale bytes). Reads use
+ * MEMORY_mem directly: no ANTIC_GetDLWord, no MEMORY_GetByte, no hardware
+ * read. Only this static packet is written. */
+#define ANTIC_PACKET_SIZE 104u
+#define ANTIC_PAYLOAD 96u
+static UBYTE antic_packet[ANTIC_PACKET_SIZE];
+void* a8_debug_antic_snapshot(void){return antic_packet;}
+static UWORD antic_address(UWORD cursor,unsigned i){
+ return (UWORD)((cursor&0xfc00u)|((unsigned)(cursor+i)&0x3ffu));
+}
+static int antic_provable(UWORD cursor){
+ if(Atari800_machine_type!=Atari800_MACHINE_800||MEMORY_ram_size!=48)return 0;
+ for(unsigned i=0;i<ANTIC_PAYLOAD;i++){
+  const UWORD address=antic_address(cursor,i);
+  if(address<WATCH_LOW||address>WATCH_HIGH||MEMORY_attrib[address]!=MEMORY_RAM)return 0;
+ }
+ return 1;
+}
+static void antic_capture(void){
+ const UBYTE dmactl=ANTIC_DMACTL,chbase=ANTIC_CHBASE;
+ const UWORD cursor=ANTIC_dlist;
+ for(unsigned i=0;i<ANTIC_PACKET_SIZE;i++)antic_packet[i]=0;
+ antic_packet[0]=1;
+ if(!(dmactl&0x20)||!antic_provable(cursor))return;
+ antic_packet[1]=1;antic_packet[2]=dmactl;antic_packet[3]=chbase;
+ antic_packet[4]=(UBYTE)(cursor&0xff);antic_packet[5]=(UBYTE)(cursor>>8);
+ antic_packet[6]=(UBYTE)ANTIC_PAYLOAD;antic_packet[7]=0;
+ for(unsigned i=0;i<ANTIC_PAYLOAD;i++)antic_packet[8+i]=MEMORY_mem[antic_address(cursor,i)];
+}
+#endif
 void ATTIC_DebugBefore(UWORD pc,UBYTE a,UBYTE x,UBYTE y,UBYTE s,UBYTE p){
  const int n=retire_n,op=last_op;
  retire_n=0;
@@ -315,6 +361,9 @@ void ATTIC_DebugBefore(UWORD pc,UBYTE a,UBYTE x,UBYTE y,UBYTE s,UBYTE p){
  if(track){step_status.state=(reason==2&&tracked)?(unsigned)tracked:ST_INTERRUPTED;track=0;}
  requested=0;retired=0;
  int action;
+#ifdef ATTIC_ANTIC_TELEMETRY
+ antic_capture(); /* once per stop; refused Step Out repeats keep this packet */
+#endif
  for(;;){
   /* Action is returned when the suspended async call is resumed. */
   action=attic_wait_for_debugger(pc,a,x,y,s,p,reason);
