@@ -955,3 +955,42 @@ Results below were supplied by the people who ran them and are recorded as repor
 - The view excludes VICE, sprites and raster.
 - The 390 px run is viewport and touch emulation, not a physical phone. No physical device claim.
 - No release or deployment is made or implied.
+
+### 5.30 Follow-up verification: DOS COM debugger logical VGA Screen view
+
+Results below were supplied by the people who ran them and are recorded as reported. This edit did not run anything. The earlier statements that DOS has no visual view (§1c, gap 9 and §5.4 to §5.29) are kept as written. §5.30 supersedes them only for the logical VGA text Screen view of the DOS COM debugger, for the scope below.
+
+**Real Worker (reported, independent run).** A native Worker fixture assembled with NASM, run on the actual v86 debugger Worker.
+- Mode 03h. A decoy pair `$41`/`$17` sits at VGA offset `$0000`.
+- The CRTC page start is programmed to `$1000`.
+- The Screen view reported the exact first pair `$42`/`$4F`, then `$43`/`$1E`. The decoy at offset `$0000` was not shown.
+- After a checkpoint Restore, the same stops and values repeated.
+- Graphics mode 13h returned `null`.
+- The source-debugger scope is unchanged: source-built COM only, as in §5.14 and §5.24.
+
+**Controlled test (reported, not a guest run).** This test called the exact snapshot helper and the upstream row arithmetic on a mock 80x25 VGA. The mock is synthetic, so guest timing and a real guest program are not exercised.
+- Row stride 164 (a byte count, not a count of cells or words), with the split at row 2, preserved the remapped words.
+- VGA memory, retrace state and the start latch were unchanged by the snapshot.
+
+**Browser verification (reported, added later).** Results below were supplied by the people who ran them and are recorded as reported. This edit did not rerun them. They cover local Chrome and the `room.html` flat fallback, at desktop 1440 px and at 390 px touch emulation.
+- The tests observed VGA offset `$1000` with raw bytes `$42`/`$4F`.
+- Column selection moved to `$1002`.
+- The next breakpoint showed one highlighted cell, `$43`/`$1E`.
+- Mode 13h hid the grid.
+- No source edits were made and no off-loopback requests were observed.
+- The 390 px run is viewport and touch emulation, not a physical phone.
+
+**Tests (reported).** 45 focused Node checks passed. This is a focused-suite result for this slice only, not a total for any broader suite.
+
+**Scope.**
+- The view returns packed raw character and attribute bytes with their VGA offsets.
+- It covers 40 and 80 columns, up to 50 rows.
+
+**Limits.**
+- No console-host font fidelity. The view is logical data, not a rendering of the original glyphs.
+- No cursor or blink.
+- No graphics modes. Mode 13h gives `null`.
+- No COM memory mapping.
+- No raster or video.
+- ~~No browser result is claimed for this slice. No test counts are claimed here.~~ Superseded by the browser verification and tests above, for the scope stated there. No physical device claim.
+- Nothing was pushed or deployed. No release, deploy or video is made or implied.

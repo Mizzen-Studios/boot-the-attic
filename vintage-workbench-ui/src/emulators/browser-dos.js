@@ -21,6 +21,23 @@ const textFile=(name,text)=>({name,contents:new TextEncoder().encode(text)});
 function scancodes(code,down){if(code===0x245)return down?[0xE1,0x1D,0x45,0xE1,0x9D,0xC5]:[];if(code===0x137)return down?[0xE0,0x2A,0xE0,0x37]:[0xE0,0xB7,0xE0,0xAA];const byte=(code&255)|(down?0:128);return code&256?[0xE0,byte]:[byte];}
 const debugWord=value=>Number.isInteger(value)&&value>=0&&value<=0xffff;
 const debugByte=value=>Number.isInteger(value)&&value>=0&&value<=255;
+// vgaText: undefined=legacy sample, null=unsupported layout, else a validated layout plus a freshly owned copy of the raw cells.
+// Row r, column c lives at (r<split?start+r*stride:(r-split)*stride)+c*2 and every row must end at or below 0x20000 (no wrap).
+function copyVgaText(value){
+ if(value===null)return null;
+ if(!value||typeof value!=='object')throw Error('Invalid DOS debugger sample.');
+ const {cols,rows,start,stride,split,cells}=value;
+ if((cols!==40&&cols!==80)||!Number.isInteger(rows)||rows<1||rows>50||!Number.isInteger(start)||start<0||start>0x1fffe||start%2!==0||
+    !Number.isInteger(stride)||stride%2!==0||stride<cols*2||stride>1020||!Number.isInteger(split)||split<0||split>rows||
+    !(cells instanceof Uint8Array)||cells.length!==cols*rows*2)throw Error('Invalid DOS debugger sample.');
+ for(let r=0;r<rows;r++)if((r<split?start+r*stride:(r-split)*stride)+cols*2>0x20000)throw Error('Invalid DOS debugger sample.');
+ return {cols,rows,start,stride,split,cells:new Uint8Array(cells)};
+}
+function sameVgaText(a,b){
+ if(a===undefined||b===undefined||a===null||b===null)return a===b;
+ return a.cols===b.cols&&a.rows===b.rows&&a.start===b.start&&a.stride===b.stride&&a.split===b.split&&
+  a.cells instanceof Uint8Array&&b.cells instanceof Uint8Array&&a.cells.length===b.cells.length&&a.cells.every((v,i)=>v===b.cells[i]);
+}
 // lists: acceptable watch address lists (current, plus the in-flight one). support: null=unknown, else must match.
 // fresh: first stop of a freshly restored Worker, where native reason 6 may have no hits and is published as 'pause'.
 // nativeReason (optional) is the Worker's native stop reason. It equals reason, except native 6 may be published as 2
@@ -30,7 +47,7 @@ const debugByte=value=>Number.isInteger(value)&&value>=0&&value<=255;
 // 7 needs result 1 (over) or 2 (out), 8 needs 3 (untracked) or 5 (halted, no instruction), 9 needs 4 (limit).
 // Every other reason needs result 0. A native 4 or 6 report during an advanced step keeps that reason; it is never rewritten to 7..9.
 // Native 7 may coincide with real watch hits. expectMode: undefined=unchecked, null=no advanced step requested, 'over'|'out'=requested.
-function validateDebugSample({reason,nativeReason,registers,code,instruction,address,memory,count,debugWatchesSupported,watchValues,watchHits,advancedSupported,advancedFrames,advancedResult},{lists=[[]],support=null,fresh=false,advancedSupport=null,expectMode,repeat=false}={}){
+function validateDebugSample({reason,nativeReason,registers,code,instruction,address,memory,count,debugWatchesSupported,watchValues,watchHits,advancedSupported,advancedFrames,advancedResult,vgaText},{lists=[[]],support=null,fresh=false,advancedSupport=null,expectMode,repeat=false}={}){
  const kinds=['invalid','entry','pause','step','breakpoint','halted','watch','completed','untracked','limit'];
  if((advancedSupported!==undefined&&typeof advancedSupported!=='boolean')||(advancedFrames!==undefined&&!(Number.isInteger(advancedFrames)&&advancedFrames>=0&&advancedFrames<=16))||
     (advancedResult!==undefined&&!(Number.isInteger(advancedResult)&&advancedResult>=0&&advancedResult<=5)))throw Error('Invalid DOS debugger sample.');
@@ -74,10 +91,12 @@ function validateDebugSample({reason,nativeReason,registers,code,instruction,add
  // Native 7 is published as the requested advanced step: result 1 'over', result 2 'out' (already validated above).
  if(reason===7)published=aResult===1?'over':'out';
  const atInstruction=reason!==5&&!(reason===8&&aResult===5);
+ if(vgaText!==undefined&&!atInstruction)throw Error('Invalid DOS debugger sample.');
+ const vga=vgaText===undefined?{}:{vgaText:copyVgaText(vgaText)};
  const frames=advancedFrames??0;
  const [ax,cx,dx,bx,sp,bp,si,di,pc,cs,flags,ds,ss]=registers;
  const result={reason:published,ax,cx,dx,bx,sp,bp,si,di,pc,cs,flags,ds,ss,atInstruction,code,instruction,address,memory,count,advancedSupported:advanced,advancedFrames:frames,advancedResult:aResult,
-  advancedOutcome:['','over','out','untracked','limit','halted'][aResult],canStepOut:advanced&&frames>0&&code&&atInstruction,...watch};
+  advancedOutcome:['','over','out','untracked','limit','halted'][aResult],canStepOut:advanced&&frames>0&&code&&atInstruction,...watch,...vga};
  // Internal only: the Worker's native reason and the matched address list.
  Object.defineProperty(result,'nativeReason',{value:native});
  Object.defineProperty(result,'watchAddresses',{value:list?list.slice():null});
@@ -321,7 +340,7 @@ export function createBrowserDosAdapter({onFrame=()=>{},onStatus=()=>{},onOutput
     const a=mine.sample,b=saved.debug.sample;
     const regs=['ax','cx','dx','bx','sp','bp','si','di','pc','cs','flags','ds','ss'];
     if(!a||!a.code||!a.atInstruction||a.address!==address||a.count!==b.count||
-       a.nativeReason!==b.nativeReason||a.debugWatchesSupported!==b.debugWatchesSupported||a.advancedSupported!==b.advancedSupported||
+       a.nativeReason!==b.nativeReason||a.debugWatchesSupported!==b.debugWatchesSupported||a.advancedSupported!==b.advancedSupported||!sameVgaText(a.vgaText,b.vgaText)||
        // Watches are current host state: the list must equal it exactly. Only addresses also saved must keep their byte.
        (watchSupport&&(!sameWords(a.watchAddresses,debugWatches)||
         !a.watchValues.every(w=>{const old=b.watchValues?.find(item=>item.address===w.address);return !old||old.value===w.value;})))||

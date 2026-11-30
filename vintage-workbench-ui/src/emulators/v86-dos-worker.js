@@ -166,6 +166,29 @@ function advancedRefusal(mode,code){
  const detail=ADVANCED_REFUSALS[code];
  return 'DOS step '+mode+' was refused'+(detail?': '+detail:Number.isInteger(code)?' (native return code '+code+')':'')+'. The debugger is still paused at the previous stop.';
 }
+// Read-only text snapshot of the current VGA state. Field mappings follow the
+// pinned v86 text_mode_redraw (src/vga.js); re-check them when libv86 is updated.
+// Returns {cols,rows,start,stride,split,cells} or null when unsupported.
+// cells holds raw character then raw attribute bytes, rows packed top to bottom.
+function readVgaText(){
+ try{
+  const vga=emulator?.v86?.cpu?.devices?.vga;
+  if(!vga||vga.graphical_mode!==false||vga.svga_enabled!==false||!(vga.vga_memory instanceof Uint8Array)||typeof vga.scan_line_to_screen_row!=='function')return null;
+  const cols=vga.max_cols,rows=vga.max_rows,startAddress=vga.start_address,offsetRegister=vga.offset_register;
+  if((cols!==40&&cols!==80)||!Number.isInteger(rows)||rows<1||rows>50||!Number.isInteger(startAddress)||!Number.isInteger(offsetRegister)||offsetRegister<0||!Number.isInteger(vga.line_compare))return null;
+  const start=startAddress*2,stride=Math.max(cols,offsetRegister*2)*2,rowBytes=cols*2;
+  if(!Number.isSafeInteger(start)||start<0||start>0x1fffe||start%2||stride%2||stride<rowBytes||stride>1020)return null;
+  const split=Math.min(rows,vga.scan_line_to_screen_row(vga.line_compare));
+  if(!Number.isInteger(split)||split<0||split>rows)return null;
+  const memory=vga.vga_memory,cells=new Uint8Array(rowBytes*rows);
+  for(let r=0;r<rows;r++){
+   const address=r<split?start+r*stride:(r-split)*stride;
+   if(!Number.isSafeInteger(address)||address<0||address+rowBytes>0x20000||address+rowBytes>memory.length)return null;
+   cells.set(memory.subarray(address,address+rowBytes),r*rowBytes);
+  }
+  return{cols,rows,start,stride,split,cells};
+ }catch{return null;}
+}
 function reportDebug(force=false,restored=false){
  const native=debug.attic_debug_reason();
  if(!native||(!force&&debugLastReason===native))return;
@@ -177,9 +200,12 @@ function reportDebug(force=false,restored=false){
  const registers=Array.from({length:13},(_,index)=>debug.attic_debug_reg(index));
  const base=debug.attic_debug_com_base(),code=registers[9]*16===base;
  const instruction=code?Array.from({length:Math.min(15,0x10000-registers[8])},(_,i)=>debug.attic_debug_byte(registers[8]+i)):[];
+ const advanced=advancedStatus();
+ // Reason 5, or reason 8 with advanced result 5, is a halted guest: no VGA sample.
+ const halted=native===5||(native===8&&advanced.advancedResult===5);
  send('debug',{reason,count:debug.attic_debug_count()>>>0,base,registers,code,instruction,
    address:debugAddress,memory:Array.from({length:16},(_,i)=>debug.attic_debug_byte(debugAddress+i)),debugWatchesSupported:supported,
-   ...(supported?{nativeReason:native,watchValues:liveWatches.map(address=>({address,value:debugByte(address)})).filter(item=>item.value>=0),...(hits.length?{watchHits:hits}:{})}:{}),...advancedStatus()});
+   ...(supported?{nativeReason:native,watchValues:liveWatches.map(address=>({address,value:debugByte(address)})).filter(item=>item.value>=0),...(hits.length?{watchHits:hits}:{})}:{}),...advanced,...(halted?{}:{vgaText:readVgaText()})});
 }
 async function handle(data){try{
  switch(data.type){case 'boot':await boot(data);break;case 'frame-ack':frameInFlight=false;break;case 'speaker-ack':speakerInFlight=false;break;case 'key':

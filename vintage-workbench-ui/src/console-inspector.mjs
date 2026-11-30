@@ -1,5 +1,5 @@
 import {SPECTRUM_SCREEN_START,SPECTRUM_SCREEN_BYTES,spectrumBitmapOffset,spectrumAttributeOffset,drawSpectrumScreen,spectrumChangedCells} from './emulators/spectrum-format.mjs';
-import {consoleHex,c64TextCell,c64TextChangedCells,drawC64Text,consoleDisassemble,consoleByteDeltas,consoleTileDeltas,consoleTilePixel} from './console-inspector-core.mjs';
+import {consoleHex,c64TextCell,c64TextChangedCells,drawC64Text,dosTextCell,dosTextChangedCells,consoleDisassemble,consoleByteDeltas,consoleTileDeltas,consoleTilePixel} from './console-inspector-core.mjs';
 
 const memoryWindows={
  nes:[0,0x7f0,'CPU internal RAM'],gameboy:[0xc000,0xdff0,'WRAM'],spectrum:[0x4000,0xfff0,'CPU RAM'],
@@ -13,8 +13,18 @@ const bitmaps=['#142235','#456184','#9cbaca','#eef6df'];
 const markerColours={change:'#fab85a',selected:'#96dfff'};
 const pageTiles=128;
 const C64_TEXT_BYTES=4056;
-const screenGeometry=id=>id==='c64'?{cols:40,rows:25,width:320,height:200,label:'C64 text screen, 40 by 25 cells'}:
- {cols:32,rows:24,width:256,height:192,label:null};
+const DOS_CELL_W=8,DOS_CELL_H=16;
+const dosGlyphs=Array.from({length:256},(_,i)=>i===0||i===32?'':i>32&&i<127?String.fromCharCode(i):'.');
+const dosShape=p=>p!==null&&typeof p==='object'&&Number.isInteger(p.rows)&&p.rows>=1&&p.rows<=50&&(p.cols===40||p.cols===80)&&
+ p.cells instanceof Uint8Array&&p.cells.length===p.cols*p.rows*2;
+const screenGeometry=(id,packet)=>{
+ if(id==='c64')return {cols:40,rows:25,width:320,height:200,label:'C64 text screen, 40 by 25 cells'};
+ if(id==='dos'){
+  const cols=packet?.cols??80,rows=packet?.rows??25;
+  return {cols,rows,width:cols*DOS_CELL_W,height:rows*DOS_CELL_H,label:'Logical VGA text screen, '+cols+' by '+rows+' cells'};
+ }
+ return {cols:32,rows:24,width:256,height:192,label:null};
+};
 /** Show actual paused CPU/PPU snapshots, never assembled output or host memory. */
 export function bindConsoleInspector({document:doc,context}){
  const $=id=>doc.getElementById(id),box=$('ideOutputInspectorBody'),address=$('inspectorAddress'),note=$('inspectorStatus');
@@ -24,7 +34,7 @@ export function bindConsoleInspector({document:doc,context}){
  const views=['Memory','Code','Tiles','Screen'];let selected='Memory',session=null,machine=null,seen=null,tiles=[],tileChanges=new Set(),tile=0;
  let ramPages=new Map(),memory=[],memoryChanges=new Set(),rows=[],finishedAt=null,sample=null,memoryBase=null,wasPaused=false;
  let screen=null,screenFlash=false,screenCell=0,screenChanges=new Set(),screenAddressCell=null;
- let c64TextNull=false,c64Reveal=false;
+ let c64TextNull=false,c64Reveal=false,dosTextNull=false,dosReveal=false;
  const spectrumCanvasLabel=screenCanvas.getAttribute?.('aria-label')??null;
  function content(node,value){if(node.textContent!==value)node.textContent=value;}
  function visible(){return !box.hidden&&!$('ideOutput').hidden;}
@@ -34,7 +44,7 @@ export function bindConsoleInspector({document:doc,context}){
   render();
  }
  function initScreenControls(id){
-  const geo=screenGeometry(id);
+  const geo=screenGeometry(id,null);
   screenCanvas.width=geo.width;screenCanvas.height=geo.height;
   const label=geo.label??spectrumCanvasLabel;
   if(label!==null)screenCanvas.setAttribute?.('aria-label',label);
@@ -49,11 +59,11 @@ export function bindConsoleInspector({document:doc,context}){
   machine=id;session=engine;seen=null;tiles=[];tileChanges=new Set();tile=0;sample=null;rows=[];finishedAt=null;memoryBase=null;wasPaused=false;
   ramPages=new Map();memory=[];memoryChanges=new Set();
   screen=null;screenFlash=false;screenCell=0;screenChanges=new Set();screenAddressCell=null;
-  c64TextNull=false;c64Reveal=false;
+  c64TextNull=false;c64Reveal=false;dosTextNull=false;dosReveal=false;
   initScreenControls(id);
   address.value=consoleHex(memoryWindows[id]?.[0]??0,4);
   address.setCustomValidity?.('');
-  if((!tilesFor(id)&&selected==='Tiles')||(id!=='spectrum'&&id!=='c64'&&selected==='Screen'))changeView('Memory');
+  if((!tilesFor(id)&&selected==='Tiles')||(id!=='spectrum'&&id!=='c64'&&id!=='dos'&&selected==='Screen'))changeView('Memory');
  }
  function table(root,head,values){
   const table=doc.createElement('table'),thead=doc.createElement('thead'),header=doc.createElement('tr'),body=doc.createElement('tbody');
@@ -105,6 +115,26 @@ export function bindConsoleInspector({document:doc,context}){
     if(c64TextNull)c64Reveal=true;
    }
   }
+  if(machine==='dos'){
+   const packet=current.vgaText;
+   if(packet===undefined){
+    // Absent (for example on halted): no capture. Keep dosReveal as earned by an earlier packet or null.
+    screen=null;screenChanges=new Set();screenCell=0;screenAddressCell=null;
+    dosTextNull=false;
+   }else if(dosShape(packet)){
+    const same=screen&&screen.cols===packet.cols&&screen.rows===packet.rows;
+    const changes=same?dosTextChangedCells(screen,packet):new Set();
+    if(!same){screenCell=0;screenAddressCell=null;}
+    if(changes.size||!['paused','inspect'].includes(current.reason)||!same)screenChanges=changes;
+    screen={cols:packet.cols,rows:packet.rows,start:packet.start,stride:packet.stride,split:packet.split,cells:packet.cells.slice()};
+    dosTextNull=false;dosReveal=true;
+    if(screenCell>=packet.cols*packet.rows)screenCell=0;
+    if(screenFollow.checked&&changes.size)screenCell=changes.values().next().value;
+   }else{
+    screen=null;screenChanges=new Set();screenCell=0;screenAddressCell=null;
+    dosTextNull=true;dosReveal=true;
+   }
+  }
   const next=words(current.patternBytes,machine==='nes'?8192:6144);
   if(tilesFor(machine)&&next.length===(machine==='nes'?8192:6144)){
    const changes=consoleTileDeltas(tiles,next);
@@ -140,7 +170,7 @@ export function bindConsoleInspector({document:doc,context}){
   }
  }
  function renderScreen(){
-  const geo=screenGeometry(machine),c64=machine==='c64';
+  const geo=screenGeometry(machine,screen),c64=machine==='c64',dos=machine==='dos';
   if(screenCanvas.width!==geo.width)screenCanvas.width=geo.width;
   if(screenCanvas.height!==geo.height)screenCanvas.height=geo.height;
   const label=geo.label??spectrumCanvasLabel;
@@ -150,12 +180,41 @@ export function bindConsoleInspector({document:doc,context}){
   if(doc.activeElement!==screenCol)screenCol.value=String(col);
   if(doc.activeElement!==screenRow)screenRow.value=String(row);
   screenCol.disabled=screenRow.disabled=!screen;
-  screenAddress.disabled=!screen||c64;
+  screenAddress.disabled=!screen||c64||dos;
   screenCanvas.hidden=!screen;
   if(!screen){
    if(screenAddressCell!==null){screenAddress.replaceChildren();screenAddressCell=null;}
-   content($('inspectorScreenHint'),c64?(c64TextNull?'Standard VIC-II text mode only.':
+   content($('inspectorScreenHint'),dos?(dosTextNull?'Unsupported VGA mode. Only 40 or 80 column text shows.':
+    'No VGA text in this sample. Pause the DOS program to capture it.'):c64?(c64TextNull?'Standard VIC-II text mode only.':
     'This C64 sample has no aligned screen capture.'):'Pause the Spectrum to capture its screen memory.');
+   return;
+  }
+  if(dos){
+   const cell=dosTextCell(screen,screenCell);
+   let detail='';
+   if(cell){
+    const printable=cell.code>32&&cell.code<127;
+    detail=' · VGA byte offset $'+consoleHex(cell.offset,4)+' · code $'+consoleHex(cell.code)+(printable?' ('+dosGlyphs[cell.code]+')':
+     cell.code>126?' (shown as .)':'')+' · raw attribute $'+consoleHex(cell.attribute);
+   }
+   content($('inspectorScreenHint'),'Logical VGA text, not raster, cursor or blink; offsets are not COM memory'+detail+' · '+screenChanges.size+' changed cells · Amber: changed. Blue: selected.');
+   if(screenAddressCell!==null){screenAddress.replaceChildren();screenAddressCell=null;}
+   const g=screenCanvas.getContext?.('2d');
+   if(!g?.fillRect)return;
+   g.fillStyle='#111820';g.fillRect(0,0,geo.width,geo.height);
+   if(g.fillText){
+    g.font='13px monospace';g.textAlign='center';g.textBaseline='middle';g.fillStyle='#d7dee8';
+    for(let i=0,n=geo.cols*geo.rows;i<n;i++){
+     const glyph=dosGlyphs[screen.cells[i*2]];
+     if(glyph)g.fillText(glyph,(i%geo.cols)*DOS_CELL_W+DOS_CELL_W/2,Math.floor(i/geo.cols)*DOS_CELL_H+DOS_CELL_H/2);
+    }
+   }
+   g.lineWidth=1;g.strokeStyle=markerColours.change;
+   for(const i of screenChanges)g.strokeRect((i%geo.cols)*DOS_CELL_W+.5,Math.floor(i/geo.cols)*DOS_CELL_H+.5,DOS_CELL_W-1,DOS_CELL_H-1);
+   g.strokeStyle=markerColours.selected;
+   g.strokeRect(col*DOS_CELL_W+.5,row*DOS_CELL_H+.5,DOS_CELL_W-1,DOS_CELL_H-1);
+   g.strokeRect(col*DOS_CELL_W+1.5,row*DOS_CELL_H+1.5,DOS_CELL_W-3,DOS_CELL_H-3);
+   if(screenChanges.has(screenCell)){g.fillStyle=markerColours.change;g.fillRect(col*DOS_CELL_W+1,row*DOS_CELL_H+1,3,3);}
    return;
   }
   if(c64){
@@ -204,11 +263,11 @@ export function bindConsoleInspector({document:doc,context}){
   if(state==='paused'&&current&&seen!==current){
    capture(current);renderKey='';
   }
-  $('inspectorScreenBtn').hidden=!(id==='spectrum'||(id==='c64'&&(screen||c64Reveal)));
-  if(id==='c64'&&selected==='Screen'&&$('inspectorScreenBtn').hidden){changeView('Memory');return;}
+  $('inspectorScreenBtn').hidden=!(id==='spectrum'||(id==='c64'&&(screen||c64Reveal))||(id==='dos'&&(screen||dosReveal)));
+  if((id==='c64'||id==='dos')&&selected==='Screen'&&$('inspectorScreenBtn').hidden){changeView('Memory');return;}
   const addressWrap=screenAddress.closest?.('label')||screenAddress.parentElement;
-  if(addressWrap)addressWrap.hidden=id==='c64';
-  $('inspectorScreenRead').hidden=id==='c64';
+  if(addressWrap)addressWrap.hidden=id==='c64'||id==='dos';
+  $('inspectorScreenRead').hidden=id==='c64'||id==='dos';
   $('inspectorScreenRead').disabled=$('inspectorRead').disabled||!screen||id!=='spectrum';
   if(state==='paused'&&finishedAt!==(source??null)){finishedAt=source??null;renderKey='';}
   if(state!=='paused'&&wasPaused)renderKey='';
@@ -254,7 +313,7 @@ export function bindConsoleInspector({document:doc,context}){
   follow.checked=false;tile=value;renderKey='';render();
  }
  function pickScreen(col,row){
-  const geo=screenGeometry(machine);
+  const geo=screenGeometry(machine,screen);
   if(!screen||!Number.isInteger(col)||!Number.isInteger(row)||col<0||col>=geo.cols||row<0||row>=geo.rows)return;
   screenFollow.checked=false;screenCell=row*geo.cols+col;screenCol.value=String(col);screenRow.value=String(row);render();
  }
@@ -263,7 +322,7 @@ export function bindConsoleInspector({document:doc,context}){
   pickScreen(Number(screenCol.value),Number(screenRow.value));
  });
  screenCanvas.addEventListener('click',event=>{
-  const bounds=screenCanvas.getBoundingClientRect(),geo=screenGeometry(machine);
+  const bounds=screenCanvas.getBoundingClientRect(),geo=screenGeometry(machine,screen);
   if(bounds.width>0&&bounds.height>0)pickScreen(Math.floor((event.clientX-bounds.left)/bounds.width*geo.cols),Math.floor((event.clientY-bounds.top)/bounds.height*geo.rows));
  });
  $('inspectorScreenRead').addEventListener('click',()=>{

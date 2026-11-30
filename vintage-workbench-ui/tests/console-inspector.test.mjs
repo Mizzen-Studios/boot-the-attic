@@ -1,6 +1,60 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import {consoleDisassemble,consoleByteDeltas,consoleTileDeltas,consoleTilePixel,c64TextCell,c64TextChangedCells,drawC64Text} from '../src/console-inspector-core.mjs';
+import {consoleDisassemble,consoleByteDeltas,consoleTileDeltas,consoleTilePixel,c64TextCell,c64TextChangedCells,drawC64Text,dosTextCell,dosTextChangedCells} from '../src/console-inspector-core.mjs';
+const dosPacket=(over={})=>{
+ const cells=new Uint8Array(4000);
+ cells.set([0x42,0x4f],0);
+ cells.set([0x43,0x1e],160);
+ cells.set([0x41,0x17],320);
+ return {cols:80,rows:25,start:0x1000,stride:164,split:2,cells,...over};
+};
+test('DOS text cell maps logical indices to offsets, including rows past the split',()=>{
+ const packet=dosPacket();
+ const first=dosTextCell(packet,0);
+ assert.equal(first.offset,0x1000);
+ assert.equal(first.code,0x42);
+ assert.equal(first.attribute,0x4f);
+ assert.equal(first.character,'B');
+ const second=dosTextCell(packet,80);
+ assert.equal(second.offset,0x10a4);
+ assert.equal(second.code,0x43);
+ assert.equal(second.attribute,0x1e);
+ assert.equal(second.character,'C');
+ const split=dosTextCell(packet,160);
+ assert.equal(split.offset,0x0000);
+ assert.equal(split.code,0x41);
+ assert.equal(split.attribute,0x17);
+ assert.equal(split.character,'A');
+ assert.equal(dosTextCell(packet,-1),null);
+ assert.equal(dosTextCell(packet,2000),null);
+});
+test('DOS text cell rejects invalid packets',()=>{
+ assert.equal(dosTextCell(dosPacket({cells:new Uint8Array(3999)}),0),null);
+ assert.equal(dosTextCell(dosPacket({start:0x1001}),0),null);
+});
+test('DOS text cell shows a placeholder for non-ASCII codes and keeps the exact byte',()=>{
+ const packet=dosPacket();
+ packet.cells.set([0xe9,0x07],0);
+ const cell=dosTextCell(packet,0);
+ assert.equal(cell.code,0xe9);
+ assert.equal(cell.attribute,0x07);
+ assert.notEqual(cell.character,'B');
+ assert.equal(typeof cell.character,'string');
+});
+test('DOS text change tracking follows attributes, start shifts and geometry',()=>{
+ const previous=dosPacket();
+ assert.ok(dosTextChangedCells(previous,dosPacket()) instanceof Set);
+ assert.equal(dosTextChangedCells(previous,dosPacket()).size,0);
+ const attr=dosPacket();attr.cells[1]=0x1f;
+ assert.deepEqual([...dosTextChangedCells(previous,attr)],[0]);
+ const shifted=dosTextChangedCells(previous,dosPacket({start:0x1200}));
+ assert.equal(shifted.size,160);
+ assert.deepEqual([...shifted].sort((a,b)=>a-b),Array.from({length:160},(_,i)=>i));
+ assert.equal(dosTextChangedCells(previous,dosPacket({cols:40})).size,0);
+ assert.equal(dosTextChangedCells(previous,dosPacket({rows:24})).size,0);
+ assert.equal(dosTextChangedCells(previous,dosPacket({cells:new Uint8Array(3999)})).size,0);
+ assert.equal(dosTextChangedCells(previous,dosPacket({start:0x1201})).size,0);
+});
 const c64Fixture=()=>{
  const data=new Uint8Array(4056);
  data.set([0x00,0x60,0x00,0x78,6,0,0,0]);

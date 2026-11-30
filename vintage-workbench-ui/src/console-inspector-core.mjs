@@ -143,6 +143,106 @@ export function consoleTilePixel(data,index,y,x,gameboy){
  return (lo>>bit&1)|((hi>>bit&1)<<1);
 }
 
+/**
+ * Optional DOS debugger logical text packet. This is raw emulator memory, not a
+ * rendering: no cursor, blink state, font or page selection is implied.
+ * @typedef {Object} DosTextPacket
+ * @property {40|80} cols Columns.
+ * @property {number} rows Rows, 1..50.
+ * @property {number} start Even VGA memory byte offset of row 0 (0..0x1fffe),
+ *   used for rows below `split`. It is an address in the 128 KiB VGA backing
+ *   memory, not an index into `cells`.
+ * @property {number} stride Even VGA memory bytes between display rows,
+ *   at least cols*2 and at most 1020.
+ * @property {number} split First row that wraps to VGA offset 0, 0..rows.
+ * @property {Uint8Array} cells Packed display rows in row-major order, exactly
+ *   cols*rows*2 bytes: raw character, raw attribute. It is not VGA memory, so
+ *   mapped VGA offsets commonly exceed `cells.length`.
+ */
+
+/**
+ * @typedef {Object} DosTextCell
+ * @property {number} index Row-major logical cell index.
+ * @property {number} offset Mapped physical VGA memory byte offset of the character byte
+ *   (0..0x1fffe). Not an index into `cells`; may exceed `cells.length`.
+ * @property {number} packedOffset Index of the character byte in `cells` (index*2).
+ * @property {number} code Raw character byte 0..255.
+ * @property {number} attribute Raw attribute byte 0..255.
+ * @property {string} character One printable ASCII character, a space, or a middle dot.
+ */
+
+const dosVgaSize=0x20000;
+
+/**
+ * Validate packet shape and geometry in O(1). Rows are monotonic in stride, so
+ * only the last row of each region (before and after the split) needs a check.
+ * @param {unknown} packet
+ * @returns {DosTextPacket|null}
+ */
+function validDosText(packet){
+ const p=/** @type {Partial<DosTextPacket>|null} */(packet);
+ if(!p||typeof p!=='object'||!(p.cells instanceof Uint8Array))return null;
+ const {cols,rows,start,stride,split,cells}=p;
+ if((cols!==40&&cols!==80)||!Number.isInteger(rows)||rows<1||rows>50)return null;
+ if(cells.length!==cols*rows*2)return null;
+ if(!Number.isInteger(start)||start<0||start>0x1fffe||start%2!==0)return null;
+ if(!Number.isInteger(stride)||stride%2!==0||stride<cols*2||stride>1020)return null;
+ if(!Number.isInteger(split)||split<0||split>rows)return null;
+ const width=cols*2;
+ if(split>0&&start+(split-1)*stride+width>dosVgaSize)return null;
+ if(split<rows&&(rows-split-1)*stride+width>dosVgaSize)return null;
+ return /** @type {DosTextPacket} */(p);
+}
+
+/**
+ * Mapped physical VGA offset of a validated packet's cell. No bounds checks.
+ * @param {DosTextPacket} p
+ * @param {number} index
+ * @returns {number}
+ */
+function dosVgaOffset(p,index){
+ const row=Math.floor(index/p.cols), col=index%p.cols;
+ return (row<p.split?p.start+row*p.stride:(row-p.split)*p.stride)+col*2;
+}
+
+/**
+ * Describe one cell of a DOS text packet. Printable ASCII (0x21..0x7E) and
+ * space (0x20) show as themselves; every other code shows as a middle dot.
+ * The exact value is always available from `code` and `attribute`.
+ * Bytes are read from `cells` at index*2; `offset` is the separate VGA mapping.
+ * @param {DosTextPacket|null|undefined} packet
+ * @param {number} index Row-major cell index 0..cols*rows-1.
+ * @returns {DosTextCell|null} Null for an invalid packet or index.
+ */
+export function dosTextCell(packet,index){
+ const p=validDosText(packet);
+ if(!p||!Number.isInteger(index)||index<0||index>=p.cols*p.rows)return null;
+ const packedOffset=index*2;
+ const code=p.cells[packedOffset], attribute=p.cells[packedOffset+1];
+ return {index,offset:dosVgaOffset(p,index),packedOffset,code,attribute,
+  character:code>=0x20&&code<=0x7e?String.fromCharCode(code):'·'};
+}
+
+/**
+ * Cell indices whose raw character or attribute byte changed, or whose mapped
+ * physical VGA offset changed (a remap). Packed bytes are compared at index*2 in
+ * each packet. Nothing is marked when either packet is invalid or missing
+ * (first sample), or when cols or rows differ (geometry rebase).
+ * @param {DosTextPacket|null|undefined} previous
+ * @param {DosTextPacket|null|undefined} current
+ * @returns {Set<number>} Changed row-major cell indices of `current`.
+ */
+export function dosTextChangedCells(previous,current){
+ const changed=new Set();
+ const a=validDosText(previous), b=validDosText(current);
+ if(!a||!b||a.cols!==b.cols||a.rows!==b.rows)return changed;
+ for(let i=0;i<b.cols*b.rows;i++){
+  const at=i*2;
+  if(a.cells[at]!==b.cells[at]||a.cells[at+1]!==b.cells[at+1]||dosVgaOffset(a,i)!==dosVgaOffset(b,i))changed.add(i);
+ }
+ return changed;
+}
+
 // C64 standard-text logical VIC snapshot (4056 bytes):
 // 0..1 screen base LE16, 2..3 glyph base LE16, 4 background, 5 border,
 // 6..7 zero, 8 screen codes[1000], 1008 color nibbles[1000], 2008 glyphs[2048].

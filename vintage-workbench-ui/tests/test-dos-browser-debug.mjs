@@ -25,9 +25,16 @@ const haltSource='bits 16\ncpu 8086\norg 100h\n cli\n hlt\n nop\n';
 // addresses are taken from the linker listing and checked relative to each other, not guessed.
 // Lines: 8 loop_top test, 9 A jns, 10 inc byte[marker](4), 11 B nop, 12 jmp short loop_top, 13 marker, 14 wrong_marker.
 const checkpointSource='bits 16\ncpu 8086\norg 100h\n mov ax,0x13\n int 0x10\n mov bx,0x1234\n mov al,0x80\n loop_top: test al,al\n a_point: jns wrong_path\n inc byte [marker]\n b_point: nop\n jmp short loop_top\n marker: db 0\n wrong_marker: db 0\n wrong_path: mov byte [wrong_marker],0xee\n wrong_spin: jmp short wrong_spin\n';
+// VGA text fixture. Mode 3 (80x25 text) at A. A decoy word is written at B800:0, which is not displayed.
+// The CRTC start address is programmed to 0800h words, so the intended first displayed word is at B800:1000.
+// Between A and B the guest rewrites that word at B800:1000. After B it switches to mode 13h (graphics),
+// where the inspector must report vgaText===null at G.
+// Lines: 15 A nop, 16 rewrite cell at B800:1000, 17 B nop, 18 mov ax,13h, 19 int 10h, 20 G nop, 21 Forever spin.
+const vgaTextSource=['bits 16','cpu 8086','org 100h','mov ax,3','int 10h','mov ax,0b800h','mov es,ax','mov word [es:0],1741h','mov word [es:1000h],4f42h','mov dx,3d4h','mov ax,080ch','out dx,ax','mov ax,000dh','out dx,ax','A_Point: nop','mov word [es:1000h],1e43h','B_Point: nop','mov ax,13h','int 10h','G_Point: nop','Forever: jmp short Forever'].join('\n');
 const halting=process.argv.includes('--halt');
 const build=await compiler.compile(halting?haltSource:source,{debug:true,timeoutMs:30000});
 const checkpointBuild=halting?null:await compiler.compile(checkpointSource,{debug:true,timeoutMs:30000});
+const vgaTextBuild=halting?null:await compiler.compile(vgaTextSource,{debug:true,timeoutMs:30000});
 compiler.dispose();
 assert.ok(build.debugInfo?.locations.length);
 let frames=0;
@@ -194,5 +201,76 @@ try{
   assert.equal(adapter.status.state,'idle');assert.equal(adapter.status.playStateSupported,false);
   await assert.rejects(adapter.restorePlayState(newer),/no longer available/);
   console.log('Debug private checkpoint: breakpoint A/B restore, identical count and marker, kept breakpoints, refusals.');
+
+  // VGA text inspector across a private checkpoint restore, on a fresh debug session.
+  await adapter.start({program:vgaTextBuild.program,debug:true});
+  await paused(s=>s.reason==='entry');
+  const vat=line=>vgaTextBuild.debugInfo.locations.find(([,l])=>l===line)[0];
+  // Listing lines: A_Point=15, B_Point=17, G_Point=20.
+  const vgaA=vat(15),vgaB=vat(17),vgaG=vat(20);
+  assert.ok(vgaA<vgaB&&vgaB<vgaG);
+  // Set breakpoints while paused at entry and let the worker acknowledge them before any resume.
+  assert.equal(adapter.setDebugBreakpoints([vgaA,vgaB,vgaG]),true);
+  await sleep(150);
+  const reachVga=async pc=>{
+   for(let i=0;i<4;i++){
+    assert.equal(adapter.debugCommand('resume'),true);
+    const s=await paused(x=>x.reason==='breakpoint');
+    if(s.pc===pc)return s;
+   }
+   assert.fail('Never reached breakpoint at '+pc.toString(16));
+  };
+  // Copy a plain-object text snapshot so later status updates cannot alias it.
+  const textOf=s=>{
+   const t=s.vgaText;
+   assert.ok(t&&typeof t==='object'&&!Array.isArray(t),'vgaText must be a plain object in text mode');
+   assert.ok(t.cells instanceof Uint8Array&&t.cells.length>0);
+   for(const k of ['cols','rows','start','stride','split'])assert.equal(typeof t[k],'number',k);
+   return {cols:t.cols,rows:t.rows,start:t.start,stride:t.stride,split:t.split,cells:Uint8Array.from(t.cells)};
+  };
+  const stopVgaA=await reachVga(vgaA);
+  const textA=textOf(stopVgaA);
+  assert.equal(textA.cols,80);
+  assert.equal(textA.start,0x1000);
+  assert.deepEqual(Array.from(textA.cells.slice(0,2)),[0x42,0x4f]);
+  // Still paused at A: wait (bounded) for a paint before the checkpoint needs rendered pixels.
+  for(let i=0;i<500&&!(adapter.status.frames>0);i++){
+   const s=adapter.status;if(s.state==='error')throw Error(s.error);
+   await sleep(12);
+  }
+  assert.ok(adapter.status.frames>0,'No frame painted while paused at A: '+JSON.stringify(adapter.status));
+  assert.equal(adapter.status.state,'paused');assert.equal(adapter.status.debug.pc,vgaA);
+  const vgaHandle=await adapter.capturePlayState();
+  assert.equal(adapter.status.state,'paused');
+  assert.deepEqual(textOf(adapter.status.debug),textA);
+
+  // A -> B: the guest wrote a cell, so the text must differ from A.
+  assert.equal(adapter.debugCommand('resume'),true);
+  const stopVgaB=await paused(s=>s.reason==='breakpoint'&&s.pc===vgaB);
+  const textB=textOf(stopVgaB);
+  assert.equal(textB.start,0x1000);
+  assert.deepEqual(Array.from(textB.cells.slice(0,2)),[0x43,0x1e]);
+  assert.notDeepEqual(textB.cells,textA.cells,'Text did not change between A and B');
+  // Comparing A again after reaching B: the earlier snapshot is unchanged and B is not aliased to it.
+  assert.notEqual(textB.cells,textA.cells);
+
+  for(let round=0;round<2;round++){
+   assert.equal(await adapter.restorePlayState(vgaHandle),true);
+   const st=adapter.status;
+   assert.equal(st.state,'paused');assert.equal(st.debug.pc,vgaA);
+   assert.deepEqual(textOf(st.debug),textA,'Restored A text differs from captured A');
+   assert.equal(adapter.debugCommand('resume'),true);
+   const againB=await paused(s=>s.reason==='breakpoint');
+   assert.equal(againB.pc,vgaB);
+   assert.deepEqual(textOf(againB),textB,'Text at B differs after restore');
+   assert.equal(adapter.debugCommand('resume'),true);
+   const againG=await paused(s=>s.reason==='breakpoint');
+   assert.equal(againG.pc,vgaG);
+   // Mode 13h is graphics: unsupported for the text inspector, reported explicitly as null.
+   assert.equal(againG.vgaText,null);
+  }
+  await adapter.stop();
+  assert.equal(adapter.status.state,'idle');
+  console.log('Debug VGA text: A/B cell change, restore to A, B and graphics (null) again.');
  }
 }finally{await adapter.dispose();}
