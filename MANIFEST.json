@@ -6016,7 +6016,7 @@
     "vintage-workbench-ui/tests/test_atari2600_optical.mjs": "68e15053762ce18e00ace7565ddfc311526a40a0f8e740583d397f372ea6f414",
     "vintage-workbench-ui/tests/test_atari2600_optical_browser.cjs": "0e3428853fda552bdff57f2f1c285ce779704e7a83de436dd859a9638ab1dacf",
     "vintage-workbench-ui/tests/test_atari2600_rev16_mounted_rear_tracks.mjs": "38e5db5110d1f7da08641994904c7b0e17fa80bfb3961f7b6d82023d0028b8b6",
-    "vintage-workbench-ui/tests/test_atari2600_rev16_population.mjs": "e7ba8ce6fd8e3c17193c427cf55fdf808adb49aee8681d709af145e6cdbc92a6",
+    "vintage-workbench-ui/tests/test_atari2600_rev16_population.mjs": "c5f39830ac8c637b8e2009f44ab6427307b7f334242bc7ec67603191e717709e",
     "vintage-workbench-ui/tests/test_atari800_advanced_debug.mjs": "318d8f994037832b73b3aec1ecd7fe65cb2757f0bfa44f760ca97392c3229a36",
     "vintage-workbench-ui/tests/test_atari800_antic.mjs": "4ac2c7433e8d8d71343894e9a4e391ed320028cc88e754a03c7fe84b89072f2e",
     "vintage-workbench-ui/tests/test_atari800_audio.mjs": "cd3f86cfbc6baa90dbcb263f568da188f1312358c090ce04f5f2f74afd1c19d2",

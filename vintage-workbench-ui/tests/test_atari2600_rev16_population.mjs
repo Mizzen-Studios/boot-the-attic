@@ -69,7 +69,7 @@ test('mainboard keeps the existing named parts, prior copper and mounted undersi
   assert.ok(entry.label.startsWith(ref+' ')&&entry.label.length>ref.length+1,id+' label names the ref and package');
   assert.equal(typeof entry.info,'string',id);
   assert.match(entry.info,/visual proxies/,id+' states proxies are not measured');
-  assert.match(entry.info,/Value, part number and nets are not identified/,id+' makes no value or net claim');
+  assert.match(entry.info,/(?:Value|Its circuit, value), part number and nets are not identified/,id+' makes no value or net claim');
  }
  const surface=parent.getObjectByName('teardown-board-surface');
  assert.equal(surface.children.filter(o=>o.name==='atari-rev16-observed-copper').length,3);
@@ -95,6 +95,7 @@ test('Rev. 16 rear-edge sockets have open recesses and 18 seated controller pins
   THREE.Mesh.prototype.raycast.call(mouth,ray,hits);
   assert.equal(hits.length,0,'front-facing centre is genuinely open');
  };
+ assert.equal(fitted.getObjectByName('atari2600-rev16-fitted-J202').userData.photoPlacement.kind,fitted.getObjectByName('atari2600-rev16-fitted-J203').userData.photoPlacement.kind,'J202 and J203 are the same controller socket family');
  for(const ref of ['J202','J203']){
   const socket=fitted.getObjectByName('atari2600-rev16-fitted-'+ref);
   const mouth=socket.getObjectByName('atari2600-controller-mouth');
