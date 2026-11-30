@@ -7,19 +7,20 @@ let checks=0;function check(ok,message){checks++;assert.ok(ok,message);}
 function setup({canTap=false}={}){
  class Target {
   constructor(){this.handlers=new Map();}
-  addEventListener(type,fn,capture){const key=type+':'+!!capture;this.handlers.set(key,[...(this.handlers.get(key)||[]),fn]);}
-  removeEventListener(type,fn,capture){const key=type+':'+!!capture;this.handlers.set(key,(this.handlers.get(key)||[]).filter(f=>f!==fn));}
+  addEventListener(type,fn,options){const capture=typeof options==='object'?!!options.capture:!!options;const key=type+':'+capture;this.handlers.set(key,[...(this.handlers.get(key)||[]),fn]);}
+  removeEventListener(type,fn,options){const capture=typeof options==='object'?!!options.capture:!!options;const key=type+':'+capture;this.handlers.set(key,(this.handlers.get(key)||[]).filter(f=>f!==fn));}
   emit(type,event,capture=false){for(const fn of this.handlers.get(type+':'+capture)||[]){fn(event);if(event.stopped)break;}}
   get listenerCount(){return [...this.handlers.values()].reduce((n,a)=>n+a.length,0);}
  }
- const doc=new Target(),win=new Target(),canvas=new Target();let enabled=true,interactive=false,activated=0,taps=0;const keys=[];
+ const doc=new Target(),win=new Target(),canvas=new Target();let enabled=true,interactive=false,activated=0,taps=0,teardown=false;const keys=[],wheels=[];
+ win.setInterval=fn=>{win.tick=fn;return 5;};win.clearInterval=id=>{if(id===5)win.tick=null;};
  canvas.style={};canvas.captured=new Set();canvas.setPointerCapture=id=>canvas.captured.add(id);canvas.hasPointerCapture=id=>canvas.captured.has(id);
  canvas.releasePointerCapture=id=>{canvas.captured.delete(id);canvas.emit('lostpointercapture',event({pointerId:id}));};
  canvas.getBoundingClientRect=()=>({left:0,top:0,width:390,height:844});
- const looks=[],api=context.createRoomPointerControls(canvas,{document:doc,window:win,canDrag:()=>enabled,hit:()=>interactive?()=>activated++:null,onLook:(...v)=>looks.push(v),canBackgroundTap:()=>canTap,onBackgroundTap:()=>taps++,keyAt:event=>event.physicalKey||null,onKey:(...v)=>keys.push(v)});
+ const looks=[],api=context.createRoomPointerControls(canvas,{document:doc,window:win,canDrag:()=>enabled,hit:()=>interactive?()=>activated++:null,onLook:(...v)=>looks.push(v),canBackgroundTap:()=>canTap,onBackgroundTap:()=>taps++,keyAt:event=>event.physicalKey||null,onKey:(...v)=>keys.push(v),canLookOverTarget:()=>teardown,onWheel:(delta,e)=>{wheels.push(delta);return true;}});
  function event(extra={}){return {pointerId:7,pointerType:'touch',button:0,buttons:1,isPrimary:true,clientX:25,clientY:25,detail:1,cancelable:true,defaultPrevented:false,preventDefault(){this.defaultPrevented=true;},stopImmediatePropagation(){this.stopped=true;},...extra};}
  function send(type,extra={},target=canvas){const e=event(extra);doc.emit(type,e,true);if(!e.stopped)target.emit(type,e);return e;}
- return {doc,win,canvas,api,looks,send,event,keys,get taps(){return taps;},get activated(){return activated;},set enabled(v){enabled=v;},set interactive(v){interactive=v;}};
+ return {doc,win,canvas,api,looks,send,event,keys,wheels,set teardown(v){teardown=v;},get taps(){return taps;},get activated(){return activated;},set enabled(v){enabled=v;},set interactive(v){interactive=v;}};
 }
 let e=setup();
 check(e.canvas.style.cursor==='grab','Empty background advertises optional drag');
@@ -105,4 +106,48 @@ e.send('pointermove',{physicalKey:{codes:['ArrowDown','ArrowLeft']}});
 check(e.keys.slice(-4).map(k=>k.join(':')).join(',')==='ArrowUp:false,ArrowRight:false,ArrowDown:true,ArrowLeft:true','Joystick reversal releases old directions before pressing new ones');
 e.send('pointermove',{physicalKey:{codes:[]}});check(e.keys.at(-1)[1]===false&&e.canvas.captured.has(7),'Returning to center releases directions while retaining joystick capture');
 e.api.releaseKeys();check(e.keys.at(-1).join(':')==='Space:false'&&!e.canvas.captured.size,'Global cancellation releases independent fire plus neutral stick');
+// Two-finger teardown zoom.
+e=setup();e.send('pointerdown');e.send('pointerdown',{pointerId:8,isPrimary:false,clientX:125});e.send('pointermove',{pointerId:8,clientX:300});
+check(!e.wheels.length&&!e.canvas.style.touchAction,'Outside teardown two fingers never zoom the scene and native browser pinch (touch-action) stays enabled');
+e=setup();e.teardown=true;e.interactive=true;
+check(!e.canvas.style.touchAction&&!e.win.tick,'Teardown touch-action is owned by CSS: no inline style and no polling timer');
+e.send('pointerdown',{pointerId:7,clientX:100,clientY:100});check(e.canvas.captured.has(7),'Single finger on a part still starts the existing teardown look gesture');
+e.send('pointerdown',{pointerId:8,isPrimary:false,clientX:200,clientY:100});
+check(e.looks.at(-1).join(',')==='0,0,false'&&!e.canvas.captured.has(7),'Second finger cancels the orbit gesture and releases capture');
+const third=e.send('pointerdown',{pointerId:11,isPrimary:false,clientX:400,clientY:400});
+const thirdMove=e.send('pointermove',{pointerId:11,clientX:10,clientY:10});
+check(!e.canvas.captured.has(11)&&e.wheels.length===0&&!thirdMove.defaultPrevented&&!e.looks.some(p=>p[2]),'A third finger during a pinch neither zooms, orbits nor captures');
+e.send('pointerup',{pointerId:11,isPrimary:false});
+const spread=e.send('pointermove',{pointerId:8,clientX:250,clientY:100});
+check(e.wheels.join()==='-200'&&spread.defaultPrevented,'Spreading fingers sends a negative (zoom in) clamped delta and is handled');
+e.send('pointermove',{pointerId:7,clientX:100,clientY:100});e.send('pointermove',{pointerId:8,clientX:240,clientY:100});
+check(e.wheels.join()==='-200,40','Pinching back sends a positive delta');
+check(!e.looks.some(p=>p[2]),'Pinch never orbits the camera');
+e.teardown=false;e.send('pointermove',{pointerId:8,clientX:100});check(e.wheels.length===2,'Pinch ends if teardown is no longer active');
+e.send('pointermove',{pointerId:7,clientX:300});e.send('pointermove',{pointerId:8,clientX:50});
+check(e.wheels.length===2,'Exiting teardown dropped all touch tracking, so neither finger zooms later');
+e.teardown=true;
+e.send('pointerup',{pointerId:8,isPrimary:false,clientX:240});e.send('pointermove',{pointerId:7,clientX:300});
+check(e.wheels.length===2&&!e.looks.some(p=>p[2]),'Remaining finger neither zooms nor orbits after the pinch');
+e.send('pointerup',{pointerId:7,clientX:300});
+const pinchClick=e.send('click',{pointerId:7});
+check(pinchClick.defaultPrevented&&e.activated===0&&e.taps===0&&!e.canvas.captured.size,'Pinch release does not click a component, exit or hold a pointer');
+e.interactive=false;e.send('pointerdown',{pointerId:9});e.send('pointermove',{pointerId:9,clientX:200});
+check(e.looks.at(-1).join(',')==='1,0,true','A later single finger orbits normally with no stuck pinch state');
+e.send('pointerdown',{pointerId:10,isPrimary:false,clientX:200});e.send('pointermove',{pointerId:10,clientX:300});
+check(e.wheels.length===3,'A new two-finger pinch starts after the previous one finished');
+e.send('pointercancel',{pointerId:10});e.send('pointermove',{pointerId:9,clientX:50});
+check(e.wheels.length===3,'Cancelled finger ends the pinch');
+e=setup();e.teardown=true;
+e.send('pointerdown',{pointerId:7,clientX:100});e.send('pointerdown',{pointerId:8,isPrimary:false,clientX:200});
+e.send('pointerup',{pointerId:8,isPrimary:false,clientX:200});
+e.send('pointerdown',{pointerId:12,isPrimary:false,clientX:300});e.send('pointermove',{pointerId:12,clientX:500});
+check(e.wheels.length===0,'After a pinch ends, a leftover finger plus a new finger does not resume zoom from stale tracking');
+e=setup({canTap:true});e.teardown=true;e.enabled=false;
+e.send('pointerdown',{pointerId:7});e.send('pointerdown',{pointerId:8,isPrimary:false,clientX:75});e.send('pointermove',{pointerId:8,clientX:125});
+e.send('pointerup',{pointerId:8,isPrimary:false});e.send('pointerup',{pointerId:7});e.send('click',{pointerId:7});
+check(e.wheels.length===1&&e.taps===0,'Pinch on teardown background never exits');
+e.api.dispose();check(!e.canvas.style.touchAction&&!e.win.tick&&!e.canvas.listenerCount,'Disposal leaves no inline touch-action, timer or listener');
+e=setup();e.teardown=true;const ctrlWheel=e.send('wheel',{deltaY:-2,deltaMode:0,ctrlKey:true});
+check(e.wheels.join()==='-12'&&ctrlWheel.defaultPrevented,'Existing ctrl+wheel zoom path is unchanged');
 console.log(`Room pointer controls: ${checks} assertions passed. Event doubles, not browser/device QA.`);

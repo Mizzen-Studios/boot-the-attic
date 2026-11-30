@@ -1,6 +1,10 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { build } from '../tools/build_pcb_mesh.mjs';
+import {
+  BOARD_DISCRETE_PARTS, BOARD_DISCRETE_UNRENDERED_KEYS, auditDiscretePartMetadata,
+  describeDiscretePart, findDiscretePart,
+} from '../src/room-board-metadata.mjs';
 
 const square = (a, b) => [[a,a], [b,a], [b,b], [a,b]];
 const input = () => ({
@@ -87,4 +91,73 @@ test('optical study emits only observed rear copper with attribution', () => {
   assert.throws(() => build({...data, opticalCredit:''}), /require provenance/);
   assert.throws(() => build({...data, surfaces:cad.surfaces}), /exactly the observed rear copper/);
   assert.throws(() => build({...data, schema:cad.schema}), /Missing frontCopper/);
+});
+
+// Board part metadata. These tests read the static generator tables only; they
+// do not build Three meshes, run WebGL or open a browser, and they say nothing
+// about parts that room-board-mesh-core.mjs takes from machine-specific modules.
+const loadSources = async () => (await import('../src/room-board-mesh-core.mjs')).boardDiscreteSources;
+const stockRows = sources => Object.values(sources).reduce((n, rows) => n + rows.length, 0);
+
+test('every rendered discrete part has metadata that matches its generator row', async () => {
+  const boardDiscreteSources = await loadSources();
+  for (const key of Object.keys(BOARD_DISCRETE_PARTS)) {
+    assert.deepEqual(auditDiscretePartMetadata(key, boardDiscreteSources(key)), [], key);
+  }
+});
+
+test('discrete part ids stay stable and each carries a short label and info', () => {
+  assert.deepEqual(Object.fromEntries(Object.entries(BOARD_DISCRETE_PARTS).map(([k, list]) => [k, list.map(p => p.id)])), {
+    gameboy: ['gameboy-slot-0', 'gameboy-knob-0', 'gameboy-jack-0', 'gameboy-jack-1', 'gameboy-switch-0',
+      'gameboy-crystal-0', 'gameboy-cap-0', 'gameboy-spring-0', 'gameboy-plug-0', 'gameboy-cap-1'],
+    'gameboy-lcd': ['gameboy-lcd-plug-0', 'gameboy-lcd-knob-0', 'gameboy-lcd-cap-0'],
+    dos: ['dos-crystal-0'],
+    atari: ['atari-edge-0', 'atari-logic-0', 'atari-logic-1', 'atari-logic-2', 'atari-logic-3'],
+  });
+  const all = Object.values(BOARD_DISCRETE_PARTS).flat();
+  assert.equal(new Set(all.map(p => p.id)).size, all.length);
+  for (const part of all) {
+    for (const field of ['label', 'info']) {
+      assert.equal(typeof part[field], 'string', part.id + ' ' + field);
+      assert.ok(part[field].trim().length > 0 && part[field].length <= 200, part.id + ' ' + field + ' length');
+    }
+    assert.equal(findDiscretePart(part.id), part);
+    assert.equal(describeDiscretePart(part.id.split('-')[0] === 'gameboy' && part.id.startsWith('gameboy-lcd-') ? 'gameboy-lcd'
+      : part.id.split('-')[0], part.source, part.index), part);
+  }
+});
+
+test('unrendered NES stock rows have no metadata and are not pickable', async () => {
+  const boardDiscreteSources = await loadSources();
+  assert.deepEqual([...BOARD_DISCRETE_UNRENDERED_KEYS], ['nes']);
+  assert.equal(Object.hasOwn(BOARD_DISCRETE_PARTS, 'nes'), false);
+  for (const [source, rows] of Object.entries(boardDiscreteSources('nes'))) {
+    rows.forEach((_, index) => assert.equal(describeDiscretePart('nes', source, index), null));
+  }
+  for (const id of ['nes-rf-0', 'nes-shield-0', 'nes-crystal-0', 'nes-logic-5']) assert.equal(findDiscretePart(id), null, id);
+  assert.deepEqual(auditDiscretePartMetadata('nes', boardDiscreteSources('nes')), []);
+});
+
+test('metadata audit still reports a missing, mismatched or unrendered-stock entry', () => {
+  assert.deepEqual(auditDiscretePartMetadata('dos', { extra: [['crystal', []], ['cap', []]], visibleMetal: [], logic: [] }),
+    ['dos extra[1] has no metadata']);
+  assert.match(auditDiscretePartMetadata('dos', { extra: [['cap', []]], visibleMetal: [], logic: [] }).join('\n'), /kind crystal != cap/);
+  assert.match(auditDiscretePartMetadata('dos', { extra: [], visibleMetal: [], logic: [] }).join('\n'), /missing generator row/);
+});
+
+// Per-system gap report. "stock" counts rows in the static extra/visibleMetal/logic
+// tables; "described" counts BOARD_DISCRETE_PARTS entries. A zero in both columns means
+// that system's parts come from region maps or optical modules, so this metadata does
+// not cover them and no full part coverage is claimed. The dos "logic" table is filled
+// at runtime from ibmSupportPackages and is not counted here.
+test('per-system metadata coverage matches the static generator tables', async () => {
+  const boardDiscreteSources = await loadSources();
+  const expected = {
+    nes: [13, 0], gameboy: [10, 10], 'gameboy-lcd': [3, 3], dos: [1, 1], atari: [5, 5],
+    c64: [0, 0], spectrum: [0, 0], atari2600: [0, 0], 'atari-cpu': [0, 0], 'atari-os': [0, 0], 'atari-ram': [0, 0],
+  };
+  for (const [key, [stock, described]] of Object.entries(expected)) {
+    assert.equal(stockRows(boardDiscreteSources(key)), stock, key + ' stock');
+    assert.equal(Object.hasOwn(BOARD_DISCRETE_PARTS, key) ? BOARD_DISCRETE_PARTS[key].length : 0, described, key + ' described');
+  }
 });

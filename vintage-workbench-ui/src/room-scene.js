@@ -94,7 +94,17 @@ export function createRoomScene(container, { onMachine = () => {}, onDisks = () 
   const lookOffset = new THREE.Vector3(), lookRight = new THREE.Vector3(), worldUp = new THREE.Vector3(0,1,0);
   // Teardown wheel zoom: 1 is the fitted shot, smaller moves the camera closer.
   const TEARDOWN_ZOOM_MIN=.3;
-  let teardownZoom=1, desiredZoom=1, zoomKey='';
+  // The IBM 5150 planar is large and dense, so its main board allows a much
+  // closer inspection than the other boards. The fitted default is unchanged.
+  const TEARDOWN_ZOOM_MIN_IBM_PLANAR=.16;
+  // Even at the closest zoom the IBM planar's target stays this far (world units)
+  // from the camera, which is six times the 0.05 near plane. Surfaces rise only a
+  // little above the target, so the physical board never reaches the near plane.
+  const TEARDOWN_IBM_MIN_TARGET_DISTANCE=.30;
+  // The IBM planar's fitted view is solved against the real geometry of the view,
+  // leaving this fraction of the viewport width and height. Never farther than the nominal fit.
+  const TEARDOWN_IBM_FIT_WIDTH=.94,TEARDOWN_IBM_FIT_HEIGHT=.92,TEARDOWN_IBM_FIT_LIMIT=.85;
+  let teardownZoom=1, desiredZoom=1, zoomKey='', teardownFitDistance=0;
   const raycaster = new THREE.Raycaster();
   const pointer = new THREE.Vector2();
   const clickables = [];
@@ -763,6 +773,17 @@ export function createRoomScene(container, { onMachine = () => {}, onDisks = () 
     if(hoverAction&&!hoveredChip)state.boardAction=hoverAction;
     if(hoverAnchor&&(hoveredChip||hoverAction))state.anchor={x:hoverAnchor.x,y:hoverAnchor.y};
     if(selectedChip&&selectedAnchor)state.selectedAnchor={x:selectedAnchor.x,y:selectedAnchor.y};
+    // Parts without a catalog reference region carry their own short text. Send only that
+    // text, never the chip meshes, and only when the entry names the part and explains it.
+    const note=id=>{
+      const chip=id?teardown.chips.get(id):null;
+      if(typeof chip?.label!=='string'||typeof chip.info!=='string')return null;
+      const label=chip.label.trim(),info=chip.info.trim();
+      return label&&info?{id,label,info}:null;
+    };
+    const hoveredPart=note(hoveredChip),selectedPart=note(selectedChip);
+    if(hoveredPart)state.hoveredPart=hoveredPart;
+    if(selectedPart)state.selectedPart=selectedPart;
     onTeardown(state);
   }
   /** The glow lane owns highlight rendering; call it, never the old backing meshes. */
@@ -972,7 +993,9 @@ export function createRoomScene(container, { onMachine = () => {}, onDisks = () 
     TEARDOWN_ALTERNATES.set(a,b);TEARDOWN_ALTERNATES.set(b,a);
   }
   function teardownAlternate(view){
-    const installedStudies={'nes-installed':'nes','dmg-lcd06-installed':'gameboy-lcd-rear','dmg-a2-installed':'dmg-a2-rear','dmg-jack03-installed':'dmg-jack03-rear','spectrum-rf-installed':'spectrum-rf-8438'};
+    // The seated A2 and JACK 03 boards are already solder side up, so their counterpart is the populated
+    // component face. Pointing them at the solder study would offer the same face twice.
+    const installedStudies={'nes-installed':'nes','dmg-lcd06-installed':'gameboy-lcd-rear','dmg-a2-installed':'dmg-a2-front','dmg-jack03-installed':'dmg-jack03','spectrum-rf-installed':'spectrum-rf-8438'};
     const key=flipBack?.view===view.photo.key?flipBack.from:TEARDOWN_ALTERNATES.get(view.photo.key)||installedStudies[view.photo.key];
     const other=key&&teardown.views.get(key);
     if(!other)return null;
@@ -989,8 +1012,11 @@ export function createRoomScene(container, { onMachine = () => {}, onDisks = () 
     if(!alternate||alternate.label==='View comparison board')return null;
     const key=view.photo.key;
     // The seated NES-CPU-07 is solder side up. Its component face is the detached 'nes' view.
-    if(key==='nes-installed'||(key==='nes'&&alternate.key==='nes-installed'))
-      return {current:key==='nes'?'back':'front',front:'nes-installed',back:'nes',alternate,labels:{front:'Solder side (installed)',back:'Components (detached)'}};
+    // The seated DMG A2 and JACK 03 boards are solder side up too, with the populated face detached.
+    for(const [installed,detached] of [['nes-installed','nes'],['dmg-a2-installed','dmg-a2-front'],['dmg-jack03-installed','dmg-jack03']]){
+      if(key===installed||(key===detached&&alternate.key===installed))
+        return {current:key===detached?'back':'front',front:installed,back:detached,alternate,labels:{front:'Solder side (installed)',back:'Components (detached)'}};
+    }
     const back=!INSTALLED_BOARD_VIEWS.has(key)&&(!!view.photo.solderFace||/solder|rear|shield|contacts/.test(key));
     return {current:back?'back':'front',front:back?alternate.key:key,back:back?key:alternate.key,alternate};
   }
@@ -1074,6 +1100,8 @@ export function createRoomScene(container, { onMachine = () => {}, onDisks = () 
       return chip?{chip,run:tap(anchor=>selectTeardownPart(chip,anchor))}:{view:activeKey,action:'Zoom in',run:tap(()=>focusTeardown())};
     }
     if(chip)return {chip,run:tap(anchor=>selectTeardownPart(chip,anchor))};
+    // Case or chassis with no recognized board group is empty background. The lid stays a no-op.
+    if(!key&&!lid)return null;
     // Bare boards and traces are never side-switch targets.
     return {run:()=>{}};
   }
@@ -1516,7 +1544,19 @@ export function createRoomScene(container, { onMachine = () => {}, onDisks = () 
       // dominates in portrait, depth in landscape, so large boards still fit.
       const board_=teardownLevel==='board';
       const priorityBoard=teardownLevel==='open'&&['nes','dos','atari2600'].includes(machine);
-      const distance=Math.max(w/(aspect*(board_ ? .91 : .88)),d/(board_ ? .76 : .70))*scale/(2*tangent)*(board_?1:priorityBoard?1.04:1.38);
+      let distance=Math.max(w/(aspect*(board_ ? .91 : .88)),d/(board_ ? .76 : .70))*scale/(2*tangent)*(board_?1:priorityBoard?1.04:1.38);
+      if(board_&&isIbmPlanarView()){
+        // The planar is the largest board, so the nominal frame leaves visible slack.
+        // Solve the exact distance that keeps all of its visible geometry inside the
+        // frustum (and clear of the near plane). Only ever closer than the nominal
+        // fit, and never by more than TEARDOWN_IBM_FIT_LIMIT.
+        const points=collectFitPoints(teardown.activeView.group,null,[]);
+        if(points.length>=9){
+          const exact=fitDistanceFrom(points,center,normal,tangent*aspect*TEARDOWN_IBM_FIT_WIDTH,tangent*TEARDOWN_IBM_FIT_HEIGHT);
+          distance=Math.min(distance,Math.max(exact,distance*TEARDOWN_IBM_FIT_LIMIT));
+        }
+      }
+      teardownFitDistance=distance;
       // A new framing (board, view or level) starts from the fitted shot.
       const framingKey=machine+':'+teardown.activeView.photo.key+':'+teardownLevel;
       if(framingKey!==zoomKey){zoomKey=framingKey;teardownZoom=desiredZoom=1;}
@@ -1827,9 +1867,32 @@ export function createRoomScene(container, { onMachine = () => {}, onDisks = () 
     }
     return nearest;
   }
+  /** @returns {number} Smallest allowed zoom factor for the active teardown view. */
+  function teardownZoomMin() {
+    if(!isIbmPlanarView())return TEARDOWN_ZOOM_MIN;
+    // The fixed fraction is a ceiling on closeness; the absolute floor keeps the
+    // board clear of the near plane if the fitted distance is ever small.
+    return Math.min(1,Math.max(TEARDOWN_ZOOM_MIN_IBM_PLANAR,teardownFitDistance>0?TEARDOWN_IBM_MIN_TARGET_DISTANCE/teardownFitDistance:0));
+  }
+  /** @returns {boolean} True while the IBM 5150 main planar (the first view) is shown. */
+  function isIbmPlanarView() {
+    return !!teardown&&machine==='dos'&&teardown.activeView.photo.key===teardown.views.keys().next().value;
+  }
+  /** One step out per empty-background tap: zoomed board, fitted board, assembly, closed. */
+  function stepTeardownBack() {
+    if(disposed||!teardown)return;
+    if(teardownLevel==='board'){
+      if(desiredZoom<.999){
+        desiredZoom=1;if(reducedMotion.matches)teardownZoom=1;
+        resetLook();return;
+      }
+      showTeardownAssembly();return;
+    }
+    setTeardown(false);
+  }
   function zoomTeardown(deltaY) {
     if(disposed||!teardown)return false;
-    desiredZoom=Math.min(1,Math.max(TEARDOWN_ZOOM_MIN,desiredZoom*Math.exp(deltaY*.0012)));
+    desiredZoom=Math.min(1,Math.max(teardownZoomMin(),desiredZoom*Math.exp(deltaY*.0012)));
     if(reducedMotion.matches)teardownZoom=desiredZoom;
     return true;
   }
@@ -1841,7 +1904,7 @@ export function createRoomScene(container, { onMachine = () => {}, onDisks = () 
     onWheel: deltaY => zoomTeardown(deltaY),
     onHover:event=>{if(teardown)updateHover(event);},
     canBackgroundTap: () => !disposed && (!!teardown || !!focusedScreen),
-    onBackgroundTap: () => {if(teardown)setTeardown(false);else onBackgroundTap();},
+    onBackgroundTap: () => {if(teardown)stepTeardownBack();else onBackgroundTap();},
     keyAt: physicalKeyAt, onKey: (code,down) => {
       const held=onPhysicalKey(code,down);
       // Mechanical feedback is independent of whether an emulator accepts input.

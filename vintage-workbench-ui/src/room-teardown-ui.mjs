@@ -114,7 +114,7 @@ export function bindRoomTeardown({document:doc,getScene,getMachine,beforeOpen,lo
       }
     }
     for(const [id,button] of partButtons)button.setAttribute('aria-pressed',String(id===next.selected));
-    const selected=findPart(next,reference,next.selected);
+    const selected=partFor(next,reference,next.selected,next.selectedPart);
     $('teardownChipName').textContent=selected?.[2]||'';
     $('teardownChipInfo').textContent=selected?.[3]||reference.traceSummary||'Choose a component to see what it does.';
     if(showDialog())close.focus({preventScroll:true});
@@ -122,6 +122,15 @@ export function bindRoomTeardown({document:doc,getScene,getMachine,beforeOpen,lo
 
   function findPart(next,reference,id){
     return id&&reference&&Object.hasOwn(reference.regions,id)?next.spec.chips.find(([key])=>key===id):null;
+  }
+  // A catalog tuple wins. A part without a reference region falls back to the
+  // label and info its own chip entry supplied, and only for the id it was sent for.
+  function partFor(next,reference,id,extra){
+    const found=findPart(next,reference,id);
+    if(found)return found;
+    if(!id||extra?.id!==id||typeof extra.label!=='string'||typeof extra.info!=='string')return null;
+    const label=extra.label.trim(),info=extra.info.trim();
+    return label&&info?[id,label,label,info]:null;
   }
   function update(next){
     const render=++renderSeq;
@@ -148,12 +157,12 @@ export function bindRoomTeardown({document:doc,getScene,getMachine,beforeOpen,lo
     const flat=!getScene(),catalog=boardReferences.BOARD_PHOTOS[next.id];
     const reference=catalog.find(p=>p.key===next.view)||catalog[0];
     const hoverView=catalog.find(p=>p.key===next.hoveredView)||reference;
-    const picked=findPart(next,reference,next.selected);
+    const picked=partFor(next,reference,next.selected,next.selectedPart);
     if(flat||browsing){
       hideTip();
       renderCatalog(next,flat,catalog,reference);
     }else{
-      const hovered=findPart(next,hoverView,next.hovered);
+      const hovered=partFor(next,hoverView,next.hovered,next.hoveredPart);
       if(hovered)showTip({name:hovered[2],info:brief(hovered[3])},next.anchor);
       else if(next.boardAction)showTip({name:hoverView.title,info:next.boardAction},next.anchor);
       else if(picked)showTip({name:picked[2],info:brief(picked[3])},next.selectedAnchor);

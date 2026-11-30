@@ -270,7 +270,8 @@ export function createTeardownBuilder(specs,m) {
       continue;
     }
     if(photo.key==='dmg-jack03-installed'){
-      const {plate,width,depth,center,parts}=buildDmgJack03Installed({parent:exhibit,mat,mesh,box,cylinder,floor,w,d});
+      const {plate,width,depth,center,parts}=buildDmgJack03Installed({parent:exhibit,mat,mesh,box,cylinder,floor,w,d,
+        mainboard:views.has('gameboy')?{width:views.get('gameboy').width,depth:views.get('gameboy').depth,boardTop:-.037}:undefined});
       plate.userData.photoAspect=photo.aspect;
       const view={photo,group:exhibit,width,depth,surface:plate,center,installed:true};
       for(const [key,part] of parts)chips.set(key,{...part,view});

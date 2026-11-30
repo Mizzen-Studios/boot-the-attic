@@ -61,12 +61,27 @@ export const JACK03_INSTALLED_CHIP=[
 ];
 
 /**
+ * Mainboard-side ends of the four headphone leads, as [u, v] in the DMG-CPU-04
+ * photo frame (the frame buildBoardMesh uses for the 'gameboy' view). These are the
+ * anchors of the former loose wires in room-board-mesh-core.mjs, kept inside the
+ * board outline. No header is modelled there and no pad assignment is source-backed.
+ * @type {ReadonlyArray<readonly [number, number]>}
+ */
+export const DMG_CPU04_HARNESS_ANCHORS=[[.883,.434],[.891,.434],[.899,.434],[.907,.434]];
+
+/**
+ * @typedef {{width:number,depth:number,boardTop:number}} MainboardFrame
+ * Size and top surface of the seated DMG-CPU-04 in the same board-group space as this exhibit.
+ */
+
+/**
  * Seat the photographic JACK03 reconstruction in the approximate scene shell.
  * This is the registered plan pose, not physical clearance certification:
  * depth is chosen to keep the fitted component/harness envelope within the
  * procedural shell and is intentionally distinct from the detached exhibit.
+ * @param {{parent:THREE.Object3D,mat:Function,mesh:Function,box:Function,cylinder:Function,floor:number,w:number,d:number,mainboard?:MainboardFrame}} options
  */
-export function buildDmgJack03Installed({parent,mat,mesh,box,cylinder,floor,w,d}){
+export function buildDmgJack03Installed({parent,mat,mesh,box,cylinder,floor,w,d,mainboard}){
  const model=new THREE.Group();model.name='dmg-jack03-installed';parent.add(model);
  const copperY=floor+.059;
  const local=(x,z)=>new THREE.Vector3(w*(x/90-.5),copperY,d*(z/148-.5));
@@ -78,6 +93,8 @@ export function buildDmgJack03Installed({parent,mat,mesh,box,cylinder,floor,w,d}
    0,0,0,1);
  model.matrixAutoUpdate=false;
  let plate,socket;
+ /** @type {{pin:number,object:THREE.Mesh}[]} */
+ const j1=[];
  for(const {n,geometry,pbr={}} of decodeExhibit()){
   const [r,g,b]=pbr.baseColorFactor||[.5,.5,.5];
   const color='#'+new THREE.Color().setRGB(r,g,b).getHexString();
@@ -92,6 +109,7 @@ export function buildDmgJack03Installed({parent,mat,mesh,box,cylinder,floor,w,d}
    o.raycast=()=>{};o.castShadow=false;
   }
   if(n.extras?.pin)o.userData.jack03Pin={ref:n.extras.reference,pin:n.extras.pin,group:n.extras.sourceCopperGroup};
+  if(n.extras?.reference==='J1'){o.updateMatrix();j1.push({pin:Number.parseInt(String(n.extras.pin??'').replace(/\D/g,''),10)||j1.length+1,object:o});}
   if(partFor(n)==='dmg-jack-socket'){
    if(n.name.includes('jack nose (study)')){
     socket=o;socket.name='teardown-chip-'+JACK03_INSTALLED_CHIP[0];socket.userData.teardownChip=JACK03_INSTALLED_CHIP[0];
@@ -107,15 +125,31 @@ export function buildDmgJack03Installed({parent,mat,mesh,box,cylinder,floor,w,d}
   const head=cylinder(w*.012,.005,x,copperY+.005,z,screw,parent);
   head.name='dmg-jack-installed-screw';
  }
- // 4-wire harness: the source-backed stubs remain unmodified. Extend toward
- // the adjacent CPU-board region along its wrap route, not through the shell.
+ // 4-wire harness: one lead per modelled J1 pin, in pin order (white switch-detect
+ // lead first, then the black leads). The jack end is the J1 stub's own bounding box
+ // face toward the mainboard; the other end lands on the mainboard anchor.
  const wireMats=[mat('#c9c8af'),mat('#373a35')];
- for(let i=0;i<4;i++){
-  const {x,z}=local(37+i*2.8,130.6);
-  const bends=[[x,copperY-.042,z],[x,copperY-.040,z-.014],[x+.024,copperY-.037,z-.054],
-   [x+.043,copperY-.016,z-.110],[x+.063,copperY-.008,z-.164]];
-  const g=new THREE.TubeGeometry(new THREE.CatmullRomCurve3(bends.map(p=>new THREE.Vector3(...p))),20,w*.0018,5);
-  mesh(g,wireMats[i?1:0],0,0,0,parent).name='dmg-jack-installed-harness-'+(i+1);
+ const sortedJ1=[...j1].sort((a,b)=>(a.pin-b.pin)||0);
+ const stubs=sortedJ1.map(({object})=>{
+  const bounds=new THREE.Box3().copy(object.geometry.boundingBox).applyMatrix4(new THREE.Matrix4().multiplyMatrices(model.matrix,object.matrix));
+  return new THREE.Vector3((bounds.min.x+bounds.max.x)/2,(bounds.min.y+bounds.max.y)/2,bounds.min.z);
+ });
+ if(mainboard&&stubs.length){
+  // Keep leads from crossing in plan: pair them in the same left-to-right order at both ends.
+  const sortedTips=[...stubs].sort((a,b)=>a.x-b.x);
+  const order=stubs.map(tip=>sortedTips.indexOf(tip));
+  const land=mat('#b7b3a0',{metalness:.55,roughness:.40});
+  stubs.forEach((tip,i)=>{
+   const [u,v]=DMG_CPU04_HARNESS_ANCHORS[order[i]];
+   const end=new THREE.Vector3((u-.5)*mainboard.width,mainboard.boardTop+.004,(v-.5)*mainboard.depth);
+   const mid=tip.clone().lerp(end,.5);mid.y=Math.max(floor+.008,Math.min(tip.y,end.y)-.012);
+   const points=[tip,tip.clone().add(new THREE.Vector3(0,-.006,-.02)),mid,end.clone().add(new THREE.Vector3(0,.012,.03)),end];
+   points.forEach(p=>{p.y=Math.max(p.y,floor+.008);});
+   const wire=new THREE.TubeGeometry(new THREE.CatmullRomCurve3(points),24,w*.0018,5);
+   const lead=mesh(wire,wireMats[i?1:0],0,0,0,parent);lead.name='dmg-jack-installed-harness-'+(i+1);
+   lead.userData.harness={pin:sortedJ1[i].pin,jackEnd:tip.clone(),mainboardEnd:end.clone()};
+   const pad=cylinder(w*.0024,.002,end.x,end.y-.001,end.z,land,parent);pad.name='dmg-jack-installed-harness-land-'+(i+1);
+  });
  }
  const center=local(40,138);center.y+=.018;
  const visibleHit=box(w*.055,.003,d*.028,local(44.5,148).x,copperY-.004,local(44.5,148).z,mat('#000',{visible:false}),parent);

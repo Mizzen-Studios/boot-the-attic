@@ -29,6 +29,15 @@ const parts=[
  ['C7','disc',779,264,42,18],['C5','electro',797,423,70,42],
 ];
 const palette={black:'#242927',disc:'#aa572f',electro:'#242b29',resistor:'#ccbb8a',diode:'#864928'};
+// Labels describe the rendered shape only. The marker names in `parts` locate
+// bodies in the photograph; they are not asserted part values or pinouts.
+const descriptions={
+ black:['Black package body','Black rectangular package body with no leads drawn. Part type, value and pinout are not identified.'],
+ disc:['Disc-style body with two leads','Orange-brown flat body with two short leads. Part type and value are not identified.'],
+ electro:['Can-style body with end band','Dark can-shaped body with a silver end band and two short leads. Polarity, value and part type are not identified.'],
+ resistor:['Axial body with three bands','Tan axial body with three red bands and two short leads. Band meaning and value are not identified.'],
+ diode:['Axial body with two leads','Brown axial body with two short leads and no bands drawn. Part type and value are not identified.'],
+};
 let opticalTexture;
 function loadArtwork(){
  if(typeof document==='undefined')return;
@@ -45,12 +54,18 @@ export function addDmgCpu04Population({shape,width,depth,boardTop,parent,box,mes
  const finishes=Object.fromEntries(Object.entries(palette).map(([kind,color])=>[kind,mat(color,{roughness:.51})]));
  const worldScale=Math.min(width,depth);
  const details=new THREE.Group();group.add(details);
+ const chips=new Map();
  for(const [ref,kind,px,py,pw,pd] of parts){
   const x=(photoU(px)-.5)*width,z=(photoV(py)-.5)*depth;
   const w=pw*.001115*width,d=pd*.000670*depth;
   const y=worldScale*(kind==='black'?.045:kind==='electro'?.027:kind==='disc'?.023:.015);
   const envelope=box(w,y,d,x,boardTop+y/2,z,finishes[kind],group);
   envelope.name='dmg-cpu04-fitted-'+ref;envelope.userData.photoBodyCentre=[px,py];
+  const id='dmg-cpu04-fitted-'+ref.toLowerCase();
+  if(chips.has(id))throw new Error('Duplicate DMG-CPU-04 fitted body id: '+id);
+  envelope.userData.teardownChip=id;
+  const [label,info]=descriptions[kind];
+  chips.set(id,{body:envelope,backing:null,label,info});
   const longX=w>=d;
   if(kind!=='black'){
    for(const side of [-1,1]){
@@ -134,5 +149,6 @@ export function addDmgCpu04Population({shape,width,depth,boardTop,parent,box,mes
  const map=loadArtwork();
  const routes=mesh(art,mat('#ffffff',{map:map??null,visible:Boolean(map),alphaTest:.45,polygonOffset:true,polygonOffsetFactor:-1}),0,boardTop+.0001,0,group);
  routes.name='dmg-cpu04-visible-optical-routes';routes.userData.routeArtwork=true;routes.rotation.x=-Math.PI/2;routes.raycast=()=>{};routes.castShadow=false;routes.receiveShadow=false;
- return group;
+ Object.defineProperty(chips,'group',{value:group});
+ return chips;
 }

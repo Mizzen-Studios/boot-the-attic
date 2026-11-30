@@ -14,7 +14,8 @@ export function createRoomPointerControls(canvas, {
   // keeps the target the user actually pressed. Only user aborts (Escape, blur,
   // hide, disposal), pointer cancellation or movement past the tap threshold
   // discard it; scene-driven cancel() calls do not.
-  let latched = null;
+  let latched = null, pinch = null;
+  const touches = new Map();
   const suppressedClicks = new Set(), keyPointers = new Map(), keyCounts = new Map(), actionCounts = new Map(), listeners = [];
   function listen(target, type, handler, options) {
     target?.addEventListener?.(type, handler, options);
@@ -69,9 +70,42 @@ export function createRoomPointerControls(canvas, {
     const {id}=latched;latched=null;
     suppressedClicks.add(id);releaseCapture(id);
   }
-  function abort() { discardLatched(); cancel(); }
+  function abort() { discardLatched(); cancel(); touches.clear(); pinch = null; }
+  // Two-finger scene zoom exists only while the owner reports a teardown
+  // (canLookOverTarget). CSS (body.teardown-active canvas) owns touch-action,
+  // so browser pinch stays native everywhere else.
+  const touchDistance = () => {
+    const a = touches.get(pinch.a), b = touches.get(pinch.b);
+    return a && b ? Math.hypot(a.x - b.x, a.y - b.y) : 0;
+  };
+  function startPinch() {
+    if (pinch || touches.size !== 2 || keyPointers.size || !canLookOverTarget()) return;
+    const [a, b] = [...touches.keys()];
+    pinch = {a, b, dist: 0}; pinch.dist = touchDistance();
+    // The two fingers belong to zoom: no orbit, component press or background exit.
+    if (targetPress) targetPress.dragged = true;
+    suppressedClicks.add(a); suppressedClicks.add(b);
+    discardLatched(); cancelBackground(); onHover(null);
+  }
+  // Ending a pinch drops every tracked touch so a remaining or third finger
+  // can never resume zoom or orbit from stale state.
+  function endPinch() { pinch = null; touches.clear(); }
+  function movePinch(event) {
+    if (!canLookOverTarget()) { endPinch(); return; }
+    const dist = touchDistance(), delta = Math.max(-240, Math.min(240, (pinch.dist - dist) * 4));
+    pinch.dist = dist;
+    if (event.cancelable) event.preventDefault();
+    // Spreading fingers gives a negative delta, like ctrl+wheel zoom in.
+    if (delta) onWheel(delta, event);
+  }
+  function endTouch(event) {
+    touches.delete(event.pointerId);
+    if (pinch && (event.pointerId === pinch.a || event.pointerId === pinch.b)) endPinch();
+  }
   function down(event) {
     if (disposed || event.defaultPrevented || event.button !== 0) return;
+    // A finger added during a pinch is never a gesture, press or tap of its own.
+    if (pinch && event.pointerType === 'touch') return;
     const value = keyAt(event);
     if (value) {
       // Buttons, keyboard chords and joystick directions have independent pointer owners.
@@ -121,6 +155,11 @@ export function createRoomPointerControls(canvas, {
     return Math.hypot(event.clientX - press.x, event.clientY - press.y) >= dragThreshold;
   }
   function move(event) {
+    const touch = event.pointerType === 'touch' ? touches.get(event.pointerId) : null;
+    if (touch) {
+      touch.x = event.clientX; touch.y = event.clientY;
+      if (pinch && (event.pointerId === pinch.a || event.pointerId === pinch.b)) { movePinch(event); return; }
+    }
     if (targetPress && targetPress.id === event.pointerId && movedPastThreshold(event, targetPress)) targetPress.dragged = true;
     if (latched && latched.id === event.pointerId) {
       // A mouse chord or lost primary button is not the plain press we latched.
@@ -159,6 +198,7 @@ export function createRoomPointerControls(canvas, {
     canvas.style.cursor = keyAt(event) || hit(event) ? 'pointer' : canDrag() ? 'grab' : 'default';
   }
   function up(event) {
+    endTouch(event);
     if (targetPress && targetPress.id === event.pointerId) {
       if(movedPastThreshold(event,targetPress))targetPress.dragged=true;
       targetPress.released=true;
@@ -207,7 +247,12 @@ export function createRoomPointerControls(canvas, {
     } else if (targetPress && event.pointerId !== targetPress.id) targetPress.dragged = true;
   }, true);
   listen(ownerDocument, 'click', consumeClick, true);
-  listen(canvas, 'pointerdown', down);
+  listen(canvas, 'pointerdown', event => {
+    down(event);
+    if (disposed || event.pointerType !== 'touch' || pinch || keyPointers.has(event.pointerId)) return;
+    touches.set(event.pointerId, {x: event.clientX, y: event.clientY});
+    startPinch();
+  });
   listen(canvas, 'pointermove', move);
   listen(canvas, 'pointerleave', () => onHover(null));
   listen(canvas, 'pointerup', up);
@@ -219,6 +264,9 @@ export function createRoomPointerControls(canvas, {
     if (delta && onWheel(delta, event)) event.preventDefault();
   }, {passive: false});
   for (const type of ['pointercancel','lostpointercapture']) listen(canvas,type,event => {
+    // Capture release is not a finger lift (starting a pinch releases the first
+    // finger's capture), so only cancellation ends touch tracking.
+    if (type === 'pointercancel') endTouch(event);
     // Chrome's implicit touch capture naturally ends after pointerup, before
     // click. Only cancellation or *premature* capture loss invalidates a tap.
     if (targetPress && targetPress.id === event.pointerId && (type==='pointercancel'||!targetPress.released)) targetPress.dragged = true;

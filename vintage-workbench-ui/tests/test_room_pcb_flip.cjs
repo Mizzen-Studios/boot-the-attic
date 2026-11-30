@@ -17,7 +17,7 @@ function boardButtons(){
 test('PCB sides switch both ways, preserve installed origin and hide without a pair',async()=>{
  const {environment}=await require('./fixtures/room-scene-harness.cjs')();
  const pairs=[
-  ['gameboy','gameboy','dmg-cpu04-rear'],['gameboy','dmg-jack03-installed','dmg-jack03-rear'],
+  ['gameboy','gameboy','dmg-cpu04-rear'],['gameboy','dmg-jack03-installed','dmg-jack03'],
   ['nes','nes','nes-cpu07-solder'],['nes','nes-installed','nes'],
   ['nes','nes-sw-02-fitted','nes-sw-02'],['c64','c64','c64-replica-solder'],
   ['atari2600','atari2600','atari2600-rev16-solder'],

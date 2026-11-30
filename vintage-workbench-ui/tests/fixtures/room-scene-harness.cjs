@@ -9,6 +9,12 @@ module.exports=async function loadSceneHarness(check=assert.ok){
   const photoSource=fs.readFileSync(path.join(root,'src/room-board-photos.mjs'),'utf8').replace(/^import\s+(?!\()[\s\S]*?;\n/gm,'').replace(/^export /gm,'');
   const boardSurface=fs.readFileSync(path.join(root,'src/room-board-surface.mjs'),'utf8').replace(/^import .*;\n/gm,'').replace(/^export /gm,'');
   const loadModule=rel=>import(require('node:url').pathToFileURL(path.join(root,rel)).href);
+  // The composite script strips imports, so names the core takes from the
+  // metadata module must be supplied as globals. Use the real module instance
+  // (the same one room-board-photos.mjs and the exhibit builders import).
+  const boardMetadata=await loadModule('src/room-board-metadata.mjs');
+  const boardMetadataNames=['BOARD_DISCRETE_PARTS','BOARD_DISCRETE_UNRENDERED_KEYS','describeDiscretePart','findDiscretePart','auditDiscretePartMetadata'];
+  for(const name of boardMetadataNames)assert.ok(Object.hasOwn(boardMetadata,name),'room-board-metadata.mjs exports '+name);
   const {addSpectrumMajorIc,spectrumMajorIcs}=await loadModule('src/room-spectrum-major-ics.mjs');
   const {buildNes004,NES_004_CHIPS,NES_004_ASPECT}=await loadModule('src/room-nes-004.mjs');
   const {buildC64RfStudy,C64_RF_ASPECT}=await loadModule('src/room-c64-rf-study.mjs');
@@ -81,6 +87,13 @@ module.exports=async function loadSceneHarness(check=assert.ok){
   const source = fs.readFileSync(path.join(root, 'src/room-scene.js'), 'utf8')
     .replace(/^import .*;\n/gm, '')
     .replace('export function createRoomScene', 'function createRoomScene');
+  // A top-level declaration in any composed script would shadow the injected metadata global.
+  for(const [label,text] of Object.entries({assetSource,pointerSource,photoSource,boardSurface,boardMesh,caseSource,switchShape,switchBoard,teardownToolSource,teardownSource,source})){
+    for(const name of boardMetadataNames){
+      assert.ok(!new RegExp('^\\s*(?:async\\s+)?(?:const|let|var|function\\*?|class)\\s+'+name+'\\b','m').test(text),
+        label+' redeclares '+name+', which the fixture takes from room-board-metadata.mjs');
+    }
+  }
   const surfaceModule = await import(require('node:url').pathToFileURL(path.join(root, 'src/room-surfaces.js')).href);
   const c64Format = await import('data:text/javascript;base64,' + fs.readFileSync(path.join(root, 'src/emulators/c64-format.mjs')).toString('base64'));
   const spectrumFormat = await import('data:text/javascript;base64,' + fs.readFileSync(path.join(root, 'src/emulators/spectrum-format.mjs')).toString('base64'));
@@ -120,6 +133,10 @@ module.exports=async function loadSceneHarness(check=assert.ok){
       ResizeObserver: options.noResizeObserver ? undefined : class { constructor(fn) { this.callback = fn; observer = this; } observe(c) { this.target = c; } disconnect() { this.disconnected = true; } },
       requestAnimationFrame(fn) { const id = ++rafId; callbacks.set(id, fn); return id; },
       cancelAnimationFrame(id) { callbacks.delete(id); }, console });
+    for(const name of boardMetadataNames){
+      assert.ok(!(name in context)||context[name]===boardMetadata[name],'context already defines a different '+name);
+      context[name]=boardMetadata[name];
+    }
     context.IBM_PSU_PHOTOS=ibmPsu.IBM_PSU_PHOTOS;
     context.buildIbmPsuStudy=ibmPsu.buildIbmPsuStudy;
     vm.runInContext(assetSource+'\n'+pointerSource+'\n'+photoSource+'\n'+boardSurface+'\n'+boardMesh+'\n'+caseSource+'\n'+switchShape+'\n'+switchBoard+'\n'+teardownToolSource+'\n'+teardownSource+'\n'+source, context, { filename: 'src/room-scene.js' });

@@ -7,6 +7,9 @@ html,body.immersive-room{width:100%;height:100%;overflow:hidden}
    Keep this scoped: native editor selection, focus rings and controls are intact. */
 .immersive-room #viewport,.immersive-room #viewport>canvas{-webkit-tap-highlight-color:transparent}
 .immersive-room #viewport>canvas{touch-action:pinch-zoom;user-select:none;-webkit-user-select:none}
+/* Only the teardown canvas takes touches, so scene pinch can run. Elsewhere,
+   and outside the canvas, browser pinch zoom is unchanged. */
+body.immersive-room.teardown-active #viewport>canvas{touch-action:none}
 .immersive-room .masthead{position:fixed;z-index:4;left:28px;right:28px;top:24px;height:auto;padding:0;border:0;background:none;pointer-events:none}
 .immersive-room .masthead a{pointer-events:auto}.immersive-room .wordmark{font-size:24px;text-shadow:0 2px 10px #0008}.browser-tag,.private-tag{display:none}
 .immersive-room .room-heading{top:110px;left:32px;z-index:2}.immersive-room h1{font-size:clamp(28px,3.5vw,52px)}

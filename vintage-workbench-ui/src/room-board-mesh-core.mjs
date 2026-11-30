@@ -1,6 +1,7 @@
 import * as THREE from './vendor/three.module.js';
 import { buildBoardSurface } from "./room-board-surface.mjs";
 import { regionPolygon } from './room-board-photos.mjs';
+import { describeDiscretePart } from './room-board-metadata.mjs';
 
 // Machine-specific mesh builders load on demand and in parallel, so opening one
 // machine's teardown never fetches the other machines' modules. Callers must
@@ -106,6 +107,8 @@ const visibleMetal={
  gameboy:[['spring',[.213,.514,.272,.616]],['plug',[.665,.498,.806,.563]],['cap',[.089,.052,.155,.093]]],
  dos:[],
 };
+/** Generator rows for one board, for metadata audits. @param {string} key */
+export const boardDiscreteSources=key=>({extra:extra[key]||[],visibleMetal:visibleMetal[key]||[],logic:logic[key]||[]});
 // Body centres traced on the 960×687 crop of German's 16–64 KiB 5150 specimen.
 // Package envelopes, pin pitch, heights and hidden layers are not measured here.
 // Keep banks 1–3 socketed and U28 empty as shown on the photographed specimen.
@@ -138,7 +141,8 @@ export function buildBoardMesh({key,width,depth,regions,parent,mesh,box,cylinder
  }
  const plate=mesh(new THREE.ExtrudeGeometry(shape,{depth:thickness,bevelEnabled:false,curveSegments:12}),mat(boardColor[key],{roughness:.57}),0,boardTop-thickness,0,parent);
  plate.rotation.x=-Math.PI/2;plate.name='teardown-pcb';plate.userData.photoAspect=width/depth;
- if(key==='gameboy')addDmgCpu04Population({shape,width,depth,boardTop,parent,box,mesh,mat,batch});
+ let dmgCpu04Parts=null;
+ if(key==='gameboy')dmgCpu04Parts=addDmgCpu04Population({shape,width,depth,boardTop,parent,box,mesh,mat,batch});
  else if(key!=='spectrum'&&key!=='nes'&&key!=='atari-cpu'&&key!=='atari-os'&&key!=='atari')buildBoardSurface({key,width,depth,boardTop,parent,mesh,box,cylinder,mat,batch,deps});
  else if(key==='spectrum'){
   addSpectrumOpticalFront({width,depth,plate,parent,mesh,mat});
@@ -190,14 +194,14 @@ export function buildBoardMesh({key,width,depth,regions,parent,mesh,box,cylinder
   addNesCpu07OpticalSurface({face:'front',plate,width,depth,parent,mesh,mat});
   return {plate,chips:buildNesCpu07Components({width,depth,boardTop,parent,mesh,box,cylinder,mat,materials,batch})};
  }
- const result=new Map();
+ const result=new Map(dmgCpu04Parts||[]);
  function fit(region){
   const points=regionPolygon(region).map(([u,v])=>point(u,v));
   const edge=(a,b)=>[b[0]-a[0],b[1]-a[1]],len=a=>Math.hypot(...a);
   const e=edge(points[0],points[1]),f=edge(points[1],points[2]);
   return {x:points.reduce((s,p)=>s+p[0],0)/4,z:points.reduce((s,p)=>s+p[1],0)/4,w:len(e),d:len(f),angle:-Math.atan2(e[1],e[0])};
  }
- function buildPart(descriptor,region,id){
+ function buildPart(descriptor,region,id,discreteInfo=null){
   const f=fit(region),a=new THREE.Group();if(id)a.userData.teardownChip=id;parent.add(a);a.position.set(f.x,boardTop,f.z);a.rotation.y=f.angle;
   const unit=Math.min(width,depth),b=f.w,c=f.d;let top=unit*.045;
   const detail=new THREE.Group();a.add(detail);
@@ -398,33 +402,44 @@ export function buildBoardMesh({key,width,depth,regions,parent,mesh,box,cylinder
    }
   }
   if(id){
-   if(body){body.name='teardown-chip-'+id;body.userData.teardownChip=id;}
+   let target;
+   if(discreteInfo){
+    // One named pick shape covers the whole component; the fine legs and pads
+    // stay in the batched detail group. Parts with no body mesh use this shape.
+    const hitHeight=Math.max(top,unit*.012);
+    target=box(b,hitHeight,c,0,hitHeight/2,0,mat('#000',{visible:false}),a);
+    target.name='teardown-part-hit-'+id;a.name='teardown-part-'+id;
+    body??=target;
+   }
+   if(body&&body!==target){body.name='teardown-chip-'+id;}
+   if(body)body.userData.teardownChip=id;
    const points=regionPolygon(region).map(([u,v])=>{const [x,z]=point(u,v);return new THREE.Vector3(x,boardTop+top+.004,z);});
    const material=new THREE.LineBasicMaterial({color:'#ffd77d',depthTest:false,toneMapped:false});materials.add(material);
    const backing=new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints(points),material);backing.visible=false;
-   backing.raycast=()=>{};parent.add(backing);result.set(id,{body,backing,setRevealed});
-   // Invisible top hit area is only used for verified multi-package bank regions.
-   const target=box(b,unit*.002,c,0,top+.002,0,mat('#000',{visible:false}),a);
-   target.name='teardown-region-'+id;target.userData.teardownChip=id;target.castShadow=target.receiveShadow=false;
+   backing.raycast=()=>{};parent.add(backing);
+   result.set(id,discreteInfo?{body,backing,setRevealed,label:discreteInfo.label,info:discreteInfo.info}:{body,backing,setRevealed});
+   if(!discreteInfo){
+    // Invisible top hit area is only used for verified multi-package bank regions.
+    target=box(b,unit*.002,c,0,top+.002,0,mat('#000',{visible:false}),a);
+    target.name='teardown-region-'+id;
+   }
+   target.userData.teardownChip=id;target.castShadow=target.receiveShadow=false;
   }
   if(!['atariInstalledGuide','atariRamOptical'].includes(descriptor))batch(detail);
   if(key==='spectrum'&&Object.hasOwn(spectrumMajorIcs,id))detail.traverse(o=>{if(o.isMesh)o.raycast=()=>{};});
   if(!id)batch(a);
  }
  for(const [id,region] of Object.entries(regions))buildPart(packages[key][id],region,id);
- for(const [kind,region] of [...extra[key]||[],...visibleMetal[key]||[]]){
-  buildPart(kind,region);
+ for(const [source,rows] of [['extra',extra[key]],['visibleMetal',visibleMetal[key]]]){
+  (rows||[]).forEach(([kind,region],index)=>{
+   const info=describeDiscretePart(key,source,index);buildPart(kind,region,info?.id,info||null);
+  });
  }
- for(const [pins,...region] of logic[key]||[]){
-  buildPart(pins,region);
- }
- if(key==='gameboy'){
-  for(let i=0;i<4;i++){
-   const anchors=[[.883+i*.016,.434],[.900+i*.012,.626],[.838+i*.012,.747],[.707+i*.034,.849]];
-   const wire=new THREE.CatmullRomCurve3(anchors.map(([u,v])=>{const [x,z]=point(u,v);return new THREE.Vector3(x,boardTop+width*(.035+i*.004),z);}));
-   mesh(new THREE.TubeGeometry(wire,18,width*.006,5,false),mat(['#242622','#a74731','#465943','#b4a491'][i]),0,0,0,details);
-  }
- }
+ (logic[key]||[]).forEach(([pins,...region],index)=>{
+  const info=describeDiscretePart(key,'logic',index);buildPart(pins,region,info?.id,info||null);
+ });
+ // The four headphone leads are drawn once, from the JACK 03 J1 pins to the
+ // anchors in room-dmg-jack03.mjs, so this board no longer carries loose copies.
  batch(details);
  return {plate,chips:result};
 }
