@@ -76,6 +76,137 @@ test("step over JSR at F00B lands at F00E with SP FF", () => {
   }
 });
 
+// Real 2 KiB images. Every address below is the CPU address, and F020 and F820 share ROM offset 0x020.
+function build2kWrapRom() {
+  const rom = new Uint8Array(2048).fill(0xea);
+  rom.set([0x20, 0xf8], 0x000); // F800: operand bytes of the JMP that starts at F7FF.
+  rom.set([0xe6, 0x80, 0x4c, 0x22, 0xf8], 0x020); // F820: INC $80, then JMP F822 (self loop).
+  rom.set([0xff, 0xf7], 0x7fc); // Reset vector F7FF.
+  rom[0x7ff] = 0x4c; // F7FF: JMP $F820 across the 2K wrap.
+  return rom;
+}
+
+function build2kCallRom() {
+  const rom = new Uint8Array(2048).fill(0xea);
+  rom.set([0xa2, 0xff, 0x9a, 0x20, 0x20, 0xf8, 0x4c, 0x06, 0xf8], 0x000); // F800: LDX #$FF, TXS, JSR $F820, JMP self.
+  rom.set([0xe6, 0x80, 0x60], 0x020); // F820: INC $80, RTS.
+  rom.set([0x00, 0xf8], 0x7fc); // Reset vector F800.
+  return rom;
+}
+
+function make2k(rom) {
+  return createAtari2600Core(rom, { board: "2k" });
+}
+
+test("2k wrap: breakpoint F7FF, fetch bytes, step to F820, INC $80 watch", () => {
+  const core = make2k(build2kWrapRom());
+  try {
+    assert.equal(core.debugSupported, true);
+    core.setDebugBreakpoints([0xf7ff]);
+    const hit = core.frame().debug;
+    assert.equal(hit.reason, "breakpoint");
+    assert.equal(hit.pc, 0xf7ff);
+    assert.equal(hit.atInstruction, true);
+
+    const view = core.inspectDebug(0x80);
+    assert.deepEqual(Array.from(view.fetchBytes.subarray(0, 3)), [0x4c, 0x20, 0xf8]);
+
+    const { watches } = core.setDebugWatches([0x80]);
+    const base = watches[0].value;
+    const jump = core.stepDebug();
+    assert.equal(jump.reason, "step");
+    assert.equal(jump.pc, 0xf820);
+    assert.equal(jump.watches, undefined);
+
+    const inc = core.stepDebug();
+    assert.equal(inc.pc, 0xf822);
+    assert.deepEqual(inc.watches, [{ address: 0x80, before: base, after: (base + 1) & 0xff }]);
+    assert.equal(core.read(0x80), (base + 1) & 0xff);
+  } finally {
+    core.dispose();
+  }
+});
+
+test("2k alias: breakpoint F820 stops, F020 with the same ROM offset does not", () => {
+  const exact = make2k(build2kWrapRom());
+  try {
+    exact.setDebugBreakpoints([0xf820]);
+    const stop = exact.frame().debug;
+    assert.equal(stop.reason, "breakpoint");
+    assert.equal(stop.pc, 0xf820);
+  } finally {
+    exact.dispose();
+  }
+
+  const other = make2k(build2kWrapRom());
+  try {
+    other.setDebugBreakpoints([0xf020]);
+    for (let n = 0; n < 3; n++) assert.equal(other.frame().debug, undefined);
+    assert.equal(other.read(0xf820), 0xe6);
+    assert.equal(other.read(0xf020), 0xe6);
+  } finally {
+    other.dispose();
+  }
+});
+
+test("2k call: Step Over and Step Out return to the F806 alias", () => {
+  for (const mode of ["over", "out"]) {
+    const core = make2k(build2kCallRom());
+    try {
+      core.setDebugBreakpoints([0xf803]);
+      const hit = core.frame().debug;
+      assert.equal(hit.pc, 0xf803);
+      assert.equal(hit.sp, 0xff);
+      const before = core.read(0x80);
+
+      let landed;
+      if (mode === "over") {
+        landed = core.stepOverDebug();
+      } else {
+        const entered = core.stepDebug();
+        assert.equal(entered.pc, 0xf820);
+        assert.equal(core.inspectDebug(0x80).canStepOut, true);
+        landed = core.stepOutDebug();
+      }
+      assert.equal(landed.reason, "step");
+      assert.equal(landed.pc, 0xf806);
+      assert.notEqual(landed.pc, 0xf006);
+      assert.equal(landed.sp, 0xff);
+      assert.equal(core.read(0x80), (before + 1) & 0xff);
+    } finally {
+      core.dispose();
+    }
+  }
+});
+
+test("2k checkpoint captured while paused rewinds to the exact boundary", () => {
+  const core = make2k(build2kCallRom());
+  try {
+    assert.equal(core.playStateSupported, true);
+    core.setDebugBreakpoints([0xf803]);
+    assert.equal(core.frame().debug.pc, 0xf803);
+    const before = core.read(0x80);
+    const { handle } = core.capturePlayState();
+
+    assert.equal(core.stepOverDebug().pc, 0xf806);
+    assert.equal(core.read(0x80), (before + 1) & 0xff);
+
+    core.restorePlayState(handle);
+    const view = core.inspectDebug(0x80);
+    assert.equal(view.pc, 0xf803);
+    assert.equal(view.sp, 0xff);
+    assert.equal(view.atInstruction, true);
+    assert.equal(core.read(0x80), before);
+
+    // Still paused: the same step repeats with the same result.
+    const again = core.stepOverDebug();
+    assert.equal(again.pc, 0xf806);
+    assert.equal(core.read(0x80), (before + 1) & 0xff);
+  } finally {
+    core.dispose();
+  }
+});
+
 test("step out refuses without a tracked frame at F000", () => {
   const core = makeCore(0xf0);
   try {

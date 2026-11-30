@@ -825,3 +825,37 @@ Results below were supplied by the people who ran them and are recorded as repor
 - The 390 px runs are viewport and touch emulation, not a physical phone. No physical device claim.
 - Coverage is not exhaustive.
 - No push, deploy, release or video is made or implied.
+
+### 5.26 Follow-up verification: Atari 2600 local debugger parity for native unbanked 2 KiB imports
+
+Results below were supplied by the people who ran them and are recorded as reported. This edit did not rerun them. The earlier statements that the Atari 2600 debugger is limited to unbanked 4K (§1b, §5.10, §5.20) are kept as written. §5.26 supersedes them only for locally imported native unbanked 2 KiB cartridges, for the scope below.
+
+**Scope.**
+- Native unbanked 2 KiB imports get the local debugger, with the same advanced stepping and RIOT RAM watches described in §5.20.
+- Existing 4 KiB behaviour is preserved.
+- Existing banked play and Save State behaviour is preserved (§5.10).
+- Source builds remain 4 KiB. A 2 KiB import is not produced by the build.
+- An import has no editor-source mapping, so a stop is not tied to an editor source line.
+- The debugger is not offered for F8, F6 or F4 boards.
+
+**Tests (reported).** 77 focused Node tests passed. They include:
+- A crossing JMP at the end of the 2 KiB image, at `F7FF`, with exact bytes `4C 20 F8`, which reaches `F820`.
+- A distinct address `F020` is not falsely matched as that target.
+- A RIOT `$80` RAM watch.
+- A proven JSR with Step Over and Step Out, both returning to `F806`.
+- Paused rewind.
+
+**Browser verification (added later).** Results below were supplied by the people who ran them and are recorded as reported. This edit did not rerun them. They cover the actual local room in desktop Chrome at 1440 px and in 390 px touch emulation.
+- A native 2048-byte `.A26` file was imported.
+- A breakpoint at `F7FF` was set and hit.
+- Step Into reached `F820`.
+- A RIOT RAM watch halted at `F822` and showed the old and new values.
+- Save and Restore at `F822` worked, and the session remained paused.
+- The source stayed unmapped, and the editor source was unchanged.
+- No page errors and no off-origin requests were observed.
+
+**Limits.**
+- ~~No browser result is claimed for this slice. No Chrome, flat-IDE, touch or physical device outcome was supplied.~~ Superseded for the browser results above only. The 390 px run is viewport and touch emulation, not a physical phone.
+- No physical device claim.
+- No banked debugger.
+- No release or deployment is made or implied.

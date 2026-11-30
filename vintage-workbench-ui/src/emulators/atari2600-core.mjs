@@ -71,10 +71,12 @@ export function createAtari2600Core(program, options, {audio = false} = {}) {
   const stick = board.getJoystick0(), panel = board.getControlPanel();
   const switches = {ArrowUp:stick.getUp(), ArrowDown:stick.getDown(), ArrowLeft:stick.getLeft(), ArrowRight:stick.getRight(), Space:stick.getFire(), Enter:panel.getResetButton(), ShiftRight:panel.getSelectSwitch()};
   const alive = () => { if (disposed) throw new Error('Atari 2600 core is disposed.'); };
-  const debugSupported = boardId === '4k';
+  // Unbanked 2K and 4K only. A 2K image is visible at both $1000-$17FF and $1800-$1FFF (plus 13-bit mirrors),
+  // so every PC, breakpoint and call return address below is the actual CPU address, never a ROM-byte offset.
+  const debugSupported = boardId === '4k' || boardId === '2k';
   const requireDebug = () => {
     alive();
-    if (!debugSupported) throw new Error('Debugging is available for unbanked 4 KiB cartridges only.');
+    if (!debugSupported) throw new Error('Debugging is available for unbanked 2 KiB and 4 KiB cartridges only.');
   };
   const releaseKeys = () => { if (!disposed) for (const control of Object.values(switches)) control.toggle(false); };
   const atFetch = () => cpu.executionState === FETCH;
@@ -188,7 +190,7 @@ export function createAtari2600Core(program, options, {audio = false} = {}) {
   return {
     debugSupported,
     playStateSupported,
-    /** Capture at an instruction fetch boundary. Finishes at most 3 scanlines of a started instruction (never when the 4K debugger is paused). Host input is released first. */
+    /** Capture at an instruction fetch boundary. Finishes at most 3 scanlines of a started instruction (never when the unbanked 2K/4K debugger is paused). Host input is released first. */
     capturePlayState() {
       alive();
       if (!playStateSupported) throw new Error('This 6502.ts build does not support play-state checkpoints.');

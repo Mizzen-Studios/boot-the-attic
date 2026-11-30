@@ -240,7 +240,8 @@ export function createBrowserAtari2600Adapter({onFrame = () => {}, onStatus = ()
           if (message?.type === 'error') throw new Error(String(message.error || 'Atari 2600 worker failed.'));
           if (message?.type === 'ready') {
             if (status.state !== 'loading' || !pendingStart) throw new Error('Unexpected Atari 2600 worker startup message.');
-            status.debugSupported=cartridge.board==='4k' && message.debugSupported===true;
+            // Only unbanked 2k/4k boards have a debugger, and only when the worker explicitly reports it.
+            status.debugSupported=(cartridge.board==='2k' || cartridge.board==='4k') && message.debugSupported===true;
             for (const flag of ['debugOverSupported','debugOutSupported','debugWatchSupported']) {
               if (message[flag] !== undefined && typeof message[flag] !== 'boolean') throw new Error(`Invalid Atari 2600 ${flag} flag.`);
               if (status.debugSupported && message[flag] === true) status[flag] = true;

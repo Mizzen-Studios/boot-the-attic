@@ -52,7 +52,7 @@ export function bindAtari2600Debug({element,isSelected,getRuntime,isCurrent,paus
   const paused=enabled&&status.state==='paused', waiting=!!status?.debugBusy;
   const sample=paused?status.debug:null, at=position();
   const advanced=!!enabled&&status.debugAdvancedSupported===true, watchable=!!enabled&&status.debugWatchesSupported===true;
-  field('State').textContent=!enabled?'Run an unbanked 4 KiB cartridge to debug.':waiting?'Waiting for CPU…'
+  field('State').textContent=!enabled?'Run an unbanked 2 or 4 KiB cartridge to debug.':waiting?'Waiting for CPU…'
    :sample?`${reasons[sample.reason]||'Paused'} · $${hex(sample.pc,4)}${sample.halted?' · WSYNC stall':''}${advanced&&Number.isInteger(sample.depth)?` · call depth ${sample.depth}`:''}`:'Running';
   const button=field('Pause'), label=paused?'Continue (F5)':'Pause (F5)';
   button.dataset.debugIcon=paused?'continue':'pause';button.textContent=label;button.title=label;
