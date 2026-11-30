@@ -29,15 +29,69 @@ const parts=[
  ['C7','disc',779,264,42,18],['C5','electro',797,423,70,42],
 ];
 const palette={black:'#242927',disc:'#aa572f',electro:'#242b29',resistor:'#ccbb8a',diode:'#864928'};
-// Labels describe the rendered shape only. The marker names in `parts` locate
-// bodies in the photograph; they are not asserted part values or pinouts.
-const descriptions={
- black:['Black package body','Black rectangular package body with no leads drawn. Part type, value and pinout are not identified.'],
- disc:['Disc-style body with two leads','Orange-brown flat body with two short leads. Part type and value are not identified.'],
- electro:['Can-style body with end band','Dark can-shaped body with a silver end band and two short leads. Polarity, value and part type are not identified.'],
- resistor:['Axial body with three bands','Tan axial body with three red bands and two short leads. Band meaning and value are not identified.'],
- diode:['Axial body with two leads','Brown axial body with two short leads and no bands drawn. Part type and value are not identified.'],
+// Learning labels. Each title says what the part is and the first sentence says
+// what it does (the visible tooltip shows only that sentence). The rendered shape
+// is never the identity: boxes, bands and colours are photo-registered stand-ins.
+// The marker names in `parts` locate bodies in the photograph; the only ones taught
+// as identified parts are DA1-DA4, R1-R3 and C21, from these sources:
+//  [map]  Silvestron DMG-CPU-04 board map (same author as the map of DMG-01):
+//         https://boardmaps.silvestron.com/nintendo-game-boy/DMG-01
+//         CPU board DA1-DA4 are DA216 parts; C21 is the crystal load capacitor
+//         (the map lists 27 pF). The LCD assembly reuses some designators and carries
+//         DAN215 joypad arrays; those are different parts and are not described here.
+//  [tm]   Nintendo Game Boy Technical Manual, model 18404, CPU schematic and parts
+//         list p2-9 (PDF page 20): four DA216, 32-pin cartridge connector, 4.194304 MHz
+//         crystal X1, 6-pin external link connector.
+//         https://markfixesstuff.com/wp-content/uploads/2026/11/Nintendo-Game-Boy-Technical-Manual-World-Class-Service.pdf#page=20
+//  [g06]  Gekkio's measured DMG-CPU-06 schematic, sheet 4: link-port protection
+//         arrays, series resistors R1-R4 (220 ohms) and suppression capacitors.
+//         https://github.com/Gekkio/gb-schematics/blob/main/DMG-CPU-06/schematic/DMG-CPU-06.pdf
+// R4 is only a likely resistor. CPU-06 places R4 in the link-port series group, but the
+// photo location used for R4 here is not corroborated as that net on CPU-04, so R4 is not named as one.
+// Revision limit: the photographed donor is DMG-CPU-04 (Gekkio's console #1,
+// https://gbhwdb.gekkio.fi/consoles/dmg/gekkio-1.html). CPU-06 corroborates the
+// circuit role only; its component values and pin mappings are not copied to CPU-04.
+const daLesson=[
+ 'Limits voltage spikes from the Game Link cable before they reach the processor.',
+ 'The parts list shows four DA216 arrays; this model does not map which link-port line each one covers.',
+ 'These are not the DAN215 joypad arrays on the LCD assembly, and CPU-06 pin mappings are not copied.',
+].join(' ');
+const seriesLesson=[
+ 'Sits in series with a Game Link signal to limit transient current and help tame the signal.',
+ 'The measured DMG-CPU-06 uses 220 ohms for R1 to R4; this CPU-04 value was not read and is not assumed.',
+].join(' ');
+const identified={
+ ...Object.fromEntries(['DA1','DA2','DA3','DA4'].map(ref=>[ref,[ref+' · DA216 protection array',daLesson]])),
+ ...Object.fromEntries(['R1','R2','R3'].map(ref=>[ref,[ref+' · Link-port series resistor',seriesLesson]])),
+ C21:['C21 · Crystal load capacitor',
+  'Loads the 4.194304 MHz crystal with a small capacitance so it oscillates at its intended frequency. The board map lists 27 pF; the donor’s marking was not read.'],
 };
+// Placements whose circuit role is not verified: name the likely part family and
+// teach what that family does in general, without naming a signal or a value.
+const unverified={
+ disc:['ceramic capacitor','Small capacitors like this shunt fast electrical noise; the exact signal this one filters hasn’t been verified.',
+  'The model draws this body from the photograph and does not read its marking, so the value is unknown.'],
+ electro:['electrolytic capacitor','Larger capacitors like this smooth supply voltage or pass changing signals while blocking steady DC; the exact circuit this one serves hasn’t been verified.',
+  'The band on the model is a visual cue only; polarity and value are not read from it.'],
+ resistor:['resistor','Resistors like this limit current or set a voltage level; the exact job of this one hasn’t been verified.',
+  'The three red bands on the model are decoration, not a decoded value.'],
+ diode:['diode','Diodes like this pass current in one direction and block it in the other, which protects circuits or steers signals; the exact job of this one hasn’t been verified.',
+  'Diode is the likely family from the photograph; the marking was not read.'],
+};
+const where={
+ 'ceramic-near-DA1':'near DA1','ceramic-near-DA2':'near DA2','ceramic-near-DA3':'near DA3','ceramic-near-DA4':'near DA4',
+ 'upper-right-axial':'upper right','ceramic-under-link-port':'under link port','ceramic-at-volume-wheel':'at volume wheel',
+ 'small-axial-beside-crystal':'beside crystal','axial-beside-crystal':'beside crystal','ceramic-under-crystal':'under crystal',
+ 'R4':'upper middle','lower-left-axial':'lower left','left-edge-ceramic':'left edge','right-upper-ceramic':'upper right edge',
+ 'right-middle-ceramic':'right middle','right-lower-ceramic':'right lower','right-axial':'right side',
+};
+function describePart(ref,kind){
+ if(identified[ref])return identified[ref];
+ const family=unverified[kind];
+ if(!family)throw new Error('DMG-CPU-04 body '+ref+' has no verified identity or likely part family');
+ const place=where[ref]??(/^[CR]\d+$/.test(ref)?ref+' position':'');
+ return ['Likely '+family[0]+(place?', '+place:''),family[1]+' '+family[2]];
+}
 let opticalTexture;
 function loadArtwork(){
  if(typeof document==='undefined')return;
@@ -64,7 +118,7 @@ export function addDmgCpu04Population({shape,width,depth,boardTop,parent,box,mes
   const id='dmg-cpu04-fitted-'+ref.toLowerCase();
   if(chips.has(id))throw new Error('Duplicate DMG-CPU-04 fitted body id: '+id);
   envelope.userData.teardownChip=id;
-  const [label,info]=descriptions[kind];
+  const [label,info]=describePart(ref,kind);
   chips.set(id,{body:envelope,backing:null,label,info});
   const longX=w>=d;
   if(kind!=='black'){
