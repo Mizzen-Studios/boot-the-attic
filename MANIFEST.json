@@ -6274,7 +6274,7 @@
     "vintage-workbench-ui/tests/test_room_surfaces.cjs": "a41644f7f5804c8f1dc9b8fc2f2ccba1820d865919df9fb97f89c1d617dbec11",
     "vintage-workbench-ui/tests/test_room_teardown.cjs": "42234b9ab0575322f4dc83994913ca51a41ba13af5b07adaa3b3d808d242c7e5",
     "vintage-workbench-ui/tests/test_room_teardown_transitions_webgl.cjs": "2d191ee9193e7c3ca4e057b430831a62d24ce73fc85222ed64c3c7dc325941ba",
-    "vintage-workbench-ui/tests/test_room_ui.cjs": "113c8d245d0260c1fcb0e117c45e8747d4ba7de0c0b3b4633119afb3103c6918",
+    "vintage-workbench-ui/tests/test_room_ui.cjs": "776ea28f57f98ab70c9fd89a728ffb9afa70258c352fb2e3943f8d4ed3f85829",
     "vintage-workbench-ui/tests/test_room_webgl.cjs": "4637cd46bf32adb92bc142fc372d1c6d8a85c0f7bcc4fd0e032616bcab3de3d9",
     "vintage-workbench-ui/tests/test_runtime_stop_status.cjs": "84d3f833b08e0e5328f97e3a2f0edf65b6e6834ad54e6613db7686246e1685a6",
     "vintage-workbench-ui/tests/test_server.py": "af2d17eff8ecd4051998cfdc23724fe146c370f694d7bd2b3dd361c23f6ecbd1",

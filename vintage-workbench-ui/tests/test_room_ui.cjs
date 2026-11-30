@@ -81,7 +81,10 @@ function environment({worldPlaybackPrepare,worldNativeProofRunner,coordinateProo
  elements.kiroMode.value='build';
  for(const id of ['libraryMachine','libraryKind','libraryOriginFilter'])elements[id].value='all';
  const document=new Element('document');document.activeElement=null;document.hidden=false;document.downloads=[];document.location=new URL(pageURL);
- document.getElementById=id=>{assert.ok(elements[id],`HTML has #${id}`);return elements[id];};
+ // The real HTML deliberately omits these optional machine-specific Pause buttons; the
+ // debugger falls back to shared #pauseBtn, and a real DOM returns null for them.
+ const optionalDebugPauseIds=new Set(['dosDebugPause','atariDebugPause','atari800DebugPause']);
+ document.getElementById=id=>{if(optionalDebugPauseIds.has(id)&&!elements[id])return null;assert.ok(elements[id],`HTML has #${id}`);return elements[id];};
  document.querySelectorAll=selector=>selector==='dialog'?all.filter(e=>e.id.endsWith('Dialog')):all.filter(e=>selector.match(/^\[data-(\w+)\]$/)&&e.dataset[selector.slice(6,-1)]!==undefined);
  document.querySelector=selector=>selector==='dialog[open]'?all.find(e=>e.tagName==='DIALOG'&&e.open):null;
  document.createElement=tag=>{const e=new Element('', '', tag);e.owner=document;return e;};document.createElementNS=(namespace,tag)=>{const e=document.createElement(tag);e.namespaceURI=namespace;return e;};document.createTextNode=text=>({textContent:text});document.body=new Element('body');
