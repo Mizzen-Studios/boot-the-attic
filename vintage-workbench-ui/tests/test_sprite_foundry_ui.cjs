@@ -75,7 +75,7 @@ test('explicit drawing import is undoable and exporting never saves source or se
 });
 test('support-panel exclusivity, compact source return and closing preserve the draft',async()=>{
   const e=await ready();e.value('modernWorkbench.setCompact(true)');cells(e)[0].fire('keydown',{key:'1'});const art=pixels(e);
-  e.e.learningToggle.click();assert.equal(e.e.foundryPanel.hidden,true);e.e.foundryToggle.click();assert.equal(e.e.learningPanel.hidden,true);assert.deepEqual(pixels(e),art);
+  e.e.learningToggle.click();await until(()=>e.e.learningPanel.hidden===false);assert.equal(e.e.foundryPanel.hidden,true);e.e.foundryToggle.click();assert.equal(e.e.learningPanel.hidden,true);assert.deepEqual(pixels(e),art);
   e.e.creationToggle.click();assert.equal(e.e.foundryPanel.hidden,true);e.e.foundryToggle.click();assert.equal(e.e.creationGuide.hidden,true);
   e.e.foundryClose.click();assert.equal(e.document.activeElement,e.e.foundryToggle);e.e.foundryToggle.click();assert.deepEqual(pixels(e),art);
   e.value('modernWorkbench.openSource()');assert.equal(e.e.foundryPanel.hidden,true);

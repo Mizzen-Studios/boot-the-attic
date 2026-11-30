@@ -15,7 +15,16 @@ for (const [name, change, failure] of [
   ['native reference outside its dialog', html => html.replace('aria-describedby="switchText"', 'aria-describedby="diskDescription"'), /switchDialog aria-describedby points inside/],
   ['duplicated referenced ID', html => html + '<span id="switchTitle">Duplicate</span>', /references a unique ID: switchTitle/],
   ['Library is no longer a labelled section', html => html.replace('<section id="gameLibraryPanel"', '<div id="gameLibraryPanel"'), /Library is an embedded section/],
-  ['Library starts visible', html => html.replace(/(<section id="gameLibraryPanel"[^>]*?) hidden>/, '$1>'), /Library is initially hidden/],
+  ['Library starts visible', html => {
+    // Remove the boolean hidden attribute from the panel tag wherever it sits.
+    const tag = /<section\b[^>]*\bid="gameLibraryPanel"[^>]*>/.exec(html)?.[0];
+    assert.ok(tag, 'fixture: Library section tag exists');
+    assert.match(tag, /\shidden(?=[\s=>/])/, 'fixture: Library section starts with hidden');
+    const visible = tag.replace(/\shidden(?:=(?:"[^"]*"|'[^']*'|[^\s>]+))?(?=[\s>/])/, '');
+    assert.notEqual(visible, tag, 'fixture: hidden attribute was removed');
+    assert.doesNotMatch(visible, /\shidden(?=[\s=>/])/, 'fixture: no hidden attribute remains');
+    return html.replace(tag, visible);
+  }, /Library is initially hidden/],
   ['Library claims modal semantics', html => html.replace('<section id="gameLibraryPanel"', '<section role="dialog" id="gameLibraryPanel"'), /does not acquire modal semantics/],
   ['Library description outside its section', html => html.replace('aria-describedby="libraryDialogDesc"', 'aria-describedby="diskDescription"'), /gameLibraryPanel aria-describedby points inside/],
   ['Library opener announces a popup', html => html.replace('<button id="libraryOpen"', '<button aria-haspopup="dialog" id="libraryOpen"'), /does not announce a modal popup/],

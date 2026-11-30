@@ -3,12 +3,12 @@
 // These checks do not render pixels. See test_mobile_editor_browser.cjs.
 const test = require('node:test'), assert = require('node:assert/strict');
 const fs = require('node:fs'), path = require('node:path');
-const { ready, edit } = require('./test_room_ui.cjs');
+const { ready, edit, flush } = require('./test_room_ui.cjs');
 const read = name => fs.readFileSync(path.join(__dirname, '../src', name), 'utf8');
 
 test('compact source and gutter share a bounded flex viewport, contained above status rows', () => {
   const modern = read('modern-workbench.css'), workspace = read('workspace-workbench.css'), clean = read('clean-workbench.css');
-  assert.match(modern, /\.modern-workbench\.ide-compact>\.ide-workspace\{[^}]*grid-row:3;[^}]*overflow:auto\}/);
+  assert.match(modern, /\.modern-workbench\.ide-compact>\.ide-workspace\{[^}]*grid-row:3;[^}]*overflow-x:hidden;overflow-y:auto;[^}]*\}/);
   assert.match(workspace, /\.modern-workbench\.ide-compact \.ide-editor-groups\{display:flex;flex-direction:column;min-height:180px\}/);
   assert.match(workspace, /\.ide-editor-group\{[^}]*flex:1;[^}]*min-width:0;[^}]*overflow:hidden\}/);
   assert.match(workspace, /\.ide-editor-stack\{[^}]*min-width:0;[^}]*overflow:hidden/);
@@ -59,9 +59,12 @@ test('compact Output and support views remain mutually exclusive across repeated
   for (const [toggle, panel] of [...supports, ...supports]) {
     if (e.e.ideOutput.hidden) e.e.ideOutputToggle.click();
     e.e[toggle].click();
+    // Learning loads lazily; wait for its actual open instead of assuming it is synchronous.
+    await flush();
     assert.equal(e.e[panel].hidden, false, panel);
     assert.equal(e.e.ideOutputToggle.attrs['aria-expanded'], 'false', `Output is covered by ${panel}`);
     e.e.ideOutputToggle.click();
+    await flush();
     assert.equal(e.e[panel].hidden, true, `Output dismisses ${panel}`);
     assert.equal(e.e.ideOutput.hidden, false);
     assert.equal(e.e.ideOutputToggle.attrs['aria-expanded'], 'true');

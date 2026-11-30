@@ -20,7 +20,7 @@ for(const mode of ['3d','initial-fallback','context-loss'])test(`${mode}: header
  e.e.idePrimaryAction.click();assert.equal(e.value('roomSurfaces.focused'),'machine');assert.equal(e.value('roomSurfaces.opens'),1);assert.equal(e.value('keyboard'),false);assert.equal(e.builds.length,1);
 });
 test('completion preserves open Learning and does not invent first-frame or observation proof',async()=>{
- const e=await ready(false);e.e.learningToggle.click();e.e.learningPrediction.focus();e.e.idePrimaryAction.click();await finishBuild(e);
+ const e=await ready(false);e.e.learningToggle.click();await flush();assert.equal(e.e.learningPanel.hidden,false,'Learning opened');e.e.learningPrediction.focus();e.e.idePrimaryAction.click();await finishBuild(e);
  assert.equal(e.e.learningPanel.hidden,false);assert.equal(e.document.activeElement,e.e.learningPrediction);assert.equal(e.e.learningCompletion.hidden,true);assert.equal(e.e.learningObserved.checked,false);assert.equal(e.storage.size,0);
  assert.equal(e.e.idePrimaryAction.textContent,'View running screen');
 });
@@ -38,6 +38,6 @@ test('primary action is a named native header button with runtime context and co
  const html=fs.readFileSync(path.join(__dirname,'../src/room.html'),'utf8');
  const header=html.match(/<header class="surface-chrome ide-titlebar">[\s\S]*?<\/header>/)[0];
  assert.match(header,/<button id="idePrimaryAction" class="primary" aria-describedby="ideRuntimeState"/);
- assert.match(header,/Build &amp; run<\/button>/);assert.match(header,/id="ideCommandsToggle" aria-label="Search commands"/);assert.equal((html.match(/id="idePrimaryAction"/g)||[]).length,1);
+ assert.match(header,/Build &amp; run<\/button>/);assert.match(header,/id="ideCommandsToggle" aria-label="Search files and commands"/);assert.equal((html.match(/id="idePrimaryAction"/g)||[]).length,1);
  const css=fs.readFileSync(path.join(__dirname,'../src/clean-workbench.css'),'utf8');assert.match(css,/ide-titlebar #idePrimaryAction\{min-width:0;min-height:44px/);assert.match(css,/@media\(forced-colors:active\).*#idePrimaryAction/);assert.match(css,/ide-titlebar\{[^}]*position:sticky;top:0;z-index:5/);assert.match(css,/ide-compact\{scroll-padding-top:56px\}/);
 });

@@ -36,7 +36,14 @@ class RoomRouteTests(unittest.TestCase):
                 found=set(urljoin(route,spec) for spec in re.findall(r'\bimport\(\s*["\'](\.{1,2}/[^"\']+)["\']\s*\)',body.decode()))
                 catalog_dynamic=found;pending.extend(found)
         self.assertIn('/machine-catalog.js',visited)
-        self.assertEqual(len(catalog_dynamic),14,sorted(catalog_dynamic))
+        # Explicit classification: 7 compiler + 7 adapter modules, plus validator-only modules that are
+        # imported by the catalog but are neither a compiler nor an adapter.
+        compiler_modules={'/compilers/browser-'+n+'.js' for n in ('atari800-compiler','spectrum-compiler','atari2600-compiler','rgbds','nasm','cc65','c64-compiler')}
+        adapter_modules={'/emulators/browser-'+n+'.js' for n in ('atari800','spectrum','atari2600','dos','gameboy','nes','c64')}
+        validator_only_modules={'/emulators/dos-media.mjs'}
+        self.assertEqual((len(compiler_modules),len(adapter_modules)),(7,7))
+        self.assertEqual(catalog_dynamic,compiler_modules|adapter_modules|validator_only_modules,sorted(catalog_dynamic))
+        self.assertEqual(len(catalog_dynamic-validator_only_modules),14,sorted(catalog_dynamic))
         self.assertTrue(any(p.startswith('/compilers/') for p in catalog_dynamic));self.assertTrue(any(p.startswith('/emulators/') for p in catalog_dynamic))
         self.assertTrue(catalog_dynamic<=visited)
         for path in ('/first-creation-guide.mjs','/first-creation-state.mjs','/kiro-workbench.js','/kiro-proposals.mjs','/modern-workbench.mjs','/workspace-workbench.mjs','/workspace-source.mjs','/room-controls.mjs'):

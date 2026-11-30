@@ -15,7 +15,10 @@ const state = e => e.value("encodeC64State(new Uint8Array(500),{version:1,frames
 async function c64() {
   const e = await ready(false, {c64Ready:true}); e.machine('c64').click();
   respond(e.requests.at(-1), read('examples/firefly-field.asm')); await flush();
-  e.e.learningToggle.click(); select(e, 'c64-background');
+  e.e.learningToggle.click(); await until(() => e.value('learningWorkbench.snapshot()') !== undefined && e.e.learningPanel.hidden === false); await flush();
+  // The first open applies its own default lesson; select the intended one only after that.
+  select(e, 'c64-background'); assert.equal(e.value('learningWorkbench.snapshot().lesson.id'), 'c64-background');
+  assert.equal(e.value('learningWorkbench.snapshot().wrongMachine'), false);
   e.e.learningPrediction.value = '0'; e.e.learningPrediction.fire('change');e.e.learningAction.click(); return e;
 }
 async function compile(e, frame = false) {
@@ -32,7 +35,7 @@ test('combined room keeps all seven targets and unique machine, Learning, Guide,
     ['atari','atari2600','c64','dos','gameboy','nes','spectrum']);
   for (const id of ['learningPanel','learningMachine','learningCourse','creationGuide','kiroPanel','ideFullscreen','ideSplit','c64Boot',
     'c64ApplyFirmware','c64Reset','c64StateFile','c64StateSave','atariDiskSave','atariDiskExport']) assert.ok(ids.includes(id), id);
-  assert.match(html, /href="\/browser-dos.html" target="_blank" rel="noopener noreferrer"/);
+  assert.match(html, /href="(?:\.)?\/browser-dos\.html" target="_blank" rel="noopener noreferrer"/);
   for (const id of ['stateFile','saveStateBtn','resetBtn','dosDiskLibrary']) assert.match(read('browser-dos.html'), new RegExp('id="'+id+'"'));
 });
 
@@ -132,7 +135,7 @@ test('Kiro readiness failures preserve local lesson draft, clear sharing and nev
   e.e.kiroIncludeSource.checked = e.e.kiroIncludeDiagnostics.checked = true; e.e.kiroPrepare.click();
   assert.ok(e.e.kiroPreview.value); const before = e.requests.length; e.e.kiroSend.click();
   assert.equal(e.requests.length, before, 'A ready connection is not sharing consent');
-  e.e.kiroShare.checked = true; e.e.kiroSend.click(); assert.equal(e.requests.length, before + 1);
+  e.e.kiroShare.checked = true; e.e.kiroShare.fire('change'); e.e.kiroSend.click(); assert.equal(e.requests.length, before + 1);
   const sent = JSON.parse(e.requests.at(-1).options.body); assert.equal(sent.consent, true);
   reply(e,{error:'free_credit_gate_denied',message:'Free-only usage could not be verified. No paid fallback or upgrade was attempted.'},false); await flush();
   assert.match(e.e.kiroStatus.textContent,/No paid fallback/); assert.equal(e.requests.length, before + 1);
@@ -145,7 +148,7 @@ test('Kiro readiness failures preserve local lesson draft, clear sharing and nev
 
 test('Kiro unsafe-cleanup diagnostics block Learning handoff and repeated connection attempts', async () => {
   const e = await c64(); e.e.learningKiro.click(); await pair(e);
-  e.e.kiroPrepare.click(); e.e.kiroShare.checked = true; e.e.kiroSend.click();
+  e.e.kiroPrepare.click(); e.e.kiroShare.checked = true; e.e.kiroShare.fire('change'); e.e.kiroSend.click();
   reply(e,{error:'cleanup_unconfirmed_stop_server',message:'Stop the private server.'},false); await flush();
   const draft=e.e.kiroInstruction.value, count=e.requests.length; e.e.learningToggle.click(); select(e,'dos-banner'); e.e.learningKiro.click();
   assert.equal(e.e.kiroInstruction.value,draft); assert.equal(e.e.learningPanel.hidden,false);

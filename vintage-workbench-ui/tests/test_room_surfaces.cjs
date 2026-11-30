@@ -412,7 +412,8 @@ for(const failureMode of ['initial','gpu'])for(const priorInert of [false,true])
 // Exercise the actual room-controls skip listener and room.js callback binding,
 // asserting restoration before the callback attempts to focus the selector.
 e=setup(true,{roomControls:true});const skipBackground=addBackgroundTargets(e);
-for(const id of ['roomControlsClose','skipRoomControls','roomMachines','skipMachines']){const control=e.document.createElement('button');control.id=id;e.document.body.append(control);}
+// createRoomControls also binds the teardown opener and browser buttons.
+for(const id of ['roomControlsClose','skipRoomControls','roomMachines','skipMachines','teardownOpen','teardownBrowse']){const control=e.document.createElement('button');control.id=id;e.document.body.append(control);}
 const controlsSource=fs.readFileSync(path.join(__dirname,'../src/room-controls.mjs'),'utf8').replace(/^export /gm,'');
 const controlsBinding=fs.readFileSync(path.join(__dirname,'../src/room.js'),'utf8').split('\n').find(line=>line.startsWith('const roomControls=createRoomControls('));
 check(!!controlsBinding,'Real room-controls callback binding is available for skip navigation regression');

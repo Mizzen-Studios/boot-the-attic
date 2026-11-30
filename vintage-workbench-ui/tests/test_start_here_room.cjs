@@ -5,7 +5,17 @@ const test=require('node:test'),assert=require('node:assert/strict');
 const fs=require('node:fs'),path=require('node:path');
 const {environment,ready,flush,respond,edit,start,until}=require('./test_room_ui.cjs');
 const html=()=>fs.readFileSync(path.join(__dirname,'../src/room.html'),'utf8');
-const localSource=url=>fs.readFileSync(path.join(__dirname,'../src',String(url).replace(/^\.\//,'')),'utf8');
+const SRC=path.resolve(__dirname,'../src');
+// Resolve request URLs the way the page would (relative, root-relative or with a
+// cache-busting query) against a fixed local origin, then map them into src/.
+const localURL=url=>new URL(String(url),'http://local/');
+const localSource=url=>{
+ const parsed=localURL(url);assert.equal(parsed.origin,'http://local','Library source reads must stay on the local origin');
+ const file=path.resolve(SRC,decodeURIComponent(parsed.pathname).replace(/^\/+/,''));
+ assert.ok(file.startsWith(SRC+path.sep),'Library source reads must stay inside src/');
+ return fs.readFileSync(file,'utf8');
+};
+const libraryRequests=e=>e.requests.filter(r=>{try{return localURL(r.url).pathname.startsWith('/examples/library/');}catch{return false;}});
 const controls=['startHereDraw','startHereRemix'];
 const gate=()=>{let resolve;const promise=new Promise(r=>resolve=r);return {promise,resolve};};
 const project=e=>e.value('JSON.stringify(controller.project)');
@@ -25,8 +35,9 @@ function unchanged(e,before,{network=false,storage=false}={}){
 }
 function openEntry(e){e.e.creationToggle.focus();e.e.creationToggle.click();assert.equal(e.e.creationGuide.hidden,false);assert.equal(e.e.startHereLesson.open,false);}
 async function finishLibrary(e){
- const pending=e.requests.filter(r=>String(r.url).startsWith('./examples/'));
- for(const request of pending)respond(request,localSource(request.url));
+ // The Library module loads on first intent, so its pinned source read starts asynchronously.
+ await until(()=>libraryRequests(e).length>0);
+ for(const request of libraryRequests(e))respond(request,localSource(request.url));
  await until(()=>!e.e.libraryCopy.disabled||e.e.gameLibraryPanel.hidden||e.e.libraryStatus.textContent!=='Loading and checking the pinned local source…');
  assert.equal(e.e.libraryCopy.disabled,false,'Library should verify its bundled source: '+e.e.libraryStatus.textContent);
 }
@@ -36,7 +47,8 @@ test('Start here is an opt-in rail button with two concise native choices and a 
  assert.equal(e.e.creationGuide.hidden,true);assert.equal(e.e.creationToggle.getAttribute('aria-expanded'),'false');
  assert.equal(e.e.creationToggle.getAttribute('aria-controls'),'creationGuide');
  assert.equal(e.e.creationToggle.tagName,'BUTTON');
- assert.match(text,/<button\b[^>]*id="creationToggle"[^>]*>[\s\S]*?Start here<\/button>/);
+ // The rail button's visible name is its activity label (icon-first rail).
+ assert.match(text,/<button\b[^>]*id="creationToggle"[^>]*>(?:(?!<\/button>)[\s\S])*<span class="ide-activity-label">Start here<\/span><\/button>/);
  for(const [id,label] of [['startHereDraw','Draw a game'],['startHereRemix','Remix SNEK']]){
   assert.equal(e.e[id].tagName,'BUTTON');assert.equal(e.e[id].getAttribute('type'),'button');
   assert.match(text,new RegExp('<button\\b[^>]*id="'+id+'"[^>]*>'+label+'<\\/button>'));
@@ -73,8 +85,11 @@ test('opening the entry releases captured keys without stopping or pausing the l
 });
 
 test('command palette exposes the same opt-in entry instead of a hidden legacy action',async()=>{
+ // The titlebar toggle opens Quick Open (files) first; switch to Commands mode, which lists the entry.
  const e=await ready(false),before=checkpoint(e);e.e.ideCommandsToggle.click();
- const commands=e.e.ideCommandList.children.filter(button=>/start here/i.test(button.textContent));assert.equal(commands.length,1);
+ assert.equal(e.e.ideModeFiles.getAttribute('aria-pressed'),'true');e.e.ideModeCommands.click();
+ assert.equal(e.e.ideModeCommands.getAttribute('aria-pressed'),'true');
+ const commands=e.e.ideCommandList.children.filter(button=>button.textContent==='Open Start here');assert.equal(commands.length,1);
  commands[0].click();assert.equal(e.e.ideCommands.hidden,true);assert.equal(e.e.creationGuide.hidden,false);assert.equal(e.e.startHereLesson.open,false);
  assert.equal(e.document.activeElement?.id,'startHereDraw');unchanged(e,before);
 });
@@ -85,6 +100,7 @@ for(const choice of controls)test(choice+' preserves a running adapter, dirty so
  edit(e,'; dirty source kept while opening a route');const live=await start(e);e.e.source.setSelectionRange(1,9);
  const before=checkpoint(e);let starts=0;e.document.addEventListener('second-life:library-remix-start',()=>starts++);
  openEntry(e);unchanged(e,before);e.e[choice].click();await flush();
+ if(choice==='startHereRemix')await until(()=>!e.e.gameLibraryPanel.hidden);
  assert.equal(e.e.creationGuide.hidden,true);assert.equal(live.stops,0);assert.equal(live.status.state,'running');
  assert.equal(starts,0,'browsing must not start a copied-source lesson');assert.equal(proofs.length,0);
  unchanged(e,before,{network:choice==='startHereRemix'});
@@ -92,7 +108,8 @@ for(const choice of controls)test(choice+' preserves a running adapter, dirty so
   assert.equal(e.e.foundryPanel.hidden,false);assert.equal(e.e.gameLibraryPanel.hidden,true);assert.equal(e.document.activeElement?.id,'worldMode');
  }else{
   assert.equal(e.e.gameLibraryPanel.hidden,false);assert.equal(e.e.foundryPanel.hidden,true);assert.equal(e.e.libraryTitle.textContent,'SNEK');
-  for(const request of e.requests.slice(before.requests))assert.match(String(request.url),/^\.\/examples\/library\/nes-snek\/main\.asm$/,'only pinned local source reads');
+  assert.ok(e.requests.length>before.requests,'Library selection reads its pinned local source');
+  for(const request of e.requests.slice(before.requests)){const url=localURL(request.url);assert.equal(url.origin,'http://local');assert.equal(url.pathname,'/examples/library/nes-snek/main.asm','only pinned local source reads');}
   await finishLibrary(e);unchanged(e,before,{network:true});
  }
  const settled=checkpoint(e);for(const id of controls){e.e[id].click();e.e[id].click();}await flush();
@@ -116,7 +133,7 @@ for(const close of ['button','Escape'])test('Remix return focus stays on visible
 });
 
 test('Remix clears stale Library filters and selects SNEK without copying or switching machines',async()=>{
- const e=await ready(false,{nesReady:true});e.e.libraryOpen.click();e.e.librarySearch.value='nothing here';e.e.librarySearch.fire('input');
+ const e=await ready(false,{nesReady:true});e.e.libraryOpen.click();await until(()=>!e.e.gameLibraryPanel.hidden);e.e.librarySearch.value='nothing here';e.e.librarySearch.fire('input');
  e.e.libraryMachine.value='dos';e.e.libraryKind.value='example';e.e.libraryOriginFilter.value='original';e.e.libraryClose.click();
  const before=checkpoint(e);openEntry(e);e.e.startHereRemix.click();
  assert.equal(e.e.librarySearch.value,'');for(const id of ['libraryMachine','libraryKind','libraryOriginFilter'])assert.equal(e.e[id].value,'all');
@@ -132,6 +149,7 @@ test('the new Remix route retains the existing dirty-source copy guard',async()=
 
 test('failed local Library source read cannot copy, switch machines or reopen the entry',async()=>{
  const e=await ready(false,{nesReady:true});openEntry(e);const before=checkpoint(e);e.e.startHereRemix.click();
+ await until(()=>e.requests.length>before.requests);
  for(const request of e.requests.slice(before.requests))request.resolve({ok:false,status:404});await flush();
  assert.equal(e.e.creationGuide.hidden,true);assert.equal(e.e.gameLibraryPanel.hidden,false);assert.equal(e.e.libraryCopy.disabled,true);assert.equal(e.e.libraryRemixCopy.disabled,true);
  assert.match(e.e.libraryStatus.textContent,/unavailable/i);unchanged(e,before,{network:true});
@@ -139,7 +157,9 @@ test('failed local Library source read cannot copy, switch machines or reopen th
 });
 
 for(const [button,panel] of [['foundryToggle','foundryPanel'],['libraryOpen','gameLibraryPanel'],['learningToggle','learningPanel'],['kiroToggle','kiroPanel']])test('entry and '+button+' remain mutually exclusive in both directions',async()=>{
- const e=await ready(false);openEntry(e);const before=project(e);e.e[button].click();
+ const e=await ready(false);openEntry(e);const before=project(e);e.e[button].click();await flush();
+ // Library and Learning load on first intent (room.js createLazyPanel).
+ await until(()=>!e.e[panel].hidden);
  assert.equal(e.e.creationGuide.hidden,true);assert.equal(e.e[panel].hidden,false);assert.equal(e.e.creationToggle.getAttribute('aria-expanded'),'false');
  openEntry(e);assert.equal(e.e[panel].hidden,true);assert.equal(e.e.creationToggle.getAttribute('aria-expanded'),'true');assert.equal(project(e),before);assert.equal(e.builds.length,0);
 });
@@ -166,7 +186,7 @@ test('native round-trip lesson is still explicitly available without auto-loadin
  const e=await ready(false),before=checkpoint(e);e.value('firstCreationGuide.setOpen(true)');
  assert.equal(e.e.creationGuide.hidden,false);assert.equal(e.e.startHereLesson.open,true);unchanged(e,before);
  e.e.creationClose.click();openEntry(e);assert.equal(e.e.startHereLesson.open,false);
- e.e.creationClose.click();e.e.learningToggle.click();e.e.learningNativeGuide.click();
+ e.e.creationClose.click();e.e.learningToggle.click();await until(()=>!e.e.learningPanel.hidden);e.e.learningNativeGuide.click();
  assert.equal(e.e.learningPanel.hidden,true);assert.equal(e.e.creationGuide.hidden,false);assert.equal(e.e.startHereLesson.open,true);
  assert.equal(project(e),before.project);assert.equal(e.requests.length,before.requests);assert.equal(e.builds.length,0);
 });
@@ -210,7 +230,7 @@ test('opening a busy entry falls back from native-disabled choice to the visible
 });
 
 test('entry interrupts Library source verification and rejects its delayed completion',async()=>{
- const e=await ready(false,{nesReady:true});openEntry(e);e.e.startHereRemix.click();const pending=e.requests.slice(1),before=project(e);
+ const e=await ready(false,{nesReady:true});openEntry(e);e.e.startHereRemix.click();await until(()=>e.requests.length>1);const pending=e.requests.slice(1),before=project(e);
  openEntry(e);for(const request of pending)respond(request,localSource(request.url));await flush();
  assert.equal(e.e.creationGuide.hidden,false);assert.equal(e.e.gameLibraryPanel.hidden,true);assert.equal(e.e.libraryCopy.disabled,true);assert.equal(e.e.librarySource.value,'');assert.equal(project(e),before);assert.equal(e.builds.length,0);
 });

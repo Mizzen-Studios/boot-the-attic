@@ -13,7 +13,8 @@ class TitleActionIcons(unittest.TestCase):
         self.assertIn('mask:var(--ide-action-icon)', CSS)
         self.assertIn('-webkit-mask:var(--ide-action-icon)', CSS)
     def test_mobile_targets_and_forced_colors(self):
-        self.assertRegex(CSS, r'ide-compact #ideCommandsToggle\{min-height:44px\}')
+        self.assertRegex(CSS, r'ide-compact #ideCommandsToggle\{min-height:var\(--ide-tap,44px\)\}')
+        self.assertRegex(CSS, r'ide-compact #idePrimaryAction,[^{]*ide-compact #ideCommandsToggle\{min-height:var\(--ide-tap,44px\)\}')
         self.assertIn('background:ButtonText', CSS)
     def test_existing_sidebar_icons_retained(self):
         self.assertIn('button>svg,.modern-workbench.ide-compact .ide-activity button>img{min-width:18px', CSS)

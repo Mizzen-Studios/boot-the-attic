@@ -3,12 +3,31 @@
 // No browser rendering or full persistence/device certification is claimed.
 const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
 const {ready,flush,respond,edit,until}=require('./test_room_ui.cjs');
-const localSource=url=>fs.readFileSync(path.join(__dirname,'../src',String(url).replace(/^\.\//,'')),'utf8');
+const FAKE_ORIGIN='http://local',SRC_ROOT=path.resolve(__dirname,'../src');
+function localSource(url){
+ const parsed=new URL(String(url),FAKE_ORIGIN+'/room.js');
+ assert.equal(parsed.origin,FAKE_ORIGIN,'Library fetch must stay on the fake local origin: '+url);
+ const file=path.resolve(SRC_ROOT,decodeURIComponent(parsed.pathname).replace(/^\/+/,''));
+ assert.ok(file.startsWith(SRC_ROOT+path.sep),'Library fetch must stay inside src: '+url);
+ return fs.readFileSync(file,'utf8');
+}
+const LOADING=/^Loading and checking the pinned local source…/;
+const isLibraryRequest=r=>{try{return new URL(String(r.url),FAKE_ORIGIN+'/room.js').pathname.includes('/examples/library/');}catch{return false;}};
+// Wait for a request made after `start` for the Library data, ignoring earlier
+// (already answered) startup requests. Cached reopen enables Copy with no request.
+async function novelLibraryRequest(e,start,allowCached){
+ let found;
+ await until(()=>{found=e.requests.slice(start).find(isLibraryRequest);return found||(allowCached&&!e.e.libraryCopy.disabled);});
+ return found;
+}
 async function browse(e){
- e.e.libraryOpen.focus();e.e.libraryOpen.click();respond(e.requests.at(-1),localSource(e.requests.at(-1).url));
+ const start=e.requests.length;
+ e.e.libraryOpen.focus();e.e.libraryOpen.click();
+ const request=await novelLibraryRequest(e,start,true);
+ if(request)respond(request,localSource(request.url));
  // Fetch completion and one fixed flush do not settle native WebCrypto work.
  // Use the harness's bounded state waiter; fail promptly on rejection/closure.
- await until(()=>!e.e.libraryCopy.disabled||e.e.gameLibraryPanel.hidden||e.e.libraryStatus.textContent!=='Loading and checking the pinned local source…');
+ await until(()=>!e.e.libraryCopy.disabled||e.e.gameLibraryPanel.hidden||(e.e.libraryStatus.textContent!==''&&!LOADING.test(e.e.libraryStatus.textContent)));
  assert.equal(e.e.libraryCopy.disabled,false,'Library must become Copy-ready: '+e.e.libraryStatus.textContent);
  return e;
 }
@@ -20,10 +39,10 @@ for(const compact of [false,true])test(`embedded Library ${compact?'compact':'wi
  e.e.workbenchScreen.fire('keydown',{key:'Escape'});assert.equal(e.e.gameLibraryPanel.hidden,true);assert.equal(e.document.activeElement?.id,'libraryOpen');assert.equal(e.e.libraryOpen.getAttribute('aria-expanded'),'false');assert.equal(state(e),before);
 });
 for(const [button,panel] of [['learningToggle','learningPanel'],['creationToggle','creationGuide'],['foundryToggle','foundryPanel'],['kiroToggle','kiroPanel']])test('embedded Library switches reciprocally with '+button,async()=>{
- const e=await ready(false);await browse(e);const before=state(e);e.e[button].click();assert.equal(e.e.gameLibraryPanel.hidden,true);assert.equal(e.e[panel].hidden,false);assert.notEqual(e.document.activeElement,e.e.libraryOpen);e.e.libraryOpen.click();assert.equal(e.e[panel].hidden,true);assert.equal(e.e.gameLibraryPanel.hidden,false);assert.equal(state(e),before);assert.equal(e.builds.length,0);
+ const e=await ready(false);await browse(e);const before=state(e);e.e[button].click();await until(()=>e.e[panel].hidden===false);assert.equal(e.e.gameLibraryPanel.hidden,true);assert.equal(e.e[panel].hidden,false);assert.notEqual(e.document.activeElement,e.e.libraryOpen);e.e.libraryOpen.click();assert.equal(e.e[panel].hidden,true);assert.equal(e.e.gameLibraryPanel.hidden,false);assert.equal(state(e),before);assert.equal(e.builds.length,0);
 });
 for(const compact of [false,true])test(`source navigation cancels pending Library fetch (${compact?'compact':'wide'})`,async()=>{
- const e=await ready(false);e.value(`modernWorkbench.setCompact(${compact})`);const before=state(e);e.e.libraryOpen.click();const request=e.requests.at(-1);e.value('modernWorkbench.showCode()');assert.equal(e.e.gameLibraryPanel.hidden,true);respond(request,localSource(request.url));await flush();assert.equal(e.e.libraryCopy.disabled,true);assert.equal(state(e),before);assert.equal(e.e.librarySource.value,'');
+ const e=await ready(false);e.value(`modernWorkbench.setCompact(${compact})`);const before=state(e),start=e.requests.length;e.e.libraryOpen.click();const request=await novelLibraryRequest(e,start,false);e.value('modernWorkbench.showCode()');assert.equal(e.e.gameLibraryPanel.hidden,true);respond(request,localSource(request.url));await flush();assert.equal(e.e.libraryCopy.disabled,true);assert.equal(state(e),before);assert.equal(e.e.librarySource.value,'');
 });
 for(const guided of [false,true])test('actual room '+(guided?'guided':'ordinary')+' copy survives successful reveal exactly once',async()=>{
  const e=await ready(false,{nesReady:true});await browse(e);assert.equal(e.e.libraryTitle.textContent,'SNEK');let starts=0;e.document.addEventListener('second-life:library-remix-start',()=>starts++);

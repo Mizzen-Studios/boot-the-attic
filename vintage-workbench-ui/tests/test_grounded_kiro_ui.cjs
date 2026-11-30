@@ -32,7 +32,12 @@ test('repair respects cancellation of unsent draft replacement',async()=>{
   const e=await ready();await fail(e);e.e.kiroInstruction.value='Keep my own request';e.setConfirm(false);e.e.kiroRepairBuild.click();assert.equal(e.e.kiroInstruction.value,'Keep my own request');assert.equal(e.e.kiroPanel.hidden,true);
 });
 test('challenge coaching includes bounded local evidence and refuses a stale lesson selection',async()=>{
-  const e=await ready();e.e.learningToggle.click();const requests=e.requests.length;e.e.learningKiro.click();assert.equal(e.e.kiroMode.value,'learn');assert.match(e.e.kiroInstruction.value,/Captured local evidence/);assert.match(e.e.kiroInstruction.value,/"originalRun":null/);assert.equal(e.requests.length,requests);
+  const e=await ready();e.e.learningToggle.click();
+  // The panel loads lazily and its first open selects a default lesson. Wait for that open, then choose the lesson explicitly.
+  await until(()=>e.value('learningWorkbench.snapshot()')!==undefined&&e.e.learningPanel.hidden===false);await flush();
+  e.e.learningSelect.value='ghost-position';e.e.learningSelect.fire('change');
+  assert.equal(e.value('learningWorkbench.snapshot().lesson.id'),'ghost-position');assert.equal(e.value('learningWorkbench.snapshot().wrongMachine'),false);
+  const requests=e.requests.length;e.e.learningKiro.click();assert.equal(e.e.kiroMode.value,'learn');assert.match(e.e.kiroInstruction.value,/Captured local evidence/);assert.match(e.e.kiroInstruction.value,/"originalRun":null/);assert.equal(e.requests.length,requests);
   e.e.kiroPrepare.click();assert.ok(e.e.kiroPreview.value);e.e.learningToggle.click();e.e.learningSelect.value='ghost-height';e.e.learningSelect.fire('change');
   e.e.kiroPrepare.click();assert.equal(e.e.kiroPreview.value,'');assert.equal(e.e.kiroShare.checked,false);
 });

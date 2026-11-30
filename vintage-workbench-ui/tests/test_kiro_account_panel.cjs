@@ -105,7 +105,7 @@ test('terminal cleanup status blocks every action except disconnect and unpair',
 test('static-preview pairing explains the real service requirement without a hosted login claim',async()=>{
   const e=await setup(false);e.e.kiroToken.value='t'.repeat(43);e.e.kiroPair.click();
   e.requests.at(-1).resolve({ok:false,headers:{get:()=> 'text/html'}});await flush();
-  assert.match(e.e.kiroStatus.textContent,/hosted preview cannot sign in/);assert.equal(e.e.kiroLogin.disabled,true);
+  assert.match(e.e.kiroStatus.textContent,/no private Kiro service/);assert.match(e.e.kiroStatus.textContent,/serve_kiro\.py on your own Linux computer/);assert.match(e.e.kiroStatus.textContent,/companion setup/);assert.doesNotMatch(e.e.kiroStatus.textContent,/signed in|connected/i);assert.equal(e.e.kiroLogin.disabled,true);
   assert.equal(e.e.kiroPair.disabled,false);assert.equal(e.e.kiroDevice.hidden,true);assert.equal(polls(e),0);
 });
 

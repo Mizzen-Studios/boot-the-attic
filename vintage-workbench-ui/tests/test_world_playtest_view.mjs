@@ -22,7 +22,9 @@ function setup(options={}){
 }
 test('playtest is explicit, clearly labelled, keyboard accessible and never modifies authored world',()=>{
   const e=setup(),original=structuredClone(e.world);
-  assert.match(e.help.textContent,/Editor simulation only/);assert.match(e.help.textContent,/verify it on NES.*explicitly play the verified cartridge/);assert.match(e.help.textContent,/Applying source and Build & run remain separate/);
+  assert.match(e.help.textContent,/Record a route in the editor/);assert.match(e.help.textContent,/compare two runs on a vintage machine or verify the full NES route/);
+  assert.match(e.status.textContent,/without changing the drawing or source/);
+  assert.match(e.section.children[7].children[1].textContent,/does not replace your editor or live game/);
   assert.equal(e.board.hidden,true);e.start.fire('click');assert.equal(e.board.hidden,false);assert.equal(e.doc.activeElement,e.board);
   assert.equal(e.board.children.length,192);assert.equal(e.board.tabIndex,0);assert.equal(e.status.attrs.role,'status');
   assert.equal(e.key('ArrowRight').prevented,true);assert.match(e.status.textContent,/Signal collected.*1 of 1 signal collected, 0 remaining.*1 move/);
@@ -57,7 +59,7 @@ test('invalid drafts show helpful validation and no partly initialized playtest'
 
 test('recorded route includes blocked attempts and new input cancels an obsolete native verification',async()=>{
   const calls=[];const e=setup({getPixels:()=>Array(64).fill(1),runNativeProof:(input,options)=>new Promise(resolve=>calls.push({input,options,resolve}))});
-  const proofSection=e.section.children.at(-1),nativeStart=proofSection.children[2].children[0];
+  const proofSection=e.section.children[7],nativeStart=proofSection.children[2].children[0];
   assert.equal(nativeStart.disabled,true);e.start.fire('click');assert.equal(nativeStart.disabled,true);
   e.key('ArrowUp');e.key('ArrowRight');nativeStart.fire('click');assert.equal(calls.length,1);
   assert.deepEqual(calls[0].input.route,['up','right']);assert.equal(calls[0].input.world.tiles[18],2,'captured map is original, not collected simulation');
@@ -68,7 +70,7 @@ test('256-attempt bound stops additional movement and restart starts a fresh rou
   const calls=[];const e=setup({getPixels:()=>Array(64).fill(1),runNativeProof:(input,options)=>{calls.push({input,options});return new Promise(()=>{});}});
   e.start.fire('click');for(let i=0;i<128;i++){e.key('ArrowDown');e.key('ArrowUp');}
   assert.match(e.section.children[6].textContent,/256 of 256.*limit reached/);const before=e.status.textContent;e.key('ArrowRight');assert.equal(e.status.textContent,before);
-  const nativeStart=e.section.children.at(-1).children[2].children[0];nativeStart.fire('click');assert.equal(calls[0].input.route.length,256);
+  const nativeStart=e.section.children[7].children[2].children[0];nativeStart.fire('click');assert.equal(calls[0].input.route.length,256);
   e.restart.fire('click');assert.equal(calls[0].options.signal.aborted,true);assert.match(e.section.children[6].textContent,/0 of 256/);
 });
 
@@ -83,7 +85,7 @@ test('editor progress and next action follow actual pickups, blocked attempts an
   assert.equal(next.attrs['aria-live'],undefined);
   e.key('ArrowUp');
   assert.match(e.status.textContent,/wall blocks.*0 of 2 signals collected, 2 remaining/);
-  assert.match(next.textContent,/1 of 256 recorded attempts.*Next: Verify route on NES/);
+  assert.match(next.textContent,/1 of 256 recorded attempts.*Next: Try another move.*Compare machines.*Verify route on NES/);
   e.key('ArrowRight');
   assert.match(e.status.textContent,/1 of 2 signals collected, 1 remaining/);
   e.restart.fire('click');
