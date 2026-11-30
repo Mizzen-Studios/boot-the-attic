@@ -36,7 +36,8 @@ export function bindAtari2600Debug({element,isSelected,getRuntime,isCurrent,paus
  const locations=()=>build&&isCurrent(build)?map:empty;
  function position(){
   const sample=getRuntime()?.status.debug;
-  return sample?.atInstruction?locations().get(sample.pc)||null:null;
+  // Banked PCs are ambiguous without a source map, so never map them.
+  return sample?.atInstruction&&!Number.isInteger(sample.bank)?locations().get(sample.pc)||null:null;
  }
  function reset(candidate=null){
   build=candidate?.kind==='compiled'?candidate:null;
@@ -51,9 +52,10 @@ export function bindAtari2600Debug({element,isSelected,getRuntime,isCurrent,paus
   const enabled=status?.debugSupported&&['running','paused'].includes(status.state);
   const paused=enabled&&status.state==='paused', waiting=!!status?.debugBusy;
   const sample=paused?status.debug:null, at=position();
-  const advanced=!!enabled&&status.debugAdvancedSupported===true, watchable=!!enabled&&status.debugWatchesSupported===true;
-  field('State').textContent=!enabled?'Run an unbanked 2 or 4 KiB cartridge to debug.':waiting?'Waiting for CPU…'
-   :sample?`${reasons[sample.reason]||'Paused'} · $${hex(sample.pc,4)}${sample.halted?' · WSYNC stall':''}${advanced&&Number.isInteger(sample.depth)?` · call depth ${sample.depth}`:''}`:'Running';
+  const banked=Number.isInteger(sample?.bank);
+  const advanced=!!enabled&&!banked&&status.debugAdvancedSupported===true, watchable=!!enabled&&status.debugWatchesSupported===true;
+  field('State').textContent=!enabled?'Run a supported 2K, 4K or native banked cartridge to debug. Banked imports support Pause, Step, Inspect and RIOT watches only.':waiting?'Waiting for CPU…'
+   :sample?`${reasons[sample.reason]||'Paused'} · $${hex(sample.pc,4)}${banked?` · Bank ${sample.bank}`:''}${sample.halted?' · WSYNC stall':''}${advanced&&Number.isInteger(sample.depth)?` · call depth ${sample.depth}`:''}`:'Running';
   const button=field('Pause'), label=paused?'Continue (F5)':'Pause (F5)';
   button.dataset.debugIcon=paused?'continue':'pause';button.textContent=label;button.title=label;
   button.setAttribute('aria-label',label);button.disabled=busy||!enabled||waiting;
@@ -69,9 +71,9 @@ export function bindAtari2600Debug({element,isSelected,getRuntime,isCurrent,paus
   field('Apply').disabled=busy||waiting||!enabled;
   field('Reveal').disabled=!at||busy||waiting;
   field('Source').textContent=at?`${at.path}:${at.line} · ${at.source}`
-   :sample?(build&&!isCurrent(build)?'Source changed. Rebuild for line mapping.':'No source mapped at this address.'):'';
+   :sample?(banked?'No source mapping for banked cartridges.':build&&!isCurrent(build)?'Source changed. Rebuild for line mapping.':'No source mapped at this address.'):'';
   field('Memory').textContent=sample?[
-   `PC ${hex(sample.pc,4)}  SP ${hex(sample.sp)}  P ${hex(sample.flags)}`,
+   `PC ${hex(sample.pc,4)}${banked?`  Bank ${sample.bank}`:''}  SP ${hex(sample.sp)}  P ${hex(sample.flags)}`,
    `A ${hex(sample.a)}  X ${hex(sample.x)}  Y ${hex(sample.y)}`,
    '$'+hex(sample.address,4)+'  '+Array.from(sample.bytes,value=>hex(value)).join(' '),
   ].join('\n'):'';

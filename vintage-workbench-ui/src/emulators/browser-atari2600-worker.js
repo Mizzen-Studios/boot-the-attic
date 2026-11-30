@@ -9,7 +9,9 @@
 // replies include a fresh inspectDebug sample for `address`. No PCM is returned.
 // Failures reply `playStateError`; a failed capture also drops the slot.
 //
-// Advanced debugger (4k only, optional). `ready` adds debugOverSupported,
+// Banked debug (f8/f6/f4): `ready` adds debugBankSupported:true; samples keep the core's
+// zero-based bank and fetchBytes:null. over/out need core.debugCallsSupported===true.
+// Advanced debugger (optional). `ready` adds debugOverSupported,
 // debugOutSupported and debugWatchSupported when the core has stepOverDebug,
 // stepOutDebug and setDebugWatches. `debug` modes: pause, step, over, out, inspect
 // and watch. `watch` carries `watches` (up to 8 distinct $80-$FF addresses) and
@@ -56,8 +58,11 @@ self.onmessage = event => {
       core?.dispose(); core = null; playSlot = null; armedWatches = [];
       core = createAtari2600Core(message.program, {board:message.board}, {audio:message.audio === true});
       const advanced = core.debugSupported === true;
+      const calls = advanced && core.debugCallsSupported === true;
+      const banked = advanced && ['f8', 'f6', 'f4'].includes(String(message.board).toLowerCase());
       self.postMessage({type: 'ready', debugSupported: core.debugSupported,
-        ...(advanced ? {debugOverSupported: typeof core.stepOverDebug === 'function', debugOutSupported: typeof core.stepOutDebug === 'function',
+        ...(banked ? {debugBankSupported: true} : {}),
+        ...(advanced ? {debugOverSupported: calls && typeof core.stepOverDebug === 'function', debugOutSupported: calls && typeof core.stepOutDebug === 'function',
           debugWatchSupported: typeof core.setDebugWatches === 'function'} : {}), ...(core.playStateSupported !== undefined ? {playStateSupported: core.playStateSupported === true} : {}), ...(core.audioSupported ? {audioSupported:true, audioSampleRate:core.audioSampleRate} : {})});
     } else if (message.type === 'capturePlayState' || message.type === 'restorePlayState') {
       playState(message, message.type === 'restorePlayState');
@@ -80,6 +85,9 @@ self.onmessage = event => {
       const mode=message.mode;
       if (!['pause','step','over','out','inspect','watch'].includes(mode)) throw new Error('Unknown Atari 2600 debug command.');
       if (!debugAddress(message.address)) throw new Error('Invalid Atari 2600 debug address.');
+      // Raw over/out is gated on the core's debugCallsSupported flag. The protocol has no
+      // recoverable reply, so an unsupported request is ignored and the guest is kept.
+      if ((mode==='over' || mode==='out') && core.debugCallsSupported!==true) return;
       if ((mode==='over' && typeof core.stepOverDebug!=='function') || (mode==='out' && typeof core.stepOutDebug!=='function') ||
           (mode==='watch' && typeof core.setDebugWatches!=='function')) throw new Error('This Atari 2600 core does not support that debug command.');
       const before=core.frames;

@@ -220,3 +220,74 @@ test("step out refuses without a tracked frame at F000", () => {
     core.dispose();
   }
 });
+
+// Real banked images. The reset vector enters the last bank, which jumps to the hotspot
+// address. The first hotspot access selects bank 0, whose opcode 4C then reads the operand
+// bytes through the following hotspots, ending in JMP $F020 in bank 1 (F8) or bank 2 (F6, F4).
+function buildBankedRom(hotspot, count) {
+  const rom = new Uint8Array(count * 4096).fill(0xea);
+  const bank = (n) => n * 4096;
+  const last = bank(count - 1);
+  rom.set([0x4c, hotspot & 0xff, 0xff], last);
+  rom.set([0x00, 0xf0], last + 0xffc);
+  rom[bank(0) + hotspot] = 0x4c;
+  rom[bank(1) + hotspot + 1] = 0x20;
+  const endBank = count === 2 ? 1 : 2;
+  rom[bank(endBank) + hotspot + 2] = 0xf0;
+  for (let n = 0; n < count; n++) rom[bank(n) + 0x020] = 0xa0 + n;
+  return rom;
+}
+
+for (const [board, hotspot, count] of [
+  ["f8", 0xff8, 2],
+  ["f6", 0xff6, 4],
+  ["f4", 0xff4, 8],
+]) {
+  const lastBank = count - 1;
+  const endBank = count === 2 ? 1 : 2;
+  const raw = 0xff00 + (hotspot & 0xff);
+
+  test(`${board} banked: hotspot breakpoint, inspect, step to F020 and checkpoint replay`, () => {
+    const core = createAtari2600Core(buildBankedRom(hotspot, count), { board });
+    try {
+      assert.equal(core.debugSupported, true);
+      core.setDebugBreakpoints([raw]);
+      const hit = core.frame().debug;
+      assert.equal(hit.reason, "breakpoint");
+      assert.equal(hit.pc, raw);
+      assert.equal(hit.atInstruction, true);
+
+      for (let n = 0; n < 3; n++) {
+        const view = core.inspectDebug(0x80);
+        assert.equal(view.pc, raw);
+        assert.equal(view.bank, lastBank);
+        assert.equal(view.fetchBytes, null);
+      }
+
+      assert.equal(core.playStateSupported, true);
+      const { handle } = core.capturePlayState();
+
+      const stepped = core.stepDebug();
+      assert.equal(stepped.reason, "step");
+      assert.equal(stepped.pc, 0xf020);
+      assert.equal(stepped.bank, endBank);
+      assert.equal(core.inspectDebug(0x80).bank, endBank);
+      assert.equal(core.read(0xf020), 0xa0 + endBank);
+
+      core.restorePlayState(handle);
+      const view = core.inspectDebug(0x80);
+      assert.equal(view.pc, raw);
+      assert.equal(view.atInstruction, true);
+      assert.equal(view.bank, lastBank);
+      assert.equal(view.fetchBytes, null);
+
+      const again = core.stepDebug();
+      assert.equal(again.reason, "step");
+      assert.equal(again.pc, 0xf020);
+      assert.equal(again.bank, endBank);
+      assert.equal(core.read(0xf020), 0xa0 + endBank);
+    } finally {
+      core.dispose();
+    }
+  });
+}

@@ -73,10 +73,23 @@ export function createAtari2600Core(program, options, {audio = false} = {}) {
   const alive = () => { if (disposed) throw new Error('Atari 2600 core is disposed.'); };
   // Unbanked 2K and 4K only. A 2K image is visible at both $1000-$17FF and $1800-$1FFF (plus 13-bit mirrors),
   // so every PC, breakpoint and call return address below is the actual CPU address, never a ROM-byte offset.
-  const debugSupported = boardId === '4k' || boardId === '2k';
+  // Raw debug (pause/step/inspect/watch/breakpoints on exact 16-bit CPU PC) also covers banked F8/F6/F4.
+  // Banked boards have no call tracking, no fetch bytes and no step over/out: the visible ROM bank can change
+  // under the CPU, so peeked code bytes and shadow call frames cannot be proven.
+  const debugCallsSupported = boardId === '4k' || boardId === '2k';
+  const debugSupported = debugCallsSupported || boardId === 'f8' || boardId === 'f6' || boardId === 'f4';
   const requireDebug = () => {
     alive();
-    if (!debugSupported) throw new Error('Debugging is available for unbanked 2 KiB and 4 KiB cartridges only.');
+    if (!debugSupported) throw new Error('Debugging is available for 2K, 4K, F8, F6 and F4 cartridges only.');
+  };
+  const requireCalls = () => {
+    requireDebug();
+    if (!debugCallsSupported) throw new Error('Step over and step out are available for unbanked 2 KiB and 4 KiB cartridges only.');
+  };
+  const activeBank = () => {
+    const bank = cartridge.activeBank;
+    if (!Number.isInteger(bank) || bank < 0) throw new Error('Cartridge did not report a valid zero-based active bank.');
+    return bank;
   };
   const releaseKeys = () => { if (!disposed) for (const control of Object.values(switches)) control.toggle(false); };
   const atFetch = () => cpu.executionState === FETCH;
@@ -96,7 +109,7 @@ export function createAtari2600Core(program, options, {audio = false} = {}) {
   }
   function snapshot() {
     const {p, a, x, y, s, flags} = cpu.state;
-    return {pc:p, a, x, y, sp:s, flags, halted:cpu.isHalt(), atInstruction:atFetch()};
+    return {pc:p, a, x, y, sp:s, flags, halted:cpu.isHalt(), atInstruction:atFetch(), ...(debugSupported && !debugCallsSupported ? {bank:activeBank()} : {})};
   }
   function dropTracking() { callFrames.length = 0; pending = null; observed = false; lost = false; }
   function loseFrames() { callFrames.length = 0; lost = true; }
@@ -110,7 +123,7 @@ export function createAtari2600Core(program, options, {audio = false} = {}) {
   }
   /** Idempotent per fetch boundary. Classifies the instruction that just retired, then records the next one. */
   function observe() {
-    if (observed) return;
+    if (!debugCallsSupported || observed) return; // Banked: no peek-based call tracking.
     observed = true;
     const prev = pending; pending = null;
     const {p, s} = cpu.state;
@@ -189,8 +202,9 @@ export function createAtari2600Core(program, options, {audio = false} = {}) {
   }
   return {
     debugSupported,
+    debugCallsSupported,
     playStateSupported,
-    /** Capture at an instruction fetch boundary. Finishes at most 3 scanlines of a started instruction (never when the unbanked 2K/4K debugger is paused). Host input is released first. */
+    /** Capture at an instruction fetch boundary. Finishes at most 3 scanlines of a started instruction (never when the debugger is paused, banked F8/F6/F4 included: a paused stop is captured exactly as is, with the active bank saved separately). Host input is released first. */
     capturePlayState() {
       alive();
       if (!playStateSupported) throw new Error('This 6502.ts build does not support play-state checkpoints.');
@@ -281,7 +295,7 @@ export function createAtari2600Core(program, options, {audio = false} = {}) {
     },
     /** Steps one instruction. A JSR runs to its matching RTS (same stack pointer and return address). */
     stepOverDebug() {
-      requireDebug(); needBoundary();
+      requireCalls(); needBoundary();
       observe(); lost = false;
       const pc = cpu.state.p;
       if (!(pc & 0x1000) || bus.peek(pc) !== JSR) return stepOnce();
@@ -292,7 +306,7 @@ export function createAtari2600Core(program, options, {audio = false} = {}) {
     },
     /** Runs until the innermost tracked frame returns. Fails closed when no frame was observed entering. */
     stepOutDebug() {
-      requireDebug(); needBoundary();
+      requireCalls(); needBoundary();
       observe(); lost = false;
       if (!callFrames.length) return report('unavailable', null, 'no-tracked-frame');
       return runToDepth(callFrames.length - 1);
@@ -303,7 +317,7 @@ export function createAtari2600Core(program, options, {audio = false} = {}) {
       const cpuState=snapshot(),pc=cpuState.pc;
       return {...cpuState,address,depth:callFrames.length,canStepOut:callFrames.length>0&&!lost,
         watchValues:watchAddrs.map((a,i)=>({address:a,value:bus.peek(a)})),bytes:Uint8Array.from({length:16},(_,i)=>bus.peek(address+i)),
-        fetchBytes:pc&0x1000?Uint8Array.from({length:Math.min(24,0x1000-(pc&0xfff))},(_,i)=>bus.peek(pc+i)):null};
+        fetchBytes:debugCallsSupported&&(pc&0x1000)?Uint8Array.from({length:Math.min(24,0x1000-(pc&0xfff))},(_,i)=>bus.peek(pc+i)):null};
     },
     key(code, down) {
       alive(); if (typeof down !== 'boolean') throw new TypeError('Atari 2600 key expects a boolean state.');

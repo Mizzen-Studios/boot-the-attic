@@ -191,7 +191,7 @@
 <pre id="spectrumDebugMemory" aria-label="Z80 registers and read-only RAM"></pre>
 <p id="spectrumDebugSource"></p><button id="spectrumDebugReveal" type="button" disabled>Go to source line</button>
 </details><details id="liveAtari2600Debug" open hidden><summary>Atari 2600 live debugger</summary>
-<p id="atari2600DebugState" role="status">Run an unbanked 2 or 4 KiB cartridge to debug.</p>
+<p id="atari2600DebugState" role="status">Run a 2K, 4K, F8, F6 or F4 cartridge to debug. Raw commands are only for banked cartridges.</p>
 <div class="kiro-actions"><button id="atari2600DebugPause" type="button" data-debug-icon="pause" aria-label="Pause (F5)" disabled>Pause</button><button id="atari2600DebugStep" type="button" data-debug-icon="into" aria-label="Step CPU instruction" title="Step one CPU instruction" disabled>Step instruction</button><button id="atari2600DebugOver" type="button" data-debug-icon="over" aria-label="Step over (F10)" title="Step over (F10)" aria-keyshortcuts="F10" hidden disabled>Step over</button><button id="atari2600DebugOut" type="button" data-debug-icon="out" aria-label="Step out (Shift+F11)" title="Returns from a call the debugger saw being made (Shift+F11)" aria-keyshortcuts="Shift+F11" hidden disabled>Step out</button><button id="atari2600DebugInspect" type="button" disabled>Read registers and RAM</button></div>
 <label>CPU breakpoints <input id="atari2600DebugPoints" maxlength="2048" placeholder="F000, MAIN.ASM:42" autocomplete="off" spellcheck="false" aria-describedby="atari2600DebugHelp"></label>
 <button id="atari2600DebugApply" type="button" disabled>Set breakpoints</button>

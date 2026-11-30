@@ -859,3 +859,38 @@ Results below were supplied by the people who ran them and are recorded as repor
 - No physical device claim.
 - No banked debugger.
 - No release or deployment is made or implied.
+
+### 5.27 Follow-up verification: Atari 2600 native banked F8/F6/F4 limited raw debugger
+
+Results below were supplied by the people who ran them and are recorded as reported. This edit did not rerun them. The earlier statements that the Atari 2600 debugger is limited to unbanked 4K and 2 KiB, and is not offered for F8, F6 or F4 boards (§1b, §5.10, §5.20, §5.26), are kept as written. §5.27 supersedes them only for locally imported native F8, F6 and F4 cartridges, for the limited raw scope below.
+
+**Scope.**
+- Controls: Pause, Step and Inspect.
+- The debugger reports the true active bank, zero-based.
+- Breakpoints use exact 16-bit PC values. Watches are RIOT RAM watches.
+- Save State, taken while paused, restores the CPU and the active bank.
+- Instruction bytes are suppressed entirely in banked sessions. The Code view does not show a fetched opcode or operands for a banked stop. The real opcode and operands can be read across multiple banks, so a single-bank read would not be trustworthy.
+- No source mapping. An import has no editor-source mapping, as in §5.26.
+- Breakpoints and watches are not bank-qualified. A breakpoint matches the PC in any bank.
+- No advanced Step Over or Step Out for banked boards.
+- No new compiler format. Source builds are unchanged.
+
+**Browser verification (reported).** Local Chrome, actual room, native imports.
+
+| Board | Viewport | Bank switch | Active bank |
+|---|---|---|---|
+| F8 | desktop 1440 px | `$FFF8` to `F020` | 1 |
+| F6 | 390 px touch emulation | `$FFF6` to `F020` | 2 |
+| F4 | desktop 1440 px | `$FFF4` to `F020` | 2 |
+
+- In all three runs, Save State restored the paused PC and the bank.
+- Each run stepped again after the restore.
+- Each run triggered a RIOT watch on `$80` at `F022`.
+- The editor source was unchanged.
+- No page errors and no external requests were observed.
+
+**Limits.**
+- No PCM parity claim for the banked boards.
+- Node tests (verified): 80 focused Node tests passed. They include all three core fixtures (F8, F6, F4), each run cold at the first hotspot. Repeated inspect leaves the last bank selected, and no fetch bytes are returned. A real step reaches `F020` in bank 1, 2 and 2 for F8, F6 and F4. Restore returns the original PC and bank, and a repeat restore works. This is a focused-suite result for the banked raw debugger only, not a total for any broader suite.
+- The 390 px run is viewport and touch emulation, not a physical phone. No physical device claim.
+- No deploy, release or video is made or implied.

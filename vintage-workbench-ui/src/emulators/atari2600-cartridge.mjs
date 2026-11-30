@@ -18,6 +18,8 @@ export class Atari2600Cartridge extends Cartridge4k {
   // Deterministic power-on selection: final bank contains the startup vectors.
   // The console Reset button remains a RIOT input, not a cartridge power cycle.
   reset() { this.#bank = this.#banks - 1; }
+  /** Currently selected zero-based bank. Read-only; never changes the bank. */
+  get activeBank() { return this.#bank; }
   /** Opaque token for the selected bank. Reads and writes nothing on the bus. */
   saveBankState() {
     const token = Object.freeze(Object.create(null));

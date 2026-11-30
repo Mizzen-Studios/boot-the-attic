@@ -64,7 +64,7 @@ test('stopping and stepping mid-frame preserves frame accounting and video from 
   } finally{core.dispose();}
 });
 
-test('debugger bounds memory and explicitly excludes banked games without changing gameplay',()=>{
+test('debugger bounds memory and enables basic debugging on banked games without changing gameplay',()=>{
   const core=createAtari2600Core(counter,{board:'4k'});
   const rom=new Uint8Array(8192);
   rom.set(counter,4096);
@@ -78,8 +78,20 @@ test('debugger bounds memory and explicitly excludes banked games without changi
     data.bytes[0]^=255;
     assert.notEqual(core.inspectDebug(0x80).bytes[0],data.bytes[0]);
     assert.throws(()=>core.setDebugBreakpoints([0x80]),/cartridge/);
-    assert.equal(banked.debugSupported,false);
-    assert.throws(()=>banked.pauseDebug(),/unbanked/);
+    // Banked carts support basic debugging, but not call-aware stepping or fetch preview.
+    assert.equal(banked.debugSupported,true);
+    assert.equal(banked.debugCallsSupported,false);
+    assert.equal(core.debugCallsSupported,true);
     assert.equal(banked.frame().frames,1);
+    const pausedPc=banked.pauseDebug().pc;
+    assert.equal(banked.inspectDebug(0x80).fetchBytes,null);
+    const before=banked.inspectDebug(0x80).bytes[0];
+    assert.throws(()=>banked.stepOverDebug(),/unbanked/);
+    assert.equal(banked.pauseDebug().pc,pausedPc);
+    assert.throws(()=>banked.stepOutDebug(),/unbanked/);
+    assert.equal(banked.pauseDebug().pc,pausedPc);
+    assert.equal(banked.inspectDebug(0x80).bytes[0],before);
+    banked.resumeDebug();
+    assert.equal(banked.frame().frames,2);
   } finally{core.dispose();banked.dispose();}
 });
