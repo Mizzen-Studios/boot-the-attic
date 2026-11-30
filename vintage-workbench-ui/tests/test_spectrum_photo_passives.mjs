@@ -6,6 +6,15 @@ import {BOARD_PHOTOS} from '../src/room-board-photos.mjs';
 import {spectrumObservedPassives as study} from '../src/room-spectrum-observed-passives-data.mjs';
 import {spectrumLeftAxialFittings} from '../src/room-spectrum-passive-terminations-data.mjs';
 import {batchInertHardware} from '../src/loft-assets.js';
+const originalChipIds=['cpu','ula','lowram','highram','rom'];
+const passiveChipId=/^spectrum-passive-opt-\d{3}$/;
+function assertChipIds(chips){
+ for(const id of originalChipIds)assert(chips.has(id),id+' must stay registered');
+ const extra=[...chips.keys()].filter(id=>!originalChipIds.includes(id));
+ assert.equal(extra.filter(id=>passiveChipId.test(id)).length,120);
+ assert.equal(extra.filter(id=>!passiveChipId.test(id)).length,15);
+ assert.equal(chips.size,140);
+}
 function build(key){
  const parent=new THREE.Group(), width=.87, depth=.524, boardTop=.032;
  const mat=(color,p)=>new THREE.MeshStandardMaterial({color,...p});
@@ -21,16 +30,41 @@ test('120 donor passives rendered in at most 10 inert instance calls',()=>{
  const p=parent.getObjectByName('spectrum-original-photo-passives');
  assert.equal(p.userData.bodyCount,120);
  assert.equal(p.children.filter(o=>o.name.endsWith('-body')).reduce((n,m)=>n+m.count,0),120);
- assert(p.children.length<=10);
+ const backing=p.children.filter(o=>o.name==='spectrum-passive-pick-backing');
+ assert.equal(backing.length,1);
+ const [pick]=backing;
+ assert.equal(pick.material.visible,false);
+ assert.equal(pick.count,120);
+ assert(Array.isArray(pick.userData.teardownChipByInstance));
+ assert.equal(pick.userData.teardownChipByInstance.length,120);
+ assert(pick.userData.teardownChipByInstance.every(id=>passiveChipId.test(id)));
+ assert(p.children.filter(o=>o!==pick).length<=10,'at most 10 drawn passive batches');
  assert(p.children.every(o=>o.isInstancedMesh));
  assert.equal(parent.getObjectByName('teardown-board-surface'),undefined,'replaced generic passes');
  assert.equal(parent.getObjectByName('teardown-spectrum-observed-ic6-front').userData.observedCopperSegments,3);
- assert.deepEqual([...chips.keys()],['cpu','ula','lowram','highram','rom']);
- for(const [,family,u,v] of study.population){
-  const ray=new THREE.Raycaster(new THREE.Vector3((u/960-.5)*width,1,(v/578-.5)*depth),
-   new THREE.Vector3(0,-1,0));
-  assert(ray.intersectObject(plate).length>0, family+' centre lies outside plate at '+u+','+v);
-  assert.equal(ray.intersectObject(p,true).length,0,'passives do not intercept learning clicks');
+ assertChipIds(chips);
+ const down=new THREE.Vector3(0,-1,0);
+ for(const [id,family,u,v] of study.population){
+  const chipId='spectrum-passive-'+id;
+  const rawRay=new THREE.Raycaster(new THREE.Vector3((u/960-.5)*width,1,(v/578-.5)*depth),down);
+  assert(rawRay.intersectObject(plate).length>0, family+' centre lies outside plate at '+u+','+v);
+  const entry=chips.get(chipId);
+  assert(entry,chipId+' is registered');
+  const index=pick.userData.teardownChipByInstance.indexOf(chipId);
+  assert(Number.isInteger(entry.backingInstance)&&entry.backingInstance>=0, chipId+' has a backing instance index');
+  assert(index>=0, chipId+' has a proxy instance');
+  assert.equal(entry.backingInstance,index,chipId+' backing index must equal its proxy instance');
+  const m=new THREE.Matrix4(),actual=new THREE.Vector3();
+  pick.getMatrixAt(index,m);
+  actual.setFromMatrixPosition(m.premultiply(pick.matrixWorld));
+  const ray=new THREE.Raycaster(new THREE.Vector3(actual.x,1,actual.z),down);
+  const hits=ray.intersectObject(p,true);
+  assert(hits.length>0, family+' centre hits no passive proxy');
+  assert(hits.every(h=>h.object===pick),'only the invisible pick proxy is raycast');
+  const own=hits.filter(h=>h.instanceId===index);
+  assert(own.length>0, family+' actual centre does not hit its own proxy instance');
+  assert(own.every(h=>pick.userData.teardownChipByInstance[h.instanceId]===chipId));
+  assert(passiveChipId.test(chipId));
  }
 });
 test('photo passives do not affect any other machine',()=>{

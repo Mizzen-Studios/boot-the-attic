@@ -43,13 +43,67 @@ test('renders the photographed donor’s 89 inventoried main-board bodies withou
               &&Math.abs(centre.z-(y*ch/(vh*ih)-.5)*depth)<1e-12,ref+' uses the donor XY');
  }
  assert.equal(id.size,89);
- assert.deepEqual([...chips.keys()].sort(),['cart','cpu','expansion','ppu','ram','vram']);
- for(const [name,{body,backing}] of chips){
+ // The six original named chips keep their exact ids, names and pick regions.
+ const originalIds=['cart','cpu','expansion','ppu','ram','vram'];
+ const originalRefs=new Set(['U1','U4','U5','U6','P1','P2']);
+ for(const name of originalIds){
+  const entry=chips.get(name);
+  assert.ok(entry,name+' remains registered');
+  const {body,backing}=entry;
   assert.equal(body.name,'teardown-chip-'+name);
   assert.equal(body.userData.teardownChip,name);
   assert.equal(backing.visible,false);
   assert.ok(parent.getObjectByName('teardown-region-'+name));
  }
+ // Every other rendered inventory body registers exactly once from the same inventory.
+ const extraIds=[...chips.keys()].filter(k=>!originalIds.includes(k));
+ assert.equal(chips.size,89);
+ assert.equal(extraIds.length,83);
+ assert.equal(new Set(extraIds).size,83);
+ const expectedExtra=new Map(nesCpu07Components.filter(([ref])=>!originalRefs.has(ref)).map(c=>[c[0],c]));
+ assert.equal(expectedExtra.size,83);
+ const seenRefs=new Set();
+ for(const partId of extraIds){
+  const {body,backing,label,info,ref,type}=chips.get(partId);
+  assert.ok(expectedExtra.has(ref),partId+' maps to an inventoried, non-original ref');
+  assert.ok(!seenRefs.has(ref),ref+' registers once');seenRefs.add(ref);
+  const [,invType,x,y]=expectedExtra.get(ref);
+  assert.equal(type,invType,ref+' keeps its inventory type');
+  assert.ok(typeof label==='string'&&label.startsWith(ref+' ')&&label.length>ref.length+1,ref+' has a meaningful label');
+  assert.ok(typeof info==='string'&&info.length>label.length,ref+' has descriptive info');
+  // The info text opens with what the part does. It must not repeat the title.
+  const firstSentence=info.split('. ')[0];
+  assert.ok(!info.startsWith(label)&&!firstSentence.includes(label),ref+' first sentence does not repeat the title');
+  assert.ok(firstSentence.length>label.length,ref+' first sentence says what the part does');
+  // Geometry and uncertainty wording stay in every description.
+  assert.ok(info.includes('the envelope is approximate'),ref+' says the envelope is approximate');
+  assert.ok(/not (identified|confirmed|traced|verified)/.test(info),ref+' says what is not confirmed');
+  // Canonical rendered body, with the donor tag, exists for this ref.
+  const rendered=opticalBodies.get(ref);
+  assert.ok(rendered&&rendered.userData.nesCpu07.ref===ref&&rendered.userData.nesCpu07.type===invType);
+  // Active proxy geometry: named, tagged, hidden material, on the donor XY above the board.
+  assert.ok(body.isMesh&&body.material.visible===false);
+  assert.equal(body.name,'teardown-region-'+partId);
+  assert.equal(body.userData.teardownChip,partId);
+  assert.equal(parent.getObjectByName('teardown-region-'+partId),body);
+  assert.ok(backing&&backing.visible===false);
+  body.updateWorldMatrix(true,false);
+  const bb=new THREE.Box3().setFromObject(body),centre=bb.getCenter(new THREE.Vector3());
+  assert.ok(bb.max.x>bb.min.x&&bb.max.z>bb.min.z&&bb.max.y>bb.min.y&&bb.max.y>boardTop,ref+' proxy has volume above the board');
+  assert.ok(Math.abs(centre.x-(x*cw/(vw*iw)-.5)*width)<1e-9
+         &&Math.abs(centre.z-(y*ch/(vh*ih)-.5)*depth)<1e-9,ref+' proxy is centred on the donor XY');
+ }
+ assert.deepEqual([...seenRefs].sort(),[...expectedExtra.keys()].sort());
+ // U2 (latch) and U3 (decoder) have separate roles in the source guide.
+ const byRef=new Map(extraIds.map(partId=>[chips.get(partId).ref,chips.get(partId)]));
+ const latch=byRef.get('U2'),decoder=byRef.get('U3');
+ assert.ok(latch&&decoder,'U2 and U3 are registered');
+ assert.ok(latch.label.startsWith('U2 74LS373 octal transparent latch'),'U2 keeps its title');
+ assert.ok(decoder.label.startsWith('U3 74LS139 dual 2-to-4 decoder'),'U3 keeps its title');
+ assert.ok(latch.info.startsWith('Stores eight bits at once:'),'U2 opens with its latch role');
+ assert.ok(/latches/.test(latch.info)&&!/decod|select/i.test(latch.info),'U2 describes a latch, not a decoder');
+ assert.ok(decoder.info.startsWith('Turns a two-bit input code into one active-low output'),'U3 opens with its decode role');
+ assert.ok(/select/.test(decoder.info)&&!/latch|stores/i.test(decoder.info),'U3 describes a decoder, not a latch');
 });
 
 test('donor optical masks are static, supported by the proxy holes and separated from the 15 checked spans',()=>{

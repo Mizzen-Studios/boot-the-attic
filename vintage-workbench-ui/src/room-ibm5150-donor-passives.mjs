@@ -36,7 +36,62 @@ for(const [column,x] of rowX.entries()){
  }
 }
 
-export function addIbm5150DonorPassives({width,depth,boardTop,parent,mat,box,cylinder,batch}){
+// Shared invisible hit volume. It is never drawn (material.visible=false), so
+// it adds no draw calls, but it still answers Raycaster for click and hover.
+const hitGeometry=new THREE.BoxGeometry(1,1,1);
+const hitMaterial=new THREE.MeshBasicMaterial({visible:false,depthWrite:false,side:THREE.DoubleSide});
+
+/**
+ * Tag one physical component and register it.
+ * registry: Map keyed by userData.teardownChip -> {body,backing,label,info}
+ *   body    Object3D that carries userData.teardownChip (anchor or shell group)
+ *   backing invisible proxy Mesh, child of body, also tagged; raycast target
+ *   label   short display name; info: one or two plain sentences
+ * size/center are in body-local units; centre defaults to sitting on the board.
+ */
+export function tagIbm5150Component(registry,body,{key,label,info,size,center,floor=0}){
+ const dims=size.map(v=>Math.max(v*1.1,floor));
+ // The proxy is enlarged by 1.1 (or raised to the floor), so a centre taken
+ // from the unscaled size would put its underside below the board. Keep the
+ // vertical centre at or above half the finalized height.
+ const at=[...(center||[0,size[1]/2,0])];
+ at[1]=Math.max(at[1],dims[1]/2);
+ const backing=new THREE.Mesh(hitGeometry,hitMaterial);
+ backing.name=key+'-hit';
+ backing.scale.set(dims[0],dims[1],dims[2]);
+ backing.position.set(at[0],at[1],at[2]);
+ backing.userData.teardownChip=key;
+ backing.userData.teardownProxy=true;
+ // Survives any later "disable raycast" traversal of the parent group.
+ backing.raycast=THREE.Mesh.prototype.raycast;
+ body.userData.teardownChip=key;
+ body.add(backing);
+ registry.set(key,{body,backing,label,info});
+ return backing;
+}
+
+function describeDonorPassive(name,kind){
+ const shape={moulded:'moulded axial body',blue:'blue dipped body',yellow:'yellow dipped body'}[kind];
+ const unknown='Value, polarity and circuit net are not modelled.';
+ if(/^c\d+$/.test(name)){
+  const ref=name.toUpperCase();
+  return {label:ref+' · capacitor',
+   info:'A capacitor stores electric charge; depending on the circuit it smooths power, filters or couples signals. The reference prefix C marks '+ref+' as one, a '+shape+' with two leads placed from German\u2019s planar photo, and its specific job is not established here. '+unknown};
+ }
+ const m=name.match(/^(jack|edge|ram)-filter-(\d+)(?:-(\d+))?$/);
+ if(!m)return {label:name,info:shape+'. '+unknown};
+ const label=m[1]==='ram'?'RAM-row passive, column '+m[2]+' row '+m[3]:
+  m[1]==='jack'?'Jack-area passive '+m[2]:'Board-edge passive '+m[2];
+ const small='Small '+shape+' with two leads, ';
+ const info=m[1]==='ram'?
+  small+'seated between the photographed RAM bank rows, where decoupling capacitors (which give nearby chips brief bursts of current) are typically fitted. The photo does not confirm that role, its value or its family.':
+  small+(m[1]==='jack'?'near the keyboard and cassette jacks':'along the board edge')+
+   '. The photo does not establish its family, value or role.';
+ return {label,info};
+}
+
+export function addIbm5150DonorPassives({width,depth,boardTop,parent,mat,box,cylinder,batch,teardownChips=new Map()}){
+ const proxies=[];
  const fitted=new THREE.Group();fitted.name='ibm5150-donor-passive-details';parent.add(fitted);
  const bulk=new THREE.Group();fitted.add(bulk);
  const tin=mat('#aead9a',{metalness:.53,roughness:.48});
@@ -49,6 +104,7 @@ export function addIbm5150DonorPassives({width,depth,boardTop,parent,mat,box,cyl
   fitted.add(anchor);
   const span=length*px,radius=kind==='moulded'?Math.min(length*.205,24)*px:span*.22;
   const rise=radius*1.24,leadCenter=span*.67;
+  proxies.push([anchor,name,kind,[span*1.4,rise+radius*1.1,radius*2.2]]);
   if(kind==='moulded')cylinder(radius,span,0,rise,0,materials[kind],anchor).rotation.z=Math.PI/2;
   else {
    const body=new THREE.Mesh(new THREE.SphereGeometry(1,12,8),materials[kind]);
@@ -68,5 +124,13 @@ export function addIbm5150DonorPassives({width,depth,boardTop,parent,mat,box,cyl
  }
  batch(bulk);
  bulk.traverse(node=>{if(node.isMesh)node.raycast=()=>{};});
+ // Proxies go on after the bulk attach above (which empties each anchor) and
+ // after the raycast disable, so they stay pickable and are never batched.
+ const floor=Math.min(width,depth)*.006;
+ for(const [anchor,name,kind,size] of proxies){
+  const {label,info}=describeDonorPassive(name,kind);
+  tagIbm5150Component(teardownChips,anchor,{key:'ibm5150-donor-'+name,label,info,size,floor});
+ }
+ fitted.userData.teardownChips=teardownChips;
  return fitted;
 }

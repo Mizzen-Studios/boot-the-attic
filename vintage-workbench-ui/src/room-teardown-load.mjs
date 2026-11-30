@@ -403,7 +403,9 @@ export function createTeardownBuilder(specs,m) {
   // hovered chip's exhibit group, so it follows lifts, detached lids and either
   // face. Depth testing stays on, so closed shells and other parts still hide it.
   // Legacy per-part yellow outlines stay hidden and never participate in picking.
-  for(const {backing} of chips.values())if(backing){backing.visible=false;backing.raycast=noRaycast;}
+  // Only the outline loops are legacy. Fitted-hardware entries register real
+  // meshes (or the instanced pick backing) as their single picking surface.
+  for(const {backing} of chips.values())if(backing?.isLine){backing.visible=false;backing.raycast=noRaycast;}
   const glowMaterial=new THREE.MeshBasicMaterial({map:acquireGlowTexture(),color:0xffd98a,transparent:true,opacity:.85,
     blending:THREE.AdditiveBlending,depthWrite:false,depthTest:true,toneMapped:false,side:THREE.DoubleSide,
     polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2});
@@ -417,7 +419,7 @@ export function createTeardownBuilder(specs,m) {
     const target=part?.body;
     const holder=part?.view.group;
     if(!target?.isObject3D||!holder){glow.visible=false;return;}
-    if(!localBox(target,holder,boxA)){glow.visible=false;return;}
+    if(!localBox(target,holder,boxA,part.bodyInstance)){glow.visible=false;return;}
     let below=false;
     if(part.view.surface&&localBox(part.view.surface,holder,boxB))below=(boxA.min.y+boxA.max.y)<(boxB.min.y+boxB.max.y);
     const sx=boxA.max.x-boxA.min.x,sz=boxA.max.z-boxA.min.z;
@@ -438,15 +440,19 @@ export function createTeardownBuilder(specs,m) {
 
 const noRaycast=()=>{};
 const boxA=new THREE.Box3(),boxB=new THREE.Box3(),glowBounds=new THREE.Box3();
-const glowInverse=new THREE.Matrix4(),glowRelative=new THREE.Matrix4();
-/** Bound actual geometry in the mounted view, not a world AABB rotated back. */
-function localBox(obj,holder,out){
+const glowInverse=new THREE.Matrix4(),glowRelative=new THREE.Matrix4(),glowInstance=new THREE.Matrix4();
+/** Bound actual geometry in the mounted view, not a world AABB rotated back.
+ *  With `instance`, an InstancedMesh contributes only that instance's box. */
+function localBox(obj,holder,out,instance=undefined){
   holder.updateWorldMatrix(true,false);obj.updateWorldMatrix(true,true);
   glowInverse.copy(holder.matrixWorld).invert();out.makeEmpty();
   obj.traverseVisible(mesh=>{
     if(!mesh.geometry)return;
     if(!mesh.geometry.boundingBox)mesh.geometry.computeBoundingBox();
     glowRelative.multiplyMatrices(glowInverse,mesh.matrixWorld);
+    if(mesh.isInstancedMesh&&Number.isInteger(instance)&&instance>=0&&instance<mesh.count){
+      mesh.getMatrixAt(instance,glowInstance);glowRelative.multiply(glowInstance);
+    }
     out.union(glowBounds.copy(mesh.geometry.boundingBox).applyMatrix4(glowRelative));
   });
   return !out.isEmpty();

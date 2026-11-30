@@ -141,30 +141,34 @@ export function buildBoardMesh({key,width,depth,regions,parent,mesh,box,cylinder
  }
  const plate=mesh(new THREE.ExtrudeGeometry(shape,{depth:thickness,bevelEnabled:false,curveSegments:12}),mat(boardColor[key],{roughness:.57}),0,boardTop-thickness,0,parent);
  plate.rotation.x=-Math.PI/2;plate.name='teardown-pcb';plate.userData.photoAspect=width/depth;
- let dmgCpu04Parts=null;
- if(key==='gameboy')dmgCpu04Parts=addDmgCpu04Population({shape,width,depth,boardTop,parent,box,mesh,mat,batch});
+ // Registry returned to the caller. Fitted-hardware builders below add to it
+ // before the named regions are built.
+ const result=new Map();
+ if(key==='gameboy'){
+  for(const [id,entry] of addDmgCpu04Population({shape,width,depth,boardTop,parent,box,mesh,mat,batch})||[])result.set(id,entry);
+ }
  else if(key!=='spectrum'&&key!=='nes'&&key!=='atari-cpu'&&key!=='atari-os'&&key!=='atari')buildBoardSurface({key,width,depth,boardTop,parent,mesh,box,cylinder,mat,batch,deps});
  else if(key==='spectrum'){
   addSpectrumOpticalFront({width,depth,plate,parent,mesh,mat});
-  addSpectrumObservedPassives({width,depth,boardTop,parent,mat});
+  addSpectrumObservedPassives({width,depth,boardTop,parent,mat,teardownChip:result});
   addSpectrumObservedSupport({width,depth,boardTop,parent,box,cylinder,mat,batch});
-  addSpectrumFittedHardware({width,depth,boardTop,parent,box,cylinder,mesh,mat,batch});
+  addSpectrumFittedHardware({width,depth,boardTop,parent,box,cylinder,mesh,mat,batch,teardownChip:result});
  }
- if(key==='dos')addIbm5150Fittings({width,depth,boardTop,parent,box,cylinder,mat,batch});
- if(key==='atari')addAtariMainboardOptical({plate,width,depth,boardTop,parent,mesh,box,cylinder,mat,batch,deps});
- if(key==='atari-os')addAtariCardOptical({plate,width,depth,boardTop,parent,mesh,box,cylinder,mat,batch},atariOsAppearance);
+ if(key==='dos')addIbm5150Fittings({width,depth,boardTop,parent,box,cylinder,mat,batch,teardownChips:result});
+ if(key==='atari')addAtariMainboardOptical({plate,width,depth,boardTop,parent,mesh,box,cylinder,mat,batch,deps,teardownChips:result});
+ if(key==='atari-os')addAtariCardOptical({plate,width,depth,boardTop,parent,mesh,box,cylinder,mat,batch,teardownChips:result},atariOsAppearance);
  if(key==='atari-ram')addAtariRamOpticalCopper({plate,width,depth,boardTop,parent,mesh,mat});
- if(key==='atari-cpu')addAtariCpuOptical({plate,width,depth,boardTop,parent,mesh,box,cylinder,mat,batch,deps});
+ if(key==='atari-cpu')addAtariCpuOptical({plate,width,depth,boardTop,parent,mesh,box,cylinder,mat,batch,deps,teardownChips:result});
  if(key==='c64'){
   addC64ReplicaScene({width,depth,boardTop,parent,materials});
   addC64PackageSockets({width,depth,boardTop,parent,box,mat,batch});
-  addC64ConnectorPanel({width,depth,boardTop,parent,mesh,box,cylinder,mat});
+  addC64ConnectorPanel({width,depth,boardTop,parent,mesh,box,cylinder,mat,teardownChip:result});
   const enclosure=new THREE.Group();enclosure.name='c64-rear-connector-and-rf';parent.add(enclosure);
   enclosure.position.y=boardTop;
   for(const kind of ['c64-rf-can','c64-expansion-can'])buildC64HardwareShell({kind,width,depth,parent:enclosure,mesh,box,mat});
  }
  if(key==='atari2600'){
-  addAtari2600Population({width,depth,boardTop,parent,box,cylinder,mat,batch});
+  addAtari2600Population({width,depth,boardTop,parent,box,cylinder,mat,batch,discreteParts:(id,record)=>result.set(id,record)});
   addAtari2600OpticalSurface({face:'front',plate,width,depth,parent,mesh,mat});
  }
  if(key==='atari2600')addAtari2600ObservedRearTracks({width,depth,boardBottom:boardTop-thickness,parent,mat});
@@ -192,9 +196,11 @@ export function buildBoardMesh({key,width,depth,regions,parent,mesh,box,cylinder
  }
  if(key==='nes'){
   addNesCpu07OpticalSurface({face:'front',plate,width,depth,parent,mesh,mat});
-  return {plate,chips:buildNesCpu07Components({width,depth,boardTop,parent,mesh,box,cylinder,mat,materials,batch})};
+  const named=buildNesCpu07Components({width,depth,boardTop,parent,mesh,box,cylinder,mat,materials,batch,
+   discreteParts:(id,record)=>result.set(id,record)});
+  for(const [id,entry] of named)result.set(id,entry);
+  return {plate,chips:result};
  }
- const result=new Map(dmgCpu04Parts||[]);
  function fit(region){
   const points=regionPolygon(region).map(([u,v])=>point(u,v));
   const edge=(a,b)=>[b[0]-a[0],b[1]-a[1]],len=a=>Math.hypot(...a);

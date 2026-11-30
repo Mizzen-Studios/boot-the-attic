@@ -17,6 +17,65 @@ const proxyHeight = Object.freeze({
   de9:38,'power-jack':28,'rf-jack':20,slide:22,toggle:23,
   'rf-box':70,dip8:12,'small-board':11,to220:12,trimmer:35,electrolytic:34,to92:16,crystal:18,coil:25,
 });
+// Plain-language names for the population `kind` values already used above.
+// They describe the rendered package only; no value or part number is implied.
+const discreteKindLabels=Object.freeze({
+  'cap-axial':'axial capacitor','pink-axial':'axial component (pink body)','amber-axial':'axial component (amber body)',
+  resistor:'resistor',film:'axial film component',bead:'axial bead component',diode:'diode',
+  'large-axial':'large axial component','glass-cap':'glass axial capacitor','film-coil':'axial film coil',
+  de9:'controller socket (9 pin)','power-jack':'power jack','rf-jack':'RF phono jack','rf-box':'RF modulator can',
+  slide:'slide switch',toggle:'toggle switch',dip8:'8-pin DIP',to220:'TO-220 regulator','small-board':'RF carrier board',
+  trimmer:'trimmer',electrolytic:'electrolytic capacitor',to92:'TO-92 package',crystal:'crystal',coil:'coil',
+});
+// What each package kind does in general. No value, part number or net is implied.
+const discreteKindTeach=Object.freeze({
+  'cap-axial':'An axial-lead capacitor: it stores charge to smooth a supply or pass signals between stages.',
+  'pink-axial':'An axial-lead part with a pink body. Axial parts are usually resistors, capacitors or diodes, and body color alone does not say which.',
+  'amber-axial':'An axial-lead part with an amber body. Axial parts are usually resistors, capacitors or diodes, and body color alone does not say which.',
+  resistor:'A resistor: it limits current or sets a voltage by resisting current flow.',
+  film:'An axial film-type part, commonly a capacitor that stores charge to smooth a supply or pass signals.',
+  bead:'An axial bead-style part, commonly used to damp high-frequency noise or to smooth a supply.',
+  diode:'A diode: it lets current flow in one direction only.',
+  'large-axial':'A large axial-lead part, typically one that handles more current or stores more charge than a small resistor or capacitor.',
+  'glass-cap':'A glass-bodied axial capacitor: it stores charge to smooth a supply or pass signals.',
+  'film-coil':'An axial coil: it resists fast changes in current, which filters noise or tunes a circuit.',
+  de9:'A nine-pin controller socket: it carries joystick direction and button lines, or paddle lines, from a plugged-in controller to the console.',
+  'power-jack':'A power jack: it accepts the plug from the external power supply and brings that power onto the board.',
+  'rf-jack':'An RF phono jack: it sends the console modulated video and audio out to the TV.',
+  'rf-box':'An RF modulator can: a metal shield around the circuit that turns the console video and audio into a signal a TV can tune to.',
+  slide:'A slide switch: it opens or closes a circuit when the user moves its lever.',
+  toggle:'A toggle switch: it opens or closes a circuit, or picks between two settings, when the user flips its lever.',
+  dip8:'An 8-pin integrated circuit in a dual in-line package: one chip that combines several circuit functions.',
+  to220:'A TO-220 power package, typically a voltage regulator or power transistor, bolted to a metal tab so it can shed heat.',
+  'small-board':'A small carrier board holding parts for the RF output stage.',
+  trimmer:'A trimmer: an adjustable part whose setting is tuned once, at assembly or service.',
+  electrolytic:'An electrolytic capacitor: it stores a large amount of charge to steady a supply or couple low-frequency signals.',
+  to92:'A TO-92 package: a small three-lead part, typically a transistor or small regulator.',
+  crystal:'A crystal: a quartz element that vibrates at one fixed frequency to time a circuit.',
+  coil:'A coil: it resists fast changes in current, which filters noise or tunes a circuit.',
+});
+// Refs whose role is stated by the Rev. 16 silkscreen and the service manual
+// below. Only the device's function is claimed, not a pin or net.
+const partGuide=Object.freeze({
+  A203:{title:'voltage regulator (TO-220)',
+    does:'Converts the higher, unfiltered voltage from the power jack into the steady supply the logic chips need. The service manual lists this part as the 5 V regulator; the voltage and pin use are not checked against this photo.'},
+});
+const serviceSource='Family context: Atari VCS domestic field service manual (atarimania.com/2600/files/vcs_domestic_field_service_manual.pdf).';
+
+// Bounds of a part group in that group's own frame. Run before batch(root):
+// batching may merge and remove the individual meshes.
+function localPartBounds(node){
+  node.updateWorldMatrix(true,true);
+  const inverse=node.matrixWorld.clone().invert(),toLocal=new THREE.Matrix4();
+  const bounds=new THREE.Box3(),part=new THREE.Box3();
+  node.traverse(o=>{
+    if(!o.isMesh||!o.geometry)return;
+    if(!o.geometry.boundingBox)o.geometry.computeBoundingBox();
+    part.copy(o.geometry.boundingBox).applyMatrix4(toLocal.multiplyMatrices(inverse,o.matrixWorld));
+    bounds.union(part);
+  });
+  return bounds;
+}
 
 // Counterclockwise X/Y perimeter opening, narrowed on the lower edge. The
 // rear of the machine is negative Z in the component-side optical frame.
@@ -138,8 +197,15 @@ function addExposedShieldLanding({parent,box,mat,sx,sz,width,depth,boardTop}){
 
 /** Build one static, batched set of photo-located rough packages.
  * No named study component or original copper layer is rebuilt here.
+ *
+ * Optional `discreteParts` (true, or a function called as `(id,record)`) adds one
+ * non-batched pick proxy and one hidden outline per fitted part. The visible
+ * meshes stay batched. Records are `{body,backing,label,info,ref,kind}`, keyed by
+ * `body.userData.teardownChip`, and are available on `root.userData.discreteParts`
+ * (a Map). The proxies live in `root.userData.discretePartGroup`, a sibling of
+ * `root` under `parent`. The return value is still `root`.
  */
-export function addAtari2600Population({width,depth,boardTop,parent,box,cylinder,mat,batch}){
+export function addAtari2600Population({width,depth,boardTop,parent,box,cylinder,mat,batch,discreteParts}){
   const root=new THREE.Group();root.name='atari2600-rev16-fitted-population';parent.add(root);
   const [imageWidth,imageHeight]=ATARI2600_POPULATION_SOURCE.documentedPhotoPlane;
   const sx=width/imageWidth,sz=depth/imageHeight,sy=Math.min(sx,sz);
@@ -158,6 +224,45 @@ export function addAtari2600Population({width,depth,boardTop,parent,box,cylinder
   const stack=(r,h,x,y,z,m,p)=>cylinder(r,h,x,y,z,m,p);
   const hor=(r,l,x,y,z,m,p)=>{const o=stack(r,l,x,y,z,m,p);o.rotation.z=Math.PI/2;return o;};
   const block=(w,h,d,x,y,z,m,p)=>box(w,h,d,x,y,z,m,p);
+
+  const discrete=discreteParts?new Map():null;
+  let proxies=null,hitMaterial=null,outlineMaterial=null;
+  if(discrete){
+    proxies=new THREE.Group();proxies.name='atari2600-rev16-discrete-pick-proxies';
+    hitMaterial=mat('#000000',{visible:false});
+    outlineMaterial=new THREE.LineBasicMaterial({color:'#ffd77d',depthTest:false,toneMapped:false});
+    proxies.userData.ownedMaterials=[outlineMaterial];
+    parent.add(proxies);
+    root.userData.discreteParts=discrete;root.userData.discretePartGroup=proxies;
+  }
+  const registerDiscrete=(n,ref,kind)=>{
+    if(!discrete)return;
+    const bounds=localPartBounds(n);
+    if(bounds.isEmpty())return;
+    const base='atari2600-rev16-part-'+String(ref).toLowerCase().replace(/[^a-z0-9]+/g,'-');
+    let id=base;
+    for(let i=2;discrete.has(id);i++)id=base+'-'+i;
+    const size=bounds.getSize(new THREE.Vector3()),centre=bounds.getCenter(new THREE.Vector3());
+    const holder=new THREE.Group();holder.name=id;
+    holder.position.copy(n.position);holder.rotation.copy(n.rotation);
+    const body=new THREE.Mesh(new THREE.BoxGeometry(size.x,size.y,size.z),hitMaterial);
+    body.name='teardown-region-'+id;body.userData.teardownChip=id;
+    body.position.copy(centre);body.castShadow=body.receiveShadow=false;
+    const pad=sy*2,lift=bounds.max.y+sy;
+    const backing=new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints([
+      [-1,-1],[1,-1],[1,1],[-1,1]].map(([a,b])=>new THREE.Vector3(
+        centre.x+a*(size.x/2+pad),lift,centre.z+b*(size.z/2+pad)))),outlineMaterial);
+    backing.visible=false;backing.raycast=()=>{};
+    holder.add(body,backing);proxies.add(holder);
+    const guide=Object.hasOwn(partGuide,ref)?partGuide[ref]:null;
+    const label=ref+' '+(guide?guide.title:discreteKindLabels[kind]||kind);
+    const teach=guide?guide.does:discreteKindTeach[kind]||'A fitted part.';
+    const record={body,backing,label,
+      info:teach+' Its circuit, value, part number and nets are not identified. Placed from the Rev. 16 photo and service silkscreen; package and lead heights are visual proxies. '+serviceSource,
+      ref,kind};
+    discrete.set(id,record);
+    if(typeof discreteParts==='function')discreteParts(id,record);
+  };
 
   for(const [ref,kind,px,py,length,widthPx,angle,pitch] of ATARI2600_POPULATION){
     const n=new THREE.Group();n.name='atari2600-rev16-fitted-'+ref;
@@ -184,6 +289,7 @@ export function addAtari2600Population({width,depth,boardTop,parent,box,cylinder
           stack(sy*3.1,sy*.9,sign*fullPitch/2,sy*.55,0,tin,n);
         }
       }
+      registerDiscrete(n,ref,kind);
       continue;
     }
     const h=proxyHeight[kind]*sy;
@@ -263,6 +369,7 @@ export function addAtari2600Population({width,depth,boardTop,parent,box,cylinder
     }else if(kind==='small-board'){
       drawObservedRfCarrier({n,w,h,d,tin,fr4,board,colored,block,stack});
     }
+    registerDiscrete(n,ref,kind);
   }
   batch(root);
   root.traverse(n=>{if(n.isMesh){n.raycast=()=>{};}});

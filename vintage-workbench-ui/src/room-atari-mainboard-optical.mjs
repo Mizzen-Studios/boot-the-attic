@@ -3,7 +3,12 @@ import {atariLeftFrags} from './atari800-mainboard-left-routes.mjs';
 import {addAtariMainboardJ114,addAtariMainboardJ115} from './room-atari-mainboard-connectors.mjs';
 import {ATARI_J106} from './room-atari-keyboard.mjs';
 import {a8BoardCopper,a8BoardParts,a8BoardPixels,a8BoardSize} from './atari800-mainboard-optical-data.mjs';
-export function addAtariMainboardOptical({plate,width,depth,boardTop,parent,mesh,box,cylinder,mat,batch}){
+// Optional teardownChips: Map<string,{body,backing,label,info}>. When supplied,
+// each discrete fitted part that is not already a named assembly (J106, J114,
+// J115) gets an invisible, raycastable proxy tagged userData.teardownChip.
+// Proxies live outside the batched group, so existing geometry, poses and
+// batching are unchanged. Omit the map and nothing is added.
+export function addAtariMainboardOptical({plate,width,depth,boardTop,parent,mesh,box,cylinder,mat,batch,teardownChips}){
  const [w,h]=a8BoardSize,rgba=new Uint8Array(w*h*4),encoded=atob(a8BoardCopper);
  let cursor=0,lit=0;
  rgba.fill(255);
@@ -71,11 +76,11 @@ export function addAtariMainboardOptical({plate,width,depth,boardTop,parent,mesh
   cream:'#c5b88a',white:'#d6cda7',silver:'#9c9b94',black:'#242524',adjuster:'#842d27',
   port:'#191a18',connector:'#7c432d',wire:'#acac9a',stripe:'#3d3528',inset:'#0d100e'
  })) finish[k]=mat(c,{roughness:.68,metalness:['silver','wire'].includes(k)?.42:.06});
- const s=width/w;
+ const s=width/w,nodes=[]; // nodes[i] is the frame for a8BoardParts[i]
  for(const [kind,px,py,len,span,axis] of a8BoardParts){
   const n=new THREE.Group();n.position.set((px/w-.5)*width,boardTop,(py/h-.5)*depth);
   n.rotation.y=axis==='v'?Math.PI/2:0;
-  group.add(n);
+  group.add(n);nodes.push(n);
   const d=span*s,l=len*s,f=finish[kind];
   const tube=(r,t,x,y,colour,z=0)=>{const o=cylinder(r,t,x,y,z,colour,n);o.rotation.z=Math.PI/2;return o;};
   if(kind==='port'){
@@ -119,6 +124,40 @@ export function addAtariMainboardOptical({plate,width,depth,boardTop,parent,mesh
    tube(radius,l*.77,0,radius+s*.45,f);
    if(['red','yellow','brown'].includes(kind))for(const v of [-.18,.13,.25])
     tube(radius*1.035,l*.05,l*v,radius+s*.45,finish.stripe);
+  }
+ }
+ if(teardownChips){
+  const pick=new THREE.Group();pick.name='atari-mainboard-teardown-pick-proxies';parent.add(pick);
+  // material.visible=false skips drawing but Mesh.raycast still tests the box.
+  const pickMat=mat('#000000',{visible:false,depthWrite:false,colorWrite:false});
+  for(const [i,[kind,px,py,len,span,axis]] of a8BoardParts.entries()){
+   const n=nodes[i];
+   // Named assemblies (J106, J115) are already registered; skip them.
+   if(n.name||(kind==='connector'&&axis==='v'&&px===854&&py===886))continue;
+   const d=span*s,l=len*s;
+   // Proxy size follows the visible body only. Titles name the part class the
+   // optical data draws and the first sentence teaches what that class does.
+   // No reference, value, role or pin assignment is asserted.
+   let pl=l,ph=14*s,pd=d,yc,label,teach;
+   if(kind==='port'){pl=l*.97;ph=34*s;pd=d*.78;label='Nine-contact port socket';
+    teach='A socket that a plug seats into. It is drawn with nine contacts, five over four, the layout of an Atari controller socket, which carries joystick direction and button lines or paddle lines; whether this one is a controller port is not confirmed.';}
+   else if(kind==='connector'){label='Connector housing';
+    teach='A connector joins this board to another board, a cable or a card by pressing rows of contacts together.';}
+   else if(kind==='adjuster'){label='Adjuster (trimmer)';
+    teach='An adjustable part whose setting is tuned once, at assembly or service, to trim a timing or level; what it trims here is not identified.';}
+   else if(kind==='green'&&span>28){ph=17*s;label='Green box-body component';
+    teach='A rectangular-bodied part, a shape used by capacitors and similar parts that store charge or filter noise; which one this is is not identified.';}
+   else if(kind==='silver'){pl=pd=d*.92;ph=15*s;label='Metal can component';
+    teach='A metal-can part, a shape used by electrolytic capacitors and crystals; which one this is is not identified.';}
+   else{const radius=d*.45;pl=l*.77;ph=pd=radius*2;yc=radius+s*.45;label='Axial-lead component';
+    teach='A two-lead part that is usually a resistor (limits current), a diode (passes current one way) or a capacitor (stores charge); the drawn color stripes are appearance only.';}
+   const base=`atari-mainboard-${kind}-${px}-${py}`;
+   let id=base;for(let k=2;teardownChips.has(id);k++)id=`${base}-${k}`;
+   const proxy=box(pl,ph,pd,n.position.x,boardTop+(yc??ph/2),n.position.z,pickMat,pick);
+   proxy.rotation.y=n.rotation.y;proxy.name='atari-mainboard-pick-'+id;
+   proxy.castShadow=proxy.receiveShadow=false;proxy.userData.teardownChip=id;
+   teardownChips.set(id,{body:proxy,backing:n,label,info:
+    `${teach} Drawn as a ${kind}-class part from the photographed Atari 800 motherboard parts list. Reference, value and pin assignments are not asserted. Family context: Atari 400/800 Field Service Manual, June 1982 (retrotechwiki.com/Atari_400_800_Field_Service_Manual_June_82).`});
   }
  }
  addAtariMainboardJ114({parent,width,depth,boardTop,mesh,box,mat});

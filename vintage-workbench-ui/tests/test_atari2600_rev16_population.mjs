@@ -47,7 +47,30 @@ test('all 102 fitted package families build non-textured, noninteractive geometr
 test('mainboard keeps the existing named parts, prior copper and mounted underside',()=>{
  const parent=new THREE.Group();
  const {chips}=buildBoardMesh({...base,key:'atari2600',parent,mesh,materials:new Set(),regions:BOARD_PHOTOS.atari2600[0].regions,floor:.021});
- assert.deepEqual([...chips.keys()].sort(),['cart','cpu','r234','riot','tia']);
+ // Original named entries are preserved. Every fitted Rev. 16 package is also
+ // registered with an ID derived from its ref (same slug and duplicate suffix rule
+ // as addAtari2600Population), so the Map is no longer limited to the original five.
+ const originalIds=['cart','cpu','r234','riot','tia'];
+ const dynamic=new Map();
+ for(const [ref,kind] of ATARI2600_POPULATION){
+  const base='atari2600-rev16-part-'+String(ref).toLowerCase().replace(/[^a-z0-9]+/g,'-');
+  let id=base;
+  for(let i=2;dynamic.has(id);i++)id=base+'-'+i;
+  dynamic.set(id,{ref,kind});
+ }
+ assert.equal(dynamic.size,102);
+ for(const id of originalIds)assert.ok(chips.has(id),id);
+ assert.deepEqual([...chips.keys()].filter(id=>!id.startsWith('atari2600-rev16-part-')).sort(),originalIds);
+ assert.deepEqual([...chips.keys()].filter(id=>id.startsWith('atari2600-rev16-part-')).sort(),[...dynamic.keys()].sort());
+ for(const [id,{ref,kind}] of dynamic){
+  const entry=chips.get(id);
+  assert.equal(entry.body.userData.teardownChip,id,id+' canonical tag');
+  assert.equal(typeof entry.label,'string',id);
+  assert.ok(entry.label.startsWith(ref+' ')&&entry.label.length>ref.length+1,id+' label names the ref and package');
+  assert.equal(typeof entry.info,'string',id);
+  assert.match(entry.info,/visual proxies/,id+' states proxies are not measured');
+  assert.match(entry.info,/(?:Value|Its circuit, value), part number and nets are not identified/,id+' makes no value or net claim');
+ }
  const surface=parent.getObjectByName('teardown-board-surface');
  assert.equal(surface.children.filter(o=>o.name==='atari-rev16-observed-copper').length,3);
  const added=surface.children.filter(o=>o.name.startsWith('atari2600-rev16-visible-copper-'));
@@ -72,6 +95,7 @@ test('Rev. 16 rear-edge sockets have open recesses and 18 seated controller pins
   THREE.Mesh.prototype.raycast.call(mouth,ray,hits);
   assert.equal(hits.length,0,'front-facing centre is genuinely open');
  };
+ assert.equal(fitted.getObjectByName('atari2600-rev16-fitted-J202').userData.photoPlacement.kind,fitted.getObjectByName('atari2600-rev16-fitted-J203').userData.photoPlacement.kind,'J202 and J203 are the same controller socket family');
  for(const ref of ['J202','J203']){
   const socket=fitted.getObjectByName('atari2600-rev16-fitted-'+ref);
   const mouth=socket.getObjectByName('atari2600-controller-mouth');
