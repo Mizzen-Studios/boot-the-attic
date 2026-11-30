@@ -12,6 +12,28 @@ export function createLearningState() {
   const samples=new Map(),runs=new Map();
   const reset=()=>{prediction=original=edited=answer=null;inspected=observed=false;runs.clear();};
   const expected=()=>lessonVariant(selected,samples.get(selected.machineId));
+  // Only the Game Boy ghost-position edit may vary on its one directive line
+  // (horizontal whitespace and a trailing semicolon comment). Everything else is exact.
+  const START_DIRECTIVE=/^[ \t]*DEF[ \t]+START_X[ \t]+EQU[ \t]+96[ \t]*(?:;[^\r\n]*)?\r?$/;
+  const withoutDirective=source=>{
+    if(typeof source!=='string')return null;
+    const lines=source.split('\n');
+    let hit=-1;
+    for(let index=0;index<lines.length;index++){
+      if(!START_DIRECTIVE.test(lines[index]))continue;
+      if(hit!==-1)return null;
+      hit=index;
+    }
+    if(hit===-1)return null;
+    lines[hit]='\u0000START_X';
+    return lessonSourceIdentity(lines.join('\n'));
+  };
+  const variantMatches=(source,variant)=>{
+    if(sameSource(source,variant))return true;
+    if(selected.id!=='ghost-position')return false;
+    const left=withoutDirective(source);
+    return left!==null&&left===withoutDirective(variant);
+  };
   const validBuild=build=>build?.kind==='compiled' && /^[a-f0-9]{64}$/.test(build.binarySha256||'') && /^[a-f0-9]{64}$/.test(build.sourceSha256||'');
   function workspaceMatches(build){
     if(!selected.requiresWorkspace)return true;
@@ -30,7 +52,7 @@ export function createLearningState() {
     run[type]=true;runs.set(epoch,run);if(runs.size>12)runs.delete(runs.keys().next().value);
     if(!run.started||!run.frame||prediction===null)return;
     if(sameSource(build.source,samples.get(selected.machineId)) && !original)original=build;
-    if(original && sameSource(build.source,expected()) && build.binarySha256!==original.binarySha256 && workspaceMatches(build)) {
+    if(original && variantMatches(build.source,expected()) && build.binarySha256!==original.binarySha256 && workspaceMatches(build)) {
       if(edited!==build){inspected=observed=false;answer=null;}
       edited=build;
     }
@@ -38,10 +60,13 @@ export function createLearningState() {
   function snapshot(state={}) {
     const sample=samples.get(selected.machineId),variant=expected(),source=state.source;
     const wrongMachine=state.machineId!==selected.machineId;
-    const sourceMatches=!!variant&&(sameSource(source,sample)||sameSource(source,variant));
-    const currentEdited=!!edited && state.build===edited && sameSource(source,variant) && state.build?.kind==='compiled' && state.buildCurrent===true && workspaceMatches(state.build);
-    const step=!sample || !variant || (!original && !sameSource(source,sample))?0:prediction===null?1:!original?2:!sameSource(source,variant)?3:!currentEdited?4:!inspected||!observed||answer!==selected.answer?5:6;
-    return {lesson:selected,active,step,wrongMachine,sourceMatches,expected:variant,prediction,original,edited,inspected,observed,answer,currentEdited,complete:!wrongMachine&&step===6};
+    const isSample=sameSource(source,sample),isVariant=variantMatches(source,variant);
+    const sourceMatches=!!variant&&(isSample||isVariant);
+    const currentEdited=!!edited && state.build===edited && isVariant && state.build?.kind==='compiled' && state.buildCurrent===true && workspaceMatches(state.build);
+    const step=!sample || !variant || (!original && !isSample)?0:prediction===null?1:!original?2:!isVariant?3:!currentEdited?4:!inspected||!observed||answer!==selected.answer?5:6;
+    const editIssue=original&&variant&&typeof source==='string'&&!isSample&&!isVariant
+      ?(selected.id==='ghost-position'?'Change only the START_X line to DEF START_X EQU 96.':'The source differs from the lesson sample and the expected edit. Restore the sample, then make only the lesson change.'):undefined;
+    return {lesson:selected,active,step,wrongMachine,sourceMatches,...(editIssue?{editIssue}:{}),expected:variant,prediction,original,edited,inspected,observed,answer,currentEdited,complete:!wrongMachine&&step===6};
   }
   return {observe,snapshot,
     select(id){const next=lessonById(id);if(!next)throw Error('Unknown lesson.');if(next.id!==selected.id){selected=next;reset();}active=true;},

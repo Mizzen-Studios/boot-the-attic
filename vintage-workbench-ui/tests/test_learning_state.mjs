@@ -117,6 +117,29 @@ test('an empty included file cannot satisfy moving the constant out of the entry
  e.run(e.edited,4);assert.equal(e.model.snapshot(e.current).step,5);
 });
 
+test('ghost-position accepts a reformatted START_X directive; wrong, duplicate and unrelated edits fail; gameboy-files stays strict',()=>{
+ const line=/^[^\n]*DEF START_X[^\n]*$/m,format=(source,text='\tDEF START_X\tEQU   96 ; my note')=>source.replace(line,text);
+ const formatted=format(variant);assert.notEqual(formatted,variant);assert.ok(formatted.includes('\tDEF START_X\tEQU   96 ; my note\n')||formatted.endsWith('; my note'));
+ const e=journey();e.model.predict(0);e.run(e.original);
+ const good=build(formatted,2);e.run(good,2);const goodState=state(formatted,good);
+ assert.equal(e.model.snapshot(goodState).step,5);assert.equal(e.model.snapshot({...goodState,buildCurrent:false}).step,4);
+ const commentLine=variant.split('\n').find(text=>text.includes(';')&&!text.includes('START_X'));assert.ok(commentLine);
+ const bad={
+  wrongValue:format(variant,'\tDEF START_X\tEQU   95 ; my note'),
+  duplicate:formatted+'\n\tDEF START_X\tEQU   96 ; my note\n',
+  unrelated:formatted+'\nDEF UNRELATED_CHANGE EQU 1\n',
+  otherComment:formatted.replace(commentLine,commentLine.slice(0,commentLine.indexOf(';'))+'; changed comment')
+ };
+ let epoch=3;
+ for(const [name,source] of Object.entries(bad)){
+  const b=build(source,2);e.run(b,epoch++);const snapshot=e.model.snapshot(state(source,b));
+  assert.equal(snapshot.step,3,name);assert.notEqual(snapshot.complete,true,name);assert.match(String(snapshot.editIssue),/START_X/,name);
+ }
+ const files=journey('gameboy-files');files.model.predict(1);files.run(files.original);
+ const filesBuild=build(formatted,2,workspaceEvidence(formatted));files.run(filesBuild,2);
+ assert.equal(files.model.snapshot(state(formatted,filesBuild)).step,3);
+});
+
 test('seven progressive courses contain exactly six unique challenges and link through every course',()=>{
  assert.equal(LEARNING_PATHS.length,7);
  const visited=[];

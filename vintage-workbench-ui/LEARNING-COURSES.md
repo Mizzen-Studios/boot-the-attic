@@ -563,3 +563,23 @@ focus, saved marks, returning to a lesson, compact layouts and each documented
 input gesture. Confirm both machine/source cancellation and Atari writable-disk
 protection still work. Verify live Kiro only in a separately authorized account
 flow. See LEARNING-WORKBENCH.md for safeguards and evidence distinctions.
+
+## Local QA note, 30 November 2026
+
+- First open selects the active machine's first lesson. Reopening keeps the current session's lesson and progress.
+- Answer choices are balanced across the 42 lessons: 14 correct answers in each
+  of three visual positions. Original answer IDs are unchanged.
+- Game Boy lesson 1 (ghost position) alone accepts whitespace or comment changes
+  on the edited START_X definition. The live lesson requires the intended
+  edit, native bytes that differ from the original, and the existing frame and
+  build gates. It does not compare the result to a canonical binary. A source
+  mismatch now shows what to fix.
+- Separately, QA verified that the reformatted source compiled byte-identically
+  to the canonical edited source and shifted the ghost by 16 pixels (real RGBDS
+  and binjgb). This is a QA check, not a runtime lesson requirement.
+- Tested in real localhost Chrome at desktop 1440 and touch 390 widths: editor
+  journeys for Game Boy and DOS with actual builds. In the browser DOS pilot, the
+  actual banner's first glyph, M ($4D), was also independently observed in the
+  stopped VGA Screen inspector on both viewports.
+- A learner must still confirm each observation manually. This does not show that
+  every lesson has an automatic visual check. No deployment, video or release was made.

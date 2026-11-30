@@ -56,7 +56,14 @@ test('flagship: actual lesson model + RGBDS + binjgb move the sprite exactly 16 
   const adapter=createBrowserGameBoyAdapter({runtimeFactory:options=>context.Binjgb({...options,wasmBinary:wasm}),requestFrame:fn=>{callback=fn;return 1;},cancelFrame:()=>{callback=null;},onFrame:()=>model.observe('frame',{machineId:'gameboy',build,epoch}),createCanvas:()=>({getContext:()=>({createImageData:()=>({data:new Uint8ClampedArray(92160)}),putImageData:image=>{pixels=image.data.slice();}})})});
   try{await adapter.start({program:build.program});model.observe('started',{machineId:'gameboy',build,epoch});for(let n=0;n<60;n++){assert.ok(callback);callback(n*1000/60);}return {build,pixels};}finally{await adapter.stop();}
  }
- const original=await run(sample,1),edited=await run(variant,2),current={machineId:'gameboy',source:variant,build:edited.build,buildCurrent:true};
+ const lines=variant.split('\n'),startIndexes=lines.flatMap((text,index)=>/^[ \t]*(?:DEF[ \t]+)?START_X\b/.test(text)?[index]:[]);
+ assert.equal(startIndexes.length,1,'exactly one START_X directive line in the prescribed variant');
+ const eol=lines[startIndexes[0]].endsWith('\r')?'\r':'';lines[startIndexes[0]]='\tDEF START_X\tEQU   96 ; learner comment'+eol;
+ const formatted=lines.join('\n');assert.notEqual(formatted,variant);
+ lines.forEach((text,index)=>{if(index!==startIndexes[0])assert.equal(text,variant.split('\n')[index]);});
+ const original=await run(sample,1),edited=await run(formatted,2),prescribed=await wrappers.gameboy(variant);
+ assert.equal(Buffer.compare(Buffer.from(edited.build.program),Buffer.from(prescribed.program)),0,'formatted START_X line assembles to byte-identical native output as the prescribed exact variant');
+ const current={machineId:'gameboy',source:formatted,build:edited.build,buildCurrent:true};
  assert.equal(model.snapshot(current).step,5);
  let changed=0;for(let y=0;y<144;y++)for(let x=0;x<160;x++){const i=(y*160+x)*4;if(original.pixels[i]!==edited.pixels[i]){changed++;assert.ok(y>=56&&y<64&&((x>=72&&x<80)||(x>=88&&x<96)));}}
  assert.ok(changed>0&&changed<=128);for(let y=56;y<64;y++)for(let x=72;x<80;x++)assert.deepEqual(original.pixels.slice((y*160+x)*4,(y*160+x)*4+4),edited.pixels.slice((y*160+x+16)*4,(y*160+x+16)*4+4));

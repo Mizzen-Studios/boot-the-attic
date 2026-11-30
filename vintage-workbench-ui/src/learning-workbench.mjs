@@ -13,7 +13,7 @@ export function createLearningWorkbench({document:doc=document,getState,actions,
   let storageBusy=false,progressLoading=false,progressError='',readIntent=0,panelIntent=0,legacyBackupRetained=false,legacyChanged=false,legacyCheckUnavailable=false,recoveryExport=null;
   const recoveryNotice=()=>(legacyBackupRetained?' An upgrade recovery backup is retained, including any older completion records. Clear does not erase that backup.':'')+(legacyChanged?' Older-version storage changed after upgrade. Saves and Clear are blocked; preserve both copies for recovery. Close or reload old tabs.':'')+(legacyCheckUnavailable?' Older-version storage could not be checked. Current IndexedDB records remain authoritative.':'');
   const upgradeNotice=' Close or reload older workbench tabs before using this upgraded storage; their later writes cannot be merged automatically.';
-  let opened=false,renderedLesson=null,lastStep=null,draftPrediction=null,courseFilter='gameboy',optionsIdentity=null,cardsIdentity=null,saved={version:1,records:[]};
+  let opened=false,selectedOnce=false,renderedLesson=null,lastStep=null,draftPrediction=null,courseFilter='gameboy',optionsIdentity=null,cardsIdentity=null,saved={version:1,records:[]};
   const text=(id,value)=>{if($(id).textContent!==value)$(id).textContent=value;};
   let noticeStep=null;
   const note=(value,{step=null}={})=>{noticeStep=step;text('learningNotice',value);};
@@ -23,6 +23,16 @@ export function createLearningWorkbench({document:doc=document,getState,actions,
     try{const snapshot=await progressStorage.read();if(intent!==readIntent||!opened)return;acceptProgress(snapshot);}
     catch(error){if(intent===readIntent&&opened)progressError='Progress could not be read: '+error.message+' Your source and session checks are unaffected.';}
     finally{if(intent===readIntent){progressLoading=false;render();}}
+  }
+  // Display-only order. Option values stay the authored numeric indexes.
+  // Each lesson rotates its choices so the correct slot follows a fixed schedule
+  // over the whole catalog; the two kinds use different offsets.
+  function displayOrder(lessonId,kind,count,answer){
+    const lessonIndex=Math.max(0,LEARNING_LESSONS.findIndex(item=>item.id===lessonId));
+    if(count<2||!Number.isInteger(answer)||answer<0||answer>=count)return Array.from({length:count},(_,index)=>index);
+    const slot=kind==='prediction'?(lessonIndex+Math.floor(lessonIndex/count))%count:(2*lessonIndex+Math.floor(lessonIndex/count)+1)%count;
+    const shift=((answer-slot)%count+count)%count;
+    return Array.from({length:count},(_,position)=>(position+shift)%count);
   }
   function makeOption(value,label){const option=doc.createElement('option');option.value=value;option.textContent=label;return option;}
   $('learningMachine').replaceChildren(makeOption('all',`All ${LEARNING_LESSONS.length} challenges`),...LEARNING_PATHS.map(path=>makeOption(path.machineId,`${path.title} · ${path.lessons.length} challenges`)));
@@ -70,8 +80,8 @@ export function createLearningWorkbench({document:doc=document,getState,actions,
       text('learningFrom',lesson.from);text('learningTo',lesson.to);text('learningChangeNote',lesson.requiresWorkspace?'Move this definition into config.inc and include it from the entry.':'Rebuild to see the change');
       text('learningConcept',lesson.concept);text('learningIntro',lesson.introduction);text('learningChallenge',lesson.challenge);
       text('learningPredictionQuestion',lesson.prediction.question);text('learningQuestion',lesson.question);
-      $('learningPrediction').replaceChildren(makeOption('','Choose your prediction'),...lesson.prediction.choices.map((value,index)=>makeOption(String(index),value)));
-      $('learningAnswer').replaceChildren(makeOption('','Choose an explanation'),...lesson.choices.map((value,index)=>makeOption(String(index),value)));
+      $('learningPrediction').replaceChildren(makeOption('','Choose your prediction'),...displayOrder(lesson.id,'prediction',lesson.prediction.choices.length,lesson.prediction.answer).map(index=>makeOption(String(index),lesson.prediction.choices[index])));
+      $('learningAnswer').replaceChildren(makeOption('','Choose an explanation'),...displayOrder(lesson.id,'explanation',lesson.choices.length,lesson.answer).map(index=>makeOption(String(index),lesson.choices[index])));
       $('learningPrediction').value=progress.prediction===null?(draftPrediction===null?'':String(draftPrediction)):String(progress.prediction);
       $('learningAnswer').value=progress.answer===null?'':String(progress.answer);
       $('learningObserved').checked=progress.observed;
@@ -91,7 +101,8 @@ export function createLearningWorkbench({document:doc=document,getState,actions,
       'Compare the evidence and machine, then explain the change. You confirm the visual result.',
       'Export your project to keep the source.',
     ];
-    const instruction=progress.wrongMachine?'Switch machines to continue. Save, discard and cancel protections still apply.':instructions[step];
+    const editIssue=step===3&&typeof progress.editIssue==='string'&&progress.editIssue?progress.editIssue:'';
+    const instruction=progress.wrongMachine?'Switch machines to continue. Save, discard and cancel protections still apply.':editIssue||instructions[step];
     text('learningInstruction',instruction);$('learningInstruction').hidden=!instruction;
     const labels=['Open lesson example','Confirm prediction','Run original example',progress.sourceMatches?'Edit the entry source':'Review source or open example','Stop & run changed source','Open build evidence','Continue to next challenge'];
     text('learningAction',progress.wrongMachine?`Choose ${lesson.machine}`:labels[step]);
@@ -133,7 +144,7 @@ export function createLearningWorkbench({document:doc=document,getState,actions,
     $('learningKiro').disabled=availability.busy||availability.blocked;
   }
   function setOpen(value,{restoreFocus=false}={}){
-    opened=!!value;recoveryExport=null;++panelIntent;++readIntent;progressLoading=false;if(opened){model.select(renderedLesson||'ghost-position');actions.releaseKeyboard();onOpen();if(!storageBusy)void readProgress();}
+    opened=!!value;recoveryExport=null;++panelIntent;++readIntent;progressLoading=false;if(opened){if(!selectedOnce){selectedOnce=true;const first=LEARNING_PATHS.find(path=>path.machineId===getState().machineId)?.lessons[0];model.select(first||'ghost-position');}actions.releaseKeyboard();onOpen();if(!storageBusy)void readProgress();}
     render();if(opened)$('learningTitle').focus();else if(restoreFocus)$('learningToggle').focus();
   }
   $('learningToggle').addEventListener('click',()=>setOpen(!opened,{restoreFocus:opened}));
@@ -159,7 +170,7 @@ export function createLearningWorkbench({document:doc=document,getState,actions,
   $('learningAnswer').addEventListener('change',reflect);$('learningObserved').addEventListener('change',reflect);
   $('learningEvidenceDetails').addEventListener('toggle',()=>{if($('learningEvidenceDetails').open){model.inspect(getState());render();}});
   $('learningView').addEventListener('click',()=>actions.viewMachine());
-  $('learningEdit').addEventListener('click',()=>{if(getState().machineId!==model.snapshot(getState()).lesson.machineId)return;actions.focusSource();});
+  $('learningEdit').addEventListener('click',()=>{const lesson=model.snapshot(getState()).lesson;if(getState().machineId!==lesson.machineId)return;actions.focusSource();});
   $('learningAction').addEventListener('click',async()=>{
     const state=getState(),progress=model.snapshot(state);if(state.busy)return;
     if(progress.wrongMachine){actions.chooseMachine(progress.lesson.machineId);return;}

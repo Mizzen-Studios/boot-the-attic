@@ -92,11 +92,50 @@ test('course selection exposes six ordered lessons without changing the machine 
  e.e.learningClose.click();await openLearning(e);assert.equal(e.e.learningSelect.value,'spectrum-delay');assert.equal(e.e.learningMachine.value,'all');
 });
 
+test('fresh DOS selection opens its first lesson without side effects and later reopen resumes the chosen lesson',async()=>{
+ const e=await ready();const before=e.requests.length;
+ const dosSample=fs.readFileSync(path.join(__dirname,'../src/programs/dos/KEYPROOF.asm'),'utf8');
+ e.machine('dos').click();await flush();
+ if(e.requests.length>before){respond(e.requests.at(-1),dosSample);await flush();}
+ const settled={machine:e.value('controller.current'),source:e.e.source.value,builds:e.builds.length,storage:e.storage.size,requests:e.requests.length};
+ const choices=()=>{const values=Array.from(e.e.learningPrediction.children).map(child=>child.value);return values.length&&values[0]===''?values.slice(1):values;};
+ e.e.learningToggle.click();await flush();
+ assert.equal(e.e.learningPanel.hidden,false);assert.equal(e.e.learningSelect.value,'dos-banner');
+ assert.equal(e.value('controller.current'),settled.machine);assert.equal(e.e.source.value,settled.source);assert.equal(e.builds.length,settled.builds);assert.equal(e.storage.size,settled.storage);assert.equal(e.requests.length,settled.requests);
+ const first=choices();assert.ok(first.length>0);for(const value of first)assert.match(String(value),/^\d+$/);
+ select(e,'dos-exit');assert.equal(e.e.learningSelect.value,'dos-exit');
+ const second=choices();for(const value of second)assert.match(String(value),/^\d+$/);
+ e.e.learningClose.click();assert.equal(e.e.learningPanel.hidden,true);
+ e.e.learningToggle.click();await flush();
+ assert.equal(e.e.learningPanel.hidden,false);assert.equal(e.e.learningSelect.value,'dos-exit');assert.deepEqual(choices(),second);
+ assert.equal(e.value('controller.current'),settled.machine);assert.equal(e.e.source.value,settled.source);assert.equal(e.builds.length,settled.builds);assert.equal(e.requests.length,settled.requests);
+});
+
 test('course progress marks only explicit saved completions and clears without changing source',async()=>{
  const e=await ready();await changed(e);finish(e);
  assert.match(e.e.learningCourse.textContent,/0\/6 completions saved/);assert.ok(!e.e.learningSelect.children[0].textContent.includes('saved'));
  e.e.learningSaveProgress.click();await flush();assert.match(e.e.learningCourse.textContent,/1\/6 completions saved/);assert.match(e.e.learningSelect.children[0].textContent,/saved/);
  e.e.learningClearProgress.click();await flush();assert.match(e.e.learningCourse.textContent,/0\/6 completions saved/);assert.equal(e.e.source.value,variant);assert.equal(e.e.learningCompletion.hidden,false);
+});
+
+test('rendered prediction and answer choices place the correct value evenly across all 42 lessons',async()=>{
+ const {LEARNING_LESSONS}=await import(require('node:url').pathToFileURL(path.join(__dirname,'../src/learning-catalog.mjs')).href);
+ const e=await ready();await openLearning(e);e.e.learningMachine.value='all';e.e.learningMachine.fire('change');
+ assert.equal(LEARNING_LESSONS.length,42);
+ const rendered=element=>Array.from(element.children).slice(1).map(child=>Number(child.value));
+ const prediction=[0,0,0],answer=[0,0,0];
+ for(const lesson of LEARNING_LESSONS){
+  select(e,lesson.id);assert.equal(e.e.learningSelect.value,lesson.id);
+  const predictionValues=rendered(e.e.learningPrediction),answerValues=rendered(e.e.learningAnswer);
+  // Rendered values are indices into lesson.prediction.choices and lesson.choices.
+  assert.deepEqual([...predictionValues].sort((x,y)=>x-y),[0,1,2],`${lesson.id} prediction choice indices`);
+  assert.deepEqual([...answerValues].sort((x,y)=>x-y),[0,1,2],`${lesson.id} answer choice indices`);
+  const p=predictionValues.findIndex(value=>value===Number(lesson.prediction.answer)),a=answerValues.findIndex(value=>value===Number(lesson.answer));
+  assert.ok(p>=0,`${lesson.id} prediction answer is offered`);assert.ok(a>=0,`${lesson.id} answer is offered`);
+  prediction[p]++;answer[a]++;
+ }
+ assert.deepEqual(prediction,[14,14,14]);assert.deepEqual(answer,[14,14,14]);
+ assert.equal(e.value('controller.current'),'gameboy');
 });
 
 test('first lesson selects only START_X numeric value, so typing 96 preserves the definition',async()=>{
