@@ -42,7 +42,7 @@ function setup(hasScene=true,{fullWindowButton=true,roomControls=false,learningE
  let captured=false,releases=0;const machineFocusStates=[];const timers=new Map();let timerId=0;const ctx={document,window,console,setTimeout:(fn,ms)=>{timers.set(++timerId,{fn,ms});return timerId;},clearTimeout:id=>timers.delete(id)};vm.createContext(ctx);vm.runInContext(source,ctx);
  const actionCalls=[],actionStates=new Set();const tapCalls=[],tapCancels=[];const api=ctx.createRoomSurfaces({scene,releaseKeyboard:()=>{releases++;captured=false;},isKeyboardCaptured:()=>captured,onMachineFocus:()=>machineFocusStates.push({focused:document.body.dataset.screen,element:document.activeElement?.id,captured}),onControlKey:(...args)=>{keyCalls.push(args);return true;},onControlTap:(code,owner,onState)=>{tapCalls.push({code,owner,onState});onState(true);return true;},onControlTapCancel:owner=>tapCancels.push(owner),onControlAction:code=>{actionCalls.push(code);if(actionStates.has(code))actionStates.delete(code);else actionStates.add(code);},controlActionPressed:code=>actionStates.has(code)});
  const library=()=>{ctx.$=id=>document.getElementById(id);ctx.roomSurfaces=api;ctx.supportWindows={opening(){}};ctx.modernWorkbench={supportOpened(){}};vm.runInContext(librarySource,ctx);return vm.runInContext('createGameLibrary({document,'+libraryOnOpen+'})',ctx);};
- return {actionCalls,actionStates,library,api,presentations,machineFocusStates,keyCalls,tapCalls,tapCancels,timers,document,window,room,laptop,machine,editor,clicks,calls,get releases(){return releases;},capture(){captured=true;},$:id=>document.getElementById(id),transform:ctx.screenTransform,fitAspectBox:ctx.fitAspectBox,surfaceDimensions:ctx.surfaceDimensions,editorSurfaceWidth:ctx.editorSurfaceWidth,contentBoxSize:ctx.contentBoxSize};
+ return {actionCalls,actionStates,library,api,presentations,machineFocusStates,keyCalls,tapCalls,tapCancels,timers,document,window,room,laptop,machine,editor,clicks,calls,get releases(){return releases;},capture(){captured=true;},$:id=>document.getElementById(id),transform:ctx.screenTransform,fitAspectBox:ctx.fitAspectBox,surfaceDimensions:ctx.surfaceDimensions,editorSurfaceWidth:ctx.editorSurfaceWidth,contentBoxSize:ctx.contentBoxSize,laptopSurfaceWidth:ctx.laptopSurfaceWidth};
 }
 let e=setup();
 check(e.laptop.parentElement===e.room,'Existing editor is reparented onto scene, not copied');
@@ -157,6 +157,35 @@ for(const [w,h] of [[320,565],[390,844],[844,390],[900,500],[1440,900]]){
  e.$('readableView').click();e.api.back();check(e.$('readableView').attrs['aria-pressed']==='false'&&!e.document.body.classList.contains('readable-screens'),'Back resets explicit flat mode before next screen gesture');
  e.api.focus('machine');check(e.machine.style.width==='800px'&&e.machine.style.height==='500px'&&e.$('machineControls').parentElement===e.room,'Focused emulator glass remains full-size independently from controls');
 }
+// Portrait desk keeps the IDE at the full 1100px projection. Focus restores the compact reflow.
+const portraitPlane={laptop:quad,machine:quad,laptopAspect:2.5/1.52,machineAspect:1.6};
+for(const [w,h] of [[390,844],[320,565]]){
+ e=setup();e.room.clientWidth=w;e.room.clientHeight=h;e.api.layout(portraitPlane);
+ check(parseFloat(e.laptop.style.width)===1100&&!e.laptop.classList.contains('compact-screen')&&e.laptop.style.transform.startsWith('matrix3d('),'Unfocused portrait desk projects the full 1100px IDE at '+w+'×'+h);
+ e.api.focus('laptop');
+ const focusedWidth=parseFloat(e.laptop.style.width);
+ check(focusedWidth===e.editorSurfaceWidth(true,w,h,portraitPlane.laptopAspect)&&focusedWidth<1100,'Focused portrait editor reflows inside the glass at '+w+'×'+h);
+ e.$('readableView').click();
+ check(parseFloat(e.laptop.style.width)===focusedWidth,'Readable focused portrait keeps the compact editor width at '+w+'×'+h);
+ e.api.back();
+ check(parseFloat(e.laptop.style.width)===1100&&e.laptop.style.transform.startsWith('matrix3d('),'Portrait desk returns to the full 1100px projection after focus at '+w+'×'+h);
+ e.api.focus('machine');
+ check(parseFloat(e.laptop.style.width)===e.editorSurfaceWidth(true,w,h,portraitPlane.laptopAspect),'Focused emulator in portrait keeps the compact editor width at '+w+'×'+h);
+ e.api.back();
+}
+// Landscape and desktop desk sizing is unchanged.
+for(const [w,h] of [[1440,900],[844,390],[900,500]]){
+ e=setup();e.room.clientWidth=w;e.room.clientHeight=h;e.api.layout(portraitPlane);
+ check(parseFloat(e.laptop.style.width)===1100&&!e.laptop.classList.contains('compact-screen'),'Landscape desk keeps the 1100px IDE at '+w+'×'+h);
+ e.api.focus('laptop');
+ check(parseFloat(e.laptop.style.width)===e.editorSurfaceWidth(true,w,h,portraitPlane.laptopAspect),'Landscape focused editor sizing is unchanged at '+w+'×'+h);
+ e.api.back();
+ check(parseFloat(e.laptop.style.width)===1100,'Landscape returns to the 1100px desk projection at '+w+'×'+h);
+}
+e=setup();
+check(e.laptopSurfaceWidth(null,false,390,844,2.5/1.52)===1100&&e.laptopSurfaceWidth(null,false,1440,900,2.5/1.52)===1100,'Sizing helper gives the unfocused desk the full IDE width in portrait and landscape');
+check(e.laptopSurfaceWidth('machine',false,390,844,2.5/1.52)===e.editorSurfaceWidth(true,390,844,2.5/1.52),'Sizing helper keeps portrait compact width while the emulator is focused');
+check(e.laptopSurfaceWidth('laptop',false,1440,900,2.5/1.52)===e.editorSurfaceWidth(true,1440,900,2.5/1.52),'Sizing helper keeps focused landscape editor sizing unchanged');
 e=setup();
 for(const invalid of [[],quad.slice(0,3),[...quad,quad[0]],quad.map(p=>({...p,z:-2})),quad.map(p=>({...p,z:NaN})),[quad[0],quad[3],quad[2],quad[1]],[quad[0],quad[2],quad[1],quad[3]],Array(4).fill(quad[0])])check(e.transform(invalid,800,500)===null,'Invalid/clipped/back-facing projection cannot create stray native hit targets');
 for(const [w,h] of [[0,500],[800,0],[NaN,500],[800,Infinity]])check(e.transform(quad,w,h)===null,'Invalid surface dimensions are rejected');

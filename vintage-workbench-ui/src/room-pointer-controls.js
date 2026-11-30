@@ -2,7 +2,15 @@
  * deliberately outside this controller. Browser pinch zoom remains available. */
 export function createRoomPointerControls(canvas, {
   hit, canDrag, onLook, onHover = () => {}, canBackgroundTap = () => false, onBackgroundTap = () => {},
-  latchTouchAction = () => false, protectTargetPress = () => false, canLookOverTarget = () => false, onWheel = () => false, keyAt = () => null, onKey = () => {}, onAction = () => {}, onActionPress = () => {}, document: ownerDocument = canvas.ownerDocument,
+  latchTouchAction = () => false, protectTargetPress = () => false, canLookOverTarget = () => false, onWheel = () => false,
+  // Persistent inspection. While canOrbit() holds, a drag sends incremental pixel
+  // deltas to onOrbit(dx, dy, scale) instead of the springing onLook, and Shift+drag
+  // (when canPan() holds) or the two-finger midpoint sends onPan(dx, dy).
+  // While canOrbit() holds and onPinchScale is supplied, a pinch is measured against
+  // its start instead of event by event: onPinchStart() captures the owner's zoom and
+  // onPinchScale(startSpan / currentSpan) applies it, so the zoom depends only on the
+  // current finger span. A clamped incremental delta cannot leak into later events.
+  canOrbit = () => false, onOrbit = () => {}, canPan = () => false, onPan = () => {}, onPinchStart = () => {}, onPinchScale = null, keyAt = () => null, onKey = () => {}, onAction = () => {}, onActionPress = () => {}, document: ownerDocument = canvas.ownerDocument,
   window: ownerWindow = ownerDocument?.defaultView,
 }) {
   const dragThreshold = 6;
@@ -78,10 +86,19 @@ export function createRoomPointerControls(canvas, {
     const a = touches.get(pinch.a), b = touches.get(pinch.b);
     return a && b ? Math.hypot(a.x - b.x, a.y - b.y) : 0;
   };
+  const touchMidpoint = () => {
+    const a = touches.get(pinch.a), b = touches.get(pinch.b);
+    return a && b ? {x: (a.x + b.x) / 2, y: (a.y + b.y) / 2} : null;
+  };
   function startPinch() {
     if (pinch || touches.size !== 2 || keyPointers.size || !canLookOverTarget()) return;
     const [a, b] = [...touches.keys()];
-    pinch = {a, b, dist: 0}; pinch.dist = touchDistance();
+    pinch = {a, b, dist: 0, startDist: 0, relative: false, startX: 0, startY: 0, x: 0, y: 0, panning: false};
+    pinch.dist = pinch.startDist = touchDistance();
+    pinch.relative = typeof onPinchScale === 'function' && pinch.startDist > 0 && canOrbit();
+    if (pinch.relative) onPinchStart();
+    const mid = touchMidpoint();
+    if (mid) { pinch.startX = pinch.x = mid.x; pinch.startY = pinch.y = mid.y; }
     // The two fingers belong to zoom: no orbit, component press or background exit.
     if (targetPress) targetPress.dragged = true;
     suppressedClicks.add(a); suppressedClicks.add(b);
@@ -95,8 +112,26 @@ export function createRoomPointerControls(canvas, {
     const dist = touchDistance(), delta = Math.max(-240, Math.min(240, (pinch.dist - dist) * 4));
     pinch.dist = dist;
     if (event.cancelable) event.preventDefault();
-    // Spreading fingers gives a negative delta, like ctrl+wheel zoom in.
-    if (delta) onWheel(delta, event);
+    // Spreading fingers zoom in: a ratio below 1, or a negative delta like ctrl+wheel.
+    if (pinch.relative) {
+      // Coincident fingers have no ratio.
+      if (dist > 0) onPinchScale(pinch.startDist / dist, event);
+    } else if (delta) onWheel(delta, event);
+    // The midpoint pans alongside the pinch. Midpoint travel under the tap
+    // threshold is finger jitter and never pans. Once it passes, the whole
+    // travel since the pinch began is applied, so a symmetric spread that moves
+    // one finger at a time nets to zero.
+    if (canPan()) {
+      const mid = touchMidpoint();
+      if (mid) {
+        if (!pinch.panning && Math.hypot(mid.x - pinch.startX, mid.y - pinch.startY) >= dragThreshold) pinch.panning = true;
+        if (pinch.panning) {
+          const dx = mid.x - pinch.x, dy = mid.y - pinch.y;
+          pinch.x = mid.x; pinch.y = mid.y;
+          if (dx || dy) onPan(dx, dy);
+        }
+      }
+    }
   }
   function endTouch(event) {
     touches.delete(event.pointerId);
@@ -143,8 +178,9 @@ export function createRoomPointerControls(canvas, {
     if(!gestureAllowed)return;
     const rect = canvas.getBoundingClientRect();
     if (!(rect.width > 0 && rect.height > 0)) return;
-    gesture = { id: event.pointerId, x: event.clientX, y: event.clientY,
-      scale: Math.max(80, Math.min(rect.width, rect.height) * .4), dragged: false, look: canDrag(), target: overTarget };
+    const look = canDrag(), mode = look && canOrbit() ? (event.shiftKey && canPan() ? 'pan' : 'orbit') : 'look';
+    gesture = { id: event.pointerId, x: event.clientX, y: event.clientY, lastX: event.clientX, lastY: event.clientY,
+      scale: Math.max(80, Math.min(rect.width, rect.height) * .4), dragged: false, look, mode, target: overTarget };
     // Capture only our background. A gesture starting on native UI is never ours.
     try { canvas.setPointerCapture?.(event.pointerId); } catch {
       // Without capture a model press stays an ordinary click.
@@ -189,8 +225,18 @@ export function createRoomPointerControls(canvas, {
       if (event.cancelable) event.preventDefault();
       if (gesture.look) {
         canvas.style.cursor = 'grabbing';
-        const clamp = value => Math.max(-1, Math.min(1, value));
-        onLook(clamp(dx / gesture.scale), clamp(dy / gesture.scale), true);
+        if (gesture.mode === 'look') {
+          const clamp = value => Math.max(-1, Math.min(1, value));
+          onLook(clamp(dx / gesture.scale), clamp(dy / gesture.scale), true);
+        } else if (!canOrbit()) {
+          cancelBackground();
+        } else {
+          // Deltas from the last applied point; the first one covers the whole
+          // distance since press, so nothing is lost to the tap threshold.
+          const stepX = event.clientX - gesture.lastX, stepY = event.clientY - gesture.lastY;
+          gesture.lastX = event.clientX; gesture.lastY = event.clientY;
+          if (gesture.mode === 'pan') onPan(stepX, stepY); else onOrbit(stepX, stepY, gesture.scale);
+        }
       }
       return;
     }

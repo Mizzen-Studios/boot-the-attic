@@ -12,15 +12,15 @@ function setup({canTap=false}={}){
   emit(type,event,capture=false){for(const fn of this.handlers.get(type+':'+capture)||[]){fn(event);if(event.stopped)break;}}
   get listenerCount(){return [...this.handlers.values()].reduce((n,a)=>n+a.length,0);}
  }
- const doc=new Target(),win=new Target(),canvas=new Target();let enabled=true,interactive=false,activated=0,taps=0,teardown=false;const keys=[],wheels=[];
+ const doc=new Target(),win=new Target(),canvas=new Target();let enabled=true,interactive=false,activated=0,taps=0,teardown=false,orbitOn=false,panOn=false;const keys=[],wheels=[],orbits=[],pans=[],scales=[],pinchStarts=[];
  win.setInterval=fn=>{win.tick=fn;return 5;};win.clearInterval=id=>{if(id===5)win.tick=null;};
  canvas.style={};canvas.captured=new Set();canvas.setPointerCapture=id=>canvas.captured.add(id);canvas.hasPointerCapture=id=>canvas.captured.has(id);
  canvas.releasePointerCapture=id=>{canvas.captured.delete(id);canvas.emit('lostpointercapture',event({pointerId:id}));};
  canvas.getBoundingClientRect=()=>({left:0,top:0,width:390,height:844});
- const looks=[],api=context.createRoomPointerControls(canvas,{document:doc,window:win,canDrag:()=>enabled,hit:()=>interactive?()=>activated++:null,onLook:(...v)=>looks.push(v),canBackgroundTap:()=>canTap,onBackgroundTap:()=>taps++,keyAt:event=>event.physicalKey||null,onKey:(...v)=>keys.push(v),canLookOverTarget:()=>teardown,onWheel:(delta,e)=>{wheels.push(delta);return true;}});
+ const looks=[],api=context.createRoomPointerControls(canvas,{document:doc,window:win,canDrag:()=>enabled,hit:()=>interactive?()=>activated++:null,onLook:(...v)=>looks.push(v),canBackgroundTap:()=>canTap,onBackgroundTap:()=>taps++,keyAt:event=>event.physicalKey||null,onKey:(...v)=>keys.push(v),canLookOverTarget:()=>teardown,onWheel:(delta,e)=>{wheels.push(delta);return true;},canOrbit:()=>orbitOn,onOrbit:(...v)=>orbits.push(v),canPan:()=>panOn,onPan:(...v)=>pans.push(v),onPinchStart:()=>pinchStarts.push(1),onPinchScale:(...v)=>{scales.push(v[0]);}});
  function event(extra={}){return {pointerId:7,pointerType:'touch',button:0,buttons:1,isPrimary:true,clientX:25,clientY:25,detail:1,cancelable:true,defaultPrevented:false,preventDefault(){this.defaultPrevented=true;},stopImmediatePropagation(){this.stopped=true;},...extra};}
  function send(type,extra={},target=canvas){const e=event(extra);doc.emit(type,e,true);if(!e.stopped)target.emit(type,e);return e;}
- return {doc,win,canvas,api,looks,send,event,keys,wheels,set teardown(v){teardown=v;},get taps(){return taps;},get activated(){return activated;},set enabled(v){enabled=v;},set interactive(v){interactive=v;}};
+ return {doc,win,canvas,api,looks,send,event,keys,wheels,orbits,pans,scales,pinchStarts,set orbit(v){orbitOn=v;},set pan(v){panOn=v;},set teardown(v){teardown=v;},get taps(){return taps;},get activated(){return activated;},set enabled(v){enabled=v;},set interactive(v){interactive=v;}};
 }
 let e=setup();
 check(e.canvas.style.cursor==='grab','Empty background advertises optional drag');
@@ -150,4 +150,66 @@ check(e.wheels.length===1&&e.taps===0,'Pinch on teardown background never exits'
 e.api.dispose();check(!e.canvas.style.touchAction&&!e.win.tick&&!e.canvas.listenerCount,'Disposal leaves no inline touch-action, timer or listener');
 e=setup();e.teardown=true;const ctrlWheel=e.send('wheel',{deltaY:-2,deltaMode:0,ctrlKey:true});
 check(e.wheels.join()==='-12'&&ctrlWheel.defaultPrevented,'Existing ctrl+wheel zoom path is unchanged');
+// Persistent orbit and pan for the focused PCB.
+e=setup();e.orbit=true;e.pan=true;e.send('pointerdown');e.send('pointermove',{clientX:28,clientY:28});
+check(!e.orbits.length&&!e.pans.length,'Tap jitter never orbits or pans');
+e.send('pointermove',{clientX:125,clientY:45});
+check(e.orbits.length===1&&e.orbits[0].join()==='100,20,156'&&!e.looks.some(p=>p[2]),'The first orbit delta covers the whole distance since press, with the gesture scale, and bypasses the springing look');
+e.send('pointermove',{clientX:135,clientY:45});check(e.orbits.at(-1).join()==='10,0,156'&&!e.pans.length,'Later orbit deltas are incremental');
+check(e.canvas.style.cursor==='grabbing','An orbit drag uses the grabbing cursor');
+e.send('pointerup');check(!e.canvas.captured.size&&e.looks.at(-1).join(',')==='0,0,false','Releasing an orbit frees capture and never asks the owner to keep a look');
+check(e.send('click').defaultPrevented&&e.orbits.length===2,'An orbit drag is never a click');
+e=setup();e.orbit=true;e.pan=true;e.send('pointerdown',{shiftKey:true});e.send('pointermove',{shiftKey:true,clientX:55,clientY:15});
+check(e.pans.length===1&&e.pans[0].join()==='30,-10'&&!e.orbits.length,'Shift+drag pans in screen pixels instead of orbiting');
+e.send('pointermove',{shiftKey:false,clientX:65,clientY:15});
+check(e.pans.at(-1).join()==='10,0'&&!e.orbits.length,'A pan keeps its mode for the whole drag');
+e=setup();e.orbit=true;e.send('pointerdown',{shiftKey:true});e.send('pointermove',{clientX:100});
+check(e.orbits.length===1&&!e.pans.length,'Shift orbits where panning is not allowed');
+e=setup();e.orbit=true;e.send('pointerdown');e.send('pointermove',{clientX:100});e.orbit=false;e.send('pointermove',{clientX:150});
+check(e.orbits.length===1&&!e.canvas.captured.size&&e.looks.at(-1).join(',')==='0,0,false','Losing orbit permission mid-drag ends the gesture');
+e=setup({canTap:true});e.orbit=true;e.pan=true;e.send('pointerdown');e.send('pointerup');e.send('click');
+check(e.taps===1&&!e.orbits.length&&!e.pans.length,'A tap with orbiting available is still a background tap');
+e=setup({canTap:true});e.orbit=true;e.send('pointerdown');e.send('pointermove',{clientX:100});e.send('pointerup');e.send('click');
+check(e.taps===0&&e.orbits.length===1,'An orbit drag never exits focus');
+e=setup();e.teardown=true;e.interactive=true;e.orbit=true;e.send('pointerdown');e.send('pointermove',{clientX:100});e.send('pointerup');e.send('click');
+check(e.orbits.length===1&&e.activated===0,'A drag that starts on a part orbits and never activates it');
+e=setup();e.teardown=true;e.orbit=true;e.pan=true;
+e.send('pointerdown',{pointerId:7,clientX:100,clientY:100});e.send('pointermove',{pointerId:7,clientX:150,clientY:100});
+check(e.orbits.length===1,'A single finger orbits');
+e.send('pointerdown',{pointerId:8,isPrimary:false,clientX:200,clientY:100});
+check(!e.canvas.captured.has(7)&&e.looks.at(-1).join(',')==='0,0,false','A second finger ends the orbit');
+e.send('pointermove',{pointerId:7,clientX:300,clientY:100});check(e.orbits.length===1,'The first finger no longer orbits during the pinch');
+// Two-finger midpoint pan alongside the pinch.
+e=setup();e.teardown=true;e.pan=true;
+e.send('pointerdown',{pointerId:7,clientX:100,clientY:100});e.send('pointerdown',{pointerId:8,isPrimary:false,clientX:200,clientY:100});
+e.send('pointermove',{pointerId:8,clientX:208,clientY:100});
+check(!e.pans.length&&e.wheels.length===1,'Midpoint jitter under the tap threshold never pans, and the pinch still zooms');
+e.send('pointermove',{pointerId:7,clientX:108,clientY:100});
+check(e.pans.length===1&&e.pans[0].join()==='8,0'&&e.wheels.length===2,'The first pan covers all midpoint travel since the pinch began');
+e.send('pointermove',{pointerId:7,clientX:118,clientY:110});
+check(e.pans.at(-1).join()==='5,5','Later pans follow the midpoint incrementally');
+e=setup();e.teardown=true;e.pan=true;
+e.send('pointerdown',{pointerId:7,clientX:100,clientY:100});e.send('pointerdown',{pointerId:8,isPrimary:false,clientX:200,clientY:100});
+e.send('pointermove',{pointerId:7,clientX:60,clientY:100});e.send('pointermove',{pointerId:8,clientX:240,clientY:100});
+check(e.wheels.length===2&&e.pans.reduce((n,p)=>n+p[0],0)===0&&e.pans.reduce((n,p)=>n+p[1],0)===0,'A symmetric spread, delivered one finger at a time, nets no pan');
+e=setup();e.teardown=true;
+e.send('pointerdown',{pointerId:7,clientX:100,clientY:100});e.send('pointerdown',{pointerId:8,isPrimary:false,clientX:200,clientY:100});
+e.send('pointermove',{pointerId:7,clientX:100,clientY:300});e.send('pointermove',{pointerId:8,clientX:200,clientY:300});
+check(!e.pans.length,'Pinch never pans where the owner does not allow it');
+// Focused-board pinch is measured against its start, not event by event.
+e=setup();e.teardown=true;e.orbit=true;e.pan=true;
+e.send('pointerdown',{pointerId:7,clientX:100,clientY:100});e.send('pointerdown',{pointerId:8,isPrimary:false,clientX:200,clientY:100});
+check(e.pinchStarts.length===1,'A focused-board pinch asks the owner for its baseline once, when it starts');
+e.send('pointermove',{pointerId:7,clientX:150,clientY:100});e.send('pointermove',{pointerId:8,clientX:250,clientY:100});
+check(e.scales.join()==='2,1'&&!e.wheels.length,'Moving both fingers together shrinks then restores the span: the ratio returns to 1 and no wheel delta is sent');
+e.send('pointermove',{pointerId:8,clientX:350,clientY:100});
+check(e.scales.at(-1)===.5&&e.pinchStarts.length===1,'Spreading to twice the start span reports half the start span ratio');
+e=setup();e.teardown=true;e.orbit=true;
+e.send('pointerdown',{pointerId:7,clientX:100,clientY:100});e.send('pointerdown',{pointerId:8,isPrimary:false,clientX:100,clientY:100});
+e.send('pointermove',{pointerId:8,clientX:200,clientY:100});
+check(!e.scales.length&&e.wheels.length===1,'Coincident start fingers have no span ratio, so the incremental pinch is used');
+e=setup();e.teardown=true;e.orbit=true;
+e.send('pointerdown',{pointerId:7,clientX:100,clientY:100});e.send('pointerdown',{pointerId:8,isPrimary:false,clientX:200,clientY:100});
+e.orbit=false;e.send('pointermove',{pointerId:8,clientX:300,clientY:100});
+check(e.scales.length===1&&!e.wheels.length,'A pinch keeps the mode it started in');
 console.log(`Room pointer controls: ${checks} assertions passed. Event doubles, not browser/device QA.`);

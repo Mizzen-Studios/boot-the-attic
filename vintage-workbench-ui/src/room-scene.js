@@ -91,6 +91,9 @@ export function createRoomScene(container, { onMachine = () => {}, onDisks = () 
   const desiredPosition = new THREE.Vector3(0, 2.65, 6.8);
   camera.position.copy(desiredPosition);
   const basePosition = desiredPosition.clone(), look = new THREE.Vector2(), desiredLook = new THREE.Vector2();
+  // Persistent PCB inspection, separate from the springing look: orbit holds yaw
+  // and pitch in radians, pan a world-space target offset. Both are cleared by resetLook.
+  const orbit = new THREE.Vector2(), orbitDesired = new THREE.Vector2(), pan = new THREE.Vector3(), panDesired = new THREE.Vector3();
   const lookOffset = new THREE.Vector3(), lookRight = new THREE.Vector3(), worldUp = new THREE.Vector3(0,1,0);
   // Teardown wheel zoom: 1 is the fitted shot, smaller moves the camera closer.
   const TEARDOWN_ZOOM_MIN=.3;
@@ -104,7 +107,7 @@ export function createRoomScene(container, { onMachine = () => {}, onDisks = () 
   // The IBM planar's fitted view is solved against the real geometry of the view,
   // leaving this fraction of the viewport width and height. Never farther than the nominal fit.
   const TEARDOWN_IBM_FIT_WIDTH=.94,TEARDOWN_IBM_FIT_HEIGHT=.92,TEARDOWN_IBM_FIT_LIMIT=.85;
-  let teardownZoom=1, desiredZoom=1, zoomKey='', teardownFitDistance=0;
+  let teardownZoom=1, desiredZoom=1, zoomKey='', teardownFitDistance=0, teardownPanLimit=0;
   const raycaster = new THREE.Raycaster();
   const pointer = new THREE.Vector2();
   const clickables = [];
@@ -1433,6 +1436,47 @@ export function createRoomScene(container, { onMachine = () => {}, onDisks = () 
   // the lid swing finished, and reused until the key changes. The parked lid and
   // the pot are never part of the required frame.
   const TEARDOWN_ORBIT_YAW=.30,TEARDOWN_ORBIT_PITCH=.20;
+  // The focused PCB keeps its orbit after release: yaw up to +/-55 degrees, pitch
+  // limited so the camera stays between 30 and 84 degrees above the board plane
+  // (clear of the chassis rim and short of the pole, where "right" is undefined).
+  const TEARDOWN_ORBIT_MAX_YAW=THREE.MathUtils.degToRad(55),TEARDOWN_ORBIT_MAX_PITCH=THREE.MathUtils.degToRad(35);
+  const TEARDOWN_ELEVATION_MIN=THREE.MathUtils.degToRad(30),TEARDOWN_ELEVATION_MAX=THREE.MathUtils.degToRad(84);
+  const TEARDOWN_ORBIT_YAW_RATE=.9,TEARDOWN_ORBIT_PITCH_RATE=.6;
+  const orbitProbe=new THREE.Vector3(),panRight=new THREE.Vector3(),panUp=new THREE.Vector3(),lookTarget=new THREE.Vector3();
+  const orbitBounds={low:0,high:0};
+  /** Pitch limits for the current framing. Zero is always inside, whatever the fitted elevation. */
+  function updateOrbitBounds() {
+    orbitProbe.copy(basePosition).sub(target);
+    const length=orbitProbe.length(),elevation=length>1e-6?Math.asin(THREE.MathUtils.clamp(orbitProbe.y/length,-1,1)):0;
+    orbitBounds.low=Math.min(0,Math.max(-TEARDOWN_ORBIT_MAX_PITCH,TEARDOWN_ELEVATION_MIN-elevation));
+    orbitBounds.high=Math.max(0,Math.min(TEARDOWN_ORBIT_MAX_PITCH,TEARDOWN_ELEVATION_MAX-elevation));
+  }
+  function clampOrbit(value) {
+    updateOrbitBounds();
+    value.x=THREE.MathUtils.clamp(value.x,-TEARDOWN_ORBIT_MAX_YAW,TEARDOWN_ORBIT_MAX_YAW);
+    value.y=THREE.MathUtils.clamp(value.y,orbitBounds.low,orbitBounds.high);
+  }
+  function clampPan(value) {
+    const limit=teardown&&teardownLevel==='board'?teardownPanLimit:0;
+    if(value.length()>limit)value.setLength(limit);
+  }
+  /** Orbit and pan belong to the focused board only. The assembly and room keep their springing look. */
+  function canOrbitTeardown() { return !disposed&&!!teardown&&teardownLevel==='board'; }
+  function orbitTeardown(dx,dy,scale) {
+    if(!canOrbitTeardown()||!(scale>0))return;
+    orbitDesired.x+=dx/scale*TEARDOWN_ORBIT_YAW_RATE;orbitDesired.y+=dy/scale*TEARDOWN_ORBIT_PITCH_RATE;
+    clampOrbit(orbitDesired);
+  }
+  /** Screen-space pan: the board follows the pointer, whatever the orbit or zoom. */
+  function panTeardown(dx,dy) {
+    if(!canOrbitTeardown()||!(container.clientHeight>0))return;
+    camera.updateMatrixWorld(true);
+    panRight.setFromMatrixColumn(camera.matrixWorld,0);panUp.setFromMatrixColumn(camera.matrixWorld,1);
+    const distance=camera.position.distanceTo(lookTarget.copy(target).add(pan));
+    const perPixel=2*distance*Math.tan(THREE.MathUtils.degToRad(camera.fov/2))/container.clientHeight;
+    panDesired.addScaledVector(panRight,-dx*perPixel).addScaledVector(panUp,dy*perPixel);
+    clampPan(panDesired);
+  }
   let assemblyCache=null;
   const fitCorner=new THREE.Vector3();
   function collectFitPoints(root,skip,out) {
@@ -1562,6 +1606,9 @@ export function createRoomScene(container, { onMachine = () => {}, onDisks = () 
         }
       }
       teardownFitDistance=distance;
+      // Pan stays within the board's own footprint, and only on the focused board.
+      const footprint=Math.max(w,d)*scale*.5;
+      teardownPanLimit=board_&&Number.isFinite(footprint)?Math.max(0,footprint):0;
       // A new framing (board, view or level) starts from the fitted shot.
       const framingKey=machine+':'+teardown.activeView.photo.key+':'+teardownLevel;
       if(framingKey!==zoomKey){zoomKey=framingKey;teardownZoom=desiredZoom=1;}
@@ -1629,7 +1676,9 @@ export function createRoomScene(container, { onMachine = () => {}, onDisks = () 
       }
     }
   }
-  function resetLook() { pointerControls?.cancel(); look.set(0,0); desiredLook.set(0,0); }
+  function resetGesture() { pointerControls?.cancel(); look.set(0,0); desiredLook.set(0,0); }
+  /** Back to the fitted shot: also clears the persistent PCB orbit and pan. */
+  function resetLook() { resetGesture(); orbitDesired.set(0,0); panDesired.set(0,0); }
   function setOverview(value) { setTeardown(false); resetLook(); overview=!!value; focusedScreen=null; updateCamera(); }
   function focusScreen(value) { setTeardown(false); resetLook(); focusedScreen=['laptop','machine','controls','screen'].includes(value)?(value==='controls'&&machine==='gameboy'?'machine':value):null; overview=false; updateCamera(); }
   function screenCorners(surface) {
@@ -1639,7 +1688,7 @@ export function createRoomScene(container, { onMachine = () => {}, onDisks = () 
       return {x:(p.x+1)*container.clientWidth/2,y:(1-p.y)*container.clientHeight/2,z:p.z};
     });
   }
-  const resize = () => { resetLook(); const w = container.clientWidth, h = container.clientHeight; if (!w || !h) return; updateRenderScale(!!teardown,w,h); renderer.setSize(w, h, false); updateCamera(); };
+  const resize = () => { resetGesture(); const w = container.clientWidth, h = container.clientHeight; if (!w || !h) return; updateRenderScale(!!teardown,w,h); renderer.setSize(w, h, false); updateCamera(); };
   observer = typeof ResizeObserver === 'function' ? new ResizeObserver(resize) : null;
   disconnectResize = () => { if (observer) observer.disconnect(); else window.removeEventListener('resize', resize); };
   if (observer) observer.observe(container); else window.addEventListener('resize', resize);
@@ -1887,7 +1936,8 @@ export function createRoomScene(container, { onMachine = () => {}, onDisks = () 
   function stepTeardownBack() {
     if(disposed||!teardown)return;
     if(teardownLevel==='board'){
-      if(desiredZoom<.999){
+      const displaced=desiredZoom<.999||orbitDesired.lengthSq()>1e-8||panDesired.lengthSq()>1e-10;
+      if(displaced){
         desiredZoom=1;if(reducedMotion.matches)teardownZoom=1;
         resetLook();return;
       }
@@ -1897,8 +1947,20 @@ export function createRoomScene(container, { onMachine = () => {}, onDisks = () 
   }
   function zoomTeardown(deltaY) {
     if(disposed||!teardown)return false;
-    desiredZoom=Math.min(1,Math.max(teardownZoomMin(),desiredZoom*Math.exp(deltaY*.0012)));
+    setDesiredZoom(desiredZoom*Math.exp(deltaY*.0012));
+    return true;
+  }
+  function setDesiredZoom(value) {
+    desiredZoom=Math.min(1,Math.max(teardownZoomMin(),value));
     if(reducedMotion.matches)teardownZoom=desiredZoom;
+  }
+  // Focused-board pinch: zoom is the zoom at pinch start divided by the span ratio,
+  // so it follows the current finger span and never accumulates clamped steps.
+  let pinchBaseZoom=1;
+  function startTeardownPinch() { pinchBaseZoom=desiredZoom; }
+  function scaleTeardownPinch(ratio) {
+    if(disposed||!teardown||!(ratio>0)||!Number.isFinite(ratio))return false;
+    setDesiredZoom(pinchBaseZoom*ratio);
     return true;
   }
   pointerControls = createRoomPointerControls(canvas, {
@@ -1909,6 +1971,8 @@ export function createRoomScene(container, { onMachine = () => {}, onDisks = () 
     onWheel: deltaY => zoomTeardown(deltaY),
     onHover:event=>{if(teardown)updateHover(event);},
     canBackgroundTap: () => !disposed && (!!teardown || !!focusedScreen),
+    canOrbit: canOrbitTeardown, onOrbit: orbitTeardown, canPan: canOrbitTeardown, onPan: panTeardown,
+    onPinchStart: startTeardownPinch, onPinchScale: scaleTeardownPinch,
     onBackgroundTap: () => {if(teardown)stepTeardownBack();else onBackgroundTap();},
     keyAt: physicalKeyAt, onKey: (code,down) => {
       const held=onPhysicalKey(code,down);
@@ -1948,12 +2012,24 @@ export function createRoomScene(container, { onMachine = () => {}, onDisks = () 
     if(!teardown){teardownZoom=desiredZoom=1;zoomKey='';}
     else if(reducedMotion.matches)teardownZoom=desiredZoom;
     else{teardownZoom+=(desiredZoom-teardownZoom)*(1-Math.exp(-12*delta));if(Math.abs(desiredZoom-teardownZoom)<1e-4)teardownZoom=desiredZoom;}
+    // The focused board's orbit and pan persist after release and ease like zoom.
+    if(teardown){
+      clampOrbit(orbitDesired);clampPan(panDesired);
+      if(reducedMotion.matches){orbit.copy(orbitDesired);pan.copy(panDesired);}
+      else{
+        const blend=1-Math.exp(-12*delta);
+        orbit.lerp(orbitDesired,blend);pan.lerp(panDesired,blend);
+        if(orbit.distanceToSquared(orbitDesired)<1e-10)orbit.copy(orbitDesired);
+        if(pan.distanceToSquared(panDesired)<1e-10)pan.copy(panDesired);
+      }
+    }else{orbit.set(0,0);orbitDesired.set(0,0);pan.set(0,0);panDesired.set(0,0);}
     // PCB inspection allows a larger, still bounded, look-around than the room.
-    lookOffset.copy(basePosition).sub(target).multiplyScalar(teardownZoom).applyAxisAngle(worldUp,-look.x*(teardown?TEARDOWN_ORBIT_YAW:.04));
+    lookOffset.copy(basePosition).sub(target).multiplyScalar(teardownZoom).applyAxisAngle(worldUp,-(look.x*(teardown?TEARDOWN_ORBIT_YAW:.04)+orbit.x));
     lookRight.crossVectors(worldUp,lookOffset).normalize();
     // Positive pointer Y means look down, matching the horizontal look direction.
-    lookOffset.applyAxisAngle(lookRight,-look.y*(teardown?TEARDOWN_ORBIT_PITCH:.025));
-    camera.position.copy(target).add(lookOffset);camera.lookAt(target);
+    lookOffset.applyAxisAngle(lookRight,-(look.y*(teardown?TEARDOWN_ORBIT_PITCH:.025)+orbit.y));
+    lookTarget.copy(target).add(pan);
+    camera.position.copy(lookTarget).add(lookOffset);camera.lookAt(lookTarget);
     for(const pivot of joystickPivots){
       const alpha=reducedMotion.matches?1:1-Math.exp(-22*delta);
       for(const [axis,key] of [['x','tiltX'],['z','tiltZ']]){const target=pivot.userData[key]||0;pivot.rotation[axis]+=(target-pivot.rotation[axis])*alpha;if(Math.abs(target-pivot.rotation[axis])<1e-5)pivot.rotation[axis]=target;}
@@ -2007,7 +2083,7 @@ export function createRoomScene(container, { onMachine = () => {}, onDisks = () 
     setTeardown,focusTeardown,showTeardownAssembly,selectTeardownView:showTeardownView,selectTeardownChip:selectTeardownPart,
     setPresentationEnabled, setMachine, setOverview, setFrame, setScreenMessage, focusScreen, setKey, releaseKeys, triggerDecoration, setAmbientMotion,
     releasePointerKeys: () => pointerControls?.releaseKeys(),
-    setPhysicalControlsEnabled(value) { physicalControlsEnabled=!!value; if(!physicalControlsEnabled)resetLook(); },
+    setPhysicalControlsEnabled(value) { physicalControlsEnabled=!!value; if(!physicalControlsEnabled)resetGesture(); },
     get stats() { return { machine, overview, focusedScreen, layoutProfile, reducedRendering:reduced, theme:'restoration-loft', decorations:{...decorationState}, ambientMotion, staticBatch, hardwareBatch, geometries: renderer.info.memory.geometries, textures: renderer.info.memory.textures, drawCalls: renderer.info.render.calls }; },
     dispose
   };

@@ -55,6 +55,12 @@ export function editorSurfaceWidth(focused,viewportWidth,viewportHeight,aspect) 
   return Math.round(Math.min(1100,Math.max(320,Math.min(viewportWidth*.88,Math.max(160,viewportHeight-120)*aspect*.88))));
 }
 
+/** Portrait compacts the IDE only while a screen is focused. The unfocused desk uses the full 1100px plane, like landscape. */
+export function laptopSurfaceWidth(focused,readable,viewportWidth,viewportHeight,aspect) {
+  const compactPortrait=!!focused&&viewportWidth<=760&&viewportWidth<viewportHeight*.9;
+  return editorSurfaceWidth((focused==='laptop'&&!readable)||compactPortrait,viewportWidth,viewportHeight,aspect);
+}
+
 export function createRoomSurfaces({scene,releaseKeyboard,isKeyboardCaptured,onMachineFocus=()=>{},onViewChanged=()=>{},onControlKey=()=>false,onControlTap=()=>false,onControlTapCancel=()=>{},onControlAction=()=>{},controlActionPressed=()=>false}) {
   const $=id=>document.getElementById(id), body=document.body;
   const laptop=$('workbenchScreen'),machine=$('screenPanel'),room=document.querySelector('.room');
@@ -520,10 +526,7 @@ export function createRoomSurfaces({scene,releaseKeyboard,isKeyboardCaptured,onM
       const fallbackAspect = name === 'laptop' ? .94 / .56 : frameAspect();
       const suppliedAspect=next?.[name+'Aspect'];
       const aspect=suppliedAspect>0&&Number.isFinite(suppliedAspect)?suppliedAspect:fallbackAspect;
-      // On narrow portrait devices the desk monitor and its focused view use
-      // the same compact layout, projected across the full glass in both.
-      const compactDesk=room.clientWidth<=760&&room.clientWidth<room.clientHeight*.9;
-      const width=name==='laptop'?editorSurfaceWidth((focused==='laptop'&&!readable)||compactDesk,room.clientWidth,room.clientHeight,aspect):800;
+      const width=name==='laptop'?laptopSurfaceWidth(focused,readable,room.clientWidth,room.clientHeight,aspect):800;
       const size=surfaceDimensions(width,aspect);
       surface.classList.toggle('compact-screen',name==='laptop'&&width<720);
       if(surface.style.width!==size.width+'px')surface.style.width=size.width+'px';
