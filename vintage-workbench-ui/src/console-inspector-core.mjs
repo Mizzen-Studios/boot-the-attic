@@ -142,3 +142,88 @@ export function consoleTilePixel(data,index,y,x,gameboy){
  const base=index*16,bit=7-x, lo=data[base+(gameboy?y*2:y)],hi=data[base+(gameboy?y*2+1:y+8)];
  return (lo>>bit&1)|((hi>>bit&1)<<1);
 }
+
+// C64 standard-text logical VIC snapshot (4056 bytes):
+// 0..1 screen base LE16, 2..3 glyph base LE16, 4 background, 5 border,
+// 6..7 zero, 8 screen codes[1000], 1008 color nibbles[1000], 2008 glyphs[2048].
+const c64SnapshotLength=4056, c64Cells=1000, c64CodesAt=8, c64ColorsAt=1008, c64GlyphsAt=2008;
+// Same first sixteen entries as the vendored m6569.h palette, as 0xRRGGBB.
+const c64Palette=[0x000000,0xffffff,0x813338,0x75cec8,0x8e3c97,0x56ac4d,0x2e2c9b,0xedf171,
+ 0x8e5029,0x553800,0xc46c71,0x4a4a4a,0x7b7b7b,0xa9ff9f,0x706deb,0xb2b2b2];
+
+/** @param {unknown} data @returns {boolean} True for an exact, well-formed snapshot. */
+function validC64Text(data){
+ return data instanceof Uint8Array&&data.length===c64SnapshotLength&&data[6]===0&&data[7]===0
+  &&data[4]<16&&data[5]<16;
+}
+
+/**
+ * Describe one text cell of a snapshot.
+ * @param {Uint8Array|null} data Validated 4056-byte snapshot.
+ * @param {number} index Cell index 0..999.
+ * @returns {{screenAddress:number,glyphAddress:number,code:number,color:number,background:number,bank:number}|null}
+ */
+export function c64TextCell(data,index){
+ if(!validC64Text(data)||!Number.isInteger(index)||index<0||index>=c64Cells)return null;
+ const screenAddress=(data[0]|data[1]<<8)+index&65535;
+ const code=data[c64CodesAt+index];
+ return {
+  screenAddress,
+  glyphAddress:((data[2]|data[3]<<8)+code*8)&65535,
+  code,
+  color:data[c64ColorsAt+index]&15,
+  background:data[4]&15,
+  bank:screenAddress>>14,
+ };
+}
+
+/**
+ * Cells whose visible content differs between two comparable snapshots.
+ * A changed base address marks every cell; a missing or invalid previous
+ * sample marks none.
+ * @param {Uint8Array|null} previous
+ * @param {Uint8Array|null} current
+ * @returns {Set<number>} Changed cell indices.
+ */
+export function c64TextChangedCells(previous,current){
+ const changed=new Set();
+ if(!validC64Text(previous)||!validC64Text(current))return changed;
+ const remapped=previous[0]!==current[0]||previous[1]!==current[1]||previous[2]!==current[2]||previous[3]!==current[3];
+ const background=(previous[4]&15)!==(current[4]&15);
+ for(let i=0;i<c64Cells;i++){
+  let diff=remapped||background||previous[c64CodesAt+i]!==current[c64CodesAt+i]
+   ||(previous[c64ColorsAt+i]&15)!==(current[c64ColorsAt+i]&15);
+  if(!diff){
+   const glyph=c64GlyphsAt+current[c64CodesAt+i]*8;
+   for(let row=0;row<8;row++)if(previous[glyph+row]!==current[glyph+row]){diff=true;break;}
+  }
+  if(diff)changed.add(i);
+ }
+ return changed;
+}
+
+/**
+ * Draw the 40x25 text screen at 320x200 RGBA. No border, raster, scroll or sprites.
+ * @param {Uint8Array|null} data Validated 4056-byte snapshot.
+ * @param {Uint8ClampedArray} [rgba] Reused when exactly 320*200*4 bytes long.
+ * @returns {Uint8ClampedArray|null} Pixels, or null for an invalid snapshot.
+ */
+export function drawC64Text(data,rgba){
+ if(!validC64Text(data))return null;
+ const out=rgba instanceof Uint8ClampedArray&&rgba.length===320*200*4?rgba:new Uint8ClampedArray(320*200*4);
+ const background=c64Palette[data[4]&15];
+ for(let cell=0;cell<c64Cells;cell++){
+  const foreground=c64Palette[data[c64ColorsAt+cell]&15];
+  const glyph=c64GlyphsAt+data[c64CodesAt+cell]*8;
+  const left=(cell%40)*8, top=Math.floor(cell/40)*8;
+  for(let row=0;row<8;row++){
+   const bits=data[glyph+row];
+   for(let col=0;col<8;col++){
+    const rgb=bits>>(7-col)&1?foreground:background;
+    const at=((top+row)*320+left+col)*4;
+    out[at]=rgb>>16&255;out[at+1]=rgb>>8&255;out[at+2]=rgb&255;out[at+3]=255;
+   }
+  }
+ }
+ return out;
+}

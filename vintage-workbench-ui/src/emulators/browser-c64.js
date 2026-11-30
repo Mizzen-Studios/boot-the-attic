@@ -29,6 +29,22 @@ function validateWatchData(sample,watch,expectWatches){
      sample.watches.find(item=>item.address===hit.address).value!==hit.value)throw new Error('Invalid C64 watchpoint.');
  }else if(hit!==undefined)throw new Error('Unexpected C64 watchpoint data.');
 }
+// Optional VIC text snapshot: absent (legacy worker), null (supported core, mode unavailable) or 4056 bytes.
+// Layout: 0..1 screenBase LE16, 2..3 glyphBase LE16, 4 background, 5 border, 6..7 zero,
+// 8..1007 screen codes, 1008..2007 colors (<=15), 2008..4055 glyphs.
+const VIC_TEXT_BYTES=4056;
+function validVicText(sample){
+ const text=sample.vicText;
+ if(text===undefined)return true;
+ if(sample.atInstruction!==true)return false;
+ if(text===null)return true;
+ if(!(text instanceof Uint8Array)||text.length!==VIC_TEXT_BYTES)return false;
+ const screen=text[0]|(text[1]<<8),glyph=text[2]|(text[3]<<8);
+ if(screen%1024!==0||glyph%2048!==0||(screen>>>14)!==(glyph>>>14))return false;
+ if(text[4]>15||text[5]>15||text[6]!==0||text[7]!==0)return false;
+ for(let i=1008;i<2008;i++)if(text[i]>15)return false;
+ return true;
+}
 // `ctx` is optional so older callers and mocks keep the original checks.
 // {watch,expectWatches,breakpoints} also checks watch data and that a breakpoint stop sits on a requested address.
 function validateDebug(sample,allowed,address,ctx){
@@ -36,6 +52,7 @@ function validateDebug(sample,allowed,address,ctx){
     sample.address!==address||!['a','x','y','sp','flags'].every(key=>byte(sample[key]))||
     !Array.isArray(sample.bytes)||sample.bytes.length!==16||!sample.bytes.every(byte)||
     !Array.isArray(sample.opcode)||sample.opcode.length!==Math.min(3,65536-sample.pc)||!sample.opcode.every(byte)||
+    !validVicText(sample)||
     (sample.canStepOut!==undefined&&typeof sample.canStepOut!=='boolean')||
     (sample.callDepth!==undefined&&(!Number.isInteger(sample.callDepth)||sample.callDepth<0||sample.callDepth>MAX_CALL_DEPTH)))
   throw new Error('Invalid C64 debugger response.');

@@ -1,5 +1,5 @@
 import {SPECTRUM_SCREEN_START,SPECTRUM_SCREEN_BYTES,spectrumBitmapOffset,spectrumAttributeOffset,drawSpectrumScreen,spectrumChangedCells} from './emulators/spectrum-format.mjs';
-import {consoleHex,consoleDisassemble,consoleByteDeltas,consoleTileDeltas,consoleTilePixel} from './console-inspector-core.mjs';
+import {consoleHex,c64TextCell,c64TextChangedCells,drawC64Text,consoleDisassemble,consoleByteDeltas,consoleTileDeltas,consoleTilePixel} from './console-inspector-core.mjs';
 
 const memoryWindows={
  nes:[0,0x7f0,'CPU internal RAM'],gameboy:[0xc000,0xdff0,'WRAM'],spectrum:[0x4000,0xfff0,'CPU RAM'],
@@ -12,6 +12,9 @@ const words=(data,limit)=>Array.isArray(data)||ArrayBuffer.isView(data)?Array.fr
 const bitmaps=['#142235','#456184','#9cbaca','#eef6df'];
 const markerColours={change:'#fab85a',selected:'#96dfff'};
 const pageTiles=128;
+const C64_TEXT_BYTES=4056;
+const screenGeometry=id=>id==='c64'?{cols:40,rows:25,width:320,height:200,label:'C64 text screen, 40 by 25 cells'}:
+ {cols:32,rows:24,width:256,height:192,label:null};
 /** Show actual paused CPU/PPU snapshots, never assembled output or host memory. */
 export function bindConsoleInspector({document:doc,context}){
  const $=id=>doc.getElementById(id),box=$('ideOutputInspectorBody'),address=$('inspectorAddress'),note=$('inspectorStatus');
@@ -21,6 +24,8 @@ export function bindConsoleInspector({document:doc,context}){
  const views=['Memory','Code','Tiles','Screen'];let selected='Memory',session=null,machine=null,seen=null,tiles=[],tileChanges=new Set(),tile=0;
  let ramPages=new Map(),memory=[],memoryChanges=new Set(),rows=[],finishedAt=null,sample=null,memoryBase=null,wasPaused=false;
  let screen=null,screenFlash=false,screenCell=0,screenChanges=new Set(),screenAddressCell=null;
+ let c64TextNull=false,c64Reveal=false;
+ const spectrumCanvasLabel=screenCanvas.getAttribute?.('aria-label')??null;
  function content(node,value){if(node.textContent!==value)node.textContent=value;}
  function visible(){return !box.hidden&&!$('ideOutput').hidden;}
  function changeView(view){
@@ -28,13 +33,27 @@ export function bindConsoleInspector({document:doc,context}){
   for(const v of views){$('inspector'+v).hidden=v!==view;$('inspector'+v+'Btn').setAttribute('aria-pressed',String(v===view));}
   render();
  }
+ function initScreenControls(id){
+  const geo=screenGeometry(id);
+  screenCanvas.width=geo.width;screenCanvas.height=geo.height;
+  const label=geo.label??spectrumCanvasLabel;
+  if(label!==null)screenCanvas.setAttribute?.('aria-label',label);
+  screenCol.min=screenRow.min='0';screenCol.max=String(geo.cols-1);screenRow.max=String(geo.rows-1);
+  screenCol.value=screenRow.value='0';
+  screenCol.disabled=screenRow.disabled=screenAddress.disabled=true;
+  screenCanvas.hidden=true;
+  screenAddress.replaceChildren();
+  screenFollow.checked=true;
+ }
  function reset(id,engine){
   machine=id;session=engine;seen=null;tiles=[];tileChanges=new Set();tile=0;sample=null;rows=[];finishedAt=null;memoryBase=null;wasPaused=false;
   ramPages=new Map();memory=[];memoryChanges=new Set();
   screen=null;screenFlash=false;screenCell=0;screenChanges=new Set();screenAddressCell=null;
+  c64TextNull=false;c64Reveal=false;
+  initScreenControls(id);
   address.value=consoleHex(memoryWindows[id]?.[0]??0,4);
   address.setCustomValidity?.('');
-  if((!tilesFor(id)&&selected==='Tiles')||(id!=='spectrum'&&selected==='Screen'))changeView('Memory');
+  if((!tilesFor(id)&&selected==='Tiles')||(id!=='spectrum'&&id!=='c64'&&selected==='Screen'))changeView('Memory');
  }
  function table(root,head,values){
   const table=doc.createElement('table'),thead=doc.createElement('thead'),header=doc.createElement('tr'),body=doc.createElement('tbody');
@@ -73,6 +92,19 @@ export function bindConsoleInspector({document:doc,context}){
    screen=nextScreen;screenFlash=current.screenFlash===true;
    if(screenFollow.checked&&changes.size)screenCell=changes.values().next().value;
   }
+  if(machine==='c64'){
+   const text=current.vicText;
+   if(text instanceof Uint8Array&&text.length===C64_TEXT_BYTES){
+    const changes=screen?c64TextChangedCells(screen,text):new Set();
+    if(changes.size||!['paused','inspect'].includes(current.reason)||!screen)screenChanges=changes;
+    screen=text;c64TextNull=false;
+    if(screenFollow.checked&&changes.size)screenCell=changes.values().next().value;
+   }else{
+    screen=null;screenChanges=new Set();screenCell=0;screenAddressCell=null;
+    c64TextNull=text===null;
+    if(c64TextNull)c64Reveal=true;
+   }
+  }
   const next=words(current.patternBytes,machine==='nes'?8192:6144);
   if(tilesFor(machine)&&next.length===(machine==='nes'?8192:6144)){
    const changes=consoleTileDeltas(tiles,next);
@@ -108,12 +140,30 @@ export function bindConsoleInspector({document:doc,context}){
   }
  }
  function renderScreen(){
-  const col=screenCell%32,row=screenCell>>5;
+  const geo=screenGeometry(machine),c64=machine==='c64';
+  if(screenCanvas.width!==geo.width)screenCanvas.width=geo.width;
+  if(screenCanvas.height!==geo.height)screenCanvas.height=geo.height;
+  const label=geo.label??spectrumCanvasLabel;
+  if(label!==null)screenCanvas.setAttribute?.('aria-label',label);
+  screenCol.min=screenRow.min='0';screenCol.max=String(geo.cols-1);screenRow.max=String(geo.rows-1);
+  const col=screenCell%geo.cols,row=Math.floor(screenCell/geo.cols);
   if(doc.activeElement!==screenCol)screenCol.value=String(col);
   if(doc.activeElement!==screenRow)screenRow.value=String(row);
-  screenCol.disabled=screenRow.disabled=screenAddress.disabled=!screen;
+  screenCol.disabled=screenRow.disabled=!screen;
+  screenAddress.disabled=!screen||c64;
   screenCanvas.hidden=!screen;
-  if(!screen){content($('inspectorScreenHint'),'Pause the Spectrum to capture its screen memory.');return;}
+  if(!screen){
+   if(screenAddressCell!==null){screenAddress.replaceChildren();screenAddressCell=null;}
+   content($('inspectorScreenHint'),c64?(c64TextNull?'Standard VIC-II text mode only.':
+    'This C64 sample has no aligned screen capture.'):'Pause the Spectrum to capture its screen memory.');
+   return;
+  }
+  if(c64){
+   const cell=c64TextCell(screen,screenCell);
+   content($('inspectorScreenHint'),'Logical VIC-II memory, not raster or sprites'+(cell?' · bank '+cell.bank+' · screen $'+consoleHex(cell.screenAddress,4)+
+    ' · glyph $'+consoleHex(cell.glyphAddress,4)+' · colour '+cell.color:'')+' · '+screenChanges.size+' changed cells · Amber: changed. Blue: selected.');
+   if(screenAddressCell!==null){screenAddress.replaceChildren();screenAddressCell=null;}
+  }else{
   content($('inspectorScreenHint'),screenChanges.size+' changed cells · Amber: changed. Blue: selected.');
   if(screenAddressCell!==screenCell){
    const option=(offset,label)=>{
@@ -125,11 +175,13 @@ export function bindConsoleInspector({document:doc,context}){
    screenAddress.value=attribute.value;
    screenAddressCell=screenCell;
   }
+  }
   const g=screenCanvas.getContext?.('2d');if(!g?.createImageData||!g.putImageData)return;
-  const image=g.createImageData(256,192);
-  drawSpectrumScreen(screen,screenFlash,image.data);g.putImageData(image,0,0);
+  const image=g.createImageData(geo.width,geo.height);
+  if(c64)drawC64Text(screen,image.data);else drawSpectrumScreen(screen,screenFlash,image.data);
+  g.putImageData(image,0,0);
   for(const cell of screenChanges){
-   g.strokeStyle=markerColours.change;g.lineWidth=1;g.strokeRect((cell%32)*8+.5,(cell>>5)*8+.5,7,7);
+   g.strokeStyle=markerColours.change;g.lineWidth=1;g.strokeRect((cell%geo.cols)*8+.5,Math.floor(cell/geo.cols)*8+.5,7,7);
   }
   g.strokeStyle=markerColours.selected;g.lineWidth=1;
   g.strokeRect(col*8+.5,row*8+.5,7,7);
@@ -142,7 +194,6 @@ export function bindConsoleInspector({document:doc,context}){
   $('ideEditorDebugInspector').setAttribute('aria-expanded',String(visible()));
   if(!visible())return;
   const config=memoryWindows[id];
-  $('inspectorScreenBtn').hidden=id!=='spectrum';
   $('inspectorTilesBtn').hidden=id==='spectrum';
   $('inspectorTilesBtn').disabled=!tilesFor(id);
   $('inspectorTilesBtn').title=tilesFor(id)?'Read live pattern memory':'This runtime has no tile inspector';
@@ -153,6 +204,11 @@ export function bindConsoleInspector({document:doc,context}){
   if(state==='paused'&&current&&seen!==current){
    capture(current);renderKey='';
   }
+  $('inspectorScreenBtn').hidden=!(id==='spectrum'||(id==='c64'&&(screen||c64Reveal)));
+  if(id==='c64'&&selected==='Screen'&&$('inspectorScreenBtn').hidden){changeView('Memory');return;}
+  const addressWrap=screenAddress.closest?.('label')||screenAddress.parentElement;
+  if(addressWrap)addressWrap.hidden=id==='c64';
+  $('inspectorScreenRead').hidden=id==='c64';
   $('inspectorScreenRead').disabled=$('inspectorRead').disabled||!screen||id!=='spectrum';
   if(state==='paused'&&finishedAt!==(source??null)){finishedAt=source??null;renderKey='';}
   if(state!=='paused'&&wasPaused)renderKey='';
@@ -198,19 +254,20 @@ export function bindConsoleInspector({document:doc,context}){
   follow.checked=false;tile=value;renderKey='';render();
  }
  function pickScreen(col,row){
-  if(!screen||!Number.isInteger(col)||!Number.isInteger(row)||col<0||col>=32||row<0||row>=24)return;
-  screenFollow.checked=false;screenCell=row*32+col;screenCol.value=String(col);screenRow.value=String(row);render();
+  const geo=screenGeometry(machine);
+  if(!screen||!Number.isInteger(col)||!Number.isInteger(row)||col<0||col>=geo.cols||row<0||row>=geo.rows)return;
+  screenFollow.checked=false;screenCell=row*geo.cols+col;screenCol.value=String(col);screenRow.value=String(row);render();
  }
  for(const control of [screenCol,screenRow])control.addEventListener('change',()=>{
   if(!screenCol.value||!screenRow.value)return;
   pickScreen(Number(screenCol.value),Number(screenRow.value));
  });
  screenCanvas.addEventListener('click',event=>{
-  const bounds=screenCanvas.getBoundingClientRect();
-  if(bounds.width>0&&bounds.height>0)pickScreen(Math.floor((event.clientX-bounds.left)/bounds.width*32),Math.floor((event.clientY-bounds.top)/bounds.height*24));
+  const bounds=screenCanvas.getBoundingClientRect(),geo=screenGeometry(machine);
+  if(bounds.width>0&&bounds.height>0)pickScreen(Math.floor((event.clientX-bounds.left)/bounds.width*geo.cols),Math.floor((event.clientY-bounds.top)/bounds.height*geo.rows));
  });
  $('inspectorScreenRead').addEventListener('click',()=>{
-  if($('inspectorScreenRead').disabled||!screenAddress.value)return;
+  if(machine!=='spectrum'||$('inspectorScreenRead').disabled||!screenAddress.value)return;
   const chosen=screenAddress.value;changeView('Memory');address.value=chosen;address.focus();read();
  });
  for(const view of views)$('inspector'+view+'Btn').addEventListener('click',()=>changeView(view));

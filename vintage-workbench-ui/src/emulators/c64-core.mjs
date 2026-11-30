@@ -42,6 +42,22 @@ export async function createC64Core(program, {readAsset = fetchAsset, inputMode 
   }));
   if (!firmware && !bootScreen.includes('READY.')) throw new Error('Replacement C64 firmware did not reach READY.');
   let frames = 0, disposed = false, initialDebug=null;
+  // [screenBase LE16, glyphBase LE16, bg/border nibbles (2 bytes), 2 zero reserved,
+  // 1000 screen codes, 1000 color nibbles, 2048 glyph bytes]
+  const VIC_TEXT_RECORD_LENGTH=4056;
+  /**
+   * Adds read-only VIC-II logical text memory to a stopped debug sample.
+   * Samples that are not at an instruction, or cores without the export, are returned as is.
+   * @param {object} sample Debug sample from the clock.
+   * @returns {object} The sample, or a copy with vicText: null (standard text off) or a standalone Uint8Array.
+   */
+  const withVicText=sample=>{
+    if(!sample||sample.atInstruction!==true||typeof e.debug_vic_text_snapshot!=='function')return sample;
+    const pointer=e.debug_vic_text_snapshot();
+    if(pointer===0)return {...sample,vicText:null};
+    if(!Number.isInteger(pointer)||pointer<0||pointer+VIC_TEXT_RECORD_LENGTH>e.memory.buffer.byteLength)throw new Error('Invalid C64 VIC text snapshot pointer.');
+    return {...sample,vicText:new Uint8Array(e.memory.buffer,pointer,VIC_TEXT_RECORD_LENGTH).slice()};
+  };
   const clock=debug?createC64DebugClock(e):null;
   if (restored) {
     if (restored.payload.length !== e.state_size()) throw new Error('C64 state layout does not match this core.');
@@ -62,7 +78,7 @@ export async function createC64Core(program, {readAsset = fetchAsset, inputMode 
       for(let n=0;n<25&&!initialDebug;n++){
         const result=clock.frame([0x080d],0x80);
         if(result.ended)clock.afterFrame();
-        initialDebug=result.sample;
+        initialDebug=withVicText(result.sample);
       }
       if(!initialDebug)throw new Error('C64 debugger could not reach the compiled entry point.');
     }else if (launch!=='load') e.exec_us(100000);
@@ -124,7 +140,7 @@ export async function createC64Core(program, {readAsset = fetchAsset, inputMode 
     capturePlayState(address=0x80){
       requirePlay();
       releaseKeys();
-      const probe=clock.command('inspect',address); // validates address
+      const probe=withVicText(clock.command('inspect',address)); // validates address
       const clockState=clock.capture();
       const audioPrefix=capturePrefix();
       const [pointer,size]=statePayloadRange();
@@ -148,7 +164,7 @@ export async function createC64Core(program, {readAsset = fetchAsset, inputMode 
       if(!e.load_state(saved.version,size)){slot=null;throw new Error('C64 core rejected the play state.');}
       try{clock.restore(saved.clockState);}catch(error){slot=null;throw error;}
       pendingPrefix=saved.audioPrefix.slice();
-      const debug=clock.command('inspect',address);
+      const debug=withVicText(clock.command('inspect',address));
       return {frames:clock.frames,debug,rgba:new Uint8ClampedArray(saved.rgba)};
     },
     async saveState() {
@@ -174,7 +190,7 @@ export async function createC64Core(program, {readAsset = fetchAsset, inputMode 
       for (let i = 0; i < count; i++) {
         if(clock){
           const result=clock.frame(breakpoints,address,watches,watchChanges);
-          if(result.sample)hit=result.sample;
+          if(result.sample)hit=withVicText(result.sample);
           pointer=e.screen();
           if(!result.ended)break;
         }else{pointer=e.frame();frames++;}
@@ -210,7 +226,7 @@ export async function createC64Core(program, {readAsset = fetchAsset, inputMode 
     debugCommand(mode,address,breakpoints=[],watches=[],watchChanges=false){
       alive();if(!clock)throw new Error('C64 debug core is not enabled.');
       const before=clock.frames;
-      const debug=clock.command(mode,address,breakpoints,watches,watchChanges);
+      const debug=withVicText(clock.command(mode,address,breakpoints,watches,watchChanges));
       // A crossed frame makes the clock discard its partial PCM, so the prefix is stale too.
       if(clock.frames!==before)pendingPrefix=new Float32Array(0);
       return {frames:clock.frames,debug};

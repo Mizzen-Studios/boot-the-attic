@@ -186,4 +186,4 @@
  #workbenchScreen .ide-inspector-grid :is([data-delta=true],[aria-current=step]){outline:1px solid Highlight;outline-offset:-1px}
 }
 
-#workbenchScreen #inspectorScreenCanvas{display:block;width:min(100%,512px);height:auto;image-rendering:pixelated;aspect-ratio:4/3;cursor:crosshair}
+#workbenchScreen #inspectorScreenCanvas{display:block;width:min(100%,512px);height:auto;image-rendering:pixelated;aspect-ratio:auto;cursor:crosshair}

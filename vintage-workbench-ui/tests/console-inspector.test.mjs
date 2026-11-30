@@ -1,6 +1,42 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import {consoleDisassemble,consoleByteDeltas,consoleTileDeltas,consoleTilePixel} from '../src/console-inspector-core.mjs';
+import {consoleDisassemble,consoleByteDeltas,consoleTileDeltas,consoleTilePixel,c64TextCell,c64TextChangedCells,drawC64Text} from '../src/console-inspector-core.mjs';
+const c64Fixture=()=>{
+ const data=new Uint8Array(4056);
+ data.set([0x00,0x60,0x00,0x78,6,0,0,0]);
+ data[8]=0x2A;data[1008]=13;
+ data[2008+0x2A*8]=0xA5;
+ return data;
+};
+test('C64 text cell resolves screen, glyph address, colors and glyph bits',()=>{
+ const data=c64Fixture();
+ const cell=c64TextCell(data,0);
+ assert.equal(cell.screenAddress,0x6000);
+ assert.equal(cell.glyphAddress,0x7950);
+ assert.equal(cell.code,0x2A);
+ assert.equal(cell.color,13);
+ assert.equal(cell.background,6);
+ assert.equal(c64TextCell(data,-1),null);
+ assert.equal(c64TextCell(data,1000),null);
+ const pixels=drawC64Text(data);
+ assert.equal(pixels.length,320*200*4);
+ assert.deepEqual([...pixels.slice(0,4)],[169,255,159,255]);
+ assert.deepEqual([...pixels.slice(4,8)],[46,44,155,255]);
+});
+test('C64 text change tracking follows code, color and the glyphs in use',()=>{
+ const previous=c64Fixture();
+ assert.equal(c64TextChangedCells(null,previous).size,0);
+ assert.equal(c64TextChangedCells(previous,previous.slice()).size,0);
+ const code=previous.slice();code[8+5]=0x41;
+ assert.deepEqual([...c64TextChangedCells(previous,code)],[5]);
+ const color=previous.slice();color[1008+7]=2;
+ assert.deepEqual([...c64TextChangedCells(previous,color)],[7]);
+ const shared=previous.slice();shared[8+3]=0x2A;
+ const used=shared.slice();used[2008+0x2A*8+3]^=0xFF;
+ assert.deepEqual([...c64TextChangedCells(shared,used)].sort((a,b)=>a-b),[0,3]);
+ const unrelated=previous.slice();unrelated[2008+0x30*8]=0xFF;
+ assert.equal(c64TextChangedCells(previous,unrelated).size,0);
+});
 test('live 6502 window shows exact bytes, branch target and the unknown instruction boundary',()=>{
  const rows=consoleDisassemble('nes',0x8000,[0xa9,0x45,0x8d,0x00,0x20,0xd0,0xf9,0x12,0xea]);
  assert.deepEqual(rows.map(x=>x.text),['LDA #$45','STA $2000','BNE $8000','.DB $12 · undecoded']);

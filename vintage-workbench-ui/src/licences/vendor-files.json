@@ -952,8 +952,8 @@
     },
     {
       "path": "vendor/chips/C64-DEBUG-BUILD.md",
-      "bytes": 1656,
-      "sha256": "e28bae2bd6208b9dd1c350113ffa7b71aa3e9a35c8f72b09ea4f35e595dfe13c"
+      "bytes": 3137,
+      "sha256": "7c625601920bc8480dc12e0fa921c06ff763248dbe8855d7133f42b01022de81"
     },
     {
       "path": "vendor/chips/LICENSE",
@@ -967,8 +967,8 @@
     },
     {
       "path": "vendor/chips/c64-debug.wasm",
-      "bytes": 93482,
-      "sha256": "5b5611dac95ae80a6907f4b17249cd1f5602fcf9a1038e1ca93e9644ce0bb891"
+      "bytes": 93925,
+      "sha256": "680044b3b75c3d11a5f27586dfe0964964a677cbe3f16e5afd5fa88009aed350"
     },
     {
       "path": "vendor/chips/c64.wasm",

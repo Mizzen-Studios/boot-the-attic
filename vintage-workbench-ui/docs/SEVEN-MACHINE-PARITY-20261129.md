@@ -929,3 +929,29 @@ Results below were supplied by the people who ran them and are recorded as repor
 - No instruction bytes, source mapping or bank-qualified breakpoints for banked sessions.
 - No credit claim.
 - No deploy or release is made or implied.
+
+### 5.29 Follow-up verification: C64 VIC screen and character inspector view
+
+Results below were supplied by the people who ran them and are recorded as reported. This edit did not rerun them. The earlier statements that the C64 has no visual view and only a backing-RAM memory window (§1c, gap 9, gap 10 and §5.4 to §5.28) are kept as written. §5.29 supersedes them only for the VIC view described below.
+
+**Browser verification (reported).** Same-origin local Chrome, flat room, at desktop 1440 px and at 390 px touch emulation. The actual debug binary was served through a local test substitution.
+- The selected VIC view showed a relocated screen at `$6000` and glyph data at `$7950`.
+- Bitmap mode hid the canvas, and standard mode restored it.
+- The view has no link to the CPU backing RAM view.
+- The editor source was unchanged.
+- No page errors and no outside requests were observed.
+
+**Native checks (reported).**
+- The native side returned color 13, char code 42 and glyph row 165.
+- The actual chargen ROM view and the CIA-selected bank were verified.
+- Repeated snapshots changed no serialized state, PC or audio count.
+
+**Core behaviour (reported).**
+- The core copies the view into pause, Save and Restore, and Inspect.
+- On an old binary the field is absent.
+- In an unsupported mode the field is an explicit null.
+
+**Limits.**
+- The view excludes VICE, sprites and raster.
+- The 390 px run is viewport and touch emulation, not a physical phone. No physical device claim.
+- No release or deployment is made or implied.
