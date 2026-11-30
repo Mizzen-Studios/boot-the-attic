@@ -12,7 +12,7 @@ test('IBM diskette adapter shows real fitted bodies, both edges and inert routin
  const box=(w,h,d,x,y,z,m,g)=>mesh(new THREE.BoxGeometry(w,h,d),m,x,y,z,g);
  const cylinder=(r,h,x,y,z,m,g)=>mesh(new THREE.CylinderGeometry(r,r,h,12),m,x,y,z,g);
  const {parts,plate}=buildIbmFdc({parent,mat,mesh,box,cylinder,batch(){},floor:.02});
- assert.equal(parts.size,3);assert.equal(plate.material.map,null);
+ assert.equal(parts.size,64);assert.ok(parts.has('fdc-internal')&&parts.has('fdc-external'));assert.equal(plate.material.map,null);
  assert.equal(plate.geometry.parameters.shapes.holes.length,2);
  assert.equal(parts.get('fdc-internal').body.userData.contactCount,34);
  assert.equal(parts.get('fdc-external').body.userData.contactCount,37);

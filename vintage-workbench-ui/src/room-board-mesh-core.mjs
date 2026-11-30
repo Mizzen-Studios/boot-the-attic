@@ -160,7 +160,7 @@ export function buildBoardMesh({key,width,depth,regions,parent,mesh,box,cylinder
  if(key==='atari-ram')addAtariRamOpticalCopper({plate,width,depth,boardTop,parent,mesh,mat});
  if(key==='atari-cpu')addAtariCpuOptical({plate,width,depth,boardTop,parent,mesh,box,cylinder,mat,batch,deps,teardownChips:result});
  if(key==='c64'){
-  addC64ReplicaScene({width,depth,boardTop,parent,materials});
+  addC64ReplicaScene({width,depth,boardTop,parent,materials,teardownChip:result});
   addC64PackageSockets({width,depth,boardTop,parent,box,mat,batch});
   addC64ConnectorPanel({width,depth,boardTop,parent,mesh,box,cylinder,mat,teardownChip:result});
   const enclosure=new THREE.Group();enclosure.name='c64-rear-connector-and-rf';parent.add(enclosure);
