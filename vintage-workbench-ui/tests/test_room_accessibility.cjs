@@ -56,7 +56,20 @@ const tap=rules.find(m=>m[1].trim()==='.immersive-room #viewport,.immersive-room
 check(tap&&/-webkit-tap-highlight-color:transparent/.test(tap[2]),'Blue tap wash is removed only from the room canvas and its viewport');
 const gesture=rules.find(m=>m[1].trim()==='.immersive-room #viewport>canvas');
 check(gesture&&/touch-action:pinch-zoom/.test(gesture[2]),'Canvas allows browser pinch zoom while native controls retain scrolling');
-check(!rules.some(m=>/touch-action:none/.test(m[2])),'No global touch-action:none disables page zoom or native control scrolling');
+// Scene pinch needs touch-action:none on the canvas, but only while a teardown is active.
+// This is the single sanctioned exception. Any other touch-action:none (a different or
+// grouped selector, extra declarations, !important, or an unscoped canvas) still fails.
+const teardownPinchSelector='body.immersive-room.teardown-active #viewport>canvas';
+const noneRules=rules.filter(m=>/touch-action\s*:\s*none/i.test(m[2]));
+const teardownPinch=noneRules.filter(m=>m[1].trim()===teardownPinchSelector);
+const otherNone=noneRules.filter(m=>m[1].trim()!==teardownPinchSelector);
+check(teardownPinch.length===1&&teardownPinch[0][2].trim().replace(/;$/,'')==='touch-action:none','Teardown scene pinch is exactly one canvas-only touch-action:none rule scoped to body.teardown-active');
+check(otherNone.length===0,'No other touch-action:none disables page zoom or native control scrolling: '+otherNone.map(m=>m[1].trim()).join(' | '));
+check(rules.filter(m=>m[1].trim()===teardownPinchSelector).length===1,'Teardown pinch selector is declared once, with no competing touch-action override');
+check(/\bteardown-active\b/.test(read('room-teardown-ui.mjs'))&&/classList\.toggle\('teardown-active',!!next\)/.test(read('room-teardown-ui.mjs')),'The teardown UI toggles the same body class that scopes the scene pinch rule');
+check(rules.filter(m=>m[1].trim()==='.immersive-room #viewport>canvas'&&/touch-action:pinch-zoom/.test(m[2])).length===1,'Ordinary room canvas keeps its default touch-action:pinch-zoom outside teardown');
+const viewportMeta=html.match(/<meta\b[^>]*name="viewport"[^>]*>/)?.[0]||'';
+check(viewportMeta&&!/user-scalable\s*=\s*(no|0)/i.test(viewportMeta)&&!/maximum-scale\s*=\s*1(\.0+)?\b/i.test(viewportMeta),'Viewport meta does not disable browser page zoom');
 check(html.includes('Atari 800 uses the genuine Atari800 7.2.1 core (GPL-2.0-or-later)'),'Build details describe the implemented seventh native lane');
 check(!html.includes('Atari 800 remains a planned, display-only preview.'),'Build details cannot regress to the retired Atari preview label');
 const gameboyTools=html.match(/<button\b[^>]*id="gameboyTools"[^>]*>/)?.[0];
