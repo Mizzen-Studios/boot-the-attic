@@ -802,3 +802,26 @@ Build facts below were supplied by the people who ran them and are recorded as r
 - Scope is observed near `E8`/`C3` frames in the source-built COM. This is not full x86 or general DOS coverage, and Step Over and Step Out for DOS media, far calls and interrupts remain unsupported.
 - The 390 px runs are viewport and touch emulation. No physical phone claim.
 - No deployment, public release, preview or video is made or implied.
+
+### 5.25 Follow-up verification: Atari 800 XEX debugger same-run memory Save/Restore (cold replay)
+
+Results below were supplied by the people who ran them and are recorded as reported. This edit did not rerun them. The earlier statements that Atari 800 has no debugger save (§5.21 limits) and that debug sessions are not covered (§5.9), are kept as written. §5.25 supersedes them only for the Atari 800 XEX source debugger, for the scope below. See `src/vendor/atari800/DEBUG-BUILD.md`, which also carries the currently shipped debugger hashes measured on the private candidate: WASM `b03cf1886c86148fd1bbebe788de3a910cd83c07d2c725250f050f19d03e669c` and JS `ff4a66b58da1b7bc043cc79bf0d4a1fb13ac83dd2dadeef99adb5a3fb7e1d245`.
+
+**Scope.**
+- One memory slot per run, for the same editor-built XEX run only.
+- Requires at least one painted frame.
+- Replay is bounded to 1800 emulated frames (about 30 seconds of running emulation, not a wall-clock pause) and 100 million instructions at most.
+- Not portable and not persistent. No disk and no BASIC.
+- No direct native snapshot, and no saved call or watch proof.
+- The currently configured watches and breakpoints are preserved.
+- Restore is a transactional cold replay against the exact ordinal. It must match all six registers and the 64 KiB RAM. Video comes from the last painted frame. A failure leaves the old worker in place.
+
+**Reported results.**
+- A verified 3-frame held Right with keyboard input queued while paused. The original and the restored run gave identical RGBA and PCM for the remainder and for the next frame.
+- A callback from the old Worker was ignored, for both a stale frame and an error.
+- Real room Save and Restore, twice each, at desktop 1440 px and 390 px touch emulation. The source line went 8 to 9, and the source was unchanged.
+
+**Limits.**
+- The 390 px runs are viewport and touch emulation, not a physical phone. No physical device claim.
+- Coverage is not exhaustive.
+- No push, deploy, release or video is made or implied.

@@ -19,7 +19,7 @@ export function createBrowserAtari800Adapter({onFrame = () => {}, onStatus = () 
   let status = {state: 'idle', frames: 0, width: WIDTH, height: HEIGHT, muted: true, inputMode: 'joystick'};
   let generation = 0, resource = null, raf = null, timer = null, lastTime = null, debt = 0;
   let audioIntent = 0, frameId = 0, pendingFrame = null, pendingStart = null;
-  let debugAction=null, stepBudget=0, watches=[];
+  let debugAction=null, stepBudget=0, watches=[], breakpoints=[];
   const STEPPING=['step','over','out'], ADVANCED_REASONS=['over','return','untracked','limit'], ADVANCED_FRAMES=32;
   let diskId = 0, pendingDisk = null, recoveryDisk = null;
   /** @type {{id:number, resolve:(value:boolean)=>void, timer:ReturnType<typeof setTimeout>}|null} */
@@ -50,7 +50,8 @@ export function createBrowserAtari800Adapter({onFrame = () => {}, onStatus = () 
   const safe = (callback, value) => { try { callback(value); } catch { /* Consumer exceptions cannot leak workers. */ } };
   const update = (state, error) => {
     status = {...status, state};
-    if (status.playStateSupported !== undefined) status.playStateBusy = status.playStateSupported === true && state === 'paused' && !!(pendingPlay || pendingFrame);
+    // A paused source-debug session always holds its suspended frame, so only a checkpoint operation is "busy" there.
+    if (status.playStateSupported !== undefined) status.playStateBusy = status.playStateSupported === true && state === 'paused' && !!(pendingPlay || (!status.debugSupported && pendingFrame));
     if (error) status.error = String(error.message || error); else delete status.error;
     safe(onStatus, {...status});
   };
@@ -67,10 +68,16 @@ export function createBrowserAtari800Adapter({onFrame = () => {}, onStatus = () 
       clearTimer(pending.timer); pending.resolve(completed);
     }
   };
+  const discardWorker = worker => {
+    worker.onmessage = worker.onerror = worker.onmessageerror = null;
+    try { worker.terminate(); } catch { /* Already gone. */ }
+  };
   const settlePlay = (error, value) => {
     const pending = pendingPlay; pendingPlay = null;
     if (!pending) return;
     clearTimer(pending.timer);
+    // An unadopted checkpoint candidate never outlives its operation.
+    if (pending.stage) { discardWorker(pending.stage.worker); pending.stage = null; }
     retiredPlayIds.add(pending.id);
     if (retiredPlayIds.size > 128) retiredPlayIds.delete(retiredPlayIds.values().next().value);
     if (error) pending.reject(error); else pending.resolve(value);
@@ -97,7 +104,7 @@ export function createBrowserAtari800Adapter({onFrame = () => {}, onStatus = () 
   const cleanup = () => {
     settlePlay(cancelled()); playSlot = null; retiredPlayIds.clear();
     delete status.playStateSupported; delete status.playStateBusy;
-    debugAction=null;stepBudget=0;watches=[];delete status.debugWatchesSupported;delete status.debugAdvancedSupported;status.debugSupported=false;status.debugBusy=false;status.debug=null;
+    debugAction=null;stepBudget=0;watches=[];breakpoints=[];delete status.debugWatchesSupported;delete status.debugAdvancedSupported;status.debugSupported=false;status.debugBusy=false;status.debug=null;
     audioIntent++; status.muted = true;
     settleDisk(cancelled()); retiredDiskIds.clear();
     settleReset(false);
@@ -144,13 +151,14 @@ export function createBrowserAtari800Adapter({onFrame = () => {}, onStatus = () 
       resource.worker.postMessage({type: 'frame', id: pendingFrame.id, count});
     } catch (error) { if (token === generation) fail(error); }
   }
-  async function start({program, filename, inputMode = 'joystick', diskWritable = false, basicEnabled = false, debug = false} = {}) {
+  async function start({program, filename, inputMode = 'joystick', diskWritable = false, basicEnabled = false, debug = false, checkpoint = true} = {}) {
     const token = ++generation;
     cleanup(); recoveryDisk = null; settleStart(); status.disk = null; status.frames = 0; update('loading');
     // A consumer may synchronously Stop or start another XEX from onStatus.
     if (token !== generation || status.state !== 'loading') return;
     try {
       if (!['joystick', 'keyboard'].includes(inputMode)) throw new TypeError('Atari800 input mode must be joystick or keyboard.');
+      if (typeof checkpoint !== 'boolean') throw new TypeError('Atari800 checkpoint option must be a boolean.');
       if (typeof diskWritable !== 'boolean' || typeof basicEnabled !== 'boolean') throw new TypeError('Atari800 disk/BASIC options must be booleans.');
       status.inputMode = inputMode;
       const format = filename?.split('.').at(-1).toLowerCase();
@@ -163,12 +171,17 @@ export function createBrowserAtari800Adapter({onFrame = () => {}, onStatus = () 
       if (!context) throw new Error('Canvas2D is unavailable.');
       const image = context.createImageData(WIDTH, HEIGHT);
       const worker = debug ? debugWorkerFactory() : workerFactory();
-      resource = {worker, canvas, context, image, xex: format === 'xex' && !!bytes && !debug, paintedFrames: -1, playToken: 0};
+      // A private copy of the XEX lets a checkpoint candidate boot the same program (the original bytes are transferred).
+      const useCheckpoint = debug && checkpoint;
+      resource = {worker, canvas, context, image, xex: format === 'xex' && !!bytes && !debug, paintedFrames: -1, playToken: 0,
+        program: useCheckpoint ? bytes.slice() : null, filename, run: {}, rebind: null};
       const ready = new Promise((resolve, reject) => { pendingStart = {resolve, reject}; });
       // Observe synchronous postMessage failures as well as asynchronous startup.
       ready.catch(() => {});
-      worker.onmessage = event => {
-        if (token !== generation || !resource) return;
+      // Handlers are bound per Worker so a swapped-out Worker's late events are ignored (generation AND identity).
+      const bind = target => {
+      target.onmessage = event => {
+        if (token !== generation || !resource || resource.worker !== target) return;
         try {
           const message = event.data;
           if (message?.type === 'diskSnapshot' || message?.type === 'diskMounted' || message?.type === 'diskError') {
@@ -257,6 +270,7 @@ export function createBrowserAtari800Adapter({onFrame = () => {}, onStatus = () 
             if (token === generation && resource === current && status.state === 'paused') update('paused');
             return;
           }
+          if (debug && (message?.type === 'probeCapture' || message?.type === 'probeRefused')) { finishCapture(message); return; }
           if (message?.type === 'error') {
             if (validDiskSnapshot(message.disk)) {
               recoveryDisk = {bytes: new Uint8Array(message.disk.bytes), writable: message.disk.writable};
@@ -274,6 +288,9 @@ export function createBrowserAtari800Adapter({onFrame = () => {}, onStatus = () 
             if(message.debugAdvancedSupported!==undefined&&typeof message.debugAdvancedSupported!=='boolean')throw new Error('Invalid Atari800 debug advanced support flag.');
             // Source-debug sessions only; normal play and legacy workers never advertise advanced stepping.
             if(debug&&message.debugAdvancedSupported!==undefined)status.debugAdvancedSupported=message.debugAdvancedSupported;
+            if(message.checkpointProbeSupported!==undefined&&typeof message.checkpointProbeSupported!=='boolean')throw new Error('Invalid Atari800 checkpoint support flag.');
+            // Eligibility is advertised only for a source-debug session whose Worker confirmed the checkpoint feature.
+            if(useCheckpoint&&message.checkpointProbeSupported===true&&resource.program)status.playStateSupported=true;
             cancelWatchdog(); if(!debug)settleStart(); update('running');
             if (token !== generation || status.state !== 'running') return;
             safe(onOutput, `${filename || (bytes ? 'Native XEX' : 'Replacement BASIC')}: running locally in Atari800 7.2.1 (GPL-2.0-or-later), with Altirra replacement OS/BASIC. POKEY audio muted. Browser and general-game compatibility acceptance remains unverified.`);
@@ -324,14 +341,16 @@ export function createBrowserAtari800Adapter({onFrame = () => {}, onStatus = () 
           } else throw new Error('Invalid Atari800 worker response.');
         } catch (error) { if (token === generation) fail(error); }
       };
-      worker.onerror = event => {
-        if (token !== generation) return;
+      target.onerror = event => {
+        if (token !== generation || resource?.worker !== target) return;
         event.preventDefault?.();
         fail(new Error(event.message || 'The local Atari800 worker could not be loaded.'));
       };
-      worker.onmessageerror = () => { if (token === generation) fail(new Error('The Atari800 worker returned unreadable data.')); };
+      target.onmessageerror = () => { if (token === generation && resource?.worker === target) fail(new Error('The Atari800 worker returned unreadable data.')); };
+      };
+      resource.rebind = bind; bind(worker);
       armWatchdog(token, 10000, 'Atari800 startup timed out; check that the local runtime files are available.');
-      worker.postMessage({type: 'load', program: bytes, filename, inputMode, diskWritable, basicEnabled}, bytes ? [bytes.buffer] : []);
+      worker.postMessage({type: 'load', program: bytes, filename, inputMode, diskWritable, basicEnabled, ...(useCheckpoint ? {checkpointProbe: true} : {})}, bytes ? [bytes.buffer] : []);
       await ready;
     } catch (error) {
       if (token === generation && status.state !== 'error') fail(error);
@@ -428,8 +447,210 @@ export function createBrowserAtari800Adapter({onFrame = () => {}, onStatus = () 
     bytes(value.instruction,1,3)&&value.atInstruction===true&&
     ['entry','pause','step','breakpoint','watch','inspect',...(status.debugAdvancedSupported===true?ADVANCED_REASONS:[])].includes(value.reason)&&
     (value.canStepOut===undefined||(status.debugAdvancedSupported===true&&typeof value.canStepOut==='boolean'))&&validWatch(value);
+  // ---- Private source-debug checkpoint (cold replay) ---------------------------------------------------------
+  // Memory only, one opaque latest handle per logical run, no disk/portable form. The original paused Worker and
+  // its picture stay active until a fresh candidate Worker has replayed, been adopt-acknowledged and produced the
+  // expected ordinary paused samples. Only then is Worker ownership swapped. Any refusal, timeout, Stop or
+  // replacement discards the candidate and leaves the original paused and untouched.
+  const REGS = ['pc', 'a', 'x', 'y', 'sp', 'flags'], MODES = ['joystick', 'keyboard'];
+  const CP_MAX_FRAMES = 1800, CP_MAX_KEYS = 32;
+  const CP_MS = {ready: 10000, replay: 30000, adopt: 5000, settings: 5000};
+  const sameRegs = (a, b) => REGS.every(key => a[key] === b[key]);
+  const sameList = (a, b) => a.length === b.length && a.every((value, index) => value === b[index]);
+  const regsOk = value => plain(value) && word(value.pc) && ['a', 'x', 'y', 'sp', 'flags'].every(key => word(value[key], 255));
+  const codeState = s => ({pc: s.pc, a: s.a, x: s.x, y: s.y, sp: s.sp, flags: s.flags, address: s.address, memory: [...s.memory],
+    instruction: [...s.instruction], fetchBytes: Array.isArray(s.fetchBytes) ? [...s.fetchBytes] : null, atInstruction: true});
+  const sameCode = (a, b) => sameRegs(a, b) && a.address === b.address && sameList(a.memory, b.memory) &&
+    sameList(a.instruction, b.instruction) && (a.fetchBytes === null || b.fetchBytes === null ? a.fetchBytes === b.fetchBytes : sameList(a.fetchBytes, b.fetchBytes));
+  const cleanTranscript = t => {
+    if (!plain(t) || t.version !== 1 || !MODES.includes(t.initialMode) || !Array.isArray(t.batches) || t.batches.length < 1 || t.batches.length > CP_MAX_FRAMES) return null;
+    let frames = 0; const batches = [];
+    for (const b of t.batches) {
+      if (!plain(b) || !Number.isSafeInteger(b.count) || b.count < 1 || (frames += b.count) > CP_MAX_FRAMES || typeof b.apply !== 'boolean' ||
+          !MODES.includes(b.mode) || !Array.isArray(b.keys) || b.keys.length > CP_MAX_KEYS || new Set(b.keys).size !== b.keys.length ||
+          !b.keys.every(key => typeof key === 'string' && Object.hasOwn(ATARI800_MACHINE_KEYS, key))) return null;
+      batches.push({count: b.count, apply: b.apply, mode: b.mode, keys: [...b.keys]});
+    }
+    return t.frames === frames ? {version: 1, initialMode: t.initialMode, frames, batches} : null;
+  };
+  // The mode the Worker actually holds after replaying the transcript: the last applied batch mode, else the initial one.
+  const appliedMode = t => t.batches.reduce((mode, b) => b.apply ? b.mode : mode, t.initialMode);
+  // An ordinary paused sample: no watch hit/status and no Step Out proof. list is the watch list the Worker holds.
+  const ordinary = (s, reasons, list) => {
+    if (!(plain(s) && word(s.pc) && word(s.address, 0xfff0) && ['a', 'x', 'y', 'sp', 'flags'].every(key => word(s[key], 255)) &&
+        bytes(s.memory, 16, 16) && bytes(s.instruction, 1, 3) && (s.fetchBytes === null || bytes(s.fetchBytes, 0, 24)) &&
+        s.atInstruction === true && reasons.includes(s.reason) && s.watchHit === undefined && s.watchStatus === undefined &&
+        s.canStepOut === undefined)) return false;
+    if (status.debugWatchesSupported !== true) return s.watchValues === undefined;
+    return Array.isArray(s.watchValues) && s.watchValues.length === list.length &&
+      s.watchValues.every((entry, index) => plain(entry) && entry.address === list[index] && word(entry.value, 255));
+  };
+  const opLive = op => pendingPlay === op && generation === op.token && resource === op.owner && resource.worker === op.worker;
+  function endOp(op, text) {
+    if (pendingPlay !== op) return;
+    const {token, owner, worker} = op;
+    settlePlay(new Error(text));
+    if (generation === token && resource === owner && owner.worker === worker && status.state === 'paused') update('paused');
+  }
+  function armOp(op, ms) {
+    clearTimer(op.timer);
+    op.timer = setTimer(() => {
+      if (!opLive(op)) return;
+      endOp(op, op.kind === 'capture' ? 'Atari800 checkpoint capture timed out.' :
+        `Atari800 checkpoint restore timed out during ${op.stage?.phase || 'start'}; the original session was kept.`);
+    }, ms);
+  }
+  // Reply from the ORIGINAL Worker to probeCapture. Inconsistent data refuses the capture; the old slot is kept.
+  function finishCapture(message) {
+    const id = message.id, op = pendingPlay, current = resource;
+    if (Number.isSafeInteger(id) && retiredPlayIds.has(id)) return;
+    if (!op || !op.probe || op.kind !== 'capture' || op.id !== id || op.owner !== current || op.worker !== current.worker || status.state !== 'paused')
+      throw new Error('Unexpected Atari800 checkpoint response.');
+    if (message.type === 'probeRefused') {
+      if (message.op !== 'capture') throw new Error('Unexpected Atari800 checkpoint refusal.');
+      const reason = String(message.reason ?? 'refused').slice(0, 60);
+      if (reason === 'transcript-capped') invalidatePlay();
+      endOp(op, `Atari800 checkpoint capture refused: ${reason}.`); return;
+    }
+    const sample = status.debug, pending = pendingFrame, transcript = cleanTranscript(message.transcript);
+    const good = message.ok === true && message.version === 1 && Number.isSafeInteger(message.target) && message.target >= 1 &&
+      message.ordinal === message.target && regsOk(message.registers) && message.ram instanceof ArrayBuffer && message.ram.byteLength === 65536 &&
+      !!transcript && !!sample && !!pending && !pending.discard && pending.id === op.pendingId && status.frames === op.frames &&
+      current.paintedFrames === status.frames && !status.debugBusy && sameRegs(message.registers, sample) &&
+      transcript.frames === status.frames + pending.count && transcript.batches.at(-1).count === pending.count;
+    if (!good) { endOp(op, 'Atari800 checkpoint capture returned an inconsistent state; nothing was saved.'); return; }
+    const record = {generation: op.token, run: current.run, serial: ++current.playToken, frames: status.frames, painted: current.paintedFrames,
+      pending: {id: pending.id, count: pending.count}, rgba: new Uint8ClampedArray(current.image.data), sample: codeState(sample),
+      target: message.target, registers: {...message.registers}, ram: new Uint8Array(message.ram), transcript,
+      // The displayed requested mode can differ from the last transcript-applied mode; remember both.
+      inputMode: MODES.includes(status.inputMode) ? status.inputMode : appliedMode(transcript)};
+    const handle = Object.freeze(Object.create(null));
+    playHandles.set(handle, record); playSlot = record;
+    settlePlay(null, handle); update('paused');
+  }
+  function stageAbort(op, stage, text) {
+    if (op.stage !== stage || !opLive(op)) return;
+    endOp(op, `Atari800 checkpoint restore failed (${text}); the original paused session was kept.`);
+  }
+  function stageRestore(op) {
+    const {record, owner} = op;
+    const worker = debugWorkerFactory();
+    const stage = op.stage = {worker, phase: 'ready', adoptId: 0, expect: 0, inputMode: null};
+    worker.onmessage = event => stageMessage(op, stage, event.data);
+    worker.onerror = event => { event?.preventDefault?.(); stageAbort(op, stage, 'candidate worker failed'); };
+    worker.onmessageerror = () => stageAbort(op, stage, 'candidate worker returned unreadable data');
+    const program = new Uint8Array(owner.program);
+    worker.postMessage({type: 'load', program, filename: owner.filename, inputMode: record.transcript.initialMode, diskWritable: false,
+      basicEnabled: false, checkpointProbe: true}, [program.buffer]);
+  }
+  function stageMessage(op, stage, message) {
+    // Stale candidate or original events (other generation, other Worker, finished operation) are ignored.
+    if (op.stage !== stage || !opLive(op)) return;
+    const {record} = op, refuse = text => { throw new Error(text); };
+    try {
+      if (message?.type === 'error') refuse('candidate worker error');
+      if (message?.type === 'probeRefused') refuse(`candidate refused ${String(message.op).slice(0, 20)}: ${String(message.reason).slice(0, 60)}`);
+      if (stage.phase === 'ready') {
+        if (message?.type !== 'ready' || message.checkpointProbeSupported !== true || (message.disk !== undefined && message.disk !== null) ||
+            (message.debugWatchesSupported === true) !== (status.debugWatchesSupported === true) ||
+            (message.debugAdvancedSupported === true) !== (status.debugAdvancedSupported === true)) refuse('candidate capabilities differ');
+        stage.phase = 'replay'; armOp(op, CP_MS.replay);
+        stage.worker.postMessage({type: 'probeReplay', id: op.id, target: record.target, transcript: record.transcript});
+      } else if (stage.phase === 'replay') {
+        const m = message;
+        if (m?.type !== 'probeReplay' || m.id !== op.id || m.ok !== true || m.candidate !== true || m.target !== record.target ||
+            m.ordinal !== record.target || m.state !== 3 || m.reason !== 5 || m.finalBatch !== true ||
+            m.batchCount !== record.transcript.batches.length || m.batchIndex !== m.batchCount - 1 || !regsOk(m.registers) ||
+            !sameRegs(m.registers, record.registers) || !(m.ram instanceof ArrayBuffer) || m.ram.byteLength !== 65536 ||
+            !sameList(new Uint8Array(m.ram), record.ram)) refuse('replay did not reproduce the saved state');
+        stage.phase = 'adopt'; stage.adoptId = ++playId; armOp(op, CP_MS.adopt);
+        stage.worker.postMessage({type: 'probeAdopt', id: stage.adoptId, expectedRegisters: {...record.registers},
+          expectedRam: record.ram.slice().buffer, expectedTarget: record.target, frameId: record.pending.id});
+      } else if (stage.phase === 'adopt') {
+        const m = message;
+        if (m?.type !== 'probeAdopt' || m.id !== stage.adoptId || m.ok !== true || m.adopted !== true || m.target !== record.target ||
+            m.state !== 3 || m.frameId !== record.pending.id || m.frames !== record.transcript.frames ||
+            m.batchCount !== record.transcript.batches.length || m.inputMode !== appliedMode(record.transcript)) refuse('adoption was not acknowledged');
+        stage.inputMode = m.inputMode; stage.phase = 'sample';
+      } else if (stage.phase === 'sample') {
+        // The candidate's own ordinary pause sample, before any current setting is applied to it.
+        if (message?.type !== 'debug' || !ordinary(message.debug, ['pause'], []) || !sameRegs(message.debug, record.registers)) refuse('candidate pause sample is not ordinary');
+        // Current breakpoints/watches are applied explicitly; a final inspect at the saved view address proves the code state.
+        const w = stage.worker;
+        stage.expect = (watches.length ? 1 : 0) + 1; stage.phase = 'settings'; armOp(op, CP_MS.settings);
+        w.postMessage({type: 'debugBreakpoints', addresses: [...breakpoints]});
+        // The original released held keys on pause; the candidate's adopted held set must match.
+        w.postMessage({type: 'release'});
+        // Restore the displayed requested mode while still paused; this is a worker message only and leaves any in-flight native input alone.
+        if (record.inputMode !== stage.inputMode) w.postMessage({type: 'inputMode', inputMode: record.inputMode});
+        if (watches.length) w.postMessage({type: 'debugWatches', addresses: [...watches]});
+        w.postMessage({type: 'debugCommand', mode: 'inspect', address: record.sample.address});
+      } else if (stage.phase === 'settings') {
+        if (message?.type !== 'debug' || !ordinary(message.debug, watches.length ? ['inspect'] : ['pause', 'inspect'], watches) || !sameRegs(message.debug, record.registers)) refuse('candidate settings were not acknowledged');
+        if (--stage.expect > 0) return;
+        if (!sameCode(codeState(message.debug), record.sample)) refuse('candidate code state differs from the saved state');
+        commitRestore(op, stage, message.debug);
+      } else refuse('unexpected candidate message');
+    } catch (error) { stageAbort(op, stage, String(error.message || error).slice(0, 200)); }
+  }
+  // Synchronous swap. Nothing here awaits; consumer callbacks run last and never touch newer state afterwards.
+  function commitRestore(op, stage, finalSample) {
+    const {record, owner: current, token} = op, old = current.worker, next = stage.worker;
+    const backup = new Uint8ClampedArray(current.image.data);
+    try {
+      current.image.data.set(record.rgba);
+      current.context.putImageData(current.image, 0, 0);
+    } catch (error) {
+      try { current.image.data.set(backup); current.context.putImageData(current.image, 0, 0); } catch { /* Best effort. */ }
+      stageAbort(op, stage, 'saved picture could not be painted'); return;
+    }
+    op.stage = null;
+    next.onmessage = next.onerror = next.onmessageerror = null;
+    current.worker = next; current.rebind(next);
+    discardWorker(old);
+    current.audio?.silence(); held.clear(); audioIntent++;
+    current.paintedFrames = record.painted; status.frames = record.frames;
+    status.inputMode = record.inputMode;
+    pendingFrame = {id: record.pending.id, count: record.pending.count, audioIntent, discard: false};
+    status.debug = {...codeState(record.sample), reason: 'pause',
+      ...(status.debugWatchesSupported === true ? {watchValues: finalSample.watchValues.map(({address, value}) => ({address, value}))} : {})};
+    status.debugBusy = false; debugAction = null; stepBudget = 0;
+    if (raf !== null) cancelFrame(raf);
+    raf = null; lastTime = null; debt = 0; cancelWatchdog();
+    settlePlay(null, true);
+    safe(onFrame, current.canvas);
+    if (token === generation && resource === current && current.worker === next && status.state === 'paused') update('paused');
+  }
+  function startCheckpoint(kind, handle) {
+    const current = resource, token = generation;
+    if (!current || !status.debugSupported || status.playStateSupported !== true || status.state !== 'paused' || !current.program || !current.rebind)
+      return Promise.reject(new Error('Atari800 checkpoints need a paused source-debug session that supports them.'));
+    if (status.debugBusy || pendingPlay || pendingFrame === null || pendingFrame.discard || !status.debug || pendingDisk || pendingReset)
+      return Promise.reject(new Error('Atari800 is busy; wait for the pending debugger operation to finish.'));
+    let record = null;
+    if (kind === 'capture') {
+      if (!(status.frames > 0) || current.paintedFrames !== status.frames)
+        return Promise.reject(new Error('Atari800 has not displayed its current frame yet; resume briefly and pause again.'));
+    } else {
+      record = handle && typeof handle === 'object' ? playHandles.get(handle) : undefined;
+      if (!record || record !== playSlot || record.generation !== token || record.run !== current.run)
+        return Promise.reject(new Error('Atari800 checkpoint handle is not valid for this session.'));
+    }
+    return new Promise((resolve, reject) => {
+      const op = {id: ++playId, kind, probe: true, token, frames: status.frames, pendingId: pendingFrame.id, record, owner: current,
+        worker: current.worker, stage: null, resolve, reject, timer: null};
+      pendingPlay = op;
+      armOp(op, kind === 'capture' ? PLAY_TIMEOUT_MS : CP_MS.ready);
+      try {
+        if (kind === 'capture') current.worker.postMessage({type: 'probeCapture', id: op.id});
+        else stageRestore(op);
+      } catch (error) { endOp(op, `Atari800 checkpoint ${kind} could not start: ${String(error.message || error).slice(0, 100)}`); return; }
+      // onStatus may synchronously Stop or restart; the operation then already settled.
+      if (opLive(op)) update('paused');
+    });
+  }
   function debugCommand(mode,address=status.debug?.address??0x4000){
-    if(!resource||!status.debugSupported||status.debugBusy||!word(address))return false;
+    if(!resource||!status.debugSupported||status.debugBusy||pendingPlay||!word(address))return false;
     const paused=status.state==='paused';
     const advanced=mode==='over'||mode==='out';
     if(advanced&&(status.debugAdvancedSupported!==true||!paused||(mode==='out'&&status.debug?.canStepOut!==true)))return false;
@@ -451,13 +672,13 @@ export function createBrowserAtari800Adapter({onFrame = () => {}, onStatus = () 
   return {
     start, stop, dispose: stop,debugCommand,
     setDebugBreakpoints(addresses){
-      if(!resource||!status.debugSupported||!Array.isArray(addresses)||addresses.length>32||!addresses.every(value=>word(value)))return false;
-      try{resource.worker.postMessage({type:'debugBreakpoints',addresses});return true;}
+      if(!resource||!status.debugSupported||!Array.isArray(addresses)||addresses.length>32||!addresses.every(value=>word(value))||pendingPlay)return false;
+      try{resource.worker.postMessage({type:'debugBreakpoints',addresses});breakpoints=[...new Set(addresses)];return true;}
       catch(error){fail(error);return false;}
     },
     /** Replace the debugger watch list (max 8 distinct addresses in 2000-BFFF; [] clears). Paused only. */
     setDebugWatches(addresses){
-      if(!resource||!status.debugSupported||status.debugWatchesSupported!==true||status.state!=='paused'||status.debugBusy||
+      if(!resource||!status.debugSupported||status.debugWatchesSupported!==true||status.state!=='paused'||status.debugBusy||pendingPlay||
         !Array.isArray(addresses)||addresses.length>8||!addresses.every(watchOk)||new Set(addresses).size!==addresses.length)return false;
       const list=[...addresses];
       // Pending is recorded before posting. The open frame stays suspended; only a matching paused sample settles it.
@@ -525,16 +746,16 @@ export function createBrowserAtari800Adapter({onFrame = () => {}, onStatus = () 
         status.inputMode = inputMode; update(status.state); return true;
       } catch (error) { fail(error); return false; }
     },
-    capturePlayState() { return startPlay('capture'); },
-    restorePlayState(handle) { return startPlay('restore', handle); },
+    capturePlayState() { return status.debugSupported ? startCheckpoint('capture') : startPlay('capture'); },
+    restorePlayState(handle) { return status.debugSupported ? startCheckpoint('restore', handle) : startPlay('restore', handle); },
     get status() { return {...status, ...(status.disk ? {disk: {...status.disk}} : {})}; },
     releaseKeys() { try { release(); } catch (error) { fail(error); } },
     pause(paused = true) {
       if (typeof paused !== 'boolean') throw new TypeError('Atari800 pause expects a boolean.');
       if (!resource || !['running', 'paused'].includes(status.state)) return;
-      if(status.debugSupported){debugCommand(paused?'pause':'resume');return;}
       // A snapshot request owns the paused machine until the worker answers.
       if (pendingPlay) return;
+      if(status.debugSupported){debugCommand(paused?'pause':'resume');return;}
       try {
         if (paused) {
           release();

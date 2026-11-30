@@ -107,8 +107,171 @@ function setAdvancedBudget(budget){
     throw new Error('Invalid Atari800 step budget.');
   new DataView(module.HEAPU8.buffer).setUint32(advanced.pointer+32,budget,true);
 }
+// Opt-in private cold-replay probe (load.checkpointProbe===true). Same-run local
+// only: nothing is serialized or sent to an API. Native status is 4 LE u32 words
+// [version=1,ordinal,target,state], read from the heap at a cached pointer. No
+// export is called while a frame is suspended; arm/enable run only before frames.
+// RPC (all replies carry the request id):
+//  load{...,checkpointProbe:true} -> ready{...,checkpointProbeSupported:true}
+//  probeCapture{id} (stopped, original) -> probeCapture{id,ok:true,version:1,target,
+//    ordinal,state,reason,registers{pc,a,x,y,sp,flags},ram:ArrayBuffer(65536),
+//    transcript{version:1,initialMode,frames,batches:[{count,apply,mode,keys}]}}
+//  probeReplay{id,target,transcript} (fresh worker, no frames yet) -> probeReplay{id,
+//    ok:true,candidate:true,target,ordinal,state:3,reason:5,registers,ram} only on
+//    reason 5/state 3/ordinal===target; the frame stays suspended.
+//  probeAdopt{id,expectedRegisters,expectedRam,expectedTarget,frameId} (candidate pause
+//    only) -> probeAdopt{id,ok:true,adopted:true,...test fields} then an ordinary
+//    'pause' debug sample. All six registers and the exact 64KiB are compared here, and
+//    the marker must be in the FINAL transcript batch. Worker history/applied input are
+//    restored from the validated transcript (held input is not reapplied). The worker
+//    stays paused; on the next resume the pending batch finishes and the original
+//    'frame' message is published under frameId (with probeAdoptedFrame:true).
+//  Any refusal -> probeRefused{id,op,reason}; the worker is not failed and a refused
+//    adopt leaves the candidate paused and unchanged.
+const PROBE_VERSION=1, PROBE_STATUS_BYTES=16, PROBE_MAX_FRAMES=1800, PROBE_MAX_KEYS=32;
+const PROBE_STATE_PREFETCH=3, PROBE_REASON_PREFETCH=5;
+let probe=null;
+function probeStatus(){
+  if(!probe||!safePointer(probe.status,PROBE_STATUS_BYTES))return null;
+  const view=new DataView(module.HEAPU8.buffer),word=index=>view.getUint32(probe.status+index*4,true);
+  if(word(0)!==PROBE_VERSION)return null;
+  return {ordinal:word(1),target:word(2),state:word(3)};
+}
+function probeRefuse(id,op,reason){self.postMessage({type:'probeRefused',id,op,reason});}
+function probeRegisters(registers){
+  const {pc,a,x,y,sp,flags}=registers;
+  return {pc,a,x,y,sp,flags};
+}
+function probeLogBatch(count,applied){
+  if(probe.overflow)return;
+  if(!Number.isInteger(count)||count<1||probe.frames+count>PROBE_MAX_FRAMES||
+    probe.batches.length>=PROBE_MAX_FRAMES){probe.overflow=true;return;}
+  probe.frames+=count;
+  probe.batches.push({count,apply:applied,mode:probe.applied.mode,keys:[...probe.applied.keys]});
+}
+function probeTranscriptValid(t){
+  if(!t||t.version!==PROBE_VERSION||!['joystick','keyboard'].includes(t.initialMode)||!Array.isArray(t.batches)||
+    t.batches.length<1||t.batches.length>PROBE_MAX_FRAMES)return false;
+  let frames=0;
+  for(const b of t.batches){
+    if(!b||!Number.isInteger(b.count)||b.count<1||(frames+=b.count)>PROBE_MAX_FRAMES||typeof b.apply!=='boolean'||
+      !['joystick','keyboard'].includes(b.mode)||!Array.isArray(b.keys)||b.keys.length>PROBE_MAX_KEYS||
+      new Set(b.keys).size!==b.keys.length||!b.keys.every(code=>Object.hasOwn(ATARI800_MACHINE_KEYS,code)))return false;
+  }
+  return true;
+}
+function probeCapture(msg){
+  if(!probe||probe.replay)return probeRefuse(msg?.id,'capture','unavailable');
+  if(!stop||!inFrame)return probeRefuse(msg.id,'capture','not-stopped');
+  if(probe.overflow)return probeRefuse(msg.id,'capture','transcript-capped');
+  const status=probeStatus();
+  if(!status||!probe.batches.length||!Number.isInteger(status.ordinal)||status.ordinal<1)return probeRefuse(msg.id,'capture','bad-status');
+  const ram=module.HEAPU8.slice(pointers.ram,pointers.ram+65536).buffer;
+  const transcript={version:PROBE_VERSION,initialMode:probe.initialMode,frames:probe.frames,
+    batches:probe.batches.map(b=>({...b,keys:[...b.keys]}))};
+  self.postMessage({type:'probeCapture',id:msg.id,ok:true,version:PROBE_VERSION,target:status.ordinal,
+    ordinal:status.ordinal,state:status.state,reason:stop.reason,registers:probeRegisters(stop.registers),
+    ram,transcript},[ram]);
+}
+// Stop handler used only while replaying. Anything but the exact armed prefetch
+// stop is resumed; a wrong reason/state/ordinal at reason 5 is a refusal.
+function probeReplayStop(registers){
+  const replay=probe.replay;
+  if(replay.settled||registers.reason!==PROBE_REASON_PREFETCH)return Promise.resolve(0);
+  const status=probeStatus();
+  if(!status||status.state!==PROBE_STATE_PREFETCH||status.ordinal!==replay.target){
+    replay.settled=true;probeRefuse(replay.id,'replay','native-mismatch');
+    return Promise.resolve(0);
+  }
+  replay.settled=true;
+  return new Promise(resolve=>{
+    const finalBatch=replay.index===replay.transcript.batches.length-1;
+    stop={registers,reason:'prefetch',resolve,canStepOut:undefined,candidate:true,finalBatch};
+    const ram=module.HEAPU8.slice(pointers.ram,pointers.ram+65536).buffer;
+    self.postMessage({type:'probeReplay',id:replay.id,ok:true,candidate:true,target:replay.target,
+      ordinal:status.ordinal,state:status.state,reason:PROBE_REASON_PREFETCH,
+      registers:probeRegisters(registers),ram,
+      batchIndex:replay.index,batchCount:replay.transcript.batches.length,finalBatch},[ram]);
+  });
+}
+function probeAdopt(msg){
+  const refuse=reason=>probeRefuse(msg?.id,'adopt',reason),replay=probe?.replay;
+  if(!replay||!replay.settled||replay.adopted||!stop||stop.candidate!==true||!inFrame)return refuse('not-candidate');
+  if(!stop.finalBatch)return refuse('not-final-batch');
+  const frameId=msg.frameId;
+  if(frameId===undefined||frameId===null)return refuse('invalid-request');
+  const expected=msg.expectedRegisters,ramInput=msg.expectedRam;
+  if(!expected||typeof expected!=='object'||!Number.isInteger(msg.expectedTarget)||
+    !(ramInput instanceof ArrayBuffer||ArrayBuffer.isView(ramInput))||ramInput.byteLength!==65536)return refuse('invalid-request');
+  const status=probeStatus();
+  if(!status||status.state!==PROBE_STATE_PREFETCH||status.ordinal!==replay.target||msg.expectedTarget!==replay.target)
+    return refuse('target-mismatch');
+  for(const key of ['pc','a','x','y','sp','flags']){
+    if(!Number.isInteger(expected[key])||expected[key]!==stop.registers[key])return refuse('register-mismatch');
+  }
+  const want=ramInput instanceof ArrayBuffer?new Uint8Array(ramInput):
+    new Uint8Array(ramInput.buffer,ramInput.byteOffset,ramInput.byteLength);
+  const have=module.HEAPU8.subarray(pointers.ram,pointers.ram+65536);
+  for(let i=0;i<65536;i++)if(want[i]!==have[i])return refuse('ram-mismatch');
+  // Accepted. Replay already applied the transcript input to the core, so only
+  // worker bookkeeping is restored; nothing is re-sent to the core.
+  const batches=replay.transcript.batches,last=batches[batches.length-1];
+  let frames=0;for(const b of batches)frames+=b.count;
+  probe.batches=batches.map(b=>({count:b.count,apply:b.apply,mode:b.mode,keys:[...b.keys]}));
+  probe.frames=frames;probe.overflow=false;
+  probe.applied={mode:last.mode,keys:[...last.keys]};
+  inputMode=last.mode;held.clear();for(const code of last.keys)held.add(code);dirty=false;
+  replay.adopted=true;replay.frameId=frameId;probe.replay=null;
+  // Drop stale evidence so the pause carries no watch/step proof.
+  advancedPending=null;
+  const adv=advanced?advancedStatus():null;
+  if(adv)advancedSeen=adv.sequence;
+  const ws=watch?watchState():null;
+  if(ws)watchSeen=ws.sequence;
+  watchHit=null;
+  stop.reason='pause';stop.candidate=false;stop.noProof=true;stop.canStepOut=undefined;
+  control();
+  self.postMessage({type:'probeAdopt',id:msg.id,ok:true,adopted:true,target:replay.target,
+    ordinal:status.ordinal,state:status.state,frameId,frames,batchCount:batches.length,
+    inputMode,held:[...held],applied:{mode:probe.applied.mode,keys:[...probe.applied.keys]}});
+  sample();
+}
+async function probeReplay(msg){
+  if(!probe||probe.replay||probe.batches.length||probe.overflow||inFrame||stop||held.size||dirty)
+    return probeRefuse(msg?.id,'replay','unavailable');
+  const {transcript,target}=msg,status=probeStatus();
+  if(!Number.isInteger(target)||target<1||target>0xffffffff||!probeTranscriptValid(transcript)||
+    transcript.initialMode!==probe.initialMode)return probeRefuse(msg.id,'replay','invalid-request');
+  if(!status||status.ordinal!==0||status.state===PROBE_STATE_PREFETCH)return probeRefuse(msg.id,'replay','not-fresh');
+  const replay=probe.replay={id:msg.id,target,settled:false,adopted:false,index:-1,
+    transcript:{batches:transcript.batches.map(b=>({count:b.count,apply:b.apply,mode:b.mode,keys:[...b.keys]}))}};
+  entering=false;control();
+  if(module._a8_debug_cold_arm(target)!==1){
+    replay.settled=true;return probeRefuse(msg.id,'replay','arm-refused');
+  }
+  const batches=replay.transcript.batches;
+  for(let i=0;i<batches.length;i++){
+    const batch=batches[i];
+    if(replay.settled)return;
+    replay.index=i;
+    if(batch.apply){
+      core.setInputMode(batch.mode);
+      for(const code of batch.keys)core.key(code,true);
+    }
+    inFrame=true;
+    const result=await core.debugFrame(batch.count);
+    inFrame=false;
+    if(replay.adopted){
+      // Only the final batch can be adopted: publish its original frame result.
+      self.postMessage({type:'frame',id:replay.frameId,...result,probeAdoptedFrame:true},
+        [result.rgba.buffer,result.audio.buffer]);
+      return;
+    }
+  }
+  if(!replay.settled){replay.settled=true;probeRefuse(msg.id,'replay','target-not-reached');}
+}
 function control(){
-  const {count,points}=pointers, next=entering?[0x2000]:breakpoints;
+  const {count,points}=pointers, next=probe?.replay?[]:entering?[0x2000]:breakpoints;
   const view=new DataView(module.HEAPU8.buffer);
   for(let i=0;i<next.length;i++)view.setUint16(points+i*2,next[i],true);
   view.setUint32(count,next.length,true);
@@ -126,29 +289,42 @@ function sample(){
     if(watchHit)debug.watchHit={...watchHit};
     else{
       const state=watchState();
-      if(state&&state.applied===watchGeneration&&state.status===2)debug.watchStatus=state.status;
+      if(!stop.noProof&&state&&state.applied===watchGeneration&&state.status===2)debug.watchStatus=state.status;
     }
   }
   self.postMessage({type:'debug',debug});
 }
 function flushInput(){
-  if(!dirty)return;
+  if(!dirty)return false;
   core.setInputMode(inputMode);
   for(const code of held)core.key(code,true);
   dirty=false;
+  if(probe)probe.applied={mode:inputMode,keys:[...held]};
+  return true;
 }
 async function dispatch(msg) {
   if(msg?.type==='load'){
     if(opening||core)throw new Error('Duplicate Atari800 debugger startup.');
     opening=true;inputMode=msg.inputMode;
+    const wantProbe=msg.checkpointProbe===true;
     core=await createAtari800Machine(msg.program,{filename:msg.filename,inputMode,debug:true,
-      async moduleFactory(options){module=await createDebugModule(options);return module;}});
+      async moduleFactory(options){
+        module=await createDebugModule(options);
+        if(wantProbe){
+          // Counting is enabled before any frame can run.
+          if(typeof module._a8_debug_cold_enable!=='function'||typeof module._a8_debug_cold_status!=='function'||
+            typeof module._a8_debug_cold_arm!=='function')throw new Error('Atari800 cold-replay probe is unsupported.');
+          module._a8_debug_cold_enable();
+        }
+        return module;
+      }});
     pointers={points:module._a8_debug_points(),count:module._a8_debug_count(),
       request:module._a8_debug_request(),ram:module._a8_ram()};
     for(const [key,length]of Object.entries({points:64,count:4,request:4,ram:65536})){
       if(!Number.isInteger(pointers[key])||pointers[key]<=0||pointers[key]+length>module.HEAPU8.byteLength)throw new Error('Invalid Atari800 debugger memory range.');
     }
-    module.atticDebugStopped=registers=>new Promise(resolve=>{
+    module.atticDebugStopped=registers=>probe?.replay?probeReplayStop(registers):
+      registers.reason===PROBE_REASON_PREFETCH?Promise.resolve(0):new Promise(resolve=>{
       let reason=entering?'entry':registers.reason===4&&watch?'watch':instructionReasons[registers.reason];
       // Capability is read at every stop; the outcome is fixed for this stop
       // so Inspect resamples keep it.
@@ -165,15 +341,29 @@ async function dispatch(msg) {
     advanced=probeAdvanced();
     const initial=advanced?advancedStatus():null;
     if(initial)advancedSeen=initial.sequence;else advanced=null;
+    if(wantProbe){
+      const status=module._a8_debug_cold_status();
+      const overlaps=(start,length)=>status<start+length&&start<status+PROBE_STATUS_BYTES;
+      if(!safePointer(status,PROBE_STATUS_BYTES)||overlaps(pointers.points,64)||overlaps(pointers.count,4)||
+        overlaps(pointers.request,4)||overlaps(pointers.ram,65536)||
+        (watch&&(overlaps(watch.config,WATCH_CONFIG_BYTES)||overlaps(watch.state,WATCH_STATE_BYTES)))||
+        (advanced&&overlaps(advanced.pointer,ADVANCED_BYTES)))throw new Error('Invalid Atari800 cold-replay status range.');
+      probe={status,initialMode:inputMode,applied:{mode:inputMode,keys:[]},batches:[],frames:0,overflow:false,replay:null};
+      const initial=probeStatus();
+      if(!initial||initial.ordinal!==0)throw new Error('Invalid Atari800 cold-replay status.');
+    }
     control();
     self.postMessage({type:'ready',disk:null,...(watch?{debugWatchesSupported:true}:{}),
-      ...(advanced?{debugAdvancedSupported:true}:{})});
+      ...(advanced?{debugAdvancedSupported:true}:{}),...(probe?{checkpointProbeSupported:true}:{})});
     return;
   }
   if(!core)throw new Error('Atari800 debugger is not ready.');
   if(msg?.type==='frame'){
     if(inFrame)throw new Error('Overlapping Atari800 debug frames.');
-    flushInput();inFrame=true;
+    if(probe?.replay)throw new Error('Atari800 probe replay worker does not accept frames.');
+    const applied=flushInput();
+    if(probe)probeLogBatch(msg.count,applied);
+    inFrame=true;
     const result=await core.debugFrame(msg.count);
     inFrame=false;
     if(entering&&(bootFrames+=msg.count)>=600)throw new Error('Atari800 did not reach the XEX entry.');
@@ -198,6 +388,12 @@ async function dispatch(msg) {
     if(msg.mode!=='resume'&&msg.mode!=='step')throw new Error('Unsupported Atari800 debugger command.');
     advancedPending=null;
     const {resolve}=stop;stop=null;resolve(Number(msg.mode==='step'));
+  }else if(msg?.type==='probeCapture'){
+    probeCapture(msg);
+  }else if(msg?.type==='probeReplay'){
+    await probeReplay(msg);
+  }else if(msg?.type==='probeAdopt'){
+    probeAdopt(msg);
   }else if(msg?.type==='debugBreakpoints'){
     if(!Array.isArray(msg.addresses)||msg.addresses.length>32||!msg.addresses.every(uint16))throw new Error('Invalid Atari800 breakpoints.');
     breakpoints=[...new Set(msg.addresses)];control();

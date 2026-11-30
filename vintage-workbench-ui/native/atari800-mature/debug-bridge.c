@@ -242,9 +242,62 @@ static int track_step(UWORD pc,UBYTE s,int n,int op){
  track_snapshot(pc,s);
  return 0;
 }
+/* No-snapshot cold replay marker (counting only; no state import, no clock).
+ * a8_debug_cold_status() points at 16 bytes, little-endian u32:
+ *   [version=1, ordinal, target, state]
+ * ordinal counts every real ATTIC_DebugBefore since the first one in the
+ * module (ROM code included), incremented before any stop decision.
+ * state 0 off, 1 counting, 2 armed, 3 exact target reached, 4 cap exceeded.
+ * State 4 is terminal: counting stops and ordinal stays frozen.
+ * State 3 is observable (ordinal == target) for the whole time the
+ * continuation is suspended at the exact prefetch. Once the host resumes
+ * (Continue, any action), the NEXT actual prefetch releases it: state 1,
+ * target 0, and that prefetch is counted as the next absolute ordinal
+ * (target+1). The original target is never matched again, so the marker
+ * cannot fire twice. The release is plain native bookkeeping: no JS export
+ * is called inside the Asyncify suspension. The cap check follows the
+ * release, so a target of COLD_CAP ends in state 4 at the next prefetch.
+ * a8_debug_cold_enable() returns 1 once, and only before the first
+ * ATTIC_DebugBefore ever ran; every other call returns 0 and changes nothing.
+ * a8_debug_cold_arm(target) returns 1 only in state 1 with
+ * ordinal < target <= COLD_CAP; otherwise 0 and nothing changes.
+ * When the ordinal reaches the armed target the CPU stops before that
+ * opcode with reason 5, unless pause, step, a breakpoint or a watch already
+ * owns the boundary (that reason is reported; state is still 3). Reason 5 is
+ * never produced when not armed. While disabled the hook costs one branch
+ * plus one unconditional store (the "hook has run" marker). */
+#define COLD_CAP 100000000u
+static struct{unsigned version,ordinal,target,state;}cold_status={1};
+static unsigned cold_seen,cold_enabled_once,cold_release;
+void* a8_debug_cold_status(void){return &cold_status;}
+int a8_debug_cold_enable(void){
+ if(cold_seen||cold_enabled_once)return 0;
+ cold_enabled_once=1;cold_status.ordinal=0;cold_status.target=0;cold_status.state=1;
+ return 1;
+}
+int a8_debug_cold_arm(unsigned target){
+ if(cold_status.state!=1||target==0||target>COLD_CAP||target<=cold_status.ordinal)return 0;
+ cold_status.target=target;cold_status.state=2;return 1;
+}
+/* Slow path, only while state is nonzero. Returns 1 at the exact target. */
+static int cold_tick(void){
+ unsigned state=cold_status.state;
+ if(state==3){
+  /* Only reachable at a prefetch after a resume: release, then count it. */
+  if(!cold_release)return 0;
+  cold_release=0;cold_status.target=0;cold_status.state=state=1;
+ }
+ if(state>2)return 0;
+ if(cold_status.ordinal>=COLD_CAP){cold_status.state=4;return 0;}
+ cold_status.ordinal++;
+ if(state==2&&cold_status.ordinal==cold_status.target){cold_status.state=3;return 1;}
+ return 0;
+}
 void ATTIC_DebugBefore(UWORD pc,UBYTE a,UBYTE x,UBYTE y,UBYTE s,UBYTE p){
  const int n=retire_n,op=last_op;
  retire_n=0;
+ cold_seen=1;
+ const int cold_hit=cold_status.state?cold_tick():0;
  const int watched=(watch_count||watch_config.generation!=watch_state.applied)?watch_check():0;
  const int tracked=track?track_step(pc,s,n,op):0;
  /* Pause, then an ordinary step, then breakpoint and watch evidence take the
@@ -253,6 +306,7 @@ void ATTIC_DebugBefore(UWORD pc,UBYTE a,UBYTE x,UBYTE y,UBYTE s,UBYTE p){
  if(!reason)for(unsigned i=0;i<count;i++)if(points[i]==pc){reason=3;break;}
  if(!reason&&watched)reason=4;
  if(!reason&&tracked)reason=2;
+ if(!reason&&cold_hit)reason=5;
  if(!reason){pre.armed=0;return;}
  /* Anchor only from a clean ordinary-step stop on a proven JSR. */
  anchor.valid=reason==2&&step&&retired&&!watched&&!track&&n==1&&op==0x20&&anchor_prove(pc,s);
@@ -273,6 +327,8 @@ void ATTIC_DebugBefore(UWORD pc,UBYTE a,UBYTE x,UBYTE y,UBYTE s,UBYTE p){
   step_status.budget=0;step_status.last_opcode=0;
   anchor.valid=0;step_status.can_out=0;reason=2;
  }
+ /* State 3 stayed visible during the suspension; the next prefetch releases it. */
+ if(cold_status.state==3)cold_release=1;
  /* Armed after resume so the proof starts from the memory the host left. */
  pre.armed=0;
  if(action==1)pre_capture(pc,s);
@@ -312,9 +368,17 @@ UBYTE MEMORY_attrib[65536];
 int MEMORY_ram_size=48;
 int Atari800_machine_type=Atari800_MACHINE_800;
 static int fx_actions[4],fx_reasons[4],fx_i;
+/* Cold marker as seen while suspended (what the host reads while stopped). */
+static unsigned fx_cold_state[4],fx_cold_ordinal[4],fx_cold_target[4];
 int attic_wait_for_debugger(int pc,int a,int x,int y,int s,int p,int reason){
  (void)pc;(void)a;(void)x;(void)y;(void)s;(void)p;
+ fx_cold_state[fx_i]=cold_status.state;fx_cold_ordinal[fx_i]=cold_status.ordinal;
+ fx_cold_target[fx_i]=cold_status.target;
  fx_reasons[fx_i]=reason;return fx_actions[fx_i++];
+}
+static void fx_cold_reset(void){
+ memset(&cold_status,0,sizeof cold_status);cold_status.version=1;
+ cold_seen=0;cold_enabled_once=0;cold_release=0;
 }
 static void fx_reset(void){
  memset(MEMORY_mem,0,sizeof MEMORY_mem);memset(MEMORY_attrib,MEMORY_RAM,sizeof MEMORY_attrib);
@@ -345,6 +409,63 @@ int main(void){
  fx_enter();
  ATTIC_DebugRetired(0x68);ATTIC_DebugBefore(0x2001,0,0,0,0xEF,0);
  if(!(step_status.state==ST_UNTRACKED&&step_status.cause==CAUSE_RANGE))bad|=fx_fail("pla");
+ /* Cold markers: all other stop sources off. */
+ fx_cold_reset();
+ fx_reset();requested=0;
+ ATTIC_DebugBefore(0x1000,0,0,0,0xF0,0); /* disabled: no count, no stop */
+ if(!(cold_status.ordinal==0&&fx_i==0&&a8_debug_cold_enable()==0))bad|=fx_fail("cold late enable");
+ fx_cold_reset();
+ fx_reset();requested=0;fx_actions[0]=0;
+ if(!(a8_debug_cold_arm(1)==0&&a8_debug_cold_enable()==1&&a8_debug_cold_enable()==0))bad|=fx_fail("cold enable");
+ if(!(a8_debug_cold_arm(0)==0&&a8_debug_cold_arm(COLD_CAP+1)==0&&a8_debug_cold_arm(3)==1&&a8_debug_cold_arm(4)==0))bad|=fx_fail("cold arm");
+ ATTIC_DebugBefore(0x1000,0,0,0,0xF0,0);ATTIC_DebugBefore(0x1001,0,0,0,0xF0,0);
+ if(!(cold_status.ordinal==2&&cold_status.state==2&&fx_i==0))bad|=fx_fail("cold count");
+ ATTIC_DebugBefore(0x1002,0,0,0,0xF0,0);
+ /* State 3 is visible while suspended at the exact prefetch. */
+ if(!(cold_status.ordinal==3&&cold_status.state==3&&fx_i==1&&fx_reasons[0]==5&&
+  fx_cold_state[0]==3&&fx_cold_ordinal[0]==3&&fx_cold_target[0]==3))bad|=fx_fail("cold stop");
+ /* Still observable after Continue returned, until the next actual prefetch. */
+ if(!(cold_status.state==3&&cold_status.target==3&&cold_release==1))bad|=fx_fail("cold held");
+ ATTIC_DebugBefore(0x1003,0,0,0,0xF0,0);
+ if(!(cold_status.ordinal==4&&cold_status.state==1&&cold_status.target==0&&fx_i==1&&cold_release==0))bad|=fx_fail("cold next ordinal 4");
+ /* The original target never fires again; counting continues without stops. */
+ ATTIC_DebugBefore(0x1004,0,0,0,0xF0,0);ATTIC_DebugBefore(0x1005,0,0,0,0xF0,0);
+ if(!(cold_status.ordinal==6&&cold_status.state==1&&fx_i==1))bad|=fx_fail("cold no duplicate");
+ /* Re-arming for an ordinal already passed is refused; a later one works. */
+ if(!(a8_debug_cold_arm(3)==0&&a8_debug_cold_arm(6)==0&&a8_debug_cold_arm(7)==1))bad|=fx_fail("cold rearm");
+ fx_actions[1]=0;
+ ATTIC_DebugBefore(0x1006,0,0,0,0xF0,0);
+ if(!(cold_status.ordinal==7&&cold_status.state==3&&fx_i==2&&fx_reasons[1]==5&&fx_cold_ordinal[1]==7))bad|=fx_fail("cold second stop");
+ /* A breakpoint at the target keeps priority; state 3 is still observable. */
+ fx_cold_reset();
+ fx_reset();requested=0;fx_actions[0]=0;count=1;points[0]=0x1000;
+ a8_debug_cold_enable();a8_debug_cold_arm(1);
+ ATTIC_DebugBefore(0x1000,0,0,0,0xF0,0);
+ if(!(cold_status.state==3&&fx_reasons[0]==3&&fx_cold_state[0]==3&&fx_cold_ordinal[0]==1))bad|=fx_fail("cold priority");
+ count=0;
+ ATTIC_DebugBefore(0x1000,0,0,0,0xF0,0);
+ if(!(cold_status.ordinal==2&&cold_status.state==1&&cold_status.target==0&&fx_i==1))bad|=fx_fail("cold priority release");
+ /* Pause at the target keeps priority as well. */
+ fx_cold_reset();
+ fx_reset();requested=1;fx_actions[0]=0;count=0;
+ a8_debug_cold_enable();a8_debug_cold_arm(1);
+ ATTIC_DebugBefore(0x1000,0,0,0,0xF0,0);
+ if(!(cold_status.state==3&&fx_reasons[0]==1&&fx_cold_state[0]==3))bad|=fx_fail("cold pause priority");
+ /* Cap: counting past the cap is terminal. */
+ fx_cold_reset();
+ fx_reset();requested=0;count=0;a8_debug_cold_enable();cold_status.ordinal=COLD_CAP;
+ ATTIC_DebugBefore(0x1000,0,0,0,0xF0,0);
+ if(!(cold_status.ordinal==COLD_CAP&&cold_status.state==4&&fx_i==0&&a8_debug_cold_arm(COLD_CAP)==0))bad|=fx_fail("cold cap");
+ ATTIC_DebugBefore(0x1001,0,0,0,0xF0,0);
+ if(!(cold_status.ordinal==COLD_CAP&&cold_status.state==4&&fx_i==0))bad|=fx_fail("cold cap terminal");
+ /* Target exactly at the cap stops once, then the next prefetch ends in state 4. */
+ fx_cold_reset();
+ fx_reset();requested=0;count=0;fx_actions[0]=0;a8_debug_cold_enable();cold_status.ordinal=COLD_CAP-1u;
+ if(!(a8_debug_cold_arm(COLD_CAP)==1))bad|=fx_fail("cold cap arm");
+ ATTIC_DebugBefore(0x1000,0,0,0,0xF0,0);
+ if(!(cold_status.ordinal==COLD_CAP&&cold_status.state==3&&fx_i==1&&fx_reasons[0]==5))bad|=fx_fail("cold cap target");
+ ATTIC_DebugBefore(0x1001,0,0,0,0xF0,0);
+ if(!(cold_status.ordinal==COLD_CAP&&cold_status.state==4&&fx_i==1&&a8_debug_cold_arm(COLD_CAP)==0))bad|=fx_fail("cold cap after target");
  puts(bad?"FIXTURE FAILED":"FIXTURE OK");
  return bad;
 }
