@@ -6198,7 +6198,7 @@
     "vintage-workbench-ui/tests/test_learning_studio.cjs": "4c612a2a7e4719f16121fd1407d3b98efa0e7185330a121901a9699d4caaa5fa",
     "vintage-workbench-ui/tests/test_learning_ui.cjs": "ac48e219c9d5e25c21d9be0803f11bfabd7c57bd9f11f505b1907d5d5447467a",
     "vintage-workbench-ui/tests/test_library_2048_runtime.mjs": "a3db9a6ccf5ccf49864c8848986d553e2dfef3801f00cb51b84fcc6994e6d1e7",
-    "vintage-workbench-ui/tests/test_library_2048_workflow.mjs": "886d7fd09af753e661f36b8ac7144fdd998decc94c9a99a3fd31a7cb6c0b0660",
+    "vintage-workbench-ui/tests/test_library_2048_workflow.mjs": "97d9e43a9d868155f45153a30b89c58e2b7c46948027080eb5a0b842ff02f24d",
     "vintage-workbench-ui/tests/test_library_alignment.mjs": "e228e0089a20fcefb7ab0f0ccd0ae5aea0a5ef9b509eb29ce301b7d1e10bf3d8",
     "vintage-workbench-ui/tests/test_library_embedded_room.cjs": "821e9979c26ece63b44078ae75917c830a4596c592f7b42f35501e0a57f45d9e",
     "vintage-workbench-ui/tests/test_library_futoshiki.mjs": "a851ac590f7a1ad241cde5a098bc8a787791f2fab8db5d6ec7f147ae2fa308c7",

@@ -13,7 +13,18 @@ const {ATARI2600_FRAMERATE}=await import(pathToFileURL(resolve(baseline,'src/emu
 const {compileAtari2600}=await import(pathToFileURL(resolve(baseline,'src/compilers/browser-atari2600-compiler.js')));
 function player() {
   let callback = null, pixels = null, time = 0, frameDone = null, frameError = null;
-  const workers = [], exits = [];
+  const workers = [], exits = [], statusWaiters = new Set();
+  // Resolves when predicate(status) holds. Checks the current status first, then each onStatus notification.
+  const waitForStatus = (predicate, label, ms = 6000) => new Promise((resolve, reject) => {
+    const finish = fn => value => { clearTimeout(timeout); statusWaiters.delete(check); fn(value); };
+    const done = finish(resolve), fail = finish(reject);
+    const timeout = setTimeout(() => fail(new Error(`Timed out waiting for ${label}.`)), ms);
+    const check = status => {
+      if (status.state === 'error') fail(new Error(status.error));
+      else if (predicate(status)) done(status);
+    };
+    statusWaiters.add(check); check(adapter.status);
+  });
   const adapter = createBrowserAtari2600Adapter({
     workerFactory() {
       const worker = new Worker(pathToFileURL(resolve(baseline,'tests/fixtures/atari2600-node-worker.mjs')));
@@ -26,9 +37,14 @@ function player() {
     cancelFrame: () => { callback = null; },
     createCanvas: () => ({getContext: () => ({createImageData: () => ({data: new Uint8ClampedArray(160 * 192 * 4)}), putImageData(image) { pixels = image.data.slice(); }})}),
     onFrame() { frameDone?.(); },
-    onStatus(status) { if (status.state === 'error') frameError?.(new Error(status.error)); },
+    onStatus(status) {
+      if (status.state === 'error') frameError?.(new Error(status.error));
+      for (const check of [...statusWaiters]) check(status);
+    },
   });
   return {adapter, get pixels() { return pixels; },
+    // Production pause(true) is async: wait for the worker's paused debug snapshot before resuming.
+    waitUntilPaused: () => waitForStatus(s => s.state === 'paused' && s.debugBusy === false && !!s.debug, 'paused debug snapshot'),
     async step(n = 1) {
       for (let i = 0; i < n; i++) {
         assert.ok(callback, `RAF exists in ${adapter.status.state}`); const cb = callback; callback = null;
@@ -73,7 +89,8 @@ try{
  p.adapter.key('ArrowRight',true);p.adapter.pause(true);
  assert.equal(p.adapter.status.state,'paused');assert.equal(p.adapter.status.frames,beforePause);
  assert.equal(p.adapter.key('ArrowRight',true),false);
- p.adapter.pause(false);await p.step(30);
+ await p.waitUntilPaused();assert.equal(p.adapter.status.frames,beforePause);
+ p.adapter.pause(false);assert.equal(p.adapter.status.state,'running');await p.step(30);
  assert.equal(hash(p.pixels),startedHash,'pause releases held movement key');
  await p.stop();
  const exported=new Uint8Array(await new Blob([original.program]).arrayBuffer());assert.equal(hash(exported),original.binarySha256);
