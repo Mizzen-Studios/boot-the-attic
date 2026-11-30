@@ -132,16 +132,23 @@ export function addAtariCardOptical({plate,width,depth,boardTop,parent,mesh,box,
   body.name=appearance.key+'-fitted-'+ref;
   body.userData.packageProxy=type;
   if(teardownChips){
-   // Label by drawn package type only. The reference is not shown, and no role,
-   // value or pin assignment is asserted.
-   const kindLabel={dip:'DIP package',trimmer:'Trimmer',resistor:'Resistor',diode:'Diode'}[type]||`Axial-lead component (${type})`;
+   // Titles name the drawn package type and the first sentence teaches what that
+   // type does. The reference is not shown, and no role, value or pin
+   // assignment is asserted.
+   const kindLabel={dip:'Integrated circuit (DIP package)',trimmer:'Trimmer',resistor:'Resistor',diode:'Diode'}[type]||`Axial-lead component (${type})`;
+   const teach={
+    dip:'A chip that packs many logic, memory or processing functions into one part; which function this one performs is not identified.',
+    trimmer:'An adjustable part whose setting is tuned once, at assembly or service, to trim a timing or level; what it trims here is not identified.',
+    resistor:'A resistor limits current or sets a voltage by resisting current flow.',
+    diode:'A diode lets current flow in one direction only.',
+   }[type]||'A two-lead part, commonly a capacitor that stores charge to smooth a supply or pass signals; which one this is is not identified.';
    const card=appearance.key==='atari-cpu'?'CPU':appearance.key==='atari-os'?'OS':appearance.key;
    const base=`${appearance.key}-teardown-${ref}`;
    let id=base;for(let k=2;teardownChips.has(id);k++)id=`${base}-${k}`;
    body.userData.teardownChip=id;
    teardownChips.set(id,{body,backing:node,label:kindLabel,info:
-    `${kindLabel} on the ${card} card, drawn as a ${type} package proxy from the photographed parts list.`+
-    (type==='dip'&&Number.isInteger(pins)?` ${pins} leads drawn.`:'')+' Reference, role, value and pin assignments are not asserted.'});
+    `${teach} Drawn as a ${type} package proxy on the ${card} card from the photographed parts list.`+
+    (type==='dip'&&Number.isInteger(pins)?` ${pins} leads drawn.`:'')+' Reference, role, value and pin assignments are not asserted. Family context: Atari 400/800 Field Service Manual, June 1982 (retrotechwiki.com/Atari_400_800_Field_Service_Manual_June_82).'});
   }
   batch(trim);trim.traverse(o=>{if(o.isMesh)o.raycast=()=>{};});
  }

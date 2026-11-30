@@ -47,7 +47,7 @@ export function addIbm5150Fittings({width,depth,boardTop,parent,box,cylinder,mat
   }
   pinCount(c,6);
   tag(c,'power-'+(index+1),'Power connector '+(index+1),
-   'Six-contact power-supply connector position with a cream housing. Contacts are representative, not a pinout.',
+   'Six-contact connector that brings DC power from the power supply to the system board (IBM 5150 Technical Reference, Aug 1981). Contacts are representative, not a pinout.',
    // tagIbm5150Component enlarges every dimension by 1.1, so divide it out of
    // the width: the pick box matches the housing and neighbours 0.084 apart
    // (housing 0.080 wide) cannot overlap. Height and depth keep their clearance.
@@ -64,8 +64,8 @@ export function addIbm5150Fittings({width,depth,boardTop,parent,box,cylinder,mat
    for(const sign of [-1,1])box(w*.043,H*.20,d*.22,x,H*.15,sign*d*.55,colors.tin,c);
   }
   c.parent.userData.levers=8;
-  tag(c,'configuration-'+(index+1),'Configuration switch block '+(index+1),
-   'Eight-lever switch block. Lever positions are representative, not real settings.',
+  tag(c,'configuration-'+(index+1),'Configuration DIP switch bank '+(index+1),
+   'A bank of eight switches whose positions describe the memory and adapter configuration of the original 5150 board, so software can learn what is installed (IBM 5150 Technical Reference, Aug 1981). Lever positions here are representative, not real settings.',
    [w,H*1.2,d*1.32],[0,H*.6,0]);
   batch(c);
  }
@@ -81,7 +81,9 @@ export function addIbm5150Fittings({width,depth,boardTop,parent,box,cylinder,mat
   }
   pinCount(c,5);
   tag(c,id,id==='keyboard'?'Keyboard jack':'Cassette jack',
-   'Round jack with five representative contacts. Contacts are not a pinout.',
+   id==='keyboard'?
+    'Round jack where the keyboard cable plugs into the system board, so keystrokes reach the computer. Five representative contacts; not a pinout.':
+    'Round jack for the cassette recorder cable, carrying program data as audio to and from tape. Five representative contacts; not a pinout.',
    [w*1.17,H,d],[-w*.085,H*.5,0]);
   batch(c);
  }
@@ -96,7 +98,7 @@ export function addIbm5150Fittings({width,depth,boardTop,parent,box,cylinder,mat
  socket.parent.userData.fittedChip=false;
  pinCount(socket,40);
  tag(socket,'coprocessor-socket','Coprocessor socket (empty)',
-  'Forty-contact socket footprint above the 8088. No chip is fitted on this donor board.',
+  'Forty-contact socket footprint above the 8088 that accepts an optional 8087 numeric coprocessor to speed up floating-point maths. No chip is fitted on this donor board.',
   [W,h*1.6,D],[0,h*.8,0]);
  batch(socket);
  const speaker=group('speaker-header',.973,.808);
@@ -104,7 +106,7 @@ export function addIbm5150Fittings({width,depth,boardTop,parent,box,cylinder,mat
  for(let i=0;i<4;i++)box(unit*.020,unit*.015,depth*.003,unit*.009,unit*.012,(i-1.5)*depth*.010,colors.brass,speaker);
  pinCount(speaker,4);
  tag(speaker,'speaker-header','Speaker header',
-  'Four-contact header at the board edge. Contacts are representative.',
+  'Header that routes the board\u2019s audio output to the internal speaker. Four contacts, representative only.',
   [unit*.028,unit*.02,depth*.047],[unit*.005,unit*.01,0]);
  batch(speaker);
  // German's early planar. Centres use the full 1400 × 1002 registered
@@ -123,8 +125,8 @@ export function addIbm5150Fittings({width,depth,boardTop,parent,box,cylinder,mat
   shunt.name='ibm-p4-fitted-shunt';
   box(pitch,unit*.0005,pitch*.30,0,h*1.23,pitch*.50,colors.well,p4);
   pinCount(p4,4);
-  tag(p4,'cassette-p4','Cassette header P4',
-   'Four-post header with a blue shunt fitted across one pair of posts, as seen on German\u2019s planar. Which circuit the shunt selects is not modelled.',
+  tag(p4,'cassette-p4','Cassette header P4 (jumper)',
+   'A header with a removable shunt that bridges two posts to select a board option. Four posts, with a blue shunt fitted across one pair as seen on German\u2019s planar. Which circuit the shunt selects is not modelled.',
    [pitch*1.8,h*1.25,pitch*1.92]);
   batch(p4);
  }
@@ -139,7 +141,7 @@ export function addIbm5150Fittings({width,depth,boardTop,parent,box,cylinder,mat
   const recess=box(r*1.13,h*.03,r*.20,0,h*1.52,0,colors.well,tuner);
   recess.rotation.y=-.56;
   tag(tuner,'clock-trimmer-t1','Clock trimmer T1',
-   'Adjustable trimmer with a screw head and slotted recess on a porcelain base. Its setting is not modelled.',
+   'An adjustable trimmer: turning its screw changes a component value to fine-tune the timing circuit it is named for in this model. It sits on a porcelain base with a slotted screw head. Its setting is not modelled.',
    [r*2.35,h*1.55,r*2],[r*.13,h*.775,0]);
   batch(tuner);
  }
@@ -153,7 +155,7 @@ export function addIbm5150Fittings({width,depth,boardTop,parent,box,cylinder,mat
   box(w*.24,h*.34,d*.45,0,h*.42,0,metal,relay);
   box(w,h*.82,d,0,h*.64,0,housing,relay).name='ibm-relay-clear-cover';
   tag(relay,'cassette-motor-relay','Cassette motor relay',
-   'Relay with a clear cover over its contacts, named for the cassette motor in this model. Coil and contact wiring are not modelled.',
+   'An electrically operated switch that lets software start and stop the cassette tape transport. It has a clear cover over its contacts. Coil and contact wiring are not modelled.',
    [w,h*1.05,d]);
   // Do not merge the transparent cover into opaque details.
  }
@@ -167,7 +169,7 @@ export function addIbm5150Fittings({width,depth,boardTop,parent,box,cylinder,mat
   // The donor confirms the package outline and marking, not every contact.
   // Omit indistinct lead positions instead of fitting a full generic DIP.
   tag(delay,'delay-pe21199','Delay line PE-21199',
-   'Package marked PE-21199, 100 ns total delay. Only the outline and marking come from the donor photo; individual leads are not modelled.',
+   'A delay line passes a signal on after a fixed wait, here 100 ns total per the PE-21199 marking. Only the outline and marking come from the donor photo; individual leads and the circuit it serves are not modelled.',
    [w,h,d]);
   batch(delay);
  }
@@ -186,7 +188,7 @@ export function addIbm5150Fittings({width,depth,boardTop,parent,box,cylinder,mat
    // enlarges every size by 1.1, so each dimension is divided by 1.1 first.
    const W=ibmIsaWidthPx*width/960,D=ibmIsaFingersPerSide*depth/687,H=unit*ibmIsaHeight;
    tag(slot,'isa-connector-'+number,'Expansion slot '+number,
-    'ISA expansion-card connector, slot '+number+' of '+ibmIsaSlots.length+'. '+
+    'Card-edge connector where an adapter card plugs in, slot '+number+' of '+ibmIsaSlots.length+'. Its contacts carry address, data, control and power from the system board to the expansion adapter (IBM 5150 Technical Reference, Aug 1981). '+
     ibmIsaFingersPerSide*2+' contacts ('+ibmIsaFingersPerSide+' per side) are grouped as one connector; individual pins and signals are not modelled.',
     [W/1.1,H/1.1,D/1.1],[0,H/2,0]);
   }

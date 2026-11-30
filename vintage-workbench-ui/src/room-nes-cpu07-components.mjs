@@ -13,6 +13,58 @@ const discreteTypeLabels=Object.freeze({
  resistor:'resistor',choke:'choke',ferrite:'ferrite',electrolytic:'electrolytic capacitor',
  'axial-cap':'axial capacitor','crystal-blue':'crystal (blue sleeve)',
 });
+// What each package type does in general. Used for parts whose ref is not in
+// `nesCpu07PartGuide`. No value, part number, circuit or net is implied.
+const discreteTypeTeach=Object.freeze({
+ dip:'An integrated circuit in a dual in-line package: one chip that packs many logic, memory or processing functions into a single part.',
+ slot:'A card-edge socket that joins a plug-in board or cartridge to the console board.',
+ expansion:'A connector that brings board signals out to an add-on device.',
+ rf:'An RF modulator: it turns the console video and audio into a radio-frequency signal that a TV can tune to.',
+ socket:'A socket that holds a part or plug so it can be removed without soldering.',
+ power:'A connector that brings supply power onto the board.',
+ array:'A multi-pin package holding several small parts, commonly a resistor network.',
+ 'array-blue':'A multi-pin package holding several small parts, commonly a resistor network.',
+ transistor:'A transistor: a small semiconductor switch or amplifier controlled by one of its leads.',
+ resonator:'A ceramic resonator: a vibrating element that sets the frequency of a clock or oscillator.',
+ trimmer:'A trimmer: an adjustable part whose setting is tuned once, at assembly or service.',
+ disc:'A ceramic disc part, commonly a small capacitor that smooths supply noise or couples signals.',
+ ceramic:'A ceramic-bodied part, commonly a small capacitor that smooths supply noise or couples signals.',
+ resistor:'A resistor: it limits current or sets a voltage by resisting current flow.',
+ choke:'A choke: a coil that lets steady current through and resists fast changes, used to filter noise.',
+ ferrite:'A ferrite bead: it damps high-frequency noise on a lead.',
+ electrolytic:'An electrolytic capacitor: it stores a large amount of charge to steady a supply or couple low-frequency signals.',
+ 'axial-cap':'An axial-lead capacitor: it stores charge to smooth a supply or pass signals between stages.',
+ 'crystal-blue':'A crystal in a blue sleeve: a quartz element that vibrates at one fixed frequency to time a circuit.',
+});
+
+// Parts identified from the NES-CPU-07 revision map and the traced schematic
+// named below. Each entry says what the device type does. A bus role or net is
+// stated only where the cited documents were checked; otherwise `note` says it
+// is unconfirmed.
+const nesCpu07Source='Ref and part type follow the NES-CPU-07 revision map (boardmaps.silvestron.com/nintendo-entertainment-system/NES-CPU-07) and the schenkzoola traced NES schematic (github.com/schenkzoola/NES); they were not re-checked against this photo.';
+const nesCpu07PartGuide=Object.freeze({
+ U2:{title:'74LS373 octal transparent latch',
+  does:'Stores eight bits at once: while its enable input is high the outputs follow the inputs, and when enable falls the outputs hold the last value, so a bus value that is about to change stays stable for the next chip.',
+  note:'Which bus it latches is not confirmed here.'},
+ U3:{title:'74LS139 dual 2-to-4 decoder',
+  does:'Turns a two-bit input code into one active-low output out of four, which is how a few address bits select one memory or device region at a time.',
+  note:'Which address regions it selects is not confirmed here.'},
+ U7:{title:'MN74HC368 tri-state inverting buffer',
+  does:'Puts inverted copies of its inputs onto a shared line only while enabled; when disabled its outputs float, so other parts can use that line.',
+  note:'Use in the controller read interface is the expected family role but is not confirmed for this ref here.'},
+ U8:{title:'MN74HC368 tri-state inverting buffer',
+  does:'Puts inverted copies of its inputs onto a shared line only while enabled; when disabled its outputs float, so other parts can use that line.',
+  note:'Use in the controller read interface is the expected family role but is not confirmed for this ref here.'},
+ U9:{title:'74HCU04 hex inverter',
+  does:'Flips each of its six inputs to the opposite logic level. The unbuffered U type is the kind often paired with a crystal to build an oscillator.',
+  note:'Whether this unit forms the oscillator is not verified here.'},
+ U10:{title:'3193A CIC lockout chip',
+  does:'Checks the cartridge: it exchanges a code with a matching chip in the game, and if the two disagree it keeps the console in reset so the game does not run.',
+  note:'Its pin connections are not identified here.'},
+ X1:{title:'21.47727 MHz master crystal',
+  does:'Sets the console master timing: this quartz crystal vibrates at 21.47727 MHz and the CPU and picture-chip clocks are divided down from it.',
+  note:'The exact oscillator circuit around it is not traced here.'},
+});
 
 /** Photo-centred approximate package envelopes; not PCB drill or seating geometry.
  *
@@ -66,10 +118,13 @@ export function buildNesCpu07Components({width,depth,boardTop,parent,mesh,box,cy
    [-1,-1],[1,-1],[1,1],[-1,1]].map(([a,b])=>new THREE.Vector3(
     x+a*w*.52,boardTop+pickH+h*.016,z+b*d*.52))),outlineMaterial);
   backing.visible=false;backing.raycast=()=>{};picks.add(backing);
-  const kind=ref==='X1'?'crystal':discreteTypeLabels[type]||type;
+  const guide=Object.hasOwn(nesCpu07PartGuide,ref)?nesCpu07PartGuide[ref]:null;
+  const kind=guide?guide.title:ref==='X1'?'crystal':discreteTypeLabels[type]||type;
   const label=ref+' '+kind+(pinCount>2?', '+pinCount+' pins':'');
+  const placed='Placed from the CPU07 donor photo; the envelope is approximate.';
   const record={body,backing,label,
-   info:label+'. Placed from the CPU07 donor photo; the envelope is approximate. Value, part number and nets are not identified.',
+   info:guide?guide.does+' '+guide.note+' '+nesCpu07Source+' '+placed
+    :(discreteTypeTeach[type]||'A fitted part.')+' Its circuit, value, part number and nets are not identified. '+placed,
    ref,type};
   discrete.set(partId,record);
   if(typeof discreteParts==='function')discreteParts(partId,record);

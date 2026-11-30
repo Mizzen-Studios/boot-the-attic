@@ -75,17 +75,19 @@ function describeDonorPassive(name,kind){
  const unknown='Value, polarity and circuit net are not modelled.';
  if(/^c\d+$/.test(name)){
   const ref=name.toUpperCase();
-  return {label:ref+' · moulded passive',
-   info:'Reference '+ref+': '+shape+' with two leads, placed from German\u2019s planar photo. '+unknown};
+  return {label:ref+' · capacitor',
+   info:'A capacitor stores electric charge; depending on the circuit it smooths power, filters or couples signals. The reference prefix C marks '+ref+' as one, a '+shape+' with two leads placed from German\u2019s planar photo, and its specific job is not established here. '+unknown};
  }
  const m=name.match(/^(jack|edge|ram)-filter-(\d+)(?:-(\d+))?$/);
  if(!m)return {label:name,info:shape+'. '+unknown};
- const where={jack:'near the keyboard and cassette jacks',edge:'along the board edge',
-  ram:'between the photographed RAM bank rows'}[m[1]];
- const label=m[1]==='ram'?'RAM filter, column '+m[2]+' row '+m[3]:
-  (m[1]==='jack'?'Jack':'Edge')+' filter '+m[2];
- return {label,
-  info:'Small '+shape+' '+where+'. \u201cFilter\u201d is this model\u2019s tag for it; the photo does not establish its value or role.'};
+ const label=m[1]==='ram'?'RAM-row passive, column '+m[2]+' row '+m[3]:
+  m[1]==='jack'?'Jack-area passive '+m[2]:'Board-edge passive '+m[2];
+ const small='Small '+shape+' with two leads, ';
+ const info=m[1]==='ram'?
+  small+'seated between the photographed RAM bank rows, where decoupling capacitors (which give nearby chips brief bursts of current) are typically fitted. The photo does not confirm that role, its value or its family.':
+  small+(m[1]==='jack'?'near the keyboard and cassette jacks':'along the board edge')+
+   '. The photo does not establish its family, value or role.';
+ return {label,info};
 }
 
 export function addIbm5150DonorPassives({width,depth,boardTop,parent,mat,box,cylinder,batch,teardownChips=new Map()}){

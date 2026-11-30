@@ -7,6 +7,20 @@ const leftFittings=new Map(spectrumLeftAxialFittings.map(([id,...landmarks])=>[i
 const NO_HIT=()=>{};
 const MATERIAL={axial:'#c29b73','axial-cap':'#c78685',diode:'#472a25',ceramic:'#d2914b',electrolytic:'#4294c8'};
 const STRIPE={axial:'#96362b','axial-cap':'#8c3132',diode:'#bfc2b8',electrolytic:'#c8d1cb'};
+// Learning text per body family: [title, first sentence]. The family comes from
+// the body style seen in the donor photo. No reference, value or net is implied.
+const FAMILY={
+ axial:['Axial passive component',
+  'A passive part with one lead out of each end of a cylindrical body; in this style it is commonly a resistor, which limits current or sets a signal level.'],
+ 'axial-cap':['Axial capacitor',
+  'A capacitor stores electric charge, which lets it smooth a supply voltage or pass and filter signals, and this one has a lead out of each end of its body.'],
+ diode:['Diode',
+  'A diode lets current flow in one direction only, and the stripe on its body normally marks the cathode end.'],
+ ceramic:['Ceramic-body capacitor',
+  'Ceramic-body parts like this are usually capacitors, which store charge to smooth a supply voltage or filter signals.'],
+ electrolytic:['Electrolytic capacitor',
+  'An electrolytic capacitor stores a relatively large charge, is polarised so it must be fitted the right way round, and is typically used to smooth or buffer a supply.'],
+};
 // The donor shows each DRAM row as raised shoulders leaning down to
 // separate bright feet. Model the fitted metal only, not the hidden holes,
 // exact lead contour, or electrical geometry beyond the feet.
@@ -132,8 +146,9 @@ function registerObservedPassives({picks,bodyMeshes,group,teardownChip}){
   teardownChip.set('spectrum-passive-'+id,{
    body:bodyMeshes.get(key),bodyInstance:index,
    backing,backingInstance:i,
-   label:'Observed '+kind.replace('-',' ')+' component '+id,
-   info:'Body seen in the donor photo. Position is approximate; reference and value are not read.',
+   label:(FAMILY[kind]?.[0]??'Passive component')+' '+id,
+   info:(FAMILY[kind]?.[1]??'Two-lead passive part seen in the donor photo.')+
+    ' Position is approximate. Reference, value and circuit role are not read from the photo.',
   });
  });
  backing.instanceMatrix.needsUpdate=true;backing.computeBoundingSphere();
