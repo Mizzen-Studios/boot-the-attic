@@ -154,6 +154,37 @@ test('explicit banked selection reaches Worker and status, while ambiguous impor
   await h.start();assert.equal(h.adapter.status.board,'4k');await h.adapter.stop();
 });
 
+test('mock Worker banked F8 capability handshake exposes advanced debug controls only for the complete boolean set',async()=>{
+  const full={debugSupported:true,debugBankSupported:true,debugBankedCallsSupported:true,debugOverSupported:true,debugOutSupported:true};
+  const program=new Uint8Array(8192);program.set(fixture());program.set(fixture(),4096);
+  const startF8=async(flags)=>{
+    const h=harness(),p=h.adapter.start({program,board:'f8',filename:'BANKED.A26'});
+    h.workers[0].emit({type:'ready',...flags});await p;return h;
+  };
+  const complete=await startF8(full);
+  assert.equal(complete.adapter.status.board,'f8');assert.equal(complete.adapter.status.debugSupported,true);
+  assert.equal(complete.adapter.status.debugAdvancedSupported,true);
+  assert.equal(complete.adapter.status.debugOverSupported,true);
+  assert.equal(complete.adapter.status.debugOutSupported,true);
+  await complete.adapter.stop();
+  for(const omitted of ['debugOverSupported','debugOutSupported','debugBankedCallsSupported']){
+    const flags={...full};delete flags[omitted];
+    const limited=await startF8(flags);
+    const s=limited.adapter.status;
+    assert.equal(s.debugSupported,true,`missing ${omitted} keeps debugSupported`);
+    assert.equal(s.debugAdvancedSupported,undefined,`missing ${omitted} leaves advanced unsupported`);
+    assert.equal(s.debugOverSupported,undefined,`missing ${omitted} leaves over unsupported`);
+    assert.equal(s.debugOutSupported,undefined,`missing ${omitted} leaves out unsupported`);
+    await limited.adapter.stop();
+  }
+  for(const bad of ['true',1,null,{}]){
+    const h=harness(),p=h.adapter.start({program,board:'f8',filename:'BANKED.A26'});
+    const rejected=assert.rejects(p,/debugBankedCallsSupported/);h.workers[0].emit({type:'ready',...full,debugBankedCallsSupported:bad});await rejected;
+    assert.equal(h.adapter.status.state,'error');assert.equal(h.workers[0].terminated,true);
+    assert.equal(h.queued.size,0);assert.equal(h.timers.size,0);
+  }
+});
+
 test('mismatched or unsupported Atari boards fail before Worker allocation and clear stale board metadata',async()=>{
   const h=harness();await h.start();
   await assert.rejects(h.adapter.start({program:fixture(),board:'f6'}),/exactly/);

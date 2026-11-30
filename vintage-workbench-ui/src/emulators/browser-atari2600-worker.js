@@ -10,7 +10,9 @@
 // Failures reply `playStateError`; a failed capture also drops the slot.
 //
 // Banked debug (f8/f6/f4): `ready` adds debugBankSupported:true; samples keep the core's
-// zero-based bank and fetchBytes:null. over/out need core.debugCallsSupported===true.
+// zero-based bank and fetchBytes:null. For those boards the core factory receives
+// {bankedCalls:true} (third argument); `ready` adds debugBankedCallsSupported:true only when
+// core.debugCallsSupported===true. over/out need core.debugCallsSupported===true.
 // Advanced debugger (optional). `ready` adds debugOverSupported,
 // debugOutSupported and debugWatchSupported when the core has stepOverDebug,
 // stepOutDebug and setDebugWatches. `debug` modes: pause, step, over, out, inspect
@@ -56,12 +58,14 @@ self.onmessage = event => {
     if (!message || typeof message !== 'object') throw new Error('Invalid Atari 2600 worker message.');
     if (message.type === 'load') {
       core?.dispose(); core = null; playSlot = null; armedWatches = [];
-      core = createAtari2600Core(message.program, {board:message.board}, {audio:message.audio === true});
+      const bankedBoard = ['f8', 'f6', 'f4'].includes(String(message.board).toLowerCase());
+      core = createAtari2600Core(message.program, {board:message.board}, {audio:message.audio === true, ...(bankedBoard ? {bankedCalls:true} : {})});
       const advanced = core.debugSupported === true;
       const calls = advanced && core.debugCallsSupported === true;
-      const banked = advanced && ['f8', 'f6', 'f4'].includes(String(message.board).toLowerCase());
+      const banked = advanced && bankedBoard;
       self.postMessage({type: 'ready', debugSupported: core.debugSupported,
         ...(banked ? {debugBankSupported: true} : {}),
+        ...(banked && core.debugCallsSupported === true ? {debugBankedCallsSupported: true} : {}),
         ...(advanced ? {debugOverSupported: calls && typeof core.stepOverDebug === 'function', debugOutSupported: calls && typeof core.stepOutDebug === 'function',
           debugWatchSupported: typeof core.setDebugWatches === 'function'} : {}), ...(core.playStateSupported !== undefined ? {playStateSupported: core.playStateSupported === true} : {}), ...(core.audioSupported ? {audioSupported:true, audioSampleRate:core.audioSampleRate} : {})});
     } else if (message.type === 'capturePlayState' || message.type === 'restorePlayState') {

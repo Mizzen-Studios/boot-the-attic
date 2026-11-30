@@ -54,6 +54,62 @@ test('browser adapter drains an in-flight frame and uses the real cartridge work
  }finally{await adapter.stop();}
 });
 
+// F8 fixture: both banks hold JSR $F020 / JMP $F000 at $F000, LDA $FFF8 (select bank 0) at $F020 and RTS at $F026.
+// Bank 0 at $F023 either selects bank 1 again (valid return) or reads $F100 and stays in bank 0 (wrong bank).
+function f8CallRom(returnsToBank1){
+ const f8=new Uint8Array(8192).fill(0xea);
+ for(const base of [0,0x1000]){
+  f8.set([0x20,0x20,0xf0,0x4c,0x00,0xf0],base);
+  f8.set([0xad,0xf8,0xff],base+0x20);
+  f8.set(returnsToBank1?[0xad,0xf9,0xff]:[0xad,0x00,0xf1],base+0x23);
+  f8[base+0x26]=0x60;
+  f8.set([0,0xf0,0,0xf0],base+0xffc);
+ }
+ return f8;
+}
+// Command names are the adapter's debugCommand verbs for the three stepping gates.
+const stepInto='step',stepOut='out';
+
+for(const fixture of [
+ {name:'valid return to bank 1 completes step out',returns:true,reason:'step',bank:1,detail:undefined},
+ {name:'wrong-bank return refuses step out as bank-mismatch',returns:false,reason:'unavailable',bank:0,detail:'bank-mismatch'},
+]){
+ test('actual F8 worker banked JSR/RTS: '+fixture.name,async()=>{
+  let tick=null,observe=()=>{};
+  const adapter=createBrowserAtari2600Adapter({
+   workerFactory,requestFrame(fn){tick=fn;return 1;},cancelFrame(){tick=null;},
+   createCanvas:()=>({getContext:()=>({createImageData:(w,h)=>({data:new Uint8ClampedArray(w*h*4)}),putImageData(){}})}),
+   onStatus:state=>observe(state),
+  });
+  const statusAfter=(action,condition)=>new Promise((resolve,reject)=>{
+   const timeout=setTimeout(()=>reject(new Error('Missed status: '+JSON.stringify(adapter.status))),2500);
+   observe=state=>{if(condition(state)||state.state==='error'){clearTimeout(timeout);observe=()=>{};state.state==='error'?reject(new Error(state.error)):resolve(state);}};
+   action();
+  });
+  try{
+   await adapter.start({program:f8CallRom(fixture.returns),board:'f8'});
+   assert.equal(adapter.status.debugSupported,true);
+   assert.equal(adapter.status.debugAdvancedSupported,true,'worker exposes advanced stepping');
+   // Same setup as the 4k integration test: start schedules the initial frame, so tick is installed.
+   assert.equal(typeof tick,'function','initial frame is scheduled');
+   // Gate the fixture before the first frame: stop at the reset-vector breakpoint.
+   assert.equal(adapter.setDebugBreakpoints([0xf000]),true);
+   const hit=await statusAfter(()=>tick(20),s=>s.debug?.reason==='breakpoint');
+   assert.equal(hit.debug.pc,0xf000);assert.equal(hit.debug.bank,1);
+   assert.equal(hit.debug.fetchBytes,null);
+   adapter.setDebugBreakpoints([]);
+   // Step into JSR $F020: the call frame makes step out available.
+   const into=await statusAfter(()=>assert.equal(adapter.debugCommand(stepInto),true),s=>s.debug?.reason==='step'&&!s.debugBusy);
+   assert.equal(into.debug.pc,0xf020);assert.equal(into.debug.canStepOut,true);
+   // Step out runs LDA $FFF8, bank 0 code, and RTS back to $F003 in the expected bank only.
+   const out=await statusAfter(()=>assert.equal(adapter.debugCommand(stepOut),true),s=>s.debug?.reason===fixture.reason&&!s.debugBusy);
+   assert.equal(out.debug.pc,0xf003);assert.equal(out.debug.bank,fixture.bank);
+   assert.equal(out.debug.detail,fixture.detail);
+   assert.equal(out.debug.fetchBytes,null);
+  }finally{await adapter.stop();}
+ });
+}
+
 test('actual 4k worker saves and restores exact frames, pixels and RAM through the adapter',async()=>{
  let tick=null,clock=0,observe=()=>{};
  const paints=[];

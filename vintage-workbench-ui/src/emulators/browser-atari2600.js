@@ -41,7 +41,8 @@ const STEP_REASONS = ['step', 'watch', 'breakpoint', 'limit', 'unavailable'];
 // `banks` is 0 for unbanked boards. For banked boards (2/4/8 banks) the sample must carry an
 // integer bank inside the cartridge and fetchBytes must be exactly null; the host never
 // switches banks, and `pc` stays the raw CPU address.
-function validateDebugSample(sample, address, reasons, armed = [], banks = 0) {
+// `bankedCalls` is the session-gated Over/Out capability; without it a banked sample may not claim canStepOut.
+function validateDebugSample(sample, address, reasons, armed = [], banks = 0, bankedCalls = false) {
   if (!sample || !word(sample.pc) || !['a','x','y','sp','flags'].every(key=>byte(sample[key])) ||
       typeof sample.atInstruction!=='boolean' || typeof sample.halted!=='boolean' ||
       sample.address!==address || !reasons.includes(sample.reason) ||
@@ -50,8 +51,8 @@ function validateDebugSample(sample, address, reasons, armed = [], banks = 0) {
   const bad = () => { throw new Error('Invalid Atari 2600 advanced debug snapshot.'); };
   if (sample.depth !== undefined && !(Number.isInteger(sample.depth) && sample.depth >= 0 && sample.depth <= 64)) bad();
   if (banks) {
-    if (!Number.isInteger(sample.bank) || sample.bank < 0 || sample.bank >= banks || sample.fetchBytes !== null || sample.canStepOut === true) bad();
-  }
+    if (!Number.isInteger(sample.bank) || sample.bank < 0 || sample.bank >= banks || sample.fetchBytes !== null || (sample.canStepOut === true && !bankedCalls)) bad();
+  } else if (sample.bank !== undefined) bad();
   if (sample.canStepOut !== undefined && (typeof sample.canStepOut !== 'boolean' || (sample.canStepOut && !(sample.depth > 0)))) bad();
   if (sample.fetchBytes !== undefined && sample.fetchBytes !== null && (!(sample.fetchBytes instanceof Uint8Array) || sample.fetchBytes.length < 1 || sample.fetchBytes.length > 24)) bad();
   if (sample.watchValues !== undefined && (!Array.isArray(sample.watchValues) || sample.watchValues.length !== armed.length ||
@@ -81,7 +82,7 @@ export function createBrowserAtari2600Adapter({onFrame = () => {}, onStatus = ()
   let generation = 0, resource = null, raf = null, timer = null, lastTime = null, debt = 0;
   let frameId = 0, pendingFrame = null, pendingStart = null;
   let pendingDebug = null, points = [], debugAddress = 0x80, watchArmed = [];
-  let audioIntent = 0, audioEnabled = false, bankCount = 0;
+  let audioIntent = 0, audioEnabled = false, bankCount = 0, bankedCalls = false;
   const held = new Set();
   const PLAY_TIMEOUT_MS = 5000;
   /** @type {{id:number, kind:'capture'|'restore', record?:object, owner:object, posted:boolean, address:number, resolve:Function, reject:Function, timer:any}|null} */
@@ -115,7 +116,7 @@ export function createBrowserAtari2600Adapter({onFrame = () => {}, onStatus = ()
     settlePlay(Object.assign(new Error('Atari 2600 play state request cancelled because the runtime changed.'), {name: 'AbortError'}));
     playSlot = null; retiredPlayIds.clear();
     delete status.playStateSupported; delete status.playStateBusy;
-    bankCount = 0;
+    bankCount = 0; bankedCalls = false;
     audioIntent++; audioEnabled = false; delete status.muted; delete status.audioSupported;
     if (raf !== null) cancelFrame(raf);
     raf = null; lastTime = null; debt = 0; pendingFrame = null;
@@ -255,10 +256,14 @@ export function createBrowserAtari2600Adapter({onFrame = () => {}, onStatus = ()
               ? message.debugSupported===true && message.debugBankSupported===true && [2,4,8].includes(cartridge.banks)
               : (cartridge.board==='2k' || cartridge.board==='4k') && message.debugSupported===true;
             bankCount = banked && status.debugSupported ? cartridge.banks : 0;
-            for (const flag of ['debugOverSupported','debugOutSupported','debugWatchSupported']) {
+            for (const flag of ['debugBankedCallsSupported','debugOverSupported','debugOutSupported','debugWatchSupported'])
               if (message[flag] !== undefined && typeof message[flag] !== 'boolean') throw new Error(`Invalid Atari 2600 ${flag} flag.`);
-              // Banked boards never advertise Over/Out, even if the worker sets the flag in error.
-              if (banked && flag !== 'debugWatchSupported') continue;
+            // Banked Over/Out needs the explicit banked-calls flag plus complete Over and Out support;
+            // legacy or partial workers stay raw-only for this session.
+            bankedCalls = banked && status.debugSupported && message.debugBankedCallsSupported === true &&
+              message.debugOverSupported === true && message.debugOutSupported === true;
+            for (const flag of ['debugOverSupported','debugOutSupported','debugWatchSupported']) {
+              if (banked && flag !== 'debugWatchSupported' && !bankedCalls) continue;
               if (status.debugSupported && message[flag] === true) status[flag] = true;
             }
             if (status.debugOverSupported === true && status.debugOutSupported === true) status.debugAdvancedSupported = true;
@@ -286,7 +291,7 @@ export function createBrowserAtari2600Adapter({onFrame = () => {}, onStatus = ()
             if (message.audio !== undefined && (!pendingFrame.wantAudio || stopped || !(message.audio instanceof Float32Array) || message.audio.length > 4096 ||
                 message.sampleRate !== resource.audioRate || message.audio.some(value => !Number.isFinite(value) || Math.abs(value) > 1)))
               throw new Error('Invalid Atari 2600 audio frame.');
-            const sample=stopped?validateDebugSample(message.debug,pendingFrame.address,['breakpoint','watch'],watchArmed,bankCount):null;
+            const sample=stopped?validateDebugSample(message.debug,pendingFrame.address,['breakpoint','watch'],watchArmed,bankCount,bankedCalls):null;
             const completed=pendingFrame;
             cancelWatchdog();pendingFrame=null;status.frames=message.frames;
             if (sample) {
@@ -313,7 +318,7 @@ export function createBrowserAtari2600Adapter({onFrame = () => {}, onStatus = ()
             if(!pendingDebug || message.id!==pendingDebug.id || status.state!=='paused')throw new Error('Unexpected Atari 2600 debug response.');
             const {mode,address,watches}=pendingDebug;
             const reasons=mode==='inspect'||mode==='watch'?['inspect']:mode==='over'||mode==='out'?STEP_REASONS:[mode,'unavailable'];
-            const sample=validateDebugSample(message.debug,address,reasons,watches||watchArmed,bankCount);
+            const sample=validateDebugSample(message.debug,address,reasons,watches||watchArmed,bankCount,bankedCalls);
             const advanced=message.frames-status.frames;
             if(!Number.isSafeInteger(message.frames)||advanced<0||advanced>(mode==='inspect'||mode==='watch'?0:mode==='over'||mode==='out'?4:1))
               throw new Error('Invalid Atari 2600 debug frame count.');
@@ -338,7 +343,7 @@ export function createBrowserAtari2600Adapter({onFrame = () => {}, onStatus = ()
                 !Number.isSafeInteger(message.frames) || message.frames < 0 || !Number.isInteger(message.scanlines) || message.scanlines < 0 || message.scanlines > 1024 ||
                 !(message.rgba instanceof Uint8ClampedArray) || message.rgba.length !== WIDTH * HEIGHT * 4)
               throw new Error('Invalid Atari 2600 play state response.');
-            const sample = status.debugSupported ? validateDebugSample(message.debug, op.address, ['inspect'], watchArmed, bankCount) : null;
+            const sample = status.debugSupported ? validateDebugSample(message.debug, op.address, ['inspect'], watchArmed, bankCount, bankedCalls) : null;
             if (!status.debugSupported && message.debug !== undefined) throw new Error('Unexpected Atari 2600 play state debug sample.');
             let record = op.record;
             if (op.kind === 'capture') {
@@ -426,7 +431,7 @@ export function createBrowserAtari2600Adapter({onFrame = () => {}, onStatus = ()
     debugCommand(mode,address=0x80) {
       if (!['step','over','out','inspect'].includes(mode) || !ramAddress(address) || pendingPlay ||
           !status.debug || (mode!=='inspect'&&!status.debug.atInstruction) ||
-          (bankCount>0&&(mode==='over'||mode==='out')) ||
+          (bankCount>0&&!bankedCalls&&(mode==='over'||mode==='out')) ||
           (mode==='over'&&status.debugOverSupported!==true) ||
           (mode==='out'&&(status.debugOutSupported!==true||status.debug.canStepOut!==true)))return false;
       if (!sendDebug(mode,address))return false;

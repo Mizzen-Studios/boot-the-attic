@@ -4,9 +4,23 @@ import {createDebugSourceMap,resolveDebugBreakpoints} from './live-debug-source.
 const sourceRange={format:ATARI2600_DEBUG_FORMAT,min:0xf000,max:0xfff9};
 const rawRange={min:0xf000,max:0xffff};
 const hex=(value,width=2)=>value.toString(16).toUpperCase().padStart(width,'0');
-const reasons={breakpoint:'Breakpoint',pause:'Paused',inspect:'Paused',step:'Stepped one instruction',unavailable:'No instruction retired',
+const reasons={breakpoint:'Breakpoint',pause:'Paused',inspect:'Paused',step:'Stepped one instruction',
  over:'Stepped over',out:'Stepped out',return:'Returned to the caller',limit:'Step limit reached',untracked:'Left tracked code',
  watch:'Watch: value changed','watch-refused':'Watches turned off: no safe instruction boundary'};
+// Step-out/over unavailable details. No instruction counts are claimed: frames may
+// have been lost after several instructions ran.
+function unavailableText(detail){
+ switch(detail){
+  case 'hotspot-return':return 'Call/return not verified: JSR touched a bank hotspot (opcode, operand or return address)';
+  case 'bank-mismatch':return 'Call/return not verified: RTS returned to a different bank';
+  case 'no-tracked-frame':return 'Call/return not verified: no tracked call frame';
+  default:return 'Call/return could not be verified';
+ }
+}
+function reasonText(sample){
+ if(sample.reason!=='unavailable')return reasons[sample.reason]||'Paused';
+ return unavailableText(sample.detail);
+}
 const MAX_WATCHES=8;
 /** Parse space/comma-separated hex RIOT RAM addresses ($80-$FF, at most eight distinct). */
 function parseWatches(text){
@@ -53,9 +67,9 @@ export function bindAtari2600Debug({element,isSelected,getRuntime,isCurrent,paus
   const paused=enabled&&status.state==='paused', waiting=!!status?.debugBusy;
   const sample=paused?status.debug:null, at=position();
   const banked=Number.isInteger(sample?.bank);
-  const advanced=!!enabled&&!banked&&status.debugAdvancedSupported===true, watchable=!!enabled&&status.debugWatchesSupported===true;
-  field('State').textContent=!enabled?'Run a supported 2K, 4K or native banked cartridge to debug. Banked imports support Pause, Step, Inspect and RIOT watches only.':waiting?'Waiting for CPU…'
-   :sample?`${reasons[sample.reason]||'Paused'} · $${hex(sample.pc,4)}${banked?` · Bank ${sample.bank}`:''}${sample.halted?' · WSYNC stall':''}${advanced&&Number.isInteger(sample.depth)?` · call depth ${sample.depth}`:''}`:'Running';
+  const advanced=!!enabled&&status.debugAdvancedSupported===true, watchable=!!enabled&&status.debugWatchesSupported===true;
+  field('State').textContent=!enabled?'Run a supported 2K, 4K or native banked cartridge to debug.':waiting?'Waiting for CPU…'
+   :sample?`${reasonText(sample)} · $${hex(sample.pc,4)}${banked?` · Bank ${sample.bank}`:''}${sample.halted?' · WSYNC stall':''}${advanced&&Number.isInteger(sample.depth)?` · call depth ${sample.depth}`:''}`:'Running';
   const button=field('Pause'), label=paused?'Continue (F5)':'Pause (F5)';
   button.dataset.debugIcon=paused?'continue':'pause';button.textContent=label;button.title=label;
   button.setAttribute('aria-label',label);button.disabled=busy||!enabled||waiting;

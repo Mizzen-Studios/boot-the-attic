@@ -894,3 +894,38 @@ Results below were supplied by the people who ran them and are recorded as repor
 - Node tests (verified): 80 focused Node tests passed. They include all three core fixtures (F8, F6, F4), each run cold at the first hotspot. Repeated inspect leaves the last bank selected, and no fetch bytes are returned. A real step reaches `F020` in bank 1, 2 and 2 for F8, F6 and F4. Restore returns the original PC and bank, and a repeat restore works. This is a focused-suite result for the banked raw debugger only, not a total for any broader suite.
 - The 390 px run is viewport and touch emulation, not a physical phone. No physical device claim.
 - No deploy, release or video is made or implied.
+
+### 5.28 Follow-up verification: Atari 2600 native banked F8/F6/F4 proven Step Over and Step Into/Out
+
+Results below were supplied by the people who ran them and are recorded as reported. This edit did not rerun them. The §5.27 limit "No advanced Step Over or Step Out for banked boards", and the earlier statements in gap 6, §1b and §5.10 to §5.27, are kept as written. §5.28 supersedes only that limit, for locally imported native F8, F6 and F4 cartridges and the scope below.
+
+**Scope.**
+- Step Over and Step Into/Out work only after the call is proven. Each ends at the raw PC `F003`.
+- The caller's bank is restored. A step that would end in the wrong bank (bank 0) is refused with a different-bank message.
+- Unsupported or partial workers stay raw only.
+- Restoring a checkpoint clears the call proof.
+- Banked sessions still omit instruction bytes and have no source mapping, as in §5.27.
+- Raw PC breakpoints are not bank-qualified.
+- Source builds are unchanged.
+
+**Browser verification (reported).** Local Chrome, the `room.html` flat fallback, real native banked imports.
+
+| Board | Viewport | Restored caller bank |
+|---|---|---|
+| F8 | desktop 1440 px | 1 |
+| F6 | 390 px touch emulation | 3 |
+| F4 | desktop 1440 px | 7 |
+
+- Each run tested the proven Step Over and the proven Step Into/Out. Both ended at raw `F003` with the caller bank restored.
+- Each run also tested the wrong-bank (bank 0) case, which was refused with the different-bank message.
+- Save and Restore to `F000` worked, and repeated independent paths were run.
+- No app page errors and no external requests were observed.
+- The source was unchanged.
+
+**Tests.** 88 focused Node tests passed in the initial run.
+
+**Limits.**
+- The 390 px run is viewport and touch emulation, not a physical phone. No physical device claim.
+- No instruction bytes, source mapping or bank-qualified breakpoints for banked sessions.
+- No credit claim.
+- No deploy or release is made or implied.
