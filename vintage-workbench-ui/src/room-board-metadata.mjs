@@ -96,10 +96,8 @@ export const IBM_TANDON_PHOTOS=IBM_TANDON_DRIVE_KEYS.flatMap(side=>{
 // build returns before them (its parts come from room-nes-cpu07-components.mjs),
 // so the stock NES rows in the core tables are unrendered and carry no metadata.
 export const BOARD_DISCRETE_UNRENDERED_KEYS=Object.freeze(['nes']);
-const notModelled=' Markings, value and function are not modelled.';
-const greyBlock=what=>'Grey metal-toned block traced where the photo shows '+what+'.'+notModelled;
 // Family-level lesson only: the package type and markings of these ICs are not identified.
-const ic=(pins,where)=>'A logic IC of this size usually holds a few gates, buffers, decoders or latches that combine or route digital signals. On a memory-style board that often means address decoding or bus buffering, but this exact chip is not identified. Black package with '+pins/2+' leads per side, traced '+where+'.';
+const logicIc='A logic IC of this size often holds gates, buffers or decoders that combine or route digital signals. This exact chip is not identified, so its role is not verified.';
 const capacitor='A capacitor stores and releases electrical charge, which smooths supply voltage or filters signals. This one’s exact circuit role has not been verified.';
 const plugHeader='Joins two circuits so signals or power can pass between them. What this one connects has not been verified.';
 const edgeConnector='Joins the board to something outside it, such as a cable or accessory. Which port this one is has not been verified in this model.';
@@ -132,17 +130,17 @@ export const BOARD_DISCRETE_PARTS=Object.freeze({
  // divided down for the CPU clock and the colour-burst reference). The frequency
  // printed on this photographed can is not read here.
  dos:[{source:'extra',index:0,id:'dos-crystal-0',kind:'crystal',label:'Metal-cased crystal',
-  info:'A quartz crystal sets the board’s timing reference: with its oscillator circuit it produces the steady clock that the processor and other logic count against. On original IBM PC and XT system boards the crystal runs at 14.31818 MHz and is divided down for the CPU clock and the colour-burst reference. '+greyBlock('the crystal')}],
+  info:'Quartz crystal gives oscillator timing from which the PC derives CPU and video timing. Markings unreadable; 14.31818 MHz is a reference for original IBM boards, not an inferred reading.'}],
  atari:[
   // Edge-connector lesson: family-level. Atari 8-bit plug-in memory cards connect
   // to the computer through edge contacts that carry address, data and power lines.
   // This model does not identify which card this is or what each strip carries.
   {source:'extra',index:0,id:'atari-edge-0',kind:'edge',label:'Gold-toned edge contact strip',
-   info:'Edge contacts are the card’s plug: each strip meets a spring contact in the mating socket and carries one line, such as address, data or power, between the card and the computer. Low row of 28 thin gold-toned strips traced along the top edge. Which strip carries which line is not labelled.'},
-  {source:'logic',index:0,id:'atari-logic-0',kind:'ic14',label:'14-pin logic IC',info:ic(14,'above the other three packages')},
-  {source:'logic',index:1,id:'atari-logic-1',kind:'ic16',label:'16-pin logic IC, upper',info:ic(16,'below the 14-pin package')},
-  {source:'logic',index:2,id:'atari-logic-2',kind:'ic16',label:'16-pin logic IC, lower left',info:ic(16,'at the lower left of the group')},
-  {source:'logic',index:3,id:'atari-logic-3',kind:'ic16',label:'16-pin logic IC, lower right',info:ic(16,'at the lower right of the group')},
+   info:'An edge connector carries signals and power between this board and the computer. No exact pinout is claimed.'},
+  {source:'logic',index:0,id:'atari-logic-0',kind:'ic14',label:'14-pin logic IC',info:logicIc},
+  {source:'logic',index:1,id:'atari-logic-1',kind:'ic16',label:'16-pin logic IC, upper',info:logicIc},
+  {source:'logic',index:2,id:'atari-logic-2',kind:'ic16',label:'16-pin logic IC, lower left',info:logicIc},
+  {source:'logic',index:3,id:'atari-logic-3',kind:'ic16',label:'16-pin logic IC, lower right',info:logicIc},
  ],
 });
 /** @returns {BoardDiscretePart|null} */
