@@ -52,15 +52,17 @@ function addSpectrumDramTerminations({width,depth,boardTop,parent,mat}){
  parent.add(group);
 }
 
-export function addSpectrumObservedPassives({width,depth,boardTop,parent,mat}) {
+export function addSpectrumObservedPassives({width,depth,boardTop,parent,mat,teardownChip}) {
  const [pw,ph]=data.framePx;
  const xScale=width/pw,zScale=depth/ph;
  const cylinders=new THREE.CylinderGeometry(.5,.5,1,12);
  const boxes=new THREE.BoxGeometry(1,1,1);
  const specs=new Map();
+ const picks=[]; // [id,kind,bodyKey,bodyIndex,cx,cy,cz,sx,sy,sz]
  const add=(key,g,col,o)=>{
   if(!specs.has(key))specs.set(key,{g,col,matrices:[]});
   o.updateMatrix();specs.get(key).matrices.push(o.matrix.clone());
+  return specs.get(key).matrices.length-1;
  };
  const make=(x,y,z,w,h,d,angle=null)=>{
   const o=new THREE.Object3D();o.position.set(x,y,z);o.scale.set(w,h,d);
@@ -73,14 +75,16 @@ export function addSpectrumObservedPassives({width,depth,boardTop,parent,mat}) {
   const kind=id==='opt-004'?'diode':id==='opt-009'?'axial-cap':kind0;
   const x=(u-pw/2)*xScale,z=(v-ph/2)*zScale, w=w0*xScale,d=d0*zScale;
   if(kind==='ceramic'){
-   add('ceramic-body',cylinders,MATERIAL.ceramic,make(x,boardTop+d*.35,z,w,d*.70,d));
+   const index=add('ceramic-body',cylinders,MATERIAL.ceramic,make(x,boardTop+d*.35,z,w,d*.70,d));
+   picks.push([id,kind,'ceramic-body',index,x,boardTop+d*.35,z,w,d*.70,d]);
    continue;
   }
   const alongX=w>=d,extent=alongX?w:d,diameter=alongX?d:w;
   const turn=alongX?0:-Math.PI/2;
   const axis=(alongX?[1,0]:[0,1]), [dx,dz]=axis;
   const level=boardTop+diameter*.54;
-  add(kind+'-body',cylinders,MATERIAL[kind],make(x,level,z,diameter,extent,diameter,turn));
+  const index=add(kind+'-body',cylinders,MATERIAL[kind],make(x,level,z,diameter,extent,diameter,turn));
+  picks.push([id,kind,kind+'-body',index,x,level,z,alongX?extent:diameter,diameter,alongX?diameter:extent]);
   const band=extent*.26;
   add(kind+'-band',cylinders,STRIPE[kind],make(x+dx*band,level,z+dz*band,diameter*1.015,extent*.085,diameter*1.015,turn));
   if(fitting)continue; // seated leads below replace the generic proxy
@@ -91,15 +95,49 @@ export function addSpectrumObservedPassives({width,depth,boardTop,parent,mat}) {
  }
  const group=new THREE.Group();group.name='spectrum-original-photo-passives';parent.add(group);
  group.userData={source:data.source, photoBlob:data.photoBlob,bodyCount:data.population.length,approximate:true};
+ const bodyMeshes=new Map();
  for(const [key,{g,col,matrices}] of specs){
   const o=new THREE.InstancedMesh(g,mat(col,{roughness:.52}),matrices.length);
   o.name='spectrum-visible-'+key;o.raycast=NO_HIT;group.add(o);
+  bodyMeshes.set(key,o);
   matrices.forEach((m,i)=>o.setMatrixAt(i,m));
   o.instanceMatrix.needsUpdate=true;o.computeBoundingSphere();
  }
  addSpectrumLeftAxialTerminations({width,depth,boardTop,parent,mat});
  addSpectrumDramTerminations({width,depth,boardTop,parent,mat});
+ registerObservedPassives({picks,bodyMeshes,group,teardownChip});
  return group;
+}
+
+// One invisible InstancedMesh holds a pick box per discrete body, so the whole
+// population stays a single draw call and raycasts report `instanceId`.
+function registerObservedPassives({picks,bodyMeshes,group,teardownChip}){
+ if(!teardownChip||!picks.length)return;
+ const fresh=picks.filter(([id,,key,index])=>{
+  const body=bodyMeshes.get(key);
+  if(teardownChip.has('spectrum-passive-'+id))return false;
+  for(const e of teardownChip.values())if(e?.body===body&&e.bodyInstance===index)return false;
+  return true;
+ });
+ if(!fresh.length)return;
+ const backing=new THREE.InstancedMesh(new THREE.BoxGeometry(1,1,1),
+  new THREE.MeshBasicMaterial({visible:false}),fresh.length);
+ backing.name='spectrum-passive-pick-backing';
+ // instanceId -> stable registry ID, read by the scene picker.
+ backing.userData.teardownChipByInstance=fresh.map(([id])=>'spectrum-passive-'+id);
+ const o=new THREE.Object3D();
+ fresh.forEach(([id,kind,key,index,cx,cy,cz,sx,sy,sz],i)=>{
+  o.position.set(cx,cy,cz);o.scale.set(sx,sy,sz);o.rotation.set(0,0,0);
+  o.updateMatrix();backing.setMatrixAt(i,o.matrix);
+  teardownChip.set('spectrum-passive-'+id,{
+   body:bodyMeshes.get(key),bodyInstance:index,
+   backing,backingInstance:i,
+   label:'Observed '+kind.replace('-',' ')+' component '+id,
+   info:'Body seen in the donor photo. Position is approximate; reference and value are not read.',
+  });
+ });
+ backing.instanceMatrix.needsUpdate=true;backing.computeBoundingSphere();
+ group.add(backing);
 }
 
 // Continuous formed metal terminating at both visible donor solder fillets.

@@ -1066,10 +1066,15 @@ export function createRoomScene(container, { onMachine = () => {}, onDisks = () 
     pointer.set((event.clientX-rect.left)/rect.width*2-1,1-(event.clientY-rect.top)/rect.height*2);
     raycaster.setFromCamera(pointer,camera);
     // Resolve solid visible geometry, so a chip cannot be picked through the lid.
-    for(const {object} of raycaster.intersectObject(teardown.group,true)){
+    for(const {object,instanceId} of raycaster.intersectObject(teardown.group,true)){
       if(!visible(object))continue;
-      let part=object;while(part&&part!==teardown.group&&!part.userData.teardownChip)part=part.parent;
-      const chip=part?.userData.teardownChip;
+      // Instanced hits resolve through their per-instance chip map; other hits keep the ancestor tag walk.
+      // Instanced detail without its own per-instance map falls back to the ancestor tag walk.
+      let chip=instanceId!=null?object.userData.teardownChipByInstance?.[instanceId]:null;
+      if(!chip){
+        let part=object;while(part&&part!==teardown.group&&!part.userData.teardownChip)part=part.parent;
+        chip=part?.userData.teardownChip;
+      }
       let group=object;while(group&&group!==teardown.group&&!group.userData.teardownView)group=group.parent;
       let lid=false;for(let parent=object;parent;parent=parent.parent)if(parent===teardown.lid){lid=true;break;}
       return {chip:teardown.chips.has(chip)?chip:null,key:group?.userData.teardownView||null,lid};

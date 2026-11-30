@@ -4,9 +4,25 @@ import { nesCpu07Crop,nesCpu07Donor,nesCpu07Components,nesCpu07PassiveTerminalPa
 
 const chipCodes={U1:'ram',U4:'vram',U5:'ppu',U6:'cpu',P1:'cart',P2:'expansion'};
 const passiveFamilies=new Set(['resistor','choke','ceramic','disc','electrolytic','axial-cap','ferrite','trimmer','crystal-blue','resonator','array','array-blue','transistor']);
+// Names for the component `type` values used below. They describe the rendered
+// package only; no value, part number or net is implied.
+const discreteTypeLabels=Object.freeze({
+ dip:'DIP package',slot:'slot connector',expansion:'expansion connector',rf:'RF modulator',
+ socket:'socket',power:'power connector',array:'array package','array-blue':'array package (blue)',
+ transistor:'transistor',resonator:'resonator',trimmer:'trimmer',disc:'ceramic disc',ceramic:'ceramic body',
+ resistor:'resistor',choke:'choke',ferrite:'ferrite',electrolytic:'electrolytic capacitor',
+ 'axial-cap':'axial capacitor','crystal-blue':'crystal (blue sleeve)',
+});
 
-/** Photo-centred approximate package envelopes; not PCB drill or seating geometry. */
-export function buildNesCpu07Components({width,depth,boardTop,parent,mesh,box,cylinder,mat,materials,batch}){
+/** Photo-centred approximate package envelopes; not PCB drill or seating geometry.
+ *
+ * Returns the existing `Map` of named chips (`id -> {body,backing}`). With the
+ * optional `discreteParts` (true, or a function called as `(id,record)`), the Map
+ * also carries `chips.discrete`: a Map of `{body,backing,label,info,ref,type}` for
+ * every unnamed part, keyed by `body.userData.teardownChip`. `body` is an
+ * invisible-material pick proxy in an unbatched group; visible meshes stay batched.
+ */
+export function buildNesCpu07Components({width,depth,boardTop,parent,mesh,box,cylinder,mat,materials,batch,discreteParts}){
  const [cw,ch,vw,vh]=nesCpu07Crop,[iw,ih,sha]=nesCpu07Donor;
  const sx=width*cw/(vw*iw),sz=depth*ch/(vh*ih),h=Math.min(width,depth);
  const pin=mat('#c4ba9e',{metalness:.62,roughness:.36}),padGold=mat('#b89450',{metalness:.52,roughness:.40});
@@ -32,6 +48,32 @@ export function buildNesCpu07Components({width,depth,boardTop,parent,mesh,box,cy
  // are batched across the board by the room renderer rather than adding a
  // draw call for each of the original package pins.
  const chips=new Map();
+ const discrete=discreteParts?new Map():null;
+ let picks=null,outlineMaterial=null;
+ if(discrete){
+  picks=new THREE.Group();picks.name='nes-cpu07-discrete-pick-proxies';group.add(picks);
+  outlineMaterial=new THREE.LineBasicMaterial({color:'#ffd77d',depthTest:false,toneMapped:false});
+  materials.add(outlineMaterial);
+ }
+ const registerDiscrete=(ref,type,pinCount,x,z,w,d,top)=>{
+  const base='nes-cpu07-part-'+String(ref).toLowerCase().replace(/[^a-z0-9]+/g,'-');
+  let partId=base;
+  for(let i=2;discrete.has(partId);i++)partId=base+'-'+i;
+  const pickH=(type==='disc'||type==='ceramic'?top*1.2:top*1.15)+h*.002;
+  const body=box(w,pickH,d,x,boardTop+pickH/2,z,hitMaterial,picks);
+  body.name='teardown-region-'+partId;body.userData.teardownChip=partId;body.castShadow=body.receiveShadow=false;
+  const backing=new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints([
+   [-1,-1],[1,-1],[1,1],[-1,1]].map(([a,b])=>new THREE.Vector3(
+    x+a*w*.52,boardTop+pickH+h*.016,z+b*d*.52))),outlineMaterial);
+  backing.visible=false;backing.raycast=()=>{};picks.add(backing);
+  const kind=ref==='X1'?'crystal':discreteTypeLabels[type]||type;
+  const label=ref+' '+kind+(pinCount>2?', '+pinCount+' pins':'');
+  const record={body,backing,label,
+   info:label+'. Placed from the CPU07 donor photo; the envelope is approximate. Value, part number and nets are not identified.',
+   ref,type};
+  discrete.set(partId,record);
+  if(typeof discreteParts==='function')discreteParts(partId,record);
+ };
  const smallSphere=new THREE.SphereGeometry(.5,12,7);
  for(const [ref,type,px,py,pw,pd,pinCount] of nesCpu07Components){
   const x=px*sx-width/2,z=py*sz-depth/2,w=pw*sx,d=pd*sz,longX=w>=d;
@@ -145,11 +187,12 @@ export function buildNesCpu07Components({width,depth,boardTop,parent,mesh,box,cy
    backing.visible=false;backing.raycast=()=>{};group.add(backing);
    chips.set(id,{body,backing});
    batch(fittings);
-  }
+  }else if(discrete)registerDiscrete(ref,type,pinCount,x,z,w,d,top);
  }
  // Keep body mesh names and picks alive; batch housings, pins and inserts only.
  batch(details);
  batch(measured);
  measured.traverse(o=>{if(o.isMesh)o.raycast=()=>{};});
+ if(discrete)chips.discrete=discrete;
  return chips;
 }
