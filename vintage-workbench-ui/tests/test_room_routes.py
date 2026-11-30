@@ -98,6 +98,18 @@ class RoomRouteTests(unittest.TestCase):
             self.assertEqual(self.request('/vendor/nasm/'+path)[0],200,path)
         for path in ('NASM.EXE','CWSDPMI.EXE','djgpp-2.05-library-source.zip'):
             self.assertEqual(self.request('/vendor/nasm/'+path)[0],404,path)
+    def test_nasm_asset_fetch_guards(self):
+        # Static check only. Real cookie behaviour is exercised in Chrome and on protected Vercel.
+        source=(Path(__file__).resolve().parents[1]/'src/compilers/nasm-wasi-worker.mjs').read_text()
+        match=re.search(r'async function loadNasmWasm\(.*?\n}\n',source,re.S);self.assertIsNotNone(match);body=match.group(0)
+        self.assertEqual(len(re.findall(r'\bfetch\(',body)),1)
+        self.assertIn("url.origin !== globalThis.location?.origin",body)
+        self.assertLess(body.index('url.origin !== globalThis.location?.origin'),body.index('fetch('))
+        self.assertRegex(body,r"fetch\(url,\s*\{[^}]*credentials:\s*'same-origin'")
+        self.assertNotIn("credentials: 'omit'",body);self.assertNotIn("credentials: 'include'",body)
+        self.assertRegex(body,r"redirect:\s*'error'");self.assertRegex(body,r"referrerPolicy:\s*'no-referrer'")
+        for guard in ('Number(declared) !== NASM_WASM_BYTES','length + value.length > NASM_WASM_BYTES','length !== NASM_WASM_BYTES','await sha256(bytes) !== NASM_WASM_SHA256'):
+            self.assertIn(guard,body)
     def test_no_runtime_api_or_private_files(self):
         for route in ('/api/bootstrap','/api/compile','/api/live/frame','/api/live/start','/server.py','/live_dos.py','/.connection-token','/.git/config','/../server.py','/%2e%2e/server.py','/vendor/%2e%2e/%2e%2e/server.py','/vendor/'):
             self.assertEqual(self.request(route)[0],404,route)

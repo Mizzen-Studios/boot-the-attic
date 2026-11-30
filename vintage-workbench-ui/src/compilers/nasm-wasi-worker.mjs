@@ -22,7 +22,7 @@ const LIMITS = new Map([
 async function loadNasmWasm(signal) {
   const url = new URL('../vendor/nasm/nasm-wasi.wasm', import.meta.url);
   if (url.origin !== globalThis.location?.origin) throw failure('The NASM compiler asset must be same-origin.');
-  const response = await fetch(url, { credentials: 'omit', redirect: 'error', referrerPolicy: 'no-referrer', signal });
+  const response = await fetch(url, { credentials: 'same-origin', redirect: 'error', referrerPolicy: 'no-referrer', signal });
   if (!response.ok) throw failure(`Could not load the local NASM compiler (HTTP ${response.status}).`);
   const declared = response.headers.get('content-length');
   if (!response.headers.get('content-encoding') && declared !== null && Number(declared) !== NASM_WASM_BYTES) throw failure('NASM compiler asset has an unexpected size.');
