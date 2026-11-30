@@ -17,10 +17,13 @@ const MAX_AUDIO_SAMPLES = 4096, MAX_PCM_BUFFER = 2048;
 /**
  * @param {Uint8Array} program
  * @param {object} [options] Cartridge options, unchanged.
- * @param {{audio?: boolean}} [features] Audio is opt-in and off for every existing caller.
+ * @param {{audio?: boolean, bankedCalls?: boolean}} [features] Both are opt-in and off for every existing caller.
+ * bankedCalls (detached proof prototype) enables Step Over/Out on F8/F6/F4 from opcodes observed on the real CPU
+ * bus read. It has no effect on 2K/4K boards.
  */
-export function createAtari2600Core(program, options, {audio = false} = {}) {
+export function createAtari2600Core(program, options, {audio = false, bankedCalls = false} = {}) {
   if (typeof audio !== 'boolean') throw new TypeError('Atari 2600 audio option must be a boolean.');
+  if (typeof bankedCalls !== 'boolean') throw new TypeError('Atari 2600 bankedCalls option must be a boolean.');
   const {board: boardId} = atari2600CartridgeInfo(program, options);
   const bytes = program.slice();
   let disposed = false, frames = 0, generation = 0, scanlines = 0, clocks = 0;
@@ -29,8 +32,14 @@ export function createAtari2600Core(program, options, {audio = false} = {}) {
   // of real JSR/RTS retirements, proven against the 6507 stack bytes. It is dropped whenever continuity is unknown.
   let totalClocks = 0, observed = false, lost = false, pending = null;
   let watchAddrs = [], watchBase = [];
-  /** @type {{sp: number, ret: number}[]} */
+  /** @type {{sp: number, ret: number, bank?: number}[]} */
   const callFrames = [];
+  // Banked proof only: the instruction fetched by the real CPU since the last boundary classification, and the
+  // read probe that exists only while one bracketed board.tick runs.
+  let inflight = null, probe = null, lostDetail = 'frame-lost';
+  // True only inside an existing debugger observation window (retireInstruction, pauseDebug, or a frame with
+  // watches/points). Free-running banked frames with no observers take the plain board.tick path.
+  let proofWindow = false;
   // Audio is accepted only from ticks inside frame(); any other tick makes the partly filled buffer stale.
   let capturing = false, stale = false, audioCount = 0;
   /** @type {Set<number>} */
@@ -76,8 +85,14 @@ export function createAtari2600Core(program, options, {audio = false} = {}) {
   // Raw debug (pause/step/inspect/watch/breakpoints on exact 16-bit CPU PC) also covers banked F8/F6/F4.
   // Banked boards have no call tracking, no fetch bytes and no step over/out: the visible ROM bank can change
   // under the CPU, so peeked code bytes and shadow call frames cannot be proven.
-  const debugCallsSupported = boardId === '4k' || boardId === '2k';
-  const debugSupported = debugCallsSupported || boardId === 'f8' || boardId === 'f6' || boardId === 'f4';
+  const peekCalls = boardId === '4k' || boardId === '2k';
+  const banked = boardId === 'f8' || boardId === 'f6' || boardId === 'f4';
+  const proofCalls = bankedCalls && banked;
+  const debugCallsSupported = peekCalls || proofCalls;
+  const debugSupported = peekCalls || banked;
+  // Bank select hotspots (13-bit addresses). A return address here cannot be proven.
+  const hotspot = !banked ? null : boardId === 'f8' ? [0x1ff8, 0x1ff9] : boardId === 'f6' ? [0x1ff6, 0x1ff9] : [0x1ff4, 0x1ffb];
+  const inHotspot = address => { const a = address & 0x1fff; return hotspot !== null && a >= hotspot[0] && a <= hotspot[1]; };
   const requireDebug = () => {
     alive();
     if (!debugSupported) throw new Error('Debugging is available for 2K, 4K, F8, F6 and F4 cartridges only.');
@@ -93,10 +108,36 @@ export function createAtari2600Core(program, options, {audio = false} = {}) {
   };
   const releaseKeys = () => { if (!disposed) for (const control of Object.values(switches)) control.toggle(false); };
   const atFetch = () => cpu.executionState === FETCH;
+  if (proofCalls) {
+    // Records the first actual opcode read of a bracketed tick: CPU in FETCH, no IRQ/NMI, address bus at raw PC.
+    bus.event.read.addHandler(() => {
+      const q = probe;
+      if (!q || q.hit || disposed || cpu.executionState !== FETCH || cpu.state.irq || cpu.state.nmi) return;
+      if ((bus.getLastAddresBusValue() & 0x1fff) !== q.pc) return;
+      const bank = cartridge.activeBank; // After the read, so a bank switch by this very read is seen.
+      if (!Number.isInteger(bank) || bank < 0) return;
+      q.hit = {op: bus.getLastDataBusValue() & 255, bank};
+    });
+  }
+  function proofTick() {
+    const {p, s, irq, nmi} = cpu.state, start = atFetch() && !cpu.isHalt();
+    if (start && (irq || nmi)) { loseFrames('interrupt'); inflight = null; }
+    probe = start && (p & 0x1000) && !irq && !nmi ? {pc: p & 0x1fff, hit: null} : null;
+    let hit = null;
+    try { board.tick(1); } finally { hit = probe?.hit ?? null; probe = null; }
+    if (hit) {
+      if (inflight) loseFrames('opcode-unretired');
+      inflight = {op: hit.op, pc: p, s, bank: hit.bank, executed: false};
+    } else if (start && (cpu.executionState !== FETCH || cpu.state.p !== p)) {
+      loseFrames(p & 0x1000 ? 'opcode-unobserved' : 'non-cart');
+      inflight = null;
+    }
+    if (inflight && cpu.executionState === EXECUTE) inflight.executed = true;
+  }
   function tick() {
     const before = generation;
     if (audio && !capturing) stale = true;
-    board.tick(1);
+    if (proofWindow) proofTick(); else board.tick(1);
     observed = false; totalClocks++;
     clocks++;
     if (generation !== before || clocks === FRAME_CLOCK_CAP) {
@@ -109,10 +150,10 @@ export function createAtari2600Core(program, options, {audio = false} = {}) {
   }
   function snapshot() {
     const {p, a, x, y, s, flags} = cpu.state;
-    return {pc:p, a, x, y, sp:s, flags, halted:cpu.isHalt(), atInstruction:atFetch(), ...(debugSupported && !debugCallsSupported ? {bank:activeBank()} : {})};
+    return {pc:p, a, x, y, sp:s, flags, halted:cpu.isHalt(), atInstruction:atFetch(), ...(banked ? {bank:activeBank()} : {})};
   }
-  function dropTracking() { callFrames.length = 0; pending = null; observed = false; lost = false; }
-  function loseFrames() { callFrames.length = 0; lost = true; }
+  function dropTracking() { callFrames.length = 0; pending = null; inflight = null; observed = false; lost = false; lostDetail = 'frame-lost'; }
+  function loseFrames(detail = 'frame-lost') { callFrames.length = 0; if (!lost) lostDetail = detail; lost = true; }
   // Stack slot s lives at $0100+s. The 6507 decodes only A7 and A9 for RIOT RAM, so slots $80-$FF are the
   // same bytes as $0080-$00FF. Slots below $80 would hit TIA mirrors and cannot be proven.
   const stackIsRam = slot => (slot & 0x80) !== 0;
@@ -122,8 +163,33 @@ export function createAtari2600Core(program, options, {audio = false} = {}) {
     return (((bus.peek(sp0) << 8) | bus.peek(lo)) & 0x1fff) === ((callPc + 2) & 0x1fff);
   }
   /** Idempotent per fetch boundary. Classifies the instruction that just retired, then records the next one. */
+  function observeBanked() {
+    observed = true;
+    const prev = inflight; inflight = null;
+    if (!prev) return;
+    if (!prev.executed) { loseFrames('opcode-unretired'); return; }
+    const {p, s} = cpu.state;
+    if (prev.op === JSR) {
+      const ret = (prev.pc + 3) & 0xffff;
+      if (callFrames.length >= FRAME_LIMIT) loseFrames('frame-limit');
+      else if (!(prev.pc & 0x1000) || !(ret & 0x1000)) loseFrames('non-cart');
+      else if (inHotspot(prev.pc) || inHotspot(prev.pc + 1) || inHotspot(prev.pc + 2) || inHotspot(ret)) loseFrames('hotspot-return');
+      else if (!returnPushed(prev.s, prev.pc, s)) loseFrames('stack-not-ram');
+      else callFrames.push({sp: prev.s, ret, bank: prev.bank});
+    } else if (callFrames.length) {
+      const top = callFrames[callFrames.length - 1], depth = (top.sp - s) & 255;
+      if (prev.op === RTS) {
+        const bank = cartridge.activeBank;
+        if (s !== top.sp) loseFrames();
+        else if (p === top.ret && bank === top.bank) callFrames.pop();
+        else if ((p & 0x1fff) === (top.ret & 0x1fff) && bank !== top.bank) loseFrames('bank-mismatch');
+        else loseFrames();
+      } else if (depth < 2 || depth >= 0x80) loseFrames();
+    }
+  }
   function observe() {
-    if (!debugCallsSupported || observed) return; // Banked: no peek-based call tracking.
+    if (!debugCallsSupported || observed) return;
+    if (proofCalls) { observeBanked(); return; }
     observed = true;
     const prev = pending; pending = null;
     const {p, s} = cpu.state;
@@ -155,15 +221,18 @@ export function createAtari2600Core(program, options, {audio = false} = {}) {
   function needBoundary() { if (!paused || !atFetch()) throw new Error('Pause at an instruction boundary before stepping.'); }
   /** Runs one started-at-fetch instruction to its next fetch boundary. False if it did not retire. */
   function retireInstruction() {
-    const initial = cpu.state.p;
-    let executed = false;
-    for (let n=0; n<STEP_CLOCK_CAP; n++) {
-      tick();
-      if (cpu.executionState === EXECUTE) executed = true;
-      else if (atFetch() && executed) return true;
-      else if (atFetch() && cpu.state.p !== initial) return false; // An unsupported opcode did not retire.
-    }
-    return false;
+    const initial = cpu.state.p, outer = proofWindow;
+    proofWindow = proofCalls;
+    try {
+      let executed = false;
+      for (let n=0; n<STEP_CLOCK_CAP; n++) {
+        tick();
+        if (cpu.executionState === EXECUTE) executed = true;
+        else if (atFetch() && executed) return true;
+        else if (atFetch() && cpu.state.p !== initial) return false; // An unsupported opcode did not retire.
+      }
+      return false;
+    } finally { proofWindow = outer; }
   }
   function stepOnce() {
     observe();
@@ -185,7 +254,7 @@ export function createAtari2600Core(program, options, {audio = false} = {}) {
       if (!lost && callFrames.length <= target) return report('step', changes);
       if (changes) return report('watch', changes);
       if (points.has(pc) && resumeAddress !== pc) { resumeAddress = pc; return report('breakpoint', null); }
-      if (lost) return report('unavailable', null, 'frame-lost');
+      if (lost) return report('unavailable', null, lostDetail);
       if (totalClocks - start >= RUN_CLOCK_CAP) return report('limit', null);
     }
   }
@@ -248,6 +317,7 @@ export function createAtari2600Core(program, options, {audio = false} = {}) {
       capturing = audio && wantAudio === true; audioCount = 0;
       const watching = debugSupported && (points.size > 0 || watchAddrs.length > 0);
       if (debugSupported && !watching && !paused) dropTracking(); // Unobserved instructions would break call tracking.
+      proofWindow = proofCalls && watching;
       try {
         while (!paused && frames < until) {
           if (watching && atFetch() && !cpu.isHalt()) {
@@ -264,7 +334,7 @@ export function createAtari2600Core(program, options, {audio = false} = {}) {
         const done = result();
         if (capturing) done.audio = {samples: audioOut.slice(0, audioCount), sampleRate: audioRate};
         return done;
-      } finally { capturing = false; audioCount = 0; }
+      } finally { capturing = false; audioCount = 0; proofWindow = false; }
     },
     setDebugBreakpoints(addresses) {
       requireDebug();
@@ -274,7 +344,10 @@ export function createAtari2600Core(program, options, {audio = false} = {}) {
     /** Finish only an already-started instruction to stop at a safe fetch boundary. */
     pauseDebug() {
       requireDebug();
-      for (let n=0; !atFetch() && n<STEP_CLOCK_CAP; n++) tick();
+      // Finishing a started instruction continues a window that frame() may have left mid-instruction.
+      const outer = proofWindow;
+      proofWindow = proofCalls;
+      try { for (let n=0; !atFetch() && n<STEP_CLOCK_CAP; n++) tick(); } finally { proofWindow = outer; }
       paused = true;
       const changes = atFetch() && watchAddrs.length ? watchChanges() : null;
       return {...snapshot(), reason:atFetch() ? 'pause' : 'unavailable', ...(changes ? {watches: changes} : {})};
@@ -296,7 +369,13 @@ export function createAtari2600Core(program, options, {audio = false} = {}) {
     /** Steps one instruction. A JSR runs to its matching RTS (same stack pointer and return address). */
     stepOverDebug() {
       requireCalls(); needBoundary();
-      observe(); lost = false;
+      observe(); lost = false; lostDetail = 'frame-lost';
+      if (proofCalls) {
+        // The opcode is only known once the real CPU fetches it. Run from the start: a non-JSR retires after one
+        // instruction at the same depth, a JSR opens a proven frame that runToDepth then closes.
+        if (callFrames.length >= FRAME_LIMIT) return report('unavailable', null, 'frame-limit');
+        return runToDepth(callFrames.length);
+      }
       const pc = cpu.state.p;
       if (!(pc & 0x1000) || bus.peek(pc) !== JSR) return stepOnce();
       const sp = cpu.state.s;
@@ -307,7 +386,7 @@ export function createAtari2600Core(program, options, {audio = false} = {}) {
     /** Runs until the innermost tracked frame returns. Fails closed when no frame was observed entering. */
     stepOutDebug() {
       requireCalls(); needBoundary();
-      observe(); lost = false;
+      observe(); lost = false; lostDetail = 'frame-lost';
       if (!callFrames.length) return report('unavailable', null, 'no-tracked-frame');
       return runToDepth(callFrames.length - 1);
     },
@@ -317,7 +396,7 @@ export function createAtari2600Core(program, options, {audio = false} = {}) {
       const cpuState=snapshot(),pc=cpuState.pc;
       return {...cpuState,address,depth:callFrames.length,canStepOut:callFrames.length>0&&!lost,
         watchValues:watchAddrs.map((a,i)=>({address:a,value:bus.peek(a)})),bytes:Uint8Array.from({length:16},(_,i)=>bus.peek(address+i)),
-        fetchBytes:debugCallsSupported&&(pc&0x1000)?Uint8Array.from({length:Math.min(24,0x1000-(pc&0xfff))},(_,i)=>bus.peek(pc+i)):null};
+        fetchBytes:peekCalls&&(pc&0x1000)?Uint8Array.from({length:Math.min(24,0x1000-(pc&0xfff))},(_,i)=>bus.peek(pc+i)):null};
     },
     key(code, down) {
       alive(); if (typeof down !== 'boolean') throw new TypeError('Atari 2600 key expects a boolean state.');

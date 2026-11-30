@@ -221,6 +221,118 @@ test("step out refuses without a tracked frame at F000", () => {
   }
 });
 
+// Native paired F8 originals for the opt-in banked-call prototype. Both images are 8192 bytes of EA.
+// Bank 1 (reset bank) F000: JSR $F020. F020: LDA $FFF8 (selects bank 0). F003: INC $80, JMP $F005.
+// Bank 0 F003: INC $81, JMP $F005. Bank 0 F023 either reads $FFF9 (back to bank 1) or $F100 (stays in bank 0).
+// RTS sits at F026 in both banks. Reset vector (last bank $FFC) is F000.
+function buildF8CallRom(returnsToBank1) {
+  const rom = new Uint8Array(8192).fill(0xea);
+  const bank0 = 0;
+  const bank1 = 4096;
+  rom.set([0x20, 0x20, 0xf0], bank1 + 0x000);
+  rom.set([0xe6, 0x80, 0x4c, 0x05, 0xf0], bank1 + 0x003);
+  rom.set([0xad, 0xf8, 0xff], bank1 + 0x020);
+  rom[bank1 + 0x026] = 0x60;
+  rom.set([0xe6, 0x81, 0x4c, 0x05, 0xf0], bank0 + 0x003);
+  rom.set(returnsToBank1 ? [0xad, 0xf9, 0xff] : [0xad, 0x00, 0xf1], bank0 + 0x023);
+  rom[bank0 + 0x026] = 0x60;
+  rom.set([0x00, 0xf0], bank1 + 0xffc);
+  return rom;
+}
+
+function makeF8Call(returnsToBank1, options = { bankedCalls: true }) {
+  const core = createAtari2600Core(buildF8CallRom(returnsToBank1), { board: "f8" }, options);
+  core.setDebugBreakpoints([0xf000]);
+  const hit = core.frame().debug;
+  assert.equal(hit.reason, "breakpoint");
+  assert.equal(hit.pc, 0xf000);
+  assert.equal(hit.atInstruction, true);
+  return core;
+}
+
+// Proves the real return happened at F003 with the pre-call stack pointer, then steps the
+// marker instruction on its own. Markers are compared to the baseline read at the pause.
+function assertReturnedAndMarker(core, bank, markerAddr, otherAddr, base) {
+  const view = core.inspectDebug(0x80);
+  assert.equal(view.pc, 0xf003);
+  assert.equal(view.sp, 0xfd);
+  assert.equal(view.bank, bank);
+  assert.equal(core.read(markerAddr), base[markerAddr]);
+  assert.equal(core.read(otherAddr), base[otherAddr]);
+
+  const marker = core.stepDebug();
+  assert.equal(marker.reason, "step");
+  assert.equal(marker.pc, 0xf005);
+  assert.equal(core.read(markerAddr), (base[markerAddr] + 1) & 0xff);
+  assert.equal(core.read(otherAddr), base[otherAddr]);
+}
+
+for (const mode of ["over", "into-out"]) {
+  const run = (core) => {
+    if (mode === "over") return core.stepOverDebug();
+    assert.equal(core.stepDebug().pc, 0xf020);
+    assert.equal(core.inspectDebug(0x80).canStepOut, true);
+    return core.stepOutDebug();
+  };
+
+  test(`f8 banked call (${mode}): same-bank return is a legitimate step`, () => {
+    const core = makeF8Call(true);
+    try {
+      const base = { 0x80: core.read(0x80), 0x81: core.read(0x81) };
+      const landed = run(core);
+      assert.equal(landed.reason, "step");
+      assert.equal(landed.pc, 0xf003);
+      assert.equal(landed.sp, 0xfd);
+      assertReturnedAndMarker(core, 1, 0x80, 0x81, base);
+    } finally {
+      core.dispose();
+    }
+  });
+
+  test(`f8 banked call (${mode}): wrong-bank return is unavailable with bank-mismatch`, () => {
+    const core = makeF8Call(false);
+    try {
+      const base = { 0x80: core.read(0x80), 0x81: core.read(0x81) };
+      const landed = run(core);
+      assert.equal(landed.reason, "unavailable");
+      assert.equal(landed.detail, "bank-mismatch");
+      assertReturnedAndMarker(core, 0, 0x81, 0x80, base);
+    } finally {
+      core.dispose();
+    }
+  });
+}
+
+test("f8 banked call: proof is opt-in and a checkpoint restore drops it", () => {
+  // No banked-call option: the helper default is bypassed with {}, so the core has no call proof
+  // and Step Out inside the call is rejected as unbanked.
+  const off = makeF8Call(true, {});
+  try {
+    assert.equal(off.debugCallsSupported, false);
+    assert.equal(off.stepDebug().pc, 0xf020);
+    assert.throws(() => off.stepOutDebug(), /unbanked/);
+  } finally {
+    off.dispose();
+  }
+
+  const on = makeF8Call(true);
+  try {
+    assert.equal(on.debugCallsSupported, true);
+    assert.equal(on.stepDebug().pc, 0xf020);
+    assert.equal(on.inspectDebug(0x80).canStepOut, true);
+    const { handle } = on.capturePlayState();
+    on.restorePlayState(handle);
+    const view = on.inspectDebug(0x80);
+    assert.equal(view.pc, 0xf020);
+    assert.notEqual(view.canStepOut, true);
+    const out = on.stepOutDebug();
+    assert.equal(out.reason, "unavailable");
+    assert.equal(out.detail, "no-tracked-frame");
+  } finally {
+    on.dispose();
+  }
+});
+
 // Real banked images. The reset vector enters the last bank, which jumps to the hotspot
 // address. The first hotspot access selects bank 0, whose opcode 4C then reads the operand
 // bytes through the following hotspots, ending in JMP $F020 in bank 1 (F8) or bank 2 (F6, F4).
@@ -246,6 +358,25 @@ for (const [board, hotspot, count] of [
   const lastBank = count - 1;
   const endBank = count === 2 ? 1 : 2;
   const raw = 0xff00 + (hotspot & 0xff);
+
+  test(`${board} banked: Step Over the hotspot JMP lands at F020 in the end bank`, () => {
+    const core = createAtari2600Core(buildBankedRom(hotspot, count), { board }, { bankedCalls: true });
+    try {
+      core.setDebugBreakpoints([raw]);
+      const hit = core.frame().debug;
+      assert.equal(hit.reason, "breakpoint");
+      assert.equal(hit.pc, raw);
+
+      const over = core.stepOverDebug();
+      assert.equal(over.reason, "step");
+      assert.equal(over.pc, 0xf020);
+      assert.equal(over.bank, endBank);
+      assert.equal(core.inspectDebug(0x80).bank, endBank);
+      assert.equal(core.read(0xf020), 0xa0 + endBank);
+    } finally {
+      core.dispose();
+    }
+  });
 
   test(`${board} banked: hotspot breakpoint, inspect, step to F020 and checkpoint replay`, () => {
     const core = createAtari2600Core(buildBankedRom(hotspot, count), { board });
