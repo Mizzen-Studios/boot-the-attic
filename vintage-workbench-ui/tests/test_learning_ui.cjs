@@ -199,3 +199,88 @@ test('pending Clear never deletes a completion saved in another tab after confir
  assert.equal(e.authority('second-life.learning.v1').records[0].completedAt,'2026-11-11T00:00:00.000Z');assert.match(e.e.learningNotice.textContent,/changed in another tab/);
  assert.equal(e.e.learningClearProgress.disabled,false);assert.equal(e.e.source.value,variant);
 });
+
+// Linked lesson files: deterministic DOM/runtime doubles, not browser or live-account evidence.
+const snapshotFiles=e=>JSON.parse(e.value('JSON.stringify({entry:controller.project.entryFileId||"main",files:workspaceFiles(controller.project,MACHINES[controller.current].file).map(f=>({id:f.id,path:f.path,source:f.source}))})'));
+async function openLessonFile(e,{fetches}){
+ const before=e.requests.length;e.e.learningOpenFile.click();
+ if(fetches){await until(()=>e.requests.length>before);respond(e.requests.at(-1),source);}
+ await flush();await flush();
+ if(!fetches)assert.equal(e.requests.length,before,'reopening the same link must not fetch again');
+}
+test('linked lesson file: explicit open keeps a dirty original, never overwrites it, never builds',async()=>{
+ const e=await ready();await openLearning(e);
+ const dirty=variant+'; dirty original';edit(e,dirty);
+ const before=snapshotFiles(e),original=before.files.find(f=>f.id===before.entry),requests=e.requests.length;
+ assert.ok(original);assert.equal(original.source,dirty);
+ select(e,'ghost-position');
+ assert.equal(e.requests.length,requests,'selecting a lesson never fetches');assert.equal(snapshotFiles(e).files.length,before.files.length);
+ await openLessonFile(e,{fetches:true});
+ const first=snapshotFiles(e),lessonFiles=first.files.filter(f=>!before.files.some(b=>b.id===f.id));
+ assert.equal(lessonFiles.length,1);assert.equal(first.entry,before.entry);
+ assert.equal(first.files.find(f=>f.id===original.id).source,dirty);assert.equal(first.files.find(f=>f.id===original.id).path,original.path);
+ assert.notEqual(lessonFiles[0].path,original.path);assert.equal(lessonFiles[0].source,source);
+ assert.match(e.e.learningFilePath.textContent,/^File: /);assert.ok(e.e.learningFilePath.textContent.includes(lessonFiles[0].path));
+ assert.equal(e.builds.length,0);assert.equal(e.instances.length,0);
+ // Reopening the same link reuses the same file and keeps edits made in it.
+ const lessonEdit=lessonFiles[0].source+'; learner edit';
+ e.value(`controller.updateWorkspace(${JSON.stringify(first.files.map(f=>f.id===lessonFiles[0].id?{...f,source:lessonEdit}:f))},{entryFileId:${JSON.stringify(first.entry)},activeFileId:${JSON.stringify(original.id)}})`);
+ await openLessonFile(e,{fetches:false});
+ const again=snapshotFiles(e);assert.equal(again.files.length,first.files.length);assert.equal(again.entry,before.entry);
+ assert.equal(again.files.find(f=>f.id===lessonFiles[0].id).source,lessonEdit);assert.equal(again.files.find(f=>f.id===original.id).source,dirty);
+ assert.equal(e.builds.length,0);assert.equal(e.instances.length,0);
+});
+test('linked lesson file: tagged ID is rediscovered after the link map is lost; a same-path unrelated file is not adopted',async()=>{
+ const e=await ready();await openLearning(e);
+ select(e,'ghost-position');await openLessonFile(e,{fetches:true});
+ const first=snapshotFiles(e),lessonFile=first.files.find(f=>/^lesson-ghost-position--[0-9a-f]{32}$/.test(f.id));
+ assert.ok(lessonFile,'new lesson file ID carries the lesson slug and a 32-digit UUID');assert.ok(lessonFile.id.length<=64);
+ const lessonEdit=lessonFile.source+'; learner edit',entry=first.entry;
+ const put=files=>e.value(`controller.updateWorkspace(${JSON.stringify(files)},{entryFileId:${JSON.stringify(entry)},activeFileId:${JSON.stringify(entry)}})`);
+ put(first.files.map(f=>f.id===lessonFile.id?{...f,source:lessonEdit}:f));
+ // Fresh link map (as for a reloaded or renamed project): the tagged file is found by ID, not path.
+ e.value('lessonFileLinks.clear()');e.value('learningWorkbench.refresh()');
+ assert.ok(e.e.learningFilePath.textContent.includes(lessonFile.path));
+ await openLessonFile(e,{fetches:false});
+ const again=snapshotFiles(e);assert.equal(again.files.length,first.files.length);assert.equal(again.files.find(f=>f.id===lessonFile.id).source,lessonEdit);
+ // The tagged file is gone, but an unrelated file now uses its path: it stays unlinked.
+ e.value('lessonFileLinks.clear()');
+ put(first.files.map(f=>f.id===lessonFile.id?{id:'unrelated-file',path:f.path,source:'; mine'}:f));
+ e.value('learningWorkbench.refresh()');
+ assert.match(e.e.learningFilePath.textContent,/not created yet/);
+ assert.equal(snapshotFiles(e).files.find(f=>f.id==='unrelated-file').source,'; mine');
+ assert.match(e.e.learningFileNote.textContent,/separate lesson file is recommended/);
+});
+test('linked lesson file: two tagged candidates are reported on Open and no duplicate is added',async()=>{
+ const e=await ready();await openLearning(e);
+ select(e,'ghost-position');await openLessonFile(e,{fetches:true});
+ const first=snapshotFiles(e),lessonFile=first.files.find(f=>/^lesson-ghost-position--[0-9a-f]{32}$/.test(f.id));
+ const twin={id:'lesson-ghost-position--'+'a'.repeat(32),path:'twin.asm',source:'; twin'};
+ e.value(`controller.updateWorkspace(${JSON.stringify([...first.files,twin])},{entryFileId:${JSON.stringify(first.entry)}})`);
+ e.value('lessonFileLinks.clear()');e.value('learningWorkbench.refresh()');
+ const count=snapshotFiles(e).files.length;
+ e.e.learningOpenFile.click();await flush();await flush();
+ assert.equal(snapshotFiles(e).files.length,count);assert.match(e.e.learningNotice.textContent,/More than one file/);
+ assert.ok(lessonFile);
+});
+
+test('linked lesson files: a changed lesson creates a second distinct file and leaves the first and the entry alone',async()=>{
+
+ const e=await ready();await openLearning(e);
+ const dirty=variant+'; dirty original';edit(e,dirty);
+ const before=snapshotFiles(e);select(e,'ghost-position');await openLessonFile(e,{fetches:true});
+ const one=snapshotFiles(e),firstFile=one.files.find(f=>!before.files.some(b=>b.id===f.id));
+ select(e,'ghost-height');
+ assert.equal(snapshotFiles(e).files.length,one.files.length,'selecting another lesson creates nothing');
+ assert.match(e.e.learningFilePath.textContent,/not created yet/);
+ await openLessonFile(e,{fetches:true});
+ const two=snapshotFiles(e),secondFile=two.files.find(f=>!one.files.some(b=>b.id===f.id));
+ assert.equal(two.files.length,one.files.length+1);assert.ok(secondFile);
+ assert.notEqual(secondFile.id,firstFile.id);assert.notEqual(secondFile.path,firstFile.path);assert.equal(secondFile.source,source);
+ assert.deepEqual(two.files.find(f=>f.id===firstFile.id),firstFile);
+ assert.equal(two.files.find(f=>f.id===before.entry).source,dirty);assert.equal(two.entry,before.entry);
+ assert.equal(e.builds.length,0);assert.equal(e.instances.length,0);
+ // Returning to the first lesson shows its own link and creates nothing.
+ select(e,'ghost-position');assert.ok(e.e.learningFilePath.textContent.includes(firstFile.path));
+ assert.equal(snapshotFiles(e).files.length,two.files.length);assert.equal(e.builds.length,0);
+});

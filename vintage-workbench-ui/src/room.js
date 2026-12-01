@@ -859,7 +859,7 @@ async function startSession(preferNative=false, bootFirmware=false, c64State=nul
     const debugTools=debugLoad?await debugLoad.catch(()=>null):null;
     if(epoch!==runtimeEpoch || controller.current!==id || !launchCurrent())return;
     if(!bootFirmware && !c64State)lastBuild=build;else if(!['atari','c64'].includes(id))lastBuild=null;
-    $('diagnostics').textContent=JSON.stringify({machineId:id,nativeFormat:c64State?(c64Workbench.engine==='vice'?'.SLVICE':'.SLC64'):bootFirmware?(id==='atari'?'Built-in Altirra replacement BASIC':id==='c64'?(c64Workbench.engine==='vice'?'VICE local firmware':'C64 firmware'):'16K firmware'):'.'+(['spectrum','atari','c64'].includes(id)?build.filename.split('.').at(-1):MACHINES[id].extension).toUpperCase(),kind:build.kind,filename:build.filename,cartridgeBoard:id==='atari2600'?(build.board||'4k'):undefined,bytes:build.program?.length || 0,binarySha256:build.binarySha256,sourceSha256:build.sourceSha256,workspaceSha256:build.workspaceSha256||null,entryPath:build.entryPath||null,dependencies:build.dependencies||[],diagnostics:build.diagnostics || [],compilerVersion:build.compilerVersion || null,foundryProof:build.foundryProof||null,worldProof:build.worldProof||null,note:build.foundryPreview?foundryPreviewOrigin(build.foundryPreview)+' Compiled locally for a temporary preview; not an import or a verified proof. Neither route updates any files.':build.worldProof?'Exact route-verified NES cartridge, not editor source. Live play starts from reset and does not replay the recorded route. The unsigned local proof describes only its captured route.':build.foundryProof?'Exact measured Foundry cartridge, not the editor source. Proof hashes describe the captured no-input experiment, not the evolving live frame.':build.source===null?'Native file not built from editor source.':'Source hash identifies the exact expanded assembler input. Workspace hash identifies the entry and captured included files; later dependency edits require rebuilding.'},null,2);
+    $('diagnostics').textContent=JSON.stringify({machineId:id,nativeFormat:c64State?(c64Workbench.engine==='vice'?'.SLVICE':'.SLC64'):bootFirmware?(id==='atari'?'Built-in Altirra replacement BASIC':id==='c64'?(c64Workbench.engine==='vice'?'VICE local firmware':'C64 firmware'):'16K firmware'):'.'+(['spectrum','atari','c64'].includes(id)?build.filename.split('.').at(-1):MACHINES[id].extension).toUpperCase(),kind:build.kind,filename:build.filename,cartridgeBoard:id==='atari2600'?(build.board||'4k'):undefined,bytes:build.program?.length || 0,binarySha256:build.binarySha256,sourceSha256:build.sourceSha256,workspaceSha256:build.workspaceSha256||null,entryPath:build.entryPath||null,dependencies:build.dependencies||[],diagnostics:build.diagnostics || [],compilerVersion:build.compilerVersion || null,foundryProof:build.foundryProof||null,worldProof:build.worldProof||null,note:build.foundryPreview?previewOrigin(build.foundryPreview)+' Compiled locally for a temporary preview; not an import or a verified proof. Neither route updates any files.':build.worldProof?'Exact route-verified NES cartridge, not editor source. Live play starts from reset and does not replay the recorded route. The unsigned local proof describes only its captured route.':build.foundryProof?'Exact measured Foundry cartridge, not the editor source. Proof hashes describe the captured no-input experiment, not the evolving live frame.':build.source===null?'Native file not built from editor source.':'Source hash identifies the exact expanded assembler input. Workspace hash identifies the entry and captured included files; later dependency edits require rebuilding.'},null,2);
     if((debugAtari800||debugDos)&&!debugTools)throw new Error('Debug tools could not load. Reload and try again, or use regular Build & Run.');
     atari800DebugBuild=debugAtari800&&id==='atari'&&build.kind==='compiled'?build:null;
     atari800DebugLines=atari800DebugBuild?debugTools.createDebugSourceMap(build,{format:debugTools.ATARI800_DEBUG_FORMAT,min:0x2000,max:0xbfff}):null;
@@ -892,6 +892,7 @@ async function startSession(preferNative=false, bootFirmware=false, c64State=nul
         // reading layout or refreshing native controls on every emulator frame.
         if(aspectChanged)roomSurfaces?.refitFrame?.();
         if(!autoDemo && !foundry && !guideFrameSeen && !bootFirmware && !c64State && epoch!==c64ResetEvidenceEpoch){guideFrameSeen=true;firstCreationGuide?.observe('frame',{machineId:id,build,epoch});learningWorkbench?.observe('frame',{machineId:id,build,epoch});libraryRemixGuide?.observe('frame',{machineId:id,build,epoch});}
+        if(foundry?.learningProjection&&!guideFrameSeen){guideFrameSeen=true;learningWorkbench?.observe('frame',{machineId:id,build:foundry.learningProjection,epoch,lessonId:foundry.learningProjection.lessonId,fileId:foundry.learningProjection.fileId});}
         nativeTaps.frame();
       },
       onStatus(status){
@@ -935,6 +936,7 @@ async function startSession(preferNative=false, bootFirmware=false, c64State=nul
     if(atariDisk && current.status.disk)atariDisk.writable=current.status.disk.writable;
     if(id==='c64') { c64InputMode=current.status.inputMode || c64InputMode; c64JoystickPort=current.status.joystickPort || c64JoystickPort; }
     if(!autoDemo && !foundry && !bootFirmware && !c64State){firstCreationGuide?.observe('started',{machineId:id,build,epoch});learningWorkbench?.observe('started',{machineId:id,build,epoch});libraryRemixGuide?.observe('started',{machineId:id,build,epoch});}
+    else if(foundry?.learningProjection)learningWorkbench?.observe('started',{machineId:id,build:foundry.learningProjection,epoch,lessonId:foundry.learningProjection.lessonId,fileId:foundry.learningProjection.fileId});
     if(document.hidden || diskBusy || diskGuard){releaseKeyboard();current.pause(true);}
     launchPending=false;
     captureKeyboard(true);
@@ -943,7 +945,7 @@ async function startSession(preferNative=false, bootFirmware=false, c64State=nul
     else if(debugAtari800)message('Atari 800 debug stopped at the XEX entry. Use the debugger toolbar to step or continue.');
     else if(debugGameBoy)message('Game Boy debug is paused at the cartridge entry. Use the debugger toolbar to step or continue.');
     else if(debugC64)message('C64 stopped at its first compiled instruction. Use the debugger toolbar to step or continue.');
-    else if(foundry)message(`Foundry preview running on ${MACHINES[id].name}${current.status.state==='paused'?' (paused)':''}. ${foundryPreviewOrigin(build.foundryPreview)} Neither route updates any files.`);
+    else if(foundry)message(`Foundry preview running on ${MACHINES[id].name}${current.status.state==='paused'?' (paused)':''}. ${previewOrigin(build.foundryPreview)} Neither route updates any files.`);
     else if(build.worldProof)message(`Verified NES cartridge ${build.binarySha256.slice(0,12)} loaded; runtime ${current.status.state==='paused'?'paused':'ready'}. Source ${build.worldProof.sourceSha256.slice(0,12)}; captured input ${build.worldProof.inputSha256.slice(0,12)}; ${build.worldProof.routeAttempts} verified attempts. Editor source is unchanged. Live play starts from reset, not the recorded replay. Choose Focus keyboard to play.`);
     else if(build.foundryProof)message(`Measured cartridge ${build.binarySha256.slice(0,12)} loaded; runtime ${current.status.state==='paused'?'paused':'ready'}. Source snapshot ${build.foundryProof.sourceHash.slice(0,12)}; drawing ${build.foundryProof.drawingHash.slice(0,12)}. Editor source is unchanged. Live play is not the measured no-input frame.`);
     else message(c64State?'C64 state restored, paused and muted. Resume when ready. Source and original native exports are unchanged.':atariDisk && $('atariDiskWritable').checked && !atariDisk.writable?'ATR booted read-only: its header is write-protected. The writable-copy option cannot override that protection.':atariDisk?`ATR booted as D1 ${atariDisk.writable?'with a writable runtime copy':'read-only'}. Save disk locally or Export current ATR explicitly; there is no autosave.`:document.hidden?'Program ready, paused while this tab is hidden. Resume when you return.':build.source!==null && !buildIsCurrent(build)?'Running the older source captured when Build was pressed, including its dependencies. Stop and rebuild for current edits.':bootFirmware && id==='atari'?'Replacement BASIC is running locally. Choose Atari keyboard mode and Focus keyboard to type. Editor source is unchanged.':bootFirmware && id==='c64'?(current.status.firmware==='user'?'Local C64 firmware is running.':'Incomplete Open ROMs replacement firmware is running.')+' Choose C64 keyboard mode and Focus keyboard to type. Source and native exports are unchanged.':'Real browser emulation is running. Choose View running screen, then Focus keyboard to play.');
@@ -1065,10 +1067,16 @@ async function playFoundryBuild(request,{signal,isCurrent=()=>true}={}) {
     const program=result.program.slice();
     const [sourceSha256,binarySha256]=await Promise.all([hash(new TextEncoder().encode(captured.source)),hash(program)]);
     if(!current()||runtimeEpoch!==initialEpoch)return {status:'cancelled'};
+    const lessonId=fileLane&&typeof request.learning?.lessonId==='string'?request.learning.lessonId:null;
+    const learning=lessonId?Object.freeze({lessonId,fileId:request.fileId}):null;
     const build={program,source:null,sourceSha256,binarySha256,workspaceIdentity:null,lineMap:null,entryPath:null,dependencies:[],
       kind:'foundry-preview',filename:'PROGRAM.'+MACHINES[id].extension.toUpperCase(),
       diagnostics:(result.diagnostics||[]).map(value=>mapWorkspaceDiagnostics(value,captured.lineMap)),compilerVersion:result.compilerVersion,debugInfo:null,
-      foundryPreview:Object.freeze({kind:request.kind==='world'?'world':'sprite',machineId:id,sourceHash:sourceSha256,binaryHash:binarySha256,sourcePath,sourceFileId:fileLane?request.fileId:null})};
+      foundryPreview:Object.freeze({kind:request.kind==='world'?'world':'sprite',machineId:id,sourceHash:sourceSha256,binaryHash:binarySha256,sourcePath,sourceFileId:fileLane?request.fileId:null,learning}),
+      // Internal evidence for the lesson only. It is never lastBuild and never an editor build.
+      learningProjection:learning?Object.freeze({kind:'compiled',source:captured.source,sourceSha256,binarySha256,workspaceIdentity:captured.identity,
+        entryFileId:captured.entry.id,entryPath:captured.entry.path,dependencies:captured.dependencies,lineMap:captured.lineMap,filename:'PROGRAM.'+MACHINES[id].extension.toUpperCase(),
+        lessonId,fileId:request.fileId}):null};
     const running=['running','paused'].includes(adapter?.status.state);
     if(running&&!startupDemo&&!window.confirm(`Replace the current ${MACHINES[id].name} run with this Foundry preview? The running program stops. Your editor source, saved projects and imported files stay unchanged.`))
       return {status:'cancelled',message:'Cancelled. The current run was kept.'};
@@ -1088,7 +1096,7 @@ async function playFoundryBuild(request,{signal,isCurrent=()=>true}={}) {
     const started=adapter;
     if(started&&current()&&roomSurfaces&&(roomSurfaces.focused||null)===origin.focused&&!!roomSurfaces.fullWindow===origin.fullWindow){
       roomSurfaces.focus('machine');
-      foundryReturn={adapter:started,epoch:runtimeEpoch,machineId:id,fullWindow:origin.fullWindow,desk:!origin.focused};
+      foundryReturn={adapter:started,epoch:runtimeEpoch,machineId:id,fullWindow:origin.fullWindow,desk:!origin.focused,lessonId};
       syncFoundryBack();
     }
     return outcome;
@@ -1112,19 +1120,130 @@ function cleanFailedFoundry(build,priorBuild,priorAdapter,epoch){
     void releaseRuntime(failed).catch(()=>{});
   }
 }
+// Adds one new file through the controller's normal validation. Never replaces a file, the build
+// entry or the active-file choice; names are unique ignoring case. Callers open and report it.
+function addGeneratedWorkspaceFile({machineId,base,idPrefix,source,compactId=false}){
+  if(machineId!==controller.current||starting||stopping||diskBusy||diskGuard||controller.saving||controller.pendingSwitch||foundryPlayPending||lessonFilePending)throw new Error('another build, switch or save is in progress');
+  const mainPath=MACHINES[machineId].file,files=workspaceFiles(controller.project,mainPath);
+  if(files.length>=24)throw new Error('the workspace already has 24 files');
+  const extension=(/\.([A-Za-z0-9]{1,8})$/.exec(mainPath)?.[1]||'asm').toLowerCase();
+  const taken=new Set(files.map(file=>file.path.toLowerCase()));
+  let path=null;
+  for(let n=1;n<=24&&!path;n++){const candidate=`${base}${n>1?'-'+n:''}.${extension}`;if(!taken.has(candidate.toLowerCase()))path=candidate;}
+  if(!path)throw new Error(`${base}.${extension} through ${base}-24.${extension} already exist`);
+  const uuid=()=>crypto.randomUUID?crypto.randomUUID():Array.from(crypto.getRandomValues(new Uint8Array(16)),value=>value.toString(16).padStart(2,'0')).join('');
+  const uuid32=()=>{const raw=uuid().replace(/-/g,'').toLowerCase();return /^[0-9a-f]{32}$/.test(raw)?raw:Array.from(crypto.getRandomValues(new Uint8Array(16)),value=>value.toString(16).padStart(2,'0')).join('');};
+  let id;do id=idPrefix+(compactId?uuid32():uuid());while(files.some(file=>file.id===id));
+  controller.updateWorkspace([...files.map(file=>({id:file.id,path:file.path,source:file.source})),{id,path,source}]);
+  return {id,path};
+}
+// Learning supporting files: one stable file per project, machine and lesson. Single-file catalog
+// lessons qualify by sample basename (see lessonFileSupported). The link is a file ID; the file itself lives in the workspace.
+const lessonFileLinks=new Map();
+let lessonFilePending=false;
+const lessonFileKey=lesson=>JSON.stringify([projectSlot(controller.project),controller.current,lesson.id]);
+const sampleBasename=value=>typeof value==='string'?value.split(/[\\/]/).pop().toLowerCase():'';
+// Any compatible single-file catalog lesson whose sample is this machine's example. Workspace lessons keep their own exercise.
+const lessonFileSupported=lesson=>{
+  if(!lesson||lesson.machineId!==controller.current||lesson.requiresWorkspace||typeof lesson.id!=='string'||!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(lesson.id))return false;
+  const machine=MACHINES[controller.current];
+  if(!machine?.live||!compilers[controller.current]||!machine.sample)return false;
+  const base=sampleBasename(lesson.sample);
+  return base!==''&&sampleBasename(machine.sample)===base;
+};
+// New lesson file IDs are lesson-<slug>--<uuid32> (at most 64 characters), so a saved, reloaded or renamed
+// project can find its own file again. A slug too long to fit gets an untagged ID and only a session link.
+const lessonIdTag=lesson=>lesson.id.length<=23?`lesson-${lesson.id}--`:null;
+function linkedLessonFile(lesson){
+  if(!lessonFileSupported(lesson))return {linked:false,file:null,ambiguous:false};
+  const files=workspaceFiles(controller.project,MACHINES[controller.current].file),key=lessonFileKey(lesson);
+  // A recorded ID is authoritative: if its file is gone the link is missing, never an unrelated file at the same path.
+  const fileId=lessonFileLinks.get(key);
+  if(fileId)return {linked:true,file:files.find(item=>item.id===fileId)||null,ambiguous:false};
+  const prefix=lessonIdTag(lesson);
+  if(!prefix)return {linked:false,file:null,ambiguous:false};
+  const found=files.filter(item=>item.id.startsWith(prefix)&&/^[0-9a-f]{32}$/.test(item.id.slice(prefix.length)));
+  if(found.length>1)return {linked:false,file:null,ambiguous:true};
+  if(found.length===0)return {linked:false,file:null,ambiguous:false};
+  lessonFileLinks.set(key,found[0].id);
+  return {linked:true,file:found[0],ambiguous:false};
+}
+// Full-window and wide layouts keep Learning beside the editor. The actual compact workbench class wins
+// first, even in full-window mode: compact layouts give the editor the space.
+const lessonBesideCode=()=>{
+  if($('workbenchScreen')?.classList.contains('ide-compact'))return false;
+  return document.body.classList.contains('ide-full-window')||!!window.matchMedia?.('(min-width: 1100px)')?.matches;
+};
+function revealLessonFile(lesson,file){
+  const beside=lessonBesideCode();
+  if(beside)workspaceWorkbench?.openFile(file.id,{focus:false});
+  else{workspaceWorkbench?.openFile(file.id);modernWorkbench?.openSource();}
+  const text=file.source,token=[lesson.from,lesson.to].find(value=>typeof value==='string'&&value&&text.includes(value));
+  const start=token?text.indexOf(token):-1;
+  const range=lesson.id==='ghost-position'?startXToken(text):start>=0?{start,end:start+token.length}:null;
+  if(range)modernWorkbench?.revealSelection(range.start,range.end,...(beside?[{focus:false}]:[]));
+  if(beside)$('source')?.focus();
+}
+async function openLessonFile(lesson,{isCurrent=()=>true}={}){
+  if(!lessonFileSupported(lesson))return {status:'cancelled'};
+  const existing=linkedLessonFile(lesson),ambiguousMessage='More than one file in this project looks like this lesson’s file, so none was chosen and nothing was added. Rename or delete the extra copies, then open it again.';
+  if(existing.ambiguous)return {status:'cancelled',message:ambiguousMessage};
+  if(existing.file){revealLessonFile(lesson,existing.file);return {status:'opened',created:false,file:{id:existing.file.id,path:existing.file.path}};}
+  if(lessonFilePending||foundryPlayPending||starting||stopping||diskBusy||diskGuard||controller.saving||controller.pendingSwitch)return {status:'cancelled'};
+  const id=controller.current,revision=documentRevision,slot=projectSlot(controller.project),key=lessonFileKey(lesson);
+  const current=()=>isCurrent()&&controller.current===id&&documentRevision===revision&&projectSlot(controller.project)===slot&&!controller.pendingSwitch&&!controller.saving&&!lessonFilePending;
+  lessonFilePending=true;
+  let source;
+  try{source=await localAsset(MACHINES[id].sample);}
+  finally{lessonFilePending=false;}
+  if(typeof source!=='string'||!source||source.length>MAX_PROJECT_BYTES)throw new Error('The lesson sample could not be read.');
+  if(!current())return {status:'cancelled'};
+  // A link made while the sample loaded wins; never add a second file.
+  const raced=linkedLessonFile(lesson);
+  if(raced.ambiguous)return {status:'cancelled',message:ambiguousMessage};
+  if(raced.file){revealLessonFile(lesson,raced.file);return {status:'opened',created:false,file:{id:raced.file.id,path:raced.file.path}};}
+  // Canonical fetched source, observed once before the new link exists. The initial default may never establish it.
+  learningWorkbench?.observe('sample',{machineId:id,source});
+  const tag=lessonIdTag(lesson);
+  const created=addGeneratedWorkspaceFile({machineId:id,base:`lesson-${lesson.id}`,idPrefix:tag||'lesson-',source,compactId:!!tag});
+  lessonFileLinks.set(key,created.id);
+  const file=workspaceFiles(controller.project,MACHINES[id].file).find(item=>item.id===created.id);
+  if(file)revealLessonFile(lesson,file);
+  message(`Created ${created.path} from the ${MACHINES[id].name} lesson sample. Build entry ${buildEntry().path} is unchanged.`);
+  return {status:'opened',created:true,file:created};
+}
+function focusLessonFile(lesson){
+  const {file}=linkedLessonFile(lesson);
+  if(!file)return false;
+  revealLessonFile(lesson,file);
+  return true;
+}
+async function runLessonFile(lesson,{isCurrent=()=>true}={}){
+  const {file}=linkedLessonFile(lesson);
+  if(!file)return {status:'cancelled',message:'The lesson file is missing. Open it again first.'};
+  return playFoundryBuild({machineId:controller.current,fileId:file.id,kind:'sprite',learning:{lessonId:lesson.id}},{isCurrent});
+}
+const previewOrigin=preview=>preview?.learning?`Learning file ${preview.sourcePath||''} from lesson ${preview.learning.lessonId}.`:foundryPreviewOrigin(preview);
 function foundryReturnCurrent(){return !!foundryReturn&&!!roomSurfaces&&roomSurfaces.focused==='machine'&&adapter===foundryReturn.adapter&&runtimeEpoch===foundryReturn.epoch&&controller.current===foundryReturn.machineId;}
 function syncFoundryBack(){
   if(foundryReturn&&!foundryReturnCurrent())foundryReturn=null;
-  const button=$('foundryBack');if(button)button.hidden=!foundryReturn;
+  const button=$('foundryBack');
+  if(button){
+    button.hidden=!foundryReturn;
+    // The same control returns to Create or to the lesson. Keep the Create wording untouched.
+    if(button.dataset.createLabel===undefined)button.dataset.createLabel=button.textContent;
+    button.textContent=foundryReturn?.lessonId?'Back to lesson':button.dataset.createLabel;
+  }
 }
 $('foundryBack')?.addEventListener('click',()=>{
   const ret=foundryReturnCurrent()?foundryReturn:null;
   foundryReturn=null;syncFoundryBack();
-  if(!ret||!spriteFoundry)return;
+  if(!ret||(!ret.lessonId&&!spriteFoundry))return;
   releaseKeyboard();
   if(ret.fullWindow)roomSurfaces.setFullWindow(true);
   else if(ret.desk)roomSurfaces.back();
   else roomSurfaces.focus('laptop');
+  if(ret.lessonId){learningWorkbench?.setOpen(true);return;}
   if($('foundryPanel').hidden)spriteFoundry.setOpen(true);
   spriteFoundry.focusPlay();
 });
@@ -2058,9 +2177,24 @@ modernWorkbench=createModernWorkbench({document,onScmOpen:()=>sourceControl.open
 });
 const learningOptions={document,
   storage:{getItem:key=>localStorage.getItem(key)},
-  getState:()=>{let source='';try{source=prepareWorkspaceBuild(controller.project,MACHINES[controller.current].file).source;}catch{source=buildEntry().source;}
-    return {machineId:controller.current,source,build:lastBuild,buildCurrent:buildIsCurrent(lastBuild),busy:starting||stopping||diskBusy||!!diskGuard};},
-  actions:{releaseKeyboard,downloadTransfer:receipt=>download(new Blob([JSON.stringify(receipt,null,2)],{type:'application/json'}),'second-life-coordinate-transfer.json'),confirm:text=>window.confirm(text),downloadRecovery:recovery=>download(new Blob([JSON.stringify(recovery,null,2)],{type:'application/json'}),'second-life-learning-recovery.json'),chooseMachine:id=>requestMachine(id,{keepEditor:true}),loadSample,
+  getState:lesson=>{let source='';try{source=prepareWorkspaceBuild(controller.project,MACHINES[controller.current].file).source;}catch{source=buildEntry().source;}
+    const state={machineId:controller.current,source,build:lastBuild,buildCurrent:buildIsCurrent(lastBuild),busy:starting||stopping||diskBusy||!!diskGuard};
+    const supported=lessonFileSupported(lesson);
+    if(!supported)return {...state,lessonFileSupported:false,lessonFile:null,lessonFileMissing:false};
+    const {linked,file,ambiguous}=linkedLessonFile(lesson);
+    // A deleted linked file has no evidence: never fall back to the unrelated main source or build.
+    if(!file)return linked?{...state,source:'',build:null,buildCurrent:false,lessonFileSupported:true,lessonFile:null,lessonFileMissing:true}
+      :{...state,lessonFileSupported:true,lessonFile:null,lessonFileMissing:false,lessonFileAmbiguous:!!ambiguous};
+    // The linked file is its own temporary entry. Compare against that detached identity only.
+    let detached=null;
+    try{detached=prepareWorkspaceBuild({...controller.project,entryFileId:file.id},MACHINES[controller.current].file);}catch{}
+    const projection=lastBuild?.learningProjection;
+    const mine=!!projection&&lastBuild.foundryPreview?.learning?.lessonId===lesson.id&&lastBuild.foundryPreview.learning.fileId===file.id;
+    return {...state,source:detached?detached.source:file.source,build:mine?projection:null,
+      buildCurrent:mine&&!!detached&&projection.workspaceIdentity===detached.identity,
+      lessonFileSupported:true,lessonFile:{id:file.id,path:file.path},lessonFileMissing:false};
+  },
+  actions:{releaseKeyboard,openLessonFile,focusLessonFile,runLessonFile,downloadTransfer:receipt=>download(new Blob([JSON.stringify(receipt,null,2)],{type:'application/json'}),'second-life-coordinate-transfer.json'),confirm:text=>window.confirm(text),downloadRecovery:recovery=>download(new Blob([JSON.stringify(recovery,null,2)],{type:'application/json'}),'second-life-learning-recovery.json'),chooseMachine:id=>requestMachine(id,{keepEditor:true}),loadSample,
     async build(){const id=controller.current,revision=documentRevision;if(!await stopSession(false))return;if(controller.current===id&&documentRevision===revision)await startSession();},
     focusSource(lesson){
       const files=workspaceFiles(controller.project,MACHINES[controller.current].file);
@@ -2116,17 +2250,7 @@ spriteFoundry=createSpriteFoundry({document,
     // Adds one new generated file through the controller's normal validation. Never replaces a
     // file, the build entry or the active-file choice; names are unique ignoring case.
     createSourceFile({machineId,kind,source}){
-      if(machineId!==controller.current||starting||stopping||diskBusy||diskGuard||controller.saving||controller.pendingSwitch||foundryPlayPending)throw new Error('another build, switch or save is in progress');
-      const mainPath=MACHINES[machineId].file,files=workspaceFiles(controller.project,mainPath);
-      if(files.length>=24)throw new Error('the workspace already has 24 files');
-      const extension=(/\.([A-Za-z0-9]{1,8})$/.exec(mainPath)?.[1]||'asm').toLowerCase(),base=`foundry-${kind==='world'?'world':'sprite'}-${machineId}`;
-      const taken=new Set(files.map(file=>file.path.toLowerCase()));
-      let path=null;
-      for(let n=1;n<=24&&!path;n++){const candidate=`${base}${n>1?'-'+n:''}.${extension}`;if(!taken.has(candidate.toLowerCase()))path=candidate;}
-      if(!path)throw new Error(`${base}.${extension} through ${base}-24.${extension} already exist`);
-      const uuid=()=>crypto.randomUUID?crypto.randomUUID():Array.from(crypto.getRandomValues(new Uint8Array(16)),value=>value.toString(16).padStart(2,'0')).join('');
-      let id;do id='foundry-'+uuid();while(files.some(file=>file.id===id));
-      controller.updateWorkspace([...files.map(file=>({id:file.id,path:file.path,source:file.source})),{id,path,source}]);
+      const {id,path}=addGeneratedWorkspaceFile({machineId,base:`foundry-${kind==='world'?'world':'sprite'}-${machineId}`,idPrefix:'foundry-',source});
       workspaceWorkbench?.openFile(id);
       message(`Created ${path} from your Create design. Build entry ${buildEntry().path} is unchanged.`);
       return {id,path};
