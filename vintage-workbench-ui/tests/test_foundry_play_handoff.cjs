@@ -1,8 +1,9 @@
 'use strict';
 // Real room/controller/Foundry wiring with DOM, proof and adapter doubles.
 // Fixtures are NOT proof measurements, browser acceptance or native replay evidence.
-const test=require('node:test'),assert=require('node:assert/strict'),crypto=require('node:crypto');
+const test=require('node:test'),assert=require('node:assert/strict'),crypto=require('node:crypto'),fs=require('node:fs'),path=require('node:path');
 const {environment,respond,flush,edit,until}=require('./test_room_ui.cjs');
+const ghostGarden=fs.readFileSync(path.join(__dirname,'../src/examples/ghost-garden.asm'),'utf8');
 const sha=value=>crypto.createHash('sha256').update(value).digest('hex');
 const deferred=()=>{let resolve;const promise=new Promise(r=>resolve=r);return {resolve,promise};};
 const all=node=>[node,...node.children.flatMap(all)];
@@ -124,4 +125,87 @@ test('loaded status is runtime readiness, including hidden-tab pause, not a newl
     const a=e.instances[0];a.status.state='error';a.status.error='fixture first-frame failure';a.emitStatus();
     assert.equal(e.e.status.textContent,'fixture first-frame failure');assert.equal(e.e.focusBtn.disabled,true);
   }
+});
+
+// Deterministic doubles for the room, compiler and emulator adapter; not WASM, browser or live-account evidence.
+test('Build & play previews a generated snapshot without editor or file changes; rerun, cancel, failure and return stay explicit',async()=>{
+  const e=environment();respond(e.requests[0],ghostGarden);await flush();e.e.foundryToggle.click();
+  const source=e.e.source.value,revision=e.value('documentRevision'),dirty=e.value('controller.dirty'),calls=()=>Array.from(e.value('roomSurfaces.calls'));
+  e.value("roomSurfaces={focused:'laptop',fullWindow:true,atDesk:false,calls:[],focus(w){this.calls.push('focus:'+w);this.focused=w;if(w!=='laptop')this.fullWindow=false;},back(){this.calls.push('back');this.focused=null;},setFullWindow(v){this.calls.push('full:'+v);this.fullWindow=v;if(v)this.focused='laptop';},releaseControls(){},refresh(){},refitFrame(){},layout(){}}");
+  const build=async({resolve=true}={})=>{
+    const requests=e.requests.length,compiled=e.builds.length;
+    e.e.foundryPlay.click();assert.equal(e.requests.length,requests+1,'sprite template is read once, locally');
+    respond(e.requests.at(-1),ghostGarden);await until(()=>e.builds.length===compiled+1);
+    if(resolve)e.builds.at(-1).resolve({program:new Uint8Array([1,2,3]),diagnostics:[]});
+  };
+  // Changing the target never starts or switches anything. Choosing a machine is a separate explicit action.
+  e.e.foundryTarget.value='nes';e.e.foundryTarget.fire('change');
+  assert.equal(e.value('controller.current'),'gameboy');assert.equal(e.instances.length,0);assert.equal(e.builds.length,0);
+  assert.equal(e.e.foundryPlay.textContent,'Build & play on NES');assert.equal(e.e.foundryPlay.disabled,true);
+  assert.equal(e.e.foundryPlayChoose.hidden,false);assert.equal(e.e.foundryPlayChoose.textContent,'Choose NES');
+  e.e.foundryTarget.value='gameboy';e.e.foundryTarget.fire('change');assert.equal(e.e.foundryPlay.disabled,false);assert.equal(e.e.foundryPlayChoose.hidden,true);
+  // First run: the generated snapshot is compiled and started; editor, storage and imports are untouched.
+  await build();await until(()=>e.instances.length===1&&!e.value('starting'));
+  const first=e.instances[0];
+  assert.deepEqual(Array.from(first.args.program),[1,2,3]);assert.equal(e.e.source.value,source);assert.equal(e.value('documentRevision'),revision);
+  assert.equal(e.value('controller.dirty'),dirty);assert.equal(e.storage.size,0);assert.equal(e.value('nativePrograms.size'),0);
+  assert.equal(e.value('lastBuild.kind'),'foundry-preview');assert.equal(e.value('lastBuild.source'),null);assert.equal(e.value('buildFailure'),null);assert.equal(e.value('lastBuildError'),null);
+  assert.match(e.e.foundryPlayStatus.textContent,/Started on Game Boy/);assert.deepEqual(calls(),['focus:machine']);assert.equal(e.e.foundryBack.hidden,false);
+  // Back to Create restores the previous full workspace, keeps Create open and focuses Play. The run keeps going.
+  e.e.foundryBack.click();
+  assert.deepEqual(calls(),['focus:machine','full:true']);assert.equal(e.e.foundryBack.hidden,true);assert.equal(e.e.foundryPanel.hidden,false);
+  assert.equal(e.document.activeElement,e.e.foundryPlay);assert.equal(first.stops,0);
+  // Declining replacement keeps the running program and does not move focus.
+  e.setConfirm(false);await build();await until(()=>/Cancelled/.test(e.e.foundryPlayStatus.textContent));
+  assert.equal(e.instances.length,1);assert.equal(first.stops,0);assert.deepEqual(calls(),['focus:machine','full:true']);
+  // Cancelling during the build discards a late compile result.
+  e.setConfirm(true);await build({resolve:false});assert.equal(e.e.foundryPlayCancel.hidden,false);e.e.foundryPlayCancel.click();
+  e.builds.at(-1).resolve({program:new Uint8Array([9,9,9]),diagnostics:[]});await flush();await flush();
+  assert.equal(e.instances.length,1);assert.equal(first.stops,0);assert.match(e.e.foundryPlayStatus.textContent,/Cancelled/);assert.equal(e.e.foundryPanel.hidden,false);
+  assert.deepEqual(calls(),['focus:machine','full:true']);assert.equal(e.value('foundryPlayPending'),false);
+  // Explicit rerun replaces the old run only after the new compile succeeds.
+  await build();await until(()=>e.instances.length===2&&!e.value('starting'));
+  const second=e.instances[1];assert.ok(first.stops>=1);assert.deepEqual(Array.from(second.args.program),[1,2,3]);
+  assert.deepEqual(calls(),['focus:machine','full:true','focus:machine']);assert.equal(e.e.foundryBack.hidden,false);assert.equal(e.value('nativePrograms.size'),0);
+  // A compile error leaves the current run, Create and focus alone.
+  e.value("compilers.gameboy=async()=>{throw Error('fixture compile failed');}");
+  const requests=e.requests.length;e.e.foundryPlay.click();respond(e.requests.at(-1),ghostGarden);assert.equal(e.requests.length,requests+1);
+  await until(()=>/Not started/.test(e.e.foundryPlayStatus.textContent));
+  assert.match(e.e.foundryPlayStatus.textContent,/fixture compile failed.*retry/i);assert.equal(e.instances.length,2);assert.equal(second.stops,0);
+  assert.deepEqual(calls(),['focus:machine','full:true','focus:machine']);assert.equal(e.e.foundryPanel.hidden,false);assert.equal(e.e.foundryPlay.disabled,false);
+  assert.equal(e.e.source.value,source);assert.equal(e.value('buildFailure'),null);assert.equal(e.storage.size,0);
+  // Stopping or replacing the run hides the stale Back control.
+  await e.value('stopSession()');assert.equal(e.e.foundryBack.hidden,true);
+});
+test('Build & play does not steal focus when the room view changes while compiling',async()=>{
+  const e=environment();respond(e.requests[0],ghostGarden);await flush();e.e.foundryToggle.click();
+  e.value("roomSurfaces={focused:'laptop',fullWindow:false,atDesk:false,calls:[],focus(w){this.calls.push('focus:'+w);this.focused=w;},back(){this.calls.push('back');this.focused=null;},setFullWindow(v){this.fullWindow=v;},releaseControls(){},refresh(){},refitFrame(){},layout(){}}");
+  e.e.foundryPlay.click();respond(e.requests.at(-1),ghostGarden);await until(()=>e.builds.length===1);
+  e.value("roomSurfaces.focused=null");
+  e.builds[0].resolve({program:new Uint8Array([1,2,3]),diagnostics:[]});await until(()=>e.instances.length===1&&!e.value('starting'));await flush();
+  assert.deepEqual(Array.from(e.value('roomSurfaces.calls')),[]);assert.equal(e.e.foundryBack.hidden,true);assert.equal(e.instances[0].stops,0);
+});
+
+// Linked Create source: deterministic DOM, compiler and adapter doubles; not WASM, browser or live-account evidence.
+function supportedCrypto(e){
+  const c=e.ctx.crypto;if(c&&typeof c.randomUUID==='function'&&typeof c.getRandomValues==='function')return;
+  e.ctx.crypto={subtle:c.subtle,randomUUID:()=>crypto.randomUUID(),getRandomValues:a=>crypto.getRandomValues(a)};
+}
+const holds=(v,s,seen=new Set())=>{if(v===s)return true;if(!v||typeof v!=='object'||ArrayBuffer.isView(v)||seen.has(v))return false;seen.add(v);return Object.values(v).some(x=>holds(x,s,seen));};
+test('World design opens a linked source file; the edited file compiles exactly and imports stay untouched',async()=>{
+  const e=environment();respond(e.requests[0],ghostGarden);await flush();supportedCrypto(e);e.e.foundryToggle.click();
+  const main=e.e.source.value,imports=e.value('nativePrograms.size'),requests=e.requests.length;
+  e.e.worldMode.value='world';e.e.worldMode.fire('change');
+  e.e.foundrySourceOpen.click();await flush();await until(()=>!e.e.foundrySourcePlay.hidden);
+  assert.equal(e.requests.length,requests,'World source is generated synchronously, without a template request');
+  const generated=e.e.source.value;assert.ok(generated.length>0);assert.notEqual(generated,main);
+  const edited=generated+'\n; edited linked source';edit(e,edited);
+  e.ctx.compiled=[];e.value("compilers.gameboy=async(...args)=>{compiled.push(args);return {program:new Uint8Array([4,5,6]),diagnostics:[]};}");
+  e.e.foundrySourcePlay.click();await until(()=>e.instances.length===1&&!e.value('starting'));
+  assert.equal(e.ctx.compiled.length,1);assert.ok(holds(e.ctx.compiled[0],edited),'compiler receives the exact edited linked source');
+  assert.ok(!holds(e.ctx.compiled[0],main),'main source is not what was compiled');
+  assert.deepEqual(Array.from(e.instances[0].args.program),[4,5,6]);
+  assert.equal(e.e.source.value,edited,'run does not regenerate or overwrite the edited file');
+  assert.equal(e.value('nativePrograms.size'),imports);assert.equal(e.value("nativePrograms.has('gameboy')"),false);
+  assert.equal(e.requests.length,requests,'no template request at any point');
 });
