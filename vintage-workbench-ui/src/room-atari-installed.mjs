@@ -15,6 +15,9 @@ const endByKey={
  'atari-os':firstLast(atariOsFingers,atariOsSize),
 };
 const baseNormal=new THREE.Vector3(.21,1,.29).normalize();
+// Middle/rear RAM cards are occluded by the front cards from the default
+// angle. A slightly lower-z normal sees all 36 picks per slot. RAM only.
+const ramNormal=new THREE.Vector3(.21,1,.203).normalize();
 const raise=new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1,0,0),Math.PI/2);
 const yAxis=new THREE.Vector3(0,1,0);
 const locatorSymbol='atari-mounted-station';
@@ -40,26 +43,42 @@ export function atariMountStations(width,depth,boardTop){
  });
 }
 
-function copyRam({source,parent,photo}){
+function copyRam({source,parent,photo,chips}){
  const group=source.group.clone(true);
+ // clone(true) keeps child order, so source and clone objects pair by index.
+ const from=[],to=[];
+ source.group.traverse(o=>from.push(o));group.traverse(o=>to.push(o));
+ const picks=new Map();
+ if(chips)for(const [id,entry] of chips){
+  if(entry.view!==source||id==='ram'||!entry.body)continue;
+  const at=from.indexOf(entry.body);
+  if(at>=0)picks.set(to[at],{id,entry});
+ }
  group.traverse(o=>{
   delete o.userData.teardownChip;
   // Clone shares meshes and textures. Copy non-picking behavior where the
   // source deliberately decorates a surface instead of blocking the pointer.
   if(o.isLine || o.name==='teardown-region-ram')o.visible=false;
-  if(o.isMesh&&o.name!=='teardown-pcb')o.raycast=()=>{};
+  if(o.isMesh&&o.name!=='teardown-pcb'&&!picks.has(o))o.raycast=()=>{};
  });
  parent.add(group);
- return {...source,photo,group,surface:group.getObjectByName('teardown-pcb'),center:source.center.clone()};
+ const view={...source,photo,group,surface:group.getObjectByName('teardown-pcb'),center:source.center.clone()};
+ for(const [object,{id,entry}] of picks){
+  const cloneId=id+'--'+photo.key;
+  object.userData.teardownChip=cloneId;
+  object.name=(object.name||id)+'--'+photo.key;
+  chips.set(cloneId,{...entry,backing:undefined,body:object,view});
+ }
+ return view;
 }
 
-export function mountAtariInstalledBoards({board,views,boardTop=.054}){
+export function mountAtariInstalledBoards({board,views,chips,boardTop=.054}){
  const primary=views.get('atari'),ram=views.get('atari-ram');
  if(!primary||!ram||!views.has('atari-cpu')||!views.has('atari-os'))return false;
  // Detached exhibits have substantially larger raw photo extents. Fit each
  // card by its original edge-contact row, translated to the observed sockets.
  for(const photo of atariDuplicateMemoryPhotos){
-  if(!views.has(photo.key))views.set(photo.key,copyRam({source:ram,parent:board,photo}));
+  if(!views.has(photo.key))views.set(photo.key,copyRam({source:ram,parent:board,photo,chips}));
  }
  primary.installed=true;
  primary.group.userData.teardownView='atari';
@@ -80,7 +99,7 @@ export function mountAtariInstalledBoards({board,views,boardTop=.054}){
   view.group.userData.teardownView=key;
   view.group.visible=true;
   view.installed=true;
-  view.cameraNormal=baseNormal.clone().applyQuaternion(q.clone().invert());
+  view.cameraNormal=(key.startsWith('atari-ram')?ramNormal:baseNormal).clone().applyQuaternion(q.clone().invert());
   view.frameWidth=view.width*scale;
   // Vertical cards need projected height, not the raw photo depth as though
   // they were a flat board. Keep some overview material in the close-up.

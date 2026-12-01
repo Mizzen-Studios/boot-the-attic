@@ -40,9 +40,10 @@ test('Rev F RAM card renders the optical set and preserves inspection',async()=>
   assert.equal(reports.at(-1).view,'atari-ram');
   assert.deepEqual({...card.userData.atariRamOptical},
    {fittedIcs:12,fittedPassives:23,partialPassives:1,edgeFingers:22,visibleTraceFragments:6});
-  const ram=card.children.filter(n=>n.children.some(c=>c.name.startsWith('atari-ram-ic-')||c.name==='teardown-chip-ram'));
+  const isPick=n=>/^atari-ram-z\d+/.test(n.name)||!!(n.userData&&(n.userData.pickId||n.userData.teardownPick));
+  const ram=card.children.filter(n=>!isPick(n)&&n.children.some(c=>!isPick(c)&&(c.name.startsWith('atari-ram-ic-')||c.name==='teardown-chip-ram')));
   assert.equal(ram.length,8);
-  const detail=card.children.find(n=>n.isGroup&&n.children.some(c=>c.isMesh&&c.geometry.type==='BufferGeometry')&&!ram.includes(n));
+  const detail=card.children.find(n=>n.isGroup&&!isPick(n)&&n.children.some(c=>c.isMesh&&c.geometry.type==='BufferGeometry')&&!ram.includes(n));
   assert.ok(detail,'the visual evidence set is batched');
   const leads=detail.userData.atariRamLeads;
   const expected=reference.passives.flatMap(({ref,fillets})=>fillets.flatMap((terminal,end)=>terminal?[{ref,end,terminal}]:[]));
@@ -67,14 +68,11 @@ test('Rev F RAM card renders the optical set and preserves inspection',async()=>
    }
   });
   assert.ok(visible>4&&visible<12,'parts/finish/materials are batched, without interactive trace meshes');
-  const p=hit.getWorldPosition(new THREE.Vector3()).project(env.renderer.camera);
-  assert.ok(Math.abs(p.x)<1&&Math.abs(p.y)<1);
-  const event={clientX:(p.x+1)*640,clientY:(1-p.y)*400,pointerType:'mouse',button:0,buttons:0,
-   detail:1,pointerId:1,preventDefault(){},stopImmediatePropagation(){}};
-  const listeners=env.renderer.domElement.listeners;
-  listeners.pointermove(event);listeners.click(event);env.step();
+  // The legacy aggregate region may now sit under fitted-part pick bodies, so
+  // projecting its centre is not a reliable click. Select it through the API.
+  env.api.selectTeardownChip('ram');env.step();
   assert.equal(reports.at(-1).selected,'ram');
-  assert.equal(reports.at(-1).hovered,'ram');
+  assert.equal(reports.at(-1).view,'atari-ram');
   assert.deepEqual(env.physicalKeys,[]);
   env.api.selectTeardownView('atari');env.step();
   assert.equal(reports.at(-1).selected,null);

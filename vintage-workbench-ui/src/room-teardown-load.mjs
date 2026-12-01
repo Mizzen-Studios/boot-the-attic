@@ -318,7 +318,7 @@ export function createTeardownBuilder(specs,m) {
     views.set(IBM_MODEL_F_KEY,view);
     for(const [key,part] of ibmKeyboard.parts)chips.set(key,{...part,view});
   }
-  if(id==='atari')mountAtariInstalledBoards({board,views});
+  if(id==='atari')mountAtariInstalledBoards({board,views,chips});
   if(id==='nes'){
     const exhibit=new THREE.Group();board.add(exhibit);
     const fit=buildNesInstalled({sourceView:views.get('nes'),parent:exhibit,mesh,box,cylinder,mat,batch,floor});

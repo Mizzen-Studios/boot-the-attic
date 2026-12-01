@@ -180,6 +180,32 @@ export const auditDiscretePartMetadata=(key,tables)=>{
  return problems;
 };
 
+// Individual parts of the photographed 16 KiB RAM card. Z502 and C515 carry
+// specific lessons; every other part gets type-level text only (no values,
+// markings or circuit roles are read from the photo).
+const ramCapacitor='A capacitor stores and releases electrical charge, which smooths supply voltage or filters signals. Its value and exact circuit role are not read from the photo.';
+const ramInfo={
+ Z502:['DATA OUT read buffer','A three-state buffer between the RAM chips and the computer’s data bus. It drives the data lines only while the card is being read and otherwise disconnects, so other devices can use the bus. The 20-pin package is shown; its marking is not read here.'],
+ Z501:['14-pin support IC','A support IC beside the memory row. Chips like this on a memory card commonly handle address decoding, timing or bus control; this one’s function and marking are not identified.'],
+ Z503:['16-pin support IC','A support IC beside the memory row. Chips like this on a memory card commonly handle address decoding, timing or bus control; this one’s function and marking are not identified.'],
+ Z504:['16-pin support IC','A support IC beside the memory row. Chips like this on a memory card commonly handle address decoding, timing or bus control; this one’s function and marking are not identified.'],
+ C515:['Decoupling capacitor','Sits close to a RAM chip’s supply pins and supplies the short bursts of current the chip draws as it switches, which keeps the supply steady for the neighbouring ICs. Its value is not read here.'],
+ R501:['Resistor','A resistor limits current or sets a voltage level. Its value and circuit role are not read from the photo.'],
+ L501:['Coil or choke','A coil stores energy in a magnetic field and is often used to filter noise on a supply line. This one’s exact role is not verified.'],
+ C518:['Banded capacitor',ramCapacitor],
+ C506:['Capacitor (partly visible)','Only part of this capacitor can be seen in the photo, so only the visible fragment is modelled. '+ramCapacitor],
+};
+/** @returns {{id:string,ref:string,label:string,info:string}} */
+export const atariRamPartInfo=ref=>{
+ const id='atari-ram-'+ref.toLowerCase();
+ const row=Object.hasOwn(ramInfo,ref)?ramInfo[ref]:null;
+ if(row)return {id,ref,label:ref+' · '+row[0],info:row[1]};
+ if(ref[0]==='Z')return {id,ref,label:ref+' · memory-row IC',
+  info:'One of eight 16-pin packages in the photographed memory row. Each commonly stores one bit of every byte on a 16 KiB card, but this model does not read the markings.'};
+ if(/^C52[1-3]$/.test(ref))return {id,ref,label:ref+' · Glass-bodied capacitor',info:ramCapacitor};
+ return {id,ref,label:ref+' · Capacitor',info:ramCapacitor};
+};
+
 // Lesson: each 16 KiB card adds read/write memory to the Atari 800; three such cards
 // give the 48 KiB shown in the heading. Photo credit and licence are in `source`,
 // `author` and `license` below. Edge contact assignments are not labelled.

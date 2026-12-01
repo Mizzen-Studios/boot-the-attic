@@ -1,4 +1,5 @@
 import * as THREE from "./vendor/three.module.js";
+import {atariRamPartInfo} from "./room-board-metadata.mjs";
 // Generated from docs/pcb-evidence/atari800-ram-runtime.json.
 const atariRamIcs = [
  {"ref":"Z512","body":[[0.2244849,0.1213447],[0.1851659,0.2351565],42],"pinCount":16},
@@ -75,7 +76,18 @@ const atariRamFragment = {"ref":"C506","polygon":[[0.5755437,0.4845178],[0.58693
 
 // Exact pictured specimen, moderate-detail view only. Z profile, pin pitch,
 // and coating finishes are proxies. No underside or guessed hidden continuation.
-export function buildAtariRamOptical({group,detail,box,cylinder,mesh,mat,point,pixel,batch}){
+export function buildAtariRamOptical({group,detail,box,cylinder,mesh,mat,point,pixel,batch,register}){
+ // Interactive picks live outside every batched group. Each is an invisible,
+ // exactly fitted box tagged with its own registry id; visuals stay inert.
+ const picks=new THREE.Group();picks.name='atari-ram-picks';group.add(picks);
+ const pickMaterial=mat('#000',{visible:false});
+ function addPick(ref,w,h,d,x,y,z,parent){
+  const info=atariRamPartInfo(ref);
+  const target=box(w,h,d,x,y,z,pickMaterial,parent);
+  target.name='atari-ram-pick-'+info.id;target.userData.teardownChip=info.id;
+  target.castShadow=target.receiveShadow=false;
+  register?.(info.id,{body:target,label:info.label,info:info.info});
+ }
  const black=mat('#282521',{roughness:.63}),socket=mat('#24231f',{roughness:.79});
  const pin=mat('#ad9d78',{metalness:.48,roughness:.42});
  const solder=mat('#afb1a1',{metalness:.40,roughness:.47});
@@ -114,6 +126,8 @@ export function buildAtariRamOptical({group,detail,box,cylinder,mesh,mat,point,p
   box(f.l*1.05,partHeights.socket,f.w*1.35,0,partHeights.socket/2,0,socket,n);
   const shown=box(f.l,partHeights.ic,f.w,0,partHeights.socket+partHeights.ic/2,0,black,n);
   shown.name='atari-ram-ic-'+p.ref;
+  shown.raycast=()=>{};
+  addPick(p.ref,f.l*1.02,partHeights.socket+partHeights.ic,f.w*1.02,0,(partHeights.socket+partHeights.ic)/2,0,mount(p.body,picks)[1]);
   if(i<8)body??=shown;
   const sides=p.pinCount/2;
   for(const sign of [-1,1])for(let j=0;j<sides;j++){
@@ -134,6 +148,7 @@ export function buildAtariRamOptical({group,detail,box,cylinder,mesh,mat,point,p
   const part=cylinder(f.w*.48,f.l,0,thick*.68,0,finishes[p.finish],n);
   part.rotation.z=Math.PI/2;
   part.scale.x=thick/f.w;
+  addPick(p.ref,f.l,thick*.96,f.w*.96,0,thick*.68,0,mount(p.body,picks)[1]);
   for(const [i,q] of p.fillets.entries())if(q){
    const [x,z]=point(q),[u,v]=point(p.body[i]);
    cylinder(3.5*pixel,1.15*pixel,x,.575*pixel,z,solder,detail);
@@ -146,6 +161,12 @@ export function buildAtariRamOptical({group,detail,box,cylinder,mesh,mat,point,p
   }
  }
  patchPoly(atariRamFragment.polygon,1.1*pixel,finishes.ochre,detail);
+ {
+  const pts=atariRamFragment.polygon.map(point);
+  const xs=pts.map(q=>q[0]),zs=pts.map(q=>q[1]);
+  const [x0,x1,z0,z1]=[Math.min(...xs),Math.max(...xs),Math.min(...zs),Math.max(...zs)];
+  addPick(atariRamFragment.ref,x1-x0,2.2*pixel,z1-z0,(x0+x1)/2,1.1*pixel,(z0+z1)/2,picks);
+ }
  for(const p of atariRamEdgeFingers){
   const [f,n]=mount(p,detail);
   box(f.l,.66*pixel,f.w,0,.33*pixel,0,gold,n);

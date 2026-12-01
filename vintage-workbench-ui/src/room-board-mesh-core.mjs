@@ -263,6 +263,7 @@ export function buildBoardMesh({key,width,depth,regions,parent,mesh,box,cylinder
    }
   }else if(descriptor==='atariRamOptical'){
    const card=buildAtariRamOptical({group:a,detail,box,cylinder,mesh,mat,batch,
+    register:(partId,entry)=>result.set(partId,entry),
     point:([u,v])=>{const [x,z]=point(u,v),dx=x-f.x,dz=z-f.z;
      return [Math.cos(f.angle)*dx-Math.sin(f.angle)*dz,Math.sin(f.angle)*dx+Math.cos(f.angle)*dz];},
     pixel:width/1120});
@@ -418,7 +419,7 @@ export function buildBoardMesh({key,width,depth,regions,parent,mesh,box,cylinder
     body??=target;
    }
    if(body&&body!==target){body.name='teardown-chip-'+id;}
-   if(body)body.userData.teardownChip=id;
+   if(body&&descriptor!=='atariRamOptical')body.userData.teardownChip=id;
    const points=regionPolygon(region).map(([u,v])=>{const [x,z]=point(u,v);return new THREE.Vector3(x,boardTop+top+.004,z);});
    const material=new THREE.LineBasicMaterial({color:'#ffd77d',depthTest:false,toneMapped:false});materials.add(material);
    const backing=new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints(points),material);backing.visible=false;
@@ -426,7 +427,10 @@ export function buildBoardMesh({key,width,depth,regions,parent,mesh,box,cylinder
    result.set(id,discreteInfo?{body,backing,setRevealed,label:discreteInfo.label,info:discreteInfo.info}:{body,backing,setRevealed});
    if(!discreteInfo){
     // Invisible top hit area is only used for verified multi-package bank regions.
-    target=box(b,unit*.002,c,0,top+.002,0,mat('#000',{visible:false}),a);
+    // On the RAM card it is a thin slab at board level, below every component
+    // pick, so it only answers where no individual part is under the pointer.
+    const slab=descriptor==='atariRamOptical';
+    target=box(b,slab?unit*.0015:unit*.002,c,0,slab?unit*.00075:top+.002,0,mat('#000',{visible:false}),a);
     target.name='teardown-region-'+id;
    }
    target.userData.teardownChip=id;target.castShadow=target.receiveShadow=false;
