@@ -194,6 +194,11 @@
 #learningPanel #learningTryChallenge[hidden]{display:none}
 #learningPanel .lw-overlay .studio-completion{margin-top:8px}
 #learningPanel .lw-overlay .studio-completion[hidden]{display:none}
+/* Measured startup position from the running core; the dashed Expected block above stays separate. */
+#learningPanel .lw-measured{margin:6px 0;padding:6px 8px;border:1px solid #548070;border-left-width:4px;border-radius:6px;background:#233b36;color:#e6f6df;font-size:11px;line-height:1.5;white-space:pre-line}
+#learningPanel .lw-measured[hidden]{display:none}
+#learningPanel .lw-measured p{margin:2px 0}
+@media(forced-colors:active){#learningPanel .lw-measured{border-color:CanvasText;background:Canvas;color:CanvasText}}
 @media(pointer:coarse){#learningPanel .lw-pill,#learningPanel .lw-tabs button{min-height:44px}}
 @media(pointer:coarse){#learningPanel .lw-arrow,#learningPanel .lw-dot{min-height:44px}#learningPanel .lw-dot{min-width:44px;width:44px;height:44px}#learningPanel .lw-stage{grid-template-columns:40px minmax(0,1fr) 40px}}
 @media(max-width:360px){#learningPanel .lw-dots{gap:2px}#learningPanel .lw-dot{width:28px;min-width:28px}#learningPanel .lw-expected-pair{grid-template-columns:minmax(0,1fr)}#learningPanel .lw-expected-pair>span{display:none}}

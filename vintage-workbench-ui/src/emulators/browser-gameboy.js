@@ -5,6 +5,14 @@ const WIDTH = 160, HEIGHT = 144, CLOCK = 4194304;
 // binjgb audio: 4096 stereo frames at 48 kHz, interleaved unsigned 8-bit PCM.
 const AUDIO_RATE = 48000, AUDIO_FRAMES = 4096, AUDIO_VALUES = AUDIO_FRAMES * 2, AUDIO_CAPACITY_MAX = 8704;
 const KEYS = Object.freeze({ArrowUp:'up', ArrowDown:'down', ArrowLeft:'left', ArrowRight:'right', KeyZ:'A', KeyX:'B', Enter:'start', ShiftRight:'select'});
+// Optional lesson position probe: sprite 0's real OAM bytes (FE00 = Y, FE01 = X), read once at a genuine
+// VBlank boundary (directly after the core's NEW_FRAME event). The core PPU-guards OAM reads, so a read is
+// trusted only when LY says VBlank (144..153) and, when STAT is readable, the mode is 1. Blank, 0, 255 and
+// off-screen values are ignored and retried for a bounded number of frames; nothing is ever substituted.
+const OAM_Y_ADDRESS = 0xfe00, OAM_X_ADDRESS = 0xfe01, LY_ADDRESS = 0xff44, STAT_ADDRESS = 0xff41;
+const PROBE_FRAMES_MAX = 120;
+// Fully visible 8x8 sprite: screen X 0..152 and screen Y 0..136 (OAM X-8, Y-16).
+const PROBE_X_MIN = 8, PROBE_X_MAX = 160, PROBE_Y_MIN = 16, PROBE_Y_MAX = 152;
 let factoryPromise;
 function loadFactory() {
   if (!factoryPromise) factoryPromise = new Promise((resolve, reject) => {
@@ -30,7 +38,7 @@ export function validateGameBoyROM(program) {
   return program;
 }
 
-export function createBrowserGameBoyAdapter({onFrame = () => {}, onStatus = () => {}, onOutput = () => {},
+export function createBrowserGameBoyAdapter({onFrame = () => {}, onStatus = () => {}, onOutput = () => {}, onLessonPosition = () => {},
   // Dependency injection supports lifecycle and real-WASM tests without claiming browser QA.
   runtimeFactory, debugFactory=createGameBoyDebugModule, createCanvas = () => document.createElement('canvas'),
   requestFrame = callback => requestAnimationFrame(callback), cancelFrame = id => cancelAnimationFrame(id),
@@ -54,7 +62,8 @@ export function createBrowserGameBoyAdapter({onFrame = () => {}, onStatus = () =
   const update = (state, error) => { status = {...status, state}; if (error) status.error = String(error.message || error); else delete status.error; safe(onStatus, {...status}); };
   const release = () => { const codes = [...held]; held.clear(); if (resource) for (const code of codes) resource.module['_set_joyp_' + KEYS[code]](resource.emulator, 0); };
   const cleanup = () => {
-    audioIntent++; status.muted = true; status.audioSupported = false; status.playStateSupported = false;
+    audioIntent++; status.muted = true; status.audioSupported = false; status.playStateSupported = false; delete status.lessonPositionSupported;
+    if (resource?.probe) { resource.probe.done = true; resource.probe.pending = null; }
     if (raf !== null) cancelFrame(raf);
     raf = null; lastTime = null;
     delete status.debug;delete status.debugSupported;delete status.debugCheckpointSupported;delete status.debugAdvancedSupported;delete status.debugWatchesSupported;delete status.debugWatches;delete status.debugRefused;
@@ -255,6 +264,33 @@ export function createBrowserGameBoyAdapter({onFrame = () => {}, onStatus = () =
     r.audio = null; status.muted = true;
     safe(onOutput, `Game Boy sound unavailable${why ? ': ' + why : ''}; video continues.`);
   }
+  // Called only directly after a NEW_FRAME event of the normal (non-debug, unarmed) loop.
+  function probeFrame(r) {
+    const p = r.probe;
+    if (!p || p.done || p.pending) return;
+    if (++p.attempts > PROBE_FRAMES_MAX) { p.done = true; return; }
+    try {
+      const m = r.module, e = r.emulator, read = address => m._emulator_read_mem(e, address);
+      const ly = read(LY_ADDRESS);
+      if (!Number.isInteger(ly) || ly < 144 || ly > 153) return;
+      const stat = read(STAT_ADDRESS);
+      if (Number.isInteger(stat) && (stat & 3) !== 1) return;
+      const oamY = read(OAM_Y_ADDRESS), oamX = read(OAM_X_ADDRESS);
+      if (!Number.isInteger(oamY) || !Number.isInteger(oamX) || oamY < PROBE_Y_MIN || oamY > PROBE_Y_MAX || oamX < PROBE_X_MIN || oamX > PROBE_X_MAX) return;
+      const ticks = m._emulator_get_ticks_f64(e);
+      p.pending = {oamX, oamY, ly, mode: Number.isInteger(stat) ? stat & 3 : null, frame: status.frames, ticks: Number.isFinite(ticks) ? ticks : null};
+      p.done = true;
+    } catch { p.done = true; }
+  }
+  // Delivered after the frame is painted, never from inside the emulation loop, so a callback that stops
+  // the session cannot free the core while it is still being read.
+  function deliverProbe(r, token) {
+    const p = r.probe, found = p?.pending;
+    if (!found) return;
+    p.pending = null;
+    if (token !== generation || resource !== r || r.probe !== p || status.state !== 'running') return;
+    safe(p.onSample || onLessonPosition, Object.freeze({...found, screenX: found.oamX - 8, screenY: found.oamY - 16, probe: p.id}));
+  }
   function tick(time, token) {
     raf = null;
     if (token !== generation || status.state !== 'running' || !resource) return;
@@ -277,7 +313,7 @@ export function createBrowserGameBoyAdapter({onFrame = () => {}, onStatus = () =
       // Both emulated time and event count are bounded, including faulty runtimes.
       else for (let events = 0; events < 128; events++) {
         const event = r.module._emulator_run_until_f64(r.emulator, target);
-        if (event & 1) { status.frames++; changed = true; }
+        if (event & 1) { status.frames++; changed = true; if (r.probe && !r.probe.done) probeFrame(r); }
         if (event & 2 && !r.debug && r.audio && !status.muted) {
           try { r.audio.play(readAudio(r), AUDIO_RATE); }
           catch (error) { dropAudio(r, error?.message); audioChanged = true; }
@@ -295,10 +331,11 @@ export function createBrowserGameBoyAdapter({onFrame = () => {}, onStatus = () =
         paint(r);
         if(token===generation&&status.state==='running')safe(onStatus,{...status});
       }
+      deliverProbe(r, token);
       if (token === generation && status.state === 'running') schedule(token);
     } catch (error) { if (token === generation) fail(error); }
   }
-  async function start({program, filename = 'PROGRAM.GB', debug=false} = {}) {
+  async function start({program, filename = 'PROGRAM.GB', debug=false, positionProbe = null} = {}) {
     const token = ++generation;
     cleanup(); status.frames = 0; status.volume = 0.35; update('loading');
     try {
@@ -337,6 +374,11 @@ export function createBrowserGameBoyAdapter({onFrame = () => {}, onStatus = () =
       // The debug build can lack the audio exports; never offer sound there.
       status.audioSupported = !debug && typeof module._get_audio_buffer_ptr === 'function' && typeof module._get_audio_buffer_capacity === 'function';
       status.playStateSupported = debug ? status.debugCheckpointSupported === true : hasStateApi(module);
+      // Opt-in, normal play only, and only when the core can really be read. Never a fallback value.
+      if (!debug && positionProbe !== null && typeof positionProbe === 'object' && typeof module._emulator_read_mem === 'function') {
+        resource.probe = {id: positionProbe, onSample: typeof positionProbe.onSample === 'function' ? positionProbe.onSample : null, attempts: 0, done: false, pending: null};
+        status.lessonPositionSupported = true;
+      }
       update(debug?'paused':'running');
       if (token !== generation || !resource) return;
       safe(onOutput, `${filename}: running locally in binjgb WASM (${debug?'audio unavailable in debug mode':status.audioSupported?'audio muted':'audio unavailable'}).`);
@@ -452,6 +494,8 @@ export function createBrowserGameBoyAdapter({onFrame = () => {}, onStatus = () =
       const old = {module: r.module, emulator: r.emulator, joypad: r.joypad, rom: r.rom};
       Object.assign(r, {module: m, emulator, joypad, rom, steps: 0});
       r.busy = false;
+      // A restored core is no longer the startup state.
+      if (r.probe) { r.probe.done = true; r.probe.pending = null; }
       audioIntent++; try { r.audio?.silence(); } catch { /* best effort after commit */ }
       lastTime = null; status.frames = snap.frames;
       // Cleanup of the replaced core cannot undo or fail a committed restore.
@@ -670,6 +714,8 @@ export function createBrowserGameBoyAdapter({onFrame = () => {}, onStatus = () =
       if (typeof down !== 'boolean') throw new TypeError('Game Boy key expects a boolean state.');
       if (!Object.hasOwn(KEYS, code) || !resource || status.state !== 'running') return false;
       if (down) held.add(code); else held.delete(code);
+      // A pressed key means the screen may no longer show the startup position; stop probing.
+      if (down && resource.probe) { resource.probe.done = true; resource.probe.pending = null; }
       resource.module['_set_joyp_' + KEYS[code]](resource.emulator, down ? 1 : 0);
       return true;
     },

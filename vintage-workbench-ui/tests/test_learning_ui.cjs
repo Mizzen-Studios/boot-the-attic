@@ -107,6 +107,19 @@ test('two-file challenge cannot reuse completion after collapsing the include an
  await run(e,2);assert.equal(e.value('lastBuild.dependencies.length'),1);assert.equal(e.e.learningCompletion.hidden,true);assert.match(e.e.learningProgress.textContent,/Step 5/);
 });
 
+// Workbench-side identity gate only. The positive path needs a linked lesson file and the real adapter's
+// startup reading, which this DOM double does not provide, so no measured value is claimed here.
+test('startup position readout stays hidden for an unlinked or forged identity and the expected note stays labeled',async()=>{
+ const e=await ready();await changed(e);
+ const forged=build=>`learningWorkbench.positionSample({machineId:'gameboy',lessonId:'ghost-position',fileId:'main',epoch:1,build:${build},oamX:80,oamY:72,frame:1})`;
+ e.value(forged(`{binarySha256:'a',sourceSha256:'b',lessonId:'ghost-position',fileId:'main'}`));
+ e.value(forged('null'));
+ e.value(`learningWorkbench.positionEnded({lessonId:'ghost-position',fileId:'main',epoch:1})`);
+ show(e,2);assert.equal(e.e.learningMeasuredRun.hidden,true);assert.equal(e.e.learningMeasuredRun.textContent,'');
+ show(e,4);assert.equal(e.e.learningMeasuredRebuild.hidden,true);assert.equal(e.e.learningMeasuredRebuildText.textContent,'');
+ assert.match(e.e.learningExpectedNote.textContent,/^Expected: /);
+});
+
 test('course selection exposes six ordered lessons without changing the machine or source',async()=>{
  const e=await ready();await openLearning(e);const requests=e.requests.length;
  assert.equal(e.e.learningMachine.value,'gameboy');assert.equal(e.e.learningSelect.children.length,6);assert.match(e.e.learningCourse.textContent,/challenge 1 of 6/);

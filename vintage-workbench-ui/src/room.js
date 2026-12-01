@@ -875,6 +875,16 @@ async function startSession(preferNative=false, bootFirmware=false, c64State=nul
     debugLines=debugBuild&&debugTools?debugTools.createLiveGameBoyLineMap(build):null;debugSampleAt=0;
     startupDemo=autoDemo;
     let guideFrameSeen=false, visibleRuntimeStatus=null;
+    // Startup position witness: only a linked Ghost Garden position/height lesson run on the Game Boy.
+    // Every other run (imports, plain builds, debug, other machines) gets no probe and no sample.
+    const learningTag=foundry?.learningProjection;
+    const positionIdentity=id==='gameboy'&&!debugGameBoy&&learningTag&&POSITION_LESSONS.has(learningTag.lessonId)&&typeof learningTag.fileId==='string'&&learningTag.fileId
+      ?Object.freeze({lessonId:learningTag.lessonId,fileId:learningTag.fileId,epoch}):null;
+    const positionProbe=positionIdentity?Object.freeze({kind:'ghost-oam-startup',onSample(sample){
+      // The epoch, adapter and launch must still be the ones that started this run.
+      if(sample?.probe!==positionProbe||epoch!==runtimeEpoch||adapter!==current||current.status.state!=='running'||(launchPending&&!launchCurrent()))return;
+      learningWorkbench?.positionSample?.({machineId:id,lessonId:positionIdentity.lessonId,fileId:positionIdentity.fileId,epoch,build:learningTag,oamX:sample.oamX,oamY:sample.oamY,frame:sample.frame});
+    }}):null;
     const callbacks={
       onFrame(canvas){
         if(epoch!==runtimeEpoch || (launchPending&&!launchCurrent()))return;
@@ -896,6 +906,8 @@ async function startSession(preferNative=false, bootFirmware=false, c64State=nul
         nativeTaps.frame();
       },
       onStatus(status){
+        // A run that is stopping, stopped or failed no longer backs a running-startup reading.
+        if(positionIdentity&&['stopping','idle','error'].includes(status.state))learningWorkbench?.positionEnded?.(positionIdentity);
         if(epoch!==runtimeEpoch || (launchPending&&!launchCurrent()))return;
         if(status.state!=='running')nativeTaps.cancelAll();
         if(['nes',...CAPABILITY_GATED_DEBUG].includes(id)&&['breakpoint','watchpoint','watch'].includes(status.debug?.reason)&&status.state==='paused'&&keyboard)releaseKeyboard();
@@ -930,7 +942,7 @@ async function startSession(preferNative=false, bootFirmware=false, c64State=nul
       // Record the baseline before the first asynchronous snapshot or UI action.
       atariDisk={nativeIdentity:original,filename:build.filename,bytes:build.program.slice(),baseline:build.program.slice(),importBaseline:build.program.slice(),writable:$('atariDiskWritable').checked && build.program[15]===0,mayHaveWrites:$('atariDiskWritable').checked && build.program[15]===0,savedId:original?.saved?.id,revision:original?.saved?.revision};
     }
-    if(!preparedC64)await current.start({program:build.program,filename:['spectrum','atari','c64'].includes(id)?build.filename:'PROGRAM.'+MACHINES[id].extension.toUpperCase(),...(id==='atari'?{debug:debugAtari800,inputMode:atariInputMode,diskWritable:$('atariDiskWritable').checked,basicEnabled:$('atariDiskBasic').checked}:{}),...(id==='c64'?{inputMode:c64InputMode,joystickPort:c64JoystickPort,...(autoDemo?{engine:'chips',region:'pal',launch:'auto'}:c64Workbench.settings(preferNative)),...(c64State?{state:c64State}: {}),...(debugC64?{debug:true,launch:'run'}:{})}:{}),...(id==='atari2600'?{board:build.board||'4k',audio:true}:{}),...((id==='gameboy'&&debugGameBoy)||(id==='dos'&&debugDos)?{debug:true}:{}),...(id==='spectrum' && spectrumFirmware && !autoDemo ? {rom:spectrumFirmware} : {})});
+    if(!preparedC64)await current.start({program:build.program,filename:['spectrum','atari','c64'].includes(id)?build.filename:'PROGRAM.'+MACHINES[id].extension.toUpperCase(),...(id==='atari'?{debug:debugAtari800,inputMode:atariInputMode,diskWritable:$('atariDiskWritable').checked,basicEnabled:$('atariDiskBasic').checked}:{}),...(id==='c64'?{inputMode:c64InputMode,joystickPort:c64JoystickPort,...(autoDemo?{engine:'chips',region:'pal',launch:'auto'}:c64Workbench.settings(preferNative)),...(c64State?{state:c64State}: {}),...(debugC64?{debug:true,launch:'run'}:{})}:{}),...(id==='atari2600'?{board:build.board||'4k',audio:true}:{}),...((id==='gameboy'&&debugGameBoy)||(id==='dos'&&debugDos)?{debug:true}:{}),...(positionProbe?{positionProbe}:{}),...(id==='spectrum' && spectrumFirmware && !autoDemo ? {rom:spectrumFirmware} : {})});
     if(epoch!==runtimeEpoch||!launchCurrent()){if(epoch===runtimeEpoch)await stopSession(false);else await releaseRuntime(current);return;}
     if(!['running','paused'].includes(current.status.state))throw new Error(current.status.error||'Runtime did not start.');
     if(atariDisk && current.status.disk)atariDisk.writable=current.status.disk.writable;
@@ -1144,6 +1156,8 @@ function addGeneratedWorkspaceFile({machineId,base,idPrefix,source,compactId=fal
 // Learning supporting files: one stable file per project, machine and lesson. Single-file catalog
 // lessons qualify by sample basename (see lessonFileSupported). The link is a file ID; the file itself lives in the workspace.
 const lessonFileLinks=new Map();
+// Lessons whose linked-file run may show the startup OAM sprite-0 position measured by the Game Boy core.
+const POSITION_LESSONS=new Set(['ghost-position','ghost-height']);
 let lessonFilePending=false;
 const lessonFileKey=lesson=>JSON.stringify([projectSlot(controller.project),controller.current,lesson.id]);
 const sampleBasename=value=>typeof value==='string'?value.split(/[\\/]/).pop().toLowerCase():'';
@@ -2328,6 +2342,8 @@ learningWorkbench=Object.freeze({
   refresh:()=>lazyLearning.real?.refresh(),
   refreshStorage:()=>lazyLearning.real?.refreshStorage(),
   snapshot:()=>lazyLearning.real?.snapshot(),
+  positionSample:value=>lazyLearning.real?.positionSample(value),
+  positionEnded:value=>lazyLearning.real?.positionEnded(value),
   observe(type,event){
     if(lazyLearning.real){lazyLearning.real.observe(type,event);return;}
     learningBacklog.push([type,event]);

@@ -31,6 +31,11 @@ export function createLearningWorkbench({document:doc=document,getState,actions,
   // read for that lesson. Guards go stale on lesson change, close or file switch.
   let launching=false,lessonEpoch=0,linkEpoch=0,trackedLesson=null,trackedLink=null,lastSample=null;
   const pinned=new Map(),seenLinks=new Map();
+  // Startup sprite-0 position read from the running Game Boy core (ghost-position/ghost-height only).
+  // `original` is kept as a labeled earlier reading; `edited` is cleared when its run ends.
+  const POSITION_LESSONS=new Set(['ghost-position','ghost-height']);
+  let positions={original:null,edited:null};
+  function clearPositions(){positions={original:null,edited:null};}
   // Lessons whose source the learner explicitly loaded into the build entry (More → Load
   // into build entry). Only that guarded legacy path lets a file-first lesson use the main file.
   const legacyLoaded=new Set();
@@ -41,9 +46,9 @@ export function createLearningWorkbench({document:doc=document,getState,actions,
   const needsLoad=(lessonId,state,link)=>state?.lessonFileSupported===true&&(isMissing(state)||(!link&&!legacyLoaded.has(lessonId)));
   function track(lessonId,link){
     const seen=seenLinks.get(lessonId)||new Set();seenLinks.set(lessonId,seen);
-    if(lessonId!==trackedLesson){trackedLesson=lessonId;trackedLink=link?.id??null;lessonEpoch++;linkEpoch++;++resetToken;resetting=false;++jumpSeq;jumping=false;pinned.clear();legacyLoaded.clear();if(link)seen.add(link.id);return;}
+    if(lessonId!==trackedLesson){trackedLesson=lessonId;trackedLink=link?.id??null;lessonEpoch++;linkEpoch++;++resetToken;resetting=false;++jumpSeq;jumping=false;pinned.clear();legacyLoaded.clear();clearPositions();if(link)seen.add(link.id);return;}
     if((link?.id??null)===trackedLink)return;
-    trackedLink=link?.id??null;linkEpoch++;pinned.clear();
+    trackedLink=link?.id??null;linkEpoch++;pinned.clear();clearPositions();
     // A never-seen link ID is a freshly created or recreated file. Evidence from the
     // default build or a deleted file must not count for it. Returning to a known ID keeps evidence.
     if(link&&!seen.has(link.id)){
@@ -444,6 +449,16 @@ export function createLearningWorkbench({document:doc=document,getState,actions,
     // Rebuild slide: lesson text only. Nothing here is measured from the user's build.
     text('learningExpectedFrom',lesson.from);text('learningExpectedTo',lesson.to);
     text('learningExpectedNote',step>=4?`Expected: ${lesson.prediction.choices[lesson.prediction.answer]}.`:'Shown once you reach Rebuild.');
+    // Measured startup position: shown only for a reading the running core really produced for this exact
+    // linked file and build. The expected diagram above stays labeled as expected.
+    const seen=visiblePositions(state,progress,lesson);
+    $('learningMeasuredRun').hidden=!seen.original;
+    text('learningMeasuredRun',seen.original?`Startup: ${whereText(seen.original)}`:'');
+    const measuredLines=[];
+    if(seen.edited)measuredLines.push(`Changed run · Startup: ${whereText(seen.edited)}`);
+    if(seen.original)measuredLines.push(`Original run · Startup: ${whereText(seen.original)}`);
+    $('learningMeasuredRebuild').hidden=!measuredLines.length;
+    text('learningMeasuredRebuildText',measuredLines.join('\n'));
     // Both run stages: the host's own run diagnostic, inline on the slide for the run
     // that produced it (original on Run, changed on Rebuild), with a short fix hint.
     const diag=typeof state.runDiagnostic?.text==='string'?state.runDiagnostic.text.trim():'';
@@ -514,7 +529,7 @@ export function createLearningWorkbench({document:doc=document,getState,actions,
   for(const id of ['learningBrowseClose','learningOverflowClose','learningDrawerClose'])$(id).addEventListener('click',()=>closeOverlay(true));
   for(const [button,key,,] of DRAWERS)$(button).addEventListener('click',()=>overlay==='drawer'&&drawer===key?closeOverlay(true):openOverlay('drawer',$(button),'learningDrawerTitle',key));
   function restartSession(message){
-    model.restart();renderedLesson=null;lastStep=null;lastReal=-1;draftPrediction=null;pinned.clear();linkEpoch++;
+    model.restart();renderedLesson=null;lastStep=null;lastReal=-1;draftPrediction=null;pinned.clear();linkEpoch++;clearPositions();
     note(message);render();
   }
   // Reset restores only the exact linked lesson file (the host asks before
@@ -551,6 +566,46 @@ export function createLearningWorkbench({document:doc=document,getState,actions,
     note(failure?`Could not jump to the line: ${failure.message||failure}`:found===true?'Moved to the lesson line in the source editor.':`Could not find one clear line for this change. Look for: ${lesson.from}`);
     render();
   });
+  // ---- Measured startup position (Game Boy ghost lessons only) ----
+  // The host forwards a reading only from the running core, right after it drew its first valid frame.
+  // It is kept only when it belongs to the exact lesson, linked file, runtime epoch and build projection
+  // this panel already accepted, and to a build that matches the model's original or current edited evidence.
+  const inRange=(value,min,max)=>Number.isInteger(value)&&value>=min&&value<=max;
+  function positionSample(event){
+    const {state,progress,link}=current(),lesson=progress.lesson;
+    if(!POSITION_LESSONS.has(lesson.id)||lesson.machineId!=='gameboy'||progress.wrongMachine||!link||isMissing(state))return;
+    if(event?.machineId!=='gameboy'||event.lessonId!==lesson.id||event.fileId!==link.id||!Number.isInteger(event.epoch))return;
+    const build=event.build;
+    if(!build||build.lessonId!==lesson.id||build.fileId!==link.id||pinned.get(`${lesson.id}:${link.id}:${event.epoch}`)!==build)return;
+    const hash=build.binarySha256;
+    if(typeof hash!=='string'||!hash||!inRange(event.oamX,8,160)||!inRange(event.oamY,16,152))return;
+    const edited=progress.edited,original=progress.original;
+    const isEdited=!!edited&&progress.currentEdited===true&&edited.binarySha256===hash&&edited.sourceSha256===build.sourceSha256;
+    const isOriginal=!!original&&original.binarySha256===hash;
+    // Identical bytes in both roles would be ambiguous: record nothing.
+    const slot=isEdited&&!isOriginal?'edited':isOriginal&&!isEdited?'original':null;
+    if(!slot)return;
+    const held=positions[slot];
+    if(held&&held.epoch===event.epoch&&held.binarySha256===hash)return;
+    positions={...positions,[slot]:Object.freeze({lessonId:lesson.id,fileId:link.id,epoch:event.epoch,binarySha256:hash,oamX:event.oamX,oamY:event.oamY,screenX:event.oamX-8,screenY:event.oamY-16})};
+    render();
+  }
+  // The run ended (stop, error, replacement). Its changed-build reading goes; the original stays as a labeled earlier reading.
+  function positionEnded(event){
+    const held=positions.edited;
+    if(!held||held.lessonId!==event?.lessonId||held.fileId!==event?.fileId||held.epoch!==event?.epoch)return;
+    positions={...positions,edited:null};render();
+  }
+  function visiblePositions(state,progress,lesson){
+    const link=linkOf(state),none={original:null,edited:null};
+    if(!POSITION_LESSONS.has(lesson.id)||lesson.machineId!=='gameboy'||progress.wrongMachine||!link||isMissing(state))return none;
+    const ok=(held,hash)=>!!held&&typeof hash==='string'&&held.lessonId===lesson.id&&held.fileId===link.id&&held.binarySha256===hash;
+    return {
+      original:ok(positions.original,progress.original?.binarySha256)?positions.original:null,
+      edited:progress.edited&&progress.currentEdited===true&&ok(positions.edited,progress.edited.binarySha256)?positions.edited:null,
+    };
+  }
+  const whereText=held=>`OAM X ${held.oamX}, Y ${held.oamY} · Screen X ${held.screenX}, Y ${held.screenY}`;
   function accepts(type,event){
     if(type==='sample')return true;
     const {state,progress,link}=current(),lesson=progress.lesson;
@@ -564,5 +619,5 @@ export function createLearningWorkbench({document:doc=document,getState,actions,
     if(!pinned.has(key)){pinned.set(key,event.build);if(pinned.size>12)pinned.delete(pinned.keys().next().value);}
     return pinned.get(key)===event.build;
   }
-  render();return {setOpen,refresh:render,refreshStorage(){if(opened&&!storageBusy)void readProgress();},observe(type,event){if(type==='sample'&&typeof event?.source==='string')lastSample={machineId:event.machineId,source:event.source};if(accepts(type,event))model.observe(type,event);transfer.observe(type,event);render();},snapshot:()=>current().progress};
+  render();return {setOpen,refresh:render,positionSample,positionEnded,refreshStorage(){if(opened&&!storageBusy)void readProgress();},observe(type,event){if(type==='sample'&&typeof event?.source==='string')lastSample={machineId:event.machineId,source:event.source};if(accepts(type,event))model.observe(type,event);transfer.observe(type,event);render();},snapshot:()=>current().progress};
 }
