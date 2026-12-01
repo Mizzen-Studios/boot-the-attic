@@ -297,8 +297,8 @@ export function createWorldReplayView({document:doc,mount,getInput,isAvailable,p
   // side supplies a position; DOS is named as signal counts only.
   const split=result.verdict&&result.trace?judgeRouteSplit(result.sides):null;
   if(split){
-   const dir=p=>`${cap(p.direction)} at ${where(p.position)}`;
-   const line=node('p',`Where the routes split: after input ${split.step}, ${REPLAY_MACHINES[split.machine]} recorded ${dir(split.recorded)}; changed ${dir(split.changed)}. ${REPLAY_MACHINES.dos} measured signal count only.`);
+   const dir=p=>`(${cap(p.direction)}) ended at ${where(p.position)}`;
+   const line=node('p',`Where the routes split: after input ${split.step} on ${REPLAY_MACHINES[split.machine]}, the recorded move ${dir(split.recorded)}; the changed move ${dir(split.changed)}. ${REPLAY_MACHINES.dos} measured signal count only.`);
    line.className='world-replay-sample-split';
    nodes.push(line);
   }
@@ -307,14 +307,76 @@ export function createWorldReplayView({document:doc,mount,getInput,isAvailable,p
   for(const s of result.sides)evidence.append(node('p',`${REPLAY_MACHINES[s.target]||s.target}: ${s.status==='complete'?evidenceLabel(s.evidence.observation):'none'}`));
   evidence.append(node('p','Compares observed signal counts only, not program bytes.'));
   nodes.push(evidence);
-  if(result.trace)nodes.push(traceNode(result.trace));
+  if(result.trace)nodes.push(traceNode(result.trace,split));
   return nodes;
  }
+ const SVG_NS='http://www.w3.org/2000/svg';
+ const MAP_CELL=24,MAP_GUTTER=14;
+ let mapCount=0;
+ /**
+  * Static map of the two Game Boy split endpoints from judgeRouteSplit. The faded tiles are the built-in
+  * fixture, drawn for context only. Only the two numbered markers are observed. Returns null when the
+  * document cannot create SVG elements or an endpoint is not a board cell.
+  * @param {{machine: string, step: number, recorded: {direction: string, position: number}, changed: {direction: string, position: number}}} split
+  * @returns {Element | null}
+  */
+ function splitMapNode(split){
+  if(typeof doc.createElementNS!=='function')return null;
+  const ends=[split.recorded.position,split.changed.position];
+  if(!ends.every(n=>Number.isInteger(n)&&n>=0&&n<192))return null;
+  const tiles=createSampleReplayInput().world.tiles;
+  const focus=[...ends];
+  tiles.forEach((t,i)=>{if(t!==1)focus.push(i);});
+  const rowsOf=focus.map(i=>Math.floor(i/16)),colsOf=focus.map(i=>i%16);
+  const r0=Math.max(0,Math.min(...rowsOf)-1),r1=Math.min(11,Math.max(...rowsOf)+1);
+  const c0=Math.max(0,Math.min(...colsOf)-1),c1=Math.min(15,Math.max(...colsOf)+1);
+  const width=MAP_GUTTER+(c1-c0+1)*MAP_CELL,height=MAP_GUTTER+(r1-r0+1)*MAP_CELL;
+  const make=(tag,attrs={},text)=>{
+   const e=doc.createElementNS(SVG_NS,tag);
+   for(const [k,v] of Object.entries(attrs))e.setAttribute(k,v);
+   if(text!==undefined)e.textContent=text;
+   return e;
+  };
+  const x=i=>MAP_GUTTER+(i%16-c0)*MAP_CELL,y=i=>MAP_GUTTER+(Math.floor(i/16)-r0)*MAP_CELL;
+  const id=`world-replay-split-map-${++mapCount}`;
+  const recorded=`the recorded move (${split.recorded.direction}) ended at ${where(split.recorded.position)}`;
+  const changed=`the changed move (${split.changed.direction}) ended at ${where(split.changed.position)}`;
+  const svg=make('svg',{viewBox:`0 0 ${width} ${height}`,width:String(width),height:String(height),role:'img',
+   'aria-labelledby':`${id}-title ${id}-desc`,focusable:'false',style:`display:block;width:100%;max-width:${width*2}px;height:auto;`});
+  svg.append(make('title',{id:`${id}-title`},`Game Boy route split after input ${split.step}`),
+   make('desc',{id:`${id}-desc`},`Faded tiles are the built-in fixture map, context only. Observed on Game Boy: marker 1, a circle, is ${recorded}. Marker 2, a square, is ${changed}.`));
+  // Fixture layer: shaded walls, outlined floor, hollow circle for a signal, hollow small square for the exit.
+  const layer=make('g',{opacity:'0.45','aria-hidden':'true'});
+  for(let r=r0;r<=r1;r++)for(let c=c0;c<=c1;c++){
+   const i=r*16+c,t=tiles[i];
+   layer.append(make('rect',{x:x(i),y:y(i),width:MAP_CELL,height:MAP_CELL,fill:t===1?'currentColor':'none','fill-opacity':'0.35',stroke:'currentColor','stroke-width':'0.5'}));
+   if(t===2)layer.append(make('circle',{cx:x(i)+MAP_CELL/2,cy:y(i)+MAP_CELL/2,r:3,fill:'none',stroke:'currentColor','stroke-width':'1.5'}));
+   if(t===3)layer.append(make('rect',{x:x(i)+8,y:y(i)+8,width:8,height:8,fill:'none',stroke:'currentColor','stroke-width':'1.5'}));
+  }
+  const start=SAMPLE_REPLAY.start;
+  layer.append(make('rect',{x:x(start)+1,y:y(start)+1,width:MAP_CELL-2,height:MAP_CELL-2,fill:'none',stroke:'currentColor','stroke-width':'1','stroke-dasharray':'3 2'}));
+  svg.append(layer);
+  for(let c=c0;c<=c1;c++)svg.append(make('text',{x:MAP_GUTTER+(c-c0)*MAP_CELL+MAP_CELL/2,y:9,'text-anchor':'middle','font-size':'8',fill:'currentColor'},String(c+1)));
+  for(let r=r0;r<=r1;r++)svg.append(make('text',{x:6,y:MAP_GUTTER+(r-r0)*MAP_CELL+MAP_CELL/2,'text-anchor':'middle','dominant-baseline':'central','font-size':'8',fill:'currentColor'},String(r+1)));
+  // Observed markers: shape and number carry the meaning, not colour. Canvas fill with CanvasText stroke and
+  // number is a system pair, so the number stays readable even when the page text colour is light.
+  const [a,b]=ends,mid=MAP_CELL/2;
+  const glyph=(n,cx,cy)=>make('text',{x:cx,y:cy,'text-anchor':'middle','dominant-baseline':'central','font-size':'12','font-weight':'bold',fill:'CanvasText'},String(n));
+  svg.append(make('circle',{cx:x(a)+mid,cy:y(a)+mid,r:9,fill:'Canvas',stroke:'CanvasText','stroke-width':'2.5'}),glyph(1,x(a)+mid,y(a)+mid),
+   make('rect',{x:x(b)+mid-8,y:y(b)+mid-8,width:16,height:16,fill:'Canvas',stroke:'CanvasText','stroke-width':'2.5'}),glyph(2,x(b)+mid,y(b)+mid));
+  const box=node('div');box.className='world-replay-sample-map';
+  box.append(svg,
+   node('p',`1 (circle) Recorded: ${cap(split.recorded.direction)} ended at ${where(split.recorded.position)}. Observed on ${REPLAY_MACHINES[split.machine]}.`),
+   node('p',`2 (square) Changed: ${cap(split.changed.direction)} ended at ${where(split.changed.position)}. Observed on ${REPLAY_MACHINES[split.machine]}.`),
+   node('p','Faded tiles are the built-in fixture, shown for context only (shaded wall, small circle signal, small square exit). The dashed outline is the fixture start, not an observed position.'));
+  return box;
+ }
+ const cap=w=>w.charAt(0).toUpperCase()+w.slice(1);
  const where=position=>position===null?'position not measured':`row ${Math.floor(position/16)+1}, column ${position%16+1}`;
  const plural=n=>`${n} signal${n===1?'':'s'} left`;
  const state=p=>p.position===null?`has ${plural(p.remaining)} (position not measured)`:`is at ${where(p.position)} with ${plural(p.remaining)}`;
  // Optional compact stepper. Collapsed by default so counts and focus are untouched.
- function traceNode(trace){
+ function traceNode(trace,split=null){
   const box=node('details');box.className='world-replay-sample-trace';
   box.append(node('summary','Step by step'));
   const names=trace.targets.map(id=>REPLAY_MACHINES[id]||id).join(' and ');
@@ -323,6 +385,8 @@ export function createWorldReplayView({document:doc,mount,getInput,isAvailable,p
   box.append(node('p',d
    ?`First difference: after input ${d.step}. Recorded ${d.recorded.direction} ${state(d.recorded)}. Changed ${d.changed.direction} ${state(d.changed)}. ${names} agree on ${basis} at every step.`
    :`The recorded and changed routes match at every step. ${names} agree on ${basis}.`));
+  const map=split?splitMapNode(split):null;
+  if(map)box.append(map);
   const table=node('table');table.className='world-replay-sample-table world-replay-sample-steps';
   table.append(node('caption','Observed after boot and after each input'));
   const head=node('tr');

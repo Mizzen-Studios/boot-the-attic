@@ -362,7 +362,7 @@ class El{
  find(tag,text){return this.all().find(e=>e.tagName===tag.toUpperCase()&&(text===undefined||e.own===text||e.textContent===text));}
 }
 El.focusLog=[];
-const doc={createElement:tag=>new El(tag)};
+const doc={createElement:tag=>new El(tag),createElementNS:(ns,tag)=>{const e=new El(tag);e.namespace=ns;return e;}};
 const settle=async()=>{for(let i=0;i<10;i++)await new Promise(r=>setImmediate(r));};
 
 function mountView(options){
@@ -516,7 +516,7 @@ function mountSplitView(){
 }
 
 test('view: DOS with Game Boy prints one line naming Game Boy position and DOS signal counts only, and reset removes it',async()=>{
- const SPLIT_LINE='Where the routes split: after input 3, Game Boy recorded Right at row 3, column 4; changed Up at row 3, column 3. DOS measured signal count only.';
+ const SPLIT_LINE='Where the routes split: after input 3 on Game Boy, the recorded move (Right) ended at row 3, column 4; the changed move (Up) ended at row 3, column 3. DOS measured signal count only.';
  for(const [a,b] of [['dos','gameboy'],['gameboy','dos']]){
   const q=mountSplitView();
   q.choose(q.first,a);q.choose(q.second,b);
@@ -564,4 +564,157 @@ test('view: no split line for the default pair, a failed side or a pair without 
  const result=section.all().find(e=>e.className==='world-replay-sample-result');
  assert.match(result.textContent,/No verdict/);
  assert.equal(section.all().some(e=>e.className==='world-replay-sample-split'),false);
+});
+
+// ---- route split map: static SVG inside the collapsed Step by step disclosure ---------------------------------
+// Fixture crop for the sample: rows 1 to 4 and columns 1 to 6 of the board; 14 unit gutter, 24 unit cells.
+const mapOf=root=>root.all().find(e=>e.className==='world-replay-sample-map');
+const centre=(row,column)=>[14+(column-1)*24+12,14+(row-1)*24+12];
+
+test('map: markers sit on the validated Game Boy endpoints, in either order, inside the collapsed disclosure',async()=>{
+ for(const [a,b] of [['dos','gameboy'],['gameboy','dos']]){
+  const sides=await pairSides([a,b]);
+  const split=judgeRouteSplit(sides);
+  const q=mountSplitView();
+  El.focusLog.length=0;
+  q.choose(q.first,a);q.choose(q.second,b);
+  assert.equal(mapOf(q.section),undefined,'no map before a run');
+  q.run.click();await settle();
+  const trace=q.result.all().find(e=>e.className==='world-replay-sample-trace');
+  const map=mapOf(trace);
+  assert.ok(map,`${a}/${b}: map is inside the Step by step disclosure`);
+  assert.equal(trace.open,false);
+  assert.equal(q.section.all().filter(e=>e.className==='world-replay-sample-map').length,1);
+  // Not in the always-visible result: only the single split sentence and tables are.
+  assert.equal(q.result.children.some(c=>c===map),false);
+  const svg=map.find('svg');
+  assert.equal(svg.namespace,'http://www.w3.org/2000/svg');
+  assert.equal(svg.getAttribute('role'),'img');
+  assert.equal(svg.getAttribute('viewBox'),'0 0 158 110');
+  assert.match(svg.getAttribute('style'),/width:100%/);
+  // Accessible name and description exist and are referenced.
+  const title=svg.find('title'),desc=svg.find('desc');
+  assert.equal(svg.getAttribute('aria-labelledby'),`${title.getAttribute('id')} ${desc.getAttribute('id')}`);
+  assert.equal(title.textContent,'Game Boy route split after input 3');
+  assert.match(desc.textContent,/marker 1, a circle, is the recorded move \(right\) ended at row 3, column 4\. Marker 2, a square, is the changed move \(up\) ended at row 3, column 3\./);
+  assert.match(desc.textContent,/context only/);
+  // Positions come from judgeRouteSplit, not from constants in the view.
+  const cellCentre=position=>centre(Math.floor(position/16)+1-0,position%16+1);
+  const [cx1,cy1]=cellCentre(split.recorded.position),[cx2,cy2]=cellCentre(split.changed.position);
+  const circle=svg.all().filter(e=>e.tagName==='CIRCLE'&&e.getAttribute('stroke-width')==='2.5');
+  const squares=svg.all().filter(e=>e.tagName==='RECT'&&e.getAttribute('stroke-width')==='2.5');
+  assert.equal(circle.length,1);assert.equal(squares.length,1);
+  assert.deepEqual([Number(circle[0].getAttribute('cx')),Number(circle[0].getAttribute('cy'))],[cx1,cy1]);
+  assert.deepEqual([Number(squares[0].getAttribute('x'))+8,Number(squares[0].getAttribute('y'))+8],[cx2,cy2]);
+  assert.deepEqual([cx1,cy1,cx2,cy2],[98,74,74,74]);
+  // Numbers are drawn on the markers, so meaning does not depend on colour.
+  const glyphs=svg.all().filter(e=>e.tagName==='TEXT'&&e.getAttribute('font-size')==='12');
+  assert.deepEqual(glyphs.map(g=>[g.textContent,Number(g.getAttribute('x')),Number(g.getAttribute('y'))]),[['1',cx1,cy1],['2',cx2,cy2]]);
+  // Explicit text labels and the fixture-versus-observed distinction.
+  const text=map.textContent;
+  assert.match(text,/1 \(circle\) Recorded: Right ended at row 3, column 4\. Observed on Game Boy\./);
+  assert.match(text,/2 \(square\) Changed: Up ended at row 3, column 3\. Observed on Game Boy\./);
+  assert.match(text,/Faded tiles are the built-in fixture, shown for context only/);
+  assert.match(text,/dashed outline is the fixture start, not an observed position/);
+  assert.doesNotMatch(text,/Row and column numbers match the table/);
+  // Observed markers use a Canvas/CanvasText system pair, never currentColor.
+  const observed=svg.all().filter(e=>(e.tagName==='CIRCLE'||e.tagName==='RECT')&&e.getAttribute('stroke-width')==='2.5');
+  assert.equal(observed.length,2);
+  assert.ok(observed.every(e=>e.getAttribute('fill')==='Canvas'&&e.getAttribute('stroke')==='CanvasText'));
+  assert.ok(glyphs.every(g=>g.getAttribute('fill')==='CanvasText'));
+  assert.doesNotMatch(text,/DOS (at|ended|position)/);
+  // No animation and no input or focus behaviour.
+  assert.equal(svg.all().some(e=>/^(ANIMATE|ANIMATETRANSFORM|SET|SCRIPT|A|IMAGE|FOREIGNOBJECT)$/.test(e.tagName)),false);
+  assert.equal(svg.all().every(e=>(e.listeners.click??[]).length===0),true);
+  // Result-first focus is unchanged: only the result region took focus, once.
+  assert.equal(El.focusLog.filter(([e])=>e===q.result).length,1);
+  assert.equal(El.focusLog.some(([e])=>e===trace||e===map||e===svg),false);
+  // Counts, verdict and step table are unchanged.
+  assert.match(q.result.textContent,/Same outcome on both machines/);
+  assert.deepEqual(q.result.find('table').find('tbody').children.map(tr=>tr.children.map(c=>c.textContent)),[['Right (recorded)','1','1'],['Up (changed)','2','2']]);
+  assert.equal(trace.find('table').find('tbody').children.length,4);
+  // A control change clears the map along with the result.
+  q.choose(q.prediction,'changed');
+  assert.equal(mapOf(q.section),undefined);
+ }
+});
+
+test('map: fixture tiles are drawn as context and marker positions never come from DOS or fixture constants',async()=>{
+ const q=mountSplitView();
+ q.choose(q.first,'dos');q.choose(q.second,'gameboy');
+ q.run.click();await settle();
+ const svg=mapOf(q.result).find('svg');
+ const layer=svg.all().find(e=>e.tagName==='G');
+ assert.equal(layer.getAttribute('aria-hidden'),'true');
+ // 6 columns by 4 rows of fixture tiles, one dashed start outline, two signals, one exit.
+ const tiles=layer.children.filter(e=>e.tagName==='RECT'&&e.getAttribute('stroke-dasharray')===null&&e.getAttribute('width')==='24');
+ assert.equal(tiles.length,24);
+ assert.equal(layer.children.filter(e=>e.tagName==='CIRCLE').length,2);
+ assert.equal(layer.children.filter(e=>e.getAttribute('stroke-dasharray')==='3 2').length,1);
+ // Observed markers are outside the faded layer.
+ assert.equal(layer.all().some(e=>e.getAttribute('stroke-width')==='2.5'),false);
+});
+
+test('map: no map for failed, cancelled, stale, other-pair, disagreeing or trace-less runs',async()=>{
+ const q=mountSplitView();
+ q.run.click();await settle();
+ assert.equal(mapOf(q.section),undefined,'default NES and Atari 2600');
+ for(const [a,b] of [['gameboy','nes'],['dos','nes'],['gameboy','atari'],['gameboy','atari2600'],['dos','atari']]){
+  q.choose(q.first,a);q.choose(q.second,b);
+  q.run.click();await settle();
+  assert.ok(q.result.find('table'),`${a}/${b}`);
+  assert.equal(mapOf(q.section),undefined,`${a}/${b}`);
+ }
+ // Forged Game Boy checkpoint: that side fails, no verdict, no map.
+ // Disagreeing DOS count: refused, no map.
+ for(const [forge,message] of [
+  [(raw,request)=>{if(request.target==='gameboy')raw.alternate.checkpoints[3].reading.position=35;},/No verdict/],
+  [(raw,request)=>{if(request.target==='dos'){raw.baseline.reading={...raw.baseline.reading,remaining:2};raw.baseline.checkpoints[3]={...raw.baseline.checkpoints[3],reading:raw.baseline.reading};}},/No verdict/],
+ ]){
+  const mount=new El('div');
+  createWorldReplayView({document:doc,mount,getInput:()=>null,isAvailable:()=>false,pairIsAvailable:()=>true,getRevision:()=>0,checkpoints:true,
+   run:async request=>{const raw=await nativeResult(request);forge(raw,request);return raw;}});
+  const section=mount.children[0],selects=section.all().filter(e=>e.tagName==='SELECT').slice(-3);
+  for(const [select,value] of [[selects[0],'dos'],[selects[1],'gameboy']]){select.value=value;for(const f of select.listeners.input||[])f({});}
+  section.find('button','Run the sample on both machines').click();await settle();
+  assert.match(section.all().find(e=>e.className==='world-replay-sample-result').textContent,message);
+  assert.equal(mapOf(section),undefined);
+ }
+ // Runner without checkpoints: counts only, no trace, no map.
+ const plain=new El('div');
+ createWorldReplayView({document:doc,mount:plain,getInput:()=>null,isAvailable:()=>false,pairIsAvailable:()=>true,getRevision:()=>0,
+  run:async request=>nativeResult(request,{checkpoints:false})});
+ const ps=plain.children[0],pselects=ps.all().filter(e=>e.tagName==='SELECT').slice(-3);
+ for(const [select,value] of [[pselects[0],'dos'],[pselects[1],'gameboy']]){select.value=value;for(const f of select.listeners.input||[])f({});}
+ ps.find('button','Run the sample on both machines').click();await settle();
+ assert.equal(mapOf(ps),undefined);
+});
+
+test('map: a cancelled or invalidated run leaves no map',async()=>{
+ const mount=new El('div');
+ let release;
+ const api=createWorldReplayView({document:doc,mount,getInput:()=>null,isAvailable:()=>false,pairIsAvailable:()=>true,getRevision:()=>0,checkpoints:true,
+  run:request=>new Promise(resolve=>{release=()=>nativeResult(request).then(resolve);})});
+ const section=mount.children[0],selects=section.all().filter(e=>e.tagName==='SELECT').slice(-3);
+ for(const [select,value] of [[selects[0],'dos'],[selects[1],'gameboy']]){select.value=value;for(const f of select.listeners.input||[])f({});}
+ section.find('button','Run the sample on both machines').click();await settle();
+ const cancel=section.all().filter(e=>e.tagName==='BUTTON'&&e.own==='Cancel').at(-1);
+ cancel.click();release?.();await settle();
+ assert.equal(mapOf(section),undefined);
+ assert.match(section.all().find(e=>e.className==='world-replay-sample-result').textContent,/Replay cancelled/);
+ api.invalidate();
+ assert.equal(mapOf(section),undefined);
+});
+
+test('map: a document without SVG support keeps the sentence and tables and omits the map',async()=>{
+ const noSvg={createElement:doc.createElement};
+ const mount=new El('div');
+ createWorldReplayView({document:noSvg,mount,getInput:()=>null,isAvailable:()=>false,pairIsAvailable:()=>true,getRevision:()=>0,checkpoints:true,
+  run:async request=>nativeResult(request)});
+ const section=mount.children[0],selects=section.all().filter(e=>e.tagName==='SELECT').slice(-3);
+ for(const [select,value] of [[selects[0],'dos'],[selects[1],'gameboy']]){select.value=value;for(const f of select.listeners.input||[])f({});}
+ section.find('button','Run the sample on both machines').click();await settle();
+ assert.equal(mapOf(section),undefined);
+ assert.ok(section.all().find(e=>e.className==='world-replay-sample-split'));
+ assert.ok(section.all().find(e=>e.className==='world-replay-sample-trace').find('table'));
 });
