@@ -318,7 +318,7 @@ test('Reset lesson restarts session checks but keeps source and runtime',async()
 
 test('Challenge mode switches panes locally and returns to the guided lesson',async()=>{
  const e=await ready();await openLearning(e);const requests=e.requests.length;
- assert.equal(e.e.learningTryChallenge.hidden,false);e.e.learningTryChallenge.click();
+ assert.equal(e.e.learningTryChallenge.hidden,true);e.e.learningTabChallenge.click();
  assert.equal(e.e.learningChallengePane.hidden,false);assert.equal(e.e.learningGuidedPane.hidden,true);
  e.e.learningBackToGuided.click();assert.equal(e.e.learningGuidedPane.hidden,false);assert.equal(e.e.learningChallengePane.hidden,true);
  select(e,'atari-colour');assert.equal(e.e.learningTryChallenge.hidden,true);

@@ -138,8 +138,8 @@ export function createLearningWorkbench({document:doc=document,getState,actions,
     renderOptions(lesson);
     if(renderedLesson!==lesson.id){
       renderedLesson=lesson.id;lastStep=null;draftPrediction=progress.prediction;$('learningSelect').value=lesson.id;
-      text('learningTitle',lesson.title);text('learningMeta',`${lesson.machine} · ${lesson.level} · ${lesson.minutes} min`);
-      text('learningFrom',lesson.from);text('learningTo',lesson.to);text('learningChangeNote',lesson.requiresWorkspace?'Move this definition into config.inc and include it from the entry.':'Rebuild to see the change');
+      text('learningTitle',lesson.title);text('learningPillTitle',lesson.title);text('learningMeta',`${lesson.machine} · ${lesson.level} · ${lesson.minutes} min`);
+      text('learningFrom',lesson.from);text('learningTo',lesson.to);text('learningChangeNote',lesson.requiresWorkspace?'Move this definition into config.inc and include it from the entry.':'Rebuild to see the change');$('learningChangeNote').classList.toggle('lw-sr',!lesson.requiresWorkspace);
       text('learningConcept',lesson.concept);text('learningIntro',lesson.introduction);text('learningChallenge',lesson.challenge);
       text('learningPredictionQuestion',lesson.prediction.question);text('learningQuestion',lesson.question);
       $('learningPrediction').replaceChildren(makeOption('','Choose your prediction'),...displayOrder(lesson.id,'prediction',lesson.prediction.choices.length,lesson.prediction.answer).map(index=>makeOption(String(index),lesson.prediction.choices[index])));
@@ -174,7 +174,7 @@ export function createLearningWorkbench({document:doc=document,getState,actions,
     const suggested=!link&&typeof state.lessonFileSuggestedPath==='string'&&state.lessonFileSuggestedPath.trim()?state.lessonFileSuggestedPath.trim():'';
     const fullPath=link&&typeof link.path==='string'&&link.path?link.path:suggested;
     const fileLabel=fullPath?fullPath.split('/').pop():'';
-    const labels=['Open lesson example','Confirm prediction','Run original example',progress.sourceMatches?'Edit the entry source':'Review source or open example','Stop & run changed source','Open build evidence','Continue to next challenge'];
+    const labels=['Open lesson example','Confirm prediction','Run original example',progress.sourceMatches?'Edit the entry source':'Review source or open example','Stop & run changed source','Open build evidence','Next lesson'];
     if(link||missingFile||state.lessonFileSupported===true)labels[0]=fileLabel&&!missingFile?`Open ${fileLabel}`:'Open lesson file';
     if(linked){labels[2]=fileLabel?`Run original ${fileLabel}`:'Run original lesson file';labels[3]=fileLabel?`Edit ${fileLabel}`:progress.sourceMatches?'Edit the lesson file':'Review the lesson file';labels[4]=fileLabel?`Run changed ${fileLabel}`:'Run changed lesson file';}
     const gate=slideAction(progress,state);
@@ -192,7 +192,7 @@ export function createLearningWorkbench({document:doc=document,getState,actions,
     text('learningLoad',supported?'Load into build entry':'Open lesson example');
     $('learningPredictionBlock').hidden=false;$('learningReflection').hidden=step<5||step===6||progress.wrongMachine;
     $('learningEvidenceDetails').hidden=!progress.edited;
-    $('learningPredictionResult').hidden=step<5;
+    $('learningPredictionResult').hidden=step<5||step>=6;
     if(step>=5)text('learningPredictionResult',`Your prediction: ${lesson.prediction.choices[progress.prediction]}. Expected result: ${lesson.prediction.choices[lesson.prediction.answer]}. Confirm the visual result on the machine.`);
     const correct=progress.answer!==null&&progress.answer===lesson.answer;
     text('learningFeedback',progress.answer===null?'':correct?(progress.observed?'Correct.':'Correct. Now tick the box if you saw the change on the machine.'):'Try again. '+lesson.hint);
@@ -232,7 +232,7 @@ export function createLearningWorkbench({document:doc=document,getState,actions,
       'Source SHA-256 identifies expanded input, not the project file. Native bytes do not contain editable source.',
     ].join('\n'):'');
     if(lastStep!==step){
-      $('learningChecklist').replaceChildren(...LEARNING_STEPS.slice(0,6).map((label,index)=>{const li=doc.createElement('li');li.textContent=`${index<step?'Checked':index===step?'Current':'Upcoming'}: ${label}`;if(index===step)li.setAttribute('aria-current','step');return li;}));lastStep=step;}
+      $('learningChecklist').replaceChildren(...LEARNING_STEPS.slice(0,6).map((label,index)=>{const li=doc.createElement('li');li.textContent=`${index<step?'Checked':index===step?'Current':'Upcoming'}: ${label}`;if(index===step)li.setAttribute('aria-current','step');return li;}));lastStep=step;if(step>=6)$('learningEvidenceDetails').open=false;}
     const recorded=saved.records.find(record=>record.id===lesson.id);
     text('learningSaved',(progressLoading?'Reading current learning records…':progressError|| (recorded?`Previously completed on ${recorded.completedAt.slice(0,10)}. This is a local record, not restored live evidence. Source must be saved/exported separately.`:'No completion saved for this lesson. Session checks survive closing the panel, not a page reload.'))+recoveryNotice()+upgradeNotice);
     $('learningSaved').setAttribute('aria-busy',String(progressLoading));
@@ -299,7 +299,7 @@ export function createLearningWorkbench({document:doc=document,getState,actions,
     draftPrediction=Number.isInteger(index)&&index>=0&&index<progress.lesson.prediction.choices.length?index:null;
     render();
   });
-  function reflect(){const choice=$('learningAnswer').value;model.reflect({observed:$('learningObserved').checked,answer:choice===''?null:Number(choice)},current().state);render();if(current().progress.complete)$('learningSaveProgress').focus();}
+  function reflect(){const choice=$('learningAnswer').value;model.reflect({observed:$('learningObserved').checked,answer:choice===''?null:Number(choice)},current().state);render();if(current().progress.complete)$('learningAction').focus();}
   $('learningAnswer').addEventListener('change',reflect);$('learningObserved').addEventListener('change',reflect);
   $('learningEvidenceDetails').addEventListener('toggle',()=>{if($('learningEvidenceDetails').open){model.inspect(current().state);render();}});
   $('learningEvidenceRawToggle').addEventListener('click',()=>{rawShown=!rawShown;render();});
@@ -429,7 +429,7 @@ export function createLearningWorkbench({document:doc=document,getState,actions,
     dots.forEach((dot,index)=>{const state2=statusOf(index);dot.setAttribute('data-state',state2);dot.setAttribute('aria-label',`Slide ${index+1} of 6, ${SLIDES[index]}. ${statusLabel(state2)}.${index===viewed?' Viewing.':''}`);if(index===viewed)dot.setAttribute('aria-current','true');else dot.removeAttribute('aria-current');});
     // Edit slide
     const issue=typeof progress.editIssue==='string'?progress.editIssue:'';
-    text('learningEditStatus',step<3?'Edits are checked once the original has run.':step===3?(issue||(progress.sourceMatches?'Ready: the source still matches the original example.':'The source differs from the original example. Review it or load the example again.')):'The lesson edit was detected. Rebuild to test it.');
+    text('learningEditStatus',step<3?'Checked once the original has run.':step===3?(issue||(progress.sourceMatches?'Ready: still the original.':'Edited. Rebuild when ready.')):'Edit detected. Rebuild to test it.');
     const canJump=typeof actions.focusLessonLine==='function';
     $('learningJump').hidden=!canJump;$('learningJump').disabled=wrong||!!state.busy||jumping;
     // Rebuild slide: lesson text only. Nothing here is measured from the user's build.
@@ -459,12 +459,12 @@ export function createLearningWorkbench({document:doc=document,getState,actions,
     // Predict / Reflect slides
     $('learningPrediction').disabled=step!==1||wrong;
     $('learningReflectLocked').hidden=step>=5;
-    $('learningTryChallenge').hidden=lesson.machineId!=='gameboy';
+    $('learningTryChallenge').hidden=lesson.machineId!=='gameboy'||step<6||wrong;
     // Challenge mode: the existing Game Boy verifier, or an empty state.
     $('learningChallengeEmpty').hidden=lesson.machineId==='gameboy';
     if(!$('coordinateTransfer').open)$('coordinateTransfer').open=true;
     // Header, overlays, drawers
-    $('learningPicker').setAttribute('aria-label',`Choose lesson. Current: ${lesson.title}, ${$('learningPathSummary').textContent}`);
+    $('learningPicker').setAttribute('aria-label',`Choose lesson. Current: ${lesson.title}, ${$('learningPathSummary').textContent}`);$('learningPicker').title=`${$('learningPathSummary').textContent} · ${lesson.title}`;
     const attention=legacyBackupRetained||legacyChanged||legacyCheckUnavailable||!!progressError;
     $('learningMore').setAttribute('aria-label',attention?'More learning options. Saved records need attention.':'More learning options');$('learningMore').setAttribute('data-attention',String(attention));
     $('learningBrowse').hidden=overlay!=='picker';$('learningOverflow').hidden=overlay!=='more';$('learningDrawer').hidden=overlay!=='drawer';

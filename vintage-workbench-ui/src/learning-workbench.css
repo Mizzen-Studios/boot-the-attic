@@ -174,6 +174,27 @@
 #learningPanel #learningSlide5 .studio-completion{margin-top:4px;padding:6px 8px}
 #learningPanel #learningSlide5 .studio-completion h3{margin:0 0 4px}
 @media(pointer:fine){#learningPanel #learningSlide5 select,#learningPanel #learningSlide5 button,#learningPanel #learningSlide5 summary{min-height:32px}#learningPanel #learningSlide5 .learning-check{min-height:30px;padding:4px 6px}}
+/* Final layout cut: one-line picker pill, compact Edit, takeaway-only completion. */
+#learningPanel #learningTitle,#learningPanel #learningMeta{margin:-1px}
+#learningPanel .lw-pill{min-height:36px;padding:2px 12px;overflow-wrap:normal}
+#learningPanel .lw-pill-text{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600}
+#learningPanel .lw-pill .lw-caret{flex:none}
+#learningPanel .lw-tabs{margin-top:4px}
+#learningPanel .lw-tabs button{min-height:36px}
+#learningPanel .lw-clamp{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2;overflow:hidden}
+#learningPanel .lw-diff{padding:4px 8px;display:flex;flex-direction:column;gap:2px}
+#learningPanel .lw-diff>div{display:block;min-width:0}
+#learningPanel .lw-diff code{white-space:pre-wrap;overflow-wrap:anywhere;font:11px/1.4 ui-monospace,Consolas,monospace}
+#learningPanel .lw-diff #learningChangeNote{margin:2px 0 0;font-size:11px}
+#learningPanel .lw-edit-row{display:flex;align-items:center;gap:8px;margin-top:6px;min-width:0}
+#learningPanel .lw-edit-row .lw-status{flex:1 1 auto;min-width:0;margin:0;font-size:11px}
+#learningPanel .lw-edit-row #learningJump{flex:none;min-width:56px;margin:0;padding:2px 10px}
+#learningPanel #learningSlide5 #learningTakeaway{margin:6px 0}
+#learningPanel #learningTryChallenge{display:block;width:100%;margin:6px 0 0}
+#learningPanel #learningTryChallenge[hidden]{display:none}
+#learningPanel .lw-overlay .studio-completion{margin-top:8px}
+#learningPanel .lw-overlay .studio-completion[hidden]{display:none}
+@media(pointer:coarse){#learningPanel .lw-pill,#learningPanel .lw-tabs button{min-height:44px}}
 @media(pointer:coarse){#learningPanel .lw-arrow,#learningPanel .lw-dot{min-height:44px}#learningPanel .lw-dot{min-width:44px;width:44px;height:44px}#learningPanel .lw-stage{grid-template-columns:40px minmax(0,1fr) 40px}}
 @media(max-width:360px){#learningPanel .lw-dots{gap:2px}#learningPanel .lw-dot{width:28px;min-width:28px}#learningPanel .lw-expected-pair{grid-template-columns:minmax(0,1fr)}#learningPanel .lw-expected-pair>span{display:none}}
 @media(forced-colors:active){#learningPanel .lw-tabs button[aria-selected=true],#learningPanel .lw-footer button[aria-expanded=true]{border-color:Highlight;outline:2px solid Highlight}#learningPanel .lw-dot[aria-current=true]{outline:3px solid Highlight}#learningPanel .lw-dot[data-state=done]{background:Highlight;color:HighlightText}#learningPanel .lw-drawer,#learningPanel .lw-overlay{background:Canvas;border:1px solid CanvasText}#learningPanel .lw-error{border-color:CanvasText;background:Canvas;color:CanvasText}.lw-ghost-screen{fill:Canvas;stroke:CanvasText}.lw-ghost-now path,.lw-ghost-before path{fill:CanvasText}.lw-ghost-eye{fill:Canvas}.lw-ghost-maybe path,.lw-ghost-arrow{stroke:CanvasText}.lw-ghost-label{fill:CanvasText}#learningPanel .lw-takeaway,#learningPanel .lw-flow li{border:1px solid CanvasText;background:Canvas;color:CanvasText}}
