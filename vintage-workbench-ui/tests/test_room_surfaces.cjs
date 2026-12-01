@@ -24,9 +24,10 @@ class Element {
  querySelector(s){return this.querySelectorAll(s)[0]||null;}
  fire(name,props={}){const e={target:this,code:'',button:0,isPrimary:true,pointerId:1,detail:0,defaultPrevented:false,stopped:false,preventDefault(){this.defaultPrevented=true;},stopPropagation(){this.stopped=true;},...props};const chain=[];for(let n=this;n;n=n.parentElement)chain.push(n);if(!chain.includes(document))chain.push(document);for(const n of [...chain].reverse())for(const l of n.listeners[name]||[])if(l.capture&&!e.stopped)l.fn(e);for(const n of chain)for(const l of n.listeners[name]||[])if(!l.capture&&!e.stopped)l.fn(e);return e;}
  click(){if(!this.disabled)return this.fire('click');}
+ dispatchEvent(event){this.fire(event.type);return true;}
  focus(){document.activeElement=this;this.fire('focusin');}
 }
-function setup(hasScene=true,{fullWindowButton=true,roomControls=false,learningEntry=false}={}){
+function setup(hasScene=true,{fullWindowButton=true,roomControls=false,learningEntry=false,lab=false,search=''}={}){
  document=new Element('document');document.body=new Element('body');document.append(document.body);document.createElement=tag=>new Element(tag);document.getElementById=id=>document.querySelector('#'+id);document.hidden=false;document.activeElement=document.body;
  const window=new Element('window');window.getComputedStyle=element=>element.computedStyle||{};const add=(id,parent=document.body,cls='',tag='div')=>{const e=new Element(tag,id,cls);parent.append(e);return e;};
  const room=add('',document.body,'room'),laptop=add('workbenchScreen',document.body,'workbench'),machine=add('screenPanel',room,'screen-panel');
@@ -36,13 +37,29 @@ function setup(hasScene=true,{fullWindowButton=true,roomControls=false,learningE
  if(fullWindowButton){const button=add('ideFullscreen',laptop,'','button');add('fullscreenIcon',button,'','svg');add('ideFullscreenLabel',button,'','span');}
  if(roomControls){add('roomControlsOpen',document.body,'','button');const dialog=add('roomControlsDialog',document.body,'','dialog');for(const id of ['editorOpen','playOpen','deskReturn','readableView','disksOpen','gameboyTools','physicalOpen','viewBtn'])dialog.append(document.getElementById(id));}
  if(learningEntry){add('roomStartLearning',document.body,'','button');const toggle=add('learningToggle',laptop,'','button'),panel=add('learningPanel',laptop,'','section'),title=add('learningTitle',panel,'','h2');panel.hidden=true;toggle.addEventListener('click',()=>{panel.hidden=!panel.hidden;title.focus();});}
+ let labParts=null;
+ if(lab){
+  add('twoMachineLab',document.body,'','button');const status=add('twoMachineLabStatus',document.body,'','p');status.hidden=true;
+  const toggle=add('foundryToggle',laptop,'','button'),panel=add('foundryPanel',laptop,'','section');panel.hidden=true;
+  const mode=add('worldMode',laptop,'','select');mode.value='sprite';
+  const details=add('',laptop,'world-route-comparison','details');details.hidden=true;details.open=false;
+  const summary=add('',details,'','summary'),sample=add('',details,'world-replay-sample','fieldset');
+  const first=add('',sample,'','select'),second=add('',sample,'','select'),guess=add('',sample,'','select');first.value='c64';second.value='nes';guess.value='none';
+  const run=add('',sample,'world-replay-sample-run','button'),result=add('',sample,'world-replay-sample-result');result.hidden=true;
+  labParts={toggle,panel,mode,details,summary,sample,first,second,guess,run,result,status,counts:{toggle:0,run:0,input:0}};
+  toggle.addEventListener('click',()=>{labParts.counts.toggle++;panel.hidden=!panel.hidden;});
+  mode.addEventListener('change',()=>{details.hidden=mode.value!=='world';});
+  run.addEventListener('click',()=>labParts.counts.run++);
+  for(const select of [first,second])select.addEventListener('input',()=>labParts.counts.input++);
+ }
+ window.location={search};
  const clicks={};for(const id of ['availableMachineBtn','startBtn','pauseBtn','stopBtn','saveBtn']){const b=add(id,laptop,'','button');b.textContent=id;b.addEventListener('click',()=>clicks[id]=(clicks[id]||0)+1);}
  add('status',laptop);const live=add('liveNote',room);live.textContent='SCREEN OFF';
  const keyCalls=[];const calls=[];const presentations=[];const scene=hasScene?{setPresentationEnabled:value=>presentations.push(value),focusScreen:x=>calls.push(['focus',x]),setKey:(...x)=>calls.push(['key',...x]),releaseKeys:()=>calls.push(['release']),setOverview:x=>calls.push(['overview',x]),setPhysicalControlsEnabled:x=>calls.push(['physical',x])}:null;
- let captured=false,releases=0;const machineFocusStates=[];const timers=new Map();let timerId=0;const ctx={document,window,console,setTimeout:(fn,ms)=>{timers.set(++timerId,{fn,ms});return timerId;},clearTimeout:id=>timers.delete(id)};vm.createContext(ctx);vm.runInContext(source,ctx);
+ let captured=false,releases=0;const machineFocusStates=[];const timers=new Map();let timerId=0;const ctx={document,window,console,URLSearchParams,Event:class{constructor(type,init){this.type=type;Object.assign(this,init);}},setTimeout:(fn,ms)=>{timers.set(++timerId,{fn,ms});return timerId;},clearTimeout:id=>timers.delete(id)};vm.createContext(ctx);vm.runInContext(source,ctx);
  const actionCalls=[],actionStates=new Set();const tapCalls=[],tapCancels=[];const api=ctx.createRoomSurfaces({scene,releaseKeyboard:()=>{releases++;captured=false;},isKeyboardCaptured:()=>captured,onMachineFocus:()=>machineFocusStates.push({focused:document.body.dataset.screen,element:document.activeElement?.id,captured}),onControlKey:(...args)=>{keyCalls.push(args);return true;},onControlTap:(code,owner,onState)=>{tapCalls.push({code,owner,onState});onState(true);return true;},onControlTapCancel:owner=>tapCancels.push(owner),onControlAction:code=>{actionCalls.push(code);if(actionStates.has(code))actionStates.delete(code);else actionStates.add(code);},controlActionPressed:code=>actionStates.has(code)});
  const library=()=>{ctx.$=id=>document.getElementById(id);ctx.roomSurfaces=api;ctx.supportWindows={opening(){}};ctx.modernWorkbench={supportOpened(){}};vm.runInContext(librarySource,ctx);return vm.runInContext('createGameLibrary({document,'+libraryOnOpen+'})',ctx);};
- return {actionCalls,actionStates,library,api,presentations,machineFocusStates,keyCalls,tapCalls,tapCancels,timers,document,window,room,laptop,machine,editor,clicks,calls,get releases(){return releases;},capture(){captured=true;},$:id=>document.getElementById(id),transform:ctx.screenTransform,fitAspectBox:ctx.fitAspectBox,surfaceDimensions:ctx.surfaceDimensions,editorSurfaceWidth:ctx.editorSurfaceWidth,contentBoxSize:ctx.contentBoxSize,laptopSurfaceWidth:ctx.laptopSurfaceWidth};
+ return {labParts,actionCalls,actionStates,library,api,presentations,machineFocusStates,keyCalls,tapCalls,tapCancels,timers,document,window,room,laptop,machine,editor,clicks,calls,get releases(){return releases;},capture(){captured=true;},$:id=>document.getElementById(id),transform:ctx.screenTransform,fitAspectBox:ctx.fitAspectBox,surfaceDimensions:ctx.surfaceDimensions,editorSurfaceWidth:ctx.editorSurfaceWidth,contentBoxSize:ctx.contentBoxSize,laptopSurfaceWidth:ctx.laptopSurfaceWidth};
 }
 let e=setup();
 check(e.laptop.parentElement===e.room,'Existing editor is reparented onto scene, not copied');
@@ -196,6 +213,113 @@ for(const [x,y] of [[400,250],[160,100],[720,400]]){
  const d=m[3]*x+m[7]*y+1,sx=(m[0]*x+m[4]*y+m[12])/d,sy=(m[1]*x+m[5]*y+m[13])/d;
  const a=m[0]-sx*m[3],b=m[4]-sx*m[7],c=sx-m[12],j=m[1]-sy*m[3],k=m[5]-sy*m[7],l=sy-m[13],det=a*k-b*j;
  check(Math.abs((c*k-b*l)/det-x)<1e-8&&Math.abs((a*l-c*j)/det-y)<1e-8,'Perspective map round-trips an interior native hit point');
+}
+
+// Two-machine lab: opens the existing immutable World sample, never runs it, never touches source.
+const runLabTimers=env=>{for(let guard=0;env.timers.size&&guard<200;guard++){const [id,timer]=env.timers.entries().next().value;env.timers.delete(id);timer.fn();}};
+const baseTimers=setup(true,{lab:true}).timers.size;
+e=setup(true,{lab:true});
+check(e.$('twoMachineLab')&&e.timers.size===baseTimers,'Lab CTA is a native button and nothing extra is scheduled without ?lesson=compare');
+e.$('twoMachineLab').click();
+{
+ const p=e.labParts;
+ check(e.api.fullWindow&&p.counts.toggle===1&&!p.panel.hidden,'CTA opens the Create panel in the full workspace');
+ check(p.mode.value==='world'&&!p.details.hidden&&p.details.open,'CTA selects World and reveals the sample');
+ check(p.first.value==='dos'&&p.second.value==='gameboy'&&p.guess.value==='none','Sample shows explicit DOS and Game Boy defaults and no prediction');
+ check(p.counts.run===0&&e.editor.value==='kept source','CTA never runs the sample or changes source');
+ check(e.document.activeElement===p.first,'Keyboard focus lands on the first sample control, not on Run');
+ const ready='Choose a prediction, then run the sample. Your workspace stays unchanged.';
+ check(p.status.textContent===ready&&e.$('status').textContent===ready&&!p.status.hidden,'Status is the brief invariant readiness line');
+ check(!/Nothing has run|DOS|Game Boy|has run/.test(p.status.textContent+e.$('status').textContent),'Readiness status makes no nothing-ran claim and no provisional pair claim');
+ p.first.value='nes';p.second.value='c64';
+ check(!/DOS|Game Boy|Nothing has run/.test(p.status.textContent),'Readiness status stays true after the user changes the pair');
+ e.$('twoMachineLab').click();check(p.counts.toggle===1,'Second activation does not toggle the panel closed');
+}
+// A visible result and the user's own sample choices are kept.
+e=setup(true,{lab:true});{
+ const p=e.labParts;p.first.value='nes';p.second.value='c64';p.result.hidden=false;e.$('twoMachineLab').click();
+ check(p.first.value==='nes'&&p.second.value==='c64'&&p.counts.input===0,'CTA does not reset a visible sample result or selection');
+ check(!/DOS|Game Boy|Nothing has run/.test(p.status.textContent)&&/kept/.test(p.status.textContent),'Status does not claim DOS/Game Boy or that nothing ran when a result is kept');
+}
+// Already-opened sample with the user's own targets but no result yet, and an ongoing run.
+for(const [name,prepare] of [
+ ['opened sample',p=>{p.mode.value='world';p.details.hidden=false;p.details.open=true;}],
+ ['World mode already chosen',p=>{p.mode.value='world';}],
+ ['ongoing run',p=>{const extra=e.document.createElement('button');extra.textContent='Cancel';p.sample.append(extra);}],
+]){
+ e=setup(true,{lab:true});const p=e.labParts;p.first.value='nes';p.second.value='c64';prepare(p);e.$('twoMachineLab').click();
+ check(p.first.value==='nes'&&p.second.value==='c64'&&p.counts.input===0&&p.counts.run===0,'CTA keeps the user\'s own targets for an '+name);
+ check(!/DOS|Game Boy|Nothing has run/.test(p.status.textContent)&&!p.status.hidden,'Status makes no DOS/Game Boy or nothing-ran claim for an '+name);
+}
+// Ordinary Foundry use never receives the lab defaults, with or without World mode.
+e=setup(true,{lab:true});{
+ const p=e.labParts;
+ check(p.first.value==='c64'&&p.second.value==='nes'&&e.timers.size===baseTimers,'Ordinary Foundry sample defaults are unchanged without the lab');
+ p.toggle.click();p.mode.value='world';p.mode.fire('change');
+ check(!p.details.hidden&&p.first.value==='c64'&&p.second.value==='nes'&&p.counts.input===0&&e.timers.size===baseTimers,'Choosing World normally does not apply lab defaults or schedule work');
+}
+// Leaving the full workspace while the lab polls cancels every pending effect.
+for(const [name,leave] of [
+ ['restore button',env=>env.$('ideFullscreen').click()],
+ ['setFullWindow(false)',env=>env.api.setFullWindow(false)],
+ ['close editor',env=>env.$('closeEditor').click()],
+ ['Escape',env=>env.editor.fire('keydown',{code:'Escape'})],
+ ['machine focus',env=>env.api.focus('machine')],
+]){
+ e=setup(true,{lab:true});const p=e.labParts,late=p.sample;p.details.removeChild(late);e.$('twoMachineLab').click();
+ check(e.timers.size===baseTimers+1&&/Opening/.test(p.status.textContent),'Lab polls while the World view is missing ('+name+')');
+ leave(e);const after=e.document.activeElement;
+ check(!e.api.fullWindow&&e.timers.size===baseTimers,'Leaving by '+name+' clears the pending lab timer');
+ check(p.status.hidden&&p.status.textContent==='','Leaving by '+name+' removes the stale opening announcement');
+ p.details.append(late);runLabTimers(e);
+ check(p.mode.value==='sprite'&&p.first.value==='c64'&&p.second.value==='nes'&&p.counts.toggle===1&&p.counts.run===0&&e.document.activeElement===after&&p.status.textContent==='','Leaving by '+name+' prevents later mode, selector, focus or status changes');
+}
+// Leaving just before the timeout also suppresses the not-ready message.
+e=setup(true,{lab:true});{
+ const p=e.labParts;p.details.removeChild(p.sample);e.$('twoMachineLab').click();
+ for(let i=0;i<10;i++){const [id,t]=e.timers.entries().next().value;e.timers.delete(id);t.fn();}
+ e.api.setFullWindow(false);runLabTimers(e);
+ check(!/not ready/.test(p.status.textContent)&&e.timers.size===baseTimers,'Exit before timeout cannot announce that the lab is not ready');
+}
+// A restarted visit after cancel still works from scratch.
+e=setup(true,{lab:true});{
+ const p=e.labParts,late=p.sample;p.details.removeChild(late);e.$('twoMachineLab').click();e.api.setFullWindow(false);p.details.append(late);e.$('twoMachineLab').click();
+ check(p.mode.value==='world'&&p.first.value==='dos'&&p.second.value==='gameboy'&&/Choose a prediction, then run the sample/.test(p.status.textContent)&&!/Nothing has run/.test(p.status.textContent),'A new explicit visit after cancelling applies the lab defaults');
+}
+// The World view may load late. The CTA waits briefly, then reports honestly.
+e=setup(true,{lab:true});{
+ const p=e.labParts,late=p.sample;p.details.removeChild(late);e.$('twoMachineLab').click();
+ check(e.timers.size===baseTimers+1&&p.mode.value==='sprite'&&/Opening/.test(p.status.textContent),'CTA waits for the lazily built World view without changing mode early');
+ p.details.append(late);runLabTimers(e);
+ check(p.mode.value==='world'&&p.first.value==='dos'&&p.second.value==='gameboy'&&p.counts.run===0,'Late World view gets the same defaults and is still not run');
+}
+// A later actual build or emulator status is never overwritten by the readiness line.
+e=setup(true,{lab:true});{
+ const p=e.labParts,late=p.sample;p.details.removeChild(late);e.$('twoMachineLab').click();
+ e.$('status').textContent='Build failed: invalid instruction';p.details.append(late);runLabTimers(e);
+ check(e.$('status').textContent==='Build failed: invalid instruction'&&/Choose a prediction/.test(p.status.textContent),'Readiness line does not override a newer actual IDE status');
+}
+e=setup(true,{lab:true});{
+ const p=e.labParts;p.details.removeChild(p.sample);e.$('twoMachineLab').click();runLabTimers(e);
+ check(/not ready yet/.test(p.status.textContent)&&p.counts.run===0,'Unavailable lab stops waiting and reports where to find the sample');
+}
+e=setup(true,{lab:true,search:'?lesson=compare'});
+check(e.timers.size===baseTimers+1&&e.labParts.counts.toggle===0,'?lesson=compare schedules the lab without an immediate side effect');
+runLabTimers(e);
+check(e.labParts.mode.value==='world'&&e.labParts.first.value==='dos'&&e.labParts.second.value==='gameboy'&&e.labParts.counts.run===0&&e.editor.value==='kept source','?lesson=compare opens the same lab without autorun or source changes');
+e=setup(true,{lab:true,search:'?lesson=trace'});
+check(e.timers.size===baseTimers&&e.labParts.counts.toggle===0,'?lesson=trace does not open the two-machine lab');
+runLabTimers(e);
+check(e.labParts.mode.value==='sprite'&&e.labParts.counts.toggle===0&&!e.api.fullWindow&&e.editor.value==='kept source','?lesson=trace stays negative after timers run and preserves source');
+e=setup(false,{lab:true});e.$('twoMachineLab').click();
+check(e.labParts.mode.value==='world'&&e.api.fullWindow,'Flat WebGL fallback opens the same lab');
+{
+ const html=fs.readFileSync(path.join(__dirname,'../src/room.html'),'utf8'),css=fs.readFileSync(path.join(__dirname,'../src/room.css'),'utf8');
+ check(/<button id="twoMachineLab"[^>]*type="button"[^>]*aria-controls="foundryPanel"[^>]*>Try the two-machine lab/.test(html),'Room markup has the labelled lab CTA');
+ check(/id="twoMachineLabStatus"[^>]*role="status"/.test(html)&&/id="signalLessonCta"/.test(html),'Lab status is a live region and the trace CTA remains');
+ check(/\.room>\.two-machine-lab-cta\{[^}]*min-height:44px/.test(css)&&/@media\(max-width:360px\)\{\.room>\.two-machine-lab-cta\{[^}]*max-width:calc\(100% - 24px\)/.test(css)&&!/\.room-heading \.two-machine-lab-cta/.test(css),'CTA is a direct .room child, keeps a 44px target and has a narrow-width layout rule');
+ const view=fs.readFileSync(path.join(__dirname,'../src/world-replay-view.mjs'),'utf8');
+ check(/\[sampleA\.value,sampleB\.value\]=DEFAULT_PAIR_TARGETS/.test(view)&&!/\['dos','gameboy'\]/.test(view),'Replay sample keeps the established DEFAULT_PAIR_TARGETS; DOS/Game Boy defaults belong to the explicit lab visit only');
 }
 
 console.log(`Interactive screens: ${assertions} DOM and projection assertions passed. No browser/GPU claim.`);

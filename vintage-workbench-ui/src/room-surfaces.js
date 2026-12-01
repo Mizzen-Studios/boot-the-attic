@@ -69,6 +69,8 @@ export function createRoomSurfaces({scene,releaseKeyboard,isKeyboardCaptured,onM
   const opener={laptop:$('editorOpen'),machine:$('playOpen')};
   let focused=null,returnFocus=null,lastLayout=null,forwarding=false,zoomGesture=null,readable=false,physicalView=false,fullWindow=false,lastTextFocus=null;
   let backgroundInert=[],fullWindowFromDesk=false;
+  // Two-machine lab readiness polling. Leaving the full workspace cancels it (see cancelLab).
+  let labToken=0,labTimer=null,labPending=false;
 
   // --- Fit mode state ---
   let fitActive=false;
@@ -90,9 +92,18 @@ export function createRoomSurfaces({scene,releaseKeyboard,isKeyboardCaptured,onM
 
   laptop.addEventListener('focusin',event=>{if(['INPUT','TEXTAREA','SELECT'].includes(event.target.tagName))lastTextFocus=event.target;});
 
+  /** Drops a pending lab poll: no later focus, DOM change or timeout message. Safe before the lab is wired. */
+  function cancelLab() {
+    labToken++;
+    if(labTimer!==null){clearTimeout(labTimer);labTimer=null;}
+    if(!labPending)return;
+    labPending=false;labSay('');
+  }
+
   function syncFullWindow(value) {
     // These room targets are siblings of the editor, not part of either
     // surface. Hiding them visually is insufficient to remove their Tab stops.
+    if(!value&&fullWindow)cancelLab();
     if(value&&!fullWindow){
       backgroundInert=['viewport','machineSelector','webglFallback'].map($).filter(Boolean).map(element=>({element,inert:element.inert}));
       for(const {element} of backgroundInert)element.inert=true;
@@ -497,6 +508,67 @@ export function createRoomSurfaces({scene,releaseKeyboard,isKeyboardCaptured,onM
     if($('learningPanel')?.hidden)$('learningToggle')?.click();
     else $('learningTitle')?.focus();
   });
+
+  // Two-machine lab: reveal the existing immutable Foundry -> World DOS / Game Boy sample.
+  // It only opens panels and sets sample selectors. It never presses Run, and never reads or writes source or project data.
+  const labButton=$('twoMachineLab'),labStatus=$('twoMachineLabStatus');
+  let labLine='';
+  const labSay=(text,{replaceOnly=false}={})=>{
+    if(labStatus){labStatus.textContent=text;labStatus.hidden=!text;}
+    // The IDE status line is shared. A later build or emulator status replaces our text and is never overwritten by it.
+    const line=$('status');
+    if(line&&text&&(!replaceOnly||line.textContent===labLine)){line.textContent=text;labLine=text;}
+  };
+  const emit=(node,type)=>{if(typeof node.dispatchEvent==='function'&&typeof Event==='function')node.dispatchEvent(new Event(type,{bubbles:true}));};
+  function openTwoMachineLab(){
+    if(!labButton)return;
+    cancelLab();
+    const token=++labToken;
+    labPending=true;
+    setFullWindow(true);returnFocus=labButton;
+    labSay('Opening the two-machine lab.');
+    let toggled=false,tries=0,keep=null;
+    const wait=()=>{labTimer=setTimeout(step,100);};
+    const step=()=>{
+      labTimer=null;
+      if(token!==labToken)return;
+      // The workspace was closed or replaced by another view while waiting.
+      if(!fullWindow){cancelLab();return;}
+      if(!toggled){toggled=true;const panel=$('foundryPanel');if(!panel||panel.hidden)$('foundryToggle')?.click();}
+      const sample=laptop.querySelector('.world-replay-sample'),mode=$('worldMode');
+      // Decide once, before any change, whether the visitor already has their own sample state.
+      // Only a fresh sample gets the explicit DOS and Game Boy defaults, set before the view reports ready.
+      if(sample&&mode&&keep===null){
+        const current=laptop.querySelector('.world-route-comparison'),shown=sample.querySelector('.world-replay-sample-result');
+        const running=[...sample.querySelectorAll('button')].some(button=>!button.classList.contains('world-replay-sample-run')&&!button.hidden);
+        keep=mode.value==='world'||running||!!(shown&&!shown.hidden)||!!(current&&current.open&&!current.hidden);
+        if(!keep){
+          const [first,second]=sample.querySelectorAll('select');
+          for(const [select,value] of [[first,'dos'],[second,'gameboy']])if(select&&select.value!==value){select.value=value;emit(select,'input');emit(select,'change');}
+        }
+      }
+      if(sample&&mode&&mode.value!=='world'&&!mode.disabled){mode.value='world';emit(mode,'change');}
+      const section=laptop.querySelector('.world-route-comparison');
+      if(!sample||!mode||mode.value!=='world'||!section||section.hidden){
+        if(++tries<50){wait();return;}
+        labPending=false;
+        labSay('The two-machine lab is not ready yet. Open Create, choose World, then use Try the sample.');
+        return;
+      }
+      section.open=true;
+      const [first]=sample.querySelectorAll('select');
+      const target=[first,section.querySelector('summary')].find(node=>node&&!node.disabled&&!node.hidden);
+      target?.focus({preventScroll:true});target?.scrollIntoView?.({block:'nearest',inline:'nearest',behavior:'auto'});
+      labPending=false;
+      labSay(keep
+        ?'Two-machine lab open. Your chosen machines and any sample result are kept. Your workspace stays unchanged.'
+        :'Choose a prediction, then run the sample. Your workspace stays unchanged.',{replaceOnly:true});
+      refresh();
+    };
+    step();
+  }
+  labButton?.addEventListener('click',openTwoMachineLab);
+  try{if(new URLSearchParams(window.location?.search||'').get('lesson')==='compare')setTimeout(openTwoMachineLab,0);}catch{}
 
   // Escape handling: room.js captures keyboard Escape first (releases capture).
   // Surface handler: honors defaultPrevented and dialog/capture guards.

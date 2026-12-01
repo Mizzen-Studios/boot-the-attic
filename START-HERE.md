@@ -1,6 +1,10 @@
 # Boot the Attic: start here
 
-**Private review checkpoint · runtime 3224ebd. Not publicly released or submitted.** [Protected preview](https://second-life-private-preview-i2eha2ert-ols-ols4.vercel.app/room.html).
+**Private review checkpoint · runtime ea88ada. Not publicly released or submitted.** [Protected preview](https://boot-the-attic-github-preview-ols-ols4.vercel.app/room.html).
+
+Login is required and no public or judge access is claimed. To compare machines, open the full workspace, then Create/Foundry, then World, pick DOS + Game Boy, choose a prediction and run. This is the live path.
+
+Proposed next cut, local and not deployed: **Try the two-machine lab** opens `/room.html?lesson=compare` in one click. The manual path stays available and `?lesson=trace` is unchanged. It was seen in Chrome with software WebGL at desktop 1440 (keyboard), 390 portrait (direct query) and 320 portrait (touch tap). The 390 and 320 widths are emulated, not phones. No hosted route, video, official score or full current exact gate is claimed. See the [judge guide](JUDGE-START-HERE.md#proposed-next-cut-the-two-machine-lab).
 
 Make a small NES quest your own, predict a memory change, check a real emulator, then keep work you can reopen.
 

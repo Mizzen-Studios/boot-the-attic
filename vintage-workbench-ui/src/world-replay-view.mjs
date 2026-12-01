@@ -47,7 +47,7 @@ export function createWorldReplayView({document:doc,mount,getInput,isAvailable,p
  // Offline sample: fixed fixture and its own controls. It never reads or writes the user's map, drawing, route or machine.
  const sampleBox=node('fieldset');sampleBox.className='world-replay-pair world-replay-sample';
  const sampleCell=SAMPLE_REPLAY.cell;
- sampleBox.append(node('legend','Try the sample'),node('p',`No file or route needed. A built-in map runs on two machines, one after the other. Route: ${SAMPLE_REPLAY.route.join(', ')}. Changed move at attempt ${SAMPLE_REPLAY.attempt}: ${SAMPLE_REPLAY.alternate}. Measured cell: row ${Math.floor(sampleCell/16)+1}, column ${sampleCell%16+1}. Your map, drawing, route, source and machine are not used or changed.`));
+ sampleBox.append(node('legend','Try the sample'),node('p',`No file or route needed. A built-in map runs on two machines, one after the other. Route: ${SAMPLE_REPLAY.route.join(', ')}. Changed move at attempt ${SAMPLE_REPLAY.attempt}: ${SAMPLE_REPLAY.alternate}. Compares signal counts; position is shown only where measured. Your map, drawing, route, source and machine are not used or changed.`));
  // The result sits above the controls so it is visible without scrolling past the form.
  const sampleResult=node('div');sampleResult.className='world-replay-sample-result';
  sampleResult.setAttribute('role','region');sampleResult.setAttribute('aria-label','Sample result');sampleResult.setAttribute('tabindex','-1');sampleResult.hidden=true;
@@ -111,6 +111,16 @@ export function createWorldReplayView({document:doc,mount,getInput,isAvailable,p
    // the panel that is actually on screen. Only the panel scrolls.
    const r=target.getBoundingClientRect(),p=panel.getBoundingClientRect(),pad=8;
    const top=Math.max(p.top,0)+pad,bottom=Math.min(p.bottom,Number(view.innerHeight)||p.bottom)-pad;
+   // Prefer the verdict and the numeric table together (optional Details/stepper excluded). When
+   // that pair cannot fit, keep the table-first behaviour.
+   if(target!==sampleResult&&typeof sampleReadout.getBoundingClientRect==='function'){
+    const v=sampleReadout.getBoundingClientRect();
+    const joinTop=Math.min(v.top,r.top),joinBottom=Math.max(v.bottom,r.bottom);
+    if(joinBottom-joinTop<=bottom-top){
+     if(joinTop<top||joinBottom>bottom)panel.scrollTop+=joinTop-top;
+     return;
+    }
+   }
    if(r.top<top||r.bottom>bottom)panel.scrollTop+=r.top-top;
   }catch{}
  }

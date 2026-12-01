@@ -2,9 +2,17 @@
 
 **Build games for seven vintage machines.**
 
-**Private review checkpoint · runtime 3224ebd. Not publicly released or submitted.** [Protected preview](https://second-life-private-preview-i2eha2ert-ols-ols4.vercel.app/room.html).
+**Private review checkpoint · runtime ea88ada. Not publicly released or submitted.** [Protected preview](https://boot-the-attic-github-preview-ols-ols4.vercel.app/room.html).
 
-Boot the Attic helps curious beginners and retro creators connect a drawing or source file to a program that actually runs. Change a small NES quest, predict a memory cell, check a fresh emulator reading, then save, reopen and play your verified cartridge.
+Current baseline: commit `ea88adaafba52a50bec9a2b8f51fcbf8aae2e54c`, tree `88a5a9e4d7b139ed4236dff05068cf6d68cd0a30`, deployment `dpl_F8tZfZBpCqmDuod7NHh5LEkWL2wF` ready, 394 clean suites. Authentication covers all deployments, and no public or judge access is claimed. `preview-build.json` was not checked for this commit.
+
+A beginner who changes a small game often cannot tell whether a difference comes from the game or from the machine. Boot the Attic replays one recorded route in two actual browser emulators. To try it in the live app, open the full workspace, then Create/Foundry, then World. Pick DOS + Game Boy, choose a prediction and run. In local Chrome at desktop 1440 and 390 portrait widths, each emulator gave 1 signal on the recorded Right move and 2 on the changed Up move. Position was not measured for this pair. That is an emulator reading, not physical hardware.
+
+**Proposed next cut (local candidate, not deployed).** It leads with one click: **Try the two-machine lab** opens the local `/room.html?lesson=compare`. The live manual path above remains available, and the older `?lesson=trace` is unchanged. In Chrome with software WebGL, the candidate was checked at desktop 1440 with keyboard, at 390 portrait by direct query and at 320 portrait by touch tap. Each run started two actual emulation workers, did not autorun, left the editor source unchanged, showed and focused the result rows, made no outside requests, and gave one signal versus two. The 390 and 320 widths are emulated, not phones. No new hosted route, video, official score or full current exact gate is claimed. Origin: a Kiro-authored, scoped product and test iteration. The first candidate hid the button in a truly narrow 3D parent and changed standard NES/Atari sample defaults globally. A 320 Chrome run and focused failed-side and tamper tests caught both. The fix scoped the DOS/Game Boy change to the explicit route with a separate layout. See the [judge guide](JUDGE-START-HERE.md#proposed-next-cut-the-two-machine-lab) for details.
+
+Boot the Attic helps curious beginners and retro creators connect a drawing or source file to a program that actually runs. Change a small NES quest, predict a memory cell, check a fresh emulator reading, then save, reopen and play your verified cartridge. The NES memory trace is an optional extra.
+
+A Kiro spec for the replay feature caught a start-tile mismatch through a failing test: the initial `createWorld` default of 33 violated the spec's 17. The final Kiro sample explicitly begins at 17 (`test_world_replay_sample`, lines 19 and 35). See the [spec tasks](.kiro/specs/cross-machine-replay/tasks.md), which are historical receipts. On the hosted baseline, signed-in Chrome verified the C64 capacitor lesson, the IBM floppy lesson and the display lessons, not an actual phone.
 
 Start with the [three-step judge guide](JUDGE-START-HERE.md), [Start here](START-HERE.md) or [evidence appendix](docs/JUDGE-EVIDENCE-APPENDIX.md).
 

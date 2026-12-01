@@ -110,6 +110,20 @@ class RoomRouteTests(unittest.TestCase):
         self.assertRegex(body,r"redirect:\s*'error'");self.assertRegex(body,r"referrerPolicy:\s*'no-referrer'")
         for guard in ('Number(declared) !== NASM_WASM_BYTES','length + value.length > NASM_WASM_BYTES','length !== NASM_WASM_BYTES','await sha256(bytes) !== NASM_WASM_SHA256'):
             self.assertIn(guard,body)
+    def test_two_machine_lab_entry_is_static_and_never_runs(self):
+        src=Path(__file__).resolve().parents[1]/'src'
+        html=(src/'room.html').read_text(encoding='utf-8');surfaces=(src/'room-surfaces.js').read_text(encoding='utf-8')
+        self.assertEqual(html.count('id="twoMachineLab"'),1)
+        self.assertIn('id="signalLessonCta"',html)
+        self.assertIn("get('lesson')==='compare'",surfaces)
+        self.assertIn("get('lesson')==='trace'",(src/'signal-lesson.mjs').read_text(encoding='utf-8'))
+        # The lab reads the Run button's CSS class to detect existing run state, so the class name may appear.
+        # Guard activation instead: the only click the lab opener issues is the Foundry panel toggle.
+        match=re.search(r'function openTwoMachineLab\(\)\{.*?\n  \}\n',surfaces,re.S);self.assertIsNotNone(match);opener=match.group(0)
+        self.assertEqual(re.findall(r'[\w$\)\]\'"]\s*\??\.click\(',opener),[")?.click("])
+        self.assertIn("$('foundryToggle')?.click()",opener)
+        self.assertNotRegex(opener,r'\.(?:requestSubmit|submit)\(|\bnew\s+(?:Mouse|Pointer)?Event\(\s*[\'"]click')
+        self.assertNotRegex(opener,r"emit\([^)]*,\s*['\"]click['\"]")
     def test_no_runtime_api_or_private_files(self):
         for route in ('/api/bootstrap','/api/compile','/api/live/frame','/api/live/start','/server.py','/live_dos.py','/.connection-token','/.git/config','/../server.py','/%2e%2e/server.py','/vendor/%2e%2e/%2e%2e/server.py','/vendor/'):
             self.assertEqual(self.request(route)[0],404,route)

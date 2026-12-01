@@ -4,15 +4,40 @@ Details behind the [judge guide](../JUDGE-START-HERE.md). Private review checkpo
 
 ## Identity and access
 
-- Deployed browser source: `3224ebde3806dfc9511d8704be2319c21e502294`, tree `0e3aeffa3d8456c07c7c67c6afb7adfe2bffc442`.
+Current live private baseline:
+
+- Deployed browser source: `ea88adaafba52a50bec9a2b8f51fcbf8aae2e54c`, tree `88a5a9e4d7b139ed4236dff05068cf6d68cd0a30`.
 - The GitHub repository is private.
-- The preview requires Vercel login: https://second-life-private-preview-i2eha2ert-ols-ols4.vercel.app/room.html
-- Vercel reported READY for this deployment. The deployed `preview-build.json` identifies the exact source revision, tree and preview environment. This confirms deployment identity, not full deployed-file hash or hosted interaction acceptance. Real-phone acceptance remains pending.
+- The stable preview requires Vercel login (authentication covers all deployments). Neither public nor judge access is claimed. The preview requires Vercel login: https://boot-the-attic-github-preview-ols-ols4.vercel.app/room.html
+- Deployment `dpl_F8tZfZBpCqmDuod7NHh5LEkWL2wF` was reported ready. `preview-build.json` was not checked for `ea88ada`, so this appendix does not confirm deployed-file identity or hosted-file hashes.
+- 394 suites ran clean for this baseline.
+- Local Chrome ran the DOS and Game Boy replay pair at desktop 1440 and 390 portrait widths. Each emulator gave 1 signal on the recorded Right move and 2 on the changed Up move. Position was not measured for this pair. These are emulator readings, not physical hardware.
+- On the hosted baseline, signed-in Chrome verified the C64 capacitor lesson, the IBM floppy lesson and the display lessons. This was not an actual phone, and real-phone acceptance remains pending.
+- The [live manual comparison](../JUDGE-START-HERE.md#start-with-the-manual-comparison) is the entry route. The proposed `?lesson=compare` shortcut is a local candidate, described below, and is not part of this deployed baseline.
+- No public release, footage, submission or usage figures exist. The final demonstration video is deferred, not assessed here.
+
+## Proposed next cut: local compare candidate (not deployed)
+
+Separate from the `ea88ada` baseline above. No deployment of this candidate is recorded.
+
+- Entry: **Try the two-machine lab** opens the local `/room.html?lesson=compare`. The live manual path and the older `?lesson=trace` are unchanged.
+- Browser: Chrome with software WebGL at desktop 1440 with keyboard, 390 portrait by direct query and 320 portrait by touch tap. The 390 and 320 widths are emulated, not phones.
+- Observed: two actual emulation workers, no autorun, unchanged editor source, visible and focused result rows, no outside requests, and one signal versus two.
+- Not claimed: a new hosted route, video, official score, or the full current exact gate.
+- Origin: a Kiro-authored, scoped product and test iteration. The first candidate hid the button in a truly narrow 3D parent and globally changed standard NES and Atari sample defaults. The 320 Chrome run and focused failed-side and tamper tests caught both. The fix scoped DOS/Game Boy to the explicit route with a separate layout. An earlier test failure came from the simulation and was fixed there. It is distinct from the later recorded Chrome proof. No hook execution is claimed.
+- The "unrelated room test suite still open" wording applied before the 394-suite `ea88ada` baseline ran clean. It is not a statement about the new candidate, whose full gate is still pending. Historical receipts are unchanged.
+
+## Historical evidence (prior checkpoint 3224ebd, superseded)
+
+Recorded before the `ea88ada` baseline. None of it describes the current deployment.
+
+- Prior deployed browser source: `3224ebde3806dfc9511d8704be2319c21e502294`, tree `0e3aeffa3d8456c07c7c67c6afb7adfe2bffc442`, at the prior private preview https://second-life-private-preview-i2eha2ert-ols-ols4.vercel.app/room.html (login required).
+- For that prior deployment Vercel reported READY, and its deployed `preview-build.json` identified the exact source revision, tree and preview environment. This confirmed that deployment's identity only, not full deployed-file hash or hosted interaction acceptance.
 - The previous exact runtime `48d2d4e` passed 282 configured suites. Local Firefox with software WebGL verified selected 3D keys and buttons, D-pad rocker direction, joystick recentering and action-key feedback in the room and focused views. [Input evidence](CONSOLE-ROOM-INPUT-20261121.md).
 - A separate production adapter/worker/WASM regression verified exact writable ATR bytes and frame continuity through Atari warm reset. [Special controls evidence](CONSOLE-SPECIAL-CONTROLS-20261121.md).
 - At the prior `c6b152a` checkpoint, 789 registered control centers hit the canvas across seven systems at three viewport sizes, and representative native presses and joystick drags reached all seven systems. That older grid did not contain the two new actions. [Previous console evidence](CONSOLE-KEYBOARD-20261120.md).
 - Local Chrome ran the complete NES walkthrough in the 3D workroom with **Full workspace**, and separately in desktop and portrait-sized fallback views. [Current browser and Kiro evidence](KIRO-PLAYTEST-PROGRESS-20261121.md).
-- No public release or submission was performed. The final demonstration video is deferred, not assessed here.
+- No public release or submission was performed for these older checkpoints either.
 
 ## Local server
 
@@ -102,10 +127,10 @@ The Node test passed this recipe with production ca65/ld65 and JSNES: 27 moves, 
 
 [Private council scorecard and release gates](KIROWEEN-COUNCIL-20261121.md).
 
-## NES replay explorer
+## NES replay explorer (historical, runtime 45b7dcc)
 
 The [replay explorer report](KIRO-NES-REPLAY-EXPLORER-20261122.md) records two named Kiro contributions and the local touch walkthrough. The private preview accepted runtime `45b7dcc`; all 517 deployment files returned by Vercel matched their expected hashes, including the three changed runtime files and build marker. The list omits 271 entries and not every file was independently returned. An anonymous request still redirects to Vercel sign-in. This is deployment and protection evidence, not hosted interaction testing.
 
-## Hosted seven-machine replay
+## Hosted seven-machine replay (historical, runtime 4e0225a)
 
 On protected runtime `4e0225a`, the recorded fourth Right collected a signal, leaving two. Changing only that move to Up left three. All seven machines returned the contrasting results using one build per machine. DOS measured its VGA signal counter; the other six inspected emulator RAM. These checks used the flat browser workbench, not the 3D room or physical hardware. Cancelling an extra DOS comparison preserved the recorded route.
