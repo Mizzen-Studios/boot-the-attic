@@ -3,6 +3,48 @@ import {challengeEvidence} from './kiro-grounding.mjs';
 import {LEARNING_LESSONS,LEARNING_PATHS,LEARNING_STEPS} from './learning-catalog.mjs';
 import {createLearningState,createLearningStorage} from './learning-state.mjs';
 
+// ---- Guided Game Boy position plot (pure helpers, exported for tests) ----
+// Screen is 160 x 144. Screen X = OAM X - 8 and screen Y = OAM Y - 16. Origin is the top left;
+// Y grows downward. A reading is shown as measured only when it passes these checks.
+const GUIDED_GHOST_SCOPE_LESSONS=new Set(['ghost-position','ghost-height']);
+const START_SCREEN=Object.freeze({x:72,y:56});
+const within=(value,min,max)=>Number.isInteger(value)&&value>=min&&value<=max;
+const validReading=held=>!!held&&within(held.oamX,8,160)&&within(held.oamY,16,152)&&held.screenX===held.oamX-8&&held.screenY===held.oamY-16;
+const pointOf=held=>({x:held.screenX,y:held.screenY});
+const signed=value=>value>0?`+${value}`:String(value);
+export function measuredPositions({lesson,fileId,wrongMachine=false,originalHash,editedHash,currentEdited=false,positions}){
+  const none={original:null,edited:null};
+  if(!lesson||!GUIDED_GHOST_SCOPE_LESSONS.has(lesson.id)||lesson.machineId!=='gameboy'||wrongMachine||typeof fileId!=='string'||!fileId||!positions)return none;
+  const ok=(held,hash)=>validReading(held)&&typeof hash==='string'&&!!hash&&held.lessonId===lesson.id&&held.fileId===fileId&&held.binarySha256===hash;
+  const original=ok(positions.original,originalHash)?positions.original:null;
+  // Identical bytes mean the edit changed nothing in the cartridge: there is no changed run to compare.
+  const edited=currentEdited&&originalHash!==editedHash&&ok(positions.edited,editedHash)?positions.edited:null;
+  return {original,edited};
+}
+export function moveText(from,to){
+  const dx=to.x-from.x,dy=to.y-from.y,parts=[];
+  if(dx)parts.push(`${dx>0?'right':'left'} ${Math.abs(dx)}`);
+  if(dy)parts.push(`${dy>0?'down':'up'} ${Math.abs(dy)}`);
+  const direction=parts.length?parts.join(', ')+' px':'no movement';
+  return `${direction.charAt(0).toUpperCase()+direction.slice(1)} · (${from.x}, ${from.y}) → (${to.x}, ${to.y}) · Δx ${signed(dx)}, Δy ${signed(dy)}`;
+}
+export function positionPlots({original=null,edited=null}={}){
+  const start={before:null,now:{...START_SCREEN},measured:false,caption:`Starting position: x ${START_SCREEN.x}, y ${START_SCREEN.y}.`};
+  const o=validReading(original)?pointOf(original):null,e=validReading(edited)?pointOf(edited):null;
+  const run=o?{before:null,now:o,measured:true,caption:`Original run: x ${o.x}, y ${o.y}.`}:start;
+  let rebuild=start;
+  if(o&&e)rebuild={before:o.x!==e.x||o.y!==e.y?o:null,now:e,measured:true,caption:moveText(o,e)};
+  else if(e)rebuild={before:null,now:e,measured:true,caption:`Changed run: x ${e.x}, y ${e.y}.`};
+  else if(o)rebuild=run;
+  return {start,run,rebuild};
+}
+export function rawPositionText({original=null,edited=null}={}){
+  const lines=[];
+  if(validReading(original))lines.push(`Original run: OAM X ${original.oamX}, Y ${original.oamY}`);
+  if(validReading(edited))lines.push(`Changed run: OAM X ${edited.oamX}, Y ${edited.oamY}`);
+  return lines.length?[...lines,'Screen X = OAM X − 8; screen Y = OAM Y − 16.'].join('\n'):'';
+}
+
 /** Native lesson controls. Learners edit/build through the existing workbench.
  * Opening a lesson never switches machines, replaces source or calls a model.
  */
@@ -33,7 +75,6 @@ export function createLearningWorkbench({document:doc=document,getState,actions,
   const pinned=new Map(),seenLinks=new Map();
   // Startup sprite-0 position read from the running Game Boy core (ghost-position/ghost-height only).
   // `original` is kept as a labeled earlier reading; `edited` is cleared when its run ends.
-  const POSITION_LESSONS=new Set(['ghost-position','ghost-height']);
   let positions={original:null,edited:null};
   function clearPositions(){positions={original:null,edited:null};}
   // Lessons whose source the learner explicitly loaded into the build entry (More → Load
@@ -452,13 +493,12 @@ export function createLearningWorkbench({document:doc=document,getState,actions,
     // Measured startup position: shown only for a reading the running core really produced for this exact
     // linked file and build. The expected diagram above stays labeled as expected.
     const seen=visiblePositions(state,progress,lesson);
+    // Raw OAM numbers sit behind a disclosure; the plot carries the screen coordinates.
     $('learningMeasuredRun').hidden=!seen.original;
-    text('learningMeasuredRun',seen.original?`Startup: ${whereText(seen.original)}`:'');
-    const measuredLines=[];
-    if(seen.edited)measuredLines.push(`Changed run · Startup: ${whereText(seen.edited)}`);
-    if(seen.original)measuredLines.push(`Original run · Startup: ${whereText(seen.original)}`);
-    $('learningMeasuredRebuild').hidden=!measuredLines.length;
-    text('learningMeasuredRebuildText',measuredLines.join('\n'));
+    text('learningMeasuredRunText',rawPositionText({original:seen.original}));
+    const rawLines=rawPositionText(seen);
+    $('learningMeasuredRebuild').hidden=!rawLines;
+    text('learningMeasuredRebuildText',rawLines);
     // Both run stages: the host's own run diagnostic, inline on the slide for the run
     // that produced it (original on Run, changed on Rebuild), with a short fix hint.
     const diag=typeof state.runDiagnostic?.text==='string'?state.runDiagnostic.text.trim():'';
@@ -471,9 +511,17 @@ export function createLearningWorkbench({document:doc=document,getState,actions,
     $('learningRebuildDiagnostic').hidden=!rebuildDiag;
     text('learningRebuildDiagnosticText',rebuildDiag?diagShort:'');
     text('learningRebuildFix',rebuildDiag?'Try: fix the named line, then rebuild.':'');
-    // Position-lesson ghost diagram only.
-    const positionLesson=lesson.machineId==='gameboy'&&/ghost|START_[XY]|position/i.test(`${lesson.id} ${lesson.from||''}`);
+    // Guided ghost lessons only (the two with validated readings). Other lessons, including
+    // gameboy-files, never show the position plot.
+    const positionLesson=lesson.machineId==='gameboy'&&GUIDED_GHOST_SCOPE_LESSONS.has(lesson.id);
     for(const id of ['learningGhost1','learningGhost2','learningGhost4'])$(id).hidden=!positionLesson;
+    $('learningStartup4').hidden=!positionLesson;
+    if(positionLesson){
+      const plots=positionPlots(seen);drawPlot(1,plots.start);drawPlot(2,plots.run);drawPlot(4,plots.rebuild);
+      // The Rebuild plot sits outside the Expected group: it is a reading only when one exists.
+      const label=plots.rebuild.measured?'Measured startup':'Sample start';
+      text('learningStartup4Label',label.toUpperCase());$('learningStartup4').setAttribute('aria-label',label);
+    }
     // Hint and Ask Kiro follow the slide on screen.
     const slideHints=['Open the starting code first. You will compare against it later.','Guess what will change.',positionLesson?'Note roughly where the ghost starts. That is your baseline.':'Run the unchanged code and note what you see. Do not edit yet.',lesson.hint,error?'Read the build error above: it names a file and line.':'Rebuild, then compare with the expected result.','Compare your prediction with what you saw, then say why a rebuild was needed.'];
     const challengeHint=lesson.machineId==='gameboy'?'Work backwards from your target. Screen X = OAM X − 8 and screen Y = OAM Y − 16. Change only START_X and START_Y.':'There is no independent practice for this computer yet. Go back to the guided lesson.';
@@ -573,7 +621,7 @@ export function createLearningWorkbench({document:doc=document,getState,actions,
   const inRange=(value,min,max)=>Number.isInteger(value)&&value>=min&&value<=max;
   function positionSample(event){
     const {state,progress,link}=current(),lesson=progress.lesson;
-    if(!POSITION_LESSONS.has(lesson.id)||lesson.machineId!=='gameboy'||progress.wrongMachine||!link||isMissing(state))return;
+    if(!GUIDED_GHOST_SCOPE_LESSONS.has(lesson.id)||lesson.machineId!=='gameboy'||progress.wrongMachine||!link||isMissing(state))return;
     if(event?.machineId!=='gameboy'||event.lessonId!==lesson.id||event.fileId!==link.id||!Number.isInteger(event.epoch))return;
     const build=event.build;
     if(!build||build.lessonId!==lesson.id||build.fileId!==link.id||pinned.get(`${lesson.id}:${link.id}:${event.epoch}`)!==build)return;
@@ -597,15 +645,32 @@ export function createLearningWorkbench({document:doc=document,getState,actions,
     positions={...positions,edited:null};render();
   }
   function visiblePositions(state,progress,lesson){
-    const link=linkOf(state),none={original:null,edited:null};
-    if(!POSITION_LESSONS.has(lesson.id)||lesson.machineId!=='gameboy'||progress.wrongMachine||!link||isMissing(state))return none;
-    const ok=(held,hash)=>!!held&&typeof hash==='string'&&held.lessonId===lesson.id&&held.fileId===link.id&&held.binarySha256===hash;
-    return {
-      original:ok(positions.original,progress.original?.binarySha256)?positions.original:null,
-      edited:progress.edited&&progress.currentEdited===true&&ok(positions.edited,progress.edited.binarySha256)?positions.edited:null,
-    };
+    const link=linkOf(state);
+    if(!link||isMissing(state))return {original:null,edited:null};
+    return measuredPositions({lesson,fileId:link.id,wrongMachine:progress.wrongMachine,originalHash:progress.original?.binarySha256,editedHash:progress.edited?.binarySha256,currentEdited:!!progress.edited&&progress.currentEdited===true,positions});
   }
-  const whereText=held=>`OAM X ${held.oamX}, Y ${held.oamY} · Screen X ${held.screenX}, Y ${held.screenY}`;
+  // SVG elements ignore the hidden property, so the attribute is set too.
+  function showSvg(id,on){const element=$(id);element.hidden=!on;if(on)element.removeAttribute('hidden');else element.setAttribute('hidden','');}
+  function drawPlot(n,{before,now,measured,caption}){
+    const id=suffix=>`learningGhost${n}${suffix}`,pair=point=>`${point.x}, ${point.y}`,round=value=>Math.round(value*10)/10;
+    // Labels sit below the later position, unless it is above the earlier one.
+    const nowBelow=!before||now.y>=before.y;
+    $(id('Now')).setAttribute('transform',`translate(${now.x} ${now.y})`);$(id('Now')).setAttribute('data-measured',String(measured));
+    $(id('NowLabel')).setAttribute('x',String(now.x+4));$(id('NowLabel')).setAttribute('y',String(nowBelow?now.y+15:now.y-3));text(id('NowLabel'),pair(now));
+    showSvg(id('Before'),!!before);showSvg(id('BeforeLabel'),!!before);
+    let arrow='';
+    if(before){
+      $(id('Before')).setAttribute('transform',`translate(${before.x} ${before.y})`);
+      $(id('BeforeLabel')).setAttribute('x',String(before.x+4));$(id('BeforeLabel')).setAttribute('y',String(nowBelow?before.y-3:before.y+15));text(id('BeforeLabel'),pair(before));
+      const dx=now.x-before.x,dy=now.y-before.y,length=Math.hypot(dx,dy);
+      if(length>=14){
+        const ux=dx/length,uy=dy/length,sx=before.x+4+ux*5,sy=before.y+4+uy*5,ex=now.x+4-ux*5,ey=now.y+4-uy*5,hx=ex-ux*3,hy=ey-uy*3,px=-uy*2.5,py=ux*2.5;
+        arrow=`M${round(sx)} ${round(sy)}L${round(ex)} ${round(ey)}M${round(hx+px)} ${round(hy+py)}L${round(ex)} ${round(ey)}L${round(hx-px)} ${round(hy-py)}`;
+      }
+    }
+    $(id('Arrow')).setAttribute('d',arrow);showSvg(id('Arrow'),!!arrow);
+    text(id('Caption'),caption);text(id('Label'),`Screen plot, 160 by 144 pixels, origin top left, y increases downward. ${caption}`);
+  }
   function accepts(type,event){
     if(type==='sample')return true;
     const {state,progress,link}=current(),lesson=progress.lesson;

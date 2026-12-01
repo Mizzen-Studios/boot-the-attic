@@ -41,6 +41,15 @@
 .immersive-room .modern-workbench.ide-compact:is(.learning-open,.creation-guide-open,.kiro-open){grid-template-columns:minmax(0,1fr)}
 .immersive-room .modern-workbench.ide-compact>:is(.learning-panel,.creation-guide,:where(#kiroPanel)){grid-column:1;grid-row:3;padding:18px;max-height:none;border-left:0}
 .modern-workbench.ide-compact :is(.learning-panel,.creation-guide,:where(#kiroPanel)) select,.modern-workbench.ide-compact #kiroPanel textarea,.modern-workbench.ide-compact #kiroToken{font-size:16px}
+/* Screen-coordinate plot (160 x 144, origin top left). Unmeasured positions are drawn lighter. */
+.modern-workbench .lw-ghost svg{display:block;width:100%;max-width:300px;height:auto;margin:0 auto}
+.lw-ghost .lw-ghost-tick,.lw-ghost .lw-ghost-label{font:7px/1 ui-monospace,Consolas,monospace;fill:#cfe0dc}
+.lw-ghost .lw-ghost-axis,.lw-ghost .lw-ghost-arrow{fill:none;stroke:#8fad9e;stroke-width:1;stroke-linecap:round;stroke-linejoin:round}
+.lw-ghost .lw-ghost-now[data-measured=false]{opacity:.7}
+.lw-ghost .lw-ghost-before{opacity:.45}
+.modern-workbench .lw-ghost .lw-ghost-caption{margin:6px 0 0;font:12px/1.4 system-ui,sans-serif;text-align:center;color:#e2edc9}
+.modern-workbench .lw-measured pre{margin:6px 0 0}
+@media(forced-colors:active){.lw-ghost .lw-ghost-tick,.lw-ghost .lw-ghost-label{fill:CanvasText}.lw-ghost .lw-ghost-axis,.lw-ghost .lw-ghost-arrow{stroke:CanvasText}}
 @media(prefers-reduced-motion:reduce){.studio-step-rail *,.studio-phases *{transition:none}}
 @media(forced-colors:active){.studio-change,.studio-ghost-demo,.studio-capability,.studio-phases li,.studio-completion{border:1px solid CanvasText;background:Canvas;color:CanvasText}.studio-step-rail li:before{border-top:4px solid GrayText}.studio-step-rail li[aria-current=step]:before{border-color:Highlight}.studio-ghost,.studio-change code,.studio-change .studio-change-target code{color:CanvasText}}
 

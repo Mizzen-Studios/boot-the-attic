@@ -193,11 +193,121 @@ test('Learning panel markup carries no illustration or not-measured disclaimers;
  assert.ok(panel.length>1000);
  assert.doesNotMatch(panel,/not live OAM|emulator output|Illustration|NOT MEASURED|Not measured|not an automatic pixel check|not a grade|no grades/i);
  assert.doesNotMatch(panel,/<figcaption>/);
- assert.match(panel,/aria-label="Expected result"/);assert.match(panel,/Expected: before the edit/);assert.match(panel,/Starting position:/);
+ assert.match(panel,/aria-label="Expected result"/);assert.match(panel,/Sample start: the ghost starts/);assert.match(panel,/Starting position:/);
  assert.match(panel,/I saw the change/);
 });
 test('source experiment card keeps its label intact and collapses alignment whitespace visually',()=>{
  const css=src('learning-studio.css');assert.match(css,/\.studio-change>div>span\{[^}]*white-space:nowrap;overflow-wrap:normal/);
  assert.match(css,/\.studio-change code\{white-space:normal;/);
+});
+
+// ---- Guided ghost position plot ----
+const loadWorkbenchModule=()=>import(require('node:url').pathToFileURL(path.join(__dirname,'../src/learning-workbench.mjs')).href);
+const lessonFor=id=>({id,machineId:'gameboy'});
+const held=(lessonId,hash,screenX,screenY,fileId='file-1')=>({lessonId,fileId,epoch:1,binarySha256:hash,oamX:screenX+8,oamY:screenY+16,screenX,screenY});
+const measure=(m,lessonId,original,edited,extra={})=>m.measuredPositions({lesson:lessonFor(lessonId),fileId:'file-1',originalHash:'orig',editedHash:'edit',currentEdited:true,positions:{original,edited},...extra});
+test('plot markup uses a 160 x 144 top-left axis and keeps no diagonal or answer-bearing hardcoded drawing',()=>{
+ const html=src('room.html');
+ for(const n of [1,2,4]){
+  const start=html.indexOf(`<figure id="learningGhost${n}"`),figure=html.slice(start,html.indexOf('</figure>',start));assert.ok(start>=0&&figure.length>200);
+  assert.match(figure,/<rect x="0" y="0" width="160" height="144"/);assert.match(figure,/>x 160</);assert.match(figure,/>y 144</);
+  assert.match(figure,new RegExp(`id="learningGhost${n}Now"[^>]*translate\\(72 56\\)`));
+  assert.match(figure,new RegExp(`id="learningGhost${n}Caption"[^>]*>Starting position: x 72, y 56\\.<`));
+  assert.doesNotMatch(figure,/after edit\?|lw-ghost-maybe|M40 22C64|translate\(104 38\)|translate\(16 12\)|\b88\b|16 pixels/i);
+ }
+ assert.match(html,/<details id="learningMeasuredRun"[^>]*hidden><summary>Raw OAM values<\/summary>/);assert.match(html,/<details id="learningMeasuredRebuild"[^>]*hidden><summary>Raw OAM values<\/summary>/);
+});
+test('before any measurement every plot shows only the start position, with no direction or target',async()=>{
+ const m=await loadWorkbenchModule(),plots=m.positionPlots(),all=[plots.start,plots.run,plots.rebuild];
+ for(const plot of all){assert.deepEqual(plot.now,{x:72,y:56});assert.equal(plot.before,null);assert.equal(plot.measured,false);assert.equal(plot.caption,'Starting position: x 72, y 56.');}
+ assert.equal(m.rawPositionText({}),'');
+});
+test('X lesson: measured 72,56 to 88,56 plots before and after with direction, delta and separate raw OAM',async()=>{
+ const m=await loadWorkbenchModule(),seen=measure(m,'ghost-position',held('ghost-position','orig',72,56),held('ghost-position','edit',88,56));
+ assert.ok(seen.original&&seen.edited);
+ const plots=m.positionPlots(seen);
+ assert.deepEqual(plots.run,{before:null,now:{x:72,y:56},measured:true,caption:'Original run: x 72, y 56.'});
+ assert.deepEqual(plots.rebuild.before,{x:72,y:56});assert.deepEqual(plots.rebuild.now,{x:88,y:56});assert.equal(plots.rebuild.measured,true);
+ assert.equal(plots.rebuild.caption,'Right 16 px · (72, 56) → (88, 56) · Δx +16, Δy 0');
+ assert.doesNotMatch(plots.rebuild.caption,/OAM/);
+ assert.equal(m.rawPositionText(seen),'Original run: OAM X 80, Y 72\nChanged run: OAM X 96, Y 72\nScreen X = OAM X − 8; screen Y = OAM Y − 16.');
+});
+test('Y lesson: measured 72,56 to 72,72 is downward and not diagonal',async()=>{
+ const m=await loadWorkbenchModule(),seen=measure(m,'ghost-height',held('ghost-height','orig',72,56),held('ghost-height','edit',72,72));
+ const plot=m.positionPlots(seen).rebuild;
+ assert.deepEqual(plot.before,{x:72,y:56});assert.deepEqual(plot.now,{x:72,y:72});
+ assert.equal(plot.caption,'Down 16 px · (72, 56) → (72, 72) · Δx 0, Δy +16');
+ assert.match(m.rawPositionText(seen),/Changed run: OAM X 80, Y 88/);
+});
+test('other measured offsets are reported as measured, including left, up, diagonal and no movement',async()=>{
+ const m=await loadWorkbenchModule(),plot=(x,y,lesson='ghost-position')=>m.positionPlots(measure(m,lesson,held(lesson,'orig',72,56),held(lesson,'edit',x,y))).rebuild;
+ assert.equal(plot(64,40).caption,'Left 8, up 16 px · (72, 56) → (64, 40) · Δx -8, Δy -16');
+ assert.equal(plot(100,60).caption,'Right 28, down 4 px · (72, 56) → (100, 60) · Δx +28, Δy +4');
+ const still=plot(72,56);assert.equal(still.before,null);assert.deepEqual(still.now,{x:72,y:56});assert.equal(still.measured,true);
+ assert.equal(still.caption,'No movement · (72, 56) → (72, 56) · Δx 0, Δy 0');
+ assert.deepEqual(plot(0,0).now,{x:0,y:0});assert.deepEqual(plot(152,136).now,{x:152,y:136});
+});
+test('an original-only or changed-only reading never claims a before/after move',async()=>{
+ const m=await loadWorkbenchModule(),o=held('ghost-position','orig',72,56),e=held('ghost-position','edit',88,56);
+ const onlyOriginal=m.positionPlots(measure(m,'ghost-position',o,null)).rebuild;
+ assert.deepEqual(onlyOriginal,{before:null,now:{x:72,y:56},measured:true,caption:'Original run: x 72, y 56.'});
+ const onlyEdited=m.positionPlots(measure(m,'ghost-position',null,e)).rebuild;
+ assert.equal(onlyEdited.before,null);assert.equal(onlyEdited.caption,'Changed run: x 88, y 56.');assert.doesNotMatch(onlyEdited.caption,/Right|Δ/);
+});
+test('stale, foreign or incomplete readings cannot display as measured',async()=>{
+ const m=await loadWorkbenchModule(),L='ghost-position',o=held(L,'orig',72,56),e=held(L,'edit',88,56),none={original:null,edited:null};
+ // Build changed since the reading (hash mismatch) hides that reading only.
+ assert.deepEqual(measure(m,L,o,e,{editedHash:'newer'}),{original:o,edited:null});
+ assert.deepEqual(measure(m,L,o,e,{originalHash:'newer'}),{original:null,edited:e});
+ assert.deepEqual(measure(m,L,o,e,{originalHash:undefined,editedHash:''}),none);
+ // Edited source no longer matches the current build.
+ assert.deepEqual(measure(m,L,o,e,{currentEdited:false}),{original:o,edited:null});
+ // Different linked file, different lesson, wrong machine, missing file identity.
+ assert.deepEqual(measure(m,L,o,e,{fileId:'file-2'}),none);
+ assert.deepEqual(measure(m,L,o,e,{fileId:''}),none);assert.deepEqual(measure(m,L,o,e,{fileId:undefined}),none);
+ assert.deepEqual(measure(m,'ghost-height',o,e),none);
+ assert.deepEqual(measure(m,L,o,e,{wrongMachine:true}),none);
+ assert.deepEqual(measure(m,'gameboy-files',held('gameboy-files','orig',72,56),held('gameboy-files','edit',88,56)),none);
+ assert.deepEqual(m.measuredPositions({lesson:lessonFor(L),fileId:'file-1',originalHash:'orig',editedHash:'edit',currentEdited:true}),none);
+ // Identical bytes: the edit changed nothing in the cartridge, so no changed run exists.
+ assert.deepEqual(measure(m,L,o,held(L,'orig',72,56),{editedHash:'orig'}),{original:o,edited:null});
+ // Impossible or inconsistent readings are dropped, never plotted.
+ for(const bad of [{...e,oamX:7,screenX:-1},{...e,oamX:161,screenX:153},{...e,oamY:15,screenY:-1},{...e,oamY:153,screenY:137},{...e,screenX:90},{...e,screenY:1},{...e,oamX:96.5,screenX:88.5},{...e,oamX:'96'},{...e,oamY:NaN}])
+  assert.deepEqual(measure(m,L,o,bad),{original:o,edited:null});
+ assert.deepEqual(measure(m,L,{...o,oamX:null},e),{original:null,edited:e});
+ // The plot and raw text helpers also refuse a reading handed to them directly.
+ assert.equal(m.positionPlots({original:{...o,screenX:3},edited:null}).run.measured,false);
+ assert.equal(m.rawPositionText({original:{...o,oamY:0}}),'');
+});
+test('learning panel draws the start plot for position lessons and no measured caption without readings',async()=>{
+ const e=await ready();await openLearning(e);await loadLegacy(e);
+ for(const n of [1,2,4]){
+  assert.equal(e.document.getElementById(`learningGhost${n}`).hidden,false);
+  assert.equal(e.document.getElementById(`learningGhost${n}Caption`).textContent,'Starting position: x 72, y 56.');
+  assert.equal(e.document.getElementById(`learningGhost${n}Now`).attrs['data-measured'],'false');
+  assert.equal(e.document.getElementById(`learningGhost${n}Now`).attrs.transform,'translate(72 56)');
+  assert.equal(e.document.getElementById(`learningGhost${n}Before`).hidden,true);
+ }
+ assert.equal(e.e.learningMeasuredRun.hidden,true);assert.equal(e.e.learningMeasuredRebuild.hidden,true);
+ assert.equal(e.e.learningMeasuredRebuildText.textContent,'');
+ // The Rebuild plot is a sample start, not an expected result, until a reading exists.
+ assert.equal(e.e.learningStartup4.hidden,false);assert.equal(e.e.learningStartup4.attrs['aria-label'],'Sample start');assert.equal(e.e.learningStartup4Label.textContent,'SAMPLE START');
+ // Other Game Boy lessons never get the position plot.
+ e.e.learningSelect.value='gameboy-files';e.e.learningSelect.fire('change');
+ assert.equal(e.e.learningStartup4.hidden,true);for(const n of [1,2,4])assert.equal(e.document.getElementById(`learningGhost${n}`).hidden,true);
+ e.e.learningSelect.value='ghost-height';e.e.learningSelect.fire('change');
+ assert.equal(e.e.learningStartup4.hidden,false);assert.equal(e.e.learningStartup4.attrs['aria-label'],'Sample start');
+});
+test('Rebuild plot and raw OAM sit outside the Expected result group, which keeps only the code block',()=>{
+ const html=src('room.html'),slide=html.slice(html.indexOf('<section id="learningSlide4"'),html.indexOf('<section id="learningSlide5"'));
+ const startup=slide.indexOf('<div id="learningStartup4"'),expected=slide.indexOf('<div id="learningExpected"');
+ assert.ok(startup>=0&&expected>startup);
+ const startupGroup=slide.slice(startup,expected),expectedGroup=slide.slice(expected);
+ assert.match(startupGroup,/aria-label="Sample start"/);assert.match(startupGroup,/id="learningGhost4"/);assert.match(startupGroup,/id="learningMeasuredRebuild"/);
+ // The shared CSS class "lw-expected" is allowed; exclude only the Expected result label, id and copy.
+ assert.doesNotMatch(startupGroup,/aria-label="Expected result"|id="learningExpected\w*"|>\s*Expected\b|\bExpected result\b/i);
+ assert.match(expectedGroup,/aria-label="Expected result"/);assert.match(expectedGroup,/id="learningExpectedFrom"/);assert.match(expectedGroup,/id="learningExpectedTo"/);
+ assert.doesNotMatch(expectedGroup.slice(0,expectedGroup.indexOf('id="learningBuildError"')),/learningGhost4|learningMeasuredRebuild/);
+ const code=src('learning-workbench.mjs');assert.match(code,/'Measured startup':'Sample start'/);assert.match(code,/GUIDED_GHOST_SCOPE_LESSONS\.has\(lesson\.id\)/);
 });
 
