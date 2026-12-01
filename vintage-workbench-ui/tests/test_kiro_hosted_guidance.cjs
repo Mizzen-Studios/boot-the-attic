@@ -6,8 +6,16 @@ test('Learning guidance routes unconnected users to the usable manual handoff',(
  const source=read('learning-workbench.mjs');
  assert.match(source,/Lessons run locally\. For hints, copy a reviewed question to your own Kiro, then import its reply\./);
  assert.doesNotMatch(source,/Optional help needs the private service|approve Send once/);
- const html=read('room.html'),learning=html.slice(html.indexOf('<details><summary>Optional help from Kiro'),html.indexOf('</details>',html.indexOf('<details><summary>Optional help from Kiro')));
- assert.match(learning,/Kiro offers hints, not grades/);assert.doesNotMatch(learning,/Send once|needs the private/);
+ const html=read('room.html'),anchor=html.indexOf('id="learningDrawerKiro"');
+ assert.notEqual(anchor,-1,'learningDrawerKiro block exists');
+ const start=html.lastIndexOf('<div',anchor);
+ assert.ok(start!==-1&&/^<div\b[^>]*id="learningDrawerKiro"/.test(html.slice(start,anchor+24)),'learningDrawerKiro is a div');
+ let depth=0,end=-1;const tags=/<(\/?)div\b[^>]*>/g;tags.lastIndex=start;
+ for(let m;(m=tags.exec(html));){depth+=m[1]?-1:1;if(depth===0){end=tags.lastIndex;break}}
+ assert.notEqual(end,-1,'learningDrawerKiro div is closed');
+ const learning=html.slice(start,end);
+ assert.match(learning,/Hints only, no grades\./);assert.doesNotMatch(learning,/Send once|needs the private/);
+ assert.match(learning,/nothing is sent automatically\./);
 });
 test('room fallback and limitations describe manual route without requiring private service',()=>{
  const html=read('room.html');

@@ -6180,7 +6180,7 @@
     "vintage-workbench-ui/tests/test_kiro_handoff_native.mjs": "50416bdd52beebba5919e8cc6fda43aa45d5d1cb1ed8cd39b121fdf946e1d643",
     "vintage-workbench-ui/tests/test_kiro_handoff_room.cjs": "04485aa3113822817ff2d0020792c57bc2a6a34d76201e57549db3b9ca4783ea",
     "vintage-workbench-ui/tests/test_kiro_handoff_ui.cjs": "9377761bbc029294b8776c3b84d9911e23242c4b65e2c4122b8cf32eabd344ab",
-    "vintage-workbench-ui/tests/test_kiro_hosted_guidance.cjs": "b716d72d250ec125a90bce678d5260569d35a96ff7026603dabdc82ea2186d0f",
+    "vintage-workbench-ui/tests/test_kiro_hosted_guidance.cjs": "cf36037cddd6445e2d4a4cd46a6c5f0e0023bae510ded1f0ae9a9dce61be594d",
     "vintage-workbench-ui/tests/test_kiro_local_mode.cjs": "66ed69cfc5af85eaa4f447c9d10c859cfa59901c0c94f1b721f58213ec360c56",
     "vintage-workbench-ui/tests/test_kiro_preview_transport.py": "acd782e6f852d461ee31281127031c214c237a8e05355cadc2ddb4904de18d88",
     "vintage-workbench-ui/tests/test_kiro_proposal_runtime.mjs": "2cf0b7baa34f83e5d42126c157a2de23aa33a4d7ffc74c9cd869052cdd038e65",
