@@ -151,6 +151,10 @@ test('Build & play previews a generated snapshot without editor or file changes;
   assert.equal(e.value('controller.dirty'),dirty);assert.equal(e.storage.size,0);assert.equal(e.value('nativePrograms.size'),0);
   assert.equal(e.value('lastBuild.kind'),'foundry-preview');assert.equal(e.value('lastBuild.source'),null);assert.equal(e.value('buildFailure'),null);assert.equal(e.value('lastBuildError'),null);
   assert.match(e.e.foundryPlayStatus.textContent,/Started on Game Boy/);assert.deepEqual(calls(),['focus:machine']);assert.equal(e.e.foundryBack.hidden,false);
+  // Unlinked origin: clearly tagged temporary design snapshot, no file path, no contradiction.
+  for(const text of [e.e.liveNote.children.at(-1).textContent,e.e.status.textContent,JSON.parse(e.e.diagnostics.textContent).note]){
+    assert.match(text,/temporary design snapshot, not editor source/);assert.match(text,/Neither route updates any files/);assert.doesNotMatch(text,/linked editor file/);
+  }
   // Back to Create restores the previous full workspace, keeps Create open and focuses Play. The run keeps going.
   e.e.foundryBack.click();
   assert.deepEqual(calls(),['focus:machine','full:true']);assert.equal(e.e.foundryBack.hidden,true);assert.equal(e.e.foundryPanel.hidden,false);
@@ -206,6 +210,10 @@ test('World design opens a linked source file; the edited file compiles exactly 
   assert.ok(!holds(e.ctx.compiled[0],main),'main source is not what was compiled');
   assert.deepEqual(Array.from(e.instances[0].args.program),[4,5,6]);
   assert.equal(e.e.source.value,edited,'run does not regenerate or overwrite the edited file');
+  const linkedPath=e.value('lastBuild.foundryPreview.sourcePath');assert.equal(typeof linkedPath,'string');assert.ok(linkedPath.length>0);
+  for(const text of [e.e.liveNote.children.at(-1).textContent,e.e.status.textContent,JSON.parse(e.e.diagnostics.textContent).note]){
+    assert.ok(text.includes('linked editor file '+linkedPath));assert.match(text,/Neither route updates any files/);assert.doesNotMatch(text,/not editor source|not your editor source|generated snapshot/);
+  }
   assert.equal(e.value('nativePrograms.size'),imports);assert.equal(e.value("nativePrograms.has('gameboy')"),false);
   assert.equal(e.requests.length,requests,'no template request at any point');
 });
