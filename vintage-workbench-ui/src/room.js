@@ -337,7 +337,11 @@ function renderState(state, type='initial') {
 // Local diagnostic generations ignore tab/split navigation and non-content
 // events such as save progress. Edits invalidate the generation even if undone.
 let contentGeneration=0;
+// Reset boundary for lesson evidence. It changes only when a different project is switched in, loaded or
+// initialized, never on edits, so a copied file ID in another project cannot inherit a baseline.
+let projectBoundary=0;
 controller.subscribe((state,type)=>{
+  if(['switch','load','initialize'].includes(type))projectBoundary++;
   if(['edit','file-activate','switch','load','initialize'].includes(type))documentRevision++;
   if(['edit','switch','load','initialize'].includes(type))contentGeneration++;
   renderState(state,type);kiroWorkbench?.changed();
@@ -1052,7 +1056,7 @@ async function playVerifiedWorldCartridge(candidate,{signal,isCurrent=()=>true}=
 async function playFoundryBuild(request,{signal,isCurrent=()=>true}={}) {
   if(foundryPlayPending||measuredPlayPending||worldPlayPending||starting||stopping||diskBusy||diskGuard||controller.saving||controller.pendingSwitch)
     return {status:'cancelled',message:'Cancelled. Another build, switch or save is in progress.'};
-  const id=controller.current,revision=documentRevision,intent=++importIntent,initialEpoch=runtimeEpoch;
+  const id=controller.current,revision=documentRevision,intent=++importIntent,initialEpoch=runtimeEpoch,boundary=projectBoundary;
   if(request?.machineId!==id||!MACHINES[id]?.live||!compilers[id])throw new Error('Choose the target machine before building.');
   const fileLane=request.fileId!==undefined;
   if(fileLane?typeof request.fileId!=='string'||!request.fileId:typeof request.source!=='string'||!request.source||request.source.length>MAX_PROJECT_BYTES)throw new Error(fileLane?'The linked source file is missing.':'The generated source is missing or too large.');
@@ -1081,6 +1085,10 @@ async function playFoundryBuild(request,{signal,isCurrent=()=>true}={}) {
     if(!current()||runtimeEpoch!==initialEpoch)return {status:'cancelled'};
     const lessonId=fileLane&&typeof request.learning?.lessonId==='string'?request.learning.lessonId:null;
     const learning=lessonId?Object.freeze({lessonId,fileId:request.fileId}):null;
+    // Challenge-only byte evidence, taken from this same compile and detached workspace capture.
+    const byteEvidence=learning&&request.learning.byteEvidence===true?Object.freeze({program:program.slice(),workspaceSha256:await hash(new TextEncoder().encode(captured.identity)),
+      compilerVersion:result.compilerVersion,debugInfo:result.debugInfo?Object.freeze({...result.debugInfo}):null}):null;
+    if(!current()||runtimeEpoch!==initialEpoch)return {status:'cancelled'};
     const build={program,source:null,sourceSha256,binarySha256,workspaceIdentity:null,lineMap:null,entryPath:null,dependencies:[],
       kind:'foundry-preview',filename:'PROGRAM.'+MACHINES[id].extension.toUpperCase(),
       diagnostics:(result.diagnostics||[]).map(value=>mapWorkspaceDiagnostics(value,captured.lineMap)),compilerVersion:result.compilerVersion,debugInfo:null,
@@ -1088,7 +1096,7 @@ async function playFoundryBuild(request,{signal,isCurrent=()=>true}={}) {
       // Internal evidence for the lesson only. It is never lastBuild and never an editor build.
       learningProjection:learning?Object.freeze({kind:'compiled',source:captured.source,sourceSha256,binarySha256,workspaceIdentity:captured.identity,
         entryFileId:captured.entry.id,entryPath:captured.entry.path,dependencies:captured.dependencies,lineMap:captured.lineMap,filename:'PROGRAM.'+MACHINES[id].extension.toUpperCase(),
-        lessonId,fileId:request.fileId}):null};
+        lessonId,fileId:request.fileId,projectId:boundary,...(byteEvidence||{})}):null};
     const running=['running','paused'].includes(adapter?.status.state);
     if(running&&!startupDemo&&!window.confirm(`Replace the current ${MACHINES[id].name} run with this Foundry preview? The running program stops. Your editor source, saved projects and imported files stay unchanged.`))
       return {status:'cancelled',message:'Cancelled. The current run was kept.'};
@@ -1206,10 +1214,15 @@ async function openLessonFile(lesson,{isCurrent=()=>true}={}){
   if(!lessonFileSupported(lesson))return {status:'cancelled'};
   const existing=linkedLessonFile(lesson),ambiguousMessage='More than one file in this project looks like this lesson’s file, so none was chosen and nothing was added. Rename or delete the extra copies, then open it again.';
   if(existing.ambiguous)return {status:'cancelled',message:ambiguousMessage};
-  if(existing.file){revealLessonFile(lesson,existing.file);return {status:'opened',created:false,file:{id:existing.file.id,path:existing.file.path}};}
+  if(existing.file){
+    revealLessonFile(lesson,existing.file);
+    // A reloaded project has no canonical-sample observation. The Challenge needs one to recognise its unedited baseline.
+    if(lesson.byteEvidence===true){const id=controller.current,boundary=projectBoundary;void localAsset(MACHINES[id].sample).then(source=>{if(typeof source==='string'&&source&&source.length<=MAX_PROJECT_BYTES&&controller.current===id&&projectBoundary===boundary&&isCurrent())learningWorkbench?.observe('sample',{machineId:id,source,projectId:boundary});}).catch(()=>{});}
+    return {status:'opened',created:false,file:{id:existing.file.id,path:existing.file.path}};
+  }
   if(lessonFilePending||foundryPlayPending||starting||stopping||diskBusy||diskGuard||controller.saving||controller.pendingSwitch)return {status:'cancelled'};
-  const id=controller.current,revision=documentRevision,slot=projectSlot(controller.project),key=lessonFileKey(lesson);
-  const current=()=>isCurrent()&&controller.current===id&&documentRevision===revision&&projectSlot(controller.project)===slot&&!controller.pendingSwitch&&!controller.saving&&!lessonFilePending;
+  const id=controller.current,revision=documentRevision,slot=projectSlot(controller.project),key=lessonFileKey(lesson),boundary=projectBoundary;
+  const current=()=>isCurrent()&&controller.current===id&&documentRevision===revision&&projectBoundary===boundary&&projectSlot(controller.project)===slot&&!controller.pendingSwitch&&!controller.saving&&!lessonFilePending;
   lessonFilePending=true;
   let source;
   try{source=await localAsset(MACHINES[id].sample);}
@@ -1221,7 +1234,7 @@ async function openLessonFile(lesson,{isCurrent=()=>true}={}){
   if(raced.ambiguous)return {status:'cancelled',message:ambiguousMessage};
   if(raced.file){revealLessonFile(lesson,raced.file);return {status:'opened',created:false,file:{id:raced.file.id,path:raced.file.path}};}
   // Canonical fetched source, observed once before the new link exists. The initial default may never establish it.
-  learningWorkbench?.observe('sample',{machineId:id,source});
+  learningWorkbench?.observe('sample',{machineId:id,source,projectId:boundary});
   const tag=lessonIdTag(lesson);
   const created=addGeneratedWorkspaceFile({machineId:id,base:`lesson-${lesson.id}`,idPrefix:tag||'lesson-',source,compactId:!!tag});
   lessonFileLinks.set(key,created.id);
@@ -1280,7 +1293,7 @@ async function runLessonFile(lesson,{isCurrent=()=>true}={}){
   const key=lessonFileKey(lesson),source=file.source,fileId=file.id;
   lessonRunDiagnostics.delete(key);
   try{
-    return await playFoundryBuild({machineId:controller.current,fileId,kind:'sprite',learning:{lessonId:lesson.id}},{isCurrent});
+    return await playFoundryBuild({machineId:controller.current,fileId,kind:'sprite',learning:{lessonId:lesson.id,...(lesson.byteEvidence===true?{byteEvidence:true}:{})}},{isCurrent});
   }catch(error){
     const text=diagnosticText(error?.message);
     if(error?.name!=='AbortError'&&text){
@@ -2040,11 +2053,11 @@ async function loadSample(initial=false) {
   // Opening or creating a workspace is never permission to populate a file.
   if(initial && controller.project.version===2)return;
   const entry=buildEntry();
-  const revision=documentRevision,epoch=runtimeEpoch;
+  const revision=documentRevision,epoch=runtimeEpoch,boundary=projectBoundary;
   try {
     const source=await localAsset(path);
     firstCreationGuide?.observe('sample',{machineId:id,source});
-    learningWorkbench?.observe('sample',{machineId:id,source});
+    learningWorkbench?.observe('sample',{machineId:id,source,projectId:boundary});
     if(revision!==documentRevision || controller.current!==id){if(!initial)message('Project changed while the example loaded. Your edits were kept.');return;}
     if(initial && (controller.project.version!==1 || controller.project.source!=='' || epoch!==runtimeEpoch))return;
     if(!initial && (entry.source || controller.project.version===2) && !window.confirm(controller.project.version===2?`Replace build entry ${entry.path} with the ${id==='dos'?'NASM 8086 ':''}example? Other files will be kept. Save or export your current source first.`:id==='dos'?'Replace the current source with the NASM 8086 example? This does not convert legacy GNU AS source. Save or export your current source first.':'Replace the current source with the example? Save or export edits first.'))return;
@@ -2281,7 +2294,7 @@ modernWorkbench=createModernWorkbench({document,onScmOpen:()=>sourceControl.open
 const learningOptions={document,
   storage:{getItem:key=>localStorage.getItem(key)},
   getState:lesson=>{let source='';try{source=prepareWorkspaceBuild(controller.project,MACHINES[controller.current].file).source;}catch{source=buildEntry().source;}
-    const state={machineId:controller.current,source,build:lastBuild,buildCurrent:buildIsCurrent(lastBuild),busy:starting||stopping||diskBusy||!!diskGuard};
+    const state={machineId:controller.current,projectId:projectBoundary,source,build:lastBuild,buildCurrent:buildIsCurrent(lastBuild),busy:starting||stopping||diskBusy||!!diskGuard};
     const supported=lessonFileSupported(lesson);
     if(!supported)return {...state,lessonFileSupported:false,lessonFile:null,lessonFileMissing:false};
     const {linked,file,ambiguous}=linkedLessonFile(lesson);
