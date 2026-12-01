@@ -32,7 +32,7 @@ test('verification eligibility requires baseline and current compiled Game Boy a
 });
 test('exact matching proof renders measured frames and minimal explicitly downloaded receipt',async()=>{
  const e=env();e.nodes.transferVerify.click();assert.equal(e.jobs.length,1);assert.equal(e.jobs[0].pair.edited,e.state().build);assert.equal(e.jobs[0].pair.goalId,'south-east');assert.equal(e.nodes.transferVerify.disabled,true);
- e.jobs[0].resolve(proof);await flush();assert.match(e.nodes.transferStatus.textContent,/Verified locally/);assert.match(allText(e.nodes.transferOutput),/Goal reached: screen X 104, Y 88/);assert.match(allText(e.nodes.transferOutput),/does not assess understanding/);assert.equal(e.receipts.length,0);e.nodes.transferReceipt.click();assert.equal(e.receipts.length,1);assert.equal('frame' in e.receipts[0].edited,false);assert.equal('source' in e.receipts[0].edited,false);assert.equal(e.calls.length,0);
+ e.jobs[0].resolve(proof);await flush();assert.match(e.nodes.transferStatus.textContent,/Verified locally/);assert.match(allText(e.nodes.transferOutput),/Goal reached: screen X 104, Y 88/);assert.match(allText(e.nodes.transferOutput),/Explain to yourself/);assert.equal(e.receipts.length,0);e.nodes.transferReceipt.click();assert.equal(e.receipts.length,1);assert.equal('frame' in e.receipts[0].edited,false);assert.equal('source' in e.receipts[0].edited,false);assert.equal(e.calls.length,0);
 });
 test('source/build/machine/busy/lesson/hide invalidation aborts and rejects late responses',async()=>{
  for(const [change,visible,baseline] of [[{source:'other'},true],[{buildCurrent:false},true],[{build:{kind:'compiled',source:'attempt'}},true],[{machineId:'nes'},true],[{busy:true},true],[{},false],[{},true,null]]){

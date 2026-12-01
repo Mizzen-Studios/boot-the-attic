@@ -14,8 +14,8 @@ test('Learning guidance routes unconnected users to the usable manual handoff',(
  for(let m;(m=tags.exec(html));){depth+=m[1]?-1:1;if(depth===0){end=tags.lastIndex;break}}
  assert.notEqual(end,-1,'learningDrawerKiro div is closed');
  const learning=html.slice(start,end);
- assert.match(learning,/Hints only, no grades\./);assert.doesNotMatch(learning,/Send once|needs the private/);
- assert.match(learning,/nothing is sent automatically\./);
+ assert.match(learning,/review/);assert.doesNotMatch(learning,/Send once|needs the private/);
+ assert.match(learning,/nothing is sent automatically\./);assert.doesNotMatch(learning,/no grades/);
 });
 test('room fallback and limitations describe manual route without requiring private service',()=>{
  const html=read('room.html');

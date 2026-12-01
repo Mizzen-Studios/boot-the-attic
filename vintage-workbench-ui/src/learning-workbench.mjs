@@ -87,7 +87,7 @@ export function createLearningWorkbench({document:doc=document,getState,actions,
     if(failure)note(`Lesson file action did not finish: ${failure.message||failure} Try again; nothing was observed.`);
     else if(result===false||result?.ok===false)note(detail||'The lesson file action did not complete. Try again; nothing was observed.');
     else if(notStarted)note(detail||(kind==='run'?'The lesson file was not started. Nothing was observed; run it again when ready.':'The lesson file action was cancelled. Nothing was changed or observed.'));
-    else note(detail||(kind==='open'?'Lesson file opened. Edit it, then run it from here.':kind==='run'?'Started the lesson file. Checks need a runtime start and a first frame; none is assumed.':'Lesson file focused.'));
+    else note(detail||(kind==='open'?'Lesson file opened. Edit it, then run it from here.':kind==='run'?'Started the lesson file.':'Lesson file focused.'));
     render();
   }
   function acceptProgress(snapshot){if(recoveryExport&&(recoveryExport.revision!==snapshot.revision||recoveryExport.generation!==snapshot.generation||!snapshot.legacyChanged))recoveryExport=null;saved=snapshot.progress;legacyBackupRetained=snapshot.legacyBackupRetained;legacyChanged=snapshot.legacyChanged;legacyCheckUnavailable=snapshot.legacyCheckUnavailable;progressError='';}
@@ -120,7 +120,7 @@ export function createLearningWorkbench({document:doc=document,getState,actions,
     $('learningSelect').value=selected.id;
     const path=LEARNING_PATHS.find(item=>item.machineId===selected.machineId);
     const completed=path.lessons.filter(id=>saved.records.some(record=>record.id===id)).length;
-    text('learningCourse',`${path.title}: challenge ${selected.courseStep} of ${selected.courseLength} · ${completed}/${path.lessons.length} completions saved in this browser. Start anywhere.`);
+    text('learningCourse',`${path.title}: challenge ${selected.courseStep} of ${selected.courseLength} · ${completed}/${path.lessons.length} completions saved. Start anywhere.`);
     text('learningPathSummary',`${path.title} · ${selected.courseStep}/${selected.courseLength}`);
     const cardKey=identity+':'+selected.id;
     if(cardsIdentity!==cardKey){
@@ -132,7 +132,7 @@ export function createLearningWorkbench({document:doc=document,getState,actions,
         const title=doc.createElement('strong');title.textContent=item.title;
         const meta=doc.createElement('small');meta.textContent=`${courseFilter==='all'?item.machine+' · ':''}${item.minutes} min${saved.records.some(record=>record.id===item.id)?' · saved':''}`;
         button.append(number,title,meta);
-        button.addEventListener('click',()=>{model.select(item.id);reenter();note('Lesson selected. Checks restart; source, runtime and saved completions stay unchanged.');closeOverlay(true);});
+        button.addEventListener('click',()=>{model.select(item.id);reenter();note('Lesson selected.');closeOverlay(true);});
         return button;
       }));
     }
@@ -170,13 +170,13 @@ export function createLearningWorkbench({document:doc=document,getState,actions,
       '',
       '',
       '',
-      lesson.requiresWorkspace?'Rebuild with START_X in config.inc, included from the entry. An empty include does not count.':'Checks need changed bytes and a runtime frame.',
+      lesson.requiresWorkspace?'Rebuild with START_X in config.inc, included from the entry.':'Rebuild to test your edit.',
       'Compare with the machine, then explain the change.',
       'Export your project to keep the source.',
     ];
     const editIssue=step===3&&typeof progress.editIssue==='string'&&progress.editIssue?progress.editIssue:'';
     const vs=viewed,viewingReal=vs===Math.min(step,5),stepKey=vs===5&&step>=6?6:vs;
-    const instruction=progress.wrongMachine?'Switch machines to continue. Save, discard and cancel protections still apply.':viewingReal?(editIssue||instructions[stepKey]):vs<step?`${SLIDES[vs]} is checked. Reviewing it changes nothing.`:`Not reached yet. Finish ${SLIDES[step]} first.`;
+    const instruction=progress.wrongMachine?'Switch machines to continue.':viewingReal?(editIssue||instructions[stepKey]):vs<step?`${SLIDES[vs]} is checked.`:`Not reached yet. Finish ${SLIDES[step]} first.`;
     const needsNote=progress.wrongMachine||!viewingReal||!!editIssue||(vs===4&&lesson.requiresWorkspace)||(vs===0&&state.lessonFileSupported!==true);
     text('learningInstruction',instruction);$('learningInstruction').hidden=!instruction||!needsNote;
     const linked=usesLinkedFile(state,link),missingFile=isMissing(state);
@@ -204,9 +204,9 @@ export function createLearningWorkbench({document:doc=document,getState,actions,
     $('learningPredictionBlock').hidden=false;$('learningReflection').hidden=step<5||step===6||progress.wrongMachine;
     $('learningEvidenceDetails').hidden=!progress.edited;
     $('learningPredictionResult').hidden=step<5||step>=6;
-    if(step>=5)text('learningPredictionResult',`Your prediction: ${lesson.prediction.choices[progress.prediction]}. Expected result: ${lesson.prediction.choices[lesson.prediction.answer]}. Confirm the visual result on the machine.`);
+    if(step>=5)text('learningPredictionResult',`Compare with your prediction. You chose: ${lesson.prediction.choices[progress.prediction]}. Expected: ${lesson.prediction.choices[lesson.prediction.answer]}.`);
     const correct=progress.answer!==null&&progress.answer===lesson.answer;
-    text('learningFeedback',progress.answer===null?'':correct?(progress.observed?'Correct.':'Correct. Now tick the box if you saw the change on the machine.'):'Try again. '+lesson.hint);
+    text('learningFeedback',progress.answer===null?'':correct?(progress.observed?'Correct.':'Correct. Tick the box if you saw the change.'):'Try again. '+lesson.hint);
     // The takeaway appears only after both an honest quiz answer and the learner's own observation.
     const takeaway=correct&&progress.observed?(typeof lesson.takeaway==='string'&&lesson.takeaway?lesson.takeaway:String(lesson.explanation||'').split(/(?<=[.!?])\s/)[0]):'';
     text('learningTakeaway',takeaway?`Takeaway: ${takeaway}`:'');$('learningTakeaway').hidden=!takeaway;
@@ -223,11 +223,9 @@ export function createLearningWorkbench({document:doc=document,getState,actions,
     $('learningLoad').hidden=!supported;$('learningLoad').disabled=progress.wrongMachine||!!state.busy||launching;
     // Normal card: short evidence checks only. Raw hashes are built only after an explicit request.
     text('learningEvidence',progress.edited?[
-      'Automatic local checks · not a Kiro assessment',
       `${progress.currentEdited?'✓':'✗'} Edited build matches the current source`,
       `${progress.original.binarySha256!==progress.edited.binarySha256?'✓':'✗'} Native bytes changed from the original`,
-      '✓ Both builds started and drew a first frame',
-      'The visual result is yours to confirm below.',
+      '✓ Original and edited builds ran',
     ].join('\n'):'');
     if(!progress.edited)rawShown=false;
     $('learningEvidenceRawToggle').hidden=!progress.edited;
@@ -240,15 +238,15 @@ export function createLearningWorkbench({document:doc=document,getState,actions,
       `Edited source SHA-256: ${progress.edited.sourceSha256}`,
       `Bytes: ${progress.edited.program?.length ?? 'not recorded'} · ${progress.edited.compilerVersion||'local assembler'}`,
       `Entry: ${progress.edited.entryPath||'build entry'} · captured files: ${progress.edited.dependencies?.length||1}`,
-      'Source SHA-256 identifies expanded input, not the project file. Native bytes do not contain editable source.',
+      'Source SHA-256 identifies expanded input, not the project file.',
     ].join('\n'):'');
     if(lastStep!==step){
       $('learningChecklist').replaceChildren(...LEARNING_STEPS.slice(0,6).map((label,index)=>{const li=doc.createElement('li');li.textContent=`${index<step?'Checked':index===step?'Current':'Upcoming'}: ${label}`;if(index===step)li.setAttribute('aria-current','step');return li;}));lastStep=step;if(step>=6)$('learningEvidenceDetails').open=false;}
     const recorded=saved.records.find(record=>record.id===lesson.id);
-    text('learningSaved',(progressLoading?'Reading current learning records…':progressError|| (recorded?`Previously completed on ${recorded.completedAt.slice(0,10)}. This is a local record, not restored live evidence. Source must be saved/exported separately.`:'No completion saved for this lesson. Session checks survive closing the panel, not a page reload.'))+recoveryNotice()+upgradeNotice);
+    text('learningSaved',(progressLoading?'Reading current learning records…':progressError|| (recorded?`Previously completed on ${recorded.completedAt.slice(0,10)}.`:'No completion saved for this lesson.'))+recoveryNotice()+upgradeNotice);
     $('learningSaved').setAttribute('aria-busy',String(progressLoading));
     const availability=actions.kiroAvailability();
-    text('learningKiroState',availability.ready?'Kiro last reported ready. Sending rechecks availability and free credits; this panel sends nothing.':'Lessons run locally. For hints, copy a reviewed question to your own Kiro, then import its reply.');
+    text('learningKiroState',availability.ready?'Kiro is ready. Sending rechecks availability and free credits.':'Lessons run locally. For hints, copy a reviewed question to your own Kiro, then import its reply.');
     $('learningKiro').disabled=availability.busy||availability.blocked;
     renderShell({state,progress,lesson,step,supported});
     scheduleFit();
@@ -299,9 +297,9 @@ export function createLearningWorkbench({document:doc=document,getState,actions,
     if(value!=='all'&&!LEARNING_PATHS.some(path=>path.machineId===value))return;
     courseFilter=value;
     if(value!=='all'&&current().progress.lesson.machineId!==value)model.select(LEARNING_PATHS.find(path=>path.machineId===value).lessons[0]);
-    note('Path selected. Machine, source and runtime unchanged.');render();
+    note('Path selected.');render();
   });
-  $('learningSelect').addEventListener('change',()=>{model.select($('learningSelect').value);reenter();note('Lesson selected. Checks restart; source, runtime and saved completions stay unchanged.');render();});
+  $('learningSelect').addEventListener('change',()=>{model.select($('learningSelect').value);reenter();note('Lesson selected.');render();});
   // Native select arrow keys fire change before a learner has finished choosing.
   // Keep this draft local until the primary button explicitly confirms it.
   $('learningPrediction').addEventListener('change',()=>{
@@ -327,7 +325,7 @@ export function createLearningWorkbench({document:doc=document,getState,actions,
       case 2:case 4:if(missingLink){await launch('open');return;}if(linked){await launch('run');return;}await actions.build();break;
       case 3:if(missingLink){await launch('open');return;}if(linked){await launch('focus');return;}actions.focusSource(progress.lesson);break;
       case 5:model.inspect(state);$('learningEvidenceDetails').open=true;$('learningEvidenceHeading').focus();break;
-      case 6:model.select(progress.lesson.next);note('Next challenge selected. Your current program is unchanged.');break;
+      case 6:model.select(progress.lesson.next);note('Next challenge selected.');break;
     }
     render();
   });
@@ -339,7 +337,7 @@ export function createLearningWorkbench({document:doc=document,getState,actions,
     // The backend captures this lesson's fields before waiting for storage.
     // Selecting another lesson does not redirect a pending completion save.
     storageBusy=true;++readIntent;progressLoading=false;note('Saving completion…');render();
-    try{acceptProgress(await progressStorage.save(progress,new Date()));note(`Completion saved in this browser: ${progress.lesson.title}. This does not save your source project.`+recoveryNotice());}
+    try{acceptProgress(await progressStorage.save(progress,new Date()));note(`Completion saved in this browser: ${progress.lesson.title}.`+recoveryNotice());}
     catch(error){if(error.code==='LEGACY_CHANGED')legacyChanged=true;note('Completion not saved: '+error.message+(error.code==='LEGACY_CHANGED'?' Open Progress & session controls to export and review recovery copies.':''));}
     finally{storageBusy=false;render();}
   });
@@ -458,14 +456,14 @@ export function createLearningWorkbench({document:doc=document,getState,actions,
     $('learningRebuildDiagnostic').hidden=!rebuildDiag;
     text('learningRebuildDiagnosticText',rebuildDiag?diagShort:'');
     text('learningRebuildFix',rebuildDiag?'Try: fix the named line, then rebuild.':'');
-    // Illustrative ghost only, for position lessons. Not emulator output or real OAM data.
+    // Position-lesson ghost diagram only.
     const positionLesson=lesson.machineId==='gameboy'&&/ghost|START_[XY]|position/i.test(`${lesson.id} ${lesson.from||''}`);
     for(const id of ['learningGhost1','learningGhost2','learningGhost4'])$(id).hidden=!positionLesson;
     // Hint and Ask Kiro follow the slide on screen.
-    const slideHints=['Open the starting code first. You will compare against it later.','Guess what will change. Nothing is graded.',positionLesson?'Note roughly where the ghost starts. That is your baseline.':'Run the unchanged code and note what you see. Do not edit yet.',lesson.hint,error?'Read the build error above: it names a file and line.':'Rebuild, then compare with the expected result.','Compare your prediction with what you saw, then say why a rebuild was needed.'];
+    const slideHints=['Open the starting code first. You will compare against it later.','Guess what will change.',positionLesson?'Note roughly where the ghost starts. That is your baseline.':'Run the unchanged code and note what you see. Do not edit yet.',lesson.hint,error?'Read the build error above: it names a file and line.':'Rebuild, then compare with the expected result.','Compare your prediction with what you saw, then say why a rebuild was needed.'];
     const challengeHint=lesson.machineId==='gameboy'?'Work backwards from your target. Screen X = OAM X − 8 and screen Y = OAM Y − 16. Change only START_X and START_Y.':'There is no independent practice for this computer yet. Go back to the guided lesson.';
     text('learningHint',mode==='challenge'?challengeHint:slideHints[viewed]);
-    text('learningKiroScope',mode==='challenge'?'Scope: independent practice. The guided slides are not used.':`Scope: slide ${viewed+1}, ${SLIDES[viewed]}.`);
+    text('learningKiroScope',mode==='challenge'?'Scope: independent practice.':`Scope: slide ${viewed+1}, ${SLIDES[viewed]}.`);
     $('learningBuildError').hidden=!error;text('learningBuildError',error?`Build error: ${error}`:'');
     // Predict / Reflect slides
     $('learningPrediction').disabled=step!==1||wrong;
@@ -484,7 +482,7 @@ export function createLearningWorkbench({document:doc=document,getState,actions,
     const resetName=resetsFile&&typeof resetLink.path==='string'&&resetLink.path?resetLink.path.split('/').pop():'lesson file';
     for(const [button,key,title,id] of DRAWERS){const shown=key==='reset'?(resetsFile?'Restore lesson file':'Reset lesson checks'):title;$(button).setAttribute('aria-expanded',String(overlay==='drawer'&&drawer===key));$(id).hidden=drawer!==key;if(drawer===key)text('learningDrawerTitle',shown);}
     text('learningResetToggle',resetsFile?'Reset file':'Reset');
-    text('learningResetNote',resetsFile?`Restores the entire ${resetName} to its starting code, replacing every edit in it. You are asked before unsaved edits are replaced. Session checks restart. Other files and saved completions stay unchanged.`:'Restarts this lesson’s session checks. No lesson file is linked, so your source is unchanged. Saved completions stay unchanged.');
+    text('learningResetNote',resetsFile?`Restores the entire ${resetName} to its starting code, replacing every edit in it. You are asked before unsaved edits are replaced. Checks restart.`:'Restarts this lesson’s checks. Your source is unchanged.');
     $('learningReset').disabled=resetting||!!state.busy;$('learningReset').setAttribute('aria-busy',String(resetting));text('learningReset',resetting?'Resetting…':resetsFile?`Restore entire ${resetName}`:'Reset lesson checks');
   }
   function go(index){const next=Math.max(0,Math.min(5,index));if(next===viewed)return;viewed=next;render();}
@@ -525,7 +523,7 @@ export function createLearningWorkbench({document:doc=document,getState,actions,
     if(resetting)return;
     const {state,progress,link}=current(),lesson=progress.lesson;
     if(typeof actions.resetLessonFile!=='function'||state.lessonFileSupported!==true||!link||isMissing(state)){
-      restartSession('Session checks restarted. Source, runtime and saved completion records are unchanged.');closeOverlay(true);return;
+      restartSession('Checks restarted.');closeOverlay(true);return;
     }
     const token=++resetToken,generation=lessonEpoch;
     const isCurrent=()=>opened&&token===resetToken&&generation===lessonEpoch&&model.snapshot({}).lesson.id===lesson.id;
@@ -535,7 +533,7 @@ export function createLearningWorkbench({document:doc=document,getState,actions,
     if(token===resetToken)resetting=false;
     if(!isCurrent()){render();return;}
     if(failure){note(`Reset did not finish: ${failure.message||failure} The lesson file and session checks are unchanged.`);render();}
-    else if(result===true)restartSession('Lesson file restored to its starting code and session checks restarted. Other files and saved completion records are unchanged.');
+    else if(result===true)restartSession('Lesson file restored. Checks restarted.');
     else{note('Reset was cancelled or not done. The lesson file and session checks are unchanged.');render();}
     closeOverlay(true);
   });

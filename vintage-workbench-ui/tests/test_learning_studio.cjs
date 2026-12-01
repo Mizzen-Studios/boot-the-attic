@@ -45,7 +45,7 @@ test('lesson cards change only local curriculum, close the picker and return foc
  const e=await ready();await openLearning(e);e.e.learningPicker.click();const source=e.e.source.value,requests=e.requests.length;
  e.e.learningLessonCards.children[1].click();assert.equal(e.e.learningSelect.value,'ghost-height');assert.equal(e.e.learningBrowse.hidden,true);assert.equal(e.e.learningPicker.attrs['aria-expanded'],'false');assert.equal(e.document.activeElement,e.e.learningPicker);
  assert.match(e.e.learningTo.textContent,/START_Y.*88/);assert.equal(e.e.source.value,source);assert.equal(e.requests.length,requests);assert.equal(e.builds.length,0);assert.equal(e.storage.size,0);
- assert.match(e.e.learningNotice.textContent,/Lesson selected\. Checks restart; source, runtime and saved completions stay unchanged\./);
+ assert.match(e.e.learningNotice.textContent,/^Lesson selected\.$/);
  assert.equal(e.e.learningLessonCards.children[1].attrs['aria-pressed'],'true');
 });
 test('all-machine cards include 42 actual lessons and preserve existing machine switching protections',async()=>{
@@ -80,9 +80,11 @@ test('Challenge mode on a lesson for another computer shows an empty state and r
  e.e.learningBackToGuided.click();assert.equal(e.e.learningGuidedPane.hidden,false);assert.equal(e.e.learningChallengePane.hidden,true);assert.equal(e.document.activeElement,e.e.learningTabGuided);
  assert.equal(e.builds.length,0);
 });
-test('first-creation illustration is labelled and three phases reflect the eight-step guide without invented verification',async()=>{
+test('first-creation expected-result figure is labelled and three phases reflect the eight-step guide without invented verification',async()=>{
  const e=await ready();e.e.creationToggle.click();assert.equal(e.e.creationPhases.children.length,3);assert.equal(e.e.creationPhases.children[0].attrs['aria-current'],'step');assert.match(e.e.creationProgress.textContent,/Step 2 of 8/);
- assert.match(src('room.html'),/Illustration: changing START_X from 80 to 96 moves the ghost 16 pixels right\. This is not live emulator output/);
+ const html=src('room.html'),start=html.indexOf('<div class="studio-ghost-demo"'),end=html.indexOf('</div>',start);assert.ok(start>=0&&end>start);const figure=html.slice(start,end+6);
+ assert.match(figure,/role="img" aria-label="Expected: the ghost moves 16 pixels right"/);assert.match(figure,/<small>16 pixels right<\/small>/);
+ assert.doesNotMatch(figure,/Illustration|not live emulator output/i);
 });
 test('hosted Kiro handoff requires review and explicit copy approval without sending',async()=>{
  const e=await ready('https://example.vercel.app/room.html');e.e.kiroToggle.click();
@@ -186,6 +188,14 @@ test('prediction confirmation respects busy and wrong-machine guards and rejects
  assert.match(e.e.learningAction.textContent,/Choose/);e.e.learningAction.click();assert.equal(e.value('learningWorkbench.snapshot().prediction'),null);assert.equal(e.builds.length,0);
 });
 
+test('Learning panel markup carries no illustration or not-measured disclaimers; expected diagrams are plainly labelled',()=>{
+ const html=src('room.html'),panel=html.slice(html.indexOf('<section id="learningPanel"'),html.indexOf('<section id="remixGuide"'));
+ assert.ok(panel.length>1000);
+ assert.doesNotMatch(panel,/not live OAM|emulator output|Illustration|NOT MEASURED|Not measured|not an automatic pixel check|not a grade|no grades/i);
+ assert.doesNotMatch(panel,/<figcaption>/);
+ assert.match(panel,/aria-label="Expected result"/);assert.match(panel,/Expected: before the edit/);assert.match(panel,/Starting position:/);
+ assert.match(panel,/I saw the change/);
+});
 test('source experiment card keeps its label intact and collapses alignment whitespace visually',()=>{
  const css=src('learning-studio.css');assert.match(css,/\.studio-change>div>span\{[^}]*white-space:nowrap;overflow-wrap:normal/);
  assert.match(css,/\.studio-change code\{white-space:normal;/);

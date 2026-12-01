@@ -46,7 +46,7 @@ test('complete journey requires real wiring events, local explanation, self-repo
  const e=await ready();await changed(e);assert.match(e.e.learningProgress.textContent,/Step 6/);assert.equal(e.e.learningCompletion.hidden,true);
  finish(e);assert.match(e.e.learningProgress.textContent,/complete this session/);assert.equal(e.e.learningCompletion.hidden,false);assert.equal(e.storage.size,0);
  e.e.learningSaveProgress.click();await flush();assert.equal(e.authority('second-life.learning.v1').records.length,1);assert.equal(e.storage.size,0);assert.match(e.e.learningNotice.textContent,/Completion saved in this browser/);assert.match(e.e.learningSaved.textContent,/Previously completed/);
- const saved=JSON.stringify(e.authority('second-life.learning.v1'));assert.ok(!saved.includes('DEF START_X'));assert.match(e.e.learningEvidence.textContent,/not a Kiro assessment/);
+ const saved=JSON.stringify(e.authority('second-life.learning.v1'));assert.ok(!saved.includes('DEF START_X'));assert.match(e.e.learningEvidence.textContent,/Original and edited builds ran/);
  e.e.learningAction.click();assert.equal(e.e.learningSelect.value,'ghost-height');assert.equal(e.e.source.value,variant);
 });
 test('opening build-evidence disclosure also counts inspection without requiring a second button',async()=>{
@@ -54,7 +54,7 @@ test('opening build-evidence disclosure also counts inspection without requiring
 });
 test('Reflect shows short evidence checks; raw hashes appear only after an explicit request',async()=>{
  const e=await ready();await changed(e);show(e,5);e.e.learningAction.click();
- assert.doesNotMatch(e.e.learningEvidence.textContent,/SHA-256/);assert.match(e.e.learningEvidence.textContent,/not a Kiro assessment/);
+ assert.doesNotMatch(e.e.learningEvidence.textContent,/SHA-256/);assert.match(e.e.learningEvidence.textContent,/Original and edited builds ran/);assert.doesNotMatch(e.e.learningEvidence.textContent,/Kiro assessment/);
  assert.equal(e.e.learningEvidenceRaw.hidden,true);assert.equal(e.e.learningEvidenceRaw.textContent,'');
  e.e.learningEvidenceRawToggle.click();assert.equal(e.e.learningEvidenceRaw.hidden,false);assert.match(e.e.learningEvidenceRaw.textContent,/Edited native SHA-256: /);
  assert.equal(e.e.learningEvidenceRawToggle.attrs['aria-expanded'],'true');
@@ -113,7 +113,7 @@ test('course selection exposes six ordered lessons without changing the machine 
  e.e.learningMachine.value='dos';e.e.learningMachine.fire('change');
  assert.equal(e.e.learningSelect.value,'dos-banner');assert.equal(e.e.learningSelect.children.length,6);assert.equal(e.e.learningSelect.children[5].value,'dos-exit');
  assert.equal(e.value('controller.current'),'gameboy');assert.equal(e.e.source.value,source);assert.equal(e.requests.length,requests);assert.equal(e.builds.length,0);assert.equal(e.storage.size,0);
- assert.match(e.e.learningProgress.textContent,/Paused/);assert.match(e.e.learningNotice.textContent,/unchanged/);
+ assert.match(e.e.learningProgress.textContent,/Paused/);assert.match(e.e.learningNotice.textContent,/Path selected/);
  e.e.learningMachine.value='all';e.e.learningMachine.fire('change');assert.equal(e.e.learningSelect.children.length,42);assert.equal(e.e.learningSelect.value,'dos-banner');
  select(e,'spectrum-delay');assert.match(e.e.learningCourse.textContent,/ZX Spectrum: challenge 5 of 6/);
  e.e.learningClose.click();await openLearning(e);assert.equal(e.e.learningSelect.value,'spectrum-delay');assert.equal(e.e.learningMachine.value,'all');
