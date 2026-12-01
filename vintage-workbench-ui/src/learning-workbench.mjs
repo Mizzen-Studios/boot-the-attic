@@ -31,11 +31,17 @@ export function createLearningWorkbench({document:doc=document,getState,actions,
   // read for that lesson. Guards go stale on lesson change, close or file switch.
   let launching=false,lessonEpoch=0,linkEpoch=0,trackedLesson=null,trackedLink=null,lastSample=null;
   const pinned=new Map(),seenLinks=new Map();
+  // Lessons whose source the learner explicitly loaded into the build entry (More → Load
+  // into build entry). Only that guarded legacy path lets a file-first lesson use the main file.
+  const legacyLoaded=new Set();
   const linkOf=state=>state?.lessonFileSupported===true&&state.lessonFile&&typeof state.lessonFile.id==='string'?state.lessonFile:null;
   const isMissing=state=>state?.lessonFileSupported===true&&state.lessonFileMissing===true;
+  // A file-first lesson has not passed Load until it has a linked file, or the learner chose
+  // the legacy load. A matching main file never counts. A missing linked file falls back here.
+  const needsLoad=(lessonId,state,link)=>state?.lessonFileSupported===true&&(isMissing(state)||(!link&&!legacyLoaded.has(lessonId)));
   function track(lessonId,link){
     const seen=seenLinks.get(lessonId)||new Set();seenLinks.set(lessonId,seen);
-    if(lessonId!==trackedLesson){trackedLesson=lessonId;trackedLink=link?.id??null;lessonEpoch++;linkEpoch++;++resetToken;resetting=false;++jumpSeq;jumping=false;pinned.clear();if(link)seen.add(link.id);return;}
+    if(lessonId!==trackedLesson){trackedLesson=lessonId;trackedLink=link?.id??null;lessonEpoch++;linkEpoch++;++resetToken;resetting=false;++jumpSeq;jumping=false;pinned.clear();legacyLoaded.clear();if(link)seen.add(link.id);return;}
     if((link?.id??null)===trackedLink)return;
     trackedLink=link?.id??null;linkEpoch++;pinned.clear();
     // A never-seen link ID is a freshly created or recreated file. Evidence from the
@@ -49,8 +55,13 @@ export function createLearningWorkbench({document:doc=document,getState,actions,
   function current(){
     const lesson=model.snapshot({}).lesson,state=getState(lesson),link=linkOf(state);
     track(lesson.id,link);
-    return {state,progress:model.snapshot(state),link};
+    // The model counts a matching main file as Load. The panel shows and gates on Load until a
+    // lesson file exists, without touching model evidence.
+    const raw=model.snapshot(state),loadFirst=needsLoad(lesson.id,state,link);
+    return {state,progress:loadFirst&&raw.step!==0&&!raw.wrongMachine?Object.assign({},raw,{step:0}):raw,link,loadFirst};
   }
+  // Selecting or reopening a lesson that still needs Load shows Load again.
+  function reenter(){if(current().loadFirst)viewedLesson=null;}
   const usesLinkedFile=(state,link)=>!!link&&state.lessonFileMissing!==true;
   async function launch(kind){
     if(launching)return;
@@ -121,7 +132,7 @@ export function createLearningWorkbench({document:doc=document,getState,actions,
         const title=doc.createElement('strong');title.textContent=item.title;
         const meta=doc.createElement('small');meta.textContent=`${courseFilter==='all'?item.machine+' · ':''}${item.minutes} min${saved.records.some(record=>record.id===item.id)?' · saved':''}`;
         button.append(number,title,meta);
-        button.addEventListener('click',()=>{model.select(item.id);note('Lesson selected. Checks restart; source, runtime and saved completions stay unchanged.');closeOverlay(true);});
+        button.addEventListener('click',()=>{model.select(item.id);reenter();note('Lesson selected. Checks restart; source, runtime and saved completions stay unchanged.');closeOverlay(true);});
         return button;
       }));
     }
@@ -129,7 +140,7 @@ export function createLearningWorkbench({document:doc=document,getState,actions,
   function render(){
     $('learningPanel').hidden=!opened;$('learningToggle').setAttribute('aria-expanded',String(opened));
     $('workbenchScreen').classList[opened?'add':'remove']('learning-open');
-    const {state,progress,link}=current(),{lesson,step}=progress;
+    const {state,progress,link,loadFirst}=current(),{lesson,step}=progress;
     syncViewed(lesson,step);transfer.refresh({visible:opened&&lesson.machineId==='gameboy'});
     if(!opened)return;
     // A prediction acknowledgement belongs only to the original-run step.
@@ -177,14 +188,14 @@ export function createLearningWorkbench({document:doc=document,getState,actions,
     const labels=['Open lesson example','Confirm prediction','Run original example',progress.sourceMatches?'Edit the entry source':'Review source or open example','Stop & run changed source','Open build evidence','Next lesson'];
     if(link||missingFile||state.lessonFileSupported===true)labels[0]=fileLabel&&!missingFile?`Open ${fileLabel}`:'Open lesson file';
     if(linked){labels[2]=fileLabel?`Run original ${fileLabel}`:'Run original lesson file';labels[3]=fileLabel?`Edit ${fileLabel}`:progress.sourceMatches?'Edit the lesson file':'Review the lesson file';labels[4]=fileLabel?`Run changed ${fileLabel}`:'Run changed lesson file';}
-    const gate=slideAction(progress,state);
+    const gate=slideAction(progress,state,loadFirst);
     text('learningAction',progress.wrongMachine?`Choose ${lesson.machine}`:labels[gate.s]);
     if(fullPath&&!progress.wrongMachine&&[0,2,3,4].includes(gate.s))$('learningAction').setAttribute('title',fullPath);else $('learningAction').removeAttribute('title');
     $('learningAction').disabled=!gate.enabled||!!state.busy||launching;
     const supported=state.lessonFileSupported===true;
     $('learningFileBlock').hidden=!supported;
     if(supported){
-      text('learningFileName',link?fullPath||'lesson file':missingFile?'missing':suggested?`${suggested} (created when you open it)`:'created when you open it');
+      text('learningFileName',link?fullPath||'lesson file':missingFile?'missing':suggested?`Suggested new file: ${suggested.split('/').pop()} (created when you open it)`:'created when you open it');
       // Only warnings appear here. The normal path needs no extra copy.
       const fileWarning=missingFile?'File missing. Open lesson file to recreate it.':state.lessonFileAmbiguous===true?'Several files look like this lesson’s. None was chosen; remove the extra copies.':'';
       text('learningFileNote',fileWarning);$('learningFileNote').hidden=!fileWarning;
@@ -277,7 +288,7 @@ export function createLearningWorkbench({document:doc=document,getState,actions,
     if(view?.visualViewport&&typeof view.visualViewport.addEventListener==='function')view.visualViewport.addEventListener('resize',()=>{if(opened)scheduleFit();});
   }
   function setOpen(value,{restoreFocus=false}={}){
-    opened=!!value;recoveryExport=null;++panelIntent;++readIntent;++resetToken;resetting=false;++jumpSeq;jumping=false;overlay=null;overlayTrigger=null;drawer=null;progressLoading=false;if(!opened){lessonEpoch++;linkEpoch++;}if(opened){if(!selectedOnce){selectedOnce=true;const first=LEARNING_PATHS.find(path=>path.machineId===getState().machineId)?.lessons[0];model.select(first||'ghost-position');}actions.releaseKeyboard();onOpen();if(!storageBusy)void readProgress();}
+    opened=!!value;recoveryExport=null;++panelIntent;++readIntent;++resetToken;resetting=false;++jumpSeq;jumping=false;overlay=null;overlayTrigger=null;drawer=null;progressLoading=false;if(!opened){lessonEpoch++;linkEpoch++;}if(opened){if(!selectedOnce){selectedOnce=true;const first=LEARNING_PATHS.find(path=>path.machineId===getState().machineId)?.lessons[0];model.select(first||'ghost-position');}reenter();actions.releaseKeyboard();onOpen();if(!storageBusy)void readProgress();}
     render();if(opened)$('learningTitle').focus();else if(restoreFocus)$('learningToggle').focus();
   }
   $('learningToggle').addEventListener('click',()=>setOpen(!opened,{restoreFocus:opened}));
@@ -290,7 +301,7 @@ export function createLearningWorkbench({document:doc=document,getState,actions,
     if(value!=='all'&&current().progress.lesson.machineId!==value)model.select(LEARNING_PATHS.find(path=>path.machineId===value).lessons[0]);
     note('Path selected. Machine, source and runtime unchanged.');render();
   });
-  $('learningSelect').addEventListener('change',()=>{model.select($('learningSelect').value);note('Lesson selected. Checks restart; source, runtime and saved completions stay unchanged.');render();});
+  $('learningSelect').addEventListener('change',()=>{model.select($('learningSelect').value);reenter();note('Lesson selected. Checks restart; source, runtime and saved completions stay unchanged.');render();});
   // Native select arrow keys fire change before a learner has finished choosing.
   // Keep this draft local until the primary button explicitly confirms it.
   $('learningPrediction').addEventListener('change',()=>{
@@ -304,10 +315,10 @@ export function createLearningWorkbench({document:doc=document,getState,actions,
   $('learningEvidenceDetails').addEventListener('toggle',()=>{if($('learningEvidenceDetails').open){model.inspect(current().state);render();}});
   $('learningEvidenceRawToggle').addEventListener('click',()=>{rawShown=!rawShown;render();});
   $('learningAction').addEventListener('click',async()=>{
-    const {state,progress,link}=current();if(state.busy||launching)return;
+    const {state,progress,link,loadFirst}=current();if(state.busy||launching)return;
     if(progress.wrongMachine){actions.chooseMachine(progress.lesson.machineId);return;}
     const linked=usesLinkedFile(state,link),missingLink=isMissing(state)||(!!link&&!linked);
-    const gate=slideAction(progress,state);if(!gate.enabled)return;
+    const gate=slideAction(progress,state,loadFirst);if(!gate.enabled)return;
     switch(gate.s){
       case 0:if(link||missingLink||state.lessonFileSupported===true){await launch('open');return;}await actions.loadSample();break;
       case 1:
@@ -320,7 +331,7 @@ export function createLearningWorkbench({document:doc=document,getState,actions,
     }
     render();
   });
-  $('learningLoad').addEventListener('click',async()=>{const {state,progress}=current();if(state.busy||launching)return;if(state.machineId!==progress.lesson.machineId){note('Choose the lesson’s machine first.');return;}await actions.loadSample();render();});
+  $('learningLoad').addEventListener('click',async()=>{const {state,progress}=current();if(state.busy||launching)return;if(state.machineId!==progress.lesson.machineId){note('Choose the lesson’s machine first.');return;}const id=progress.lesson.id;await actions.loadSample();if(current().progress.lesson.id===id&&current().progress.sourceMatches)legacyLoaded.add(id);render();});
   $('learningSaveProgress').addEventListener('click',async()=>{
     if(storageBusy)return;
     const progress=current().progress;
@@ -407,12 +418,12 @@ export function createLearningWorkbench({document:doc=document,getState,actions,
   function syncViewed(lesson,step){if(viewedLesson!==lesson.id||lastReal!==step){viewedLesson=lesson.id;lastReal=step;viewed=Math.min(step,5);}}
   // Which action the primary button performs for the slide on screen. Only the
   // slide that matches earned progress can add evidence; others are read-only.
-  function slideAction(progress,state){
+  function slideAction(progress,state,loadFirst=false){
     const step=progress.step,s=viewed===5&&step>=6?6:viewed;
     let enabled;
     if(progress.wrongMachine)enabled=true;
     else if(viewed===0)enabled=step===0||state.lessonFileSupported===true;
-    else if(viewed===3)enabled=true;
+    else if(viewed===3)enabled=!loadFirst;
     else if(viewed===5)enabled=step>=5;
     else enabled=step===viewed;
     return {s,enabled};

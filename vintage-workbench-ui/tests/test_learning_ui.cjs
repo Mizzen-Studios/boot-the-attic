@@ -4,10 +4,19 @@ const test=require('node:test'),assert=require('node:assert/strict'),fs=require(
 const {environment,respond,flush,edit,until,openLearning}=require('./test_room_ui.cjs');
 const source=fs.readFileSync(path.join(__dirname,'../src/examples/ghost-garden.asm'),'utf8'),variant=source.replace('DEF START_X           EQU 80','DEF START_X           EQU 96');
 async function ready(options){const e=environment(options);respond(e.requests[0],source);await flush();return e;}
+// File-first lessons start at Load even when main matches the sample. Tests that run the
+// original from main use the explicit legacy path (More → Load into build entry).
+// openLearning now stays on the Load slide (whose primary action opens the lesson file), so
+// move to Predict explicitly; otherwise predict() would click "Open lesson file" instead.
+async function loadLegacy(e){if(!e.e.learningLoad.hidden){const before=e.requests.length;e.e.learningLoad.click();await until(()=>e.requests.length>before);respond(e.requests.at(-1),source);await flush();}
+ // Compact layouts return to the source view after the sample loads, closing Learning; reopen before navigating.
+ if(e.e.learningPanel.hidden)await openLearning(e);
+ show(e,1);}
+async function openLegacy(e){await openLearning(e);await loadLegacy(e);}
 function select(e,id){e.e.learningSelect.value=id;e.e.learningSelect.fire('change');}
 function predict(e,value='0'){e.e.learningPrediction.value=value;e.e.learningPrediction.fire('change');e.e.learningAction.click();}
 async function run(e,fill=1){const count=e.builds.length;e.e.learningAction.click();await until(()=>e.builds.length>count);e.builds.at(-1).resolve({program:new Uint8Array(32768).fill(fill),diagnostics:[],compilerVersion:'fixture compiler'});await until(()=>!e.value('starting'));const a=e.instances.at(-1);a.frame({width:160,height:144});await flush();return a;}
-async function changed(e){await openLearning(e);predict(e);await run(e);edit(e,variant);await run(e,2);}
+async function changed(e){await openLegacy(e);predict(e);await run(e);edit(e,variant);await run(e,2);}
 // Carousel helpers: drive the slide that is actually on screen with Previous/Next.
 const shown=e=>Number(/^(\d+) of 6/.exec(e.e.learningSlideTitle.textContent)[1])-1;
 function show(e,index){for(let n=0;n<6&&shown(e)!==index;n++)(shown(e)>index?e.e.learningPrev:e.e.learningNext).click();assert.equal(shown(e),index);return e;}
@@ -18,7 +27,7 @@ function editAction(e){show(e,3);e.e.learningAction.click();}
 function finish(e){e.e.learningAction.click();assert.equal(e.document.activeElement,e.e.learningEvidenceHeading);e.e.learningObserved.checked=true;e.e.learningObserved.fire('change');e.e.learningAnswer.value='1';e.e.learningAnswer.fire('change');}
 
 test('prediction acknowledgement expires when the original runs, not after a failed attempt',async()=>{
- const e=await ready();await openLearning(e);predict(e);
+ const e=await ready();await openLegacy(e);predict(e);
  assert.match(e.e.learningNotice.textContent,/Prediction recorded/);
  e.e.learningClose.click();await openLearning(e);assert.match(e.e.learningNotice.textContent,/Prediction recorded/);
  e.e.learningAction.click();await until(()=>e.builds.length===1);e.builds[0].reject(Error('bad opcode'));await until(()=>!e.value('starting'));
@@ -55,7 +64,7 @@ test('Reflect shows short evidence checks; raw hashes appear only after an expli
  e.e.learningEvidenceRawToggle.click();assert.equal(e.e.learningEvidenceRaw.hidden,true);assert.equal(e.e.learningEvidenceRaw.textContent,'');
 });
 test('failed, cancelled and stale runtime runs never complete a lesson',async()=>{
- const e=await ready();await openLearning(e);predict(e);e.e.learningAction.click();await until(()=>e.builds.length===1);e.builds[0].reject(Error('bad opcode'));await until(()=>!e.value('starting'));assert.match(e.e.learningProgress.textContent,/Step 3/);
+ const e=await ready();await openLegacy(e);predict(e);e.e.learningAction.click();await until(()=>e.builds.length===1);e.builds[0].reject(Error('bad opcode'));await until(()=>!e.value('starting'));assert.match(e.e.learningProgress.textContent,/Step 3/);
  e.e.learningAction.click();await until(()=>e.builds.length===2);e.e.stopBtn.click();e.builds[1].resolve({program:new Uint8Array(32768),diagnostics:[]});await flush();assert.equal(e.instances.length,0);
  const a=await run(e);edit(e,variant);const count=e.builds.length;e.e.learningAction.click();await until(()=>e.builds.length>count);e.e.stopBtn.click();a.frame({width:160,height:144});e.builds.at(-1).resolve({program:new Uint8Array(32768).fill(2),diagnostics:[]});await flush();assert.equal(e.e.learningCompletion.hidden,true);
 });
@@ -89,7 +98,7 @@ test('optional Kiro question stays local, uses Learn, resets sharing choices and
 });
 
 test('two-file challenge cannot reuse completion after collapsing the include and rebuilding identical bytes',async()=>{
- const e=await ready();await openLearning(e);select(e,'gameboy-files');predict(e,'1');await run(e);
+ const e=await ready();await openLearning(e);select(e,'gameboy-files');await loadLegacy(e);predict(e,'1');await run(e);
  const line=variant.split('\n').find(value=>value.startsWith('DEF START_X'));
  const files=[{id:'main',path:'GARDEN.ASM',source:variant.replace(line,'INCLUDE "config.inc"')},{id:'config',path:'config.inc',source:line+'\n'}];
  e.value(`controller.updateWorkspace(${JSON.stringify(files)},{entryFileId:'main',activeFileId:'config'})`);await run(e,2);
@@ -157,14 +166,14 @@ test('rendered prediction and answer choices place the correct value evenly acro
 });
 
 test('first lesson selects only START_X numeric value, so typing 96 preserves the definition',async()=>{
- const e=await ready();await openLearning(e);predict(e);await run(e);
+ const e=await ready();await openLegacy(e);predict(e);await run(e);
  editAction(e);assert.equal(e.document.activeElement,e.e.source);
  const {selectionStart:start,selectionEnd:end}=e.e.source;assert.equal(e.e.source.value.slice(start,end),'80');
  edit(e,e.e.source.value.slice(0,start)+'96'+e.e.source.value.slice(end));assert.equal(e.e.source.value,variant);
  await openLearning(e);editAction(e);assert.equal(e.e.source.value.slice(e.e.source.selectionStart,e.e.source.selectionEnd),'96');
 });
 test('first lesson selects START_X in its actual included file, not an unrelated active tab',async()=>{
- const e=await ready();await openLearning(e);predict(e);await run(e);const line='DEF START_X           EQU 80',config=line+'\n';
+ const e=await ready();await openLegacy(e);predict(e);await run(e);const line='DEF START_X           EQU 80',config=line+'\n';
  e.value(`controller.updateWorkspace(${JSON.stringify([{id:'main',path:'GARDEN.ASM',source:source.replace(line,'INCLUDE "config.inc"')},{id:'config',path:'config.inc',source:config},{id:'notes',path:'notes.asm',source:'; leave this tab alone'}])},{entryFileId:'main',activeFileId:'notes'})`);
  editAction(e);assert.equal(e.value('controller.project.activeFileId'),'config');
  const {selectionStart:start,selectionEnd:end}=e.e.source;assert.equal(e.e.source.value.slice(start,end),'80');
@@ -173,7 +182,7 @@ test('first lesson selects START_X in its actual included file, not an unrelated
 });
 
 for(const compact of [false,true])test(`lesson numeric handoff reveals the selected line from a distant scroll in ${compact?'compact':'wide'} mode`,async()=>{
- const e=await ready();e.value(`modernWorkbench.setCompact(${compact})`);await openLearning(e);predict(e);await run(e);
+ const e=await ready();e.value(`modernWorkbench.setCompact(${compact})`);await openLegacy(e);predict(e);await run(e);
  e.e.source.clientHeight=compact?260:480;e.e.source.scrollTop=4000;e.e.source.scrollLeft=250;
  editAction(e);const editor=e.e.source,line=editor.value.slice(0,editor.selectionStart).split('\n').length,lineHeight=compact?25.6:22.4;
  assert.equal(editor.value.slice(editor.selectionStart,editor.selectionEnd),'80');assert.equal(e.document.activeElement,editor);
@@ -302,6 +311,30 @@ test('linked lesson files: a changed lesson creates a second distinct file and l
  assert.equal(snapshotFiles(e).files.length,two.files.length);assert.equal(e.builds.length,0);
 });
 
+test('file-first lesson on a clean matching main starts at Load; Open creates lesson-ghost-height.asm, then Predict, and main is untouched',async()=>{
+ const e=await ready();await openLearning(e);select(e,'ghost-height');
+ const before=snapshotFiles(e),main=before.files.find(f=>f.id===before.entry);
+ assert.equal(main.source,source,'main matches the canonical sample');
+ assert.equal(shown(e),0);assert.match(e.e.learningProgress.textContent,/Step 1 of 6 · /);
+ assert.match(e.e.learningFileName.textContent,/lesson-ghost-height\.asm/);assert.match(e.e.learningFileName.textContent,/created when you open it/);
+ assert.match(e.e.learningAction.textContent,/^Open lesson-ghost-height\.asm$/);
+ // Later slides cannot run or edit main while no exercise exists. Navigating creates and runs nothing.
+ show(e,2);assert.equal(e.e.learningAction.disabled,true);show(e,3);assert.equal(e.e.learningAction.disabled,true);show(e,0);
+ assert.equal(snapshotFiles(e).files.length,before.files.length);assert.equal(e.builds.length,0);
+ // Reselecting the lesson keeps the Load view.
+ show(e,1);select(e,'ghost-height');assert.equal(shown(e),0);
+ await openLessonFile(e,{fetches:true});
+ const after=snapshotFiles(e),created=after.files.filter(f=>!before.files.some(b=>b.id===f.id));
+ assert.equal(created.length,1);assert.equal(created[0].path.split('/').pop(),'lesson-ghost-height.asm');
+ assert.equal(after.entry,before.entry);
+ const mainAfter=after.files.find(f=>f.id===before.entry);assert.equal(mainAfter.id,main.id);assert.equal(mainAfter.source,main.source);
+ assert.equal(shown(e),1,'Open jumps to Predict');assert.equal(e.builds.length,0);assert.equal(e.instances.length,0);
+ // A missing linked file falls back to Load without creating or running anything.
+ e.value('lessonFileLinks.clear()');e.value(`controller.updateWorkspace(${JSON.stringify(before.files)},{entryFileId:${JSON.stringify(before.entry)},activeFileId:${JSON.stringify(before.entry)}})`);
+ e.value('learningWorkbench.refresh()');
+ assert.equal(shown(e),0);assert.equal(snapshotFiles(e).files.length,before.files.length);assert.equal(e.builds.length,0);
+});
+
 test('carousel navigation moves only the viewed slide: no build, edit, save, contact or progress change',async()=>{
  const e=await ready();await openLearning(e);const requests=e.requests.length,step=e.e.learningProgress.textContent;
  for(let i=0;i<8;i++)e.e.learningNext.click();assert.equal(shown(e),5);assert.equal(e.e.learningNext.disabled,true);
@@ -326,7 +359,7 @@ test('Challenge mode switches panes locally and returns to the guided lesson',as
 });
 
 test('compact Jump is a navigation-only control that never builds, edits or saves',async()=>{
- const e=await ready();e.value('modernWorkbench.setCompact(true)');await openLearning(e);predict(e);await run(e);
+ const e=await ready();e.value('modernWorkbench.setCompact(true)');await openLegacy(e);predict(e);await run(e);
  show(e,3);const builds=e.builds.length;
  if(!e.e.learningJump.hidden){assert.equal(e.e.learningJump.disabled,false);e.e.learningJump.click();await flush();await flush();}
  assert.equal(e.builds.length,builds);assert.equal(e.e.source.value,source);assert.equal(e.storage.size,0);

@@ -1120,16 +1120,20 @@ function cleanFailedFoundry(build,priorBuild,priorAdapter,epoch){
     void releaseRuntime(failed).catch(()=>{});
   }
 }
+// First unused `<base>[-n].<MAIN extension>` ignoring case, or null path when -24 is taken.
+function nextGeneratedPath(files,mainPath,base){
+  const extension=(/\.([A-Za-z0-9]{1,8})$/.exec(mainPath)?.[1]||'asm').toLowerCase();
+  const taken=new Set(files.map(file=>file.path.toLowerCase()));
+  for(let n=1;n<=24;n++){const candidate=`${base}${n>1?'-'+n:''}.${extension}`;if(!taken.has(candidate.toLowerCase()))return {path:candidate,extension};}
+  return {path:null,extension};
+}
 // Adds one new file through the controller's normal validation. Never replaces a file, the build
 // entry or the active-file choice; names are unique ignoring case. Callers open and report it.
 function addGeneratedWorkspaceFile({machineId,base,idPrefix,source,compactId=false}){
   if(machineId!==controller.current||starting||stopping||diskBusy||diskGuard||controller.saving||controller.pendingSwitch||foundryPlayPending||lessonFilePending)throw new Error('another build, switch or save is in progress');
   const mainPath=MACHINES[machineId].file,files=workspaceFiles(controller.project,mainPath);
   if(files.length>=24)throw new Error('the workspace already has 24 files');
-  const extension=(/\.([A-Za-z0-9]{1,8})$/.exec(mainPath)?.[1]||'asm').toLowerCase();
-  const taken=new Set(files.map(file=>file.path.toLowerCase()));
-  let path=null;
-  for(let n=1;n<=24&&!path;n++){const candidate=`${base}${n>1?'-'+n:''}.${extension}`;if(!taken.has(candidate.toLowerCase()))path=candidate;}
+  const {path,extension}=nextGeneratedPath(files,mainPath,base);
   if(!path)throw new Error(`${base}.${extension} through ${base}-24.${extension} already exist`);
   const uuid=()=>crypto.randomUUID?crypto.randomUUID():Array.from(crypto.getRandomValues(new Uint8Array(16)),value=>value.toString(16).padStart(2,'0')).join('');
   const uuid32=()=>{const raw=uuid().replace(/-/g,'').toLowerCase();return /^[0-9a-f]{32}$/.test(raw)?raw:Array.from(crypto.getRandomValues(new Uint8Array(16)),value=>value.toString(16).padStart(2,'0')).join('');};
@@ -2269,7 +2273,9 @@ const learningOptions={document,
     const {linked,file,ambiguous}=linkedLessonFile(lesson);
     // A deleted linked file has no evidence: never fall back to the unrelated main source or build.
     if(!file)return linked?{...state,source:'',build:null,buildCurrent:false,lessonFileSupported:true,lessonFile:null,lessonFileMissing:true}
-      :{...state,lessonFileSupported:true,lessonFile:null,lessonFileMissing:false,lessonFileAmbiguous:!!ambiguous};
+      :{...state,lessonFileSupported:true,lessonFile:null,lessonFileMissing:false,lessonFileAmbiguous:!!ambiguous,
+        lessonFileSuggestedPath:ambiguous?null:(()=>{const mainPath=MACHINES[controller.current].file,files=workspaceFiles(controller.project,mainPath);
+          return files.length>=24?null:nextGeneratedPath(files,mainPath,`lesson-${lesson.id}`).path;})()};
     // The linked file is its own temporary entry. Compare against that detached identity only.
     let detached=null;
     try{detached=prepareWorkspaceBuild({...controller.project,entryFileId:file.id},MACHINES[controller.current].file);}catch{}
