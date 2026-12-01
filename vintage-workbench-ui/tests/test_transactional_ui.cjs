@@ -17,6 +17,7 @@ async function complete(e){
  e.e.learningToggle.click();await until(()=>e.value('learningWorkbench.snapshot()')!==undefined&&e.e.learningPanel.hidden===false);await flush();
  // First open picks a default lesson; this fixture's source belongs to ghost-position.
  e.e.learningSelect.value='ghost-position';e.e.learningSelect.fire('change');assert.equal(e.value('learningWorkbench.snapshot().lesson.id'),'ghost-position');
+ e.e.learningLoad.click();respond(e.requests.at(-1),source);await flush();
  e.e.learningPrediction.value='0';e.e.learningPrediction.fire('change');e.e.learningAction.click();
  for(const n of [1,2]){if(n===2)edit(e,variant);const count=e.builds.length;e.e.learningAction.click();await until(()=>e.builds.length>count);e.builds.at(-1).resolve({program:new Uint8Array(32768).fill(n),diagnostics:[],compilerVersion:'fixture'});await until(()=>!e.value('starting'));e.instances.at(-1).frame({width:160,height:144});await flush();}
  e.e.learningAction.click();e.e.learningObserved.checked=true;e.e.learningObserved.fire('change');e.e.learningAnswer.value='1';e.e.learningAnswer.fire('change');assert.equal(e.e.learningCompletion.hidden,false);

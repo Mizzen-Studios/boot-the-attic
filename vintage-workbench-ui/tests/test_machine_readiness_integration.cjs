@@ -19,6 +19,7 @@ async function c64() {
   // The first open applies its own default lesson; select the intended one only after that.
   select(e, 'c64-background'); assert.equal(e.value('learningWorkbench.snapshot().lesson.id'), 'c64-background');
   assert.equal(e.value('learningWorkbench.snapshot().wrongMachine'), false);
+  e.e.learningLoad.click(); respond(e.requests.at(-1), read('examples/firefly-field.asm')); await flush();
   e.e.learningPrediction.value = '0'; e.e.learningPrediction.fire('change');e.e.learningAction.click(); return e;
 }
 async function compile(e, frame = false) {
