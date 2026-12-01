@@ -98,7 +98,7 @@ test('hosted Kiro handoff requires review and explicit copy approval without sen
  assert.equal(e.requests.length,requests);
 });
 test('privacy boundaries remain readable disclosures while exact outgoing request and consent remain outside disclosures',()=>{
- const html=src('room.html');assert.match(html,/<div id="learningBrowse"[^>]*role="dialog"[^>]*aria-modal="true"[^>]*aria-labelledby="learningBrowseTitle"[^>]*hidden>/);assert.match(html,/<div id="learningOverflow"[^>]*role="dialog"[^>]*aria-modal="true"/);assert.doesNotMatch(html,/<details id="learningBrowse"/);assert.doesNotMatch(html,/id="learningStepRail"/);assert.match(html,/<h2 id="learningTitle" tabindex="-1"(?: class="[^"]*")?>/);
+ const html=src('room.html');assert.match(html,/<div id="learningBrowse"[^>]*role="dialog"[^>]*aria-modal="true"[^>]*aria-labelledby="learningBrowseTitle"[^>]*hidden>/);assert.match(html,/<div id="learningOverflow"[^>]*role="dialog"[^>]*aria-modal="true"/);assert.doesNotMatch(html,/<details id="learningBrowse"/);assert.doesNotMatch(html,/id="learningStepRail"/);assert.match(html,/<h2\b(?=[^>]*\bid="learningTitle")(?=[^>]*\btabindex="-1")[^>]*>/);
  assert.match(html,/<div id="learningDots"[^>]*role="group"/);assert.match(html,/role="tablist" aria-label="Learning mode"/);
  const panel=html.slice(html.indexOf('<section id="kiroPanel"'),html.indexOf('<section id="ideCommands"'));
  for(const part of panel.matchAll(/<details[^>]*>[\s\S]*?<\/details>/g))assert.doesNotMatch(part[0],/id="kiro(?:Preview|Share|Send)"/);

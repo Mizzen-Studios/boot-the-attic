@@ -6195,7 +6195,7 @@
     "vintage-workbench-ui/tests/test_learning_palettes.mjs": "5b732aa50d94d88feedecd74f60473ab419945903c8b6d6f9ff95fe98441b25f",
     "vintage-workbench-ui/tests/test_learning_state.mjs": "8365da9a7105836705549a632a335260b746bbf28782d0964f44ec8d4b484ab2",
     "vintage-workbench-ui/tests/test_learning_storage.mjs": "ef6e6b3b2486539cddfc8d5912ebc6cb22118f1b7675e3c249b79ea2508c6064",
-    "vintage-workbench-ui/tests/test_learning_studio.cjs": "003f9b0c117904dfa04adfd48525511fc6040ce988cc54812f5fef949bc8b81f",
+    "vintage-workbench-ui/tests/test_learning_studio.cjs": "1de9272f6e4ac32b5feedfd931a64b1fbcbea4445e631c61b6859d196b0e5fd3",
     "vintage-workbench-ui/tests/test_learning_ui.cjs": "0fe4c1f0607f917752f69903602a05739c8a571f7cdaf23bc24047c8048fb61b",
     "vintage-workbench-ui/tests/test_library_2048_runtime.mjs": "a3db9a6ccf5ccf49864c8848986d553e2dfef3801f00cb51b84fcc6994e6d1e7",
     "vintage-workbench-ui/tests/test_library_2048_workflow.mjs": "97d9e43a9d868155f45153a30b89c58e2b7c46948027080eb5a0b842ff02f24d",
