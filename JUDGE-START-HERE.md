@@ -1,76 +1,61 @@
 # Boot the Attic: make it yours, then see what runs
 
-**Private review checkpoint · runtime ea88ada. Not publicly released or submitted.** [Protected preview](https://boot-the-attic-github-preview-ols-ols4.vercel.app/room.html) · [Local setup](docs/JUDGE-EVIDENCE-APPENDIX.md#local-server).
+**Private review checkpoint · runtime 4f468cf. Not publicly released or submitted.** [Protected preview](https://boot-the-attic-github-preview-ols-ols4.vercel.app/room.html)
 
-Current baseline: commit `ea88adaafba52a50bec9a2b8f51fcbf8aae2e54c`, tree `88a5a9e4d7b139ed4236dff05068cf6d68cd0a30`, deployment `dpl_F8tZfZBpCqmDuod7NHh5LEkWL2wF` ready, 394 clean suites. Authentication covers all deployments. No public or judge access is claimed. `preview-build.json` was not checked for this commit. Details: [evidence appendix](docs/JUDGE-EVIDENCE-APPENDIX.md).
+Deployed runtime `4f468cf705acfd64d300f5379def354422aa2280`. [Open the two-machine lab (preview login required)](https://boot-the-attic-github-preview-ols-ols4.vercel.app/room.html?lesson=compare) · [Local setup](docs/JUDGE-EVIDENCE-APPENDIX.md#local-server).
 
-## Start with the manual comparison
+## Start here: the two-machine lab
 
-This route exists in the live app today. Open **Full workspace**, then **Create/Foundry**, then **World**. Pick **DOS + Game Boy**, choose your prediction, then run.
+1. Open the direct link above. It needs only the Vercel preview authentication. No other account is needed, and no public or judge access is claimed.
+2. The link opens the lab. It does not run anything by itself. The plain room has no lab button, and there is no restored room button.
+3. Choose your prediction, then run the comparison yourself.
 
-This manual path remains available. The `?lesson=compare` deep link below is a local candidate only.
+**Fallback (manual).** If the link does not open the lab, open the [room](https://boot-the-attic-github-preview-ols-ols4.vercel.app/room.html), then **Full workspace > Create > World > Try the sample**. Pick **DOS + Game Boy**, choose your prediction and run.
 
-## Proposed next cut: the two-machine lab
+### Identity of what this guide describes
 
-Not deployed. The header and baseline above stay on `ea88ada` with Vercel authentication until a deployment is recorded.
+- Runtime deployment: commit `4f468cf705acfd64d300f5379def354422aa2280`, tree `e09de96df40eb81bb8ce842800df8138c323b583`, deployment `dpl_8BnQUdhKuCsUrJJY2UdB6VFMxYHv`. Private. The exact 394 offline configured suites passed.
+- These documents are staged separately. The commit that holds this text is not the deployed runtime, so do not read either identity as the other.
+- Hosted desktop proof (separate from the local 320 runs below): a signed-in desktop Chrome stable session opened this same direct route on the stable alias. Nothing ran automatically, and an explicit **Recorded run** is described below. Signed-out access is not available.
+- Not claimed: hosted 3D or mobile acceptance, a physical phone, a new demo, public judge access or submission. `preview-build.json` was not inspected.
 
-The candidate opens the lab from the local deep link `/room.html?lesson=compare` (run the [local setup](docs/JUDGE-EVIDENCE-APPENDIX.md#local-server) first). The plain room shows no lab button, and the manual path above still works. The older `?lesson=trace` is unchanged. The link does not run anything.
+### What was measured
 
-**Historical evidence.** The Chrome observations below were recorded when the room still had a button labelled "Try the two-machine lab". That button has since been removed. They were not repeated after the removal. Afterward, independent local sandboxed Chrome with software WebGL checked the removal and the deep link:
+**Hosted desktop (signed in).** In desktop Chrome stable, signed in to Vercel, on the stable alias at the same direct route, the sample did not autorun. After an explicit **Recorded run**, DOS and Game Boy each displayed 1 signal for Right and 2 for Up. Game Boy showed row 3, column 4 for Right and row 3, column 3 for Up. DOS displayed counts only. Hosted 3D/mobile acceptance remains open. The hosted desktop check is separate from the local runs below.
 
-- Returning from Full workspace > Create to the zoomed-out desk at 390×844 and 320×640 showed a normal, roughly 1:1 centre proportion.
-- The cold desk matched at those sizes and at 844×390 and 1440×900. No lab button appeared in any of them.
-- The `?lesson=compare` deep link ran the real emulator workers to 1 signal versus 2, with source unchanged, at 320×640 (reversed order) and desktop 1440 (normal order).
+**Local (not hosted).** Local Chrome with real emulation workers, at desktop 1440 and at 320 with touch emulation (not a phone), recorded:
 
-These were not hosted or physical-phone checks.
+| Machine | Recorded move **Right** | Alternate move **Up** |
+| --- | --- | --- |
+| DOS and Game Boy | one signal remaining | two signals remaining |
+| Game Boy position | 35 (row 3, column 4) | 34 (row 3, column 3) |
 
-Observed in Chrome with software WebGL on that earlier candidate:
+DOS shows signal counts only, so no DOS position exists. The editor workspace stayed unchanged. These are emulator readings, not physical hardware.
 
-- Desktop 1440 with keyboard.
-- 390 portrait, opened by direct query.
-- 320 portrait, opened by touch tap.
-- Two actual emulation workers started. Nothing autoran, and the editor source stayed unchanged.
-- Result rows were visible and focused. No outside requests were made.
-- The result was one signal versus two.
+### A test failure and its fix (no hook execution)
 
-The 390 and 320 widths are emulated, not phones. No new hosted route, video, official score or full current exact gate is claimed.
+Kiro wrote [`requirements.md`](.kiro/specs/cross-machine-replay/requirements.md), [`design.md`](.kiro/specs/cross-machine-replay/design.md) and [`tasks.md`](.kiro/specs/cross-machine-replay/tasks.md) before any product file. The spec fixed the sample start tile at **17**. The first test run passed 33 of 39, so 6 checks failed. They had at least two causes. One was a product error: the `createWorld` default start was **33**, not the spec's 17. The sample now explicitly starts at **17** (`test_world_replay_sample`, lines 19 and 35). Another was a test-fixture issue: a fake `select` double had no default, and it was fixed in the double. The same five Node test files then passed 39/39 with no assertion weakened or skipped. This note does not assign all six failures to either cause. No hook execution is claimed, and no native Kiro hooks are configured or tested. Details are in the [spec tasks](.kiro/specs/cross-machine-replay/tasks.md).
 
-**Origin of this change.** This was a Kiro-authored, scoped product and test iteration. The first candidate hid the button in a truly narrow 3D parent and changed the standard NES and Atari sample defaults globally. The 320 Chrome run and focused failed-side and tamper tests caught both problems. The fix scoped the DOS/Game Boy behavior to the explicit route and gave it a separate layout. A first test had failed because of a flaw in the simulation, and that was fixed in the simulation. The Chrome observations above are separate, later recorded proof. No hook execution is claimed.
+Fixture tests use the real world and playtest model. View tests use a fake DOM and a deterministic fake runner, so they are not WASM/CPU tests. The Chrome runs above used real workers and are separate from live-account or physical-device evidence.
 
 ## The beginner problem
 
-A beginner changes a small game, then wonders whether the result belongs to the game or to the machine running it. On one machine a route collects a signal. On another, the same route seems to behave differently, and nothing says which difference matters.
-
-Boot the Attic lets you record one route on a small map and replay it in two actual browser emulators. In local Chrome, at desktop 1440 and 390 portrait widths, the DOS and Game Boy pair each gave **1 signal** for the recorded move (`Right`) and **2 signals** for the changed move (`Up`). Position was not measured for this pair. These are emulator readings, not a physical Game Boy, PC or phone.
-
-On the hosted baseline, signed-in Chrome verified the C64 capacitor lesson, the IBM floppy lesson and the display lessons. That was not an actual phone.
-
-These docs add no new footage and claim no hook execution. No native Kiro hooks are configured or tested. The earlier sandbox measurements, from the prior `3224ebd` checkpoint, are in the [spec tasks](.kiro/specs/cross-machine-replay/tasks.md) and are historical.
-
-## How a Kiro spec caught a wrong starting tile
-
-Kiro wrote [`requirements.md`, `design.md`](.kiro/specs/cross-machine-replay/design.md) and [`tasks.md`](.kiro/specs/cross-machine-replay/tasks.md) before any product file. The spec fixed the sample world's start tile at **17**.
-
-1. **Wrong default.** The first test run passed 33 of 39 tests. One failure showed that the initial `createWorld` default start was **33**, which violated the spec's 17. The test caught the product default, not the spec.
-2. **Correction.** The final Kiro sample explicitly begins at **17** (`test_world_replay_sample`, lines 19 and 35), not 33. No assertion was weakened, removed or skipped. A second failure came from a test double: the fake `select` had no default value. It was fixed in the double.
-3. **Tests.** The same five Node test files then passed 39/39. Fixture tests use the real world and playtest model. View tests use a fake DOM and a deterministic fake runner, so they are not WASM/CPU tests. The separate Chrome runs used real replay workers. They are not live-account or physical-device evidence. Historical Kiro receipts are unchanged.
-
-Still open: physical phone, hosted interaction beyond the lessons named above, mobile/landscape WebGL QA, live-account acceptance and a full exact gate for the next-cut candidate. The 394 suites ran clean for the `ea88ada` baseline, so the older "unrelated room test suite" item no longer applies to that baseline. [Details](.kiro/specs/cross-machine-replay/tasks.md).
+A beginner changes a small game, then wonders whether the result belongs to the game or to the machine running it. Boot the Attic records one route on a small map and replays it in two actual browser emulators, so you can compare the readings after you predict them.
 
 ## Optional: NES memory trace (local)
 
-This direct lesson is in the current local source. It was not verified in the protected preview. No public judge URL exists. Run the [local setup](docs/JUDGE-EVIDENCE-APPENDIX.md#local-server), then:
+This lesson was not interaction-tested on the hosted preview. Run the [local setup](docs/JUDGE-EVIDENCE-APPENDIX.md#local-server), then:
 
 1. Open the local `room.html?lesson=trace`.
 2. Click the lesson button yourself. Nothing starts automatically.
 3. Choose your prediction, then select **Check prediction**. Pick it before you see any result.
-4. Compare the unchanged cartridge ROM line with the NES working-memory before and after. Open **Details** for the five readings, with the first change marked in text.
+4. Compare the unchanged cartridge ROM line with the NES working memory before and after. Open **Details** for the five readings, with the first change marked in text.
 
 The check runs locally in your browser.
 
-**Game Boy video path.** To reproduce the Game Boy video, first open the modern editor from the Room menu if it is not already open, and pick **Game Boy**. Then use **Start here > Explore Game Boy source > Build & run original > Find START_X in source > 80 to 96 > rebuild > Follow this byte**. The result is the byte value actually measured in your run in the local emulator. It does not involve a physical Game Boy or board.
+**Game Boy video path.** Open the modern editor from the Room menu if it is not already open, and pick **Game Boy**. Then use **Start here > Explore Game Boy source > Build & run original > Find START_X in source > 80 to 96 > rebuild > Follow this byte**. The result is the byte value measured in your run in the local emulator, not a physical Game Boy.
 
-## Three steps
+## Three steps (NES)
 
 On a fresh page, select **Nintendo NES**, open the modern PC's workspace, and choose **Full workspace**. The flat fallback already shows the workspace. Save or export existing work before switching machines.
 
@@ -89,4 +74,10 @@ Want a new problem? **Try a repair challenge** asks for one wall changed to floo
 
 When you click **Try a new cell**, the app calls the selector written by Kiro's named builder. The [response and contribution record](docs/KIRO-CELL-TRANSFER-20261115.md) ties the generated module to that shipped action. Review rejected a separate counter proposal that could count one cell twice. Integration added current-result guards; 83 independent tests passed, including real NES checks. Kiro proposed source, not those test results.
 
-Seven lanes are not seven complete emulators. Checks concern particular programs and routes, not physical hardware or proven learning. Hosted 3D/mobile acceptance remains open. [Evidence and limits](docs/JUDGE-EVIDENCE-APPENDIX.md).
+## Still open
+
+Physical phone, hosted 3D and mobile/landscape WebGL QA, live-account acceptance and any public release. Hosted 3D/mobile acceptance remains open, although we separately verified the signed-in hosted desktop sample described above. Signed-out access is not available. Seven lanes are not seven complete emulators. Checks concern particular programs and routes, not physical hardware or proven learning. [Evidence and limits](docs/JUDGE-EVIDENCE-APPENDIX.md).
+
+## Historical (superseded)
+
+Earlier checkpoints, including runtime `ea88ada` and its observations of a since-removed "Try the two-machine lab" button, are kept in the [appendix](docs/JUDGE-EVIDENCE-APPENDIX.md#historical-evidence-superseded-checkpoints). They do not describe the current runtime.

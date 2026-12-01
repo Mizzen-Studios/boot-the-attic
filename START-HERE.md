@@ -1,10 +1,16 @@
 # Boot the Attic: start here
 
-**Private review checkpoint · runtime ea88ada. Not publicly released or submitted.** [Protected preview](https://boot-the-attic-github-preview-ols-ols4.vercel.app/room.html).
+**Private review checkpoint · runtime 4f468cf. Not publicly released or submitted.** [Protected preview](https://boot-the-attic-github-preview-ols-ols4.vercel.app/room.html)
 
-Login is required and no public or judge access is claimed. To compare machines, open the full workspace, then Create/Foundry, then World, pick DOS + Game Boy, choose a prediction and run. This is the live path.
+Deployed runtime `4f468cf705acfd64d300f5379def354422aa2280` (tree `e09de96df40eb81bb8ce842800df8138c323b583`, deployment `dpl_8BnQUdhKuCsUrJJY2UdB6VFMxYHv`, private, exact 394 offline configured suites passed). These docs are staged separately, so their commit is not the runtime.
 
-Proposed next cut, local and not deployed: the deep link `/room.html?lesson=compare` opens the two-machine lab in one step. The plain room has no lab button (an earlier candidate had one, now removed). The manual path stays available and `?lesson=trace` is unchanged. The earlier button version was seen in Chrome with software WebGL at desktop 1440 (keyboard), 390 portrait (direct query) and 320 portrait (touch tap); that was not repeated after the removal. Afterward, local sandboxed Chrome with software WebGL showed no lab button on the cold desk at 390×844, 320×640, 844×390 and 1440×900, and a normal centre proportion after returning from Full workspace > Create at 390×844 and 320×640. The deep link ran real emulator workers to 1 signal versus 2 at 320×640 and 1440. No hosted or physical-phone check was made. The 390 and 320 widths are emulated, not phones. No hosted route, video, official score or full current exact gate is claimed. See the [judge guide](JUDGE-START-HERE.md#proposed-next-cut-the-two-machine-lab).
+**First, the two-machine lab:** [open the direct authenticated link](https://boot-the-attic-github-preview-ols-ols4.vercel.app/room.html?lesson=compare). It needs only the Vercel preview login, runs nothing automatically, and the plain room has no lab button. If it does not open, use the manual fallback: [room](https://boot-the-attic-github-preview-ols-ols4.vercel.app/room.html), then Full workspace > Create > World > Try the sample, pick DOS + Game Boy, choose a prediction and run. No public or judge access is claimed.
+
+Hosted desktop proof (signed-in desktop Chrome stable, stable alias, same direct route): nothing autoran, and after an explicit Recorded run DOS and Game Boy each displayed 1 signal for Right and 2 for Up, with Game Boy at row 3, column 4 and row 3, column 3. DOS shows counts only. Signed-out access is not available.
+
+Separately, local Chrome with real workers, at desktop 1440 and 320 with touch emulation, recorded Right as one signal remaining and the alternate Up as two. Game Boy position measured 35 (row 3, column 4) versus 34 (row 3, column 3). DOS shows signal counts only. The workspace stayed unchanged. The 320 runs are local emulator readings, not hosted: no physical phone, no hosted 3D/mobile acceptance, no new demo and no submission is claimed. `preview-build.json` was not inspected. Earlier `ea88ada` observations are historical; see the [judge guide](JUDGE-START-HERE.md) and [appendix](docs/JUDGE-EVIDENCE-APPENDIX.md#historical-evidence-superseded-checkpoints).
+
+**Test failure and fix (no hook execution):** the first run of the replay spec's tests passed 33 of 39, so 6 checks failed, from more than one cause. The `createWorld` start tile defaulted to 33, not the spec's 17 (a product error), and a fake `select` fixture needed a fix. Both were fixed and 39/39 then passed with no assertion weakened. See the [requirements](.kiro/specs/cross-machine-replay/requirements.md), [design](.kiro/specs/cross-machine-replay/design.md) and [spec tasks](.kiro/specs/cross-machine-replay/tasks.md).
 
 Make a small NES quest your own, predict a memory change, check a real emulator, then keep work you can reopen.
 
@@ -18,4 +24,4 @@ On a fresh page, select **Nintendo NES** and open the modern PC's workspace. Sav
 
 The [judge guide](JUDGE-START-HERE.md) shows the drawing edit. **Start here** also offers **Remix SNEK** and **Explore Game Boy source**.
 
-[Access and evidence](docs/JUDGE-EVIDENCE-APPENDIX.md). Runtime needs no Kiro account. Seven lanes are not seven complete emulators. Hosted 3D/mobile, hardware and learning-effectiveness results are not established.
+[Access and evidence](docs/JUDGE-EVIDENCE-APPENDIX.md). Runtime needs no Kiro account. Seven lanes are not seven complete emulators. Hosted 3D/mobile acceptance remains open. Hardware and learning-effectiveness results are not established.

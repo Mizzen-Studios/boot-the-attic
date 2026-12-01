@@ -1,36 +1,67 @@
 # Judge evidence appendix
 
-Details behind the [judge guide](../JUDGE-START-HERE.md). Private review checkpoint; not publicly released or submitted.
+Details behind the [judge guide](../JUDGE-START-HERE.md).
+
+**Private review checkpoint · runtime 4f468cf. Not publicly released or submitted.** [Protected preview](https://boot-the-attic-github-preview-ols-ols4.vercel.app/room.html)
+
+Direct two-machine lab link (preview login required): [?lesson=compare](https://boot-the-attic-github-preview-ols-ols4.vercel.app/room.html?lesson=compare)
 
 ## Identity and access
 
-Current live private baseline:
+Current private runtime:
 
-- Deployed browser source: `ea88adaafba52a50bec9a2b8f51fcbf8aae2e54c`, tree `88a5a9e4d7b139ed4236dff05068cf6d68cd0a30`.
-- The GitHub repository is private.
-- The stable preview requires Vercel login (authentication covers all deployments). Neither public nor judge access is claimed. The preview requires Vercel login: https://boot-the-attic-github-preview-ols-ols4.vercel.app/room.html
-- Deployment `dpl_F8tZfZBpCqmDuod7NHh5LEkWL2wF` was reported ready. `preview-build.json` was not checked for `ea88ada`, so this appendix does not confirm deployed-file identity or hosted-file hashes.
-- 394 suites ran clean for this baseline.
-- Local Chrome ran the DOS and Game Boy replay pair at desktop 1440 and 390 portrait widths. Each emulator gave 1 signal on the recorded Right move and 2 on the changed Up move. Position was not measured for this pair. These are emulator readings, not physical hardware.
-- On the hosted baseline, signed-in Chrome verified the C64 capacitor lesson, the IBM floppy lesson and the display lessons. This was not an actual phone, and real-phone acceptance remains pending.
-- The [live manual comparison](../JUDGE-START-HERE.md#start-with-the-manual-comparison) is the entry route. The proposed `?lesson=compare` shortcut is a local candidate, described below, and is not part of this deployed baseline.
-- No public release, footage, submission or usage figures exist. The final demonstration video is deferred, not assessed here.
+- Deployed browser source: `4f468cf705acfd64d300f5379def354422aa2280`, tree `e09de96df40eb81bb8ce842800df8138c323b583`, deployment `dpl_8BnQUdhKuCsUrJJY2UdB6VFMxYHv`. Private.
+- Exact 394 offline configured suites passed for this runtime.
+- The documentation commit is staged separately from this runtime. Its SHA is not the deployed runtime identity, and the two must not be conflated.
+- The GitHub repository is private. Neither public nor judge access is claimed, and signed-out access is not available.
+- The preview requires Vercel login: https://boot-the-attic-github-preview-ols-ols4.vercel.app/room.html
+- `preview-build.json` was not inspected, so this appendix does not confirm deployed-file hashes.
+- No public release, footage, submission or usage figures exist. No new demonstration was made.
 
-## Proposed next cut: local compare candidate (not deployed)
+## Entry route
 
-Separate from the `ea88ada` baseline above. No deployment of this candidate is recorded.
+- Primary: the direct authenticated link https://boot-the-attic-github-preview-ols-ols4.vercel.app/room.html?lesson=compare . It needs only preview authentication, does not run anything automatically, and the plain room has no lab button.
+- Fallback (manual): Full workspace > Create > World > Try the sample, then DOS + Game Boy.
 
-- Entry: the local deep link `/room.html?lesson=compare` opens the lab. The plain room has no lab button; an earlier candidate's "Try the two-machine lab" button was removed. The live manual path and the older `?lesson=trace` are unchanged.
-- Browser (historical, recorded with the since-removed button and not repeated after its removal): Chrome with software WebGL at desktop 1440 with keyboard, 390 portrait by direct query and 320 portrait by touch tap. The 390 and 320 widths are emulated, not phones.
-- After the removal (independent local sandboxed Chrome, software WebGL): returning from Full workspace > Create to the zoomed-out desk gave a normal, roughly 1:1 centre proportion at 390×844 and 320×640. The cold desk matched at those sizes plus 844×390 and 1440×900, with no lab button in any. The `?lesson=compare` deep link ran real emulator workers to 1 signal versus 2, with source unchanged, at 320×640 (reversed order) and desktop 1440 (normal order). Not hosted, not a physical phone.
-- Observed (earlier button version): two actual emulation workers, no autorun, unchanged editor source, visible and focused result rows, no outside requests, and one signal versus two.
-- Not claimed: a new hosted route, video, official score, or the full current exact gate.
-- Origin: a Kiro-authored, scoped product and test iteration. The first candidate hid the button in a truly narrow 3D parent and globally changed standard NES and Atari sample defaults. The 320 Chrome run and focused failed-side and tamper tests caught both. The fix scoped DOS/Game Boy to the explicit route with a separate layout. An earlier test failure came from the simulation and was fixed there. It is distinct from the later recorded Chrome proof. No hook execution is claimed.
-- The "unrelated room test suite still open" wording applied before the 394-suite `ea88ada` baseline ran clean. It is not a statement about the new candidate, whose full gate is still pending. Historical receipts are unchanged.
+## Hosted desktop measurements (signed in)
 
-## Historical evidence (prior checkpoint 3224ebd, superseded)
+Signed-in desktop Chrome stable on the stable alias, opening the same direct route. The sample did not autorun. After an explicit **Recorded run**:
 
-Recorded before the `ea88ada` baseline. None of it describes the current deployment.
+- DOS and Game Boy each displayed 1 signal for **Right** and 2 for **Up**.
+- Game Boy displayed row 3, column 4 for Right and row 3, column 3 for Up.
+- DOS displayed counts only. No DOS position exists.
+- Not claimed: hosted 3D or mobile acceptance, physical phone, signed-out access. Hosted 3D/mobile acceptance remains open.
+
+## Local measurements (not hosted)
+
+Local Chrome with real emulation workers, at desktop 1440 and at 320 with touch emulation. The 320 runs are local only, not hosted and not a physical phone.
+
+- Recorded **Right**: one signal remaining. Alternate **Up**: two signals remaining.
+- Game Boy measured positions: 35 (row 3, column 4) for Right versus 34 (row 3, column 3) for Up.
+- DOS shows signal counts only. No DOS position was measured.
+- The workspace stayed unchanged.
+- Not claimed: physical phone, hosted 3D/mobile acceptance, new demo, public judge access, submission.
+
+## Test failure and fix (no hook execution)
+
+A Kiro spec ([requirements](../.kiro/specs/cross-machine-replay/requirements.md), [design](../.kiro/specs/cross-machine-replay/design.md)) fixed the sample start tile at 17. The first run passed 33 of 39 tests, so 6 checks failed, from more than one cause. One was a product error: the `createWorld` default start was 33. Another was a fake `select` double issue. The product default and the double were each fixed, and the five Node test files then passed 39/39 with no assertion weakened. This record does not assign all six failures to one cause. See the [spec tasks](../.kiro/specs/cross-machine-replay/tasks.md). No hook execution is claimed.
+
+## Historical evidence (superseded checkpoints)
+
+None of the following describes the current runtime.
+
+### Checkpoint ea88ada
+
+- Source `ea88adaafba52a50bec9a2b8f51fcbf8aae2e54c`, tree `88a5a9e4d7b139ed4236dff05068cf6d68cd0a30`, deployment `dpl_F8tZfZBpCqmDuod7NHh5LEkWL2wF` reported ready, 394 clean suites. `preview-build.json` was not checked for it.
+- Local Chrome ran the DOS and Game Boy pair at desktop 1440 and 390 portrait. Each gave 1 signal on the recorded Right move and 2 on the changed Up move, with position not measured then. Those readings preceded the position measurements above.
+- On that hosted baseline, signed-in Chrome verified the C64 capacitor lesson, the IBM floppy lesson and the display lessons. This was not an actual phone.
+- At that time `?lesson=compare` was described as a local candidate. That description is superseded.
+- Earlier candidate Chrome runs (software WebGL, desktop 1440 keyboard, 390 direct query, 320 touch tap) used a room button labelled "Try the two-machine lab". The button was later removed. Afterward, local sandboxed Chrome checked the removal (no lab button on the cold desk at 390×844, 320×640, 844×390 and 1440×900; normal centre proportion after returning from Full workspace > Create at 390×844 and 320×640) and ran the deep link to 1 versus 2 signals. All were local, not hosted or physical.
+- Origin of that iteration: a Kiro-authored, scoped product and test iteration. The first candidate hid the button in a narrow 3D parent and globally changed NES and Atari sample defaults. A 320 Chrome run and focused failed-side and tamper tests caught both. The fix scoped DOS/Game Boy to the explicit route. The "unrelated room test suite still open" wording predates the clean 394-suite runs.
+
+### Checkpoint 3224ebd
+
+Recorded before `ea88ada`.
 
 - Prior deployed browser source: `3224ebde3806dfc9511d8704be2319c21e502294`, tree `0e3aeffa3d8456c07c7c67c6afb7adfe2bffc442`, at the prior private preview https://second-life-private-preview-i2eha2ert-ols-ols4.vercel.app/room.html (login required).
 - For that prior deployment Vercel reported READY, and its deployed `preview-build.json` identified the exact source revision, tree and preview environment. This confirmed that deployment's identity only, not full deployed-file hash or hosted interaction acceptance.
@@ -41,6 +72,8 @@ Recorded before the `ea88ada` baseline. None of it describes the current deploym
 - No public release or submission was performed for these older checkpoints either.
 
 ## Local server
+
+Optional. The current route above is hosted; local setup is for the NES trace and offline reproduction.
 
 1. From the repository root run `python3 vintage-workbench-ui/serve.py --port 8779`.
 2. Open http://127.0.0.1:8779/room.html on the same computer.
