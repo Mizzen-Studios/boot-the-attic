@@ -8,15 +8,23 @@ Current baseline: commit `ea88adaafba52a50bec9a2b8f51fcbf8aae2e54c`, tree `88a5a
 
 This route exists in the live app today. Open **Full workspace**, then **Create/Foundry**, then **World**. Pick **DOS + Game Boy**, choose your prediction, then run.
 
-This manual path remains available. The one-click shortcut below is a local candidate only.
+This manual path remains available. The `?lesson=compare` deep link below is a local candidate only.
 
 ## Proposed next cut: the two-machine lab
 
 Not deployed. The header and baseline above stay on `ea88ada` with Vercel authentication until a deployment is recorded.
 
-The candidate leads with one click: **Try the two-machine lab**. Locally it opens `/room.html?lesson=compare` (run the [local setup](docs/JUDGE-EVIDENCE-APPENDIX.md#local-server) first). The manual path above still works, and the older `?lesson=trace` is unchanged.
+The candidate opens the lab from the local deep link `/room.html?lesson=compare` (run the [local setup](docs/JUDGE-EVIDENCE-APPENDIX.md#local-server) first). The plain room shows no lab button, and the manual path above still works. The older `?lesson=trace` is unchanged. The link does not run anything.
 
-Observed in Chrome with software WebGL on this candidate:
+**Historical evidence.** The Chrome observations below were recorded when the room still had a button labelled "Try the two-machine lab". That button has since been removed. They were not repeated after the removal. Afterward, independent local sandboxed Chrome with software WebGL checked the removal and the deep link:
+
+- Returning from Full workspace > Create to the zoomed-out desk at 390×844 and 320×640 showed a normal, roughly 1:1 centre proportion.
+- The cold desk matched at those sizes and at 844×390 and 1440×900. No lab button appeared in any of them.
+- The `?lesson=compare` deep link ran the real emulator workers to 1 signal versus 2, with source unchanged, at 320×640 (reversed order) and desktop 1440 (normal order).
+
+These were not hosted or physical-phone checks.
+
+Observed in Chrome with software WebGL on that earlier candidate:
 
 - Desktop 1440 with keyboard.
 - 390 portrait, opened by direct query.

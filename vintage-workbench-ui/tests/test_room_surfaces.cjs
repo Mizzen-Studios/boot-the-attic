@@ -39,7 +39,7 @@ function setup(hasScene=true,{fullWindowButton=true,roomControls=false,learningE
  if(learningEntry){add('roomStartLearning',document.body,'','button');const toggle=add('learningToggle',laptop,'','button'),panel=add('learningPanel',laptop,'','section'),title=add('learningTitle',panel,'','h2');panel.hidden=true;toggle.addEventListener('click',()=>{panel.hidden=!panel.hidden;title.focus();});}
  let labParts=null;
  if(lab){
-  add('twoMachineLab',document.body,'','button');const status=add('twoMachineLabStatus',document.body,'','p');status.hidden=true;
+  if(!learningEntry)add('roomStartLearning',document.body,'','button');const status=add('twoMachineLabStatus',document.body,'','p');status.hidden=true;
   const toggle=add('foundryToggle',laptop,'','button'),panel=add('foundryPanel',laptop,'','section');panel.hidden=true;
   const mode=add('worldMode',laptop,'','select');mode.value='sprite';
   const details=add('',laptop,'world-route-comparison','details');details.hidden=true;details.open=false;
@@ -218,27 +218,32 @@ for(const [x,y] of [[400,250],[160,100],[720,400]]){
 // Two-machine lab: opens the existing immutable World sample, never runs it, never touches source.
 const runLabTimers=env=>{for(let guard=0;env.timers.size&&guard<200;guard++){const [id,timer]=env.timers.entries().next().value;env.timers.delete(id);timer.fn();}};
 const baseTimers=setup(true,{lab:true}).timers.size;
+const openLab=env=>{const last=[...env.timers.entries()].at(-1);env.timers.delete(last[0]);last[1].fn();};
+const compare={lab:true,search:'?lesson=compare'};
 e=setup(true,{lab:true});
-check(e.$('twoMachineLab')&&e.timers.size===baseTimers,'Lab CTA is a native button and nothing extra is scheduled without ?lesson=compare');
-e.$('twoMachineLab').click();
+check(!e.$('twoMachineLab')&&e.timers.size===baseTimers,'The room has no lab button and nothing is scheduled without ?lesson=compare');
+e=setup(true,compare);
+check(e.timers.size===baseTimers+1&&e.$('twoMachineLabStatus')&&e.$('roomStartLearning'),'?lesson=compare schedules exactly one deferred open, with a status node and a return target present');
+openLab(e);
 {
  const p=e.labParts;
- check(e.api.fullWindow&&p.counts.toggle===1&&!p.panel.hidden,'CTA opens the Create panel in the full workspace');
- check(p.mode.value==='world'&&!p.details.hidden&&p.details.open,'CTA selects World and reveals the sample');
+ check(e.api.fullWindow&&p.counts.toggle===1&&!p.panel.hidden,'Deep link opens the Create panel in the full workspace');
+ check(p.mode.value==='world'&&!p.details.hidden&&p.details.open,'Deep link selects World and reveals the sample');
  check(p.first.value==='dos'&&p.second.value==='gameboy'&&p.guess.value==='none','Sample shows explicit DOS and Game Boy defaults and no prediction');
- check(p.counts.run===0&&e.editor.value==='kept source','CTA never runs the sample or changes source');
+ check(p.counts.run===0&&e.editor.value==='kept source','Deep link never runs the sample or changes source');
  check(e.document.activeElement===p.first,'Keyboard focus lands on the first sample control, not on Run');
  const ready='Choose a prediction, then run the sample. Your workspace stays unchanged.';
  check(p.status.textContent===ready&&e.$('status').textContent===ready&&!p.status.hidden,'Status is the brief invariant readiness line');
  check(!/Nothing has run|DOS|Game Boy|has run/.test(p.status.textContent+e.$('status').textContent),'Readiness status makes no nothing-ran claim and no provisional pair claim');
  p.first.value='nes';p.second.value='c64';
  check(!/DOS|Game Boy|Nothing has run/.test(p.status.textContent),'Readiness status stays true after the user changes the pair');
- e.$('twoMachineLab').click();check(p.counts.toggle===1,'Second activation does not toggle the panel closed');
+ e.api.back();
+ check(e.document.activeElement===e.$('roomStartLearning')&&e.document.activeElement.isConnected,'Leaving the workspace returns focus to the still-present Learn button, not a removed lab button');
 }
 // A visible result and the user's own sample choices are kept.
-e=setup(true,{lab:true});{
- const p=e.labParts;p.first.value='nes';p.second.value='c64';p.result.hidden=false;e.$('twoMachineLab').click();
- check(p.first.value==='nes'&&p.second.value==='c64'&&p.counts.input===0,'CTA does not reset a visible sample result or selection');
+e=setup(true,compare);{
+ const p=e.labParts;p.first.value='nes';p.second.value='c64';p.result.hidden=false;openLab(e);
+ check(p.first.value==='nes'&&p.second.value==='c64'&&p.counts.input===0,'Deep link does not reset a visible sample result or selection');
  check(!/DOS|Game Boy|Nothing has run/.test(p.status.textContent)&&/kept/.test(p.status.textContent),'Status does not claim DOS/Game Boy or that nothing ran when a result is kept');
 }
 // Already-opened sample with the user's own targets but no result yet, and an ongoing run.
@@ -247,8 +252,8 @@ for(const [name,prepare] of [
  ['World mode already chosen',p=>{p.mode.value='world';}],
  ['ongoing run',p=>{const extra=e.document.createElement('button');extra.textContent='Cancel';p.sample.append(extra);}],
 ]){
- e=setup(true,{lab:true});const p=e.labParts;p.first.value='nes';p.second.value='c64';prepare(p);e.$('twoMachineLab').click();
- check(p.first.value==='nes'&&p.second.value==='c64'&&p.counts.input===0&&p.counts.run===0,'CTA keeps the user\'s own targets for an '+name);
+ e=setup(true,compare);const p=e.labParts;p.first.value='nes';p.second.value='c64';prepare(p);openLab(e);
+ check(p.first.value==='nes'&&p.second.value==='c64'&&p.counts.input===0&&p.counts.run===0,'Deep link keeps the user\'s own targets for an '+name);
  check(!/DOS|Game Boy|Nothing has run/.test(p.status.textContent)&&!p.status.hidden,'Status makes no DOS/Game Boy or nothing-ran claim for an '+name);
 }
 // Ordinary Foundry use never receives the lab defaults, with or without World mode.
@@ -266,7 +271,7 @@ for(const [name,leave] of [
  ['Escape',env=>env.editor.fire('keydown',{code:'Escape'})],
  ['machine focus',env=>env.api.focus('machine')],
 ]){
- e=setup(true,{lab:true});const p=e.labParts,late=p.sample;p.details.removeChild(late);e.$('twoMachineLab').click();
+ e=setup(true,{...compare,lab:true});const p=e.labParts,late=p.sample;p.details.removeChild(late);openLab(e);
  check(e.timers.size===baseTimers+1&&/Opening/.test(p.status.textContent),'Lab polls while the World view is missing ('+name+')');
  leave(e);const after=e.document.activeElement;
  check(!e.api.fullWindow&&e.timers.size===baseTimers,'Leaving by '+name+' clears the pending lab timer');
@@ -275,32 +280,32 @@ for(const [name,leave] of [
  check(p.mode.value==='sprite'&&p.first.value==='c64'&&p.second.value==='nes'&&p.counts.toggle===1&&p.counts.run===0&&e.document.activeElement===after&&p.status.textContent==='','Leaving by '+name+' prevents later mode, selector, focus or status changes');
 }
 // Leaving just before the timeout also suppresses the not-ready message.
-e=setup(true,{lab:true});{
- const p=e.labParts;p.details.removeChild(p.sample);e.$('twoMachineLab').click();
+e=setup(true,compare);{
+ const p=e.labParts;p.details.removeChild(p.sample);openLab(e);
  for(let i=0;i<10;i++){const [id,t]=e.timers.entries().next().value;e.timers.delete(id);t.fn();}
  e.api.setFullWindow(false);runLabTimers(e);
  check(!/not ready/.test(p.status.textContent)&&e.timers.size===baseTimers,'Exit before timeout cannot announce that the lab is not ready');
 }
-// A restarted visit after cancel still works from scratch.
-e=setup(true,{lab:true});{
- const p=e.labParts,late=p.sample;p.details.removeChild(late);e.$('twoMachineLab').click();e.api.setFullWindow(false);p.details.append(late);e.$('twoMachineLab').click();
- check(p.mode.value==='world'&&p.first.value==='dos'&&p.second.value==='gameboy'&&/Choose a prediction, then run the sample/.test(p.status.textContent)&&!/Nothing has run/.test(p.status.textContent),'A new explicit visit after cancelling applies the lab defaults');
+// The deep link fires once per load: after cancelling, nothing restarts the lab.
+e=setup(true,compare);{
+ const p=e.labParts,late=p.sample;p.details.removeChild(late);openLab(e);e.api.setFullWindow(false);p.details.append(late);runLabTimers(e);
+ check(p.mode.value==='sprite'&&p.first.value==='c64'&&p.second.value==='nes'&&e.timers.size===baseTimers,'A cancelled deep-link visit is not restarted by anything else');
 }
-// The World view may load late. The CTA waits briefly, then reports honestly.
-e=setup(true,{lab:true});{
- const p=e.labParts,late=p.sample;p.details.removeChild(late);e.$('twoMachineLab').click();
- check(e.timers.size===baseTimers+1&&p.mode.value==='sprite'&&/Opening/.test(p.status.textContent),'CTA waits for the lazily built World view without changing mode early');
+// The World view may load late. The deep link waits briefly, then reports honestly.
+e=setup(true,compare);{
+ const p=e.labParts,late=p.sample;p.details.removeChild(late);openLab(e);
+ check(e.timers.size===baseTimers+1&&p.mode.value==='sprite'&&/Opening/.test(p.status.textContent),'Deep link waits for the lazily built World view without changing mode early');
  p.details.append(late);runLabTimers(e);
  check(p.mode.value==='world'&&p.first.value==='dos'&&p.second.value==='gameboy'&&p.counts.run===0,'Late World view gets the same defaults and is still not run');
 }
 // A later actual build or emulator status is never overwritten by the readiness line.
-e=setup(true,{lab:true});{
- const p=e.labParts,late=p.sample;p.details.removeChild(late);e.$('twoMachineLab').click();
+e=setup(true,compare);{
+ const p=e.labParts,late=p.sample;p.details.removeChild(late);openLab(e);
  e.$('status').textContent='Build failed: invalid instruction';p.details.append(late);runLabTimers(e);
  check(e.$('status').textContent==='Build failed: invalid instruction'&&/Choose a prediction/.test(p.status.textContent),'Readiness line does not override a newer actual IDE status');
 }
-e=setup(true,{lab:true});{
- const p=e.labParts;p.details.removeChild(p.sample);e.$('twoMachineLab').click();runLabTimers(e);
+e=setup(true,compare);{
+ const p=e.labParts;p.details.removeChild(p.sample);openLab(e);runLabTimers(e);
  check(/not ready yet/.test(p.status.textContent)&&p.counts.run===0,'Unavailable lab stops waiting and reports where to find the sample');
 }
 e=setup(true,{lab:true,search:'?lesson=compare'});
@@ -311,15 +316,24 @@ e=setup(true,{lab:true,search:'?lesson=trace'});
 check(e.timers.size===baseTimers&&e.labParts.counts.toggle===0,'?lesson=trace does not open the two-machine lab');
 runLabTimers(e);
 check(e.labParts.mode.value==='sprite'&&e.labParts.counts.toggle===0&&!e.api.fullWindow&&e.editor.value==='kept source','?lesson=trace stays negative after timers run and preserves source');
-e=setup(false,{lab:true});e.$('twoMachineLab').click();
-check(e.labParts.mode.value==='world'&&e.api.fullWindow,'Flat WebGL fallback opens the same lab');
+e=setup(false,compare);runLabTimers(e);
+check(e.labParts.mode.value==='world'&&e.api.fullWindow&&e.labParts.counts.run===0,'Flat WebGL fallback opens the same lab through the deep link');
 {
- const html=fs.readFileSync(path.join(__dirname,'../src/room.html'),'utf8'),css=fs.readFileSync(path.join(__dirname,'../src/room.css'),'utf8');
- check(/<button id="twoMachineLab"[^>]*type="button"[^>]*aria-controls="foundryPanel"[^>]*>Try the two-machine lab/.test(html),'Room markup has the labelled lab CTA');
- check(/id="twoMachineLabStatus"[^>]*role="status"/.test(html)&&/id="signalLessonCta"/.test(html),'Lab status is a live region and the trace CTA remains');
- check(/\.room>\.two-machine-lab-cta\{[^}]*min-height:44px/.test(css)&&/@media\(max-width:360px\)\{\.room>\.two-machine-lab-cta\{[^}]*max-width:calc\(100% - 24px\)/.test(css)&&!/\.room-heading \.two-machine-lab-cta/.test(css),'CTA is a direct .room child, keeps a 44px target and has a narrow-width layout rule');
+ const html=fs.readFileSync(path.join(__dirname,'../src/room.html'),'utf8'),css=fs.readFileSync(path.join(__dirname,'../src/room.css'),'utf8'),immersive=fs.readFileSync(path.join(__dirname,'../src/room-immersive.css'),'utf8');
+ check(!/id="twoMachineLab"/.test(html)&&!/Try the two-machine lab/.test(html)&&!/twoMachineLabNote/.test(html)&&!/two-machine-lab-cta/.test(html),'Plain room markup has no two-machine lab button, label or note');
+ check(!/two-machine-lab-cta/.test(css+immersive),'No stale lab CTA styles remain in any layout, including the flat fallback');
+ check(/id="twoMachineLabStatus"[^>]*role="status"/.test(html)&&/id="signalLessonCta"/.test(html)&&/id="roomStartLearning"/.test(html),'Status, trace CTA and the Learn return target remain');
+ check(/\.two-machine-lab-sr\{position:absolute;width:1px;height:1px;[^}]*clip:rect\(0 0 0 0\)/.test(css),'Lab status stays visually hidden');
+ check(/\.scene-surface\.is-projected\{min-width:0!important;min-height:0!important;max-width:none!important;max-height:none!important/.test(immersive),'Projected planes cannot be shrunk or stretched by stylesheet min/max limits');
  const view=fs.readFileSync(path.join(__dirname,'../src/world-replay-view.mjs'),'utf8');
  check(/\[sampleA\.value,sampleB\.value\]=DEFAULT_PAIR_TARGETS/.test(view)&&!/\['dos','gameboy'\]/.test(view),'Replay sample keeps the established DEFAULT_PAIR_TARGETS; DOS/Game Boy defaults belong to the explicit lab visit only');
+}
+// Geometry: the homography always maps the exact inline size, never a differently shaped rendered box.
+for(const [w,h] of [[320,640],[390,844]]){
+ e=setup();e.room.clientWidth=w;e.room.clientHeight=h;
+ Object.defineProperty(e.laptop,'offsetWidth',{get:()=>w,configurable:true});Object.defineProperty(e.laptop,'offsetHeight',{get:()=>Math.round(w/1.64),configurable:true});
+ e.api.layout({laptop:quad,machine:quad});
+ check(e.laptop.style.width==='1100px'&&e.laptop.style.transform===e.transform(quad,1100,parseFloat(e.laptop.style.height)),'Portrait desk maps the full 1100px plane even if a narrower box were rendered at '+w+'×'+h);
 }
 
 console.log(`Interactive screens: ${assertions} DOM and projection assertions passed. No browser/GPU claim.`);

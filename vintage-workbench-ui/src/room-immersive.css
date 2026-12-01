@@ -402,14 +402,19 @@ body.teardown-active.scene-ready .scene-surface{visibility:hidden!important;poin
 #teardownPhoto:not([hidden]){display:block;max-width:100%;max-height:min(38dvh,280px);object-fit:contain;margin:7px auto}
 body.flat-room .teardown-panel:not([hidden]){max-height:85dvh}
 
-/* The two-machine lab CTA is a direct child of .room so the narrow scene rules
-   that hide .room-heading cannot hide it. Desktop and portrait scene: top-left
-   under the wordmark. Portrait without a working scene (loading or flat) puts
-   the Room/Learn tool row at top 62px, so the CTA and fallback sit below it. */
+/* Portrait without a working scene (loading or flat) puts the Room/Learn tool
+   row at top 62px, so the WebGL fallback notice sits below it. */
 @media(max-width:760px),(max-height:520px){
- .immersive-room:not(.scene-ready) .room>.two-machine-lab-cta,.immersive-room.flat-room .room>.two-machine-lab-cta{top:max(112px,calc(env(safe-area-inset-top,0px) + 106px))}
  .immersive-room.flat-room .fallback{top:max(160px,calc(env(safe-area-inset-top,0px) + 154px))}
 }
+
+/* A projected plane is laid out at exactly the inline width/height that
+   room-surfaces.js maps onto the glass quad. Stylesheet min/max limits (for
+   example a phone max-width on the workbench) must not shrink the rendered box,
+   or the narrower box would be stretched across the quad: text and sprite
+   cells flatten horizontally. Only projected 3D planes; readable, flat and
+   full-window layouts keep their own CSS sizing. */
+body.immersive-room.scene-ready:not(.readable-screens):not(.flat-room):not(.ide-full-window) .scene-surface.is-projected{min-width:0!important;min-height:0!important;max-width:none!important;max-height:none!important;box-sizing:border-box}
 
 /* Read-only hover/tap tooltip. Never captures the pointer or takes focus. */
 #teardownTooltip{position:fixed;left:0;top:0;z-index:14;box-sizing:border-box;width:max-content;max-width:min(260px,calc(100vw - 16px));padding:7px 10px;border:1px solid #91896b;border-radius:9px;background:#15231ff7;color:#f3efdf;box-shadow:0 6px 20px #0008;font:12px/1.35 system-ui,sans-serif;pointer-events:none;user-select:none;-webkit-user-select:none;transition:none}

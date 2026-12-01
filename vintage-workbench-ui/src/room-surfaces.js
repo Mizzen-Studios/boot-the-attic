@@ -510,8 +510,9 @@ export function createRoomSurfaces({scene,releaseKeyboard,isKeyboardCaptured,onM
   });
 
   // Two-machine lab: reveal the existing immutable Foundry -> World DOS / Game Boy sample.
+  // Reached only by ?lesson=compare. The room has no button for it; Create > World stays the manual path.
   // It only opens panels and sets sample selectors. It never presses Run, and never reads or writes source or project data.
-  const labButton=$('twoMachineLab'),labStatus=$('twoMachineLabStatus');
+  const labStatus=$('twoMachineLabStatus');
   let labLine='';
   const labSay=(text,{replaceOnly=false}={})=>{
     if(labStatus){labStatus.textContent=text;labStatus.hidden=!text;}
@@ -521,11 +522,11 @@ export function createRoomSurfaces({scene,releaseKeyboard,isKeyboardCaptured,onM
   };
   const emit=(node,type)=>{if(typeof node.dispatchEvent==='function'&&typeof Event==='function')node.dispatchEvent(new Event(type,{bubbles:true}));};
   function openTwoMachineLab(){
-    if(!labButton)return;
     cancelLab();
     const token=++labToken;
     labPending=true;
-    setFullWindow(true);returnFocus=labButton;
+    // A real, still-present control: the room's Learn button, else the Room menu opener.
+    setFullWindow(true);returnFocus=$('roomStartLearning')||$('roomControlsOpen')||$('editorOpen');
     labSay('Opening the two-machine lab.');
     let toggled=false,tries=0,keep=null;
     const wait=()=>{labTimer=setTimeout(step,100);};
@@ -567,7 +568,6 @@ export function createRoomSurfaces({scene,releaseKeyboard,isKeyboardCaptured,onM
     };
     step();
   }
-  labButton?.addEventListener('click',openTwoMachineLab);
   try{if(new URLSearchParams(window.location?.search||'').get('lesson')==='compare')setTimeout(openTwoMachineLab,0);}catch{}
 
   // Escape handling: room.js captures keyboard Escape first (releases capture).
@@ -603,16 +603,11 @@ export function createRoomSurfaces({scene,releaseKeyboard,isKeyboardCaptured,onM
       surface.classList.toggle('compact-screen',name==='laptop'&&width<720);
       if(surface.style.width!==size.width+'px')surface.style.width=size.width+'px';
       if(surface.style.height!==size.height+'px')surface.style.height=size.height+'px';
-      // The homography maps the element's border box onto the quad. If any
-      // stylesheet makes the rendered box differ from the inline size (e.g. a
-      // compact pane collapsing to its content), the IDE would fill only part
-      // of the quad. Map the box that is actually rendered instead.
-      let mapped=size;
-      if(name==='laptop'){
-        const width=surface.offsetWidth,height=surface.offsetHeight;
-        if(width>0&&height>0&&(Math.abs(width-size.width)>1||Math.abs(height-size.height)>1))mapped={width,height};
-      }
-      const transform=screenTransform(next?.[name],mapped.width,mapped.height);
+      // The homography maps the element's border box onto the quad, so that box
+      // must be exactly the inline size. Stylesheet min/max limits are overridden
+      // for projected planes in room-immersive.css. Never remap to a different
+      // rendered box here: that would stretch narrower content across the glass.
+      const transform=screenTransform(next?.[name],size.width,size.height);
       surface.style.transform=transform||'scale(0)';surface.classList.add('is-projected');
       surface.classList.toggle('projection-missing',!transform);
     }

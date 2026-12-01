@@ -20,9 +20,10 @@ Current live private baseline:
 
 Separate from the `ea88ada` baseline above. No deployment of this candidate is recorded.
 
-- Entry: **Try the two-machine lab** opens the local `/room.html?lesson=compare`. The live manual path and the older `?lesson=trace` are unchanged.
-- Browser: Chrome with software WebGL at desktop 1440 with keyboard, 390 portrait by direct query and 320 portrait by touch tap. The 390 and 320 widths are emulated, not phones.
-- Observed: two actual emulation workers, no autorun, unchanged editor source, visible and focused result rows, no outside requests, and one signal versus two.
+- Entry: the local deep link `/room.html?lesson=compare` opens the lab. The plain room has no lab button; an earlier candidate's "Try the two-machine lab" button was removed. The live manual path and the older `?lesson=trace` are unchanged.
+- Browser (historical, recorded with the since-removed button and not repeated after its removal): Chrome with software WebGL at desktop 1440 with keyboard, 390 portrait by direct query and 320 portrait by touch tap. The 390 and 320 widths are emulated, not phones.
+- After the removal (independent local sandboxed Chrome, software WebGL): returning from Full workspace > Create to the zoomed-out desk gave a normal, roughly 1:1 centre proportion at 390×844 and 320×640. The cold desk matched at those sizes plus 844×390 and 1440×900, with no lab button in any. The `?lesson=compare` deep link ran real emulator workers to 1 signal versus 2, with source unchanged, at 320×640 (reversed order) and desktop 1440 (normal order). Not hosted, not a physical phone.
+- Observed (earlier button version): two actual emulation workers, no autorun, unchanged editor source, visible and focused result rows, no outside requests, and one signal versus two.
 - Not claimed: a new hosted route, video, official score, or the full current exact gate.
 - Origin: a Kiro-authored, scoped product and test iteration. The first candidate hid the button in a truly narrow 3D parent and globally changed standard NES and Atari sample defaults. The 320 Chrome run and focused failed-side and tamper tests caught both. The fix scoped DOS/Game Boy to the explicit route with a separate layout. An earlier test failure came from the simulation and was fixed there. It is distinct from the later recorded Chrome proof. No hook execution is claimed.
 - The "unrelated room test suite still open" wording applied before the 394-suite `ea88ada` baseline ran clean. It is not a statement about the new candidate, whose full gate is still pending. Historical receipts are unchanged.

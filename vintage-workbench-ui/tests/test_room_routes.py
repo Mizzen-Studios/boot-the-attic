@@ -113,7 +113,11 @@ class RoomRouteTests(unittest.TestCase):
     def test_two_machine_lab_entry_is_static_and_never_runs(self):
         src=Path(__file__).resolve().parents[1]/'src'
         html=(src/'room.html').read_text(encoding='utf-8');surfaces=(src/'room-surfaces.js').read_text(encoding='utf-8')
-        self.assertEqual(html.count('id="twoMachineLab"'),1)
+        self.assertEqual(html.count('id="twoMachineLab"'),0)
+        self.assertNotIn('Try the two-machine lab',html);self.assertNotIn('two-machine-lab-cta',html)
+        for sheet in ('room.css','room-immersive.css'):self.assertNotIn('two-machine-lab-cta',(src/sheet).read_text(encoding='utf-8'),sheet)
+        self.assertEqual(html.count('id="twoMachineLabStatus"'),1);self.assertIn('id="roomStartLearning"',html)
+        self.assertNotIn("$('twoMachineLab')",surfaces)
         self.assertIn('id="signalLessonCta"',html)
         self.assertIn("get('lesson')==='compare'",surfaces)
         self.assertIn("get('lesson')==='trace'",(src/'signal-lesson.mjs').read_text(encoding='utf-8'))
