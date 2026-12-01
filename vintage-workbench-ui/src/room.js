@@ -1174,13 +1174,13 @@ const lessonBesideCode=()=>{
   if($('workbenchScreen')?.classList.contains('ide-compact'))return false;
   return document.body.classList.contains('ide-full-window')||!!window.matchMedia?.('(min-width: 1100px)')?.matches;
 };
-function revealLessonFile(lesson,file){
+function revealLessonFile(lesson,file,exactRange=null){
   const beside=lessonBesideCode();
   if(beside)workspaceWorkbench?.openFile(file.id,{focus:false});
   else{workspaceWorkbench?.openFile(file.id);modernWorkbench?.openSource();}
   const text=file.source,token=[lesson.from,lesson.to].find(value=>typeof value==='string'&&value&&text.includes(value));
   const start=token?text.indexOf(token):-1;
-  const range=lesson.id==='ghost-position'?startXToken(text):start>=0?{start,end:start+token.length}:null;
+  const range=exactRange||(lesson.id==='ghost-position'?startXToken(text):start>=0?{start,end:start+token.length}:null);
   if(range)modernWorkbench?.revealSelection(range.start,range.end,...(beside?[{focus:false}]:[]));
   if(beside)$('source')?.focus();
 }
@@ -1218,10 +1218,95 @@ function focusLessonFile(lesson){
   revealLessonFile(lesson,file);
   return true;
 }
+// Exact, whitespace-tolerant matches of one lesson token. Word-character edges may not touch more word
+// characters, so "EQU 80" never matches inside "EQU 800". At most three are returned.
+function lessonTokenRanges(text,token){
+  if(typeof text!=='string'||typeof token!=='string'||!token.trim())return [];
+  const trimmed=token.trim(),parts=trimmed.split(/\s+/).map(part=>part.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'));
+  const word=/[A-Za-z0-9_$]/;
+  const pattern=(word.test(trimmed[0])?'(?<![A-Za-z0-9_$])':'')+parts.join('\\s+')+(word.test(trimmed.at(-1))?'(?![A-Za-z0-9_$])':'');
+  const found=[],expression=new RegExp(pattern,'g');
+  for(let match;found.length<3&&(match=expression.exec(text));){
+    found.push({start:match.index,end:match.index+match[0].length});
+    if(match[0].length===0)expression.lastIndex++;
+  }
+  return found;
+}
+// The single current location of this lesson's edit in its linked file: the original line or the lesson's
+// own edit. Missing or repeated matches select nothing; no other file or line is ever used instead.
+function lessonLineRange(lesson,text){
+  if(lesson?.id==='ghost-position'){
+    const range=startXToken(text);
+    return range&&Number.isInteger(range.start)&&Number.isInteger(range.end)&&range.start>=0&&range.end>range.start&&range.end<=text.length?range:null;
+  }
+  const all=[...lessonTokenRanges(text,lesson?.from),...lessonTokenRanges(text,lesson?.to)];
+  const unique=all.filter((range,index)=>all.findIndex(other=>other.start===range.start&&other.end===range.end)===index);
+  return unique.length===1?unique[0]:null;
+}
+// Jump to the lesson's line in its own linked file only. Returns true only when one exact range was selected.
+function focusLessonLine(lesson){
+  if(!lesson||typeof lesson.id!=='string')return false;
+  const {file}=linkedLessonFile(lesson);
+  if(!file)return false;
+  const range=lessonLineRange(lesson,file.source);
+  if(!range)return false;
+  revealLessonFile(lesson,file,range);
+  return true;
+}
+// Concise real failure from this lesson file's own run. Valid only while that file is byte-identical.
+const lessonRunDiagnostics=new Map();
+const diagnosticText=value=>String(value||'').replace(/\s+/g,' ').trim().slice(0,240);
 async function runLessonFile(lesson,{isCurrent=()=>true}={}){
   const {file}=linkedLessonFile(lesson);
   if(!file)return {status:'cancelled',message:'The lesson file is missing. Open it again first.'};
-  return playFoundryBuild({machineId:controller.current,fileId:file.id,kind:'sprite',learning:{lessonId:lesson.id}},{isCurrent});
+  const key=lessonFileKey(lesson),source=file.source,fileId=file.id;
+  lessonRunDiagnostics.delete(key);
+  try{
+    return await playFoundryBuild({machineId:controller.current,fileId,kind:'sprite',learning:{lessonId:lesson.id}},{isCurrent});
+  }catch(error){
+    const text=diagnosticText(error?.message);
+    if(error?.name!=='AbortError'&&text){
+      lessonRunDiagnostics.set(key,Object.freeze({lessonId:lesson.id,fileId,source,text}));
+      learningWorkbench?.refresh();
+    }
+    throw error;
+  }
+}
+// Restore only the linked exercise file to the canonical machine sample. Needs explicit confirmation when
+// the file differs. Revalidates identity and current bytes after every await. Never builds or runs.
+async function resetLessonFile(lesson,{isCurrent=()=>true}={}){
+  if(!lessonFileSupported(lesson)||lessonFilePending||foundryPlayPending||starting||stopping||diskBusy||diskGuard||controller.saving||controller.pendingSwitch)return false;
+  const first=linkedLessonFile(lesson);
+  if(!first.file||first.ambiguous)return false;
+  const id=controller.current,slot=projectSlot(controller.project),key=lessonFileKey(lesson),epoch=runtimeEpoch,fileId=first.file.id,before=first.file.source;
+  const same=()=>{
+    if(!isCurrent()||controller.current!==id||projectSlot(controller.project)!==slot||runtimeEpoch!==epoch||lessonFileKey(lesson)!==key)return null;
+    if(starting||stopping||diskBusy||diskGuard||controller.saving||controller.pendingSwitch||foundryPlayPending)return null;
+    const live=linkedLessonFile(lesson);
+    return live.file&&!live.ambiguous&&live.file.id===fileId?live.file:null;
+  };
+  lessonFilePending=true;
+  let canonical;
+  try{canonical=await localAsset(MACHINES[id].sample);}
+  catch(error){message('The lesson sample could not be read, so nothing was reset: '+(error?.message||error));return false;}
+  finally{lessonFilePending=false;}
+  if(typeof canonical!=='string'||!canonical||canonical.length>MAX_PROJECT_BYTES){message('The lesson sample could not be verified, so nothing was reset.');return false;}
+  // The fetched sample must still contain the lesson's starting line exactly once and not its edited form.
+  const starts=lessonTokenRanges(canonical,lesson.from).length,edits=lessonTokenRanges(canonical,lesson.to).length;
+  if(lesson.id==='ghost-position'?!startXToken(canonical):starts!==1||edits!==0){message('The fetched sample does not match this lesson, so nothing was reset.');return false;}
+  let file=same();
+  if(!file||file.source!==before)return false;
+  if(file.source===canonical){message(`${file.path} already matches the ${MACHINES[id].name} lesson sample.`);return true;}
+  const unsaved=controller.dirty;
+  const approved=await Promise.resolve(window.confirm(`Replace all of ${file.path} with the original ${MACHINES[id].name} lesson sample? Your edits in this file are lost${unsaved?' (the project has unsaved changes; this file’s edits may not be saved anywhere)':''}. Other files, the build entry and saved projects stay unchanged, and nothing is built or run.`));
+  if(!approved)return false;
+  file=same();
+  if(!file||file.source!==before)return false;
+  try{controller.editFile(fileId,canonical,MACHINES[id].file);}
+  catch(error){message('The lesson file was not reset: '+(error?.message||error));return false;}
+  lessonRunDiagnostics.delete(key);
+  message(`Reset ${file.path} to the ${MACHINES[id].name} lesson sample. Build entry ${buildEntry().path} is unchanged and nothing was built.`);
+  return true;
 }
 const previewOrigin=preview=>preview?.learning?`Learning file ${preview.sourcePath||''} from lesson ${preview.learning.lessonId}.`:foundryPreviewOrigin(preview);
 function foundryReturnCurrent(){return !!foundryReturn&&!!roomSurfaces&&roomSurfaces.focused==='machine'&&adapter===foundryReturn.adapter&&runtimeEpoch===foundryReturn.epoch&&controller.current===foundryReturn.machineId;}
@@ -2192,9 +2277,10 @@ const learningOptions={document,
     const mine=!!projection&&lastBuild.foundryPreview?.learning?.lessonId===lesson.id&&lastBuild.foundryPreview.learning.fileId===file.id;
     return {...state,source:detached?detached.source:file.source,build:mine?projection:null,
       buildCurrent:mine&&!!detached&&projection.workspaceIdentity===detached.identity,
-      lessonFileSupported:true,lessonFile:{id:file.id,path:file.path},lessonFileMissing:false};
+      lessonFileSupported:true,lessonFile:{id:file.id,path:file.path},lessonFileMissing:false,
+      runDiagnostic:(()=>{const found=lessonRunDiagnostics.get(lessonFileKey(lesson));return found&&found.fileId===file.id&&found.lessonId===lesson.id&&found.source===file.source?{text:found.text,lessonId:found.lessonId,fileId:found.fileId}:null;})()};
   },
-  actions:{releaseKeyboard,openLessonFile,focusLessonFile,runLessonFile,downloadTransfer:receipt=>download(new Blob([JSON.stringify(receipt,null,2)],{type:'application/json'}),'second-life-coordinate-transfer.json'),confirm:text=>window.confirm(text),downloadRecovery:recovery=>download(new Blob([JSON.stringify(recovery,null,2)],{type:'application/json'}),'second-life-learning-recovery.json'),chooseMachine:id=>requestMachine(id,{keepEditor:true}),loadSample,
+  actions:{releaseKeyboard,openLessonFile,focusLessonFile,focusLessonLine,resetLessonFile,runLessonFile,downloadTransfer:receipt=>download(new Blob([JSON.stringify(receipt,null,2)],{type:'application/json'}),'second-life-coordinate-transfer.json'),confirm:text=>window.confirm(text),downloadRecovery:recovery=>download(new Blob([JSON.stringify(recovery,null,2)],{type:'application/json'}),'second-life-learning-recovery.json'),chooseMachine:id=>requestMachine(id,{keepEditor:true}),loadSample,
     async build(){const id=controller.current,revision=documentRevision;if(!await stopSession(false))return;if(controller.current===id&&documentRevision===revision)await startSession();},
     focusSource(lesson){
       const files=workspaceFiles(controller.project,MACHINES[controller.current].file);

@@ -8,6 +8,13 @@ function select(e,id){e.e.learningSelect.value=id;e.e.learningSelect.fire('chang
 function predict(e,value='0'){e.e.learningPrediction.value=value;e.e.learningPrediction.fire('change');e.e.learningAction.click();}
 async function run(e,fill=1){const count=e.builds.length;e.e.learningAction.click();await until(()=>e.builds.length>count);e.builds.at(-1).resolve({program:new Uint8Array(32768).fill(fill),diagnostics:[],compilerVersion:'fixture compiler'});await until(()=>!e.value('starting'));const a=e.instances.at(-1);a.frame({width:160,height:144});await flush();return a;}
 async function changed(e){await openLearning(e);predict(e);await run(e);edit(e,variant);await run(e,2);}
+// Carousel helpers: drive the slide that is actually on screen with Previous/Next.
+const shown=e=>Number(/^(\d+) of 6/.exec(e.e.learningSlideTitle.textContent)[1])-1;
+function show(e,index){for(let n=0;n<6&&shown(e)!==index;n++)(shown(e)>index?e.e.learningPrev:e.e.learningNext).click();assert.equal(shown(e),index);return e;}
+// Load slide primary action. Opens the linked lesson file when the host supports one.
+function openFileAction(e){show(e,0);e.e.learningAction.click();}
+// Edit slide primary action: focuses the source, or the linked lesson file.
+function editAction(e){show(e,3);e.e.learningAction.click();}
 function finish(e){e.e.learningAction.click();assert.equal(e.document.activeElement,e.e.learningEvidenceHeading);e.e.learningObserved.checked=true;e.e.learningObserved.fire('change');e.e.learningAnswer.value='1';e.e.learningAnswer.fire('change');}
 
 test('prediction acknowledgement expires when the original runs, not after a failed attempt',async()=>{
@@ -23,7 +30,7 @@ test('prediction acknowledgement expires when the original runs, not after a fai
 
 test('Learning is opt-in: opening and lesson selection never edit, build, switch, save or contact Kiro',async()=>{
  const e=await ready(),requests=e.requests.length;await openLearning(e);assert.equal(e.e.learningPanel.hidden,false);assert.equal(e.e.source.value,source);assert.equal(e.builds.length,0);assert.equal(e.storage.size,0);assert.equal(e.requests.length,requests);assert.match(e.e.learningKiroState.textContent,/Lessons run locally/);assert.match(e.e.learningKiroState.textContent,/copy a reviewed question to your own Kiro, then import its reply/);
- select(e,'atari-colour');assert.equal(e.value('controller.current'),'gameboy');assert.equal(e.e.source.value,source);assert.match(e.e.learningProgress.textContent,/Paused/);assert.equal(e.e.learningEdit.disabled,true);
+ select(e,'atari-colour');assert.equal(e.value('controller.current'),'gameboy');assert.equal(e.e.source.value,source);assert.match(e.e.learningProgress.textContent,/Paused/);assert.equal(e.e.learningJump.disabled,true);assert.match(e.e.learningAction.textContent,/Choose /);
  e.e.learningClose.click();assert.equal(e.document.activeElement,e.e.learningToggle);assert.equal(e.e.learningPanel.hidden,true);
 });
 test('complete journey requires real wiring events, local explanation, self-report and explicit save',async()=>{
@@ -35,6 +42,17 @@ test('complete journey requires real wiring events, local explanation, self-repo
 });
 test('opening build-evidence disclosure also counts inspection without requiring a second button',async()=>{
  const e=await ready();await changed(e);e.e.learningEvidenceDetails.open=true;e.e.learningEvidenceDetails.fire('toggle');e.e.learningObserved.checked=true;e.e.learningObserved.fire('change');e.e.learningAnswer.value='1';e.e.learningAnswer.fire('change');assert.equal(e.e.learningCompletion.hidden,false);
+});
+test('Reflect shows short evidence checks; raw hashes appear only after an explicit request',async()=>{
+ const e=await ready();await changed(e);show(e,5);e.e.learningAction.click();
+ assert.doesNotMatch(e.e.learningEvidence.textContent,/SHA-256/);assert.match(e.e.learningEvidence.textContent,/not a Kiro assessment/);
+ assert.equal(e.e.learningEvidenceRaw.hidden,true);assert.equal(e.e.learningEvidenceRaw.textContent,'');
+ e.e.learningEvidenceRawToggle.click();assert.equal(e.e.learningEvidenceRaw.hidden,false);assert.match(e.e.learningEvidenceRaw.textContent,/Edited native SHA-256: /);
+ assert.equal(e.e.learningEvidenceRawToggle.attrs['aria-expanded'],'true');
+ // Quiz and the learner's own observation checkbox still gate completion.
+ assert.equal(e.e.learningCompletion.hidden,true);e.e.learningObserved.checked=true;e.e.learningObserved.fire('change');assert.equal(e.e.learningCompletion.hidden,true);
+ e.e.learningAnswer.value='1';e.e.learningAnswer.fire('change');assert.equal(e.e.learningCompletion.hidden,false);
+ e.e.learningEvidenceRawToggle.click();assert.equal(e.e.learningEvidenceRaw.hidden,true);assert.equal(e.e.learningEvidenceRaw.textContent,'');
 });
 test('failed, cancelled and stale runtime runs never complete a lesson',async()=>{
  const e=await ready();await openLearning(e);predict(e);e.e.learningAction.click();await until(()=>e.builds.length===1);e.builds[0].reject(Error('bad opcode'));await until(()=>!e.value('starting'));assert.match(e.e.learningProgress.textContent,/Step 3/);
@@ -59,7 +77,7 @@ test('clear saved completion requires confirmation, touches only learning key an
  e.setConfirm(true);e.e.learningClearProgress.click();await flush();assert.equal(e.authority('second-life.learning.v1').records.length,0);assert.equal(e.storage.get('unrelated'),'keep');assert.equal(e.e.learningCompletion.hidden,false);assert.equal(e.e.source.value,variant);
 });
 test('compact Learning can return to source, Run, Files, commands and other support panels',async()=>{
- const e=await ready();e.value('modernWorkbench.setCompact(true)');await openLearning(e);assert.equal(e.e.ideOutputToggle.attrs['aria-expanded'],'false');e.e.learningEdit.click();assert.equal(e.e.learningPanel.hidden,true);assert.equal(e.document.activeElement,e.e.source);
+ const e=await ready();e.value('modernWorkbench.setCompact(true)');await openLearning(e);assert.equal(e.e.ideOutputToggle.attrs['aria-expanded'],'false');e.e.learningExplore.click();assert.equal(e.e.learningPanel.hidden,true);assert.equal(e.document.activeElement,e.e.source);
  await openLearning(e);e.e.ideRunToggle.click();assert.equal(e.e.learningPanel.hidden,true);assert.equal(e.e.ideRunPanel.hidden,false);
  await openLearning(e);e.e.ideFilesToggle.click();assert.equal(e.e.learningPanel.hidden,true);
  await openLearning(e);e.e.creationToggle.click();assert.equal(e.e.learningPanel.hidden,true);assert.equal(e.e.creationGuide.hidden,false);
@@ -140,15 +158,15 @@ test('rendered prediction and answer choices place the correct value evenly acro
 
 test('first lesson selects only START_X numeric value, so typing 96 preserves the definition',async()=>{
  const e=await ready();await openLearning(e);predict(e);await run(e);
- e.e.learningAction.click();assert.equal(e.document.activeElement,e.e.source);
+ editAction(e);assert.equal(e.document.activeElement,e.e.source);
  const {selectionStart:start,selectionEnd:end}=e.e.source;assert.equal(e.e.source.value.slice(start,end),'80');
  edit(e,e.e.source.value.slice(0,start)+'96'+e.e.source.value.slice(end));assert.equal(e.e.source.value,variant);
- await openLearning(e);e.e.learningEdit.click();assert.equal(e.e.source.value.slice(e.e.source.selectionStart,e.e.source.selectionEnd),'96');
+ await openLearning(e);editAction(e);assert.equal(e.e.source.value.slice(e.e.source.selectionStart,e.e.source.selectionEnd),'96');
 });
 test('first lesson selects START_X in its actual included file, not an unrelated active tab',async()=>{
  const e=await ready();await openLearning(e);predict(e);await run(e);const line='DEF START_X           EQU 80',config=line+'\n';
  e.value(`controller.updateWorkspace(${JSON.stringify([{id:'main',path:'GARDEN.ASM',source:source.replace(line,'INCLUDE "config.inc"')},{id:'config',path:'config.inc',source:config},{id:'notes',path:'notes.asm',source:'; leave this tab alone'}])},{entryFileId:'main',activeFileId:'notes'})`);
- e.e.learningAction.click();assert.equal(e.value('controller.project.activeFileId'),'config');
+ editAction(e);assert.equal(e.value('controller.project.activeFileId'),'config');
  const {selectionStart:start,selectionEnd:end}=e.e.source;assert.equal(e.e.source.value.slice(start,end),'80');
  edit(e,e.e.source.value.slice(0,start)+'96'+e.e.source.value.slice(end));assert.equal(e.e.source.value,config.replace('EQU 80','EQU 96'));
  assert.equal(e.value('controller.project.files.find(f=>f.id==="notes").source'),'; leave this tab alone');
@@ -157,7 +175,7 @@ test('first lesson selects START_X in its actual included file, not an unrelated
 for(const compact of [false,true])test(`lesson numeric handoff reveals the selected line from a distant scroll in ${compact?'compact':'wide'} mode`,async()=>{
  const e=await ready();e.value(`modernWorkbench.setCompact(${compact})`);await openLearning(e);predict(e);await run(e);
  e.e.source.clientHeight=compact?260:480;e.e.source.scrollTop=4000;e.e.source.scrollLeft=250;
- e.e.learningAction.click();const editor=e.e.source,line=editor.value.slice(0,editor.selectionStart).split('\n').length,lineHeight=compact?25.6:22.4;
+ editAction(e);const editor=e.e.source,line=editor.value.slice(0,editor.selectionStart).split('\n').length,lineHeight=compact?25.6:22.4;
  assert.equal(editor.value.slice(editor.selectionStart,editor.selectionEnd),'80');assert.equal(e.document.activeElement,editor);
  assert.ok((line-1)*lineHeight>=editor.scrollTop);assert.ok(line*lineHeight<=editor.scrollTop+editor.clientHeight);
  assert.equal(editor.scrollLeft,0);assert.equal(e.e.ideLineNumbers.scrollTop,editor.scrollTop);assert.equal(e.builds.length,1);
@@ -165,7 +183,7 @@ for(const compact of [false,true])test(`lesson numeric handoff reveals the selec
 
 test('Go to source without a lesson token preserves its saved caret and scroll',async()=>{
  const e=await ready();e.e.source.setSelectionRange(2,5);e.e.source.scrollTop=4000;e.e.source.scrollLeft=250;
- await openLearning(e);e.e.learningEdit.click();assert.equal(e.document.activeElement,e.e.source);
+ await openLearning(e);e.e.learningExplore.click();assert.equal(e.document.activeElement,e.e.source);
  assert.deepEqual([e.e.source.selectionStart,e.e.source.selectionEnd],[2,5]);assert.equal(e.e.source.scrollTop,4000);assert.equal(e.e.source.scrollLeft,250);
 });
 
@@ -203,7 +221,7 @@ test('pending Clear never deletes a completion saved in another tab after confir
 // Linked lesson files: deterministic DOM/runtime doubles, not browser or live-account evidence.
 const snapshotFiles=e=>JSON.parse(e.value('JSON.stringify({entry:controller.project.entryFileId||"main",files:workspaceFiles(controller.project,MACHINES[controller.current].file).map(f=>({id:f.id,path:f.path,source:f.source}))})'));
 async function openLessonFile(e,{fetches}){
- const before=e.requests.length;e.e.learningOpenFile.click();
+ const before=e.requests.length;openFileAction(e);
  if(fetches){await until(()=>e.requests.length>before);respond(e.requests.at(-1),source);}
  await flush();await flush();
  if(!fetches)assert.equal(e.requests.length,before,'reopening the same link must not fetch again');
@@ -220,7 +238,7 @@ test('linked lesson file: explicit open keeps a dirty original, never overwrites
  assert.equal(lessonFiles.length,1);assert.equal(first.entry,before.entry);
  assert.equal(first.files.find(f=>f.id===original.id).source,dirty);assert.equal(first.files.find(f=>f.id===original.id).path,original.path);
  assert.notEqual(lessonFiles[0].path,original.path);assert.equal(lessonFiles[0].source,source);
- assert.match(e.e.learningFilePath.textContent,/^File: /);assert.ok(e.e.learningFilePath.textContent.includes(lessonFiles[0].path));
+ assert.ok(e.e.learningFileName.textContent.includes(lessonFiles[0].path),'the small file label names the actual linked path');
  assert.equal(e.builds.length,0);assert.equal(e.instances.length,0);
  // Reopening the same link reuses the same file and keeps edits made in it.
  const lessonEdit=lessonFiles[0].source+'; learner edit';
@@ -240,16 +258,15 @@ test('linked lesson file: tagged ID is rediscovered after the link map is lost; 
  put(first.files.map(f=>f.id===lessonFile.id?{...f,source:lessonEdit}:f));
  // Fresh link map (as for a reloaded or renamed project): the tagged file is found by ID, not path.
  e.value('lessonFileLinks.clear()');e.value('learningWorkbench.refresh()');
- assert.ok(e.e.learningFilePath.textContent.includes(lessonFile.path));
+ assert.ok(e.e.learningFileName.textContent.includes(lessonFile.path));
  await openLessonFile(e,{fetches:false});
  const again=snapshotFiles(e);assert.equal(again.files.length,first.files.length);assert.equal(again.files.find(f=>f.id===lessonFile.id).source,lessonEdit);
  // The tagged file is gone, but an unrelated file now uses its path: it stays unlinked.
  e.value('lessonFileLinks.clear()');
  put(first.files.map(f=>f.id===lessonFile.id?{id:'unrelated-file',path:f.path,source:'; mine'}:f));
  e.value('learningWorkbench.refresh()');
- assert.match(e.e.learningFilePath.textContent,/not created yet/);
+ assert.match(e.e.learningFileName.textContent,/created when you open it/);
  assert.equal(snapshotFiles(e).files.find(f=>f.id==='unrelated-file').source,'; mine');
- assert.match(e.e.learningFileNote.textContent,/separate lesson file is recommended/);
 });
 test('linked lesson file: two tagged candidates are reported on Open and no duplicate is added',async()=>{
  const e=await ready();await openLearning(e);
@@ -259,7 +276,7 @@ test('linked lesson file: two tagged candidates are reported on Open and no dupl
  e.value(`controller.updateWorkspace(${JSON.stringify([...first.files,twin])},{entryFileId:${JSON.stringify(first.entry)}})`);
  e.value('lessonFileLinks.clear()');e.value('learningWorkbench.refresh()');
  const count=snapshotFiles(e).files.length;
- e.e.learningOpenFile.click();await flush();await flush();
+ openFileAction(e);await flush();await flush();
  assert.equal(snapshotFiles(e).files.length,count);assert.match(e.e.learningNotice.textContent,/More than one file/);
  assert.ok(lessonFile);
 });
@@ -272,7 +289,7 @@ test('linked lesson files: a changed lesson creates a second distinct file and l
  const one=snapshotFiles(e),firstFile=one.files.find(f=>!before.files.some(b=>b.id===f.id));
  select(e,'ghost-height');
  assert.equal(snapshotFiles(e).files.length,one.files.length,'selecting another lesson creates nothing');
- assert.match(e.e.learningFilePath.textContent,/not created yet/);
+ assert.match(e.e.learningFileName.textContent,/created when you open it/);
  await openLessonFile(e,{fetches:true});
  const two=snapshotFiles(e),secondFile=two.files.find(f=>!one.files.some(b=>b.id===f.id));
  assert.equal(two.files.length,one.files.length+1);assert.ok(secondFile);
@@ -281,6 +298,36 @@ test('linked lesson files: a changed lesson creates a second distinct file and l
  assert.equal(two.files.find(f=>f.id===before.entry).source,dirty);assert.equal(two.entry,before.entry);
  assert.equal(e.builds.length,0);assert.equal(e.instances.length,0);
  // Returning to the first lesson shows its own link and creates nothing.
- select(e,'ghost-position');assert.ok(e.e.learningFilePath.textContent.includes(firstFile.path));
+ select(e,'ghost-position');assert.ok(e.e.learningFileName.textContent.includes(firstFile.path));
  assert.equal(snapshotFiles(e).files.length,two.files.length);assert.equal(e.builds.length,0);
+});
+
+test('carousel navigation moves only the viewed slide: no build, edit, save, contact or progress change',async()=>{
+ const e=await ready();await openLearning(e);const requests=e.requests.length,step=e.e.learningProgress.textContent;
+ for(let i=0;i<8;i++)e.e.learningNext.click();assert.equal(shown(e),5);assert.equal(e.e.learningNext.disabled,true);
+ for(let i=0;i<8;i++)e.e.learningPrev.click();assert.equal(shown(e),0);assert.equal(e.e.learningPrev.disabled,true);
+ assert.equal(e.e.learningProgress.textContent,step);assert.equal(e.builds.length,0);assert.equal(e.storage.size,0);assert.equal(e.requests.length,requests);assert.equal(e.e.source.value,source);
+ show(e,5);assert.equal(e.e.learningAction.disabled,true);
+});
+
+test('Reset lesson restarts session checks but keeps source and runtime',async()=>{
+ const e=await ready();await changed(e);const a=e.instances.at(-1),stops=a.stops;
+ e.e.learningReset.click();await flush();
+ assert.match(e.e.learningProgress.textContent,/Step 1/);assert.equal(e.e.source.value,variant);assert.equal(a.stops,stops);assert.equal(e.storage.size,0);
+});
+
+test('Challenge mode switches panes locally and returns to the guided lesson',async()=>{
+ const e=await ready();await openLearning(e);const requests=e.requests.length;
+ assert.equal(e.e.learningTryChallenge.hidden,false);e.e.learningTryChallenge.click();
+ assert.equal(e.e.learningChallengePane.hidden,false);assert.equal(e.e.learningGuidedPane.hidden,true);
+ e.e.learningBackToGuided.click();assert.equal(e.e.learningGuidedPane.hidden,false);assert.equal(e.e.learningChallengePane.hidden,true);
+ select(e,'atari-colour');assert.equal(e.e.learningTryChallenge.hidden,true);
+ assert.equal(e.builds.length,0);assert.equal(e.requests.length,requests);assert.equal(e.e.source.value,source);
+});
+
+test('compact Jump is a navigation-only control that never builds, edits or saves',async()=>{
+ const e=await ready();e.value('modernWorkbench.setCompact(true)');await openLearning(e);predict(e);await run(e);
+ show(e,3);const builds=e.builds.length;
+ if(!e.e.learningJump.hidden){assert.equal(e.e.learningJump.disabled,false);e.e.learningJump.click();await flush();await flush();}
+ assert.equal(e.builds.length,builds);assert.equal(e.e.source.value,source);assert.equal(e.storage.size,0);
 });

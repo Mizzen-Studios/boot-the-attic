@@ -27,3 +27,153 @@
 .immersive-room .modern-workbench.ide-compact>.learning-panel{padding:12px;min-height:0}
 @media(forced-colors:active){.learning-panel :is(button,select,summary,a,input):focus-visible{outline-color:CanvasText}}
 @media(forced-colors:active){.learning-panel,.learning-panel .learning-current,.learning-panel .learning-local-note{border:1px solid CanvasText;background:Canvas;color:CanvasText}}
+
+/* Load file line, illustrative ghost, run diagnostic */
+#learningPanel .lw-file-line{display:flex;align-items:center;gap:8px;margin:4px 0;white-space:nowrap}
+#learningPanel .lw-file-line span{flex:none;font-size:11px;color:#b4c8d3}
+#learningPanel .lw-file-line input{flex:1 1 auto;min-width:0;min-height:32px;overflow:hidden;text-overflow:ellipsis;font:11px ui-monospace,Consolas,monospace}
+#learningPanel #learningFileNote{margin:2px 0}
+#learningPanel .lw-ghost{display:flex;align-items:center;gap:8px;margin:6px 0}
+#learningPanel .lw-ghost-field{position:relative;flex:none;width:64px;height:48px;background:#0f1a20;border:1px solid #344b50;border-radius:4px}
+#learningPanel .lw-ghost-sprite{position:absolute;left:12px;top:14px;width:10px;height:10px;border-radius:5px 5px 1px 1px;background:#d9e8e4}
+#learningPanel .lw-ghost-sprite:after{content:'';position:absolute;inset:3px 2px auto;height:2px;background:#0f1a20;box-shadow:4px 0 #0f1a20}
+#learningPanel #learningSlide1 .lw-ghost-field:after{content:'';position:absolute;left:40px;top:14px;width:10px;height:10px;border:1px dashed #9bc99e;border-radius:5px 5px 1px 1px}
+#learningPanel #learningRunDiagnostic{margin:6px 0;font-size:11px}
+#learningPanel #learningRunDiagnostic strong{display:block;margin-top:4px;color:#f3e3b8;font:600 11px system-ui,sans-serif}
+#learningPanel .lw-receipt-info{margin-top:6px}
+/* Zones: header / center card / dock (dots + CTA) / help footer. The panel itself never
+   scrolls; only the center zone can, as an escape hatch at very small heights or 200% zoom. */
+.immersive-room .modern-workbench>#learningPanel{padding:8px 10px;overflow:hidden;min-width:0;min-height:0;position:relative}
+.immersive-room .modern-workbench>#learningPanel:not([hidden]){display:flex;flex-direction:column}
+#learningPanel>.ide-pane-header{flex:none}
+#learningPanel>.ide-pane-body{flex:1 1 auto;min-width:0;min-height:0;display:flex;flex-direction:column;position:relative;overflow:hidden;padding:0;gap:6px}
+#learningPanel .lw-header{flex:none;min-width:0}
+#learningPanel .lw-row{display:flex;gap:6px;align-items:stretch}
+#learningPanel .lw-pill{flex:1 1 auto;min-width:0;display:flex;justify-content:space-between;align-items:center;gap:8px;text-align:left;border-radius:999px;padding:4px 14px;min-height:40px;overflow-wrap:anywhere}
+#learningPanel .lw-more{flex:none;min-width:44px;padding:4px;border-radius:999px;font-size:18px;line-height:1}
+#learningPanel .lw-more[data-attention=true]{border-color:#f0d399;box-shadow:inset 0 0 0 1px #f0d399}
+#learningPanel #learningTitle{font:650 15px/1.3 system-ui,sans-serif;letter-spacing:0;margin:6px 0 0;color:#f4f8ef}
+#learningPanel #learningMeta{margin:0;font-size:11px}
+#learningPanel .lw-tabs{display:grid;grid-template-columns:1fr 1fr;gap:0;margin-top:6px;border-bottom:1px solid #425c61}
+#learningPanel .lw-tabs button{min-height:40px;border-radius:7px 7px 0 0;border-bottom:3px solid transparent;background:transparent}
+#learningPanel .lw-tabs button[aria-selected=true]{background:#253c34;border-bottom-color:#c5edb0;color:#fff;font-weight:700}
+#learningPanel .lw-pane{flex:1 1 0;min-height:0;min-width:0;overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain}
+#learningPanel .lw-card{min-height:100%;display:flex;flex-direction:column;gap:6px;min-width:0}
+#learningPanel .lw-slide-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+#learningPanel .lw-slide-head h3{margin:0;font-size:13px}
+#learningPanel .lw-chip{font:600 10px/1.4 system-ui,sans-serif;border:1px solid #5e797d;border-radius:999px;padding:2px 8px;color:#d9e8e4}
+#learningPanel .lw-chip[data-state=done]:before{content:'✓ '}
+#learningPanel .lw-chip[data-state=current]{border-color:#e4ce98;color:#f3e3b8}
+#learningPanel .lw-stage{flex:1 1 auto;min-height:0;display:grid;grid-template-columns:32px minmax(0,1fr) 32px;gap:4px;align-items:stretch}
+#learningPanel .lw-arrow{min-width:0;min-height:44px;padding:0;font-size:22px;line-height:1;align-self:center;height:56px}
+#learningPanel .lw-arrow:disabled{opacity:.4}
+#learningPanel .lw-slides{min-width:0}
+#learningPanel .lw-slide{min-width:0;padding:2px 0}
+#learningPanel .lw-slide p{margin:4px 0}
+#learningPanel .lw-diff{padding:8px 10px}
+#learningPanel .lw-diff code{display:block}
+#learningPanel .lw-diff>div:first-child code:before{content:'− '}
+#learningPanel .lw-diff .studio-change-target code:before{content:'+ '}
+#learningPanel .lw-status{font-size:12px;color:#d9e8e4;border-left:3px solid #769c9f;padding-left:8px}
+#learningPanel .lw-expected{border:1px dashed #769c9f;border-radius:8px;padding:8px 10px}
+#learningPanel .lw-expected-pair{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:8px;align-items:center;margin:6px 0}
+#learningPanel .lw-expected-pair>div{min-width:0;padding:6px;background:#0f1a20;border:1px solid #344b50;border-radius:6px}
+#learningPanel .lw-expected-pair b{display:block;font-size:10px;letter-spacing:.08em;color:#9fbab9}
+#learningPanel .lw-expected-pair code{display:block;white-space:normal;overflow-wrap:anywhere;font:11px/1.5 ui-monospace,Consolas,monospace;color:#d9f3b8}
+#learningPanel .lw-error{border:1px solid #e08a8a;border-left-width:4px;border-radius:6px;padding:6px 8px;color:#ffd6d6;background:#3a2326;font:12px/1.5 ui-monospace,Consolas,monospace;white-space:pre-wrap}
+#learningPanel .lw-dots{display:flex;justify-content:center;gap:4px;flex:none}
+#learningPanel .lw-dot{width:30px;min-width:30px;height:30px;min-height:30px;padding:0;border-radius:50%;font-size:11px;background:transparent;border:2px solid #5e797d;color:#d9e8e4}
+#learningPanel .lw-dot[data-state=done]{background:#2f5a47;border-color:#9bc99e}
+#learningPanel .lw-dot[data-state=current]{border-color:#e4ce98;color:#f3e3b8}
+#learningPanel .lw-dot[aria-current=true]{box-shadow:0 0 0 2px #172329,0 0 0 4px #f0d399;font-weight:800}
+#learningPanel .learning-current{margin:0;padding:8px 10px;flex:none}
+#learningPanel .learning-current>p{font-size:12px;margin:4px 0}
+#learningPanel .learning-current>p[hidden]{display:none}
+#learningPanel #learningNotice{margin:0;font-size:12px}
+#learningPanel .lw-empty{padding:12px;border:1px dashed #769c9f;border-radius:8px}
+#learningPanel #coordinateTransfer{margin:0;border-top:0;padding:0}
+#learningPanel #coordinateTransfer>summary{display:none}
+#learningPanel .studio-completion{margin-top:8px;padding:10px}
+#learningPanel .studio-completion button{margin-bottom:6px!important}
+.lw-foot{flex:none;position:relative}
+#learningPanel .lw-footer{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;padding-top:6px;border-top:1px solid #425c61}
+#learningPanel .lw-footer button{min-width:0;padding:4px 2px;font-size:12px;border-bottom:3px solid transparent}
+#learningPanel .lw-footer button[aria-expanded=true]{border-bottom-color:#f0d399;background:#304a4f;font-weight:700}
+#learningPanel .lw-drawer{position:absolute;left:0;right:0;bottom:100%;max-height:min(55vh,280px);overflow:auto;z-index:4;padding:8px 10px;background:#1c2d33;border:1px solid #526b72;border-radius:8px 8px 0 0;box-shadow:0 -6px 16px #0008}
+#learningPanel .lw-overlay{position:absolute;inset:0;z-index:5;overflow:auto;padding:10px;background:#172329;border:1px solid #526b72;border-radius:8px;overscroll-behavior:contain}
+#learningPanel .lw-overlay-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
+#learningPanel .lw-overlay-head h3{margin:0;font-size:14px}
+#learningPanel .lw-overlay .studio-lesson-cards{grid-template-columns:repeat(auto-fill,minmax(130px,1fr))}
+#learningPanel .lw-overlay>section{margin:8px 0}
+/* Refinement: one-line goals, file line, illustrative ghost, takeaway, concept flow. */
+#learningPanel .lw-goal{margin:2px 0 4px;font-size:12px;line-height:1.4}
+#learningPanel .lw-goal b{color:#bfecd5}
+#learningPanel .lw-file{margin:2px 0}
+#learningPanel .lw-file-line{display:flex;gap:6px;align-items:baseline;min-width:0;margin:0;font-size:11px;color:#b4c8d3}
+#learningPanel .lw-file-line code{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:11px/1.4 ui-monospace,Consolas,monospace;color:#d9f3b8}
+#learningPanel .lw-ghost{margin:4px 0;display:flex;flex-direction:column;align-items:center;gap:2px}
+#learningPanel .lw-ghost[hidden]{display:none}
+#learningPanel .lw-ghost svg{display:block;width:100%;max-width:200px;height:auto;max-height:min(90px,16vh)}
+#learningPanel .lw-ghost figcaption{font-size:10px;color:#9fbab9;text-align:center}
+.lw-ghost-screen{fill:#0f1a20;stroke:#344b50}
+.lw-ghost-now path{fill:#d9f3b8}
+.lw-ghost-eye{fill:#0f1a20}
+.lw-ghost-maybe path{fill:none;stroke:#f0d399;stroke-width:1.5;stroke-dasharray:3 2}
+.lw-ghost-before path{fill:#d9f3b8;opacity:.3}
+.lw-ghost-arrow{fill:none;stroke:#9fbab9;stroke-width:1.2;stroke-dasharray:2 2}
+.lw-ghost-axis{fill:none;stroke:#344b50;stroke-width:.8}
+.lw-ghost-label{fill:#b4c8d3;font:9px system-ui,sans-serif}
+#learningPanel .lw-expected .lw-ghost{margin:4px 0 2px}
+#learningPanel .lw-takeaway{margin:6px 0 0;padding:6px 8px;border-left:3px solid #9bc99e;background:#233b36;border-radius:0 4px 4px 0;font-weight:600;color:#e6f6df}
+#learningPanel .lw-flow-title{margin:8px 0 4px;font-size:12px}
+#learningPanel .lw-flow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;list-style:none;padding:0;margin:0 0 4px;counter-reset:none}
+#learningPanel .lw-flow li{position:relative;margin:0;padding:4px 6px;border:1px solid #548070;border-radius:6px;text-align:center;background:#0f1a20;min-width:0}
+#learningPanel .lw-flow li b{display:block;font-size:11px;color:#bfecd5}
+#learningPanel .lw-flow li small{display:block;font-size:10px;color:#b4c8d3}
+#learningPanel .lw-flow li+li:before{content:'→';position:absolute;left:-12px;top:50%;transform:translateY(-50%);color:#9fbab9}
+#learningPanel .lw-receipt-info{margin-top:6px;border-top:0;padding-top:0}
+#learningPanel .lw-receipt-info summary{font-size:11px;color:#b4c8d3}
+#learningPanel .lw-receipt-info p{font-size:11px}
+#learningPanel #learningRunDiagnostic{max-height:7.5em;overflow:auto;margin:4px 0}
+/* Short wide panes: keep the card fitting before the center pane scrolls. */
+@media(max-height:620px){#learningPanel .lw-ghost svg{max-height:60px}#learningPanel .lw-ghost figcaption{font-size:9px}}
+@media(max-height:480px){#learningPanel .lw-ghost{display:none}}
+/* Dock: dots and the one primary button sit outside the scrolling center, directly
+   above the help footer, so they keep their position on every slide. */
+#learningPanel .lw-sr{position:absolute!important;width:1px;height:1px;margin:-1px;padding:0;border:0;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap}
+#learningPanel .lw-dock{flex:none;display:flex;flex-direction:column;gap:4px;min-width:0}
+#learningPanel .lw-guided-dock{display:flex;flex-direction:column;gap:4px;min-width:0}
+#learningPanel .lw-guided-dock[hidden]{display:none}
+#learningPanel .lw-dock .learning-current{margin:0;padding:6px 8px}
+#learningPanel .lw-dock #learningInstruction{margin:0 0 4px;font-size:11px;line-height:1.4}
+#learningPanel .lw-dock #learningInstruction[hidden]{display:none}
+#learningPanel #learningAction{display:block;width:100%;margin:0;min-height:40px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#learningPanel #learningNotice{max-height:3.6em;overflow:auto;font-size:11px;line-height:1.4}
+#learningPanel #learningNotice:empty{display:none}
+#learningPanel #learningRebuildDiagnostic{max-height:7.5em;overflow:auto;margin:4px 0;font-size:11px}
+#learningPanel #learningRebuildDiagnostic strong{display:block;margin-top:4px;color:#f3e3b8;font:600 11px system-ui,sans-serif}
+#learningPanel #learningBuildError{max-height:7.5em;overflow:auto}
+/* Reflect: short checks in the card; raw hashes only after an explicit request. */
+#learningPanel #learningEvidenceDetails{margin-top:4px}
+#learningPanel #learningEvidence{margin:4px 0;padding:6px 8px}
+#learningPanel #learningEvidenceRawToggle{min-height:32px}
+#learningPanel #learningEvidenceRaw{max-height:8em;overflow:auto;margin:4px 0;font-size:10px}
+#learningPanel #learningEvidenceRaw[hidden]{display:none}
+#learningPanel #learningReflection .learning-check{margin:4px 0}
+/* Compact: the panel takes a measured, fixed height so slides cannot resize it. */
+.immersive-room .modern-workbench.ide-compact>#learningPanel{height:var(--lw-fit,auto);max-height:var(--lw-fit,none);padding:8px}
+/* Genuinely unusable heights: the Learning body (not the shared layout) scrolls so the dock and help footer are never clipped. */
+@media(max-height:420px){#learningPanel>.ide-pane-body{overflow-y:auto;overscroll-behavior:contain}#learningPanel .lw-pane{flex:1 0 auto;min-height:9em;overflow-y:visible}}
+#learningPanel .lw-footer button{white-space:normal;line-height:1.2}
+/* Reflect: tighter type so the card fits where reasonable. Raw hashes stay behind their explicit toggle. */
+#learningPanel #learningSlide5{font-size:11.5px;line-height:1.4}
+#learningPanel #learningSlide5 p{margin:4px 0}
+#learningPanel #learningSlide5 .learning-check{margin:3px 0;font-size:11.5px;line-height:1.35}
+#learningPanel #learningSlide5 #learningEvidence{font-size:10.5px;line-height:1.4;white-space:pre-wrap}
+#learningPanel #learningSlide5 #learningQuestion{display:block;margin:4px 0 2px}
+#learningPanel #learningSlide5 .studio-completion{margin-top:4px;padding:6px 8px}
+#learningPanel #learningSlide5 .studio-completion h3{margin:0 0 4px}
+@media(pointer:fine){#learningPanel #learningSlide5 select,#learningPanel #learningSlide5 button,#learningPanel #learningSlide5 summary{min-height:32px}#learningPanel #learningSlide5 .learning-check{min-height:30px;padding:4px 6px}}
+@media(pointer:coarse){#learningPanel .lw-arrow,#learningPanel .lw-dot{min-height:44px}#learningPanel .lw-dot{min-width:44px;width:44px;height:44px}#learningPanel .lw-stage{grid-template-columns:40px minmax(0,1fr) 40px}}
+@media(max-width:360px){#learningPanel .lw-dots{gap:2px}#learningPanel .lw-dot{width:28px;min-width:28px}#learningPanel .lw-expected-pair{grid-template-columns:minmax(0,1fr)}#learningPanel .lw-expected-pair>span{display:none}}
+@media(forced-colors:active){#learningPanel .lw-tabs button[aria-selected=true],#learningPanel .lw-footer button[aria-expanded=true]{border-color:Highlight;outline:2px solid Highlight}#learningPanel .lw-dot[aria-current=true]{outline:3px solid Highlight}#learningPanel .lw-dot[data-state=done]{background:Highlight;color:HighlightText}#learningPanel .lw-drawer,#learningPanel .lw-overlay{background:Canvas;border:1px solid CanvasText}#learningPanel .lw-error{border-color:CanvasText;background:Canvas;color:CanvasText}.lw-ghost-screen{fill:Canvas;stroke:CanvasText}.lw-ghost-now path,.lw-ghost-before path{fill:CanvasText}.lw-ghost-eye{fill:Canvas}.lw-ghost-maybe path,.lw-ghost-arrow{stroke:CanvasText}.lw-ghost-label{fill:CanvasText}#learningPanel .lw-takeaway,#learningPanel .lw-flow li{border:1px solid CanvasText;background:Canvas;color:CanvasText}}
