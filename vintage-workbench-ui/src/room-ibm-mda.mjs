@@ -2,10 +2,18 @@ import * as THREE from './vendor/three.module.js';
 import {mdaMaskBits,mdaMaskSize,mdaMaskPixelCount} from './ibm-mda-route-data.mjs';
 
 export const IBM_MDA_CHIPS=[
- ['mda-crtc','MC6845P · U35','Display timing','Sets the timing and video memory addresses used to display monochrome text. The card generates the character pixels separately.'],
- ['mda-bracket','Monitor and printer connectors','External ports','The original adapter combines a 9-pin monochrome display connector with a separate 25-pin parallel printer connector.'],
- ['mda-edge','8-bit ISA card edge','System expansion bus','Two rows of 31 contacts connect the adapter to the 8-bit expansion bus. The card is seated in IBM’s recommended slot 2.'],
+ // The MC6845 label omits the U35 location designator: the source does not verify board
+ // location or revision, so only the chip type is shown.
+ ['mda-crtc','MC6845 CRT controller','Display timing','The MC6845 is a CRT controller that generates display timing and video memory addresses. Documented: IBM’s 6025005 Technical Reference names it as the adapter’s CRT controller. General role: the character pixels come from separate character-generator circuitry, not from this chip.'],
+ ['mda-bracket','Display and printer connectors','External ports','The rear bracket carries the card’s two external ports, one for a display and one for a printer. Documented: IBM’s 6025005 Technical Reference describes a 9-pin monochrome display connector and a 25-pin parallel printer connector. General role: these carry signals to the monitor and printer; pin assignments are not modeled here.'],
+ ['mda-edge','8-bit ISA card edge','System expansion bus','The card edge is the contact row that plugs into an 8-bit ISA expansion slot in the PC. Documented: IBM’s Technical Reference (figure 3) lists 62 card tabs, 31 on each side. General role: the bus carries address, data and control signals between the card and the system board.'],
 ];
+// Existing selectable parts keep their text above; userData.label/info mirror it.
+const known=new Map(IBM_MDA_CHIPS.map(([key,label,,info])=>[key,[label,info]]));
+// Descriptions for fitted bodies separate what the model draws (shape, lead style,
+// donor-photo position) from the likely part family. Neither assigns an exact chip,
+// value or circuit function. Coordinates appear only in later sentences for traceability.
+const at=(u,v)=>`donor-photo position ${u}, ${v} (1200 × 426 grid)`;
 
 const outline=[[32,28],[1081,14],[1087,328],[1078,330],[1078,354],[808,357],[804,333],[14,335],[17,310]];
 const rows=[
@@ -75,17 +83,22 @@ export function buildIbmMda({parent,mat,mesh,box,cylinder,batch,floor}){
  const B=(a,b,w,d,h,material,up=h/2,group=details)=>box(w*px,h,d*pz,x(a),top+up,z(b),material,group);
  for(const [u,v] of [[350,230],[915,285]])B(u,v,206,50,.029,dark,-.020);
  const parts=new Map();
- function mark(key,u,v,w,d,h,body){
-  body.name='teardown-chip-'+key;body.userData.teardownChip=key;
-  const hit=B(u,v,w*.66,d*.67,.002,mat('#000',{visible:false}),h+.002,body.parent);
+ // Options: hit=[w,d] photo-unit region (default 66% × 67% of the body footprint);
+ // keep leaves an existing body name in place; home is an unbatched group that
+ // receives the hit region and outline (bodies may sit in a batched group).
+ function mark(key,u,v,w,d,h,body,{meta=known.get(key),hit:size=[w*.66,d*.67],keep=false,home=body.parent}={}){
+  if(!meta)throw Error('Missing teardown metadata for '+key);
+  if(!keep)body.name='teardown-chip-'+key;
+  body.userData.teardownChip=key;[body.userData.label,body.userData.info]=meta;
+  const hit=B(u,v,size[0],size[1],.002,mat('#000',{visible:false}),h+.002,home);
   hit.name='teardown-region-'+key;hit.userData.teardownChip=key;hit.castShadow=hit.receiveShadow=false;
   const a=x(u),b=z(v),hw=w*px*.55,hd=d*pz*.55,y=top+h+.005;
   const backing=new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints(
    [[a-hw,y,b-hd],[a+hw,y,b-hd],[a+hw,y,b+hd],[a-hw,y,b+hd]].map(q=>new THREE.Vector3(...q))),
    new THREE.LineBasicMaterial({color:'#ffd77d',depthTest:false,toneMapped:false}));
-  backing.visible=false;backing.raycast=()=>{};body.parent.add(backing);parts.set(key,{backing,body});
+  backing.visible=false;backing.raycast=()=>{};home.add(backing);parts.set(key,{backing,body});
  }
- function dip(u,v,w,d,pins,alongX=false,key=null){
+ function dip(u,v,w,d,pins,alongX=false,key=null,meta=undefined){
   const h=alongX?.015:.010;
   const o=B(u,v,w,d,h,dark,h/2,key?parent:details);
   o.userData.mdaFitted='DIP';
@@ -94,13 +107,17 @@ export function buildIbmMda({parent,mat,mesh,box,cylinder,batch,floor}){
    if(alongX)B(u+w*.92*along,v+side*d*.60,4.6,8,.004,pin,.002);
    else B(u+side*w*.57,v+d*.93*along,7,2.9,.003,pin,.0015);
   }
-  if(key)mark(key,u,v,w,d,h,o);
+  if(key)mark(key,u,v,w,d,h,o,{meta});
  }
- for(const [v,columns] of rows)for(const u of columns)dip(u,v,21,55,16);
- dip(486,165,44,106,28);dip(672,177,167,44,40,true,'mda-crtc');
+ const dipMeta=(u,v,pins)=>[`DIP package, ${pins} leads`,
+  `Likely a dual in-line (DIP) chip, a common package on boards of this era. The model draws ${pins} leads; its marking, part number and function are not recorded, so none is assigned. No memory, logic or video role is implied. ${at(u,v)}.`];
+ for(const [v,columns] of rows)for(const u of columns)dip(u,v,21,55,16,false,`mda-dip-${u}-${v}`,dipMeta(u,v,16));
+ dip(486,165,44,106,28,false,'mda-dip-486-165',dipMeta(486,165,28));dip(672,177,167,44,40,true,'mda-crtc');
  for(const [u,v] of visibleCaps){
-  const cap=cylinder(.005,.012,x(u),top+.009,z(v),poly,details);cap.rotation.x=Math.PI/2;
+  const cap=cylinder(.005,.012,x(u),top+.009,z(v),poly,parent);cap.rotation.x=Math.PI/2;
   for(const sign of [-1,1])B(u+sign*4,v,2.5,4,.006,pin,.003);
+  mark(`mda-cap-${u}-${v}`,u,v,15,18,.014,cap,{hit:[8,10],meta:['Possible capacitor',
+   `Possibly an electrolytic or film capacitor, a part type used to smooth power or couple signals. The model draws a cylinder with two short leads, which fits that family, but capacitance, voltage and polarity are not recorded. ${at(u,v)}.`]});
  }
  // Eight distinct donor bodies omitted by the general capacitor rows.
  // Near the rear connectors, the orange/yellow bodies have exposed leads
@@ -115,7 +132,7 @@ export function buildIbmMda({parent,mat,mesh,box,cylinder,batch,floor}){
  ].entries()){
   const [u,v,length,finish]=data,vertical=index<6,h=.006;
   const dir=vertical?[0,1]:[1,0];
-  const body=cylinder(.003,length*(vertical?pz:px),x(u),top+h,z(v),finish,details);
+  const body=cylinder(.003,length*(vertical?pz:px),x(u),top+h,z(v),finish,parent);
   if(vertical)body.rotation.x=Math.PI/2;else body.rotation.z=Math.PI/2;
   body.name='ibm-mda-port-passive';
   body.userData.donorPosition=[u,v];body.raycast=()=>{};
@@ -127,8 +144,13 @@ export function buildIbmMda({parent,mat,mesh,box,cylinder,batch,floor}){
    const vz=z(v+dir[1]*side*(length/2+3))+dir[1]*side*.0016;
    cylinder(.00085,h,vx,top+h/2,vz,pin,details).raycast=()=>{};
   }
+  mark(`mda-axial-${u}-${v}`,u,v,vertical?6:length,vertical?length:6,h+.003,body,{keep:true,
+   hit:vertical?[8,length*.75]:[length*.7,7],meta:['Axial passive',
+   `Probably an axial-lead passive, a family that includes resistors and diodes. Candidates are a resistor, which limits current, or a diode, which passes current mainly one way; the model cannot tell which. ${finish===green?'The model draws a banded body near the board corner':'The model draws a body with exposed leads near the rear connectors'}. Subtype, value and connections are not recorded. ${at(u,v)}.`]});
  }
- B(48,180,36,58,.015,white).name='ibm-mda-clock-module';
+ const clock=B(48,180,36,58,.015,white,.0075,parent);clock.name='ibm-mda-clock-module';
+ mark('mda-clock-module',48,180,36,58,.015,clock,{keep:true,meta:['Possible clock oscillator module',
+  `Possibly a clock oscillator module, which supplies the timing signal a display card uses. The model's name for this body is not verified against IBM documentation. Frequency, marking and connections are not recorded here. ${at(48,180)}.`]});
  // The selection highlight is separate from the inert metal tabs.
  const edge=B(942,341,265,25,.001,mat('#000',{visible:false}),.001,parent);
  edge.userData.contactCount=62;
@@ -139,12 +161,18 @@ export function buildIbmMda({parent,mat,mesh,box,cylinder,batch,floor}){
  const bracket=B(1156,182,15,352,.039,steel,.021,rear);
  mark('mda-bracket',1154,182,34,302,.044,bracket);
  for(const [v,length,pins] of [[100,50,9],[237,145,25]]){
-  B(1119,v,58,length,.024,dark,.012,rear);
+  const shell=B(1119,v,58,length,.024,dark,.012,rear);
   B(1146,v,9,length*1.03,.031,steel,.0155,rear);
   const rowA=Math.ceil(pins/2);
   for(let i=0;i<pins;i++)B(1099+(i<rowA?0:10),v+((i%rowA+.5)/rowA-.5)*length*.90,5,3,.004,gold,.027,rear);
+  mark(pins===9?'mda-display-connector':'mda-printer-connector',1119,v,58,length,.024,shell,{meta:pins===9?
+   ['9-pin display connector','A 9-pin monochrome display connector, documented in IBM’s 6025005 Technical Reference. The model shows 9 contacts; signal assignment per contact is not modeled.']:
+   ['25-pin printer connector','A 25-pin parallel printer connector, documented in IBM’s 6025005 Technical Reference. The model shows 25 contacts; signal assignment per contact is not modeled.']});
  }
  batch(details);
- return {plate,width,depth,parts,center:new THREE.Vector3(0,top+.012,-.022),rear,
+ // Keep the three original entries first so any consumer that selects the first part is unchanged.
+ const ordered=new Map(['mda-crtc','mda-edge','mda-bracket'].map(key=>[key,parts.get(key)]));
+ for(const [key,part] of parts)if(!ordered.has(key))ordered.set(key,part);
+ return {plate,width,depth,parts:ordered,center:new THREE.Vector3(0,top+.012,-.022),rear,
   anchors:{first:x(812),last:x(812+30*8.65),edgeTip:z(357),edgeShoulder:z(332),bracket:x(1156),pcbTop:top}};
 }

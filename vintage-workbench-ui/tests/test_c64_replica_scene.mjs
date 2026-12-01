@@ -55,11 +55,13 @@ test('scene represents every named placement, preserves measured parts, and labe
   ['c64-DE9-upper-fastener-3','DE9 upper fastener 3'],
   ['c64-DE9-upper-fastener-4','DE9 upper fastener 4'],
  ]);
- const existingIds=[...chips.keys()].filter(id=>!panelParts.has(id));
+ const cn10Id='c64-wg-cn10';
+ const replicaIds=[...chips.keys()].filter(id=>id.startsWith('c64-replica-'));
+ const existingIds=[...chips.keys()].filter(id=>!id.startsWith('c64-replica-')&&!panelParts.has(id)&&id!==cn10Id);
  assert.equal(existingIds.length,6,'the original six selectable parts are all still present');
  assert(existingIds.includes('vic'));
  assert.deepEqual([...chips.keys()].filter(id=>panelParts.has(id)).sort(),[...panelParts.keys()].sort());
- assert.equal(chips.size,13);
+ assert.equal(replicaIds.length,192,'one selectable id per replica body');
  for(const [id,label] of panelParts){
   const entry=chips.get(id);
   assert(entry.body?.isObject3D,id);
@@ -141,7 +143,7 @@ test('scene represents every named placement, preserves measured parts, and labe
  assert.equal(main.userData.replicaPlacements,215);
  const names=new Set();
  let drawCalls=0;
- for(const child of main.children.filter(o=>o.isInstancedMesh)){
+ for(const child of main.children.filter(o=>o.isInstancedMesh&&o.name!=='teardown-c64-replica-hit-proxy')){
   drawCalls++;
   assert(child.count===child.userData.refs.length);
   for(const ref of child.userData.refs)names.add(ref);
@@ -156,6 +158,27 @@ test('scene represents every named placement, preserves measured parts, and labe
  assert.deepEqual([...names].sort(),c64ReplicaPlacements.filter(x=>!x.at(-1)&&x[1]!=='NC'&&!['C203','CN10'].includes(x[0])).map(x=>x[0]).sort());
  assert.equal(names.size,192);
  assert(!names.has('C204'),'original donor leaves NC position unpopulated');
+ assert(!names.has('C203'),'empty C203 land has no replica body');
+ assert(!chips.has('c64-replica-c203')&&!chips.has('c64-replica-c204'),'C203 and C204 have no hitbox');
+ assert(!chips.has('c64-wg-c203'),'C203 land has no hitbox');
+ assert.equal(replicaIds.length,names.size,'replica ids match replica bodies');
+ assert.equal(chips.size,206,'six original, seven panel, one donor-only CN10 and 192 replica selectable IDs');
+ const cn10=chips.get(cn10Id);
+ assert(cn10,'CN10 is selectable as the donor-only Power light connector');
+ assert.equal(cn10.label,'CN10 (Power light connector)');
+ assert.equal(cn10.replica,false);
+ const firstSentence=cn10.info.split(/(?<=\.)\s/)[0];
+ assert(firstSentence.length<=105,firstSentence);
+ assert.match(firstSentence,/\bpower light\b/i,'CN10 first sentence names the power light');
+ assert.match(firstSentence,/\bmotherboard\b/i,'CN10 first sentence names the motherboard');
+ const hitProxy=main.getObjectByName('teardown-c64-replica-hit-proxy');
+ assert.equal(hitProxy.userData.teardownChipByInstance[cn10.bodyInstance],cn10Id);
+ assert.equal(hitProxy.userData.teardownChipByInstance.filter(id=>id===cn10Id).length,1);
+ const cn10Body=main.getObjectByName('c64-wg-original-fittings').getObjectByName('c64-wg-cn10-body')
+  .getWorldPosition(new THREE.Vector3());
+ const cn10Ray=new THREE.Raycaster(cn10Body.clone().setY(boardTop+.2),new THREE.Vector3(0,-1,0));
+ assert(cn10Ray.intersectObject(hitProxy,false).some(h=>h.instanceId===cn10.bodyInstance),'CN10 is pickable through the batched proxy');
+ assert.equal(cn10.backing.visible,false);
  const instances=(kind,ref)=>main.getObjectByName('teardown-c64-placement-'+kind)
   .userData.refs.filter(name=>name===ref).length;
  assert.equal(instances('block:pin','CN1'),19);
@@ -185,6 +208,7 @@ test('scene represents every named placement, preserves measured parts, and labe
  assert.equal(instances('block:pin','VR2'),1,'regulator mounting fastener');
  const front=parent.getObjectByName('teardown-c64-replica-front-copper');
  assert(front.material.map.name.endsWith('-front.png'));
+ assert.equal(front.userData.teardownChip,undefined,'copper traces are not clickable');
  assert(parent.getObjectByName('teardown-c64-observed-top-cn2'));
  assert(parent.getObjectByName('teardown-c64-observed-top-cn3'));
  assert(parent.getObjectByName('teardown-c64-observed-cassette-tails'));
@@ -204,4 +228,54 @@ test('machine board-picker IDs are unique, including the C64 replica underside',
   assert.equal(new Set(photos.map(photo=>photo.key)).size,photos.length,machine);
  }
  assert.equal(BOARD_PHOTOS.c64.filter(photo=>photo.key==='c64-replica-solder').length,1);
+});
+
+// Builds only the board chip map, using the same inputs as the scene test above.
+function buildReplicaChips(){
+ const width=1.42,depth=.65,boardTop=.067,parent=new THREE.Group(),materials=new Set();
+ const mat=(color,params={})=>{
+  const m=new THREE.MeshStandardMaterial({color,...params});
+  materials.add(m);return m;
+ };
+ const mesh=(g,m,x,y,z,a)=>{
+  const o=new THREE.Mesh(g,m);o.position.set(x,y,z);a.add(o);return o;
+ };
+ const box=(w,h,d,x,y,z,m,a)=>mesh(new THREE.BoxGeometry(w,h,d),m,x,y,z,a);
+ const cylinder=(r,h,x,y,z,m,a)=>mesh(new THREE.CylinderGeometry(r,r,h,12),m,x,y,z,a);
+ const reference=BOARD_PHOTOS.c64[0];
+ const {chips}=buildBoardMesh({key:'c64',regions:reference.regions,width,depth,boardTop,parent,mesh,box,cylinder,
+  mat,materials,batch(){},floor:null});
+ return chips;
+}
+
+test('every replica pick first sentence names its part and fits 105 characters',()=>{
+ const chips=buildReplicaChips();
+ const replicaIds=[...chips.keys()].filter(id=>id.startsWith('c64-replica-'));
+ assert.equal(replicaIds.length,192);
+ for(const id of replicaIds){
+  const entry=chips.get(id);
+  const ref=entry.label.replace(/ \(replica\)$/,'');
+  const sentence=entry.info.split(/(?<=\.)\s/)[0];
+  assert.ok(sentence.length<=105,`${id} first sentence is ${sentence.length} characters: ${sentence}`);
+  const refPattern=ref.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+  assert.match(sentence,new RegExp(`^${refPattern} is (?:a|an|the) [A-Za-z0-9].*\\.$`),id);
+  assert.match(sentence,/ (?:that|for|when) [a-z]/,`${id} first sentence must say what the part does`);
+  assert.doesNotMatch(sentence,/undefined|null|NaN|\[object/,id);
+ }
+});
+
+test('C36, L4 and Q3 are classified by electrical function, not visual shape',()=>{
+ const chips=buildReplicaChips();
+ const expectations=[
+  ['C36',/^C36 is a capacitor that /,/crystal|resistor|diode|transistor|inductor|regulator/],
+  ['L4',/^L4 is an inductor that /,/capacitor|crystal|resistor|diode|transistor|regulator/],
+  ['Q3',/^Q3 is a transistor that /,/capacitor|crystal|resistor|diode|inductor|regulator/],
+ ];
+ for(const [ref,functional,misleading] of expectations){
+  const entry=chips.get('c64-replica-'+ref.toLowerCase());
+  assert(entry,`${ref} is a replica pick`);
+  const sentence=entry.info.split(/(?<=\.)\s/)[0];
+  assert.match(sentence,functional,ref);
+  assert.doesNotMatch(sentence,misleading,ref);
+ }
 });

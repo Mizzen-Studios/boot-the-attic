@@ -11,7 +11,8 @@ test('MDA optically located front routing and 62 two-sided edge fingers are real
  const box=(w,h,d,x,y,z,m,g)=>mesh(new THREE.BoxGeometry(w,h,d),m,x,y,z,g);
  const cylinder=(r,h,x,y,z,m,g)=>mesh(new THREE.CylinderGeometry(r,r,h,12),m,x,y,z,g);
  const {parts,plate}=buildIbmMda({parent,mat,mesh,box,cylinder,batch(){},floor:.02});
- assert.equal(parts.size,3);
+ assert.equal(parts.size,101);
+ assert.ok(parts.has('mda-edge'));
  assert.equal(plate.material.map,null);
  const copper=parent.getObjectByName('ibm-mda-optical-front');
  const {width,height,rgba}=decodeMdaCopper();

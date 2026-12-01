@@ -36,7 +36,10 @@ function addRouting({face,width,depth,top,parent,materials}) {
 }
 
 // Full-image pixels in the licensed WG A 47284 component-side photograph.
+// Commodore service manual 314001-02, drawing 251138 sheet 2, labels CN10 as LED.
+// C203 has empty solder lands on this photo donor and C204 is NC. Neither gets a fitted part or hitbox.
 const observedWgOverrides=new Set(['C203','CN10']);
+const WG_CN10_ID='c64-wg-cn10';
 function addObservedWgFittings({parent,materials,width,depth,top}){
  const group=new THREE.Group();group.name='c64-wg-original-fittings';parent.add(group);
  const x=p=>(p/4460-.5)*width,z=p=>(p/2332-.5)*depth;
@@ -60,7 +63,8 @@ function addObservedWgFittings({parent,materials,width,depth,top}){
   [569,601,.0035],[578,604,.0042],[587,611,.0038],[592,619,.0023],
  ].map(([u,v,y])=>new THREE.Vector3(x(u),top+y,z(v))));
  add(new THREE.TubeGeometry(path,10,width*5/4460,7,false),green,0,0,0,'c64-wg-visible-u2-wire');
- // CN10 has a pale three-contact body and an extended shroud tongue.
+ // CN10 is the Power light connector. Service manual 314001-02, drawing 251138 sheet 2,
+ // labels it LED. The three-contact body and extended tongue are from the WG A 47284 photo.
  // Nothing disconnected from the photographed header is attributed to WG.
  const cuboid=(w,h,d,u,v,y,m,name)=>add(new THREE.BoxGeometry(w*width/4460,h,d*depth/2332),m,x(u),top+y,z(v),name);
  cuboid(62,.009,81,4217,1685,.0045,ivory,'c64-wg-cn10-body');
@@ -70,22 +74,81 @@ function addObservedWgFittings({parent,materials,width,depth,top}){
   cuboid(8,.002,5,4218,v,.0104,tin,'c64-wg-cn10-contact');
  }
  group.userData.evidence='WG A 47284 photos: option lands only at C203, near-CIA insulation, and fitted CN10 housing';
- return group;
+ // Pick box over the CN10 body and tongue (u 4109 to 4248, v 1685 +/- 40.5), used only by the batched proxy.
+ const cn10Hit=new THREE.Matrix4().compose(new THREE.Vector3(x(4178.5),top+.008,z(1685)),
+  new THREE.Quaternion(),new THREE.Vector3(139*width/4460,.016,81*depth/2332));
+ return {group,cn10Hit};
+}
+
+// First sentence of each replica pick, chosen from the reference designator family.
+// Visual shape is never used. Exact value and identity stay in the replica data.
+function replicaFunction(ref,value=''){
+ const v=String(value).toUpperCase();
+ if(/^RP\d/.test(ref))return `${ref} is a resistor pack that holds several matched resistors in one package.`;
+ if(/^R\d/.test(ref))return `${ref} is a resistor or trimmer that limits current or sets a bias or divider level.`;
+ if(/^C\d/.test(ref))return `${ref} is a capacitor that filters, decouples or times a signal on the board.`;
+ if(/^L\d/.test(ref))return `${ref} is an inductor that stores energy and filters current or tunes a frequency.`;
+ if(/^FB\d/.test(ref))return `${ref} is a ferrite bead that damps high-frequency noise on the wire it sits on.`;
+ if(/^CR\d/.test(ref))return /BRIDGE/.test(v)
+  ?`${ref} is a bridge rectifier that turns AC input into pulsating DC.`
+  :`${ref} is a diode that passes current one way for rectifying or clamping voltage.`;
+ if(/^Q\d/.test(ref))return `${ref} is a transistor that switches or amplifies current in its circuit.`;
+ if(/^VR\d/.test(ref))return `${ref} is a voltage regulator that holds a fixed supply output.`;
+ if(/^SW\d/.test(ref))return `${ref} is a power switch that turns the supply on or off.`;
+ if(/^F\d/.test(ref))return `${ref} is a fuse that opens the supply path if current exceeds its rating.`;
+ if(/^(E|JP)\d/.test(ref))return `${ref} is a jumper link that connects or isolates a board net when fitted.`;
+ if(/^Y\d/.test(ref))return `${ref} is a timing crystal that sets the clock frequency of its circuit.`;
+ if(/^CN\d/.test(ref)){
+  if(/KEYBOARD/.test(v))return `${ref} is the keyboard connector that carries the key matrix to the board.`;
+  if(/POWER/.test(v))return `${ref} is a power connector that brings supply voltage onto the board.`;
+  if(/^AV/.test(v))return `${ref} is an audio-video connector that feeds a TV or monitor cable.`;
+  if(/SERIAL/.test(v))return `${ref} is a serial bus connector for disk drives and printers.`;
+  if(/CONTROL/.test(v))return `${ref} is a controller port for joystick or paddle cables.`;
+  return `${ref} is a connector that links the board to an external cable or part.`;
+ }
+ if(/^U\d/.test(ref)){
+  // Commodore service manual 314001-02, circuit theory page 9; drawing 251138 sheet 2, page 33:
+  // U32 MC4044 is the phase/frequency detector with charge pump in the C64 clock circuit.
+  // Reported as primary confirmation by the user; not re-checked against the manuals in this session.
+  if(ref==='U32'&&/MC4044/.test(v))return `${ref} is a phase detector that compares clocks to help keep the C64 timing in sync.`;
+  if(/CIA/.test(v))return `${ref} is a timer and I/O interface chip that handles ports and interrupts.`;
+  if(/VIC/.test(v))return `${ref} is a video chip that generates the picture signal.`;
+  if(/6581|\bSID\b/.test(v))return `${ref} is a sound chip that generates the audio voices.`;
+  if(/6510|MPU|CPU/.test(v))return `${ref} is the processor chip that runs the program.`;
+  if(/PLA/.test(v))return `${ref} is a logic array that decodes addresses and chip selects.`;
+  if(/^4164/.test(v))return `${ref} is a dynamic RAM chip that stores working data.`;
+  if(/^2114/.test(v))return `${ref} is a static RAM chip that stores working data.`;
+  if(/^23\d\d/.test(v))return `${ref} is a ROM chip that holds fixed program or character data.`;
+  if(/^4066/.test(v))return `${ref} is an analog switch chip that routes or gates signals.`;
+  if(/^556/.test(v))return `${ref} is a dual timer chip that makes timing and oscillator signals.`;
+  if(/^74/.test(v))return `${ref} is a logic chip that gates, latches, counts or selects signals.`;
+  return `${ref} is an integrated circuit for signal processing${value?`, listed as ${value}`:''}; its exact role here is unverified.`;
+ }
+ if(/^M\d/.test(ref)&&/MODULATOR/.test(v))return `${ref} is a shield part for a modulator, listed as ${value}; its exact role here is unverified.`;
+ return `${ref} is a board part for which the replica list records no function; its exact role here is unverified.`;
 }
 
 /** Visual replica comparator; observed original-contact meshes stay on top. */
-export function addC64ReplicaScene({width,depth,boardTop,parent,materials}) {
+export function addC64ReplicaScene({width,depth,boardTop,parent,materials,teardownChip=null}) {
  const root=new THREE.Group();
  root.name='teardown-c64-replica-study';parent.add(root);
  const records=new Map();
- const add=(family,tint,center,xAxis,sx,sy,sz,ref)=>{
+ // The first instance added for a ref is its main body (label anchor). Pass
+ // body=true for other real sub-bodies (heat sink plates, shells, caps). Leads,
+ // header pins and contact faces are never body instances.
+ const seenRefs=new Set(),mainByRef=new Map(),placementInfo=new Map();
+ const add=(family,tint,center,xAxis,sx,sy,sz,ref,body=false)=>{
   const key=family+':'+tint;
   if(!records.has(key))records.set(key,{family,tint,values:[]});
   const zAxis=xAxis.clone().cross(Y).normalize();
   const m=new THREE.Matrix4().makeBasis(xAxis,Y,zAxis);
   m.scale(new THREE.Vector3(sx,sy,sz));
   m.setPosition(...center);
-  records.get(key).values.push({m,ref});
+  const valid=[sx,sy,sz].every(s=>Number.isFinite(s)&&s>0)&&m.elements.every(Number.isFinite);
+  const main=!seenRefs.has(ref);seenRefs.add(ref);
+  const value={m,ref,main,body:valid&&(main||body)};
+  if(main)mainByRef.set(ref,value);
+  records.get(key).values.push(value);
  };
  const unit=width/(4460/10.7);
  const minimumPartWidth=unit*.65;
@@ -93,6 +156,7 @@ export function addC64ReplicaScene({width,depth,boardTop,parent,materials}) {
  for(const [ref,value,type,tint,origin,uv,along,across,heightMm,pins,existing]of c64ReplicaPlacements) {
   if(existing||value==='NC'||observedWgOverrides.has(ref))continue;
   const [x,z]=xz(uv);
+  placementInfo.set(ref,{value,type,pins});
   const rx=along[0]*width,rz=along[1]*depth;
   const direction=new THREE.Vector3(rx,0,rz).normalize();
   const transverse=direction.clone().cross(Y).normalize();
@@ -108,11 +172,11 @@ export function addC64ReplicaScene({width,depth,boardTop,parent,materials}) {
    // corroborated by the component-side donor, not inferred from the pads.
    const metal=new THREE.Vector3(1,0,0);
    add('block','silver',[x,boardTop+relief*.32,z+unit*4.0],metal,
-    unit*36,unit*1.45,unit*21,ref);
+    unit*36,unit*1.45,unit*21,ref,true);
    add('block','silver',[x,boardTop+relief*1.28,z-unit*4.8],metal,
-    unit*36,unit*8.5,unit*1.4,ref);
+    unit*36,unit*8.5,unit*1.4,ref,true);
    add('block','silver',[x,boardTop+relief*2.05,z-unit*6.7],metal,
-    unit*36,unit*1.5,unit*5.1,ref);
+    unit*36,unit*1.5,unit*5.1,ref,true);
    add('block','pin',[x,boardTop+relief*1.14,z+unit*2],metal,
     unit*3.4,unit*2.5,unit*3.4,ref);
   }
@@ -152,12 +216,12 @@ export function addC64ReplicaScene({width,depth,boardTop,parent,materials}) {
   }else if(type==='switch'){
    const q=span*.52;
    add('block','silver',[x+q,boardTop+relief*.60,z],direction,unit*1.7,relief*.67,side*.74,ref);
-   add('block','dark',[x+q+unit*2.0,boardTop+relief*.60,z],direction,unit*3.4,relief*.36,side*.38,ref);
+   add('block','dark',[x+q+unit*2.0,boardTop+relief*.60,z],direction,unit*3.4,relief*.36,side*.38,ref,true);
   }else if(type==='fuse'){
    for(const sideSign of [-1,1]){
     const q=sideSign*span*.39;
     add('horizontal','silver',[x+direction.x*q,boardTop+relief*.53,z+direction.z*q],
-     direction,span*.20,relief*1.14,side*1.07,ref);
+     direction,span*.20,relief*1.14,side*1.07,ref,true);
     add('block','pin',[x+direction.x*q,boardTop+relief*.20,z+direction.z*q],
      direction,span*.12,relief*.40,side*1.24,ref);
    }
@@ -182,6 +246,15 @@ export function addC64ReplicaScene({width,depth,boardTop,parent,materials}) {
   horizontal:new THREE.CylinderGeometry(.5,.5,1,10).rotateZ(Math.PI/2),
   ellipsoid:new THREE.SphereGeometry(.5,10,7)};
  const modelMaterials=new Map();
+ // Educational picking. Catalog and physical entries already in the Map win;
+ // replica ids are namespaced and never replace an existing id.
+ const chipIds=new Map(),takenIds=new Set();
+ if(teardownChip instanceof Map)for(const [ref,main] of mainByRef){
+  const id='c64-replica-'+String(ref).toLowerCase().replace(/[^a-z0-9]+/g,'-');
+  if(!main.body||teardownChip.has(id)||takenIds.has(id))continue;
+  takenIds.add(id);chipIds.set(ref,id);
+ }
+ const mains=new Map(),proxyBodies=[];
  for(const [key,{family,tint,values}] of records) {
   if(!modelMaterials.has(tint)) {
    const m=new THREE.MeshStandardMaterial({color:COLOR[tint],roughness:.64,
@@ -191,12 +264,70 @@ export function addC64ReplicaScene({width,depth,boardTop,parent,materials}) {
   const render=nonInteractive(new THREE.InstancedMesh(geometries[family],modelMaterials.get(tint),values.length));
   render.name='teardown-c64-placement-'+key;
   render.userData.refs=values.map(p=>p.ref);
-  values.forEach((r,i)=>render.setMatrixAt(i,r.m));
+  // Only real bodies carry an id. Leads, pins and contact faces stay null and,
+  // because this render mesh's raycast is disabled, can never be picked.
+  render.userData.teardownChipByInstance=values.map(p=>p.body?chipIds.get(p.ref)??null:null);
+  values.forEach((r,i)=>{
+   render.setMatrixAt(i,r.m);
+   const id=chipIds.get(r.ref);
+   if(!id||!r.body)return;
+   proxyBodies.push({m:r.m,id});
+   if(r.main)mains.set(r.ref,{mesh:render,index:i,m:r.m});
+  });
   render.instanceMatrix.needsUpdate=true;
   render.computeBoundingSphere();
   root.add(render);
  }
- addObservedWgFittings({parent:root,materials,width,depth,top:boardTop});
+ // Built before the proxy so CN10 joins the same single invisible instanced batch.
+ const wg=addObservedWgFittings({parent:root,materials,width,depth,top:boardTop});
+ // CN10 is donor-only, not a replica placement. It gets one pick instance in the proxy.
+ const cn10Pick=teardownChip instanceof Map&&!teardownChip.has(WG_CN10_ID);
+ if(cn10Pick)proxyBodies.push({m:wg.cn10Hit,id:WG_CN10_ID});
+ const cn10Index=cn10Pick?proxyBodies.length-1:-1;
+ if(proxyBodies.length){
+  // One invisible instanced proxy for every valid body. An invisible material
+  // is skipped by the renderer, so this adds no draw call; it only receives rays.
+  const proxyMaterial=new THREE.MeshBasicMaterial({visible:false});materials.add(proxyMaterial);
+  const proxy=new THREE.InstancedMesh(new THREE.BoxGeometry(1,1,1),proxyMaterial,proxyBodies.length);
+  proxy.name='teardown-c64-replica-hit-proxy';
+  proxy.castShadow=proxy.receiveShadow=false;
+  proxy.userData.teardownChipByInstance=proxyBodies.map(p=>p.id);
+  proxyBodies.forEach((p,i)=>proxy.setMatrixAt(i,p.m));
+  proxy.instanceMatrix.needsUpdate=true;
+  proxy.computeBoundingSphere();
+  root.add(proxy);
+  const outline=new THREE.LineBasicMaterial({color:'#ffd77d',depthTest:false,toneMapped:false});
+  materials.add(outline);
+  const corner=new THREE.Vector3();
+  for(const [ref,id] of chipIds){
+   const anchor=mains.get(ref);
+   if(!anchor)continue;
+   // Hidden footprint outline of the main body, matching the other chip entries.
+   const points=[[-.5,-.5],[.5,-.5],[.5,.5],[-.5,.5]].map(([a,b])=>{
+    corner.set(a,.5,b).applyMatrix4(anchor.m);return new THREE.Vector3(corner.x,corner.y+.004,corner.z);
+   });
+   const backing=new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints(points),outline);
+   backing.name='teardown-c64-replica-outline-'+id;backing.visible=false;backing.raycast=()=>{};
+   root.add(backing);
+   const {value,type,pins}=placementInfo.get(ref)||{};
+   const detail=[value?`value "${value}"`:null,type?`type ${type}`:null,pins?`${pins} pins`:null].filter(Boolean).join(', ');
+   teardownChip.set(id,{body:anchor.mesh,bodyInstance:anchor.index,backing,replica:true,
+    label:`${ref} (replica)`,
+    info:`${replicaFunction(ref,value)} ${detail?`Replica placement: ${detail}. `:''}Position and body shape come from the bwack 250407 Rev. B replica placement list. This is a generic model, not a confirmed original part.`});
+  }
+  if(cn10Pick){
+   // Same hidden footprint treatment as the replica entries; the pick is the shared proxy instance.
+   const points=[[-.5,-.5],[.5,-.5],[.5,.5],[-.5,.5]].map(([a,b])=>{
+    corner.set(a,.5,b).applyMatrix4(wg.cn10Hit);return new THREE.Vector3(corner.x,corner.y+.004,corner.z);
+   });
+   const backing=new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints(points),outline);
+   backing.name='teardown-c64-wg-cn10-outline';backing.visible=false;backing.raycast=()=>{};
+   root.add(backing);
+   teardownChip.set(WG_CN10_ID,{body:proxy,bodyInstance:cn10Index,backing,replica:false,
+    label:'CN10 (Power light connector)',
+    info:'Connects the case power light to the motherboard so it lights when powered. Position and three-contact body come from the WG A 47284 component-side photo. Service manual 314001-02, drawing 251138 sheet 2, labels CN10 LED.'});
+  }
+ }
  addRouting({face:'front',width,depth,top:boardTop,parent:root,materials});
  root.userData.wgOverrides=c64ReplicaPlacements.filter(p=>p[4]!=='replica').map(p=>p[0]);
  root.userData.detailedFittings=['CN1','CN4','CN5','CN7','CN8','CN9','CN10','F1','SW1'];
