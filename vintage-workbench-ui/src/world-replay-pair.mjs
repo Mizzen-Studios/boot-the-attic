@@ -1,4 +1,4 @@
-import {captureWorldReplay,validateWorldReplay,REPLAY_MACHINES,CHECKPOINT_TARGETS} from './world-replay-contract.mjs';
+import {captureWorldReplay,validateWorldReplay,observedBy,REPLAY_MACHINES,CHECKPOINT_TARGETS} from './world-replay-contract.mjs';
 import {MAX_CHECKPOINT_INPUTS} from './world-route-comparison.mjs';
 
 /**
@@ -135,6 +135,48 @@ export function judgeTrace(sides) {
  return {targets: [sides[0].target, sides[1].target], positionMeasured: measured, steps, divergence: first && {step: first.step, recorded: first.recorded, changed: first.changed}};
 }
 
+const SPLIT_DIRECTIONS = Object.freeze(['up', 'down', 'left', 'right']);
+const isCell = n => Number.isInteger(n) && n >= 0 && n < 192;
+
+/**
+ * Where the recorded and changed routes ended up spatially, for a DOS plus Game Boy pair only.
+ * DOS measures signal counts, so the position comes from the Game Boy checkpoints alone and is never
+ * attributed to DOS or shared. Returns null unless judgeTrace accepts both sides, DOS and Game Boy report
+ * their own observation kind, the counts first differ at some step, and the Game Boy positions are
+ * identical before that step and different at it. The step and directions must agree across both machines.
+ *
+ * @param {readonly PairSide[]} sides
+ * @returns {{machine: 'gameboy', step: number, recorded: {direction: string, position: number}, changed: {direction: string, position: number}} | null}
+ */
+export function judgeRouteSplit(sides) {
+ try {
+  const trace = judgeTrace(sides);
+  if (!trace || trace.positionMeasured !== false || !trace.divergence) return null;
+  const dos = sides.find(s => s.target === 'dos'), gb = sides.find(s => s.target === 'gameboy');
+  if (!dos || !gb || sides.length !== 2) return null;
+  if (dos.evidence?.observation !== observedBy('dos') || gb.evidence?.observation !== observedBy('gameboy')) return null;
+  const d = trace.divergence;
+  const [rec, alt] = [gb.evidence.baseline.checkpoints, gb.evidence.alternate.checkpoints];
+  const [dosRec, dosAlt] = [dos.evidence.baseline.checkpoints, dos.evidence.alternate.checkpoints];
+  const at = rec.findIndex(c => c.step === d.step);
+  if (at < 0) return null;
+  for (let i = 0; i < rec.length; i++) {
+   if (rec[i].step !== i || alt[i].step !== i || !isCell(rec[i].reading.position) || !isCell(alt[i].reading.position)) return null;
+   if (rec[i].reading.remaining !== dosRec[i].reading.remaining || alt[i].reading.remaining !== dosAlt[i].reading.remaining) return null;
+   if (i < at && rec[i].reading.position !== alt[i].reading.position) return null;
+   if (i === at && rec[i].reading.position === alt[i].reading.position) return null;
+  }
+  if (at !== d.step || rec[at].direction !== d.recorded.direction || alt[at].direction !== d.changed.direction) return null;
+  if (!SPLIT_DIRECTIONS.includes(rec[at].direction) || !SPLIT_DIRECTIONS.includes(alt[at].direction)) return null;
+  return {
+   machine: 'gameboy', step: d.step,
+   recorded: {direction: rec[at].direction, position: rec[at].reading.position},
+   changed: {direction: alt[at].direction, position: alt[at].reading.position},
+  };
+ } catch {
+  return null;
+ }
+}
 
 /**
  * Decide which move leaves fewer signals, from the verified readings of both

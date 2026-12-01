@@ -6,7 +6,7 @@ import {createWorld,validateWorld} from '../src/world-foundry-core.mjs';
 import {createWorldPlaytest} from '../src/world-playtest.mjs';
 import {compareWorldRoutes,firstCheckpointDivergence,MAX_CHECKPOINT_INPUTS} from '../src/world-route-comparison.mjs';
 import {captureWorldReplay,validateWorldReplay,observedBy,CHECKPOINT_TARGETS,REPLAY_MACHINES} from '../src/world-replay-contract.mjs';
-import {judgeTrace,runWorldReplayPair} from '../src/world-replay-pair.mjs';
+import {judgeTrace,judgeRouteSplit,runWorldReplayPair} from '../src/world-replay-pair.mjs';
 import {createSampleReplayInput} from '../src/world-replay-sample.mjs';
 import {createWorldReplayView} from '../src/world-replay-view.mjs';
 
@@ -432,4 +432,136 @@ test('view: a forged checkpoint shows failure and no step table',async()=>{
  assert.equal(q.result.all().some(e=>e.className==='world-replay-sample-trace'),false);
  assert.match(q.result.textContent,/No verdict/);
  assert.match(q.result.find('tbody').children[0].children[2].textContent,/^Failed:/);
+});
+
+// ---- route split: DOS counts signals, Game Boy alone supplies the position ------------------------------------
+const pairSides=async targets=>(await runWorldReplayPair({...createSampleReplayInput(),checkpoints:true},{targets,run:async request=>nativeResult(request)})).sides;
+const EXPECTED_SPLIT={machine:'gameboy',step:3,recorded:{direction:'right',position:35},changed:{direction:'up',position:34}};
+
+test('split: DOS and Game Boy give the same Game Boy position in either order, and DOS never supplies one',async()=>{
+ for(const targets of [['dos','gameboy'],['gameboy','dos']]){
+  const sides=await pairSides(targets);
+  const before=JSON.stringify(sides);
+  assert.deepEqual(judgeRouteSplit(sides),EXPECTED_SPLIT,targets.join());
+  assert.equal(JSON.stringify(sides),before,'inputs are not mutated');
+  const dos=sides.find(s=>s.target==='dos');
+  assert.ok(dos.evidence.baseline.checkpoints.every(c=>c.reading.position===null));
+ }
+});
+
+test('split: missing, malformed or contradictory data suppresses it',async()=>{
+ const base=await pairSides(['dos','gameboy']);
+ assert.ok(judgeRouteSplit(base));
+ const gb=s=>s.find(x=>x.target==='gameboy').evidence,dos=s=>s.find(x=>x.target==='dos').evidence;
+ const cases={
+  noGbList:s=>{delete gb(s).baseline.checkpoints;},
+  noGbAlternateList:s=>{delete gb(s).alternate.checkpoints;},
+  noDosList:s=>{delete dos(s).alternate.checkpoints;},
+  gbListNotArray:s=>{gb(s).baseline.checkpoints={length:4};},
+  gbShort:s=>{gb(s).alternate.checkpoints.pop();},
+  gbEntryNull:s=>{gb(s).baseline.checkpoints[1]=null;},
+  gbNoReading:s=>{delete gb(s).baseline.checkpoints[2].reading;},
+  gbNullPosition:s=>{gb(s).baseline.checkpoints[2].reading.position=null;},
+  gbStringPosition:s=>{gb(s).alternate.checkpoints[3].reading.position='34';},
+  gbFractionPosition:s=>{gb(s).alternate.checkpoints[3].reading.position=33.5;},
+  gbNaNPosition:s=>{gb(s).alternate.checkpoints[3].reading.position=Number.NaN;},
+  gbNegativePosition:s=>{gb(s).alternate.checkpoints[3].reading.position=-1;},
+  gbOutOfRangePosition:s=>{gb(s).baseline.checkpoints[3].reading.position=192;},
+  dosBorrowsPosition:s=>{for(const lane of ['baseline','alternate'])dos(s)[lane].checkpoints[1].reading.position=33;},
+  dosRemainingDisagrees:s=>{dos(s).baseline.checkpoints[3].reading.remaining=2;},
+  dosAlternateRemainingDisagrees:s=>{dos(s).alternate.checkpoints[3].reading.remaining=1;},
+  gbRemainingDisagrees:s=>{gb(s).baseline.checkpoints[0].reading.remaining=1;},
+  noDivergenceInCounts:s=>{for(const e of [gb(s),dos(s)])e.baseline.checkpoints[3].reading.remaining=2;},
+  samePositionAtSplit:s=>{gb(s).alternate.checkpoints[3].reading.position=35;},
+  differentPositionBeforeSplit:s=>{gb(s).alternate.checkpoints[1].reading.position=32;},
+  directionDisagrees:s=>{gb(s).alternate.checkpoints[3].direction='left';},
+  stepDisagrees:s=>{for(const e of [gb(s),dos(s)])e.baseline.checkpoints[2].step=7;},
+  gbObservationForged:s=>{gb(s).observation='packed-ram';},
+  dosObservationForged:s=>{dos(s).observation='ram';},
+  gbSideFailed:s=>{const i=s.findIndex(x=>x.target==='gameboy');s[i]={target:'gameboy',status:'failed',error:'x'};},
+  dosSideCancelled:s=>{const i=s.findIndex(x=>x.target==='dos');s[i]={target:'dos',status:'cancelled'};},
+  oneSideOnly:s=>{s.pop();},
+  threeSides:s=>{s.push(clone(s[0]));},
+ };
+ for(const [name,mutate] of Object.entries(cases)){
+  const sides=clone(base);mutate(sides);
+  assert.equal(judgeRouteSplit(sides),null,name);
+ }
+ for(const bad of [null,undefined,{},'x',[],[null,null],[{},{}]])assert.equal(judgeRouteSplit(bad),null);
+ // A throwing getter must not escape.
+ const hostile=clone(base);Object.defineProperty(hostile[0],'evidence',{get(){throw Error('boom');}});
+ assert.equal(judgeRouteSplit(hostile),null);
+});
+
+test('split: any pair other than DOS with Game Boy is suppressed',async()=>{
+ for(const targets of [['nes','dos'],['dos','nes'],['dos','atari'],['c64','dos'],['dos','atari2600'],['spectrum','dos'],
+  ['gameboy','nes'],['gameboy','atari2600'],['atari','gameboy'],['nes','atari2600'],['spectrum','c64']]){
+  const sides=await pairSides(targets);
+  assert.equal(judgeRouteSplit(sides),null,targets.join());
+ }
+});
+
+function mountSplitView(){
+ const mount=new El('div');
+ const api=createWorldReplayView({document:doc,mount,getInput:()=>null,isAvailable:()=>false,pairIsAvailable:()=>true,getRevision:()=>0,
+  checkpoints:true,run:async request=>nativeResult(request)});
+ const section=mount.children[0];
+ const selects=section.all().filter(e=>e.tagName==='SELECT');
+ const choose=(select,value)=>{select.value=value;for(const f of select.listeners.input||[])f({});};
+ const [first,second,prediction]=selects.slice(-3);
+ return {api,section,choose,first,second,prediction,
+  run:section.find('button','Run the sample on both machines'),
+  result:section.all().find(e=>e.className==='world-replay-sample-result'),
+  line:()=>section.all().find(e=>e.className==='world-replay-sample-split')};
+}
+
+test('view: DOS with Game Boy prints one line naming Game Boy position and DOS signal counts only, and reset removes it',async()=>{
+ const SPLIT_LINE='Where the routes split: after input 3, Game Boy recorded Right at row 3, column 4; changed Up at row 3, column 3. DOS measured signal count only.';
+ for(const [a,b] of [['dos','gameboy'],['gameboy','dos']]){
+  const q=mountSplitView();
+  q.choose(q.first,a);q.choose(q.second,b);
+  assert.equal(q.line(),undefined,'no line before a run');
+  q.run.click();await settle();
+  const line=q.line();
+  assert.ok(line,`${a}/${b}`);
+  assert.equal(line.tagName,'P');
+  assert.equal(line.textContent,SPLIT_LINE);
+  assert.equal(q.section.all().filter(e=>e.className==='world-replay-sample-split').length,1);
+  assert.doesNotMatch(line.textContent,/NES|Atari|DOS (recorded|changed|at)/);
+  assert.match(q.result.textContent,/Same outcome on both machines/);
+  assert.equal(q.result.hidden,false);
+  // Changing a control resets the sample result and the line with it.
+  q.choose(q.prediction,'changed');
+  assert.equal(q.line(),undefined,'line gone after a control change');
+  assert.equal(q.result.hidden,true);
+  // Run again, then reset through invalidate.
+  q.run.click();await settle();
+  assert.equal(q.line().textContent,SPLIT_LINE);
+  q.api.invalidate();
+  assert.equal(q.line(),undefined,'line gone after invalidate');
+  assert.equal(q.result.hidden,true);
+ }
+});
+
+test('view: no split line for the default pair, a failed side or a pair without DOS and Game Boy',async()=>{
+ const q=mountSplitView();
+ q.run.click();await settle();
+ assert.ok(q.result.find('table'));
+ assert.equal(q.line(),undefined,'NES and Atari 2600');
+ for(const [a,b] of [['gameboy','nes'],['dos','nes'],['gameboy','atari']]){
+  q.choose(q.first,a);q.choose(q.second,b);
+  q.run.click();await settle();
+  assert.ok(q.result.find('table'),`${a}/${b}`);
+  assert.equal(q.line(),undefined,`${a}/${b}`);
+ }
+ // A forged Game Boy checkpoint fails that side, so no verdict and no line.
+ const mount=new El('div');
+ createWorldReplayView({document:doc,mount,getInput:()=>null,isAvailable:()=>false,pairIsAvailable:()=>true,getRevision:()=>0,checkpoints:true,
+  run:async request=>{const raw=await nativeResult(request);if(request.target==='gameboy')raw.alternate.checkpoints[3].reading.position=35;return raw;}});
+ const section=mount.children[0],selects=section.all().filter(e=>e.tagName==='SELECT').slice(-3);
+ for(const [select,value] of [[selects[0],'dos'],[selects[1],'gameboy']]){select.value=value;for(const f of select.listeners.input||[])f({});}
+ section.find('button','Run the sample on both machines').click();await settle();
+ const result=section.all().find(e=>e.className==='world-replay-sample-result');
+ assert.match(result.textContent,/No verdict/);
+ assert.equal(section.all().some(e=>e.className==='world-replay-sample-split'),false);
 });

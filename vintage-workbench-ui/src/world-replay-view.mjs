@@ -1,5 +1,5 @@
 import {REPLAY_MACHINES} from './world-replay-contract.mjs';
-import {DEFAULT_PAIR_TARGETS,evidenceLabel,runWorldReplayPair} from './world-replay-pair.mjs';
+import {DEFAULT_PAIR_TARGETS,evidenceLabel,judgeRouteSplit,runWorldReplayPair} from './world-replay-pair.mjs';
 import {SAMPLE_REPLAY,createSampleReplayInput} from './world-replay-sample.mjs';
 
 export function createWorldReplayView({document:doc,mount,getInput,isAvailable,pairIsAvailable=()=>false,getRevision=()=>0,run:injectedRun,checkpoints:checkpointOption}){
@@ -292,11 +292,21 @@ export function createWorldReplayView({document:doc,mount,getInput,isAvailable,p
    rowOf(`${cap(recorded)} (recorded)`,cells(e=>e.baseline.reading.remaining)),
    rowOf(`${cap(SAMPLE_REPLAY.alternate)} (changed)`,cells(e=>e.alternate.reading.remaining)));
   table.append(thead,tbody);
+  const nodes=[table];
+  // One line under the counts, so the verdict and the measured rows keep their place. Only the Game Boy
+  // side supplies a position; DOS is named as signal counts only.
+  const split=result.verdict&&result.trace?judgeRouteSplit(result.sides):null;
+  if(split){
+   const dir=p=>`${cap(p.direction)} at ${where(p.position)}`;
+   const line=node('p',`Where the routes split: after input ${split.step}, ${REPLAY_MACHINES[split.machine]} recorded ${dir(split.recorded)}; changed ${dir(split.changed)}. ${REPLAY_MACHINES.dos} measured signal count only.`);
+   line.className='world-replay-sample-split';
+   nodes.push(line);
+  }
   const evidence=node('details');evidence.className='world-replay-sample-evidence';
   evidence.append(node('summary','Evidence'));
   for(const s of result.sides)evidence.append(node('p',`${REPLAY_MACHINES[s.target]||s.target}: ${s.status==='complete'?evidenceLabel(s.evidence.observation):'none'}`));
   evidence.append(node('p','Compares observed signal counts only, not program bytes.'));
-  const nodes=[table,evidence];
+  nodes.push(evidence);
   if(result.trace)nodes.push(traceNode(result.trace));
   return nodes;
  }
