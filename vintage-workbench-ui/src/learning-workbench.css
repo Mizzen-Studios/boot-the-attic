@@ -41,62 +41,120 @@
 #learningPanel #learningRunDiagnostic{margin:6px 0;font-size:11px}
 #learningPanel #learningRunDiagnostic strong{display:block;margin-top:4px;color:#f3e3b8;font:600 11px system-ui,sans-serif}
 #learningPanel .lw-receipt-info{margin-top:6px}
-/* Zones: header / center card / dock (dots + CTA) / help footer. The panel itself never
+/* Zones: header (one lesson chooser + Guided/Challenge) / center card / progress navigation / help footer. The panel itself never
    scrolls; only the center zone can, as an escape hatch at very small heights or 200% zoom. */
 .immersive-room .modern-workbench>#learningPanel{padding:8px 10px;overflow:hidden;min-width:0;min-height:0;position:relative}
 .immersive-room .modern-workbench>#learningPanel:not([hidden]){display:flex;flex-direction:column}
 #learningPanel>.ide-pane-header{flex:none}
 #learningPanel>.ide-pane-body{flex:1 1 auto;min-width:0;min-height:0;display:flex;flex-direction:column;position:relative;overflow:hidden;padding:0;gap:6px}
 #learningPanel .lw-header{flex:none;min-width:0}
-#learningPanel .lw-row{display:flex;gap:6px;align-items:stretch}
-#learningPanel .lw-pill{flex:1 1 auto;min-width:0;display:flex;justify-content:space-between;align-items:center;gap:8px;text-align:left;border-radius:999px;padding:4px 14px;min-height:40px;overflow-wrap:anywhere}
-#learningPanel .lw-more{flex:none;min-width:44px;padding:4px;border-radius:999px;font-size:18px;line-height:1}
-#learningPanel .lw-more[data-attention=true]{border-color:#f0d399;box-shadow:inset 0 0 0 1px #f0d399}
+/* Header row: the lesson chooser at left, the Guided/Challenge pill at right. One slim row at every width; the chooser shrinks and ellipsizes instead of wrapping the pill. */
+#learningPanel .lw-row{display:flex;flex-wrap:nowrap;gap:6px;align-items:center}
+/* One native select laid over a two-line label (computer + progress, current title) and a chevron. The select is the single accessible
+   control; the label text is a visual copy of its state and is hidden from assistive technology. */
+#learningPanel .lw-picker{position:relative;flex:1 1 0;min-width:0;box-sizing:border-box;min-height:40px;display:flex;align-items:center;gap:6px;padding:3px 10px;border:1px solid #4a6370;border-radius:12px;background:#22313b;color:#f4f8ef}
+#learningPanel .lw-picker:hover{background:#273845}
+#learningPanel .lw-picker:focus-within{outline:2px solid #f0d399;outline-offset:2px}
+#learningPanel .lw-picker-text{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:1px;line-height:1.25}
+#learningPanel .lw-picker-meta{font-size:10.5px;color:#9fbab9;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#learningPanel .lw-picker-title{font:650 13px/1.3 system-ui,sans-serif;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#learningPanel .lw-caret{flex:none;color:#bfecd5;font-size:12px}
+#learningPanel #learningSelect{position:absolute;inset:0;width:100%;height:100%;min-height:0;margin:0;padding:0;opacity:0;cursor:pointer}
 #learningPanel #learningTitle{font:650 15px/1.3 system-ui,sans-serif;letter-spacing:0;margin:6px 0 0;color:#f4f8ef}
 #learningPanel #learningMeta{margin:0;font-size:11px}
-#learningPanel .lw-tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0;margin-top:6px;border-bottom:1px solid #425c61}
+/* Guided / Challenge: a muted rail (36px tall) with a pale mint selected pill. The visible buttons are 30px; an invisible extension of each
+   button makes its touch target taller than it looks without making the rail taller. */
+#learningPanel .lw-tabs{flex:none;margin-left:auto;display:inline-flex;gap:2px;padding:2px;border:1px solid #3d525d;border-radius:999px;background:#2a3943}
 #learningPanel .lw-tabs[hidden]{display:none}
-#learningPanel .lw-tabs button{min-height:40px;min-width:0;padding-inline:4px;overflow-wrap:anywhere;border-radius:7px 7px 0 0;border-bottom:3px solid transparent;background:transparent}
-#learningPanel .lw-tabs button[aria-selected=true]{background:#253c34;border-bottom-color:#c5edb0;color:#fff;font-weight:700}
-#learningPanel .lw-pane{flex:1 1 0;min-height:0;min-width:0;overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain}
-#learningPanel .lw-card{min-height:100%;display:flex;flex-direction:column;gap:6px;min-width:0}
-#learningPanel .lw-slide-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
-#learningPanel .lw-slide-head h3{margin:0;font-size:13px}
+#learningPanel .lw-tabs button{position:relative;flex:0 0 auto;min-width:0;min-height:30px;margin:0;padding:2px 10px;border:0;border-radius:999px;background:transparent;color:#cfe0e6;font-size:11.5px;font-weight:600;line-height:1.2;white-space:nowrap;overflow-wrap:normal}
+#learningPanel .lw-tabs button:after{content:'';position:absolute;inset:-3px -1px}
+#learningPanel .lw-tabs button:hover{background:#34464f}
+#learningPanel .lw-tabs button[aria-selected=true]{background:#bfecd5;color:#10211b;font-weight:700}
+/* Saved-record recovery: present only while stored records actually need it. */
+#learningPanel .lw-recovery{margin-top:6px;padding:8px 10px;border:1px solid #6b5f3a;border-left:4px solid #e4ce98;border-radius:8px;background:#2b2a22;color:#f3e3b8;font-size:11px;line-height:1.45}
+#learningPanel .lw-recovery[hidden]{display:none}
+#learningPanel .lw-recovery p{margin:0 0 6px}
+#learningPanel .lw-recovery-actions{display:flex;flex-wrap:wrap;gap:6px}
+#learningPanel .lw-recovery-actions button{flex:1 1 auto;min-height:32px;margin:0}
+#learningPanel .lw-recovery-actions button[hidden]{display:none}
+/* The center zone hugs its content, so the progress row sits directly under the card. It scrolls inside only when it must. */
+#learningPanel .lw-pane{flex:0 1 auto;min-height:0;min-width:0;overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;overflow-anchor:none}
+/* The card: raised slate, thin outline. Step badge, title and one supporting sentence, an inset module, a result strip and the one action. */
+#learningPanel .lw-card{box-sizing:border-box;display:flex;flex-direction:column;gap:6px;min-width:0;padding:10px 12px;border:1px solid #4d6572;border-radius:14px;background:#26333d;box-shadow:0 6px 16px #0006,inset 0 1px 0 #ffffff12}
+#learningPanel .lw-slide-head{display:flex;align-items:center;justify-content:center;gap:6px;flex-wrap:wrap}
+#learningPanel .lw-slide-head h3,#learningPanel .lw-badge{margin:0;font:700 10px/1.5 system-ui,sans-serif;letter-spacing:.09em;text-transform:uppercase;color:#bfecd5;padding:2px 9px;border:1px solid #4b7a66;border-radius:999px;background:#1f352e}
+#learningPanel .lw-card-title{margin:0;font:700 18px/1.25 system-ui,sans-serif;color:#f8fbf5;overflow-wrap:anywhere;text-align:center}
 #learningPanel .lw-chip{font:600 10px/1.4 system-ui,sans-serif;border:1px solid #5e797d;border-radius:999px;padding:2px 8px;color:#d9e8e4}
+#learningPanel .lw-chip[hidden]{display:none}
 #learningPanel .lw-chip[data-state=done]:before{content:'✓ '}
-#learningPanel .lw-chip[data-state=current]{border-color:#e4ce98;color:#f3e3b8}
-#learningPanel .lw-stage{flex:1 1 auto;min-height:0;display:grid;grid-template-columns:32px minmax(0,1fr) 32px;gap:4px;align-items:stretch}
-#learningPanel .lw-arrow{min-width:0;min-height:44px;padding:0;font-size:22px;line-height:1;align-self:center;height:56px}
-#learningPanel .lw-arrow:disabled{opacity:.4}
 #learningPanel .lw-slides{min-width:0}
-#learningPanel .lw-slide{min-width:0;padding:2px 0}
-#learningPanel .lw-slide p{margin:4px 0}
-#learningPanel .lw-diff{padding:8px 10px}
-#learningPanel .lw-diff code{display:block}
-#learningPanel .lw-diff>div:first-child code:before{content:'− '}
-#learningPanel .lw-diff .studio-change-target code:before{content:'+ '}
-#learningPanel .lw-status{font-size:12px;color:#d9e8e4;border-left:3px solid #769c9f;padding-left:8px}
+#learningPanel .lw-slide{min-width:0;padding:0}
+#learningPanel .lw-slide p{margin:2px 0}
+#learningPanel .lw-eyebrow{font:700 10px/1.4 system-ui,sans-serif;letter-spacing:.09em;text-transform:uppercase;color:#9fbab9}
+/* Edit module: real file and line with the jump action on one row, then a dark diff field with restrained minus and plus rows. */
+#learningPanel .lw-module{margin-top:2px;border:1px solid #3b505b;border-radius:10px;background:#0f1a20;overflow:hidden}
+#learningPanel .lw-module-head{display:flex;align-items:center;gap:8px;min-width:0;padding:5px 8px;border-bottom:1px solid #2c404a;background:#16232b}
+#learningPanel .lw-filename{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:600 11px/1.4 ui-monospace,Consolas,monospace;color:#d9f3b8}
+#learningPanel .lw-line{flex:none;font-size:11px;color:#9fbab9;white-space:nowrap}
+#learningPanel .lw-line[hidden]{display:none}
+#learningPanel #learningJump{flex:none;margin:0 0 0 auto;min-width:0;min-height:28px;padding:2px 10px;border:1px solid #6b8a96;border-radius:999px;background:transparent;color:#e0e9ef;font-size:11px;white-space:nowrap}
+#learningPanel #learningJump[hidden]{display:none}
+#learningPanel #learningJump:hover:not(:disabled){background:#2d414b}
+#learningPanel .lw-diff{display:flex;flex-direction:column;gap:0;margin:0;padding:0;border:0;border-radius:0;background:#0f1a20}
+#learningPanel .lw-diff>div{display:block;min-width:0;margin:0;padding:4px 8px;border:0;border-radius:0}
+#learningPanel .lw-diff>div:first-child{background:rgba(214,98,98,.15)}
+#learningPanel .lw-diff .studio-change-target{background:rgba(104,190,128,.16)}
+#learningPanel .lw-diff code{display:block;white-space:pre-wrap;overflow-wrap:anywhere;font:11px/1.45 ui-monospace,Consolas,monospace;color:#e6eef2;background:none;padding:0}
+#learningPanel .lw-diff>div:first-child code:before{content:'− ';color:#f0a0a0}
+#learningPanel .lw-diff .studio-change-target code:before{content:'+ ';color:#9fe0b0}
+#learningPanel .lw-diff #learningChangeNote{margin:0;padding:4px 8px;font-size:11px;color:#b4c8d3}
+/* Result strip (#learningEditResult): the expected hardware result, then a status line only when there is something to say (a wrong edit,
+   or a step that is not reached). On the Edit slide it shares one row with the primary action; see the .lw-result[data-lw-edit] grid below. */
+#learningPanel .lw-resultstrip{display:block;box-sizing:border-box;min-width:0;margin:0;padding:5px 10px;border:1px solid #344b50;border-radius:10px;background:#1b2a32;font-size:11.5px;line-height:1.4}
+#learningPanel .lw-resultstrip[hidden]{display:none}
+#learningPanel .lw-resultstrip .lw-eyebrow{display:inline;margin-right:6px}
+#learningPanel .lw-result-text{min-width:0;color:#e6f6df;font-weight:600}
+#learningPanel .lw-status{display:block;margin:2px 0 0;padding:0;border:0;font-size:11px;color:#b4c8d3}
+#learningPanel .lw-status[hidden]{display:none}
 #learningPanel .lw-expected{border:1px dashed #769c9f;border-radius:8px;padding:8px 10px}
 #learningPanel .lw-expected-pair{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:8px;align-items:center;margin:6px 0}
 #learningPanel .lw-expected-pair>div{min-width:0;padding:6px;background:#0f1a20;border:1px solid #344b50;border-radius:6px}
 #learningPanel .lw-expected-pair b{display:block;font-size:10px;letter-spacing:.08em;color:#9fbab9}
 #learningPanel .lw-expected-pair code{display:block;white-space:normal;overflow-wrap:anywhere;font:11px/1.5 ui-monospace,Consolas,monospace;color:#d9f3b8}
 #learningPanel .lw-error{border:1px solid #e08a8a;border-left-width:4px;border-radius:6px;padding:6px 8px;color:#ffd6d6;background:#3a2326;font:12px/1.5 ui-monospace,Consolas,monospace;white-space:pre-wrap}
-#learningPanel .lw-dots{display:flex;justify-content:center;gap:4px;flex:none}
-#learningPanel .lw-dot{width:30px;min-width:30px;height:30px;min-height:30px;padding:0;border-radius:50%;font-size:11px;background:transparent;border:2px solid #5e797d;color:#d9e8e4}
-#learningPanel .lw-dot[data-state=done]{background:#2f5a47;border-color:#9bc99e}
-#learningPanel .lw-dot[data-state=current]{border-color:#e4ce98;color:#f3e3b8}
-#learningPanel .lw-dot[aria-current=true]{box-shadow:0 0 0 2px #172329,0 0 0 4px #f0d399;font-weight:800}
-#learningPanel .learning-current{margin:0;padding:8px 10px;flex:none}
-#learningPanel .learning-current>p{font-size:12px;margin:4px 0}
-#learningPanel .learning-current>p[hidden]{display:none}
-#learningPanel #learningNotice{margin:0;font-size:12px}
+/* The one primary action sits inside the card, in normal flow after the change and result. It is never sticky, so it can never cover the
+   diff when the pane is short; at unusually small heights or zoom the pane scrolls and the action is reached at the end. */
+#learningPanel .lw-result{position:static;margin-top:2px;padding-top:0;background:none}
+#learningPanel .lw-result .learning-current{margin:0;padding:0;border:0;background:none;border-radius:0}
+#learningPanel .lw-result #learningInstruction{margin:0 0 4px;font-size:11px;line-height:1.4;color:#c9d8df}
+#learningPanel .lw-result #learningInstruction[hidden]{display:none}
+#learningPanel #learningAction{display:block;width:100%;min-height:40px;margin:0;padding:6px 12px;border:0;border-radius:10px;background:#bfecd5;color:#10211b;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+/* Edit slide: the expected strip and the same #learningAction share one lower row. The action column is flexible (at least wide enough for
+   "Edit source", at most about a third of the card); the strip takes the rest and wraps. An instruction, when shown, spans the row above. */
+#learningPanel .lw-result[data-lw-edit]{display:grid;grid-template-columns:minmax(0,1fr) minmax(90px,36%);column-gap:8px;row-gap:0;align-items:stretch}
+#learningPanel .lw-result[data-lw-edit] .learning-current{display:contents}
+#learningPanel .lw-result[data-lw-edit] #learningInstruction{grid-column:1/-1;grid-row:1;margin:0 0 4px}
+#learningPanel .lw-result[data-lw-edit] .lw-resultstrip{grid-column:1;grid-row:2}
+#learningPanel .lw-result[data-lw-edit] #learningAction{grid-column:2;grid-row:2;align-self:center;min-width:0;padding:6px 8px}
+#learningPanel #learningAction:hover:not(:disabled){background:#d3f6e3}
+#learningPanel #learningAction:disabled{opacity:.45;cursor:default}
+/* Progress navigation under the card: simple chevrons and small neutral dots; the viewed slide is a mint pill. */
+#learningPanel .lw-nav{display:flex;align-items:center;justify-content:center;gap:0}
+#learningPanel .lw-chev{flex:none;width:32px;min-width:32px;height:32px;min-height:32px;margin:0;padding:0;border:0;border-radius:50%;background:transparent;color:#cfe0e6;font-size:22px;line-height:1}
+#learningPanel .lw-chev:hover:not(:disabled){background:#2d3f4a}
+#learningPanel .lw-chev:disabled{opacity:.35}
+#learningPanel .lw-dots{display:flex;align-items:center;justify-content:center;flex:none}
+#learningPanel .lw-dot{position:relative;width:22px;min-width:22px;height:30px;min-height:30px;margin:0;padding:0;border:0;border-radius:6px;background:transparent}
+#learningPanel .lw-dot:after{content:'';position:absolute;left:50%;top:50%;width:7px;height:7px;transform:translate(-50%,-50%);border-radius:999px;background:#566872}
+#learningPanel .lw-dot[data-state=done]:after{background:#a2b6c0}
+#learningPanel .lw-dot[aria-current=true]:after{width:20px;background:#bfecd5}
 #learningPanel .lw-empty{padding:12px;border:1px dashed #769c9f;border-radius:8px}
 #learningPanel #coordinateTransfer{margin:0;border-top:0;padding:0}
 #learningPanel #coordinateTransfer>summary{display:none}
 #learningPanel .studio-completion{margin-top:8px;padding:10px}
+#learningPanel .studio-completion[hidden]{display:none}
 #learningPanel .studio-completion button{margin-bottom:6px!important}
-.lw-foot{flex:none;position:relative}
+.lw-foot{flex:none;position:relative;margin-top:auto}
 /* A project lesson is a view inside Learning, not a tab or a second window: it scrolls like a lesson pane and replaces the tabs, lesson dock and help footer. */
 #learningPanel #creationGuide{position:static;inset:auto;width:auto;max-width:none;height:auto;max-height:none;margin:0;padding:2px 0;border:0;box-shadow:none;background:transparent}
 #learningPanel #creationGuide[hidden]{display:none}
@@ -110,20 +168,23 @@
 #learningPanel .lw-project-view .learning-current>p{margin:0 0 6px;font-size:11px;line-height:1.4}
 #learningPanel .lw-project-view .learning-current>button{margin:0}
 #learningPanel .lw-project-inline{margin-top:6px}
-#learningPanel .lw-start-back{margin:0 0 6px}
-#learningPanel .lw-start-back button{width:100%}
-#learningPanel .lw-overlay #learningProjectCards button strong,#learningPanel .lw-overlay #learningProjectCards button small{display:block;overflow-wrap:anywhere}
-#learningPanel .lw-footer{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;padding-top:6px;border-top:1px solid #425c61}
-#learningPanel .lw-footer button{min-width:0;padding:4px 2px;font-size:12px;border-bottom:3px solid transparent}
-#learningPanel .lw-footer button[aria-expanded=true]{border-bottom-color:#f0d399;background:#304a4f;font-weight:700}
+/* Help footer: four quiet outline icons over their labels under a thin top border. */
+#learningPanel .lw-footer{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:2px;padding-top:2px;border-top:1px solid #34484f}
+#learningPanel .lw-footer button{min-width:0;min-height:40px;margin:0;padding:3px 2px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;border:0;border-radius:8px;background:transparent;color:#b9cbd3;font-size:11px;line-height:1.2;white-space:normal}
+#learningPanel .lw-footer button:hover{background:#243640;color:#e0e9ef}
+#learningPanel .lw-footer button[aria-expanded=true]{background:#243a38;color:#bfecd5;font-weight:700}
+#learningPanel .lw-ico{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
 #learningPanel .lw-drawer{position:absolute;left:0;right:0;bottom:100%;max-height:min(55vh,280px);overflow:auto;z-index:4;padding:8px 10px;background:#1c2d33;border:1px solid #526b72;border-radius:8px 8px 0 0;box-shadow:0 -6px 16px #0008}
-#learningPanel .lw-overlay{position:absolute;inset:0;z-index:5;overflow:auto;padding:10px;background:#172329;border:1px solid #526b72;border-radius:8px;overscroll-behavior:contain}
+#learningPanel .lw-drawer[hidden]{display:none}
 #learningPanel .lw-overlay-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
 #learningPanel .lw-overlay-head h3{margin:0;font-size:14px}
-#learningPanel .lw-overlay .studio-lesson-cards{grid-template-columns:repeat(auto-fill,minmax(130px,1fr))}
-#learningPanel .lw-overlay>section{margin:8px 0}
+#learningPanel .lw-reset-extra{margin-top:10px;padding-top:8px;border-top:1px solid #3b505b}
+#learningPanel .lw-reset-extra[hidden]{display:none}
+#learningPanel .lw-quiet{background:transparent;border:1px solid #4a6370;color:#cfe0e6}
+#learningPanel .lw-quiet[hidden]{display:none}
+#learningPanel .lw-quiet:hover:not(:disabled){background:#243642}
 /* Refinement: one-line goals, file line, illustrative ghost, takeaway, concept flow. */
-#learningPanel .lw-goal{margin:2px 0 4px;font-size:12px;line-height:1.4}
+#learningPanel .lw-goal{margin:0;font-size:12px;line-height:1.4;color:#d4e1e7;text-align:center}
 #learningPanel .lw-goal b{color:#bfecd5}
 #learningPanel .lw-file{margin:2px 0}
 #learningPanel .lw-file-line{display:flex;gap:6px;align-items:baseline;min-width:0;margin:0;font-size:11px;color:#b4c8d3}
@@ -155,17 +216,13 @@
 /* Short wide panes: keep the card fitting before the center pane scrolls. */
 @media(max-height:620px){#learningPanel .lw-ghost svg{max-height:60px}#learningPanel .lw-ghost figcaption{font-size:9px}}
 @media(max-height:480px){#learningPanel .lw-ghost{display:none}}
-/* Dock: dots and the one primary button sit outside the scrolling center, directly
-   above the help footer, so they keep their position on every slide. */
+/* Notice sits under the progress row. */
 #learningPanel .lw-sr{position:absolute!important;width:1px;height:1px;margin:-1px;padding:0;border:0;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap}
 #learningPanel .lw-dock{flex:none;display:flex;flex-direction:column;gap:4px;min-width:0}
 #learningPanel .lw-guided-dock{display:flex;flex-direction:column;gap:4px;min-width:0}
 #learningPanel .lw-guided-dock[hidden]{display:none}
-#learningPanel .lw-dock .learning-current{margin:0;padding:6px 8px}
-#learningPanel .lw-dock #learningInstruction{margin:0 0 4px;font-size:11px;line-height:1.4}
-#learningPanel .lw-dock #learningInstruction[hidden]{display:none}
-#learningPanel #learningAction{display:block;width:100%;margin:0;min-height:40px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-#learningPanel #learningNotice{max-height:3.6em;overflow:auto;font-size:11px;line-height:1.4}
+#learningPanel #learningNotice{margin:0;max-height:3.6em;overflow:auto;font-size:11px;line-height:1.4}
+#learningPanel #learningNotice:not(:empty){padding:4px 8px}
 #learningPanel #learningNotice:empty{display:none}
 #learningPanel #learningRebuildDiagnostic{max-height:7.5em;overflow:auto;margin:4px 0;font-size:11px}
 #learningPanel #learningRebuildDiagnostic strong{display:block;margin-top:4px;color:#f3e3b8;font:600 11px system-ui,sans-serif}
@@ -180,9 +237,8 @@
 /* Compact: the panel takes a measured, fixed height so slides cannot resize it. */
 /* --lw-fit is the measured viewport/keyboard clamp; the percentage caps it to the panel's allotted grid track so it cannot overlap the next row. */
 .immersive-room .modern-workbench.ide-compact>#learningPanel{box-sizing:border-box;height:var(--lw-fit,auto);max-height:min(100%,var(--lw-fit,100%));padding:8px}
-/* Genuinely unusable heights: the Learning body (not the shared layout) scrolls so the dock and help footer are never clipped. */
+/* Genuinely unusable heights: the Learning body (not the shared layout) scrolls so the progress row and help footer are never clipped. */
 @media(max-height:420px){#learningPanel>.ide-pane-body{overflow-y:auto;overscroll-behavior:contain}#learningPanel .lw-pane{flex:1 0 auto;min-height:9em;overflow-y:visible}}
-#learningPanel .lw-footer button{white-space:normal;line-height:1.2}
 /* Reflect: tighter type so the card fits where reasonable. Raw hashes stay behind their explicit toggle. */
 #learningPanel #learningSlide5{font-size:11.5px;line-height:1.4}
 #learningPanel #learningSlide5 p{margin:4px 0}
@@ -191,33 +247,40 @@
 #learningPanel #learningSlide5 #learningQuestion{display:block;margin:4px 0 2px}
 #learningPanel #learningSlide5 .studio-completion{margin-top:4px;padding:6px 8px}
 #learningPanel #learningSlide5 .studio-completion h3{margin:0 0 4px}
+#learningPanel .lw-completion-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+#learningPanel .lw-completion-actions button,#learningPanel .studio-completion .lw-quiet{min-width:0;margin:0 0 6px;background:transparent;border:1px solid #4a6370;color:#e0e9ef}
+#learningPanel .studio-completion .lw-quiet{width:100%}
 @media(pointer:fine){#learningPanel #learningSlide5 select,#learningPanel #learningSlide5 button,#learningPanel #learningSlide5 summary{min-height:32px}#learningPanel #learningSlide5 .learning-check{min-height:30px;padding:4px 6px}}
-/* Final layout cut: one-line picker pill, compact Edit, takeaway-only completion. */
-#learningPanel #learningTitle,#learningPanel #learningMeta{margin:-1px}
-#learningPanel .lw-pill{min-height:36px;padding:2px 12px;overflow-wrap:normal}
-#learningPanel .lw-pill-text{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600}
-#learningPanel .lw-pill .lw-caret{flex:none}
-#learningPanel .lw-tabs{margin-top:4px}
-#learningPanel .lw-tabs button{min-height:36px}
+/* Compact edit and takeaway. */
 #learningPanel .lw-clamp{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2;overflow:hidden}
-#learningPanel .lw-diff{padding:4px 8px;display:flex;flex-direction:column;gap:2px}
-#learningPanel .lw-diff>div{display:block;min-width:0}
-#learningPanel .lw-diff code{white-space:pre-wrap;overflow-wrap:anywhere;font:11px/1.4 ui-monospace,Consolas,monospace}
-#learningPanel .lw-diff #learningChangeNote{margin:2px 0 0;font-size:11px}
-#learningPanel .lw-edit-row{display:flex;align-items:center;gap:8px;margin-top:6px;min-width:0}
-#learningPanel .lw-edit-row .lw-status{flex:1 1 auto;min-width:0;margin:0;font-size:11px}
-#learningPanel .lw-edit-row #learningJump{flex:none;min-width:56px;margin:0;padding:2px 10px}
 #learningPanel #learningSlide5 #learningTakeaway{margin:6px 0}
 #learningPanel #learningTryChallenge{display:block;width:100%;margin:6px 0 0}
 #learningPanel #learningTryChallenge[hidden]{display:none}
-#learningPanel .lw-overlay .studio-completion{margin-top:8px}
-#learningPanel .lw-overlay .studio-completion[hidden]{display:none}
 /* Measured startup position from the running core; the dashed Expected block above stays separate. */
 #learningPanel .lw-measured{margin:6px 0;padding:6px 8px;border:1px solid #548070;border-left-width:4px;border-radius:6px;background:#233b36;color:#e6f6df;font-size:11px;line-height:1.5;white-space:pre-line}
 #learningPanel .lw-measured[hidden]{display:none}
 #learningPanel .lw-measured p{margin:2px 0}
 @media(forced-colors:active){#learningPanel .lw-measured{border-color:CanvasText;background:Canvas;color:CanvasText}}
-@media(pointer:coarse){#learningPanel .lw-pill,#learningPanel .lw-tabs button{min-height:44px}}
-@media(pointer:coarse){#learningPanel .lw-arrow,#learningPanel .lw-dot{min-height:44px}#learningPanel .lw-dot{min-width:44px;width:44px;height:44px}#learningPanel .lw-stage{grid-template-columns:40px minmax(0,1fr) 40px}}
-@media(max-width:360px){#learningPanel .lw-dots{gap:2px}#learningPanel .lw-dot{width:28px;min-width:28px}#learningPanel .lw-expected-pair{grid-template-columns:minmax(0,1fr)}#learningPanel .lw-expected-pair>span{display:none}}
-@media(forced-colors:active){#learningPanel .lw-tabs button[aria-selected=true],#learningPanel .lw-footer button[aria-expanded=true]{border-color:Highlight;outline:2px solid Highlight}#learningPanel .lw-dot[aria-current=true]{outline:3px solid Highlight}#learningPanel .lw-dot[data-state=done]{background:Highlight;color:HighlightText}#learningPanel .lw-drawer,#learningPanel .lw-overlay{background:Canvas;border:1px solid CanvasText}#learningPanel .lw-error{border-color:CanvasText;background:Canvas;color:CanvasText}.lw-ghost-screen{fill:Canvas;stroke:CanvasText}.lw-ghost-now path,.lw-ghost-before path{fill:CanvasText}.lw-ghost-eye{fill:Canvas}.lw-ghost-maybe path,.lw-ghost-arrow{stroke:CanvasText}.lw-ghost-label{fill:CanvasText}#learningPanel .lw-takeaway,#learningPanel .lw-flow li{border:1px solid CanvasText;background:Canvas;color:CanvasText}}
+@media(pointer:coarse){#learningPanel .lw-picker{min-height:44px}#learningPanel .lw-tabs button:after{inset:-6px -1px}#learningPanel #learningJump{min-height:36px}#learningPanel .lw-footer button{min-height:44px}}
+@media(pointer:coarse){#learningPanel .lw-chev{width:40px;min-width:40px;height:40px;min-height:40px}#learningPanel .lw-dot{width:28px;min-width:28px;height:40px;min-height:40px}}
+@media(max-width:360px){#learningPanel .lw-expected-pair{grid-template-columns:minmax(0,1fr)}#learningPanel .lw-expected-pair>span{display:none}}
+/* Narrow screens only: tighter chrome so the badge, title, change and action share one phone viewport. The IDE layout of other panels is untouched. */
+@media(max-width:480px){
+  .immersive-room .modern-workbench>#learningPanel,.immersive-room .modern-workbench.ide-compact>#learningPanel{padding:6px 8px}
+  #learningPanel>.ide-pane-body{gap:4px}
+  #learningPanel .lw-card{padding:8px 10px;gap:5px;border-radius:12px}
+  #learningPanel .lw-card-title{font-size:16px}
+  #learningPanel .lw-diff>div{padding:3px 8px}
+  #learningPanel .lw-module-head{padding:3px 8px}
+  #learningPanel .lw-resultstrip{padding:4px 8px}
+  #learningPanel .lw-footer button{padding:2px}
+}
+/* Flat-room phone IDE only: while Learning is open in the compact (not full workspace) pane, reclaim about 86px for the card by moving the
+   pane's top from 154px to 118px and its bottom reserve from 90px to 40px (height 100dvh - 244px becomes 100dvh - 158px). Scoped to the flat
+   readable-screens room and the non-fullscreen workbench (the full-workspace toggle reports aria-pressed=false). It is never applied to the
+   zoomed-out projection, the full workspace, other panels, short viewports (those keep the stock box and scroll inside the pane) or wide screens. */
+@media(max-width:700px) and (min-height:600px){
+  :is(.flat-room,.readable-screens):has(#ideFullscreen[aria-pressed=false]) #workbenchScreen.surface-focused.modern-workbench.ide-compact.learning-open,
+  #workbenchScreen.surface-focused.modern-workbench.ide-compact.learning-open:is(.flat-room,.readable-screens):has(#ideFullscreen[aria-pressed=false]){top:118px!important;height:calc(100dvh - 158px)!important;max-height:calc(100dvh - 158px)}
+}
+@media(forced-colors:active){#learningPanel .lw-picker,#learningPanel .lw-tabs,#learningPanel .lw-card,#learningPanel .lw-module,#learningPanel .lw-resultstrip,#learningPanel .lw-recovery{border:1px solid CanvasText;background:Canvas;color:CanvasText;box-shadow:none}#learningPanel .lw-picker:focus-within{outline:2px solid Highlight}#learningPanel .lw-tabs button[aria-selected=true],#learningPanel .lw-footer button[aria-expanded=true]{border:1px solid Highlight;outline:2px solid Highlight;background:Canvas;color:CanvasText}#learningPanel #learningAction{background:ButtonFace;color:ButtonText;border:1px solid ButtonText}#learningPanel .lw-dot:after{background:CanvasText}#learningPanel .lw-dot[aria-current=true]:after{background:Highlight}#learningPanel .lw-dot[aria-current=true]{outline:2px solid Highlight}#learningPanel .lw-result{background:Canvas}#learningPanel .lw-diff>div:first-child code:before,#learningPanel .lw-diff .studio-change-target code:before{color:CanvasText}#learningPanel .lw-drawer{background:Canvas;border:1px solid CanvasText}#learningPanel .lw-error{border-color:CanvasText;background:Canvas;color:CanvasText}.lw-ghost-screen{fill:Canvas;stroke:CanvasText}.lw-ghost-now path,.lw-ghost-before path{fill:CanvasText}.lw-ghost-eye{fill:Canvas}.lw-ghost-maybe path,.lw-ghost-arrow{stroke:CanvasText}.lw-ghost-label{fill:CanvasText}#learningPanel .lw-takeaway,#learningPanel .lw-flow li{border:1px solid CanvasText;background:Canvas;color:CanvasText}}

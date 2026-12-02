@@ -40,17 +40,21 @@ class TitleActionIcons(unittest.TestCase):
         self.assertNotIn('id="learningTabStart"', HTML)
         self.assertNotIn('id="startHereLesson"', HTML)
         self.assertIn('id="learningToggle"', HTML)
-        # Project lessons are chosen in the existing Learning chooser and open a shared project view.
-        self.assertRegex(HTML, r'<button id="learningPicker"[^>]*aria-controls="learningBrowse"')
-        cards = HTML.index('id="learningProjectCards"')
+        # Project lessons are chosen in the one native lesson select and open a shared project view. The picker button,
+        # browse dialog, project cards and Back button no longer exist.
+        for gone in ('learningPicker', 'learningBrowse', 'learningBrowseClose', 'learningProjectCards', 'learningLessonCards', 'learningStartBack'):
+            self.assertNotIn('id="'+gone+'"', HTML, gone)
+        self.assertEqual(HTML.count('id="learningSelect"'), 1)
+        select = re.search(r'<select id="learningSelect"[^>]*>', HTML)
+        self.assertIsNotNone(select)
+        self.assertIn('aria-label="Lesson"', select[0])
+        self.assertIn('aria-describedby="learningPathSummary"', select[0])
         view = HTML.index('<section id="learningProjectView"')
         guide = HTML.index('id="creationGuide"')
-        self.assertGreater(HTML.index('id="learningBrowse"'), HTML.index('<section id="learningPanel"'))
-        self.assertLess(HTML.index('id="learningBrowse"'), cards)
-        self.assertLess(cards, view)
+        self.assertGreater(HTML.index('id="learningSelect"'), HTML.index('<section id="learningPanel"'))
+        self.assertLess(HTML.index('id="learningSelect"'), view)
         self.assertLess(view, HTML.index('id="learningProjectAction"'))
         self.assertLess(HTML.index('id="learningProjectAction"'), guide)
-        self.assertLess(view, HTML.index('id="learningStartBack"'))
         self.assertLess(guide, HTML.index('id="creationAction"'))
 class ActivityRailIcons(unittest.TestCase):
     HTML = (pathlib.Path(__file__).parents[1] / 'src/room.html').read_text(encoding='utf-8')

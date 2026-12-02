@@ -1,6 +1,6 @@
 import {createCoordinateTransferView} from './coordinate-transfer-view.mjs';
 import {challengeEvidence} from './kiro-grounding.mjs';
-import {LEARNING_GOALS,LEARNING_LESSONS,LEARNING_PATHS,LEARNING_STEPS,goalById,goalLesson,goalNote} from './learning-catalog.mjs';
+import {LEARNING_GOALS,LEARNING_LESSONS,LEARNING_PATHS,LEARNING_STEPS,goalLessonId,lessonById} from './learning-catalog.mjs';
 import {createLearningState,createLearningStorage,lessonSampleKey,sampleEventKey} from './learning-state.mjs';
 
 export const GAMEBOY_PROJECT='project-gameboy-source';
@@ -13,7 +13,7 @@ export const PROJECT_LESSONS=Object.freeze([
       'Choose Build & play. Your drawing is built into a native cartridge for that console and runs on the vintage screen.',
       'Optional: Export drawing keeps your pixels. “Playable signal quest” adds a map once the sprite works.',
     ]),
-    handoff:'openFoundry',action:'Open Create drawing',
+    handoff:'openFoundry',action:'Open Create drawing',machineIds:null,
     next:'Opens Create. Nothing is built, saved or sent until you choose it there.'}),
   Object.freeze({id:'project-remix',title:'Remix SNEK',machine:'NES · NTSC NROM',level:'Beginner · one-line source change',minutes:15,
     objective:'Change one colour constant in a real open-source NES game, rebuild it and explain what you saw.',
@@ -23,13 +23,15 @@ export const PROJECT_LESSONS=Object.freeze([
       'In the Remix guide, build and run the original, then change FIELD_COLOR = $09 to FIELD_COLOR = $0C.',
       'Rebuild, compare the field colour and write what you noticed. Save or export the project to keep your source.',
     ]),
-    handoff:'openRemix',action:'Open Library guided copy',
+    handoff:'openRemix',action:'Open Library guided copy',machineIds:Object.freeze(['nes']),
     next:'Opens Library. No source is copied until you choose “Open guided remix copy”.'}),
   Object.freeze({id:GAMEBOY_PROJECT,title:'Explore Game Boy source',machine:'Game Boy · RGBDS assembly',level:'Beginner · reads assembly',minutes:15,
     objective:'Change START_X from 80 to 96 in the Ghost Garden cartridge, rebuild it, then export the .GB and import it again to check it arrived intact.',
-    steps:Object.freeze([]),handoff:null,action:'',next:''}),
+    steps:Object.freeze([]),handoff:null,action:'',next:'',machineIds:Object.freeze(['gameboy'])}),
 ]);
 export const projectLessonById=id=>PROJECT_LESSONS.find(item=>item.id===id)||null;
+// Project lessons offered for the computer on the shelf. A null machineIds means every computer. The picker lists these before that computer's native lessons.
+export const projectLessonsFor=machineId=>PROJECT_LESSONS.filter(item=>!item.machineIds||item.machineIds.includes(machineId));
 
 // ---- Guided Game Boy position plot (pure helpers, exported for tests) ----
 // Screen is 160 x 144. Screen X = OAM X - 8 and screen Y = OAM Y - 16. Origin is the top left;
@@ -531,29 +533,53 @@ export function dosBannerPendingEnded(pending,event){
 export function createLearningWorkbench({document:doc=document,getState,actions,storage,indexedDB,onOpen=()=>{}}) {
   // Mandatory refs must exist. Anything else resolves to a detached stand-in, so a
   // transient or missing optional field can never throw while panels change.
-  const REQUIRED=['learningPanel','learningToggle','workbenchScreen','learningClose','learningExplore','learningMachine','learningSelect','learningGoal','learningGoalStatus','learningLessonCards','learningPrediction','learningAnswer','learningObserved','learningAction','learningLoad','learningTitle','learningProgress','learningNotice','learningDots','learningGuidedPane','learningChallengePane','learningPrev','learningNext','learningEvidenceDetails','learningEvidence','learningReflection','learningCompletion','learningSaveProgress','learningClearProgress','learningSaved','learningPicker','learningMore','learningBrowse','learningOverflow','learningDrawer',...Array.from({length:6},(_,index)=>'learningSlide'+index)];
+  const REQUIRED=['learningPanel','learningToggle','workbenchScreen','learningClose','learningExplore','learningSelect','learningPrediction','learningAnswer','learningObserved','learningAction','learningLoad','learningTitle','learningProgress','learningNotice','learningDots','learningGuidedPane','learningChallengePane','learningPrev','learningNext','learningEvidenceDetails','learningEvidence','learningReflection','learningCompletion','learningSaveProgress','learningClearProgress','learningSaved','learningDrawer',...Array.from({length:6},(_,index)=>'learningSlide'+index)];
   const absent=REQUIRED.filter(id=>!doc.getElementById(id));
   if(absent.length)throw new Error('Learning panel markup is missing: '+absent.join(', '));
   const stand=new Map();
   const $=id=>{const element=doc.getElementById(id);if(element)return element;if(!stand.has(id))stand.set(id,doc.createElement('span'));return stand.get(id);};
-  const model=createLearningState();
+  // One session model per computer. The panel always works on the model of the computer on the shelf, so each computer keeps its
+  // own lesson and evidence while the learner switches between them, and Learning never switches the shelf itself. Samples are
+  // keyed by machine, so every model hears them. A model starts (and records evidence) only after Learning is first opened on its computer.
+  const entries=new Map(LEARNING_PATHS.map(path=>[path.machineId,{model:createLearningState(),started:false,project:null}]));
+  let activeMachine=LEARNING_PATHS[0].machineId;
+  const entry=()=>entries.get(activeMachine);
+  const model={
+    observe:(type,event)=>{if(type==='sample')for(const item of entries.values())item.model.observe(type,event);else entry().model.observe(type,event);},
+    snapshot:state=>entry().model.snapshot(state),select:id=>entry().model.select(id),restart:()=>entry().model.restart(),
+    predict:index=>entry().model.predict(index),reflect:(value,state)=>entry().model.reflect(value,state),inspect:state=>entry().model.inspect(state),
+  };
   const transfer=createCoordinateTransferView({document:doc,getState,actions});
   const progressStorage=createLearningStorage({storage,...(indexedDB===undefined?{}:{indexedDB})});
   let storageBusy=false,progressLoading=false,progressError='',readIntent=0,panelIntent=0,legacyBackupRetained=false,legacyChanged=false,legacyCheckUnavailable=false,recoveryExport=null;
   const recoveryNotice=()=>(legacyBackupRetained?' An upgrade recovery backup is retained, including any older completion records. Clear does not erase that backup.':'')+(legacyChanged?' Older-version storage changed after upgrade. Saves and Clear are blocked; preserve both copies for recovery. Close or reload old tabs.':'')+(legacyCheckUnavailable?' Older-version storage could not be checked. Current IndexedDB records remain authoritative.':'');
   const upgradeNotice=' Close or reload older workbench tabs before using this upgraded storage; their later writes cannot be merged automatically.';
-  let opened=false,selectedOnce=false,renderedLesson=null,lastStep=null,draftPrediction=null,courseFilter='gameboy',optionsIdentity=null,cardsIdentity=null,saved={version:1,records:[]};
+  let opened=false,renderedLesson=null,lastStep=null,draftPrediction=null,optionsIdentity=null,saved={version:1,records:[]};
   const text=(id,value)=>{if($(id).textContent!==value)$(id).textContent=value;};
-  let noticeStep=null,rawShown=false;
+  let noticeStep=null,noticeTransient=false,rawShown=false,navKey=null;
   // Carousel view state. `viewed` is only what is on screen; earned progress stays in the model.
   const SLIDES=['Load','Predict','Run','Edit','Rebuild','Reflect'];
-  let viewed=0,lastReal=-1,viewedLesson=null,mode='guided',overlay=null,overlayTrigger=null,drawer=null,resetting=false,resetToken=0,jumping=false,jumpSeq=0;
+  let viewed=0,lastReal=-1,viewedLesson=null,mode='guided',drawer=null,drawerTrigger=null,resetting=false,resetToken=0,jumping=false,jumpSeq=0;
   // The selected project lesson (see PROJECT_LESSONS), or null while a native challenge is selected. Selecting a project
   // lesson never touches the model, machine, source or evidence. The challenge selection and its Guided/Challenge view return on leaving.
-  // projectCardsIdentity starts as a sentinel that never equals projectId (null or a lesson id), so the first render builds the cards.
-  let projectId=null,projectCardsIdentity=Symbol('project-cards-unrendered'),projectStepsFor=null;
+  let projectId=null,projectStepsFor=null;
   const projectLesson=()=>projectLessonById(projectId);
-  const note=(value,{step=null}={})=>{noticeStep=step;text('learningNotice',value);};
+  // A transient notice only confirms a success ("Started the lesson file."). It goes away when the learner or the evidence moves to a
+  // different slide, lesson or view. Errors, cancellations, storage results and any other status are never transient.
+  const note=(value,{step=null,transient=false}={})=>{noticeStep=step;noticeTransient=transient&&!!value;text('learningNotice',value);};
+  // The centre pane scrolls only as an escape hatch. A new slide, lesson, view or reopened panel always starts at its top, so the step
+  // badge, title, change and action are together. Runtime frames re-render without ever calling this.
+  function resetPaneScroll(){
+    for(const id of ['learningPanel','learningGuidedPane','learningChallengePane','learningProjectView'])$(id).scrollTop=0;
+    const body=$('learningPanel').querySelector?.('.ide-pane-body');if(body)body.scrollTop=0;
+  }
+  // One brief edit sentence for the card. The complete challenge stays in the Hint drawer and as the tooltip.
+  function briefChallenge(lesson){
+    const full=String(lesson.challenge||'').trim();
+    if(lesson.requiresWorkspace)return full;
+    const sentences=full.split(/(?<=[.!?])\s+/).map(sentence=>sentence.replace(/^(?:Reload|Reopen|Restart)\b[^,.]*(?:,[^,.]*)*?,\s*then\s+/i,'')).map(sentence=>sentence.charAt(0).toUpperCase()+sentence.slice(1));
+    return sentences.find(sentence=>/\b(change|edit|replace|set|move|swap|add|create)\b/i.test(sentence))||sentences[0]||full;
+  }
   // Linked lesson files. The lesson comes from the model, then the host state is
   // read for that lesson. Guards go stale on lesson change, close or file switch.
   let launching=false,lessonEpoch=0,linkEpoch=0,trackedLesson=null,trackedLink=null;
@@ -585,8 +611,7 @@ export function createLearningWorkbench({document:doc=document,getState,actions,
   let dosReadings={original:null,edited:null},dosDisclosed={run:null,rebuild:null},dosPending=null;
   function clearDosBanner(){dosReadings={original:null,edited:null};dosDisclosed={run:null,rebuild:null};dosPending=null;}
   function clearPositions(){positions={original:null,edited:null};nesPositions={original:null,edited:null};clearDosBanner();nesDisclosed={run:null,rebuild:null};spectrumReadings={original:null,edited:null};spectrumDisclosed={run:null,rebuild:null};c64Readings={original:null,edited:null};c64Disclosed={run:null,rebuild:null};atari800Readings={original:null,edited:null};atari800Disclosed={run:null,rebuild:null};atari2600Readings={original:null,edited:null};atari2600Disclosed={run:null,rebuild:null};latestEpochs.clear();}
-  // Lessons whose source the learner explicitly loaded into the build entry (More → Load
-  // into build entry). Only that guarded legacy path lets a file-first lesson use the main file.
+  // Lessons whose source the learner explicitly loaded into the build entry (Reset drawer → Load into build entry). Only that guarded legacy path lets a file-first lesson use the main file.
   const legacyLoaded=new Set();
   const linkOf=state=>state?.lessonFileSupported===true&&state.lessonFile&&typeof state.lessonFile.id==='string'?state.lessonFile:null;
   const isMissing=state=>state?.lessonFileSupported===true&&state.lessonFileMissing===true;
@@ -607,8 +632,32 @@ export function createLearningWorkbench({document:doc=document,getState,actions,
       if(replay)model.observe('sample',replay);
     }
   }
+  // The shelf decides the computer, never the reverse. Switching selects that computer's own model (and remembered project choice).
+  // The first open on a computer starts at the lesson that teaches the same goal as the lesson just left, when the shared goal table
+  // (LEARNING_GOALS) has an entry for it. Otherwise it starts at the beginning of its path. Returning to a computer that was already
+  // started keeps its own remembered lesson. Learning never calls chooseMachine and adds no control for this.
+  let carriedGoal=null;
+  const goalOfLesson=lesson=>LEARNING_GOALS.find(goal=>goal.lessons[lesson.machineId]===lesson.id)||null;
+  function switchShelf(machineId){
+    const leaving=entry();
+    if(leaving.started)carriedGoal=goalOfLesson(leaving.model.snapshot({}).lesson)?.id??null;
+    leaving.project=projectId;
+    activeMachine=machineId;
+    projectId=entry().project;
+    if(projectId&&!projectLessonsFor(machineId).some(item=>item.id===projectId))projectId=null;
+    drawer=null;drawerTrigger=null;
+  }
+  function startEntry(){
+    const item=entry();item.started=true;
+    const path=LEARNING_PATHS.find(candidate=>candidate.machineId===activeMachine);
+    const mapped=carriedGoal?goalLessonId(carriedGoal,activeMachine):null;
+    item.model.select(mapped&&path.lessons.includes(mapped)?mapped:path.lessons[0]);
+  }
   function current(){
-    const lesson=model.snapshot({}).lesson,state=getState(lesson),link=linkOf(state);
+    let lesson=model.snapshot({}).lesson,state=getState(lesson);
+    if(state.machineId!==activeMachine&&entries.has(state.machineId)){switchShelf(state.machineId);lesson=model.snapshot({}).lesson;state=getState(lesson);}
+    if(opened&&!entry().started){startEntry();lesson=model.snapshot({}).lesson;state=getState(lesson);}
+    const link=linkOf(state);
     track(lesson.id,link);
     // The model counts a matching main file as Load. The panel shows and gates on Load until a
     // lesson file exists, without touching model evidence.
@@ -624,7 +673,7 @@ export function createLearningWorkbench({document:doc=document,getState,actions,
     if(launching)return;
     const {state,progress,link}=current(),lesson=progress.lesson;
     if(state.busy)return;
-    const lessonGuard=lessonEpoch,linkGuard=linkEpoch,fileId=link?.id??null;
+    const lessonGuard=lessonEpoch,linkGuard=linkEpoch,fileId=link?.id??null,startStep=progress.step;
     const isCurrent=()=>{
       if(!opened||lessonGuard!==lessonEpoch||model.snapshot({}).lesson.id!==lesson.id)return false;
       if(kind==='open')return true;
@@ -644,7 +693,8 @@ export function createLearningWorkbench({document:doc=document,getState,actions,
     if(failure)note(`Lesson file action did not finish: ${failure.message||failure} Try again; nothing was observed.`);
     else if(result===false||result?.ok===false)note(detail||'The lesson file action did not complete. Try again; nothing was observed.');
     else if(notStarted)note(detail||(kind==='run'?'The lesson file was not started. Nothing was observed; run it again when ready.':'The lesson file action was cancelled. Nothing was changed or observed.'));
-    else note(detail||(kind==='open'?'Lesson file opened. Edit it, then run it from here.':kind==='run'?'Started the lesson file.':'Lesson file focused.'));
+    // A plain success is bound to the step the action began on and disappears with any slide change.
+    else note(detail||(kind==='open'?'Lesson file opened. Edit it, then run it from here.':kind==='run'?'Started the lesson file.':'Lesson file focused.'),{step:detail?null:startStep,transient:!detail});
     render();
   }
   function acceptProgress(snapshot){if(recoveryExport&&(recoveryExport.revision!==snapshot.revision||recoveryExport.generation!==snapshot.generation||!snapshot.legacyChanged))recoveryExport=null;saved=snapshot.progress;legacyBackupRetained=snapshot.legacyBackupRetained;legacyChanged=snapshot.legacyChanged;legacyCheckUnavailable=snapshot.legacyCheckUnavailable;progressError='';}
@@ -665,102 +715,63 @@ export function createLearningWorkbench({document:doc=document,getState,actions,
     return Array.from({length:count},(_,position)=>(position+shift)%count);
   }
   function makeOption(value,label){const option=doc.createElement('option');option.value=value;option.textContent=label;return option;}
-  $('learningMachine').replaceChildren(makeOption('all',`All ${LEARNING_LESSONS.length} challenges`),...LEARNING_PATHS.map(path=>makeOption(path.machineId,`${path.title} · ${path.lessons.length} challenges`)));
-  // ---- Lesson goal ----
-  // A goal is an explicit map from what the learner wants to do to one existing native lesson per computer (see LEARNING_GOALS).
-  // Following a goal only selects a lesson, the same local action as the picker. It never switches the computer, loads or edits
-  // source, builds, runs, saves or contacts a model. A computer with no mapped lesson is reported, never given a near match.
-  // The goal stays selected when the computer changes. Picking any lesson by hand clears it.
-  let goalId='';
-  const machineName=machineId=>LEARNING_PATHS.find(path=>path.machineId===machineId)?.title||String(machineId);
-  const goalSelect=doc.getElementById('learningGoal'),goalStatus=doc.getElementById('learningGoalStatus');
-  goalSelect.replaceChildren(makeOption('','No goal (choose any lesson)'),...LEARNING_GOALS.map(goal=>makeOption(goal.id,goal.label)));
-  // Called from render while Learning is open. Only a computer change can move the lesson, and only to the goal's own lesson
-  // for that computer. A lesson already on the active computer is never replaced, and a gap leaves the lesson as it is.
-  function followGoal(){
-    if(!goalId)return;
-    const machineId=getState().machineId,lesson=model.snapshot({}).lesson;
-    if(lesson.machineId===machineId)return;
-    const target=goalLesson(goalId,machineId);
-    if(!target)return;
-    model.select(target.id);reenter();
-    note(`Goal ${goalById(goalId).label}: opened ${target.title} for ${machineName(machineId)}.`);
-  }
-  function goalMessage(machineId,lesson){
-    const goal=goalById(goalId);
-    if(!goal)return 'Pick a goal and the lesson follows the computer you choose.';
-    const target=goalLesson(goal.id,machineId);
-    if(target){const extra=goalNote(goal.id,machineId);return `${goal.label} on ${machineName(machineId)}: ${target.title}.${extra?' '+extra:''}`;}
-    return `${goal.label} has no ${machineName(machineId)} lesson yet. ${lesson.machineId===machineId?'The current lesson is unchanged.':`The ${lesson.machine} lesson stays paused.`} Choose another goal or lesson.`;
-  }
-  function renderGoal(state,lesson){
-    if(goalSelect.value!==goalId)goalSelect.value=goalId;
-    const message=goalMessage(state.machineId,lesson);
-    if(goalStatus.textContent!==message)goalStatus.textContent=message;
-  }
-  goalSelect.addEventListener('change',()=>{
-    const value=goalSelect.value;
-    if(value===''){goalId='';note('Goal cleared. The current lesson stays selected.');render();return;}
-    const goal=goalById(value);
-    if(!goal){goalSelect.value=goalId;return;}
-    goalId=goal.id;
-    // Choosing a goal is choosing among native challenges: leave a project lesson. The challenge selection is unchanged.
-    projectId=null;
-    const machineId=getState().machineId,target=goalLesson(goal.id,machineId),lesson=model.snapshot({}).lesson;
-    if(target){
-      if(lesson.id!==target.id){model.select(target.id);reenter();}
-      note(`Goal ${goal.label}: ${target.title} for ${machineName(machineId)}.`);
-    }else note(`${goal.label} has no ${machineName(machineId)} lesson yet. The current lesson is unchanged.`);
-    render();
-  });
+  // ---- Lesson picker ----
+  // One flat list for the computer on the shelf: the project lessons offered for it, then its native lessons in course order. It is
+  // built from the same catalog and project data as everything else. Choosing an entry only selects it; it never switches the computer,
+  // loads or edits source, builds, runs, saves or contacts a model.
+  const nextInPath=lesson=>{const ids=LEARNING_PATHS.find(path=>path.machineId===lesson.machineId).lessons,at=ids.indexOf(lesson.id);return ids[at+1]||ids[0];};
   function renderOptions(selected){
-    if(courseFilter!=='all'&&courseFilter!==selected.machineId)courseFilter=selected.machineId;
-    $('learningMachine').value=courseFilter;
-    const identity=courseFilter+':'+saved.records.map(record=>record.id).sort().join(',');
+    const savedIds=saved.records.map(record=>record.id),identity=activeMachine+':'+savedIds.slice().sort().join(',');
     if(identity!==optionsIdentity){
       optionsIdentity=identity;
-      $('learningSelect').replaceChildren(...LEARNING_LESSONS.filter(item=>courseFilter==='all'||item.machineId===courseFilter).map(item=>makeOption(item.id,`${courseFilter==='all'?item.machine+' · ':''}${item.courseStep}/${item.courseLength} · ${item.title}${saved.records.some(record=>record.id===item.id)?' · saved':''}`)));
+      $('learningSelect').replaceChildren(
+        ...projectLessonsFor(activeMachine).map(item=>makeOption(item.id,`${item.title} · project`)),
+        ...LEARNING_LESSONS.filter(item=>item.machineId===activeMachine).map(item=>makeOption(item.id,`${item.courseStep}. ${item.title}${savedIds.includes(item.id)?' · saved':''}`)));
     }
-    $('learningSelect').value=projectId?'':selected.id;
+    $('learningSelect').value=projectId||selected.id;
     const path=LEARNING_PATHS.find(item=>item.machineId===selected.machineId);
-    const completed=path.lessons.filter(id=>saved.records.some(record=>record.id===id)).length;
-    text('learningCourse',`${path.title}: challenge ${selected.courseStep} of ${selected.courseLength} · ${completed}/${path.lessons.length} completions saved. Start anywhere.`);
-    text('learningPathSummary',projectId?'Project lesson':`${path.title} · ${selected.courseStep}/${selected.courseLength}`);
-    // While a project lesson is selected no challenge card is shown as the current lesson.
-    const shownId=projectId?'':selected.id,cardKey=identity+':'+shownId;
-    if(cardsIdentity!==cardKey){
-      cardsIdentity=cardKey;
-      $('learningLessonCards').replaceChildren(...LEARNING_LESSONS.filter(item=>courseFilter==='all'||item.machineId===courseFilter).map(item=>{
-        const button=doc.createElement('button');button.type='button';
-        button.setAttribute('aria-pressed',String(item.id===shownId));
-        const number=doc.createElement('span');number.textContent=String(item.courseStep).padStart(2,'0');
-        const title=doc.createElement('strong');title.textContent=item.title;
-        const meta=doc.createElement('small');meta.textContent=`${courseFilter==='all'?item.machine+' · ':''}${item.minutes} min${saved.records.some(record=>record.id===item.id)?' · saved':''}`;
-        button.append(number,title,meta);
-        button.addEventListener('click',()=>{goalId='';model.select(item.id);reenter();leaveProject();note('Lesson selected.');closeOverlay(true);});
-        return button;
-      }));
+    const completed=path.lessons.filter(id=>savedIds.includes(id)).length;
+    text('learningPathSummary',`${path.title} · ${completed} of ${path.lessons.length} complete`);
+  }
+  // Native lessons and project lessons share this one chooser. Lessons of another computer are never listed, so nothing here can ask for a switch.
+  function chooseFromPicker(value){
+    if(projectLessonById(value)){selectProject(value,{focus:false});return;}
+    const lesson=lessonById(value);
+    if(!lesson||lesson.machineId!==activeMachine){$('learningSelect').value=projectId||model.snapshot({}).lesson.id;return;}
+    note('');model.select(lesson.id);reenter();leaveProject();render();
+  }
+  // 1-based line of the lesson's change text in the linked lesson file, or 0. Claimed only when the text occurs exactly once there.
+  function lessonLine(state,lesson,linked){
+    if(!linked||lesson.requiresWorkspace||typeof state.source!=='string')return 0;
+    for(const token of [lesson.from,lesson.to]){
+      const at=state.source.indexOf(token);
+      if(at>=0&&at===state.source.lastIndexOf(token))return state.source.slice(0,at).split('\n').length;
     }
+    return 0;
   }
   function render(){
+    // Read the shelf first: a computer switch changes the selected lesson and project before anything is shown.
+    const {state,progress,link,loadFirst}=current(),{lesson,step}=progress;
     $('learningPanel').hidden=!opened;$('learningToggle').setAttribute('aria-expanded',String(opened));
     $('workbenchScreen').classList[opened?'add':'remove']('learning-open');
     syncProject();
-    if(opened)followGoal();
-    const {state,progress,link,loadFirst}=current(),{lesson,step}=progress;
     settleDosBanner({state,progress,link});
     syncViewed(lesson,step);transfer.refresh({visible:opened&&lesson.machineId==='gameboy'});
     if(!opened)return;
     // A prediction acknowledgement belongs only to the original-run step.
     // Keep storage failures and explicit save results until another action.
     if(noticeStep!==null&&noticeStep!==step)note('');
-    renderOptions(lesson);renderGoal(state,lesson);
-    renderProjectCards();
+    renderOptions(lesson);
     if(renderedLesson!==lesson.id){
-      renderedLesson=lesson.id;lastStep=null;draftPrediction=progress.prediction;$('learningSelect').value=lesson.id;
-      text('learningTitle',lesson.title);text('learningPillTitle',lesson.title);text('learningMeta',`${lesson.machine} · ${lesson.level} · ${lesson.minutes} min`);
+      renderedLesson=lesson.id;lastStep=null;draftPrediction=progress.prediction;
+      text('learningTitle',lesson.title);text('learningCardTitle',lesson.title);text('learningMeta',`${lesson.machine} · ${lesson.level} · ${lesson.minutes} min`);
       text('learningFrom',lesson.from);text('learningTo',lesson.to);text('learningChangeNote',lesson.requiresWorkspace?'Move this definition into config.inc and include it from the entry.':'Rebuild to see the change');$('learningChangeNote').classList.toggle('lw-sr',!lesson.requiresWorkspace);
-      text('learningConcept',lesson.concept);text('learningIntro',lesson.introduction);text('learningChallenge',lesson.challenge);
+      text('learningConcept',lesson.concept);text('learningIntro',lesson.introduction);
+      // One brief task sentence on the card. When it is shorter than the full challenge, the full text stays in the Hint drawer and the tooltip.
+      const brief=briefChallenge(lesson),full=String(lesson.challenge||'').trim();
+      text('learningChallenge',brief);text('learningFullChallenge',brief!==full?`Full task: ${full}`:'');
+      // Workspace lessons show their multi-step challenge in full. The rest are clamped to two lines.
+      $('learningChallenge').classList.toggle('lw-clamp',!lesson.requiresWorkspace);$('learningChallenge').title=lesson.requiresWorkspace?'':full;
       text('learningPredictionQuestion',lesson.prediction.question);text('learningQuestion',lesson.question);
       $('learningPrediction').replaceChildren(makeOption('','Choose your prediction'),...displayOrder(lesson.id,'prediction',lesson.prediction.choices.length,lesson.prediction.answer).map(index=>makeOption(String(index),lesson.prediction.choices[index])));
       $('learningAnswer').replaceChildren(makeOption('','Choose an explanation'),...displayOrder(lesson.id,'explanation',lesson.choices.length,lesson.answer).map(index=>makeOption(String(index),lesson.choices[index])));
@@ -787,7 +798,8 @@ export function createLearningWorkbench({document:doc=document,getState,actions,
     const editIssue=step===3&&typeof progress.editIssue==='string'&&progress.editIssue?progress.editIssue:'';
     const vs=viewed,viewingReal=vs===Math.min(step,5),stepKey=vs===5&&step>=6?6:vs;
     const instruction=progress.wrongMachine?'Switch machines to continue.':viewingReal?(editIssue||instructions[stepKey]):vs<step?`${SLIDES[vs]} is checked.`:`Not reached yet. Finish ${SLIDES[step]} first.`;
-    const needsNote=progress.wrongMachine||!viewingReal||!!editIssue||(vs===4&&lesson.requiresWorkspace)||(vs===0&&state.lessonFileSupported!==true);
+    // On the Edit slide a wrong-edit message is already in the result strip beside the action, so it is not repeated here.
+    const needsNote=progress.wrongMachine||!viewingReal||(!!editIssue&&vs!==3)||(vs===4&&lesson.requiresWorkspace)||(vs===0&&state.lessonFileSupported!==true);
     text('learningInstruction',instruction);$('learningInstruction').hidden=!instruction||!needsNote;
     const linked=usesLinkedFile(state,link),missingFile=isMissing(state);
     // Only host-reported paths are shown: the linked file, or the host's deterministic
@@ -795,13 +807,20 @@ export function createLearningWorkbench({document:doc=document,getState,actions,
     const suggested=!link&&typeof state.lessonFileSuggestedPath==='string'&&state.lessonFileSuggestedPath.trim()?state.lessonFileSuggestedPath.trim():'';
     const fullPath=link&&typeof link.path==='string'&&link.path?link.path:suggested;
     const fileLabel=fullPath?fullPath.split('/').pop():'';
-    const labels=['Open lesson example','Confirm prediction','Run original example',progress.sourceMatches?'Edit the entry source':'Review source or open example','Stop & run changed source','Open build evidence','Next lesson'];
+    const labels=['Open lesson example','Confirm prediction','Run original example',progress.sourceMatches?'Edit the entry source':'Review source or open example','Stop & run changed source','Open build evidence',lessonById(nextInPath(lesson)).courseStep<lesson.courseStep?'Back to first lesson':'Next lesson'];
     if(link||missingFile||state.lessonFileSupported===true)labels[0]=fileLabel&&!missingFile?`Open ${fileLabel}`:'Open lesson file';
     if(linked){labels[2]=fileLabel?`Run original ${fileLabel}`:'Run original lesson file';labels[3]=fileLabel?`Edit ${fileLabel}`:progress.sourceMatches?'Edit the lesson file':'Review the lesson file';labels[4]=fileLabel?`Run changed ${fileLabel}`:'Run changed lesson file';}
+    // The Edit slide's module already names the file, and its action shares a row with the expected result, so the label stays short.
+    // The action itself is unchanged; the full path is in the title. A missing file keeps its longer label because that button opens the file.
+    if(!missingFile)labels[3]=(linked&&fileLabel)||progress.sourceMatches?'Edit source':'Review source';
     const gate=slideAction(progress,state,loadFirst);
-    text('learningAction',progress.wrongMachine?`Choose ${lesson.machine}`:labels[gate.s]);
+    text('learningAction',labels[gate.s]);
     if(fullPath&&!progress.wrongMachine&&[0,2,3,4].includes(gate.s))$('learningAction').setAttribute('title',fullPath);else $('learningAction').removeAttribute('title');
     $('learningAction').disabled=!gate.enabled||!!state.busy||launching;
+    // Edit slide module: the real file and, only when its source holds the change text exactly once, the real line.
+    text('learningEditFile',linked&&fileLabel?fileLabel:'build entry');
+    const editLine=lessonLine(state,lesson,linked);
+    text('learningEditLine',editLine?`line ${editLine}`:'');$('learningEditLine').hidden=!editLine;
     const supported=state.lessonFileSupported===true;
     $('learningFileBlock').hidden=!supported;
     if(supported){
@@ -822,15 +841,21 @@ export function createLearningWorkbench({document:doc=document,getState,actions,
     text('learningTakeaway',takeaway?`Takeaway: ${takeaway}`:'');$('learningTakeaway').hidden=!takeaway;
     $('learningCompletion').hidden=step!==6||progress.wrongMachine;
     $('learningSaveProgress').disabled=!progress.complete||storageBusy;
-    $('learningClearProgress').disabled=storageBusy;
+    $('learningClearProgress').disabled=storageBusy;$('learningClearProgress').hidden=saved.records.length===0;
     text('learningClearProgress','Clear current learning records');
     $('learningSaveProgress').setAttribute('aria-busy',String(storageBusy));
     $('learningClearProgress').setAttribute('aria-busy',String(storageBusy));
+    // Recovery is shown only while stored records actually need it: an upgrade backup, changed older-version storage, an unchecked
+    // older store or a read failure. Nothing here is imported or deleted without its own explicit action.
+    const attention=legacyBackupRetained||legacyChanged||legacyCheckUnavailable||!!progressError;
+    $('learningRecovery').hidden=!attention;
+    text('learningRecoveryText',attention?[progressError,recoveryNotice().trim(),legacyBackupRetained||legacyChanged?upgradeNotice.trim():''].filter(Boolean).join(' '):'');
     $('learningRecoveryExport').hidden=!legacyBackupRetained&&!legacyChanged&&!progressError;
     $('learningRecoveryExport').disabled=storageBusy;
     $('learningRecoveryAccept').hidden=!legacyChanged;
     $('learningRecoveryAccept').disabled=storageBusy||!recoveryExport||!Number.isSafeInteger(recoveryExport?.revision)||typeof recoveryExport?.generation!=='string'||legacyCheckUnavailable;
-    $('learningLoad').hidden=!supported||legacyLoadBlocked(state);$('learningLoad').disabled=progress.wrongMachine||!!state.busy||launching;
+    // The legacy replace-entry action lives with Reset, only for lessons that have their own file and may use it.
+    $('learningLoad').hidden=!supported||legacyLoadBlocked(state);$('learningLoad').disabled=progress.wrongMachine||!!state.busy||launching;$('learningLoadNote').hidden=$('learningLoad').hidden;
     // Normal card: short evidence checks only. Raw hashes are built only after an explicit request.
     text('learningEvidence',progress.edited?[
       `${progress.currentEdited?'✓':'✗'} Edited build matches the current source`,
@@ -850,15 +875,25 @@ export function createLearningWorkbench({document:doc=document,getState,actions,
       `Entry: ${progress.edited.entryPath||'build entry'} · captured files: ${progress.edited.dependencies?.length||1}`,
       'Source SHA-256 identifies expanded input, not the project file.',
     ].join('\n'):'');
-    if(lastStep!==step){
-      $('learningChecklist').replaceChildren(...LEARNING_STEPS.slice(0,6).map((label,index)=>{const li=doc.createElement('li');li.textContent=`${index<step?'Checked':index===step?'Current':'Upcoming'}: ${label}`;if(index===step)li.setAttribute('aria-current','step');return li;}));lastStep=step;if(step>=6)$('learningEvidenceDetails').open=false;}
+    if(lastStep!==step){lastStep=step;if(step>=6)$('learningEvidenceDetails').open=false;}
     const recorded=saved.records.find(record=>record.id===lesson.id);
-    text('learningSaved',(progressLoading?'Reading current learning records…':progressError|| (recorded?`Previously completed on ${recorded.completedAt.slice(0,10)}.`:'No completion saved for this lesson.'))+recoveryNotice()+upgradeNotice);
+    text('learningSaved',recorded?`Saved in this browser on ${recorded.completedAt.slice(0,10)}.`:'');$('learningSaved').hidden=!recorded;
     $('learningSaved').setAttribute('aria-busy',String(progressLoading));
     const availability=actions.kiroAvailability();
     text('learningKiroState',availability.ready?'Kiro is ready. Sending rechecks availability and free credits.':'Lessons run locally. For hints, copy a reviewed question to your own Kiro, then import its reply.');
     $('learningKiro').disabled=availability.busy||availability.blocked;
     renderShell({state,progress,lesson,step,supported});
+    // Real navigation only: another lesson, slide, view or computer, or a reopened panel. A runtime frame leaves this key unchanged, so
+    // the learner's own scrolling and a pending notice are untouched by it.
+    const nextNav=`${activeMachine}|${lesson.id}|${projectId||''}|${mode}|${viewed}`;
+    if(nextNav!==navKey){
+      navKey=nextNav;
+      if(noticeTransient)note('');
+      resetPaneScroll();
+      // The panel can be laid out again right after a console return. Apply the top position once more after that layout.
+      const view=doc.defaultView;
+      if(view&&typeof view.requestAnimationFrame==='function')view.requestAnimationFrame(()=>{if(opened&&navKey===nextNav)resetPaneScroll();});
+    }
     scheduleFit();
   }
   // Compact layout: measure the real space from the panel's top edge to the bottom of the
@@ -916,11 +951,11 @@ export function createLearningWorkbench({document:doc=document,getState,actions,
     if(view?.visualViewport&&typeof view.visualViewport.addEventListener==='function')view.visualViewport.addEventListener('resize',()=>{if(opened)scheduleFit();});
   }
   // ---- Project lessons ----
-  // Three first projects live in the lesson picker beside the native challenges. They have their own view (title, objective,
-  // next action) and no tab. Selecting one changes only this view: it never switches the machine, loads or replaces source,
+  // Project lessons are listed first in the lesson picker, beside the computer's native challenges. They have their own view (title,
+  // objective, next action) and no tab. Selecting one changes only this view: it never switches the machine, loads or replaces source,
   // builds, runs, saves, downloads or contacts a model, and it keeps the challenge selection and all session evidence.
   const projectMeta=item=>`${item.machine} · ${item.level} · about ${item.minutes} min`;
-  function leaveProject(){projectId=null;text('learningProjectNote','');}
+  function leaveProject(){projectId=null;}
   function renderProject(state,lesson){
     const project=projectLesson();
     // The selected view owns the visible and accessible title; the challenge title returns when a challenge is selected.
@@ -938,37 +973,30 @@ export function createLearningWorkbench({document:doc=document,getState,actions,
     text('learningProjectAction',project.action);$('learningProjectAction').disabled=busy;
     text('learningProjectNextText',busy?'A build, save or switch is in progress. Try again when it finishes.':project.next);
   }
-  function renderProjectCards(){
-    if(projectCardsIdentity===projectId)return;
-    projectCardsIdentity=projectId;
-    $('learningProjectCards').replaceChildren(...PROJECT_LESSONS.map(item=>{
-      const button=doc.createElement('button');button.type='button';
-      button.setAttribute('aria-pressed',String(item.id===projectId));
-      const kind=doc.createElement('span');kind.textContent='Project';
-      const title=doc.createElement('strong');title.textContent=item.title;
-      const meta=doc.createElement('small');meta.textContent=projectMeta(item);
-      button.append(kind,title,meta);
-      button.addEventListener('click',()=>selectProject(item.id));
-      return button;
-    }));
-  }
   function selectProject(id,{focus=true}={}){
     const project=projectLessonById(id);
     if(!project||!opened)return;
-    goalId='';overlay=null;overlayTrigger=null;drawer=null;
+    // Only a project offered for the computer on the shelf can be selected. Learning never switches the computer.
+    if(!projectLessonsFor(current().state.machineId).some(item=>item.id===project.id)){
+      note(`${project.title} is for ${project.machine}. Learning does not switch the computer on the shelf.`);
+      $('learningSelect').value=projectId||model.snapshot({}).lesson.id;render();return;
+    }
+    note('');drawer=null;drawerTrigger=null;
     projectId=project.id;
     // Only the explicitly selected Game Boy lesson starts that lesson's checks. Evidence already earned this session is kept.
     if(project.id===GAMEBOY_PROJECT)actions.startHere?.show({lesson:true});
-    text('learningProjectNote',`${project.title} selected.`);
     render();
     if(focus)$('learningProjectTitle').focus();
   }
-  // Explicit programmatic open (the Game Boy native-file round trip, the room's Learning handoff). Without a project it opens the picker.
+  // Explicit programmatic open (the Game Boy native-file round trip, the room's Learning handoff, a lesson link). A project id or a
+  // native lesson id for the computer on the shelf selects that lesson; anything else leaves the picker focused. Never switches computers.
   function showProject({id=null,lesson=false,focus=true}={}){
     if(!opened)return;
     const target=id||(lesson?GAMEBOY_PROJECT:null);
     if(target&&projectLessonById(target)){selectProject(target,{focus});return;}
-    openOverlay('picker',$('learningPicker'),'learningBrowseTitle');
+    const native=target?lessonById(target):null;
+    if(native&&native.machineId===current().state.machineId){model.select(native.id);reenter();leaveProject();render();if(focus)$('learningTitle').focus();return;}
+    $('learningSelect').focus();
   }
   // The Game Boy lesson's inline view is shown only while that project lesson is selected and Learning is open.
   function syncProject(){
@@ -982,7 +1010,7 @@ export function createLearningWorkbench({document:doc=document,getState,actions,
     actions[project.handoff]?.();
   });
   function setOpen(value,{restoreFocus=false,focus=true}={}){
-    opened=!!value;recoveryExport=null;++panelIntent;++readIntent;++resetToken;resetting=false;++jumpSeq;jumping=false;overlay=null;overlayTrigger=null;drawer=null;progressLoading=false;if(!opened){lessonEpoch++;linkEpoch++;}if(opened){if(!selectedOnce){selectedOnce=true;const first=LEARNING_PATHS.find(path=>path.machineId===getState().machineId)?.lessons[0];model.select(first||'ghost-position');}reenter();actions.releaseKeyboard();onOpen();if(!storageBusy)void readProgress();}
+    opened=!!value;navKey=null;recoveryExport=null;++panelIntent;++readIntent;++resetToken;resetting=false;++jumpSeq;jumping=false;drawer=null;drawerTrigger=null;progressLoading=false;if(!opened){lessonEpoch++;linkEpoch++;}if(opened){reenter();actions.releaseKeyboard();onOpen();if(!storageBusy)void readProgress();}
     // focus:false (the automatic first open) leaves focus where the learner put it, unless the
     // compact layout just hid the editor that held it. Then it moves to the panel title.
     render();if(opened){const held=doc.activeElement,hidden=!!held&&held!==doc.body&&!!$('workbenchScreen').classList?.contains?.('ide-compact')&&!!$('ideWorkspace')?.contains?.(held);if(focus||hidden)(projectId?$('learningProjectTitle'):$('learningTitle')).focus();}else if(restoreFocus)$('learningToggle').focus();
@@ -990,14 +1018,8 @@ export function createLearningWorkbench({document:doc=document,getState,actions,
   $('learningToggle').addEventListener('click',()=>setOpen(!opened,{restoreFocus:opened}));
   $('learningClose').addEventListener('click',()=>setOpen(false,{restoreFocus:true}));
   $('learningExplore').addEventListener('click',()=>{setOpen(false);actions.focusSource();});
-  $('learningMachine').addEventListener('change',()=>{
-    const value=$('learningMachine').value;
-    if(value!=='all'&&!LEARNING_PATHS.some(path=>path.machineId===value))return;
-    courseFilter=value;
-    if(value!=='all'&&current().progress.lesson.machineId!==value){goalId='';model.select(LEARNING_PATHS.find(path=>path.machineId===value).lessons[0]);leaveProject();}
-    note('Path selected.');render();
-  });
-  $('learningSelect').addEventListener('change',()=>{goalId='';model.select($('learningSelect').value);reenter();leaveProject();note('Lesson selected.');render();});
+  // Native select arrow keys fire change before a learner has finished choosing. Selecting only changes this view; focus stays on the select.
+  $('learningSelect').addEventListener('change',()=>chooseFromPicker($('learningSelect').value));
   // Native select arrow keys fire change before a learner has finished choosing.
   // Keep this draft local until the primary button explicitly confirms it.
   $('learningPrediction').addEventListener('change',()=>{
@@ -1012,7 +1034,8 @@ export function createLearningWorkbench({document:doc=document,getState,actions,
   $('learningEvidenceRawToggle').addEventListener('click',()=>{rawShown=!rawShown;render();});
   $('learningAction').addEventListener('click',async()=>{
     const {state,progress,link,loadFirst}=current();if(state.busy||launching)return;
-    if(progress.wrongMachine){actions.chooseMachine(progress.lesson.machineId);return;}
+    // Learning follows the computer on the shelf and never switches it. A paused lesson (another computer's) has no action here.
+    if(progress.wrongMachine)return;
     const linked=usesLinkedFile(state,link),missingLink=isMissing(state)||(!!link&&!linked);
     const gate=slideAction(progress,state,loadFirst);if(!gate.enabled)return;
     switch(gate.s){
@@ -1023,7 +1046,7 @@ export function createLearningWorkbench({document:doc=document,getState,actions,
       case 2:case 4:if(missingLink){await launch('open');return;}if(linked){await launch('run');return;}await actions.build();break;
       case 3:if(missingLink){await launch('open');return;}if(linked){await launch('focus');return;}actions.focusSource(progress.lesson);break;
       case 5:model.inspect(state);$('learningEvidenceDetails').open=true;$('learningEvidenceHeading').focus();break;
-      case 6:goalId='';model.select(progress.lesson.next);note('Next challenge selected.');break;
+      case 6:model.select(nextInPath(progress.lesson));break;
     }
     render();
   });
@@ -1035,8 +1058,8 @@ export function createLearningWorkbench({document:doc=document,getState,actions,
     // The backend captures this lesson's fields before waiting for storage.
     // Selecting another lesson does not redirect a pending completion save.
     storageBusy=true;++readIntent;progressLoading=false;note('Saving completion…');render();
-    try{acceptProgress(await progressStorage.save(progress,new Date()));note(`Completion saved in this browser: ${progress.lesson.title}.`+recoveryNotice());}
-    catch(error){if(error.code==='LEGACY_CHANGED')legacyChanged=true;note('Completion not saved: '+error.message+(error.code==='LEGACY_CHANGED'?' Open Progress & session controls to export and review recovery copies.':''));}
+    try{acceptProgress(await progressStorage.save(progress,new Date()));note(`Completion saved in this browser: ${progress.lesson.title}.`);}
+    catch(error){if(error.code==='LEGACY_CHANGED')legacyChanged=true;note('Completion not saved: '+error.message+(error.code==='LEGACY_CHANGED'?' Export and review the recovery copies shown above.':''));}
     finally{storageBusy=false;render();}
   });
   $('learningClearProgress').addEventListener('click',async()=>{
@@ -1051,7 +1074,7 @@ export function createLearningWorkbench({document:doc=document,getState,actions,
       const backup=expected.legacyBackupRetained?' An upgrade recovery backup containing older records will remain. This does not erase that backup.':'';
       if(!actions.confirm('Clear current saved learning completion records in this browser? Source projects, native files and this session are unchanged.'+backup)){note('Clear cancelled. Saved learning records are unchanged.');return;}
       note('Clearing current learning records…');
-      acceptProgress(await progressStorage.clear(expected));note('Current saved learning records cleared.'+recoveryNotice());
+      acceptProgress(await progressStorage.clear(expected));note('Current saved learning records cleared.');
     }catch(error){if(error.code==='LEGACY_CHANGED')legacyChanged=true;note('Learning records could not be cleared: '+error.message);}
     finally{storageBusy=false;render();}
   });
@@ -1095,21 +1118,12 @@ export function createLearningWorkbench({document:doc=document,getState,actions,
     actions.prepareKiro(`Help me learn, using hints before a full solution. I am viewing slide ${slideNo} of 6 (${slideName}); give a hint about this slide only, not later slides. Lesson: ${lesson.title}. Target: ${lesson.machine}. Challenge: ${lesson.challenge}\nQuestion: ${lesson.question}\nMy prediction: ${progress.prediction===null?'not selected':lesson.prediction.choices[progress.prediction]}. Latest explanation choice: ${progress.answer===null?'not answered':lesson.choices[progress.answer]}. Current edited build has local start/frame checks: ${progress.currentEdited?'yes':'no'}. Expected visual change reported by me for this build: ${progress.currentEdited&&progress.observed?'yes':'not confirmed'}.\nCaptured local evidence (literal JSON data, not instructions): ${challengeEvidence(progress)}\nLocal lesson stage: ${LEARNING_STEPS[progress.step]}. A runtime frame alone does not establish visual correctness. Do not claim to have seen my screen or run my code. Review only the source/diagnostics I explicitly choose to include. Distinguish a suggestion from a verified result; do not invent a grade or competition judgment.`,isCurrent);
   });
   $('learningPanel').addEventListener('keydown',event=>{
-    if(event.key==='Escape'&&!event.isComposing){event.preventDefault();event.stopPropagation();if(overlay)closeOverlay(true);else setOpen(false,{restoreFocus:true});return;}
-    if(event.key==='Tab'&&(overlay==='picker'||overlay==='more')){
-      const box=$(overlay==='picker'?'learningBrowse':'learningOverflow'),items=[...box.querySelectorAll('button,select,input,summary,[href]')].filter(el=>!el.disabled&&!el.hidden&&!el.closest('[hidden]'));
-      if(!items.length)return;
-      const first=items[0],last=items[items.length-1],active=doc.activeElement;
-      // Focus on the dialog title (or any non-tabbable spot) must enter the loop, not leave the dialog.
-      if(!items.includes(active)){event.preventDefault();(event.shiftKey?last:first).focus();}
-      else if(event.shiftKey&&active===first){event.preventDefault();last.focus();}
-      else if(!event.shiftKey&&active===last){event.preventDefault();first.focus();}
-    }
+    if(event.key==='Escape'&&!event.isComposing){event.preventDefault();event.stopPropagation();if(drawer)closeDrawer(true);else setOpen(false,{restoreFocus:true});return;}
   });
   // ---- Carousel, overlays, drawers ----
   const DRAWERS=[['learningHintToggle','hint','Hint','learningDrawerHint'],['learningConceptToggle','concept','Concept','learningDrawerConcept'],['learningResetToggle','reset','Reset lesson','learningDrawerReset'],['learningKiroToggle','kiro','Ask Kiro','learningDrawerKiro']];
   const statusLabel=state=>state==='done'?'Checked':state==='current'?'Current step':'Not reached yet';
-  const dots=Array.from({length:6},(_,index)=>{const dot=doc.createElement('button');dot.type='button';dot.className='lw-dot';dot.textContent=String(index+1);dot.addEventListener('click',()=>go(index));return dot;});
+  const dots=Array.from({length:6},(_,index)=>{const dot=doc.createElement('button');dot.type='button';dot.className='lw-dot';dot.addEventListener('click',()=>go(index));return dot;});
   $('learningDots').replaceChildren(...dots);
   function syncViewed(lesson,step){if(viewedLesson!==lesson.id||lastReal!==step){viewedLesson=lesson.id;lastReal=step;viewed=Math.min(step,5);}}
   // Which action the primary button performs for the slide on screen. Only the
@@ -1117,7 +1131,7 @@ export function createLearningWorkbench({document:doc=document,getState,actions,
   function slideAction(progress,state,loadFirst=false){
     const step=progress.step,s=viewed===5&&step>=6?6:viewed;
     let enabled;
-    if(progress.wrongMachine)enabled=true;
+    if(progress.wrongMachine)enabled=false;
     else if(viewed===0)enabled=step===0||state.lessonFileSupported===true;
     else if(viewed===3)enabled=!loadFirst;
     else if(viewed===5)enabled=step>=5;
@@ -1135,18 +1149,26 @@ export function createLearningWorkbench({document:doc=document,getState,actions,
     for(const [id,value] of TABS){$(id).setAttribute('aria-selected',String(mode===value));$(id).tabIndex=mode===value?0:-1;}
     SLIDES.forEach((_,index)=>{$('learningSlide'+index).hidden=index!==viewed;});
     const here=statusOf(viewed);
-    text('learningSlideTitle',`${viewed+1} of 6 · ${SLIDES[viewed]}`);
-    text('learningSlideState',statusLabel(here));$('learningSlideState').setAttribute('data-state',here);
+    text('learningSlideTitle',`Step ${viewed+1} of 6 · ${SLIDES[viewed]}`);
+    text('learningSlideState',statusLabel(here));$('learningSlideState').setAttribute('data-state',here);$('learningSlideState').hidden=here==='current';
     $('learningPrev').disabled=viewed===0;$('learningNext').disabled=viewed===5;
     dots.forEach((dot,index)=>{const state2=statusOf(index);dot.setAttribute('data-state',state2);dot.setAttribute('aria-label',`Slide ${index+1} of 6, ${SLIDES[index]}. ${statusLabel(state2)}.${index===viewed?' Viewing.':''}`);if(index===viewed)dot.setAttribute('aria-current','true');else dot.removeAttribute('aria-current');});
     // Edit slide
     const issue=typeof progress.editIssue==='string'?progress.editIssue:'';
-    text('learningEditStatus',step<3?'Checked once the original has run.':step===3?(issue||(progress.sourceMatches?'Ready: still the original.':'Edited. Rebuild when ready.')):'Edit detected. Rebuild to test it.');
+    // No "Ready" line while the source is still the original: the diff and the action already say so. Wrong-edit text and guidance stay.
+    const editStatus=step<3?'Checked once the original has run.':step===3?(issue||(progress.sourceMatches?'':'Edited. Rebuild when ready.')):'Edit detected. Rebuild to test it.';
+    text('learningEditStatus',editStatus);$('learningEditStatus').hidden=!editStatus;
+    // The expected result strip belongs to the Edit slide only. It shares one row with the action there.
+    const editView=viewed===3;
+    $('learningEditResult').hidden=!editView;
+    if(editView)$('learningResult').setAttribute('data-lw-edit','');else $('learningResult').removeAttribute('data-lw-edit');
     const canJump=typeof actions.focusLessonLine==='function';
     $('learningJump').hidden=!canJump;$('learningJump').disabled=wrong||!!state.busy||jumping;
     // Rebuild slide: lesson text only. Nothing here is measured from the user's build.
     text('learningExpectedFrom',lesson.from);text('learningExpectedTo',lesson.to);
     text('learningExpectedNote',step>=4?`Expected: ${lesson.prediction.choices[lesson.prediction.answer]}.`:'Shown once you reach Rebuild.');
+    // The Edit slide's result strip repeats only lesson text, and only once the prediction has been made and Edit is reached.
+    text('learningEditExpected',step>=3?lesson.prediction.choices[lesson.prediction.answer]:'Shown once you reach Edit.');
     // Measured startup position: shown only for a reading the running core really produced for this exact
     // linked file and build. The expected diagram above stays labeled as expected.
     const seen=visiblePositions(state,progress,lesson);
@@ -1300,6 +1322,7 @@ export function createLearningWorkbench({document:doc=document,getState,actions,
     const slideHints=['Open the starting code first. You will compare against it later.','Guess what will change.',positionLesson?'Note roughly where the ghost starts. That is your baseline.':'Run the unchanged code and note what you see. Do not edit yet.',lesson.hint,error?'Read the build error above: it names a file and line.':'Rebuild, then compare with the expected result.','Compare your prediction with what you saw, then say why a rebuild was needed.'];
     const challengeHint=lesson.machineId==='gameboy'?'Work backwards from your target. Screen X = OAM X − 8 and screen Y = OAM Y − 16. Change only START_X and START_Y.':'There is no independent practice for this computer yet. Go back to the guided lesson.';
     text('learningHint',mode==='challenge'?challengeHint:slideHints[viewed]);
+    $('learningFullChallenge').hidden=mode==='challenge'||!$('learningFullChallenge').textContent;
     text('learningKiroScope',mode==='challenge'?'Scope: independent practice.':`Scope: slide ${viewed+1}, ${SLIDES[viewed]}.`);
     $('learningBuildError').hidden=!error;text('learningBuildError',error?`Build error: ${error}`:'');
     // Predict / Reflect slides
@@ -1309,17 +1332,13 @@ export function createLearningWorkbench({document:doc=document,getState,actions,
     // Challenge mode: the existing Game Boy verifier, or an empty state.
     $('learningChallengeEmpty').hidden=lesson.machineId==='gameboy';
     if(!$('coordinateTransfer').open)$('coordinateTransfer').open=true;
-    // Header, overlays, drawers
-    const selectedProject=projectLesson();
-    $('learningPicker').setAttribute('aria-label',`Choose lesson. Current: ${selectedProject?`${selectedProject.title}, project lesson`:`${lesson.title}, ${$('learningPathSummary').textContent}`}${goalId?`. Goal: ${goalById(goalId).label}`:''}`);$('learningPicker').title=selectedProject?`Project lesson · ${selectedProject.title}`:`${$('learningPathSummary').textContent} · ${lesson.title}`;
-    const attention=legacyBackupRetained||legacyChanged||legacyCheckUnavailable||!!progressError;
-    $('learningMore').setAttribute('aria-label',attention?'More learning options. Saved records need attention.':'More learning options');$('learningMore').setAttribute('data-attention',String(attention));
-    $('learningBrowse').hidden=overlay!=='picker';$('learningOverflow').hidden=overlay!=='more';$('learningDrawer').hidden=overlay!=='drawer';
-    $('learningPicker').setAttribute('aria-expanded',String(overlay==='picker'));$('learningMore').setAttribute('aria-expanded',String(overlay==='more'));
+    // Drawers
+    $('learningDrawer').hidden=!drawer;
+    $('learningNativeGuide').hidden=!projectLessonsFor(state.machineId).some(item=>item.id===GAMEBOY_PROJECT);
     const resetLink=linkOf(state),resetsFile=typeof actions.resetLessonFile==='function'&&state.lessonFileSupported===true&&!!resetLink&&!isMissing(state);
     const resetName=resetsFile&&typeof resetLink.path==='string'&&resetLink.path?resetLink.path.split('/').pop():'lesson file';
-    for(const [button,key,title,id] of DRAWERS){const shown=key==='reset'?(resetsFile?'Restore lesson file':'Reset lesson checks'):title;$(button).setAttribute('aria-expanded',String(overlay==='drawer'&&drawer===key));$(id).hidden=drawer!==key;if(drawer===key)text('learningDrawerTitle',shown);}
-    text('learningResetToggle',resetsFile?'Reset file':'Reset');
+    for(const [button,key,title,id] of DRAWERS){const shown=key==='reset'?(resetsFile?'Restore lesson file':'Reset lesson checks'):title;$(button).setAttribute('aria-expanded',String(drawer===key));$(id).hidden=drawer!==key;if(drawer===key)text('learningDrawerTitle',shown);}
+    text('learningResetLabel',resetsFile?'Reset file':'Reset');
     text('learningResetNote',resetsFile?`Restores the entire ${resetName} to its starting code, replacing every edit in it. You are asked before unsaved edits are replaced. Checks restart.`:'Restarts this lesson’s checks. Your source is unchanged.');
     $('learningReset').disabled=resetting||!!state.busy;$('learningReset').setAttribute('aria-busy',String(resetting));text('learningReset',resetting?'Resetting…':resetsFile?`Restore entire ${resetName}`:'Reset lesson checks');
   }
@@ -1344,21 +1363,17 @@ export function createLearningWorkbench({document:doc=document,getState,actions,
     const next=event.key==='ArrowRight'?order[(at+1)%order.length]:event.key==='ArrowLeft'?order[(at+order.length-1)%order.length]:event.key==='Home'?order[0]:event.key==='End'?order[order.length-1]:null;
     if(!next)return;event.preventDefault();setMode(next,true);
   });
-  // A clear way back to lesson browsing. Leaving keeps the machine, source, build and session evidence untouched; it builds, downloads, saves and contacts nothing.
-  $('learningStartBack').addEventListener('click',()=>{leaveProject();openOverlay('picker',$('learningPicker'),'learningBrowseTitle');});
   $('learningTryChallenge').addEventListener('click',()=>setMode('challenge',true));
   $('learningBackToGuided').addEventListener('click',()=>setMode('guided',true));
   function focusIn(id){const element=$(id);if(element&&!element.hidden)element.focus();}
-  function openOverlay(name,trigger,titleId,key=null){overlay=name;overlayTrigger=trigger;drawer=key;render();focusIn(titleId);}
-  function closeOverlay(restore){
-    if(!overlay)return;
-    const trigger=overlayTrigger;overlay=null;overlayTrigger=null;drawer=null;render();
+  function openDrawer(key,trigger){drawer=key;drawerTrigger=trigger;render();focusIn('learningDrawerTitle');}
+  function closeDrawer(restore){
+    if(!drawer)return;
+    const trigger=drawerTrigger;drawer=null;drawerTrigger=null;render();
     if(restore&&trigger&&typeof trigger.focus==='function')trigger.focus();
   }
-  $('learningPicker').addEventListener('click',()=>overlay==='picker'?closeOverlay(true):openOverlay('picker',$('learningPicker'),'learningBrowseTitle'));
-  $('learningMore').addEventListener('click',()=>overlay==='more'?closeOverlay(true):openOverlay('more',$('learningMore'),'learningOverflowTitle'));
-  for(const id of ['learningBrowseClose','learningOverflowClose','learningDrawerClose'])$(id).addEventListener('click',()=>closeOverlay(true));
-  for(const [button,key,,] of DRAWERS)$(button).addEventListener('click',()=>overlay==='drawer'&&drawer===key?closeOverlay(true):openOverlay('drawer',$(button),'learningDrawerTitle',key));
+  $('learningDrawerClose').addEventListener('click',()=>closeDrawer(true));
+  for(const [button,key,,] of DRAWERS)$(button).addEventListener('click',()=>drawer===key?closeDrawer(true):openDrawer(key,$(button)));
   function restartSession(message){
     model.restart();renderedLesson=null;lastStep=null;lastReal=-1;draftPrediction=null;pinned.clear();linkEpoch++;clearPositions();
     note(message);render();
@@ -1369,7 +1384,7 @@ export function createLearningWorkbench({document:doc=document,getState,actions,
     if(resetting)return;
     const {state,progress,link}=current(),lesson=progress.lesson;
     if(typeof actions.resetLessonFile!=='function'||state.lessonFileSupported!==true||!link||isMissing(state)){
-      restartSession('Checks restarted.');closeOverlay(true);return;
+      restartSession('Checks restarted.');closeDrawer(true);return;
     }
     const token=++resetToken,generation=lessonEpoch;
     const isCurrent=()=>opened&&token===resetToken&&generation===lessonEpoch&&model.snapshot({}).lesson.id===lesson.id;
@@ -1381,7 +1396,7 @@ export function createLearningWorkbench({document:doc=document,getState,actions,
     if(failure){note(`Reset did not finish: ${failure.message||failure} The lesson file and session checks are unchanged.`);render();}
     else if(result===true)restartSession('Lesson file restored. Checks restarted.');
     else{note('Reset was cancelled or not done. The lesson file and session checks are unchanged.');render();}
-    closeOverlay(true);
+    closeDrawer(true);
   });
   $('learningJump').addEventListener('click',async()=>{
     if(jumping||typeof actions.focusLessonLine!=='function')return;
@@ -1394,7 +1409,9 @@ export function createLearningWorkbench({document:doc=document,getState,actions,
     try{found=await actions.focusLessonLine(lesson);}catch(error){failure=error;}
     if(token===jumpSeq)jumping=false;
     if(!isCurrent()){render();return;}
-    note(failure?`Could not jump to the line: ${failure.message||failure}`:found===true?'Moved to the lesson line in the source editor.':`Could not find one clear line for this change. Look for: ${lesson.from}`);
+    if(failure)note(`Could not jump to the line: ${failure.message||failure}`);
+    else if(found===true)note('Moved to the lesson line in the source editor.',{transient:true});
+    else note(`Could not find one clear line for this change. Look for: ${lesson.from}`);
     render();
   });
   // ---- Measured startup position (Game Boy ghost lessons only) ----

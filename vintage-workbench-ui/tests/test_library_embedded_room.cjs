@@ -38,13 +38,13 @@ for(const compact of [false,true])test(`embedded Library ${compact?'compact':'wi
  assert.equal(state(e),before);assert.equal(e.e.source.value,source);assert.equal(e.e.source.selectionStart,2);assert.equal(e.e.source.selectionEnd,7);assert.equal(e.builds.length,0);
  e.e.workbenchScreen.fire('keydown',{key:'Escape'});assert.equal(e.e.gameLibraryPanel.hidden,true);assert.equal(e.document.activeElement?.id,'libraryOpen');assert.equal(e.e.libraryOpen.getAttribute('aria-expanded'),'false');assert.equal(state(e),before);
 });
-// The Game Boy project is chosen from the existing Learning picker: learningToggle opens Learning, then the rendered
-// project card (title in its strong child; [2] is Game Boy) is chosen explicitly.
+// The Game Boy project is chosen in Learning's native #learningSelect: learningToggle opens Learning, then the
+// project option is chosen explicitly (its value is the project id, offered on the Game Boy shelf).
 const openStartHere=async e=>{
  e.e.learningToggle.click();await until(()=>e.e.learningPanel.hidden===false);await flush();
- e.e.learningPicker.click();
- const cards=e.e.learningProjectCards.children,card=cards.find(item=>item.children.some(child=>child.textContent==='Explore Game Boy source'))||cards[2];
- assert.ok(card,'Game Boy project card rendered');card.click();
+ assert.ok(e.e.learningSelect.children.some(option=>option.value==='project-gameboy-source'),'Game Boy project option rendered');
+ e.e.learningSelect.value='project-gameboy-source';e.e.learningSelect.fire('change');await flush();
+ assert.equal(e.e.learningProjectTitle.textContent,'Explore Game Boy source');
 };
 for(const [button,panel,open] of [['learningToggle','learningPanel',e=>e.e.learningToggle.click()],['learningGameBoyProject','creationGuide',openStartHere],['foundryToggle','foundryPanel',e=>e.e.foundryToggle.click()],['kiroToggle','kiroPanel',e=>e.e.kiroToggle.click()]])test('embedded Library switches reciprocally with '+button,async()=>{
  const e=await ready(false);await browse(e);const before=state(e);await open(e);await until(()=>e.e[panel].hidden===false);assert.equal(e.e.gameLibraryPanel.hidden,true);assert.equal(e.e[panel].hidden,false);if(panel==='creationGuide')assert.equal(e.e.learningPanel.hidden,false,'The Game Boy project is shown inside its open Learning panel');assert.notEqual(e.document.activeElement,e.e.libraryOpen);e.e.libraryOpen.click();assert.equal(e.e[panel].hidden,true);if(panel==='creationGuide')assert.equal(e.e.learningPanel.hidden,true,'Learning closes with its embedded Game Boy project');assert.equal(e.e.gameLibraryPanel.hidden,false);assert.equal(state(e),before);assert.equal(e.builds.length,0);

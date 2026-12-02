@@ -23,6 +23,8 @@ test('compact source and gutter share a bounded flex viewport, contained above s
   // The Game Boy guide is a project lesson nested in Learning, so it scrolls inside the Learning panel row asserted below.
   assert.match(read('room.html'), /<section id="learningPanel"[\s\S]*<section id="creationGuide"/);
   assert.ok(!read('room.html').includes('id="learningTabStart"'), 'no separate Start here tab');
+  for (const id of ['learningPicker', 'learningBrowse', 'learningProjectCards', 'learningStartBack']) assert.ok(!read('room.html').includes(`id="${id}"`), `${id} no longer exists`);
+  assert.match(read('room.html'), /<select id="learningSelect" aria-label="Lesson" aria-describedby="learningPathSummary">/);
   for (const [file, pane] of [['learning-workbench.css', 'learning-panel'], ['sprite-foundry.css', 'foundry-panel']]) {
     assert.match(read(file), new RegExp(`\\.modern-workbench\\.ide-compact>\\.${pane}\\{[^}]*grid-row:3;[^}]*overflow:auto`));
   }
@@ -73,13 +75,16 @@ test('compact Output and support views remain mutually exclusive across repeated
     assert.equal(e.e.ideOutputToggle.attrs['aria-expanded'], 'true');
     assert.equal(e.e.source.value, source);
   }
-  // The Game Boy project is a view inside Learning, chosen from the existing picker, so the same exclusivity holds for it.
+  // The Game Boy project is a view inside Learning, chosen from the one native lesson select, so the same exclusivity holds for it.
   for (let round = 0; round < 2; round++) {
     if (e.e.ideOutput.hidden) e.e.ideOutputToggle.click();
     e.e.learningToggle.click();
     await flush();
-    if (e.e.learningBrowse.hidden) e.e.learningPicker.click();
-    e.e.learningProjectCards.children.find(child => child.children.some(part => part.tagName === 'STRONG' && part.textContent === 'Explore Game Boy source')).click();
+    const project = e.e.learningSelect.children.find(option => option.textContent === 'Explore Game Boy source · project');
+    assert.ok(project, 'the Game Boy shelf lists its project lesson in the native select');
+    e.e.learningSelect.value = project.value;
+    e.e.learningSelect.fire('change');
+    await flush();
     assert.equal(e.e.learningProjectView.hidden, false);
     assert.equal(e.e.creationGuide.hidden, false);
     assert.equal(e.e.ideOutputToggle.attrs['aria-expanded'], 'false', 'Output is covered by the Game Boy project');

@@ -4,65 +4,83 @@ const test=require('node:test'),assert=require('node:assert/strict'),fs=require(
 const {environment,respond,flush,openLearning}=require('./test_room_ui.cjs');
 const src=name=>fs.readFileSync(path.join(__dirname,'../src',name),'utf8');
 async function ready(pageURL){const e=environment({pageURL});respond(e.requests[0],src('examples/ghost-garden.asm'));await flush();return e;}
-// The lesson picker is a dialog overlay opened from the header pill. Cards live inside it.
-const pick=(e,index)=>{e.e.learningPicker.click();e.e.learningLessonCards.children[index].click();};
+// The one lesson list is a native select. Choosing an entry only selects it (the change event is synchronous).
+const select=(e,id)=>{e.e.learningSelect.value=id;e.e.learningSelect.fire('change');};
+const optionIds=e=>Array.from(e.e.learningSelect.children).map(option=>option.value);
+// Footer drawers (Hint, Concept, Reset, Ask Kiro) are real controls. Reset holds the legacy load and Clear.
+function openDrawer(e,toggle){if(e.e[toggle].attrs['aria-expanded']!=='true')e.e[toggle].click();assert.equal(e.e[toggle].attrs['aria-expanded'],'true');assert.equal(e.e.learningDrawer.hidden,false);}
+function closeDrawer(e){if(!e.e.learningDrawer.hidden)e.e.learningDrawerClose.click();assert.equal(e.e.learningDrawer.hidden,true);}
+// The shelf decides the computer. A switch is a real shelf action, answered by the sample request, and Learning follows it.
+async function switchComputer(e,id,text='; placeholder sample\n'){
+ const before=e.requests.length;e.machine(id).click();await flush();
+ if(e.requests.length>before){respond(e.requests.at(-1),text);await flush();}
+ if(e.e.learningPanel.hidden)await openLearning(e);
+}
 // Cold load starts a compatible fresh lesson at Load even when the main file already matches.
-// Real prediction tests take the guarded legacy path: "Load into build entry", answered by the sample request.
-async function loadLegacy(e){e.e.learningLoad.click();respond(e.requests.at(-1),src('examples/ghost-garden.asm'));await flush();}
-test('Learning opens on a visible heading, with the exact lesson edit and six carousel dots that only mark earned progress',async()=>{
+// Real prediction tests take the guarded legacy path: Reset drawer → "Load into build entry", answered by the sample request.
+async function loadLegacy(e){openDrawer(e,'learningResetToggle');e.e.learningLoad.click();respond(e.requests.at(-1),src('examples/ghost-garden.asm'));await flush();if(!e.e.learningPanel.hidden)closeDrawer(e);}
+test('Learning opens on a visible heading, with the exact lesson edit and six decorative carousel dots that only mark earned progress',async()=>{
  const e=await ready();await openLearning(e);assert.equal(e.document.activeElement,e.e.learningTitle);assert.equal(e.e.learningFrom.textContent,'DEF START_X           EQU 80');assert.equal(e.e.learningTo.textContent,'DEF START_X           EQU 96');
  assert.deepEqual(e.e.learningDots.children.map(dot=>dot.attrs['data-state']),['current','upcoming','upcoming','upcoming','upcoming','upcoming']);
- assert.match(e.e.learningProgress.textContent,/Step 1 of 6 · Open the example/);
+ assert.match(e.e.learningProgress.textContent,/Step 1 of 6 · Open the example/);assert.equal(e.e.learningSlideTitle.textContent,'Step 1 of 6 · Load');
  await loadLegacy(e);
  const dots=e.e.learningDots.children;assert.equal(dots.length,6);
- assert.equal(dots[1].attrs['aria-current'],'true');assert.notEqual(dots[0].attrs['aria-current'],'true');
  assert.deepEqual(dots.map(dot=>dot.attrs['data-state']),['done','current','upcoming','upcoming','upcoming','upcoming']);
- assert.match(dots[1].attrs['aria-label'],/Slide 2 of 6, Predict\. Current step\. Viewing\./);assert.match(dots[2].attrs['aria-label'],/Slide 3 of 6, Run\. Not reached yet\./);
- assert.equal(e.e.learningGuidedPane.hidden,false);assert.equal(e.e.learningChallengePane.hidden,true);assert.equal(e.e.learningBrowse.hidden,true);assert.equal(e.e.learningOverflow.hidden,true);assert.equal(e.e.learningDrawer.hidden,true);
- assert.match(e.e.learningPathSummary.textContent,/Game Boy/);assert.match(e.e.learningPicker.attrs['aria-label'],/^Choose lesson\. Current: .*Game Boy/);
- assert.equal(e.e.learningLessonCards.children.length,6);assert.equal(e.e.learningLessonCards.children[0].attrs['aria-pressed'],'true');
+ assert.equal(e.e.learningSlideTitle.textContent,'Step 2 of 6 · Predict');
+ assert.equal(e.e.learningGuidedPane.hidden,false);assert.equal(e.e.learningChallengePane.hidden,true);assert.equal(e.e.learningDrawer.hidden,true);assert.equal(e.e.learningRecovery.hidden,true);
+ // One native select holds the shelf computer's lessons: its project lessons, then its six challenges.
+ assert.match(e.e.learningPathSummary.textContent,/Game Boy/);assert.equal(e.e.learningSelect.attrs['aria-label'],'Lesson');
+ const ids=optionIds(e),natives=ids.filter(id=>!/^project-/.test(id));assert.equal(natives.length,6);assert.equal(e.e.learningSelect.value,natives[0]);assert.ok(ids.includes('project-gameboy-source'));assert.ok(!ids.includes('project-remix'),'the NES remix is not offered on the Game Boy shelf');
  assert.equal(e.builds.length,0);assert.equal(e.storage.size,0);
 });
-test('picker opens as a dialog overlay, closes from its button and returns focus to the header pill',async()=>{
+test('the lesson select is the one picker: choosing keeps focus on it, changes only local curriculum and refuses another computer',async()=>{
  const e=await ready();await openLearning(e);const source=e.e.source.value,requests=e.requests.length;
- e.e.learningPicker.click();assert.equal(e.e.learningBrowse.hidden,false);assert.equal(e.e.learningPicker.attrs['aria-expanded'],'true');assert.equal(e.document.activeElement,e.e.learningBrowseTitle);
- e.e.learningBrowseClose.click();assert.equal(e.e.learningBrowse.hidden,true);assert.equal(e.e.learningPicker.attrs['aria-expanded'],'false');assert.equal(e.document.activeElement,e.e.learningPicker);
- e.e.learningPicker.click();assert.equal(e.e.learningBrowse.hidden,false);e.e.learningPicker.click();assert.equal(e.e.learningBrowse.hidden,true);assert.equal(e.document.activeElement,e.e.learningPicker);
- e.e.learningPicker.click();e.e.learningClose.click();assert.equal(e.e.learningPanel.hidden,true);await openLearning(e);assert.equal(e.e.learningBrowse.hidden,true);
+ e.e.learningSelect.focus();select(e,'ghost-height');assert.equal(e.e.learningSelect.value,'ghost-height');assert.equal(e.document.activeElement,e.e.learningSelect);
+ assert.match(e.e.learningTo.textContent,/START_Y.*88/);assert.equal(e.e.source.value,source);assert.equal(e.requests.length,requests);assert.equal(e.builds.length,0);assert.equal(e.storage.size,0);
+ assert.equal(e.e.learningNotice.textContent,'');assert.equal(e.e.learningPillTitle.textContent,e.e.learningTitle.textContent);
+ // No modal browser exists, so the panel stays on the guided lesson and the select keeps its value.
+ assert.equal(e.e.learningGuidedPane.hidden,false);
+ select(e,'dos-banner');assert.equal(e.e.learningSelect.value,'ghost-height');assert.equal(e.value('controller.current'),'gameboy');assert.equal(e.e.source.value,source);
+ e.e.learningClose.click();assert.equal(e.e.learningPanel.hidden,true);await openLearning(e);assert.equal(e.e.learningSelect.value,'ghost-height');
  assert.equal(e.e.source.value,source);assert.equal(e.requests.length,requests);assert.equal(e.builds.length,0);assert.equal(e.storage.size,0);
 });
-test('more options and help drawers are exclusive overlays that restore focus to their trigger',async()=>{
+test('Reset, hint and help drawers are exclusive overlays that restore focus to their trigger',async()=>{
  const e=await ready();await openLearning(e);await loadLegacy(e);const requests=e.requests.length,source=e.e.source.value;
- e.e.learningMore.click();assert.equal(e.e.learningOverflow.hidden,false);assert.equal(e.e.learningMore.attrs['aria-expanded'],'true');assert.equal(e.document.activeElement,e.e.learningOverflowTitle);assert.equal(e.e.learningBrowse.hidden,true);
- e.e.learningOverflowClose.click();assert.equal(e.e.learningOverflow.hidden,true);assert.equal(e.document.activeElement,e.e.learningMore);
- e.e.learningHintToggle.click();assert.equal(e.e.learningDrawer.hidden,false);assert.equal(e.e.learningDrawerHint.hidden,false);assert.equal(e.e.learningDrawerConcept.hidden,true);assert.equal(e.e.learningDrawerTitle.textContent,'Hint');assert.equal(e.document.activeElement,e.e.learningDrawerTitle);assert.equal(e.e.learningHintToggle.attrs['aria-expanded'],'true');
+ // Reset replaces the removed More menu: the legacy load and Clear sit here, beside the lesson reset.
+ e.e.learningResetToggle.click();assert.equal(e.e.learningDrawer.hidden,false);assert.equal(e.e.learningDrawerReset.hidden,false);assert.equal(e.e.learningResetToggle.attrs['aria-expanded'],'true');assert.equal(e.document.activeElement,e.e.learningDrawerTitle);assert.equal(e.e.learningDrawerTitle.textContent,'Reset lesson checks');
+ assert.equal(e.e.learningDrawerHint.hidden,true);assert.equal(e.e.learningLoad.hidden,false);assert.equal(e.e.learningClearProgress.hidden,true);
+ e.e.learningDrawerClose.click();assert.equal(e.e.learningDrawer.hidden,true);assert.equal(e.document.activeElement,e.e.learningResetToggle);assert.equal(e.e.learningResetToggle.attrs['aria-expanded'],'false');
+ e.e.learningHintToggle.click();assert.equal(e.e.learningDrawer.hidden,false);assert.equal(e.e.learningDrawerHint.hidden,false);assert.equal(e.e.learningDrawerConcept.hidden,true);assert.equal(e.e.learningDrawerReset.hidden,true);assert.equal(e.e.learningDrawerTitle.textContent,'Hint');assert.equal(e.document.activeElement,e.e.learningDrawerTitle);assert.equal(e.e.learningHintToggle.attrs['aria-expanded'],'true');
  e.e.learningConceptToggle.click();assert.equal(e.e.learningDrawerHint.hidden,true);assert.equal(e.e.learningDrawerConcept.hidden,false);assert.equal(e.e.learningDrawerTitle.textContent,'Concept');assert.equal(e.e.learningHintToggle.attrs['aria-expanded'],'false');
- e.e.learningDrawerClose.click();assert.equal(e.e.learningDrawer.hidden,true);assert.equal(e.document.activeElement,e.e.learningConceptToggle);
+ e.e.learningResetToggle.click();assert.equal(e.e.learningDrawerConcept.hidden,true);assert.equal(e.e.learningDrawerReset.hidden,false);assert.equal(e.e.learningConceptToggle.attrs['aria-expanded'],'false');
+ e.e.learningDrawerClose.click();assert.equal(e.e.learningDrawer.hidden,true);assert.equal(e.document.activeElement,e.e.learningResetToggle);
  e.e.learningKiroToggle.click();assert.equal(e.e.learningDrawerKiro.hidden,false);assert.equal(e.e.learningKiroScope.textContent,'Scope: slide 2, Predict.');e.e.learningKiroToggle.click();assert.equal(e.e.learningDrawer.hidden,true);assert.equal(e.document.activeElement,e.e.learningKiroToggle);
+ // Escape closes an open drawer first and keeps Learning open.
+ e.e.learningHintToggle.click();e.e.learningPanel.fire('keydown',{key:'Escape',stopPropagation(){}});assert.equal(e.e.learningDrawer.hidden,true);assert.equal(e.e.learningPanel.hidden,false);assert.equal(e.document.activeElement,e.e.learningHintToggle);
  assert.equal(e.requests.length,requests);assert.equal(e.e.source.value,source);assert.equal(e.builds.length,0);assert.equal(e.storage.size,0);
 });
-test('lesson cards change only local curriculum, close the picker and return focus to the picker trigger',async()=>{
- const e=await ready();await openLearning(e);e.e.learningPicker.click();const source=e.e.source.value,requests=e.requests.length;
- e.e.learningLessonCards.children[1].click();assert.equal(e.e.learningSelect.value,'ghost-height');assert.equal(e.e.learningBrowse.hidden,true);assert.equal(e.e.learningPicker.attrs['aria-expanded'],'false');assert.equal(e.document.activeElement,e.e.learningPicker);
- assert.match(e.e.learningTo.textContent,/START_Y.*88/);assert.equal(e.e.source.value,source);assert.equal(e.requests.length,requests);assert.equal(e.builds.length,0);assert.equal(e.storage.size,0);
- assert.match(e.e.learningNotice.textContent,/^Lesson selected\.$/);
- assert.equal(e.e.learningLessonCards.children[1].attrs['aria-pressed'],'true');
-});
-test('all-machine cards include 47 actual lessons and preserve existing machine switching protections',async()=>{
- const e=await ready();await openLearning(e);e.e.learningPicker.click();e.e.learningMachine.value='all';e.e.learningMachine.fire('change');assert.equal(e.e.learningLessonCards.children.length,47);
- const card=e.e.learningLessonCards.children.find(x=>x.children[1].textContent==='Print your own DOS banner');card.click();assert.equal(e.e.learningBrowse.hidden,true);assert.equal(e.e.learningSelect.value,'dos-banner');assert.equal(e.value('controller.current'),'gameboy');assert.match(e.e.learningProgress.textContent,/Paused/);assert.match(e.e.learningTo.textContent,/MY FIRST/);
- assert.match(e.e.learningAction.textContent,/^Choose /);
+test('the shelf remaps the list: a DOS shelf offers the DOS lessons, and a Game Boy lesson is then refused',async()=>{
+ const e=await ready();await openLearning(e);const gameboyIds=optionIds(e);
+ // The Game Boy list opens on ghost-position, the Move goal, so the first visit to DOS carries that goal to dos-position (not the first DOS lesson).
+ assert.equal(e.e.learningSelect.value,'ghost-position');
+ await switchComputer(e,'dos');
+ assert.equal(e.value('controller.current'),'dos');assert.equal(e.e.learningSelect.value,'dos-position');assert.ok(optionIds(e).includes('dos-position'));assert.ok(optionIds(e).includes('dos-banner'));assert.ok(!optionIds(e).some(id=>gameboyIds.includes(id)&&!/^project-/.test(id)),'no Game Boy challenge is offered');
+ assert.doesNotMatch(e.e.learningProgress.textContent,/Paused/);
+ // The banner text belongs to dos-banner, so it is chosen explicitly from the DOS list.
+ select(e,'dos-banner');assert.equal(e.e.learningSelect.value,'dos-banner');assert.match(e.e.learningTo.textContent,/MY FIRST/);assert.doesNotMatch(e.e.learningProgress.textContent,/Paused/);
+ select(e,'ghost-position');assert.equal(e.e.learningSelect.value,'dos-banner');assert.equal(e.value('controller.current'),'dos');
+ assert.equal(e.builds.length,0);assert.equal(e.storage.size,0);
 });
 test('slide navigation only changes the view: unreached slides stay read-only and add no progress',async()=>{
  const e=await ready();await openLearning(e);await loadLegacy(e);const source=e.e.source.value,requests=e.requests.length;
- e.e.learningPrev.click();assert.equal(e.e.learningSlide0.hidden,false);assert.equal(e.e.learningSlide1.hidden,true);assert.equal(e.e.learningSlideTitle.textContent,'1 of 6 · Load');assert.equal(e.e.learningSlideState.textContent,'Checked');
+ e.e.learningPrev.click();assert.equal(e.e.learningSlide0.hidden,false);assert.equal(e.e.learningSlide1.hidden,true);assert.equal(e.e.learningSlideTitle.textContent,'Step 1 of 6 · Load');assert.equal(e.e.learningSlideState.textContent,'Checked');
  assert.equal(e.e.learningPrev.disabled,true);assert.equal(e.document.activeElement,e.e.learningNext);assert.match(e.e.learningProgress.textContent,/Step 2 of 6/);
- e.e.learningDots.children[4].click();assert.equal(e.e.learningSlide4.hidden,false);assert.equal(e.e.learningSlideTitle.textContent,'5 of 6 · Rebuild');assert.equal(e.e.learningSlideState.textContent,'Not reached yet');
- assert.equal(e.e.learningDots.children[4].attrs['aria-current'],'true');assert.notEqual(e.e.learningDots.children[1].attrs['aria-current'],'true');assert.match(e.e.learningDots.children[4].attrs['aria-label'],/Not reached yet\. Viewing\./);
+ for(let n=0;n<4;n++)e.e.learningNext.click();assert.equal(e.e.learningSlide4.hidden,false);assert.equal(e.e.learningSlideTitle.textContent,'Step 5 of 6 · Rebuild');assert.equal(e.e.learningSlideState.textContent,'Not reached yet');
+ assert.equal(e.e.learningDots.children[4].attrs['data-state'],'upcoming');assert.equal(e.e.learningDots.children[1].attrs['data-state'],'current');
  assert.equal(e.e.learningAction.disabled,true);e.e.learningAction.click();assert.equal(e.value('learningWorkbench.snapshot().prediction'),null);assert.match(e.e.learningProgress.textContent,/Step 2 of 6/);
  assert.equal(e.e.learningInstruction.hidden,false);assert.match(e.e.learningInstruction.textContent,/Not reached yet\. Finish Predict first\./);
- e.e.learningDots.children[5].click();assert.equal(e.e.learningNext.disabled,true);assert.equal(e.e.learningSlideTitle.textContent,'6 of 6 · Reflect');assert.equal(e.e.learningSlide5.hidden,false);
- e.e.learningDots.children[1].click();assert.equal(e.e.learningSlide1.hidden,false);assert.equal(e.e.learningPrev.disabled,false);assert.equal(e.e.learningNext.disabled,false);
+ e.e.learningNext.click();assert.equal(e.e.learningNext.disabled,true);assert.equal(e.e.learningSlideTitle.textContent,'Step 6 of 6 · Reflect');assert.equal(e.e.learningSlide5.hidden,false);
+ for(let n=0;n<4;n++)e.e.learningPrev.click();assert.equal(e.e.learningSlide1.hidden,false);assert.equal(e.e.learningPrev.disabled,false);assert.equal(e.e.learningNext.disabled,false);
  assert.equal(e.e.source.value,source);assert.equal(e.requests.length,requests);assert.equal(e.builds.length,0);assert.equal(e.storage.size,0);
 });
 test('Guided and Challenge modes swap panes without touching source, machine or builds',async()=>{
@@ -75,13 +93,13 @@ test('Guided and Challenge modes swap panes without touching source, machine or 
  assert.equal(e.e.source.value,source);assert.equal(e.requests.length,requests);assert.equal(e.builds.length,0);assert.equal(e.storage.size,0);assert.equal(e.value('controller.current'),'gameboy');
 });
 test('Challenge mode on a lesson for another computer shows an empty state and returns to guided with focus on its tab',async()=>{
- const e=await ready();await openLearning(e);e.e.learningSelect.value='dos-banner';e.e.learningSelect.fire('change');
- e.e.learningTabChallenge.click();assert.equal(e.e.learningChallengeEmpty.hidden,false);assert.equal(e.value('controller.current'),'gameboy');
+ const e=await ready();await openLearning(e);await switchComputer(e,'dos');
+ e.e.learningTabChallenge.click();assert.equal(e.e.learningChallengeEmpty.hidden,false);assert.equal(e.value('controller.current'),'dos');
  e.e.learningBackToGuided.click();assert.equal(e.e.learningGuidedPane.hidden,false);assert.equal(e.e.learningChallengePane.hidden,true);assert.equal(e.document.activeElement,e.e.learningTabGuided);
  assert.equal(e.builds.length,0);
 });
 test('first-creation expected-result figure is labelled and three phases reflect the eight-step guide without invented verification',async()=>{
- const e=await ready();await openLearning(e);e.e.learningPicker.click();const gameBoySource=e.e.learningProjectCards.children.find(card=>card.children[1].textContent==='Explore Game Boy source');assert.ok(gameBoySource,'Explore Game Boy source card');gameBoySource.click();await flush();assert.equal(e.e.creationPhases.children.length,3);assert.equal(e.e.creationPhases.children[0].attrs['aria-current'],'step');assert.match(e.e.creationProgress.textContent,/Step 2 of 8/);
+ const e=await ready();await openLearning(e);select(e,'project-gameboy-source');await flush();assert.equal(e.e.learningProjectTitle.textContent,'Explore Game Boy source');assert.equal(e.e.creationPhases.children.length,3);assert.equal(e.e.creationPhases.children[0].attrs['aria-current'],'step');assert.match(e.e.creationProgress.textContent,/Step 2 of 8/);
  const html=src('room.html'),start=html.indexOf('<div class="studio-ghost-demo"'),end=html.indexOf('</div>',start);assert.ok(start>=0&&end>start);const figure=html.slice(start,end+6);
  assert.match(figure,/role="img" aria-label="Expected: the ghost moves 16 pixels right"/);assert.match(figure,/<small>16 pixels right<\/small>/);
  assert.doesNotMatch(figure,/Illustration|not live emulator output/i);
@@ -106,7 +124,8 @@ test('hosted Kiro handoff requires review and explicit copy approval without sen
  assert.equal(e.requests.length,requests);
 });
 test('privacy boundaries remain readable disclosures while exact outgoing request and consent remain outside disclosures',()=>{
- const html=src('room.html');assert.match(html,/<div id="learningBrowse"[^>]*role="dialog"[^>]*aria-modal="true"[^>]*aria-labelledby="learningBrowseTitle"[^>]*hidden>/);assert.match(html,/<div id="learningOverflow"[^>]*role="dialog"[^>]*aria-modal="true"/);assert.doesNotMatch(html,/<details id="learningBrowse"/);assert.doesNotMatch(html,/id="learningStepRail"/);assert.match(html,/<h2\b(?=[^>]*\bid="learningTitle")(?=[^>]*\btabindex="-1")[^>]*>/);
+ const html=src('room.html');assert.doesNotMatch(html,/id="learningBrowse"/);assert.doesNotMatch(html,/id="learningOverflow"/);assert.doesNotMatch(html,/id="learningMore"/);assert.doesNotMatch(html,/id="learningPicker"/);assert.doesNotMatch(html,/<details id="learningBrowse"/);assert.doesNotMatch(html,/id="learningStepRail"/);assert.match(html,/<h2\b(?=[^>]*\bid="learningTitle")(?=[^>]*\btabindex="-1")[^>]*>/);
+ assert.match(html,/<select id="learningSelect" aria-label="Lesson"/);assert.equal((html.match(/<select id="learningSelect"/g)||[]).length,1);
  assert.match(html,/<div id="learningDots"[^>]*role="group"/);assert.match(html,/role="tablist" aria-label="Learning mode"/);
  const panel=html.slice(html.indexOf('<section id="kiroPanel"'),html.indexOf('<section id="ideCommands"'));
  for(const part of panel.matchAll(/<details[^>]*>[\s\S]*?<\/details>/g))assert.doesNotMatch(part[0],/id="kiro(?:Preview|Share|Send)"/);
@@ -160,7 +179,7 @@ test('prediction selection remains a draft with stable focus until explicit conf
  e.e.learningAction.click();assert.equal(e.value('learningWorkbench.snapshot().prediction'),null);assert.match(e.e.learningNotice.textContent,/Choose a prediction/);
  e.e.learningPrediction.value='1';e.e.learningPrediction.fire('change');e.e.learningAction.focus();e.e.learningAction.click();
  assert.equal(e.value('learningWorkbench.snapshot().prediction'),1);assert.match(e.e.learningProgress.textContent,/Step 3/);
- assert.equal(e.e.learningSlide1.hidden,true);assert.equal(e.e.learningSlide2.hidden,false);assert.equal(e.e.learningPrediction.disabled,true);assert.equal(e.e.learningDots.children[2].attrs['aria-current'],'true');assert.match(e.e.learningNotice.textContent,/Prediction recorded/);assert.equal(e.document.activeElement,e.e.learningAction);
+ assert.equal(e.e.learningSlide1.hidden,true);assert.equal(e.e.learningSlide2.hidden,false);assert.equal(e.e.learningPrediction.disabled,true);assert.equal(e.e.learningDots.children[2].attrs['data-state'],'current');assert.match(e.e.learningNotice.textContent,/Prediction recorded/);assert.equal(e.document.activeElement,e.e.learningAction);
  assert.equal(e.e.learningAction.textContent,'Run original example');assert.equal(e.e.learningInstruction.hidden,true);assert.equal(e.builds.length,0);assert.equal(e.requests.length,requests);assert.equal(e.storage.size,0);assert.equal(e.e.source.value,source);
  assert.equal(e.value('learningWorkbench.snapshot().original'),null);
 });
@@ -170,22 +189,24 @@ test('unconfirmed draft survives close and refresh, while lesson change and rest
  e.e.learningClose.click();await openLearning(e);e.value('learningWorkbench.refresh()');
  assert.equal(e.e.learningPrediction.value,'2');assert.equal(e.value('learningWorkbench.snapshot().prediction'),null);
  e.e.learningResetToggle.click();assert.equal(e.e.learningDrawerReset.hidden,false);e.e.learningReset.click();assert.equal(e.e.learningDrawer.hidden,true);assert.equal(e.document.activeElement,e.e.learningResetToggle);assert.equal(e.e.learningPrediction.value,'');assert.equal(e.value('learningWorkbench.snapshot().prediction'),null);
- e.e.learningPrediction.value='1';e.e.learningPrediction.fire('change');pick(e,1);
- assert.equal(e.e.learningPrediction.value,'');pick(e,0);assert.equal(e.e.learningPrediction.value,'');
+ e.e.learningPrediction.value='1';e.e.learningPrediction.fire('change');select(e,'ghost-height');
+ assert.equal(e.e.learningPrediction.value,'');select(e,'ghost-position');assert.equal(e.e.learningPrediction.value,'');
  await loadLegacy(e);
  e.e.learningPrediction.value='2';e.e.learningPrediction.fire('change');e.e.learningAction.click();
  e.e.learningClose.click();await openLearning(e);assert.equal(e.value('learningWorkbench.snapshot().prediction'),2);assert.match(e.e.learningProgress.textContent,/Step 3/);
  e.e.learningResetToggle.click();e.e.learningReset.click();assert.equal(e.value('learningWorkbench.snapshot().prediction'),null);assert.equal(e.e.learningPrediction.value,'');
 });
 
-test('prediction confirmation respects busy and wrong-machine guards and rejects invalid choices',async()=>{
+test('prediction confirmation respects busy guards, rejects invalid choices and never records for another computer’s lesson',async()=>{
  const e=await ready();await openLearning(e);await loadLegacy(e);e.e.learningPrediction.focus();
  for(const value of ['-1','99','not-a-choice']){e.e.learningPrediction.value=value;e.e.learningPrediction.fire('change');e.e.learningAction.click();assert.equal(e.value('learningWorkbench.snapshot().prediction'),null);}
  e.e.learningPrediction.value='1';e.e.learningPrediction.fire('change');e.value('starting=true');e.value('learningWorkbench.refresh()');
  assert.equal(e.e.learningAction.disabled,true);e.e.learningAction.click();assert.equal(e.value('learningWorkbench.snapshot().prediction'),null);
  e.value('starting=false');e.value('learningWorkbench.refresh()');assert.equal(e.e.learningPrediction.value,'1');e.e.learningAction.click();assert.equal(e.value('learningWorkbench.snapshot().prediction'),1);
- e.e.learningSelect.value='dos-banner';e.e.learningSelect.fire('change');e.e.learningPrediction.value='1';e.e.learningPrediction.fire('change');
- assert.match(e.e.learningAction.textContent,/Choose/);e.e.learningAction.click();assert.equal(e.value('learningWorkbench.snapshot().prediction'),null);assert.equal(e.builds.length,0);
+ // A lesson of another computer cannot be chosen from the list: the select snaps back and the recorded prediction is untouched.
+ select(e,'dos-banner');assert.equal(e.e.learningSelect.value,'ghost-position');assert.equal(e.value('learningWorkbench.snapshot().prediction'),1);assert.equal(e.value('controller.current'),'gameboy');assert.doesNotMatch(e.e.learningProgress.textContent,/Paused/);
+ // On the DOS shelf its own Move lesson (the carried goal) starts with no prediction, and the Game Boy answer is not carried over.
+ await switchComputer(e,'dos');assert.equal(e.e.learningSelect.value,'dos-position');assert.equal(e.value('learningWorkbench.snapshot().prediction'),null);assert.equal(e.builds.length,0);
 });
 
 test('Learning panel markup carries no illustration or not-measured disclaimers; expected diagrams are plainly labelled',()=>{

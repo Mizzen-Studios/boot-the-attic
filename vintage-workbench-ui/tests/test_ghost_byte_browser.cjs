@@ -41,14 +41,13 @@ const fs = require('node:fs'), assert = require('node:assert/strict');
           await page.locator('#roomControlsOpen').click(); await page.locator('#editorOpen').click();
         } else await page.waitForFunction(() => document.body.classList.contains('flat-room'));
         const source = page.locator('#source'), action = page.locator('#creationAction');
-        // The Game Boy lesson is a project in the existing Learning lesson picker, and Learning may already be open
-        // by default. Open each level only when it is not showing, then explicitly choose the project card.
+        // The Game Boy lesson is a project in Learning's one native lesson select, and Learning may already be open
+        // by default. Open Learning only when it is not showing, then explicitly choose the project option.
         const guide = async () => {
-          const panel = page.locator('#learningPanel'), start = page.locator('#creationGuide'), browse = page.locator('#learningBrowse');
+          const panel = page.locator('#learningPanel'), start = page.locator('#creationGuide');
           if (!await panel.isVisible()) { await page.locator('#learningToggle').click(); await panel.waitFor({ state: 'visible' }); }
           if (!await start.isVisible()) {
-            if (!await browse.isVisible()) { await page.locator('#learningPicker').click(); await browse.waitFor({ state: 'visible' }); }
-            await page.locator('#learningProjectCards button').filter({ has: page.locator('strong', { hasText: 'Explore Game Boy source' }) }).click();
+            await page.locator('#learningSelect').selectOption({ label: 'Explore Game Boy source · project' });
             await start.waitFor({ state: 'visible' });
           }
           await action.waitFor({ state: 'visible' });

@@ -21,7 +21,7 @@ test('combined room retains seven targets, separate DOS workspace and all three 
   assert.match(read('learning-workbench.css'), /modern-workbench\.ide-compact\.learning-open/);
 });
 
-test('Learning machine choice preserves both dirty ATR and dirty source through separate cancellations', async () => {
+test('Shelf machine choice with Learning open preserves both dirty ATR and dirty source through separate cancellations', async () => {
   const e = await ready(false, {c64Ready:true});
   e.machine('atari').click(); respond(e.requests.at(-1), '.segment "CODE"\nloop: jmp loop'); await flush();
   const bytes = new Uint8Array(16 + 720 * 128); bytes.set([0x96,2,0x80,0x16,128,0]);
@@ -32,13 +32,19 @@ test('Learning machine choice preserves both dirty ATR and dirty source through 
   const a = e.instances[0]; a.disk.bytes[160] = 91; edit(e, 'keep edited Atari source');
   const requests = e.requests.length;
   await openLearning(e); select(e, 'c64-background');
+  // Learning follows the computer on the shelf and never asks to switch it. Another computer's lesson is not offered,
+  // and a forced choice of it is ignored. The switch below is the learner's own native shelf choice.
+  assert.ok(e.e.learningSelect.children.length > 0);
+  assert.ok(e.e.learningSelect.children.every(option => option.value !== 'c64-background'));
+  assert.notEqual(e.e.learningSelect.value, 'c64-background');
   assert.equal(a.stops, 0); assert.equal(e.requests.length, requests);
   assert.equal(e.value('controller.current'), 'atari');
-  e.e.learningAction.click(); await until(() => e.e.atariDiscardDialog.open);
+  assert.equal(e.e.atariDiscardDialog.open, false); assert.equal(e.e.switchDialog.open, false);
+  e.machine('c64').click(); await until(() => e.e.atariDiscardDialog.open);
   e.e.atariDiscardCancel.click(); await flush();
   assert.equal(a.disk.bytes[160], 91); assert.equal(a.stops, 0);
   assert.equal(e.e.source.value, 'keep edited Atari source');
-  e.e.learningAction.click(); await until(() => e.e.atariDiscardDialog.open);
+  e.machine('c64').click(); await until(() => e.e.atariDiscardDialog.open);
   e.e.atariDiscardContinue.click(); await until(() => e.e.switchDialog.open);
   e.e.cancelSwitch.click(); await flush();
   assert.equal(e.value('controller.current'), 'atari'); assert.equal(a.stops, 0);

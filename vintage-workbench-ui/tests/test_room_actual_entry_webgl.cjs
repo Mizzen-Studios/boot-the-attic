@@ -518,7 +518,12 @@ async function main() {
       'lesson and library payloads are absent until the user opens the panel');
     await page.locator('#roomStartLearning').click();
     await page.locator('#learningPanel').waitFor({state:'visible'});
-    await page.waitForFunction(()=>document.getElementById('learningMachine').options.length>1);
+    // The one native lesson select lists the shelf machine's lessons (and its project lessons), filled by the lazy module.
+    await page.waitForFunction(()=>document.getElementById('learningSelect').options.length>1);
+    assert.equal(await page.locator('#learningSelect').evaluate(node=>node.tagName),'SELECT','the lesson chooser is a native select');
+    assert.equal(await page.locator('#learningSelect').getAttribute('aria-label'),'Lesson');
+    for(const removed of ['learningMachine','learningPicker','learningBrowse','learningProjectCards','learningStartBack'])
+      assert.equal(await page.locator('#'+removed).count(),0,removed+' no longer exists');
     assert.equal(await activeId(),'learningTitle','first Learning click focuses the initialized panel');
     await page.keyboard.press('Escape');
     assert.equal(await page.locator('#learningPanel').isVisible(),false);

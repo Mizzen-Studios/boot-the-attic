@@ -3,15 +3,14 @@ const test=require('node:test'),assert=require('node:assert/strict'),fs=require(
 const {ready,flush}=require('./test_room_ui.cjs');
 const read=name=>fs.readFileSync(path.join(__dirname,'../src',name),'utf8');
 const GAMEBOY_PROJECT='Explore Game Boy source';
-// Project lessons live in Learning's existing chooser. Open Learning if closed, wait for the lazy module, open the picker,
-// then choose the rendered learningProjectCards child whose <strong> holds the title.
+// Project lessons live in Learning's one native lesson select, listed first as "<title> · project" for the computer on the shelf.
+// Open Learning if closed, wait for the lazy module, then choose the option whose label carries the title.
 async function chooseProject(e,title){
  if(e.e.learningPanel.hidden){e.e.learningToggle.click();await flush();}
  assert.equal(e.e.learningPanel.hidden,false);
- if(e.e.learningBrowse.hidden)e.e.learningPicker.click();
- assert.equal(e.e.learningBrowse.hidden,false);
- const card=e.e.learningProjectCards.children.find(child=>child.children.some(part=>part.tagName==='STRONG'&&part.textContent===title));
- assert.ok(card,'rendered project card '+title);card.click();
+ const option=Array.from(e.e.learningSelect.children).find(child=>child.textContent===title+' · project');
+ assert.ok(option,'rendered project option '+title);
+ e.e.learningSelect.value=option.value;e.e.learningSelect.fire('change');
  assert.equal(e.e.learningProjectView.hidden,false);
 }
 test('no Code/Focus button or action rail remains; real room alternatives sit in a named native dialog',()=>{
@@ -45,7 +44,7 @@ test('narrowing full-window Search or Run preserves the focused visible sidebar 
  const e=await ready(false);e.e.ideExplorer.append(e.e.ideFindText,e.e.ideEntryFile);e.e.ideFindToggle.click();e.value('modernWorkbench.setCompact(true)');assert.equal(e.e.workbenchScreen.classList.contains('files-peek'),true);assert.equal(e.document.activeElement,e.e.ideFindText);e.value('modernWorkbench.setCompact(false)');e.e.ideRunToggle.click();e.value('modernWorkbench.setCompact(true)');assert.equal(e.e.workbenchScreen.classList.contains('files-peek'),true);assert.equal(e.document.activeElement,e.e.ideEntryFile);
 });
 test('narrowing a focused Search or Run sidebar dismisses previously docked support before compact stacking',async()=>{
- // The Game Boy lesson is a project in Learning's existing chooser: open Learning, open the picker, then choose its rendered card.
+ // The Game Boy lesson is a project in Learning's one lesson select: open Learning, then choose its option.
  const openers={
   kiroToggle:async e=>{e.e.kiroToggle.click();assert.equal(e.e.kiroPanel.hidden,false);},
   learningGuided:async e=>{e.e.learningToggle.click();await flush();assert.equal(e.e.learningPanel.hidden,false);assert.equal(e.e.creationGuide.hidden,true);},

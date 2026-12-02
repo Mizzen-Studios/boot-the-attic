@@ -119,23 +119,24 @@ const fs = require('node:fs'), assert = require('node:assert/strict');
         // Their own scrolling must expose bottom controls without painting over
         // status, and Output must actually return from every support tab.
         if (viewport.width < 900) {
-          // The Game Boy guide is a project lesson chosen from Learning's existing picker; its measurements use the actual #creationGuide scroll area.
-          // Learning loads lazily, so Playwright waits for the real panel, then the real project card, before clicking.
+          // The Game Boy guide is a project lesson chosen in Learning's one native select; its measurements use the actual #creationGuide scroll area.
+          // Learning loads lazily, so Playwright waits for the real panel before selecting the real option.
           for (const [toggle, panel, scroller = panel, project] of [['learningToggle', 'learningPanel', 'learningGuidedPane'], ['learningToggle', 'creationGuide', 'creationGuide', 'Explore Game Boy source'], ['kiroToggle', 'kiroPanel'], ['foundryToggle', 'foundryPanel']]) {
             await page.locator('#ideOutputToggle').click();
             await page.locator(`#${toggle}`).click();
             if (toggle === 'learningToggle') {
               await page.locator('#learningPanel').waitFor({ state: 'visible' });
+              const select = page.locator('#learningSelect');
+              // The shelf holds the Game Boy, so the select lists only lessons for it.
+              const values = await select.locator('option').evaluateAll(options => options.map(option => option.value));
+              assert.ok(values.includes('project-draw') && values.includes('project-gameboy-source'), `${viewport.width}: Game Boy project lessons are listed`);
+              assert.ok(!values.includes('project-remix') && !values.includes('nes-position'), `${viewport.width}: no other computer's lessons are listed`);
               if (project) {
-                // Learning remembers a selected project, so only open the picker when its guide is not already shown.
-                if (!(await page.locator('#creationGuide').isVisible())) {
-                  await page.locator('#learningPicker').click();
-                  await page.locator('#learningProjectCards button', { hasText: project }).click();
-                }
+                // Learning remembers a selected project, so only choose it when its guide is not already shown.
+                if (!(await page.locator('#creationGuide').isVisible())) await select.selectOption({ label: `${project} · project` });
               } else if (await page.locator('#learningProjectView').isVisible()) {
                 // Return to an ordinary lesson so its guided pane is the visible scroller.
-                await page.locator('#learningPicker').click();
-                await page.locator('#learningLessonCards button').first().click();
+                await select.selectOption(values.find(value => !value.startsWith('project-')));
               }
             }
             await page.locator(`#${panel}`).waitFor({ state: 'visible' });

@@ -35,7 +35,40 @@ test('left drag expands, transformed scene scale respected and release cleans',(
 test('keyboard direction, bounds and shift step',()=>{const{grip}=fixture();grip.fire('keydown',{key:'ArrowLeft',shiftKey:true});assert.equal(grip.attrs['aria-valuenow'],'440');grip.fire('keydown',{key:'Home'});assert.equal(grip.attrs['aria-valuenow'],'260');grip.fire('keydown',{key:'End'});assert.equal(grip.attrs['aria-valuenow'],'720');});
 test('compact and closed panel hide separator, cancel active drag',()=>{const{root,panel,grip}=fixture();grip.fire('pointerdown');root.classes.add('ide-compact');observers[0].f();assert(grip.hidden);assert.equal(grip.capture,null);root.classes.delete('ide-compact');panel.hidden=true;observers[0].f();assert(grip.hidden);});
 test('cancel and disposal release pointer; unrelated pointer ignored',()=>{const{grip,dispose}=fixture();grip.fire('pointerdown');grip.fire('pointermove',{pointerId:2,clientX:10});assert.equal(grip.attrs['aria-valuenow'],'390');grip.fire('pointercancel');assert.equal(grip.capture,null);dispose();assert(grip.removed);});
-test('stable Kiro button, output last, SVG learning and favicon',()=>{const html=fs.readFileSync(new URL('../src/room.html',import.meta.url),'utf8');const nav=html.match(/<nav class="ide-activity"[\s\S]*?<\/nav>/)[0];assert(nav.includes('<img src="/assistant-spark.svg" alt="" width="24" height="24">'));assert(html.includes('<img class="ide-pane-mark" src="/assistant-spark.svg" alt="" width="16" height="16">'));assert.equal(html.split('/assistant-spark.svg').length-1,2);assert(!html.includes('kiro-mark.svg'));assert(/<button id="kiroToggle"[^>]*>[\s\S]*?<span class="ide-activity-label">Kiro<\/span>/.test(nav));assert(!nav.includes('Your Kiro'));assert(nav.lastIndexOf('id="ideOutputToggle"')>nav.lastIndexOf('id="kiroToggle"'));assert.match(html,/id="learningToggle"[^>]*><svg/);assert.match(html,/rel="icon"[^>]*href="\/favicon.svg(?:\?[^"]*)?"/);assert(!fs.readFileSync(new URL('../src/kiro-workbench.js',import.meta.url),'utf8').includes("opening ? 'Close Kiro'"));});
+test('stable Kiro button, output last, SVG learning and favicon',()=>{
+ const html=fs.readFileSync(new URL('../src/room.html',import.meta.url),'utf8');
+ const nav=html.match(/<nav class="ide-activity"[\s\S]*?<\/nav>/)[0];
+ const buttons=[...nav.matchAll(/<button\b([^>]*)>([\s\S]*?)<\/button>/g)].map(m=>({attrs:m[1],markup:m[2],id:(m[1].match(/\sid="([^"]*)"/)||m[0].match(/\bid="([^"]*)"/))[1],classes:((m[1].match(/\sclass="([^"]*)"/)||[,''])[1]).split(/\s+/).filter(Boolean)}));
+ const ids=buttons.map(b=>b.id),byId=Object.fromEntries(buttons.map(b=>[b.id,b]));
+ // Kiro nav button: an inline decorative 24px-grid ghost SVG, not an external image. It keeps its visible label, name and state wiring.
+ const kiro=byId.kiroToggle;assert(kiro,'#kiroToggle is in the activity nav');
+ assert.match(kiro.markup,/^<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">/,'inline decorative SVG');
+ const kiroSvg=kiro.markup.match(/<svg\b[\s\S]*?<\/svg>/)[0];
+ assert(/<path\b[^>]*\sd="[Mm][^"]+"/.test(kiroSvg),'ghost is drawn with path geometry');
+ assert(!/<(?:img|image|title|desc)\b|role="img"|aria-label=|aria-labelledby=/.test(kiroSvg),'ghost SVG is purely decorative');
+ assert(!kiro.markup.includes('<img')&&!kiro.markup.includes('assistant-spark'),'no spark image in the Kiro nav button');
+ assert(!nav.includes('assistant-spark.svg')&&!nav.includes('<img'),'no spark or other image anywhere in the activity nav');
+ assert.match(kiro.attrs,/\saria-controls="kiroPanel"/);assert.match(kiro.attrs,/\saria-expanded="false"/);assert.match(kiro.attrs,/\stitle="[^"]*Kiro[^"]*"/);
+ assert(/<span class="ide-activity-label">Kiro<\/span>\s*$/.test(kiro.markup),'visible Kiro label after the icon');
+ assert(!nav.includes('Your Kiro'));
+ // The spark stays only as the 16px mark in the Kiro panel heading, whose accessible name is still "Kiro".
+ const heading=html.match(/<h2 id="kiroPaneTitle"[^>]*>([\s\S]*?)<\/h2>/);assert(heading,'#kiroPaneTitle exists');
+ assert.equal(heading[1],'<img class="ide-pane-mark" src="/assistant-spark.svg" alt="" width="16" height="16"><span>Kiro</span>');
+ assert.match(html,/<section id="kiroPanel" aria-labelledby="kiroPaneTitle"/);
+ assert.equal(html.split('/assistant-spark.svg').length-1,1,'the panel heading is the only spark use');
+ assert(!html.includes('kiro-mark.svg'));
+ // Order: Learning sits directly before Create, only Learning starts the extras group (divider), Output is last and after Kiro.
+ assert.equal(ids.indexOf('foundryToggle'),ids.indexOf('learningToggle')+1,'Learning is directly before Create');
+ assert(ids.indexOf('learningToggle')>=0);
+ const firstExtra=buttons.filter(b=>b.classes.includes('ide-activity-first-extra')).map(b=>b.id);
+ assert.deepEqual(firstExtra,['learningToggle'],'the divider class is only on Learning');
+ for(const id of ['learningToggle','foundryToggle','libraryOpen','remixToggle','kiroToggle'])assert(byId[id].classes.includes('ide-activity-extra'),id+' is in the extras group');
+ assert.equal(ids[ids.length-1],'ideOutputToggle','Output is last');
+ assert(ids.indexOf('ideOutputToggle')>ids.indexOf('kiroToggle'));
+ assert.match(byId.learningToggle.markup,/^<svg\b/,'Learning uses an inline SVG');assert.match(html,/id="learningToggle"[^>]*><svg/);
+ assert.match(html,/rel="icon"[^>]*href="\/favicon.svg(?:\?[^"]*)?"/);
+ assert(!fs.readFileSync(new URL('../src/kiro-workbench.js',import.meta.url),'utf8').includes("opening ? 'Close Kiro'"));
+});
 
 test('keyboard resize starts at displayed width after viewport shrinks',()=>{const{root,grip}=fixture();grip.fire('keydown',{key:'End'});root.clientWidth=725;observers[1].f();assert.equal(grip.attrs['aria-valuenow'],'449');grip.fire('keydown',{key:'ArrowRight'});assert.equal(grip.attrs['aria-valuenow'],'439');});
 test('second pointer cannot steal an active resize',()=>{const{grip}=fixture();grip.fire('pointerdown');grip.fire('pointerdown',{pointerId:2});assert.equal(grip.capture,1);grip.fire('pointermove',{clientX:450});assert.equal(grip.attrs['aria-valuenow'],'490');});
@@ -55,7 +88,7 @@ test('every support view grid mode lists the same open-state classes, including 
   assert.equal(listed.includes('creation-guide-open'),legacyListed,'creation-guide-open must be listed in every grid mode or none: '+states);
  }
 });
-test('project lessons live in the existing Learning chooser, with no Start here tab, toggle or close',()=>{
+test('project lessons live in the one native Learning lesson select, with no Start here tab, toggle or close',()=>{
  const html=fs.readFileSync(new URL('../src/room.html',import.meta.url),'utf8');
  for(const id of ['creationToggle','creationClose','learningTabStart','startHereLesson'])assert(!html.includes('id="'+id+'"'),id+' no longer exists');
  assert(!html.includes('Start here</button>'));
@@ -68,30 +101,50 @@ test('project lessons live in the existing Learning chooser, with no Start here 
  assert(/^<section\s/.test(tag)&&/\sid="creationGuide"/.test(tag),'creationGuide is a native named section');
  assert.match(tag,/\saria-label="[^"\s][^"]*"/);assert.match(tag,/\shidden(?=[\s>])/);
  assert(!/role="tabpanel"|data-ide-pane|data-ide-window-header|data-ide-window-close/.test(tag));
- // The chooser (opened by the lesson pill) lists the project lessons, and each shows the same project view.
- assert.match(html,/<button id="learningPicker"[^>]*aria-controls="learningBrowse"/);
- assert.match(html,/<div id="learningBrowse"[^>]*role="dialog"/);
- assert(html.indexOf('id="learningProjectCards"')>html.indexOf('id="learningBrowse"')&&html.indexOf('id="learningProjectCards"')<projectView,'project cards are in the chooser');
+ // One native select (the lesson front door) lists the shelf machine's project and native lessons. The old picker button,
+ // browse dialog and card lists are gone; the select is named and described for assistive technology.
+ for(const id of ['learningPicker','learningBrowse','learningBrowseClose','learningProjectCards','learningLessonCards','learningStartBack','learningMachine'])assert(!html.includes('id="'+id+'"'),id+' no longer exists');
+ const select=html.match(/<select id="learningSelect"[^>]*>/);
+ assert(select,'one native #learningSelect');assert.equal(html.split('id="learningSelect"').length-1,1);
+ assert.match(select[0],/\saria-label="Lesson"/);assert.match(select[0],/\saria-describedby="learningPathSummary"/);
+ assert(html.indexOf('id="learningPathSummary"')>learning&&html.indexOf('id="learningPathSummary"')<html.indexOf('id="learningSelect"'),'the select is described by the path summary beside it');
+ assert(html.indexOf('id="learningSelect"')>learning&&html.indexOf('id="learningSelect"')<projectView,'the select sits in the Learning header, before the project view');
  assert.match(html,/<section id="learningProjectView"[^>]*role="region"[^>]*hidden>/);
  assert(html.indexOf('id="learningProjectAction"')>projectView&&html.indexOf('id="learningProjectAction"')<guide,'explicit project action sits in the project view');
  assert(html.indexOf('id="creationAction"')>guide,'Game Boy guide keeps its own explicit action');
  assert.match(html,/<button id="learningTabGuided"[^>]*role="tab"[^>]*aria-controls="learningGuidedPane"/);
- assert.match(html,/<button id="learningStartBack" type="button">/);
- assert(html.indexOf('id="learningStartBack"')>projectView&&html.indexOf('id="learningStartBack"')<guide,'Back is in the project view');
  assert.match(html,/<button id="learningClose"[^>]*data-ide-window-close[^>]*aria-label="Close Learning"/);
  const windows=fs.readFileSync(new URL('../src/ide-window-controls.mjs',import.meta.url),'utf8');
  assert(!/\['creationGuide'/.test(windows),'the project lesson has no window controls of its own');
 });
-test('activity icons: Create is a paintbrush and Library is a remote, both with visible labels',()=>{
+test('activity icons: Create is an outline paintbrush and Library is a game controller, both with visible labels',()=>{
  const html=fs.readFileSync(new URL('../src/room.html',import.meta.url),'utf8');
  const create=html.match(/<button id="foundryToggle"[^>]*>([\s\S]*?)<\/button>/)[1],library=html.match(/<button id="libraryOpen"[^>]*>([\s\S]*?)<\/button>/)[1];
  for(const [markup,label] of [[create,'Create'],[library,'Library']]){
   assert.match(markup,/^<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">/);
   assert(markup.includes('<span class="ide-activity-label">'+label+'</span>'));assert(!markup.includes('<img'));
  }
- assert(create.includes('<path d="M21 3l-9 9'),'paintbrush stroke');
- assert(library.includes('<rect x="6.5" y="2" width="11" height="20" rx="1.5"/>'),'remote body');
- assert(!create.includes('<rect')&&!library.includes('M21 3l-9 9'),'the two icons are distinct');
+ for(const id of ['foundryToggle','libraryOpen']){
+  const tag=html.match(new RegExp('<button id="'+id+'"[^>]*>'))[0];
+  assert.match(tag,/\saria-controls="[^"]+"/);assert.match(tag,/\saria-expanded="false"/);assert.match(tag,/\stitle="[^"]+"/);
+ }
+ const paths=markup=>[...markup.matchAll(/<path\b[^>]*\sd="([^"]*)"/g)].map(m=>m[1]);
+ const createPaths=paths(create),libraryPaths=paths(library);
+ // Create: closed outline brush geometry (handle and bristle tip are closed subpaths), not a stroke line and not the old remote.
+ assert(createPaths.length>=1,'paintbrush path');
+ assert(createPaths.every(d=>/[Zz]/.test(d)),'brush outline is closed');
+ assert(createPaths.some(d=>/[AaCc]/.test(d)),'brush outline has curved geometry');
+ assert(!create.includes('M21 3l-9 9'),'old stroke brush is gone');
+ assert(!/<(?:rect|circle)\b/.test(create),'brush has no remote body or button shapes');
+ // Library: closed controller body, a d-pad cross (horizontal and vertical straight segments) and two action-button circles.
+ assert(libraryPaths.length>=2,'controller body plus d-pad');
+ assert(/[Zz]/.test(libraryPaths[0])&&/[AaCc]/.test(libraryPaths[0]),'closed, curved controller body');
+ assert(libraryPaths.slice(1).some(d=>/[Vv]/.test(d)&&/[Hh]/.test(d)&&!/[AaCcSsQqTt]/.test(d)),'d-pad cross');
+ assert.equal([...library.matchAll(/<circle\b/g)].length,2,'two action buttons');
+ assert(!/<rect\b/.test(library),'no remote body rectangle');
+ assert(!library.includes('M21 3l-9 9'),'no brush geometry in Library');
+ assert.notDeepEqual(createPaths,libraryPaths,'the two icons are distinct');
+ assert(!create.includes('<circle')&&library.includes('<circle'),'only the controller has button circles');
 });
 
 

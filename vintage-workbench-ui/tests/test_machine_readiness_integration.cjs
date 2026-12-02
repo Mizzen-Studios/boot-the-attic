@@ -9,6 +9,10 @@ const {ready, respond, flush, until, edit} = require('./test_room_ui.cjs');
 const read = name => fs.readFileSync(path.join(__dirname, '../src', name), 'utf8');
 const deferred = () => { let resolve; const promise = new Promise(r => { resolve = r; }); return {promise, resolve}; };
 const select = (e, id) => { e.e.learningSelect.value = id; e.e.learningSelect.fire('change'); };
+// Ask Kiro is a footer drawer of Learning. The button that prepares the reviewed draft lives inside it.
+const askKiro = e => { if (e.e.learningDrawerKiro.hidden) e.e.learningKiroToggle.click(); assert.equal(e.e.learningDrawerKiro.hidden, false); e.e.learningKiro.click(); };
+// Reset is another footer drawer. The legacy "Load into build entry" lives inside it.
+const openReset = e => { if (e.e.learningDrawerReset.hidden) e.e.learningResetToggle.click(); assert.equal(e.e.learningDrawerReset.hidden, false); };
 const program = () => new Uint8Array([1,8,11,8,10,0,158,50,48,54,49,0,0,0,120,76,13,8]);
 const upload = (e, bytes) => e.e.c64StateFile.fire('change', {target:{files:[{name:'saved.slc64',size:bytes.length,arrayBuffer:async()=>bytes.buffer}],value:'file'}});
 const state = e => e.value("encodeC64State(new Uint8Array(500),{version:1,frames:12,inputMode:'keyboard',joystickPort:1,coreHash:new Uint8Array(32),firmwareHash:new Uint8Array(32)})");
@@ -19,7 +23,8 @@ async function c64() {
   // The first open applies its own default lesson; select the intended one only after that.
   select(e, 'c64-background'); assert.equal(e.value('learningWorkbench.snapshot().lesson.id'), 'c64-background');
   assert.equal(e.value('learningWorkbench.snapshot().wrongMachine'), false);
-  e.e.learningLoad.click(); respond(e.requests.at(-1), read('examples/firefly-field.asm')); await flush();
+  openReset(e); e.e.learningLoad.click(); respond(e.requests.at(-1), read('examples/firefly-field.asm')); await flush();
+  if (!e.e.learningDrawer.hidden) e.e.learningDrawerClose.click();
   e.e.learningPrediction.value = '0'; e.e.learningPrediction.fire('change');e.e.learningAction.click(); return e;
 }
 async function compile(e, frame = false) {
@@ -34,8 +39,10 @@ test('combined room keeps all seven targets and unique machine, Learning, Guide,
   assert.equal(new Set(ids).size, ids.length, 'HTML IDs must be unique');
   assert.deepEqual([...html.matchAll(/data-machine="([^"]+)"/g)].map(match=>match[1]).sort(),
     ['atari','atari2600','c64','dos','gameboy','nes','spectrum']);
-  for (const id of ['learningPanel','learningMachine','learningCourse','creationGuide','kiroPanel','ideFullscreen','ideSplit','c64Boot',
+  for (const id of ['learningPanel','learningSelect','learningPathSummary','learningResetToggle','learningDrawerReset','learningLoad','learningRecovery','creationGuide','kiroPanel','ideFullscreen','ideSplit','c64Boot',
     'c64ApplyFirmware','c64Reset','c64StateFile','c64StateSave','atariDiskSave','atariDiskExport']) assert.ok(ids.includes(id), id);
+  // Learning has one native lesson list. The removed machine filter, course line, picker and More menu must not return.
+  for (const id of ['learningMachine','learningCourse','learningPicker','learningBrowse','learningMore','learningOverflow','learningGoal']) assert.ok(!ids.includes(id), id + ' is gone');
   assert.match(html, /href="(?:\.)?\/browser-dos\.html" target="_blank" rel="noopener noreferrer"/);
   for (const id of ['stateFile','saveStateBtn','resetBtn','dosDiskLibrary']) assert.match(read('browser-dos.html'), new RegExp('id="'+id+'"'));
 });
@@ -45,22 +52,26 @@ test('combined room keeps all seven targets and unique machine, Learning, Guide,
 const EXPECTED_PATH_COUNTS = Object.freeze([['gameboy',6],['dos',9],['nes',6],['c64',6],['atari',6],['atari2600',7],['spectrum',7]]);
 const EXPECTED_LESSON_COUNT = 47;
 
-test('all seven expanded Learning paths remain passive while C64 machine controls stay live', async () => {
+test('all seven expanded Learning paths stay in the catalog while the one C64 lesson list is passive and C64 machine controls stay live', async () => {
   const {LEARNING_PATHS,LEARNING_LESSONS} = await import('../src/learning-catalog.mjs');
   assert.equal(EXPECTED_PATH_COUNTS.reduce((sum,[,count])=>sum+count,0),EXPECTED_LESSON_COUNT);
   assert.equal(LEARNING_PATHS.length,7);assert.equal(LEARNING_LESSONS.length,EXPECTED_LESSON_COUNT);
   assert.equal(new Set(LEARNING_LESSONS.map(lesson=>lesson.id)).size,EXPECTED_LESSON_COUNT);
   assert.deepEqual(LEARNING_PATHS.map(path=>[path.machineId,path.lessons.length]),EXPECTED_PATH_COUNTS);
+  for(const [machineId,expected] of EXPECTED_PATH_COUNTS)assert.equal(LEARNING_LESSONS.filter(lesson=>lesson.machineId===machineId).length,expected,machineId+' catalog lessons');
   const e=await c64(), adapter=await compile(e,true), source=e.e.source.value, requests=e.requests.length;
-  for(const [machineId,expected] of EXPECTED_PATH_COUNTS){
-    e.e.learningMachine.value=machineId;e.e.learningMachine.fire('change');
-    assert.equal(e.e.learningSelect.children.length,expected,machineId+' rendered lesson list');
-    assert.equal(LEARNING_LESSONS.filter(lesson=>lesson.machineId===machineId).length,expected,machineId+' catalog lessons');
+  // The shelf is C64, so the one native list holds only C64's own six challenges after its project lessons.
+  const ids=Array.from(e.e.learningSelect.children).map(option=>option.value),natives=ids.filter(id=>!/^project-/.test(id));
+  assert.deepEqual(natives,LEARNING_PATHS.find(path=>path.machineId==='c64').lessons);assert.equal(natives.length,6);
+  // Asking for another computer's lesson is refused and never touches the running C64, its source or its controls.
+  for(const [machineId] of EXPECTED_PATH_COUNTS){
+    if(machineId==='c64')continue;
+    const first=LEARNING_PATHS.find(path=>path.machineId===machineId).lessons[0],before=e.e.learningSelect.value;
+    select(e,first);assert.equal(e.e.learningSelect.value,before,machineId+' lesson is refused');
     assert.equal(e.value('controller.current'),'c64');assert.equal(e.value('adapter'),adapter);
     assert.equal(e.e.source.value,source);assert.equal(adapter.stops,0);
     assert.equal(e.e.c64Reset.disabled,false);assert.equal(e.e.c64StateSave.disabled,false);
   }
-  e.e.learningMachine.value='all';e.e.learningMachine.fire('change');assert.equal(e.e.learningSelect.children.length,EXPECTED_LESSON_COUNT);
   assert.equal(e.requests.length,requests);assert.equal(e.builds.length,1);assert.equal(e.storage.size,0);
 });
 
@@ -130,7 +141,12 @@ test('late C64 restore cannot take over newer dirty Atari disk or bypass Learnin
   const atari = e.instances[1]; atari.disk.bytes[160] = 91; edit(e, 'keep unsaved Atari source');
   gate.resolve(); await until(() => candidate.stops === 1);
   assert.equal(e.value('adapter'), atari); assert.equal(atari.stops, 0); assert.equal(atari.disk.bytes[160], 91);
-  if (e.e.learningPanel.hidden) e.e.learningToggle.click(); select(e, 'c64-background'); e.e.learningAction.click();
+  // Learning follows the Atari shelf, so a C64 lesson is not on the list. Asking for it cannot switch the machine or open a dialog.
+  if (e.e.learningPanel.hidden) e.e.learningToggle.click(); const listed = e.e.learningSelect.value; select(e, 'c64-background');
+  assert.equal(e.e.learningSelect.value, listed); assert.equal(e.e.atariDiscardDialog.open, false); assert.equal(e.e.switchDialog.open, false);
+  assert.equal(e.value('controller.current'), 'atari'); assert.equal(atari.stops, 0); assert.equal(e.e.source.value, 'keep unsaved Atari source');
+  // The shelf is the only way to switch, and its disk and source guards still hold.
+  e.machine('c64').click();
   await until(() => e.e.atariDiscardDialog.open); e.e.atariDiscardCancel.click(); await flush();
   assert.equal(e.value('controller.current'), 'atari'); assert.equal(atari.stops, 0);
   assert.equal(e.e.source.value, 'keep unsaved Atari source'); assert.equal(e.diskSaves.length, 0);
@@ -140,7 +156,7 @@ const reply = (e, value, ok = true) => e.requests.at(-1).resolve({ok,status:ok?2
 async function pair(e) { e.e.kiroToken.value = 't'.repeat(43); e.e.kiroPair.click(); reply(e,{state:'ready',freeCredits:12}); await flush(); }
 
 test('Kiro readiness failures preserve local lesson draft, clear sharing and never auto-resend', async () => {
-  const e = await c64(), source = e.e.source.value; e.e.learningKiro.click(); await pair(e);
+  const e = await c64(), source = e.e.source.value; askKiro(e); await pair(e);
   e.e.kiroIncludeSource.checked = e.e.kiroIncludeDiagnostics.checked = true; e.e.kiroPrepare.click();
   assert.ok(e.e.kiroPreview.value); const before = e.requests.length; e.e.kiroSend.click();
   assert.equal(e.requests.length, before, 'A ready connection is not sharing consent');
@@ -149,17 +165,20 @@ test('Kiro readiness failures preserve local lesson draft, clear sharing and nev
   reply(e,{error:'free_credit_gate_denied',message:'Free-only usage could not be verified. No paid fallback or upgrade was attempted.'},false); await flush();
   assert.match(e.e.kiroStatus.textContent,/No paid fallback/); assert.equal(e.requests.length, before + 1);
   assert.equal(e.e.kiroSend.disabled,true); assert.equal(e.e.kiroShare.checked,false); assert.equal(e.e.source.value,source);
-  const draft = e.e.kiroInstruction.value; assert.ok(draft); e.e.learningToggle.click(); e.e.learningKiro.click();
+  const draft = e.e.kiroInstruction.value; assert.ok(draft); e.e.learningToggle.click(); askKiro(e);
   assert.equal(e.e.kiroInstruction.value,draft);
   for (const id of ['kiroIncludeSource','kiroIncludeDiagnostics','kiroShare']) assert.equal(e.e[id].checked,false);
   assert.equal(e.e.kiroPreview.value,''); assert.equal(e.requests.length,before+1); assert.equal(e.builds.length,0);
 });
 
 test('Kiro unsafe-cleanup diagnostics block Learning handoff and repeated connection attempts', async () => {
-  const e = await c64(); e.e.learningKiro.click(); await pair(e);
+  const {LEARNING_PATHS} = await import('../src/learning-catalog.mjs');
+  const e = await c64(); askKiro(e); await pair(e);
   e.e.kiroPrepare.click(); e.e.kiroShare.checked = true; e.e.kiroShare.fire('change'); e.e.kiroSend.click();
   reply(e,{error:'cleanup_unconfirmed_stop_server',message:'Stop the private server.'},false); await flush();
-  const draft=e.e.kiroInstruction.value, count=e.requests.length; e.e.learningToggle.click(); select(e,'dos-banner'); e.e.learningKiro.click();
+  // Another lesson on this computer's own list, chosen after the handoff was blocked.
+  const other = LEARNING_PATHS.find(path => path.machineId === 'c64').lessons.find(id => id !== 'c64-background');
+  const draft=e.e.kiroInstruction.value, count=e.requests.length; e.e.learningToggle.click(); select(e,other); assert.equal(e.e.learningSelect.value,other); askKiro(e);
   assert.equal(e.e.kiroInstruction.value,draft); assert.equal(e.e.learningPanel.hidden,false);
   e.e.kiroConnect.click(); e.e.kiroPair.click(); e.e.kiroSend.click(); await flush();
   assert.equal(e.requests.length,count); assert.equal(e.e.kiroConnect.disabled,true); assert.equal(e.e.kiroSend.disabled,true);

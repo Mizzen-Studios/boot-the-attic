@@ -6,13 +6,14 @@ const {environment,respond,flush,edit,until}=require('./test_room_ui.cjs');
 const source=fs.readFileSync(path.join(__dirname,'../src/examples/ghost-garden.asm'),'utf8');
 const variant=source.replace(/DEF START_X\s+EQU 80/,'DEF START_X           EQU 96');
 async function ready(){const e=environment();respond(e.requests[0],source);await flush();e.e.source.setSelectionRange=(a,b)=>{e.selection=[a,b];};return e;}
-// The Game Boy source lesson is a project lesson inside Learning. Open Learning, then select
-// "Explore Game Boy source" in the lesson picker; selecting it is the explicit opt-in. All
+// The Game Boy source lesson is a project lesson inside Learning. Open Learning, then choose
+// "Explore Game Boy source" in the native #learningSelect; choosing it is the explicit opt-in. All
 // frame/hash/import assertions below stay unchanged.
 async function openStart(e){
  if(e.e.learningPanel.hidden){e.e.learningToggle.click();await until(()=>!e.e.learningPanel.hidden);}
- e.e.learningPicker.click();assert.equal(e.e.learningBrowse.hidden,false);
- e.e.learningProjectCards.children[2].click();assert.equal(e.e.learningProjectTitle.textContent,'Explore Game Boy source');assert.equal(e.e.creationGuide.hidden,false);
+ assert.ok(e.e.learningSelect.children.some(option=>option.value==='project-gameboy-source'),'the Game Boy lesson is offered on the Game Boy shelf');
+ e.e.learningSelect.value='project-gameboy-source';e.e.learningSelect.fire('change');await flush();
+ assert.equal(e.e.learningSelect.value,'project-gameboy-source');assert.equal(e.e.learningProjectTitle.textContent,'Explore Game Boy source');assert.equal(e.e.creationGuide.hidden,false);
 }
 async function openLesson(e){await openStart(e);assert.equal(e.e.learningProjectView.hidden,false);}
 async function compile(e,fill=1){

@@ -150,13 +150,12 @@ test('room Kiro proposal is invalid after context switch-back or dependency edit
 });
 test('guide opens the build entry before selecting START_X while dependency is active',async()=>{
  const sample=await source('examples/ghost-garden.asm');const e=environment();respond(e.requests[0],sample);await flush();load(e,workspace({files:[{...main,source:sample},dependency],activeFileId:'sprite'}));
- // The Game Boy guide is a project in Learning's existing chooser: learningToggle opens Learning, learningPicker opens the chooser,
- // and the rendered Game Boy card in learningProjectCards starts it explicitly. There is no separate Start here tab or details.
+ // The Game Boy guide is a project in Learning's one lesson select: learningToggle opens Learning, and choosing the
+ // "Explore Game Boy source · project" option starts it explicitly. There is no separate Start here tab, picker or details.
  e.e.learningToggle.click();await flush();assert.equal(e.e.learningPanel.hidden,false);assert.equal(e.e.creationGuide.hidden,true);
  assert.equal(e.e.startHereLesson,undefined);assert.equal(e.e.learningTabStart,undefined);
- e.e.learningPicker.click();assert.equal(e.e.learningBrowse.hidden,false);
- const card=e.e.learningProjectCards.children.find(child=>child.children.some(part=>part.tagName==='STRONG'&&part.textContent==='Explore Game Boy source'));assert.ok(card,'rendered Game Boy project card');
- assert.equal(e.builds.length,0);card.click();assert.equal(e.e.learningProjectView.hidden,false);assert.equal(e.e.creationGuide.hidden,false);
+ const option=Array.from(e.e.learningSelect.children).find(child=>child.textContent==='Explore Game Boy source · project');assert.ok(option,'rendered Game Boy project option');
+ assert.equal(e.builds.length,0);e.e.learningSelect.value=option.value;e.e.learningSelect.fire('change');assert.equal(e.e.learningProjectView.hidden,false);assert.equal(e.e.creationGuide.hidden,false);
  // Selecting only shows the lesson: nothing is built or switched until the guide's own action.
  assert.equal(e.builds.length,0);assert.equal(e.value('controller.project.activeFileId'),'sprite');
  e.e.creationAction.click();await until(()=>e.builds.length===1);await finishBuild(e);e.instances[0].frame({width:160,height:144});assert.match(e.e.creationProgress.textContent,/Step 3/);assert.equal(e.value('controller.project.activeFileId'),'sprite');

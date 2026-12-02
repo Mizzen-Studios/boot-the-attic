@@ -5,17 +5,25 @@ const test = require('node:test'), assert = require('node:assert/strict'), fs = 
 const {ready, edit, flush, respond, until, start} = require('./test_room_ui.cjs');
 const source = '; demo\nstart:\n  nop\n  jp start\n';
 const GAMEBOY_PROJECT = 'Explore Game Boy source';
-// Project lessons live in Learning's existing chooser. Open Learning if closed, wait for the lazy module, open the picker,
-// then choose the rendered learningProjectCards child whose <strong> holds the title. Returns the chosen card.
+const PROJECT_IDS = {'Draw a game': 'project-draw', 'Remix SNEK': 'project-remix', [GAMEBOY_PROJECT]: 'project-gameboy-source'};
+// Project lessons live in Learning's one native #learningSelect, which lists the computer on the shelf: its project lessons
+// (labelled "<title> · project") first, then its native lessons. Open Learning if closed, wait for the lazy module, then choose
+// by assigning the option value and firing the native change event. Returns the chosen option.
+const optionsOf = e => e.e.learningSelect.children;
+const projectLabels = e => optionsOf(e).map(option => option.textContent).filter(label => label.endsWith(' · project'));
+const firstNative = e => optionsOf(e).find(option => !option.value.startsWith('project-')).value;
+async function chooseLesson(e, id) {
+ assert.ok(optionsOf(e).some(option => option.value === id), id + ' is offered for the computer on the shelf');
+ e.e.learningSelect.value = id; e.e.learningSelect.fire('change'); await flush();
+}
 async function chooseProject(e, title) {
  if (e.e.learningPanel.hidden) { e.e.learningToggle.click(); await flush(); }
  assert.equal(e.e.learningPanel.hidden, false);
- if (e.e.learningBrowse.hidden) e.e.learningPicker.click();
- assert.equal(e.e.learningBrowse.hidden, false);
- const card = e.e.learningProjectCards.children.find(child => child.children.some(part => part.tagName === 'STRONG' && part.textContent === title));
- assert.ok(card, 'rendered project card ' + title); card.click();
+ const option = optionsOf(e).find(item => item.value === PROJECT_IDS[title] && item.textContent === title + ' · project');
+ assert.ok(option, 'native select lists project lesson ' + title);
+ await chooseLesson(e, option.value);
  assert.equal(e.e.learningProjectView.hidden, false);
- return card;
+ return option;
 }
 async function editor(text = source) { const e = await ready(false); edit(e, text); return e; }
 function key(e, key, options = {}) { const event = e.e.workbenchScreen.fire('keydown', {target:e.e.source, key, code:key, ctrlKey:true, ...options, stopPropagation(){this.stopped=true;}}); return event; }
@@ -112,22 +120,31 @@ test('compact files and support panes close safely without a redundant Code acti
  e.e.ideKiroClose.click();assert.equal(e.e.kiroPanel.hidden,true);assert.equal(e.document.activeElement,e.e.source);
  e.e.learningToggle.click();await until(()=>!e.e.learningPanel.hidden);assert.equal(e.e.creationGuide.hidden,true);
  await chooseProject(e,GAMEBOY_PROJECT);assert.equal(e.e.creationGuide.hidden,false);
- // Back opens the same lesson picker without closing Learning. Choosing a challenge leaves the project; Close ends the whole window.
- e.e.learningStartBack.click();assert.equal(e.e.creationGuide.hidden,true);assert.equal(e.e.learningPanel.hidden,false);assert.equal(e.e.learningBrowse.hidden,false);assert.equal(e.e.learningProjectView.hidden,true);
+ // Choosing a native lesson in the same select leaves the project without closing Learning; Close ends the whole window.
+ await chooseLesson(e,firstNative(e));assert.equal(e.e.creationGuide.hidden,true);assert.equal(e.e.learningPanel.hidden,false);assert.equal(e.e.learningProjectView.hidden,true);
  await chooseProject(e,GAMEBOY_PROJECT);assert.equal(e.e.creationGuide.hidden,false);
- e.e.learningPicker.click();e.e.learningLessonCards.children[0].click();assert.equal(e.e.creationGuide.hidden,true);assert.equal(e.e.learningPanel.hidden,false);assert.equal(e.e.learningProjectView.hidden,true);
+ await chooseLesson(e,firstNative(e));assert.equal(e.e.creationGuide.hidden,true);assert.equal(e.e.learningPanel.hidden,false);assert.equal(e.e.learningProjectView.hidden,true);
  await chooseProject(e,GAMEBOY_PROJECT);assert.equal(e.e.creationGuide.hidden,false);
  e.e.learningClose.click();assert.equal(e.e.creationGuide.hidden,true);assert.equal(e.e.learningPanel.hidden,true);assert.equal(e.e.source.value,source);assert.equal(e.requests.length,1);
 });
 test('Draw and Remix project lessons show their own view and need an explicit action before anything is copied or built',async()=>{
- const e=await editor(),before=e.e.source.value,revision=e.value('documentRevision'),requests=e.requests.length;
- e.e.learningToggle.click();await flush();e.e.learningPicker.click();
- assert.deepEqual(e.e.learningProjectCards.children.map(card=>card.children.find(part=>part.tagName==='STRONG').textContent),['Draw a game','Remix SNEK',GAMEBOY_PROJECT]);
- for(const [title,action] of [['Draw a game',/Create/],['Remix SNEK',/Library/]]){
+ // Remix SNEK is a NES lesson, so it is listed only after the NES is on the shelf. Learning never switches the computer.
+ const e=await ready(false,{nesReady:true});edit(e,source);
+ e.e.learningToggle.click();await flush();
+ assert.deepEqual(projectLabels(e),['Draw a game · project',GAMEBOY_PROJECT+' · project']);
+ assert.ok(!optionsOf(e).some(option=>option.value==='nes-position'),'no other computer\'s lessons');
+ for(const [title,action,machine] of [['Draw a game',/Create/,'gameboy'],['Remix SNEK',/Library/,'nes']]){
+  if(e.value('controller.current')!==machine){
+   if(!e.e.learningPanel.hidden){e.e.learningClose.click();await flush();}
+   e.machine(machine).click();if(e.e.switchDialog.open)e.e.discardSwitch.click();await flush();
+   assert.equal(e.value('controller.current'),machine);
+  }
+  const before=e.e.source.value,revision=e.value('documentRevision'),requests=e.requests.length;
   await chooseProject(e,title);
+  if(machine==='nes')assert.deepEqual(projectLabels(e),['Draw a game · project','Remix SNEK · project']);
   assert.equal(e.e.learningProjectTitle.textContent,title);assert.equal(e.e.creationGuide.hidden,true);assert.match(e.e.learningProjectAction.textContent,action);assert.equal(e.e.learningProjectAction.disabled,false);
   assert.equal(e.e.source.value,before);assert.equal(e.value('documentRevision'),revision);assert.equal(e.requests.length,requests);assert.equal(e.builds.length,0);
-  e.e.learningStartBack.click();assert.equal(e.e.learningProjectView.hidden,true);assert.equal(e.e.learningBrowse.hidden,false);
+  await chooseLesson(e,firstNative(e));assert.equal(e.e.learningProjectView.hidden,true);assert.equal(e.e.learningPanel.hidden,false);
  }
 });
 test('wide support is docked rather than hiding source, while CSS makes compact panels exclusive without moving outer plane',()=>{
@@ -136,9 +153,11 @@ test('wide support is docked rather than hiding source, while CSS makes compact 
  // Project lessons (including the Game Boy guide) live in Learning's existing chooser: no separate Start here tab or details.
  assert.ok(!/id="creation(?:Toggle|Close)"/.test(html));assert.match(html,/id="learningToggle"[^>]*aria-controls="learningPanel"/);
  for(const id of ['learningTabStart','startHereLesson'])assert.ok(!html.includes('id="'+id+'"'),id+' is gone');
- for(const id of ['learningPicker','learningProjectCards','learningProjectView','learningProjectAction'])assert.match(html,new RegExp('id="'+id+'"'));
+ for(const id of ['learningSelect','learningProjectView','learningProjectAction'])assert.match(html,new RegExp('id="'+id+'"'));
+ assert.match(html,/<select id="learningSelect" aria-label="Lesson" aria-describedby="learningPathSummary">/);
+ for(const id of ['learningPicker','learningBrowse','learningBrowseClose','learningProjectCards','learningLessonCards','learningStartBack'])assert.ok(!html.includes('id="'+id+'"'),id+' is gone');
  assert.match(html,/<section id="learningPanel"[\s\S]*<section id="creationGuide"[^>]*hidden>/);
- for(const id of ['learningStartBack','learningTabGuided','learningClose'])assert.match(html,new RegExp('id="'+id+'"'));
+ for(const id of ['learningTabGuided','learningClose'])assert.match(html,new RegExp('id="'+id+'"'));
  assert.doesNotMatch(css,/(?:^|[;{])\s*(?:transform\s*:|position\s*:\s*fixed\b)/);assert.match(css,/#source\{display:block!important/);
  for(const name of ['ideExplorer','ideWorkspace','ideOutput','ideLineNumbers','ideCommands'])assert.match(html,new RegExp('id="'+name+'"'));
  assert.ok(!/<(?:iframe|canvas)[^>]*id="source"/.test(html));assert.match(html,/<textarea id="source"/);
