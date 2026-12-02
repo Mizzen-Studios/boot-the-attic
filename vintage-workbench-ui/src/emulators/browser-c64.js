@@ -84,6 +84,71 @@ function sameRgba(a, b) {
   for (let i = 0; i < a.length; i++) if (a[i] !== b[i]) return false;
   return true;
 }
+// Learning background observation (opt-in, no UI). observeBackgroundColor() arms exactly one request.
+// Nothing runs unless a request is armed: the normal frame path never scans pixels, and no timer, worker
+// message, pause, debugger sample or play state is involved. status gains no field. The one sample is taken
+// synchronously from the first frame that the production Worker returns after the request AND that this
+// adapter then paints in the same run generation while running (a frame already painted, a paused/silent
+// paint or a stale generation never counts). The scanned bytes are the adapter's own ImageData buffer that was
+// just handed to putImageData: the native 392x272 RGBA pixels the Worker returned. No canvas readback,
+// VIC-II register, ROM/source text, palette index or paused debugger export is used, so only the measured RGB
+// is reported, never a C64 colour number.
+// Supported session: the chips engine started from a PRG with the default replacement firmware, launched by
+// RUN, without the debugger or a restored state. Any other session rejects with unsupported-session.
+// The border and the sprite are not sampled. Firefly Field fills the 40x25 text window with one star glyph
+// (ink pixels at (3,1) and (6,6) of each 8x8 cell, every other pixel is the VIC-II background). The window is
+// located by that lattice alone: a cell is "clean" when its two ink pixels share a colour that differs from
+// the colour of all 62 other pixels. Title and sprite cells are not clean and are skipped. At least
+// BACKGROUND_MIN_CELLS clean cells must agree on one background colour at one unique window origin.
+// Zero matches, several background colours, a tie between origins, a non-opaque frame or a frame number
+// beyond the early window are rejected, never guessed.
+// Resolves {rgb:{r,g,b}, frame, generation, width, height, window:{x,y,width,height}, cells}. Rejections carry
+// error.code: not-running, unsupported-session, busy, late, cancelled, invalid-frame, background-not-found,
+// background-ambiguous.
+const BACKGROUND_EARLY_FRAMES = 300;
+const BACKGROUND_CELL = 8, BACKGROUND_COLUMNS = 40, BACKGROUND_ROWS = 25, BACKGROUND_CELLS = BACKGROUND_COLUMNS * BACKGROUND_ROWS;
+const BACKGROUND_WINDOW_WIDTH = BACKGROUND_COLUMNS * BACKGROUND_CELL, BACKGROUND_WINDOW_HEIGHT = BACKGROUND_ROWS * BACKGROUND_CELL;
+// 1000 cells minus the 13 title cells minus at most 16 cells touched by the 24x21 sprite is 971.
+const BACKGROUND_MIN_CELLS = 960;
+const backgroundError = (code, message) => Object.assign(new Error(message), {name: 'BackgroundObservationError', code});
+function locateBackground(data) {
+  if (!(data instanceof Uint8ClampedArray) || data.length !== WIDTH * HEIGHT * 4)
+    throw backgroundError('invalid-frame', 'The painted C64 frame is not a native 392x272 RGBA buffer.');
+  for (let i = 3; i < data.length; i += 4)
+    if (data[i] !== 255) throw backgroundError('invalid-frame', 'The painted C64 frame is not fully opaque.');
+  const rgb = (x, y) => { const i = (y * WIDTH + x) * 4; return data[i] << 16 | data[i + 1] << 8 | data[i + 2]; };
+  const allowedMisses = BACKGROUND_CELLS - BACKGROUND_MIN_CELLS;
+  let best = null, runnerUp = -1;
+  for (let y0 = 0; y0 + BACKGROUND_WINDOW_HEIGHT <= HEIGHT; y0++) {
+    for (let x0 = 0; x0 + BACKGROUND_WINDOW_WIDTH <= WIDTH; x0++) {
+      const papers = new Map(); let clean = 0, misses = 0;
+      cells: for (let row = 0; row < BACKGROUND_ROWS; row++) {
+        for (let column = 0; column < BACKGROUND_COLUMNS; column++) {
+          const ox = x0 + column * BACKGROUND_CELL, oy = y0 + row * BACKGROUND_CELL;
+          const ink = rgb(ox + 3, oy + 1), paper = rgb(ox, oy);
+          let ok = rgb(ox + 6, oy + 6) === ink && paper !== ink;
+          if (ok) {
+            check: for (let dy = 0; dy < BACKGROUND_CELL; dy++) for (let dx = 0; dx < BACKGROUND_CELL; dx++) {
+              if ((dx === 3 && dy === 1) || (dx === 6 && dy === 6)) continue;
+              if (rgb(ox + dx, oy + dy) !== paper) { ok = false; break check; }
+            }
+          }
+          if (ok) { papers.set(paper, (papers.get(paper) || 0) + 1); clean++; }
+          else if (++misses > allowedMisses) break cells;
+        }
+      }
+      if (clean < BACKGROUND_MIN_CELLS) continue;
+      if (!best || clean > best.clean) { if (best) runnerUp = Math.max(runnerUp, best.clean); best = {x: x0, y: y0, clean, papers}; }
+      else runnerUp = Math.max(runnerUp, clean);
+    }
+  }
+  if (!best) throw backgroundError('background-not-found', 'No Firefly Field text-window background lattice is painted.');
+  if (best.clean === runnerUp) throw backgroundError('background-ambiguous', 'More than one C64 text-window origin matches equally.');
+  if (best.papers.size !== 1) throw backgroundError('background-ambiguous', 'The C64 text window shows more than one background colour.');
+  const [paper] = best.papers.keys();
+  return {r: paper >> 16 & 255, g: paper >> 8 & 255, b: paper & 255, x: best.x, y: best.y, cells: best.clean};
+}
+
 export function createBrowserC64Adapter({onFrame = () => {}, onStatus = () => {}, onOutput = () => {},
   workerFactory = () => new Worker(new URL('./browser-c64-worker.js', import.meta.url), {type: 'module'}),
   audioFactory = () => createC64Audio(),
@@ -95,6 +160,12 @@ export function createBrowserC64Adapter({onFrame = () => {}, onStatus = () => {}
   let generation = 0, resource = null, raf = null, timer = null, lastTime = null, debt = 0;
   let audioIntent = 0, frameId = 0, pendingFrame = null, pendingStart = null, pendingState = null, stateId = 0;
   let recoveryDisk = null, pendingDebug=null, breakpoints=[], debugAddress=0x80;
+  /** @type {{token:number, owner:object, resolve:Function, reject:Function}|null} Opt-in background request; never armed by default. */
+  let observation = null;
+  const settleObservation = error => {
+    const pending = observation; observation = null;
+    if (pending && error) pending.reject(error);
+  };
   let watchAddresses=[], watchStop=false;
   // Snapshot of the active watch request, or null so older cores and mocks see unchanged messages.
   const watchRequest=()=>status.debugWatchesSupported===true&&watchAddresses.length?{addresses:[...watchAddresses],stop:watchStop}:null;
@@ -107,6 +178,7 @@ export function createBrowserC64Adapter({onFrame = () => {}, onStatus = () => {}
   const publicStatus=()=>({...status,disk:status.disk?{...status.disk}:null,t64Entry:status.t64Entry?{...status.t64Entry}:null});
   const safe = (callback, value) => { try { callback(value); } catch { /* Consumer exceptions cannot leak workers. */ } };
   const update = (state, error) => {
+    if (state !== 'running') settleObservation(backgroundError('not-running', 'The C64 left the running state before a frame was observed.'));
     status = {...status, state};
     if (status.playStateSupported === true) status.playStateBusy = state === 'paused' && !!(pendingPlay || pendingFrame || pendingDebug || pendingState || status.debugBusy);
     if (error) status.error = String(error.message || error); else delete status.error;
@@ -126,6 +198,7 @@ export function createBrowserC64Adapter({onFrame = () => {}, onStatus = () => {}
     if (error) pending.reject(error); else pending.resolve(value);
   };
   const cleanup = () => {
+    settleObservation(backgroundError('cancelled', 'C64 background observation cancelled because the runtime changed.'));
     settlePlay(new Error('C64 play state request cancelled because the runtime changed.')); playSlot = null; retiredPlayIds.clear();
     delete status.playStateSupported; delete status.playStateBusy;
     audioIntent++; status.muted = true;status.disk=null;status.t64Entry=null;status.stateSupported=false;status.capturePending=false;status.captureStalled=false;
@@ -146,6 +219,7 @@ export function createBrowserC64Adapter({onFrame = () => {}, onStatus = () => {}
     if (pending) { if (error) pending.reject(error); else pending.resolve(); }
   };
   const fail = error => {
+    settleObservation(error);
     settlePlay(error);
     const disk=status.disk;
     if(recoveryDisk)error=new Error(`${error.message || error} Current D64 recovered; download it before stopping.`);
@@ -165,6 +239,19 @@ export function createBrowserC64Adapter({onFrame = () => {}, onStatus = () => {}
   const schedule = token => {
     if (raf === null && resource && token === generation && status.state === 'running') raf = requestFrame(time => tick(time, token));
   };
+  // Takes the single requested sample from the bytes just painted. Called only for the armed request.
+  function sampleObservation(request, frames) {
+    observation = null;
+    try {
+      if (request.token !== generation || request.owner !== resource || status.state !== 'running')
+        throw backgroundError('cancelled', 'C64 background observation no longer matches the painted runtime.');
+      if (frames > BACKGROUND_EARLY_FRAMES)
+        throw backgroundError('late', `C64 background observation is limited to the first ${BACKGROUND_EARLY_FRAMES} frames.`);
+      const found = locateBackground(request.owner.image.data);
+      request.resolve(Object.freeze({rgb: Object.freeze({r: found.r, g: found.g, b: found.b}), frame: frames, generation: request.token, width: WIDTH, height: HEIGHT,
+        window: Object.freeze({x: found.x, y: found.y, width: BACKGROUND_WINDOW_WIDTH, height: BACKGROUND_WINDOW_HEIGHT}), cells: found.cells}));
+    } catch (error) { request.reject(error); }
+  }
   function tick(time, token) {
     raf = null;
     if (token !== generation || status.state !== 'running' || !resource || pendingFrame !== null) return;
@@ -234,7 +321,8 @@ export function createBrowserC64Adapter({onFrame = () => {}, onStatus = () => {}
         status.width=w;status.height=h;status.frameRate=rate;
       };
       const worker = workerFactory();
-      resource = {worker, canvas, context, image, playToken: 0, shown: false};
+      resource = {worker, canvas, context, image, playToken: 0, shown: false,
+        backgroundSupported: engine === 'chips' && !debug && saved === undefined && firmware === undefined && bytes !== undefined && ['auto', 'run'].includes(launch)};
       const ready = new Promise((resolve, reject) => { pendingStart = {resolve, reject}; });
       // Observe synchronous postMessage failures as well as asynchronous startup.
       ready.catch(() => {});
@@ -387,10 +475,13 @@ export function createBrowserC64Adapter({onFrame = () => {}, onStatus = () => {}
             if(token!==generation||!resource)return;
             // A regular play state session paints the final in-flight frame after Pause, silently.
             const settledPause = !sample && status.state === 'paused' && status.playStateSupported === true && !status.debugSupported;
+            // Only a running, non-debugger frame can satisfy a request armed before this frame was painted.
+            const armed = !sample && status.state === 'running' ? observation : null;
             if (status.state === 'running' || sample || settledPause) {
               if (!sample && !settledPause && !status.muted && message.audio) resource.audio?.play(message.audio, message.sampleRate);
               resource.image.data.set(message.rgba);
               resource.context.putImageData(resource.image, 0, 0); resource.shown = true;
+              if (armed && observation === armed) sampleObservation(armed, message.frames);
               safe(onFrame, resource.canvas);
               if (token === generation && status.state === 'running') safe(onStatus, publicStatus());
               else if (settledPause && token === generation && resource && status.state === 'paused' && pendingFrame === null) update('paused');
@@ -491,6 +582,14 @@ export function createBrowserC64Adapter({onFrame = () => {}, onStatus = () => {}
     start, stop, dispose: stop,
     capturePlayState() { return startPlay('capture'); },
     restorePlayState(handle) { return startPlay('restore', handle); },
+    /** Opt-in, non-pausing, one-sample native background RGB from the next painted frame. See the header comment. */
+    observeBackgroundColor() {
+      if (!resource || status.state !== 'running') return Promise.reject(backgroundError('not-running', 'C64 background observation needs a running session.'));
+      if (!resource.backgroundSupported) return Promise.reject(backgroundError('unsupported-session', 'C64 background observation supports only a chips PRG session with replacement firmware, without debugger or restored state.'));
+      if (observation) return Promise.reject(backgroundError('busy', 'A C64 background observation is already pending.'));
+      if (status.frames > BACKGROUND_EARLY_FRAMES) return Promise.reject(backgroundError('late', `C64 background observation is limited to the first ${BACKGROUND_EARLY_FRAMES} frames.`));
+      return new Promise((resolve, reject) => { observation = {token: generation, owner: resource, resolve, reject}; });
+    },
     redraw() { if(resource && ['running','paused'].includes(status.state)) safe(onFrame,resource.canvas); },
     captureState(){return capture('state');},
     captureDisk(){
