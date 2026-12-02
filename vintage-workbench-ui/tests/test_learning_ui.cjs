@@ -89,8 +89,8 @@ test('compact Learning can return to source, Run, Files, commands and other supp
  const e=await ready();e.value('modernWorkbench.setCompact(true)');await openLearning(e);assert.equal(e.e.ideOutputToggle.attrs['aria-expanded'],'false');e.e.learningExplore.click();assert.equal(e.e.learningPanel.hidden,true);assert.equal(e.document.activeElement,e.e.source);
  await openLearning(e);e.e.ideRunToggle.click();assert.equal(e.e.learningPanel.hidden,true);assert.equal(e.e.ideRunPanel.hidden,false);
  await openLearning(e);e.e.ideFilesToggle.click();assert.equal(e.e.learningPanel.hidden,true);
- await openLearning(e);e.e.creationToggle.click();assert.equal(e.e.learningPanel.hidden,true);assert.equal(e.e.creationGuide.hidden,false);
- await openLearning(e);assert.equal(e.e.creationGuide.hidden,true);e.e.learningPanel.fire('keydown',{key:'Escape',stopPropagation(){}});assert.equal(e.document.activeElement,e.e.learningToggle);
+ await openLearning(e);e.e.learningTabStart.click();assert.equal(e.e.learningPanel.hidden,false);assert.equal(e.e.creationGuide.hidden,false);
+ e.e.learningTabGuided.click();assert.equal(e.e.creationGuide.hidden,true);e.e.learningPanel.fire('keydown',{key:'Escape',stopPropagation(){}});assert.equal(e.document.activeElement,e.e.learningToggle);
 });
 test('optional Kiro question stays local, uses Learn, resets sharing choices and preserves unsent prompt on cancel',async()=>{
  const e=await ready(),requests=e.requests.length;await openLearning(e);e.e.kiroInstruction.value='My existing question';e.setConfirm(false);e.e.learningKiro.click();assert.equal(e.e.kiroInstruction.value,'My existing question');assert.equal(e.e.learningPanel.hidden,false);

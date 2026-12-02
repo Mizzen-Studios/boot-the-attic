@@ -512,7 +512,7 @@ export function createLearningWorkbench({document:doc=document,getState,actions,
   let noticeStep=null,rawShown=false;
   // Carousel view state. `viewed` is only what is on screen; earned progress stays in the model.
   const SLIDES=['Load','Predict','Run','Edit','Rebuild','Reflect'];
-  let viewed=0,lastReal=-1,viewedLesson=null,mode='guided',overlay=null,overlayTrigger=null,drawer=null,resetting=false,resetToken=0,jumping=false,jumpSeq=0;
+  let viewed=0,lastReal=-1,viewedLesson=null,mode='guided',lessonMode='guided',overlay=null,overlayTrigger=null,drawer=null,resetting=false,resetToken=0,jumping=false,jumpSeq=0;
   const note=(value,{step=null}={})=>{noticeStep=step;text('learningNotice',value);};
   // Linked lesson files. The lesson comes from the model, then the host state is
   // read for that lesson. Guards go stale on lesson change, close or file switch.
@@ -666,7 +666,7 @@ export function createLearningWorkbench({document:doc=document,getState,actions,
     goalId=goal.id;
     const machineId=getState().machineId,target=goalLesson(goal.id,machineId),lesson=model.snapshot({}).lesson;
     if(target){
-      if(lesson.id!==target.id){model.select(target.id);reenter();}
+      if(lesson.id!==target.id){model.select(target.id);reenter();leaveStart();}
       note(`Goal ${goal.label}: ${target.title} for ${machineName(machineId)}.`);
     }else note(`${goal.label} has no ${machineName(machineId)} lesson yet. The current lesson is unchanged.`);
     render();
@@ -694,7 +694,7 @@ export function createLearningWorkbench({document:doc=document,getState,actions,
         const title=doc.createElement('strong');title.textContent=item.title;
         const meta=doc.createElement('small');meta.textContent=`${courseFilter==='all'?item.machine+' · ':''}${item.minutes} min${saved.records.some(record=>record.id===item.id)?' · saved':''}`;
         button.append(number,title,meta);
-        button.addEventListener('click',()=>{goalId='';model.select(item.id);reenter();note('Lesson selected.');closeOverlay(true);});
+        button.addEventListener('click',()=>{goalId='';model.select(item.id);reenter();leaveStart();note('Lesson selected.');closeOverlay(true);});
         return button;
       }));
     }
@@ -702,6 +702,7 @@ export function createLearningWorkbench({document:doc=document,getState,actions,
   function render(){
     $('learningPanel').hidden=!opened;$('learningToggle').setAttribute('aria-expanded',String(opened));
     $('workbenchScreen').classList[opened?'add':'remove']('learning-open');
+    syncStart();
     if(opened)followGoal();
     const {state,progress,link,loadFirst}=current(),{lesson,step}=progress;
     settleDosBanner({state,progress,link});
@@ -818,13 +819,13 @@ export function createLearningWorkbench({document:doc=document,getState,actions,
   // Compact layout: measure the real space from the panel's top edge to the bottom of the
   // visual viewport and give the panel that fixed height. Slides then scroll inside the
   // center zone instead of resizing the panel or pushing the button below the fold.
-  let fitQueued=false,fitSettle=0,fitTop=null;
+  let fitQueued=false,fitSettle=0,fitTop=null,fitCeiling=null;
   function fitCompact(){
     fitQueued=false;
     const panel=$('learningPanel'),bench=$('workbenchScreen'),view=doc.defaultView;
     const style=panel.style;if(!style||typeof style.setProperty!=='function')return;
     const compact=!!bench.classList&&typeof bench.classList.contains==='function'&&bench.classList.contains('ide-compact');
-    if(!opened||!compact||!view||typeof panel.getBoundingClientRect!=='function'){style.removeProperty('--lw-fit');fitTop=null;return;}
+    if(!opened||!compact||!view||typeof panel.getBoundingClientRect!=='function'){style.removeProperty('--lw-fit');fitTop=null;fitCeiling=null;return;}
     // Stable layout viewport (the dvh equivalent). The visual viewport shrinks transiently when
     // returning from the console, so it only counts while a text field inside the panel has focus.
     const active=doc.activeElement,vv=view.visualViewport;
@@ -833,11 +834,31 @@ export function createLearningWorkbench({document:doc=document,getState,actions,
     if(typing&&vv&&Number(vv.height)>0)viewport=Math.min(viewport||Infinity,Number(vv.height)+(Number(vv.offsetTop)||0));
     const top=Number(panel.getBoundingClientRect().top);
     if(!(viewport>0)||!Number.isFinite(top)){style.removeProperty('--lw-fit');return;}
-    const fit=Math.max(240,Math.floor(viewport-Math.max(0,top)-4));
+    // The panel must end at the earliest stable bottom: the viewport (existing clamp), the bench's own bottom edge, or the
+    // top of the status bar, whichever comes first. A reserved-row edge only counts when it was measured below the panel's
+    // top. Only the viewport keeps the 240px minimum; a bench or status bar edge is never pushed past by a floor.
+    const panelTop=Math.max(0,top);
+    const edgeBelow=node=>{
+      const rect=typeof node?.getBoundingClientRect==='function'?node.getBoundingClientRect():null;
+      return rect&&Number.isFinite(Number(rect.top))?rect:null;
+    };
+    const benchBottom=Number(edgeBelow(bench)?.bottom);
+    const statusbar=(typeof bench.querySelector==='function'?bench.querySelector('.ide-statusbar'):null)||(typeof doc.querySelector==='function'?doc.querySelector('.ide-statusbar'):null);
+    const statusTop=Number(edgeBelow(statusbar)?.top);
+    const viewportFit=Math.max(240,Math.floor(viewport-panelTop-4));
+    let ceiling=null,fit=viewportFit;
+    for(const edge of [benchBottom,statusTop]){
+      if(!Number.isFinite(edge)||!(edge>top))continue;
+      const room=Math.floor(edge-panelTop);
+      if(room>=1&&room<fit){fit=room;}
+      if(ceiling===null||edge<ceiling)ceiling=edge;
+    }
     if(style.getPropertyValue?.('--lw-fit')!==fit+'px')style.setProperty('--lw-fit',fit+'px');
-    // The top edge can still be moving right after a console return. Re-measure until it holds still (bounded).
-    if(fitTop!==null&&Math.abs(top-fitTop)>0.5&&fitSettle<3){fitSettle++;fitTop=top;scheduleFit();}
-    else{fitTop=top;fitSettle=0;}
+    // The top edge or the reserved bottom edge can still be moving right after a console return or resize. Re-measure until
+    // both hold still (bounded).
+    const moved=fitTop!==null&&(Math.abs(top-fitTop)>0.5||(ceiling!==null&&fitCeiling!==null&&Math.abs(ceiling-fitCeiling)>0.5));
+    if(moved&&fitSettle<3){fitSettle++;fitTop=top;fitCeiling=ceiling;scheduleFit();}
+    else{fitTop=top;fitCeiling=ceiling;fitSettle=0;}
   }
   function scheduleFit(){
     const view=doc.defaultView;
@@ -849,9 +870,11 @@ export function createLearningWorkbench({document:doc=document,getState,actions,
     if(view&&typeof view.addEventListener==='function')view.addEventListener('resize',()=>{if(opened)scheduleFit();});
     if(view?.visualViewport&&typeof view.visualViewport.addEventListener==='function')view.visualViewport.addEventListener('resize',()=>{if(opened)scheduleFit();});
   }
-  function setOpen(value,{restoreFocus=false}={}){
+  function setOpen(value,{restoreFocus=false,focus=true}={}){
     opened=!!value;recoveryExport=null;++panelIntent;++readIntent;++resetToken;resetting=false;++jumpSeq;jumping=false;overlay=null;overlayTrigger=null;drawer=null;progressLoading=false;if(!opened){lessonEpoch++;linkEpoch++;}if(opened){if(!selectedOnce){selectedOnce=true;const first=LEARNING_PATHS.find(path=>path.machineId===getState().machineId)?.lessons[0];model.select(first||'ghost-position');}reenter();actions.releaseKeyboard();onOpen();if(!storageBusy)void readProgress();}
-    render();if(opened)$('learningTitle').focus();else if(restoreFocus)$('learningToggle').focus();
+    // focus:false (the automatic first open) leaves focus where the learner put it, unless the
+    // compact layout just hid the editor that held it. Then it moves to the panel title.
+    render();if(opened){const held=doc.activeElement,hidden=!!held&&held!==doc.body&&!!$('workbenchScreen').classList?.contains?.('ide-compact')&&!!$('ideWorkspace')?.contains?.(held);if(focus||hidden)$('learningTitle').focus();}else if(restoreFocus)$('learningToggle').focus();
   }
   $('learningToggle').addEventListener('click',()=>setOpen(!opened,{restoreFocus:opened}));
   $('learningClose').addEventListener('click',()=>setOpen(false,{restoreFocus:true}));
@@ -863,7 +886,7 @@ export function createLearningWorkbench({document:doc=document,getState,actions,
     if(value!=='all'&&current().progress.lesson.machineId!==value){goalId='';model.select(LEARNING_PATHS.find(path=>path.machineId===value).lessons[0]);}
     note('Path selected.');render();
   });
-  $('learningSelect').addEventListener('change',()=>{goalId='';model.select($('learningSelect').value);reenter();note('Lesson selected.');render();});
+  $('learningSelect').addEventListener('change',()=>{goalId='';model.select($('learningSelect').value);reenter();leaveStart();note('Lesson selected.');render();});
   // Native select arrow keys fire change before a learner has finished choosing.
   // Keep this draft local until the primary button explicitly confirms it.
   $('learningPrediction').addEventListener('change',()=>{
@@ -943,7 +966,7 @@ export function createLearningWorkbench({document:doc=document,getState,actions,
   $('learningRecoveryExport').addEventListener('click',()=>recoverLearning(false));
   $('learningRecoveryAccept').addEventListener('click',()=>recoverLearning(true));
   $('learningExportProject').addEventListener('click',()=>actions.exportProject());
-  $('learningNativeGuide').addEventListener('click',()=>actions.openNativeGuide());
+  $('learningNativeGuide').addEventListener('click',()=>showStart({lesson:true}));
   $('learningKiro').addEventListener('click',()=>{
     const {state,progress}=current(),lesson=progress.lesson;
     if(state.machineId!==lesson.machineId){note('Choose this lesson’s machine before preparing Kiro context.');return;}
@@ -993,7 +1016,9 @@ export function createLearningWorkbench({document:doc=document,getState,actions,
   function renderShell({state,progress,lesson,step,supported}){
     const wrong=progress.wrongMachine,statusOf=index=>index<step?'done':index===step?'current':'upcoming';
     $('learningGuidedPane').hidden=mode!=='guided';$('learningChallengePane').hidden=mode!=='challenge';$('learningGuidedDock').hidden=mode!=='guided';
-    for(const [id,value] of [['learningTabGuided','guided'],['learningTabChallenge','challenge']]){$(id).setAttribute('aria-selected',String(mode===value));$(id).tabIndex=mode===value?0:-1;}
+    $('learningDock').hidden=mode==='start';$('learningFoot').hidden=mode==='start';
+    if($('learningPanel').getAttribute('data-lw-mode')!==mode)$('learningPanel').setAttribute('data-lw-mode',mode);
+    for(const [id,value] of TABS){$(id).setAttribute('aria-selected',String(mode===value));$(id).tabIndex=mode===value?0:-1;}
     SLIDES.forEach((_,index)=>{$('learningSlide'+index).hidden=index!==viewed;});
     const here=statusOf(viewed);
     text('learningSlideTitle',`${viewed+1} of 6 · ${SLIDES[viewed]}`);
@@ -1191,13 +1216,37 @@ export function createLearningWorkbench({document:doc=document,getState,actions,
     if(!delta||event.altKey||event.ctrlKey||event.metaKey)return;
     event.preventDefault();go(viewed+delta);dots[viewed].focus();
   });
-  function setMode(value,focusTab){if(mode!==value){mode=value;render();}if(focusTab)$(value==='guided'?'learningTabGuided':'learningTabChallenge').focus();}
-  $('learningTabGuided').addEventListener('click',()=>setMode('guided',false));
-  $('learningTabChallenge').addEventListener('click',()=>setMode('challenge',false));
-  for(const id of ['learningTabGuided','learningTabChallenge'])$(id).addEventListener('keydown',event=>{
-    const next=event.key==='ArrowRight'||event.key==='ArrowLeft'?(mode==='guided'?'challenge':'guided'):event.key==='Home'?'guided':event.key==='End'?'challenge':null;
+  // Tab order: Start here, then the lesson views. `lessonMode` is the lesson view Back returns to.
+  const TABS=[['learningTabStart','start'],['learningTabGuided','guided'],['learningTabChallenge','challenge']];
+  const tabOf=value=>TABS.find(item=>item[1]===value)[0];
+  // The Start here view (Draw a game, Remix SNEK, Game Boy source) lives in this panel. Learning decides when it shows;
+  // the Start here controller owns its proof, focus and handoffs. Showing it from here never moves focus.
+  function syncStart(){
+    const host=actions.startHere;if(!host)return;
+    const want=opened&&mode==='start',actual=!!host.shown?.();
+    if(want&&!actual)host.show({focus:false});else if(!want&&actual)host.hide();
+  }
+  function setMode(value,focusTab){
+    if(value!=='start')lessonMode=value;
+    if(mode!==value){mode=value;render();}
+    if(focusTab)$(tabOf(value)).focus();
+  }
+  // Explicit programmatic open of Start here (palette, native-file round trip). Moves focus into the view on purpose.
+  function showStart({lesson=false,focus=true}={}){
+    if(!opened)return;
+    overlay=null;overlayTrigger=null;drawer=null;
+    mode='start';render();
+    actions.startHere?.show({lesson,focus});
+  }
+  for(const [id,value] of TABS)$(id).addEventListener('click',()=>setMode(value,false));
+  for(const [id] of TABS)$(id).addEventListener('keydown',event=>{
+    const order=TABS.map(item=>item[1]),at=order.indexOf(mode);
+    const next=event.key==='ArrowRight'?order[(at+1)%order.length]:event.key==='ArrowLeft'?order[(at+order.length-1)%order.length]:event.key==='Home'?order[0]:event.key==='End'?order[order.length-1]:null;
     if(!next)return;event.preventDefault();setMode(next,true);
   });
+  $('learningStartBack').addEventListener('click',()=>setMode(lessonMode,true));
+  // Choosing a lesson from the picker or a goal is a lesson action: leave Start here for the lesson view.
+  const leaveStart=()=>{if(mode==='start')setMode(lessonMode,false);};
   $('learningTryChallenge').addEventListener('click',()=>setMode('challenge',true));
   $('learningBackToGuided').addEventListener('click',()=>setMode('guided',true));
   function focusIn(id){const element=$(id);if(element&&!element.hidden)element.focus();}
@@ -1489,5 +1538,5 @@ export function createLearningWorkbench({document:doc=document,getState,actions,
     if(event.epoch>(latestEpochs.get(runKey)??-1)){latestEpochs.set(runKey,event.epoch);if(latestEpochs.size>12)latestEpochs.delete(latestEpochs.keys().next().value);}
     return true;
   }
-  render();return {setOpen,refresh:render,positionSample,positionEnded,nesPositionSample,nesPositionEnded,spectrumAttributeSample,spectrumAttributeEnded,refreshStorage(){if(opened&&!storageBusy)void readProgress();},observe(type,event){if(type==='sample'&&typeof event?.source==='string'&&(event.lessonId===undefined)===(event.asset===undefined))lastSamples.set(sampleEventKey(event),{machineId:event.machineId,source:event.source,...(event.lessonId!==undefined?{lessonId:event.lessonId,asset:event.asset}:{})});if(accepts(type,event))model.observe(type,event);transfer.observe(type,event);render();},dosBannerSample,dosBannerEnded,c64BackgroundSample,c64BackgroundEnded,snapshot:()=>current().progress,atari2600PositionSample,atari2600PositionEnded,atari800PositionSample,atari800PositionEnded};
+  render();return {setOpen,showStart,refresh:render,positionSample,positionEnded,nesPositionSample,nesPositionEnded,spectrumAttributeSample,spectrumAttributeEnded,refreshStorage(){if(opened&&!storageBusy)void readProgress();},observe(type,event){if(type==='sample'&&typeof event?.source==='string'&&(event.lessonId===undefined)===(event.asset===undefined))lastSamples.set(sampleEventKey(event),{machineId:event.machineId,source:event.source,...(event.lessonId!==undefined?{lessonId:event.lessonId,asset:event.asset}:{})});if(accepts(type,event))model.observe(type,event);transfer.observe(type,event);render();},dosBannerSample,dosBannerEnded,c64BackgroundSample,c64BackgroundEnded,snapshot:()=>current().progress,atari2600PositionSample,atari2600PositionEnded,atari800PositionSample,atari800PositionEnded};
 }

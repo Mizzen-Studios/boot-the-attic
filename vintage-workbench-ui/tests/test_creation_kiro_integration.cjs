@@ -1,6 +1,7 @@
 'use strict';
 // Runs the actual room + both optional panels with DOM/runtime/network doubles.
 // No live Kiro, authentication, browser, GPU, mobile or download acceptance claim.
+// Start here is the Start here view of the single Learning panel; "guide" below means that view.
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
@@ -8,14 +9,20 @@ const path = require('node:path');
 const {environment,respond,flush,edit,until} = require('./test_room_ui.cjs');
 const source = fs.readFileSync(path.join(__dirname,'../src/examples/ghost-garden.asm'),'utf8');
 async function ready() {const e=environment();respond(e.requests[0],source);await flush();return e;}
-function showGuide(e) {e.e.creationToggle.focus();e.e.creationToggle.click();}
+// Learning loads on first intent, so opening it is asynchronous. Choosing the tab never moves focus.
+async function showGuide(e) {
+ if(e.e.learningPanel.hidden){e.e.learningToggle.focus();e.e.learningToggle.click();await until(()=>!e.e.learningPanel.hidden);}
+ e.e.learningTabStart.click();
+}
 function showKiro(e) {e.e.kiroToggle.focus();e.e.kiroToggle.click();}
 function onlyPanel(e,expected) {
  assert.equal(e.e.creationGuide.hidden,expected!=='guide');
+ assert.equal(e.e.learningPanel.hidden,expected!=='guide');
  assert.equal(e.e.kiroPanel.hidden,expected!=='kiro');
- assert.equal(e.e.workbenchScreen.classList.contains('creation-guide-open'),expected==='guide');
+ assert.equal(e.e.workbenchScreen.classList.contains('learning-open'),expected==='guide');
+ assert.equal(e.e.workbenchScreen.classList.contains('creation-guide-open'),false,'Start here no longer owns a workbench layout state');
  assert.equal(e.e.workbenchScreen.classList.contains('kiro-open'),expected==='kiro');
- assert.equal(e.e.creationToggle.attrs['aria-expanded'],String(expected==='guide'));
+ assert.equal(e.e.learningToggle.attrs['aria-expanded'],String(expected==='guide'));
  assert.equal(e.e.kiroToggle.attrs['aria-expanded'] || 'false',String(expected==='kiro'));
 }
 function reply(e,data) {e.requests.at(-1).resolve({ok:true,status:200,headers:{get:()=> 'application/json'},json:async()=>data});}
@@ -29,30 +36,30 @@ function proposal(e,text) {return {text:JSON.stringify({format:'second-life-sour
 test('repeated guide and Kiro switches keep one panel and preserve focus, source and account-free state',async()=>{
  const e=await ready(),requests=e.requests.length;
  for(let i=0;i<12;i++) {
-  showGuide(e);onlyPanel(e,'guide');assert.equal(e.document.activeElement,e.e.startHereDraw);
+  await showGuide(e);onlyPanel(e,'guide');assert.equal(e.document.activeElement,e.e.learningTitle);
   showKiro(e);onlyPanel(e,'kiro');assert.equal(e.document.activeElement,e.e.kiroInstruction);
-  showGuide(e);onlyPanel(e,'guide');assert.equal(e.document.activeElement,e.e.startHereDraw);
-  e.e.creationClose.click();onlyPanel(e,null);assert.equal(e.document.activeElement,e.e.creationToggle);
+  await showGuide(e);onlyPanel(e,'guide');assert.equal(e.document.activeElement,e.e.learningTitle);
+  e.e.learningClose.click();onlyPanel(e,null);assert.equal(e.document.activeElement,e.e.learningToggle);
  }
  assert.equal(e.e.source.value,source);assert.equal(e.requests.length,requests);assert.equal(e.builds.length,0);assert.equal(e.storage.size,0);
 });
 test('Kiro programmatic close preserves focus while its Code and skip controls return to source',async()=>{
- const e=await ready();showKiro(e);e.e.creationToggle.focus();e.value('kiroWorkbench.setOpen(false)');
- assert.equal(e.document.activeElement,e.e.creationToggle);onlyPanel(e,null);
+ const e=await ready();showKiro(e);e.e.learningToggle.focus();e.value('kiroWorkbench.setOpen(false)');
+ assert.equal(e.document.activeElement,e.e.learningToggle);onlyPanel(e,null);
  showKiro(e);e.e.kiroToggle.click();assert.equal(e.document.activeElement,e.e.source);onlyPanel(e,null);
- showGuide(e);showKiro(e);e.e.skipEditor.click();assert.equal(e.document.activeElement,e.e.source);onlyPanel(e,null);
+ await showGuide(e);showKiro(e);e.e.skipEditor.click();assert.equal(e.document.activeElement,e.e.source);onlyPanel(e,null);
 });
 test('switching panels retains lesson progress and runtime but releases captured play keys',async()=>{
- const e=await ready();showGuide(e);e.e.startHereLesson.open=true;e.e.startHereLesson.fire('toggle');e.e.creationAction.click();await until(()=>e.builds.length===1);
+ const e=await ready();await showGuide(e);e.e.startHereLesson.open=true;e.e.startHereLesson.fire('toggle');e.e.creationAction.click();await until(()=>e.builds.length===1);
  e.builds[0].resolve({program:new Uint8Array(32768),diagnostics:[]});await until(()=>!e.value('starting'));
  const a=e.instances.at(-1);a.frame({width:160,height:144});assert.match(e.e.creationProgress.textContent,/Step 3/);
  e.e.focusBtn.click();e.document.fire('keydown',{code:'ArrowRight'});assert.equal(e.value('keyboard'),true);
  const count=e.requests.length,stops=a.stops;showKiro(e);assert.equal(e.value('keyboard'),false);assert.deepEqual(a.keys.at(-1),['ArrowRight',false]);
- showGuide(e);onlyPanel(e,'guide');assert.match(e.e.creationProgress.textContent,/Step 3/);
+ await showGuide(e);onlyPanel(e,'guide');assert.match(e.e.creationProgress.textContent,/Step 3/);
  assert.equal(e.requests.length,count);assert.equal(e.builds.length,1);assert.equal(a.stops,stops);assert.equal(e.e.source.value,source);
 });
 test('late fake Kiro response stays behind the guide and cannot apply over a newer lesson edit',async()=>{
- const e=await ready();await pendingProposal(e);showGuide(e);const count=e.requests.length;
+ const e=await ready();await pendingProposal(e);await showGuide(e);const count=e.requests.length;
  edit(e,source.replace(/DEF START_X\s+EQU 80/,'DEF START_X EQU 96'));
  reply(e,proposal(e,'stale model fixture'));await flush();onlyPanel(e,'guide');
  assert.equal(e.e.kiroApply.disabled,true);e.e.kiroApprove.checked=true;e.e.kiroApply.click();
@@ -60,16 +67,27 @@ test('late fake Kiro response stays behind the guide and cannot apply over a new
  showKiro(e);onlyPanel(e,'kiro');assert.equal(e.e.kiroApply.disabled,true);
 });
 test('approved source application refreshes hidden lesson state and undo restores the original source',async()=>{
- const e=await ready();showGuide(e);showKiro(e);e.e.kiroToggle.click();await pendingProposal(e);
+ const e=await ready();await showGuide(e);showKiro(e);e.e.kiroToggle.click();await pendingProposal(e);
  reply(e,proposal(e,'different approved fixture'));await flush();e.e.kiroApprove.checked=true;e.e.kiroApply.click();await flush();
- assert.equal(e.e.source.value,'different approved fixture');showGuide(e);onlyPanel(e,'guide');assert.match(e.e.creationProgress.textContent,/Step 1/);
- showKiro(e);e.e.kiroUndo.click();assert.equal(e.e.source.value,source);showGuide(e);assert.match(e.e.creationProgress.textContent,/Step 2/);
+ assert.equal(e.e.source.value,'different approved fixture');await showGuide(e);onlyPanel(e,'guide');assert.match(e.e.creationProgress.textContent,/Step 1/);
+ showKiro(e);e.e.kiroUndo.click();assert.equal(e.e.source.value,source);await showGuide(e);assert.match(e.e.creationProgress.textContent,/Step 2/);
  assert.equal(e.builds.length,0);assert.equal(e.storage.size,0);
 });
 test('Atari selection keeps guide paused across panel switches and uses the seven-target source proposal contract',async()=>{
  const e=await ready();e.machine('atari').click();respond(e.requests.at(-1),'.segment "CODE"\nloop: jmp loop');await flush();
- const atari=e.e.source.value;showGuide(e);assert.match(e.e.creationProgress.textContent,/Paused/);showKiro(e);
+ const atari=e.e.source.value;await showGuide(e);assert.match(e.e.creationProgress.textContent,/Paused/);showKiro(e);
  e.e.kiroInstruction.value='Explain this Atari 800 bitmap';e.e.kiroIncludeSource.checked=true;e.e.kiroPrepare.click();
  assert.match(e.e.kiroPreview.value,/atari/);assert.match(e.e.kiroPreview.value,/loop: jmp loop/);
- showGuide(e);onlyPanel(e,'guide');assert.match(e.e.creationProgress.textContent,/Paused/);assert.equal(e.e.source.value,atari);assert.equal(e.value('controller.current'),'atari');
+ await showGuide(e);onlyPanel(e,'guide');assert.match(e.e.creationProgress.textContent,/Paused/);assert.equal(e.e.source.value,atari);assert.equal(e.value('controller.current'),'atari');
+});
+test('Start here is a Learning tab: Back and the guided tab return to the lesson, Close ends the whole support window',async()=>{
+ const e=await ready();await showGuide(e);onlyPanel(e,'guide');
+ // Opening the tab is not a choice to start the Game Boy lesson.
+ assert.equal(e.e.startHereLesson.open,false);
+ e.e.learningStartBack.click();assert.equal(e.e.learningPanel.hidden,false);assert.equal(e.e.creationGuide.hidden,true);
+ e.e.learningTabStart.click();onlyPanel(e,'guide');
+ e.e.learningTabGuided.click();assert.equal(e.e.learningPanel.hidden,false);assert.equal(e.e.creationGuide.hidden,true);
+ e.e.learningTabStart.click();onlyPanel(e,'guide');
+ e.e.learningClose.click();onlyPanel(e,null);assert.equal(e.document.activeElement,e.e.learningToggle);
+ assert.equal(e.e.source.value,source);assert.equal(e.builds.length,0);assert.equal(e.storage.size,0);
 });

@@ -33,12 +33,28 @@ const fs = require('node:fs'), assert = require('node:assert/strict');
       await page.goto(new URL('room.html', url.endsWith('/') ? url : url + '/').href);
       await page.waitForFunction(() => document.body.classList.contains('flat-room') && document.getElementById('source').value.length > 0);
       const source = page.locator('#source');
+      const settle = () => page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+      // Enter the editor through the real controls: the room controls reveal #editorOpen when it is hidden (flat
+      // fallback), then #editorOpen opens the IDE. Entering offers Learning by default; this is asserted before any
+      // source edit. Programmatic fill is not an entry route. Close Learning with its own control, then prove that
+      // refocusing the editor does not reopen it.
+      if (!(await page.locator('#editorOpen').isVisible())) await page.locator('#roomControlsOpen').click();
+      await page.locator('#editorOpen').click();
+      await page.locator('#learningPanel').waitFor({ state: 'visible' });
+      await page.locator('#learningClose').click();
+      await page.locator('#learningPanel').waitFor({ state: 'hidden' });
+      await source.focus();
+      await settle();
+      assert.equal(await page.locator('#learningPanel').isVisible(), false, 'Learning is offered once');
       const original = await source.inputValue();
       // Preserve the real sample (including screenshot rows 21–24), then make
       // both scroll axes unavoidable without building or saving this test file.
       const text = original + '\n' + Array.from({ length: 240 }, (_, i) => `; row ${i + 1}\t${'long source '.repeat(4)}`).join('\n') + '\n';
       await source.fill(text);
-      const settle = () => page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+      await source.focus();
+      await settle();
+      assert.equal(await page.locator('#learningPanel').isVisible(), false, 'Editing does not reopen Learning');
+      assert.equal(await source.inputValue(), text);
       const observations = [];
       const check = async label => {
         await settle();
@@ -103,19 +119,41 @@ const fs = require('node:fs'), assert = require('node:assert/strict');
         // Their own scrolling must expose bottom controls without painting over
         // status, and Output must actually return from every support tab.
         if (viewport.width < 900) {
-          for (const [toggle, panel] of [['learningToggle', 'learningPanel'], ['creationToggle', 'creationGuide'], ['kiroToggle', 'kiroPanel'], ['foundryToggle', 'foundryPanel']]) {
+          // Start here is a tab nested in Learning; its measurements use the actual #creationGuide scroll area.
+          // Learning loads lazily, so Playwright waits for the real tab before clicking it.
+          for (const [toggle, panel, scroller = panel, tab] of [['learningToggle', 'learningPanel', 'learningGuidedPane'], ['learningToggle', 'creationGuide', 'creationGuide', 'learningTabStart'], ['kiroToggle', 'kiroPanel'], ['foundryToggle', 'foundryPanel']]) {
             await page.locator('#ideOutputToggle').click();
             await page.locator(`#${toggle}`).click();
+            if (tab) await page.locator(`#${tab}`).click();
+            await page.locator(`#${panel}`).waitFor({ state: 'visible' });
             assert.equal(await page.locator('#ideWorkspace').isVisible(), false);
             assert.equal(await page.locator('#ideOutputToggle').getAttribute('aria-expanded'), 'false');
-            const pane = page.locator(`#${panel}`);
-            await pane.evaluate(node => { node.scrollTop = node.scrollHeight; });
+            const pane = page.locator(`#${panel}`), scrolling = page.locator(`#${scroller}`);
+            // The Learning outer panel intentionally clips (overflow hidden); its visible .lw-pane child is the scroller.
+            await scrolling.waitFor({ state: 'visible' });
+            // Outer panels may clip (overflow hidden) and delegate scrolling to a nested element. Resolve the real
+            // scroller from scoped candidates (explicit scroller, visible proposed pane, direct .ide-pane-body, outer
+            // panel), taking the first with computed overflowY auto/scroll, preferring one that actually overflows.
+            const resolved = await pane.evaluateHandle((outerNode, explicitId) => {
+              const visible = node => !!node && node.getClientRects().length > 0 && getComputedStyle(node).visibility !== 'hidden';
+              const scrollable = node => ['auto', 'scroll'].includes(getComputedStyle(node).overflowY);
+              const explicit = explicitId && explicitId !== outerNode.id ? document.getElementById(explicitId) : null;
+              const proposed = [...outerNode.querySelectorAll('[id*="roposed" i], [class*="roposed" i]')].filter(visible);
+              const bodies = [...outerNode.children].filter(node => node.classList.contains('ide-pane-body') && visible(node));
+              const candidates = [explicit, ...proposed, ...bodies, outerNode].filter(node => node && visible(node) && scrollable(node));
+              return candidates.find(node => node.scrollHeight > node.clientHeight + 1) || candidates[0] || null;
+            }, scroller);
+            const resolvedNode = resolved.asElement();
+            assert.ok(resolvedNode, `${panel}: no visible element with overflowY auto/scroll to scroll`);
+            await resolvedNode.evaluate(node => { node.scrollTop = node.scrollHeight; });
             await settle();
-            const bounds = await pane.evaluate(node => {
+            const outer = await pane.evaluate(node => ({ bottom: node.getBoundingClientRect().bottom, statusTop: document.querySelector('.ide-statusbar').getBoundingClientRect().top }));
+            assert.ok(outer.bottom <= outer.statusTop + 1, `${panel}: outer panel overlaps status ${JSON.stringify(outer)}`);
+            const bounds = await resolvedNode.evaluate(node => {
               const rect = node.getBoundingClientRect(), status = document.querySelector('.ide-statusbar').getBoundingClientRect();
               return { bottom: rect.bottom, statusTop: status.top, overflow: getComputedStyle(node).overflowY, scrollTop: node.scrollTop, scrollHeight: node.scrollHeight, clientHeight: node.clientHeight };
             });
-            assert.equal(bounds.overflow, 'auto', panel);
+            assert.ok(['auto', 'scroll'].includes(bounds.overflow), `${panel}: resolved scroller overflowY ${bounds.overflow}`);
             assert.ok(bounds.bottom <= bounds.statusTop + 1, `${panel}: overlap ${JSON.stringify(bounds)}`);
             assert.ok(Math.abs(bounds.scrollTop - Math.max(0, bounds.scrollHeight - bounds.clientHeight)) <= 1, `${panel}: bottom is unreachable`);
             await page.screenshot({ path: path.join(output, `${viewport.width}x${viewport.height}-${cycle}-${panel}.png`) });

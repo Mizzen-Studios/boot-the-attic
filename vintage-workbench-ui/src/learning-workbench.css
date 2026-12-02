@@ -54,8 +54,8 @@
 #learningPanel .lw-more[data-attention=true]{border-color:#f0d399;box-shadow:inset 0 0 0 1px #f0d399}
 #learningPanel #learningTitle{font:650 15px/1.3 system-ui,sans-serif;letter-spacing:0;margin:6px 0 0;color:#f4f8ef}
 #learningPanel #learningMeta{margin:0;font-size:11px}
-#learningPanel .lw-tabs{display:grid;grid-template-columns:1fr 1fr;gap:0;margin-top:6px;border-bottom:1px solid #425c61}
-#learningPanel .lw-tabs button{min-height:40px;border-radius:7px 7px 0 0;border-bottom:3px solid transparent;background:transparent}
+#learningPanel .lw-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;margin-top:6px;border-bottom:1px solid #425c61}
+#learningPanel .lw-tabs button{min-height:40px;min-width:0;padding-inline:4px;overflow-wrap:anywhere;border-radius:7px 7px 0 0;border-bottom:3px solid transparent;background:transparent}
 #learningPanel .lw-tabs button[aria-selected=true]{background:#253c34;border-bottom-color:#c5edb0;color:#fff;font-weight:700}
 #learningPanel .lw-pane{flex:1 1 0;min-height:0;min-width:0;overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain}
 #learningPanel .lw-card{min-height:100%;display:flex;flex-direction:column;gap:6px;min-width:0}
@@ -96,6 +96,12 @@
 #learningPanel .studio-completion{margin-top:8px;padding:10px}
 #learningPanel .studio-completion button{margin-bottom:6px!important}
 .lw-foot{flex:none;position:relative}
+/* Start here is a view inside Learning, not a second window: it scrolls like a lesson pane and replaces the lesson dock and help footer. */
+#learningPanel #creationGuide{position:static;inset:auto;width:auto;max-width:none;height:auto;max-height:none;margin:0;padding:2px 0;border:0;box-shadow:none;background:transparent}
+#learningPanel #creationGuide[hidden]{display:none}
+#learningPanel[data-lw-mode=start] .lw-dock,#learningPanel[data-lw-mode=start] .lw-foot{display:none}
+#learningPanel .lw-start-back{margin:0 0 6px}
+#learningPanel .lw-start-back button{width:100%}
 #learningPanel .lw-footer{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;padding-top:6px;border-top:1px solid #425c61}
 #learningPanel .lw-footer button{min-width:0;padding:4px 2px;font-size:12px;border-bottom:3px solid transparent}
 #learningPanel .lw-footer button[aria-expanded=true]{border-bottom-color:#f0d399;background:#304a4f;font-weight:700}
@@ -161,7 +167,8 @@
 #learningPanel #learningEvidenceRaw[hidden]{display:none}
 #learningPanel #learningReflection .learning-check{margin:4px 0}
 /* Compact: the panel takes a measured, fixed height so slides cannot resize it. */
-.immersive-room .modern-workbench.ide-compact>#learningPanel{height:var(--lw-fit,auto);max-height:var(--lw-fit,none);padding:8px}
+/* --lw-fit is the measured viewport/keyboard clamp; the percentage caps it to the panel's allotted grid track so it cannot overlap the next row. */
+.immersive-room .modern-workbench.ide-compact>#learningPanel{box-sizing:border-box;height:var(--lw-fit,auto);max-height:min(100%,var(--lw-fit,100%));padding:8px}
 /* Genuinely unusable heights: the Learning body (not the shared layout) scrolls so the dock and help footer are never clipped. */
 @media(max-height:420px){#learningPanel>.ide-pane-body{overflow-y:auto;overscroll-behavior:contain}#learningPanel .lw-pane{flex:1 0 auto;min-height:9em;overflow-y:visible}}
 #learningPanel .lw-footer button{white-space:normal;line-height:1.2}

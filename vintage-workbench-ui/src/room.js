@@ -82,7 +82,7 @@ function createLazyPanel({toggleId,importModule,construct,show,failure}){
     if(!wanted)return;
     toggle.setAttribute('aria-busy','true');
     return ensure().then(panel=>{
-      if(revision===intent)show(panel);
+      if(revision===intent)show(panel,options);
     }).catch(()=>{
       if(revision===intent){wanted=false;message(failure);}
     }).finally(()=>{if(revision===intent)toggle.removeAttribute('aria-busy');});
@@ -134,7 +134,7 @@ function clearPlayState(){playStateSlot=null;playStateBusy=false;++playStateInte
 let starting = false, stopping = false, keyboard = false, overview = false;
 let pendingDemoMachine=null;
 let overviewKeysMuted=false, startupDemo=false, debugBuild=null, debugLines=null, debugSampleAt=0, nesDebugBuild=null, nesDebugLines=null, atari800DebugBuild=null, atari800DebugLines=null, dosDebugBuild=null, dosDebugLines=null;
-let libraryRemixGuide=null, libraryCtrl=null;
+let libraryRemixGuide=null, libraryCtrl=null, learningDefaultSettled=false;
 let roomSurfaces=null, kiroWorkbench=null, firstCreationGuide=null, learningWorkbench=null, spriteFoundry=null, modernWorkbench=null, workspaceWorkbench=null, sourceControl=null;
 const supportWindows=createSupportWindowCoordinator({doc:document,root:document.getElementById('workbenchScreen'),controllers:()=>({
  foundryPanel:spriteFoundry,gameLibraryPanel:libraryCtrl,learningPanel:learningWorkbench,
@@ -2420,6 +2420,8 @@ const firstUseEntryBusy=()=>!!(starting||stopping||diskBusy||diskGuard||controll
 firstCreationGuide=createFirstCreationGuide({document,
   getState:()=>({machineId:controller.current,source:buildEntry().source,build:lastBuild,busy:starting||stopping,entryBusy:firstUseEntryBusy(),revision:documentRevision,buildCurrent:buildIsCurrent(lastBuild)}),
   actions:{
+    // Start here is a view inside Learning: opening it opens Learning on that tab.
+    showStartHere:options=>learningWorkbench.showStart(options),
     openFoundry(){
       if(firstUseEntryBusy()||!spriteFoundry)return;
       $('foundryToggle').focus();spriteFoundry.setOpen(true);
@@ -2439,7 +2441,6 @@ firstCreationGuide=createFirstCreationGuide({document,
     exportNative(){$('binaryBtn').click();},importNative(){$('programFile').click();},
     exportProject(){$('exportBtn').click();},
   },
-  onOpen:()=>{supportWindows.opening('creationGuide');modernWorkbench?.supportOpened();},
 });
 workspaceWorkbench=createWorkspaceWorkbench({document,
   snapshot:()=>({project:controller.project,dirty:controller.dirty,mainPath:MACHINES[controller.current].file}),
@@ -2455,7 +2456,7 @@ bindWorkspaceSync({document,window,pauseInput:releaseKeyboard,
 sourceControl=bindWorkspaceSourceControl({document,pauseInput:releaseKeyboard,
   snapshot:()=>({project:controller.project,mainPath:MACHINES[controller.current].file,key:projectSlot(controller.project),dirty:controller.dirty}),
   load:(project,isCurrent)=>loadProject(project,{isCurrent})});
-modernWorkbench=createModernWorkbench({document,onScmOpen:()=>sourceControl.open(),refreshWorkspaceSearch:()=>workspaceWorkbench.refreshSearch(),
+modernWorkbench=createModernWorkbench({document,onScmOpen:()=>sourceControl.open(),openStartHere:()=>learningWorkbench.showStart({lesson:false,focus:true}),refreshWorkspaceSearch:()=>workspaceWorkbench.refreshSearch(),
   snapshot:()=>{
     const project=controller.project,machine=MACHINES[controller.current];
     return {project,dirty:controller.dirty,build:lastBuild,buildError:lastBuildError,buildingSource,
@@ -2510,7 +2511,8 @@ const learningOptions={document,
       }
     },
     viewMachine(){roomSurfaces?.focus('machine');},exportProject(){$('exportBtn').click();},
-    openNativeGuide(){firstCreationGuide?.setOpen(true);},
+    // Start here is a view inside Learning. Learning shows or hides it; its controller keeps its own proof and handoffs.
+    startHere:{show:options=>firstCreationGuide?.show(options),hide:()=>firstCreationGuide?.hide(),shown:()=>!!firstCreationGuide?.shown()},
     kiroAvailability:()=>kiroWorkbench?.availability()||{ready:false,busy:false,blocked:false},
     prepareKiro:(instruction,isCurrent)=>kiroWorkbench?.prepareContextRequest({mode:'learn',instruction,isCurrent},text=>window.confirm(text)),
   },
@@ -2526,10 +2528,16 @@ const lazyLearning=createLazyPanel({toggleId:'learningToggle',
     for(const [type,event] of learningBacklog.splice(0))panel.observe(type,event);
     return panel;
   },
-  show:panel=>panel.setOpen(true),
+  show:(panel,options)=>panel.setOpen(true,options),
   failure:'Learning challenges could not load. Select Learn again to retry. Your source and build are unchanged.'});
 learningWorkbench=Object.freeze({
   setOpen:(value,options)=>lazyLearning.setOpen(value,options),
+  // Opens Learning if needed, then shows its Start here tab. Loads the Learning module on demand.
+  showStart(options={}){
+    learningDefaultSettled=true;
+    if(lazyLearning.real&&!$('learningPanel').hidden)lazyLearning.real.showStart(options);
+    else{void lazyLearning.setOpen(true,{focus:false});lazyLearning.whenOpen(()=>lazyLearning.real.showStart(options));}
+  },
   refresh:()=>lazyLearning.real?.refresh(),
   refreshStorage:()=>lazyLearning.real?.refreshStorage(),
   snapshot:()=>lazyLearning.real?.snapshot(),
@@ -2553,6 +2561,23 @@ learningWorkbench=Object.freeze({
     if(learningBacklog.length>32)learningBacklog.shift();
   },
 });
+// Learning is the code monitor's default support panel. It is offered once, on the first real focus inside the
+// IDE (workstation or phone). That never opens the IDE over the room, moves focus, switches machines, builds,
+// edits, saves, opens a dialog or sends a request. A deliberate close, any manual panel choice, an open dialog or
+// an already open support panel ends the offer, so refocus and layout changes never reopen it.
+{
+  const supportToggles=['foundryToggle','libraryOpen','learningToggle','remixToggle','kiroToggle'];
+  const supportPanes=['foundryPanel','gameLibraryPanel','learningPanel','remixGuide','kiroPanel'];
+  for(const id of [...supportToggles,'roomStartLearning'])$(id).addEventListener('click',()=>{learningDefaultSettled=true;},true);
+  $('workbenchScreen').addEventListener('focusin',event=>{
+    if(learningDefaultSettled)return;
+    learningDefaultSettled=true;
+    if(document.hidden||document.querySelector('dialog[open]'))return;
+    // The learner is already choosing a panel themselves.
+    if(supportToggles.some(id=>event.target===$(id))||supportPanes.some(id=>!$(id).hidden))return;
+    void learningWorkbench.setOpen(true,{focus:false});
+  });
+}
 spriteFoundry=createSpriteFoundry({document,
   getState:()=>({machineId:controller.current,entryPath:buildEntry().path,projectKey:projectSlot(controller.project),busy:starting||stopping||diskBusy||!!diskGuard||controller.saving||!!controller.pendingSwitch||foundryPlayPending}),
   actions:{releaseKeyboard,download,playMeasured:playMeasuredCartridge,playVerifiedWorld:playVerifiedWorldCartridge,playFoundry:playFoundryBuild,readTemplate:id=>localAsset(MACHINES[id].sample),

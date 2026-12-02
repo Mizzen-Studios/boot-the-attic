@@ -43,10 +43,45 @@ test('second pointer cannot steal an active resize',()=>{const{grip}=fixture();g
 test('compact transition moves focused separator into the visible panel',()=>{const{doc,root,panel,grip}=fixture();let focused=false;panel.querySelector=()=>({focus(){focused=true;}});doc.activeElement=grip;root.classes.add('ide-compact');observers[0].f();assert(focused);});
 test('every support view grid mode lists the same open-state classes, including remix',()=>{
  const css=fs.readFileSync(new URL('../src/ide-refinements.css',import.meta.url),'utf8');
- const required=['foundry-open','learning-open','creation-guide-open','remix-open','kiro-open','library-open'];
+ // Start here is a tab inside Learning, so learning-open covers it. A legacy creation-guide-open
+ // class may remain, but then every grid mode must list it identically.
+ const required=['foundry-open','learning-open','remix-open','kiro-open','library-open'];
  const supportGrids=[...css.matchAll(/([^{}]*):is\(([^)]*-open[^)]*)\)\{([^}]*)\}/g)].filter(m=>/grid-template-columns:[^;}]*--ide-support-width/.test(m[3]));
  assert(supportGrids.length>=2,'docked support grids with and without the explorer');
- for(const [,,states] of supportGrids){const listed=states.split(',').map(s=>s.trim().replace(/^\./,''));for(const name of required)assert(listed.includes(name),name+' missing from '+states);}
+ const lists=supportGrids.map(([,,states])=>({states,listed:states.split(',').map(s=>s.trim().replace(/^\./,''))}));
+ const legacyListed=lists.some(({listed})=>listed.includes('creation-guide-open'));
+ for(const {states,listed} of lists){
+  for(const name of required)assert(listed.includes(name),name+' missing from '+states);
+  assert.equal(listed.includes('creation-guide-open'),legacyListed,'creation-guide-open must be listed in every grid mode or none: '+states);
+ }
+});
+test('Start here is a tab panel owned by Learning, with no standalone toggle or close',()=>{
+ const html=fs.readFileSync(new URL('../src/room.html',import.meta.url),'utf8');
+ assert(!html.includes('id="creationToggle"'));assert(!html.includes('id="creationClose"'));
+ const learning=html.indexOf('<section id="learningPanel"'),guide=html.indexOf('<section id="creationGuide"');
+ assert(learning>=0&&guide>learning,'creationGuide is declared inside the Learning panel');
+ for(const id of ['foundryPanel','gameLibraryPanel','remixGuide','kiroPanel','ideOutput']){
+  const at=html.indexOf('<section id="'+id+'"');assert(!(at>learning&&at<guide),id+' interrupts Learning before Start here');
+ }
+ const tag=html.slice(guide,html.indexOf('>',guide)+1);
+ assert.match(tag,/role="tabpanel"/);assert.match(tag,/aria-labelledby="learningTabStart"/);assert(!/data-ide-pane|data-ide-window-header|data-ide-window-close/.test(tag));
+ assert.match(html,/<button id="learningTabStart"[^>]*role="tab"[^>]*aria-controls="creationGuide"/);
+ assert.match(html,/<button id="learningTabGuided"[^>]*role="tab"[^>]*aria-controls="learningGuidedPane"/);
+ assert.match(html,/<button id="learningStartBack" type="button">/);
+ assert.match(html,/<button id="learningClose"[^>]*data-ide-window-close[^>]*aria-label="Close Learning"/);
+ const windows=fs.readFileSync(new URL('../src/ide-window-controls.mjs',import.meta.url),'utf8');
+ assert(!/\['creationGuide'/.test(windows),'Start here has no window controls of its own');
+});
+test('activity icons: Create is a paintbrush and Library is a remote, both with visible labels',()=>{
+ const html=fs.readFileSync(new URL('../src/room.html',import.meta.url),'utf8');
+ const create=html.match(/<button id="foundryToggle"[^>]*>([\s\S]*?)<\/button>/)[1],library=html.match(/<button id="libraryOpen"[^>]*>([\s\S]*?)<\/button>/)[1];
+ for(const [markup,label] of [[create,'Create'],[library,'Library']]){
+  assert.match(markup,/^<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">/);
+  assert(markup.includes('<span class="ide-activity-label">'+label+'</span>'));assert(!markup.includes('<img'));
+ }
+ assert(create.includes('<path d="M21 3l-9 9'),'paintbrush stroke');
+ assert(library.includes('<rect x="6.5" y="2" width="11" height="20" rx="1.5"/>'),'remote body');
+ assert(!create.includes('<rect')&&!library.includes('M21 3l-9 9'),'the two icons are distinct');
 });
 
 
@@ -120,8 +155,9 @@ test('Output resize separator follows editor groups and precedes Output in flex 
 });
 
 test('every support pane inherits width across switches and compact orientation changes',()=>{
- observers=[];const root=new El,ids=['foundryPanel','gameLibraryPanel','learningPanel','creationGuide','remixGuide','kiroPanel'];
- const panels=Object.fromEntries(ids.map(id=>{const el=new El;el.id=id;el.hidden=true;return[id,el];}));
+ observers=[];const root=new El,ids=['foundryPanel','gameLibraryPanel','learningPanel','remixGuide','kiroPanel'];
+ // Start here (creationGuide) is nested in Learning: it is never a separate support pane.
+ const panels=Object.fromEntries([...ids,'creationGuide'].map(id=>{const el=new El;el.id=id;el.hidden=true;return[id,el];}));
  const doc=makeDoc(id=>id==='workbenchScreen'?root:panels[id]||null);
  const dispose=installPanelResize(doc),grip=root.child;
  for(const id of ids){
@@ -135,6 +171,9 @@ test('every support pane inherits width across switches and compact orientation 
   assert.equal(grip.attrs['aria-valuenow'],'349');
   root.clientWidth=1200;observers[1].f();assert.equal(grip.attrs['aria-valuenow'],'360');
  }
+ // Selecting Start here shows creationGuide inside the open Learning pane; Learning stays the resize target.
+ Object.values(panels).forEach(p=>p.hidden=true);panels.learningPanel.hidden=false;panels.creationGuide.hidden=false;observers[0].f();
+ assert.equal(grip.attrs['aria-controls'],'learningPanel');assert(!grip.hidden);
  dispose();
 });
 

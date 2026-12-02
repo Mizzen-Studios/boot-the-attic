@@ -108,7 +108,7 @@ Edited source SHA-256: `e2fa76aa3a6558cd0d862479c34004b0a4eaefa5b68837a5f537a754
 
 ## Complete 28-attempt winning recipe (Signal spark drawing and seed world)
 
-1. Select Nintendo NES. Open **Start here > Draw a game** and set **What should your drawing become?** to **Playable signal quest**.
+1. Select Nintendo NES. Open **Learning > Start here > Draw a game** and set **What should your drawing become?** to **Playable signal quest**.
 2. A fresh page starts with the Signal spark seed. When revisiting, save your drawing and world first. Then use **Start from a shape > Signal spark > Load seed (undoable)** and **Restore seed world**.
 3. Set **Paint index** to 3 and paint row 1, column 1 of the 8×8 drawing. Keep the seed map. **Make source for** is a separate selector and is not needed.
 4. Press **Test map** and focus the playtest board, not the editable map grid. Use arrow keys or the **Move up/down/left/right** buttons. Enter: Left 1 (blocked), Right 4, Down 7, Left 2, Down 1, Right 10, Up 1, Down 1, Right 1.
@@ -156,7 +156,7 @@ The Node test passed this recipe with production ca65/ld65 and JSNES: 27 moves, 
 - These checks do not establish all routes or machines, physical-phone or screen-reader acceptance, physical-hardware behavior or learning effectiveness.
 - Seven supported lanes are not seven complete emulators ([registry](../vintage-workbench-ui/MACHINE-REGISTRY.md)).
 - Older guide text cited base `b6641421` and 428 tests plus six cases. Those figures belong to that commit.
-- **Start here > Remix SNEK** only selects the licensed Library entry. **Open guided remix copy** or **Open editable copy** is a separate guarded action. **Explore Game Boy source** opens the native export/reimport lesson.
+- **Learning > Start here > Remix SNEK** only selects the licensed Library entry. **Open guided remix copy** or **Open editable copy** is a separate guarded action. **Explore Game Boy source** opens the native export/reimport lesson.
 - The earlier refresh used a real named Kiro writer; this visual refinement used another source-only named writer, then independent native and actual local Chrome checks. Kiro did not run those checks. See [earlier provenance](KIRO-JUDGE-REFRESH-20261115.md) and [this refinement](KIRO-GUIDE-VISUAL-20261115.md).
 
 [Private council scorecard and release gates](KIROWEEN-COUNCIL-20261121.md).

@@ -150,7 +150,9 @@ test('room Kiro proposal is invalid after context switch-back or dependency edit
 });
 test('guide opens the build entry before selecting START_X while dependency is active',async()=>{
  const sample=await source('examples/ghost-garden.asm');const e=environment();respond(e.requests[0],sample);await flush();load(e,workspace({files:[{...main,source:sample},dependency],activeFileId:'sprite'}));
- e.e.creationToggle.click();
+ // Start here is a tab inside Learning: learningToggle opens Learning, then learningTabStart selects the nested guide.
+ e.e.learningToggle.click();await flush();assert.equal(e.e.learningPanel.hidden,false);assert.equal(e.e.creationGuide.hidden,true);
+ e.e.learningTabStart.click();assert.equal(e.e.creationGuide.hidden,false);
  // Opening Start here alone deliberately does not opt into lesson evidence.
  assert.equal(e.e.startHereLesson.open,false);
  e.e.startHereLesson.open=true;e.e.startHereLesson.fire('toggle');

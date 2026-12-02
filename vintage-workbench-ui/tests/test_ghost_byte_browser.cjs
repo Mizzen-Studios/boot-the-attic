@@ -40,16 +40,25 @@ const fs = require('node:fs'), assert = require('node:assert/strict');
           await page.waitForFunction(() => document.body.classList.contains('scene-ready') && !document.body.classList.contains('flat-room'));
           await page.locator('#roomControlsOpen').click(); await page.locator('#editorOpen').click();
         } else await page.waitForFunction(() => document.body.classList.contains('flat-room'));
-        const source = page.locator('#source'), guide = page.locator('#creationToggle'), action = page.locator('#creationAction');
+        const source = page.locator('#source'), action = page.locator('#creationAction');
+        // Start here is a tab inside Learning, and Learning may already be open by default. Open each
+        // level only when it is not showing, then make the explicit choice to start the Game Boy lesson.
+        const guide = async () => {
+          const panel = page.locator('#learningPanel'), start = page.locator('#creationGuide'), lesson = page.locator('#startHereLesson');
+          if (!await panel.isVisible()) { await page.locator('#learningToggle').click(); await panel.waitFor({ state: 'visible' }); }
+          if (!await start.isVisible()) { await page.locator('#learningTabStart').click(); await start.waitFor({ state: 'visible' }); }
+          if (!await lesson.evaluate(node => node.open)) await lesson.locator('summary').first().click();
+          await action.waitFor({ state: 'visible' });
+        };
         const original = await source.inputValue();
-        await guide.click();
+        await guide();
         assert.equal(await action.innerText(), 'Build & run original');
         await action.focus(); await page.keyboard.press('Enter');
         await page.waitForFunction(() => document.getElementById('creationAction').textContent === 'Find START_X in source', {}, { timeout: 60000 });
         await action.click();
         assert.equal(await source.evaluate(node => node.value.slice(node.selectionStart, node.selectionEnd)), '80');
         await page.keyboard.insertText('96');
-        if (!await page.locator('#creationGuide').isVisible()) await guide.click();
+        if (!await page.locator('#creationGuide').isVisible()) await guide();
         await action.click();
         await page.waitForFunction(() => !document.getElementById('ghostByteOpen').disabled, {}, { timeout: 60000 });
         const edited = original.replace(/(DEF START_X\s+EQU )80/, (_, prefix) => prefix + '96');
@@ -58,7 +67,7 @@ const fs = require('node:fs'), assert = require('node:assert/strict');
         for (const activation of ['Enter', 'Space', 'pointer']) {
           // Compact source navigation can close the guide, so exercise reopening
           // and fresh replay too rather than invoking detached button handlers.
-          if (!await page.locator('#creationGuide').isVisible()) await guide.click();
+          if (!await page.locator('#creationGuide').isVisible()) await guide();
           if (!await page.locator('#ghostByteLens').isVisible()) await page.locator('#ghostByteOpen').click();
           const jump = page.getByRole('button', { name: 'Find the consuming instruction', exact: true });
           await jump.waitFor({ state: 'visible', timeout: 60000 });

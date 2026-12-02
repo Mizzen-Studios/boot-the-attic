@@ -31,10 +31,9 @@
 <button id="ideFindToggle" aria-controls="ideFind" aria-expanded="false" title="Search (Ctrl or Command + F)"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></svg><span class="ide-activity-label">Search</span></button>
 <button id="ideScmToggle" type="button" aria-controls="scmPanel" aria-expanded="false" title="Source Control"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="7" cy="5" r="2"/><circle cx="7" cy="19" r="2"/><circle cx="17" cy="7" r="2"/><path d="M7 7v10m10-8c0 5-5 5-10 5"/></svg><span class="ide-activity-label">Source Control</span></button>
 <button id="ideRunToggle" aria-controls="ideRunPanel" aria-expanded="false" title="Run and Build"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m7 3 14 9-14 9V3Z"/></svg><span class="ide-activity-label">Run</span></button>
-<button id="creationToggle" class="ide-activity-extra ide-activity-first-extra" aria-expanded="false" aria-controls="creationGuide" title="Start here: guided first project"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m12 3 9 9-9 9-9-9 9-9Z"/><path d="m10 8 6 4-6 4V8Z"/></svg><span class="ide-activity-label">Start here</span></button>
-<button id="foundryToggle" class="ide-activity-extra" aria-expanded="false" aria-controls="foundryPanel" title="Create: sprites and worlds"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 3v18M15 3v18M3 9h18M3 15h18"/></svg><span class="ide-activity-label">Create</span></button>
-<button id="libraryOpen" class="ide-activity-extra" aria-expanded="false" aria-controls="gameLibraryPanel" title="Game Library"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="4" width="5" height="16" rx="1"/><path d="M11 4v16M15 4l5-1 3 16-5 1-3-16ZM3 8h5"/></svg><span class="ide-activity-label">Library</span></button>
-<button id="learningToggle" class="ide-activity-extra" aria-expanded="false" aria-controls="learningPanel" title="Learning: local lessons"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 5c-3-2-7-2-10-1v15c3-1 7-1 10 1 3-2 7-2 10-1V4c-3-1-7-1-10 1Zm0 0v15"/></svg><span class="ide-activity-label">Learning</span></button>
+<button id="foundryToggle" class="ide-activity-extra ide-activity-first-extra" aria-expanded="false" aria-controls="foundryPanel" title="Create: sprites and worlds"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M21 3l-9 9M10.2 10.2l3.6 3.6M10.2 10.2c-3.6.3-5.6 2.6-6.2 6-.2 1.2-.6 2.7-1 4 3.5.2 6.7-.3 8.5-2 1.4-1.3 2.1-2.5 2.3-4.2"/></svg><span class="ide-activity-label">Create</span></button>
+<button id="libraryOpen" class="ide-activity-extra" aria-expanded="false" aria-controls="gameLibraryPanel" title="Game Library"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="6.5" y="2" width="11" height="20" rx="1.5"/><path d="M12 4.5v5M9.5 7h5M9 18h6"/><circle cx="9.7" cy="13.5" r="1"/><circle cx="14.3" cy="13.5" r="1"/></svg><span class="ide-activity-label">Library</span></button>
+<button id="learningToggle" class="ide-activity-extra" aria-expanded="false" aria-controls="learningPanel" title="Learning: lessons and Start here"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 5c-3-2-7-2-10-1v15c3-1 7-1 10 1 3-2 7-2 10-1V4c-3-1-7-1-10 1Zm0 0v15"/></svg><span class="ide-activity-label">Learning</span></button>
 <button id="remixToggle" class="ide-activity-extra" hidden aria-expanded="false" aria-controls="remixGuide" aria-label="Resume SNEK remix" title="Resume SNEK remix"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20 8a8 8 0 1 0 0 8M20 3v5h-5"/></svg><span class="ide-activity-label">Remix</span></button>
 <button id="kiroToggle" class="ide-activity-extra" aria-controls="kiroPanel" aria-expanded="false" title="Kiro assistant"><img src="/assistant-spark.svg" alt="" width="24" height="24"><span class="ide-activity-label">Kiro</span></button>
 <button id="ideOutputToggle" class="ide-activity-output" aria-controls="ideOutput" aria-expanded="false" title="Output"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m4 6 6 6-6 6M13 18h7"/></svg><span class="ide-activity-label">Output</span></button>
@@ -518,9 +517,31 @@
 <div class="ide-pane-body">
 <div class="lw-header"><div class="lw-row"><button id="learningPicker" type="button" class="lw-pill" aria-haspopup="dialog" aria-expanded="false" aria-controls="learningBrowse"><span class="lw-pill-text"><span id="learningPathSummary"></span><span aria-hidden="true"> · </span><span id="learningPillTitle"></span></span><span class="lw-caret" aria-hidden="true">▾</span></button><button id="learningMore" type="button" class="lw-more" aria-haspopup="dialog" aria-expanded="false" aria-controls="learningOverflow" aria-label="More learning options" title="More learning options"><span aria-hidden="true">⋯</span></button></div>
 <h2 id="learningTitle" class="lw-sr" tabindex="-1"></h2><p id="learningMeta" class="lw-sr"></p>
-<div class="lw-tabs" role="tablist" aria-label="Learning mode"><button id="learningTabGuided" type="button" role="tab" aria-selected="true" aria-controls="learningGuidedPane">Guided</button><button id="learningTabChallenge" type="button" role="tab" aria-selected="false" aria-controls="learningChallengePane" tabindex="-1">Challenge</button></div></div>
+<div class="lw-tabs" role="tablist" aria-label="Learning mode"><button id="learningTabStart" type="button" role="tab" aria-selected="false" aria-controls="creationGuide" tabindex="-1">Start here</button><button id="learningTabGuided" type="button" role="tab" aria-selected="true" aria-controls="learningGuidedPane">Guided</button><button id="learningTabChallenge" type="button" role="tab" aria-selected="false" aria-controls="learningChallengePane" tabindex="-1">Challenge</button></div></div>
 <div id="learningBrowse" class="lw-overlay" role="dialog" aria-modal="true" aria-labelledby="learningBrowseTitle" hidden><div class="lw-overlay-head"><h3 id="learningBrowseTitle" tabindex="-1">Choose a lesson</h3><button id="learningBrowseClose" type="button">Close</button></div><h4 id="learningGoalHeading" class="lw-pick-heading">Start from a goal</h4><label for="learningGoal">Goal</label><select id="learningGoal" aria-describedby="learningGoalStatus"></select><p id="learningGoalStatus" class="learning-muted" role="status" aria-live="polite"></p><h4 id="learningBrowseMachineHeading" class="lw-pick-heading">Or browse by computer</h4><label for="learningMachine">Computer</label><select id="learningMachine"></select><label for="learningSelect">Challenge</label><select id="learningSelect"></select><div id="learningLessonCards" class="studio-lesson-cards" role="group" aria-label="Challenges in this learning path"></div><p id="learningCourse" class="learning-muted" role="status" aria-live="polite"></p></div>
 
+<section id="creationGuide" class="creation-guide lw-pane lw-start-view" role="tabpanel" aria-labelledby="learningTabStart" hidden>
+<p class="lw-start-back"><button id="learningStartBack" type="button">Back to lessons</button></p>
+<div class="start-here-choices">
+<div class="start-here-choice"><button id="startHereDraw" type="button" class="primary" aria-describedby="startHereDrawNote">Draw a game</button><p id="startHereDrawNote">Draw a character or a playable world.</p></div>
+<div class="start-here-choice"><button id="startHereRemix" type="button" aria-describedby="startHereRemixNote">Remix SNEK</button><p id="startHereRemixNote">Change a working NES game, one step at a time.</p></div>
+</div>
+<details id="startHereLesson"><summary>Explore Game Boy source</summary>
+<span class="studio-eyebrow">YOUR FIRST CREATION</span>
+<h2>Make it. Change it. Keep it.</h2><p class="studio-subtitle">One ghost. Eight small steps. A real Game Boy cartridge.</p>
+<ol id="creationPhases" class="studio-phases" aria-label="Guide phases"></ol>
+<div class="studio-ghost-demo" role="img" aria-label="Expected: the ghost moves 16 pixels right"><span class="studio-ghost studio-ghost-before" aria-hidden="true">▟█▙<br>█▀█<br>▀ ▀</span><span class="studio-ghost-arrow" aria-hidden="true">→</span><span class="studio-ghost" aria-hidden="true">▟█▙<br>█▀█<br>▀ ▀</span><span class="studio-ghost-values">START_X <b>80 → 96</b><small>16 pixels right</small></span></div>
+<div class="learning-current"><strong id="creationProgress" role="status" aria-live="polite"></strong><p id="creationInstruction"></p><button id="creationAction" class="primary">Load Ghost Garden</button></div><div class="creation-guide-actions"><button id="creationView">View vintage screen</button></div>
+<p id="creationImportNote" role="status" aria-live="polite" hidden></p>
+<pre id="creationEvidence" aria-label="Exact edited build evidence" hidden></pre>
+<div class="ghost-byte-entry"><button id="ghostByteOpen" aria-expanded="false" aria-controls="ghostByteLens" aria-describedby="ghostByteHint" disabled>Follow this byte</button><p id="ghostByteHint"></p></div>
+<section id="ghostByteLens" class="ghost-byte-lens" aria-label="Follow START_X from source to pixels" hidden>
+<div class="creation-guide-heading"><strong>Follow this byte</strong><button id="ghostByteClose">Close byte lens</button></div>
+<p id="ghostByteStatus" role="status" aria-live="polite"></p><button id="ghostByteCancel" hidden>Cancel replay</button><div id="ghostByteOutput"></div>
+</section>
+<details><summary>All steps &amp; session controls</summary><ol id="creationChecklist"></ol><p>Optional, local and account-free. Checks last for this page session. Leaving this view keeps progress and never stops your machine.</p><button id="creationReset">Reset lesson checks only</button></details>
+</details>
+</section>
 <div id="learningGuidedPane" class="lw-pane" role="tabpanel" aria-labelledby="learningTabGuided"><div class="lw-card">
 <div class="lw-slide-head"><h3 id="learningSlideTitle" role="status" aria-live="polite"></h3><span id="learningSlideState" class="lw-chip"></span></div>
 <div class="lw-stage"><button id="learningPrev" class="lw-arrow" type="button" aria-label="Previous slide"><span aria-hidden="true">‹</span></button>
@@ -555,7 +576,7 @@
 <div id="learningDock" class="lw-dock"><div id="learningGuidedDock" class="lw-guided-dock"><div id="learningDots" class="lw-dots" role="group" aria-label="Lesson slides"></div>
 <div class="learning-current"><strong id="learningProgress" class="lw-sr" role="status" aria-live="polite"></strong><p id="learningInstruction" hidden></p><button id="learningAction" class="primary" type="button"></button></div></div>
 <p id="learningNotice" role="status" aria-live="polite"></p></div>
-<div class="lw-foot"><div id="learningDrawer" class="lw-drawer" role="region" aria-labelledby="learningDrawerTitle" hidden><div class="lw-overlay-head"><h3 id="learningDrawerTitle" tabindex="-1"></h3><button id="learningDrawerClose" type="button" aria-label="Close drawer">Close</button></div>
+<div id="learningFoot" class="lw-foot"><div id="learningDrawer" class="lw-drawer" role="region" aria-labelledby="learningDrawerTitle" hidden><div class="lw-overlay-head"><h3 id="learningDrawerTitle" tabindex="-1"></h3><button id="learningDrawerClose" type="button" aria-label="Close drawer">Close</button></div>
 <div id="learningDrawerHint" hidden><p id="learningHint"></p></div>
 <div id="learningDrawerConcept" hidden><p id="learningConcept" class="learning-concept"></p><p id="learningIntro"></p><h4 class="lw-flow-title">Source → bytes → machine</h4><ol class="lw-flow" aria-label="How an edit reaches the machine"><li><b>Source</b><small>text you edit</small></li><li><b>Bytes</b><small>assembler output</small></li><li><b>Machine</b><small>emulated CPU runs them</small></li></ol><p class="learning-muted">Editing source does not change a running program. Build again to test it.</p><button id="learningNativeGuide" type="button">Open Game Boy native-file round trip</button></div>
 <div id="learningDrawerReset" hidden><p id="learningResetNote">Restarts this lesson’s checks. If the lesson has its own file, the entire file is restored to its starting code, replacing every edit in it; you are asked before unsaved edits are replaced.</p><button id="learningReset" type="button">Reset lesson checks</button></div>
@@ -581,30 +602,6 @@
 <details><summary>Progress &amp; exact build evidence</summary><ol id="remixSteps"></ol><pre id="remixEvidence" hidden></pre></details>
 <button id="remixReceipt" disabled>Download lesson receipt</button><p class="learning-local-note">Guide checks and your explanation last for this page session. Only Save project stores source. The receipt keeps your explanation; a download starting does not prove it reached disk. Closing this guide does not stop play. No uploads, account or Kiro request.</p>
 <details><summary>Rights &amp; limits</summary><p>Keep LICENSE.txt, LICENSING.md and README.txt with your copy. Native builds use the existing NTSC NROM-256 lane. Muted runtime, one board, no saved gameplay. This guide checks exact source, changed native bytes, runtime start and a frame. It does not verify your visual observation or grade your explanation. Browser/mobile, physical hardware and full-game acceptance remain separate.</p></details>
-</div>
-</section>
-<section id="creationGuide" class="creation-guide" aria-labelledby="creationPaneTitle" hidden data-ide-pane>
-<header class="ide-pane-header" data-ide-window-header><h2 id="creationPaneTitle" class="ide-pane-title"><span>Start here</span></h2><button id="creationClose" type="button" data-ide-window-close aria-label="Close Start here">Close</button></header>
-<div class="ide-pane-body">
-<div class="start-here-choices">
-<div class="start-here-choice"><button id="startHereDraw" type="button" class="primary" aria-describedby="startHereDrawNote">Draw a game</button><p id="startHereDrawNote">Draw a character or a playable world.</p></div>
-<div class="start-here-choice"><button id="startHereRemix" type="button" aria-describedby="startHereRemixNote">Remix SNEK</button><p id="startHereRemixNote">Change a working NES game, one step at a time.</p></div>
-</div>
-<details id="startHereLesson"><summary>Explore Game Boy source</summary>
-<span class="studio-eyebrow">YOUR FIRST CREATION</span>
-<h2>Make it. Change it. Keep it.</h2><p class="studio-subtitle">One ghost. Eight small steps. A real Game Boy cartridge.</p>
-<ol id="creationPhases" class="studio-phases" aria-label="Guide phases"></ol>
-<div class="studio-ghost-demo" role="img" aria-label="Expected: the ghost moves 16 pixels right"><span class="studio-ghost studio-ghost-before" aria-hidden="true">▟█▙<br>█▀█<br>▀ ▀</span><span class="studio-ghost-arrow" aria-hidden="true">→</span><span class="studio-ghost" aria-hidden="true">▟█▙<br>█▀█<br>▀ ▀</span><span class="studio-ghost-values">START_X <b>80 → 96</b><small>16 pixels right</small></span></div>
-<div class="learning-current"><strong id="creationProgress" role="status" aria-live="polite"></strong><p id="creationInstruction"></p><button id="creationAction" class="primary">Load Ghost Garden</button></div><div class="creation-guide-actions"><button id="creationView">View vintage screen</button></div>
-<p id="creationImportNote" role="status" aria-live="polite" hidden></p>
-<pre id="creationEvidence" aria-label="Exact edited build evidence" hidden></pre>
-<div class="ghost-byte-entry"><button id="ghostByteOpen" aria-expanded="false" aria-controls="ghostByteLens" aria-describedby="ghostByteHint" disabled>Follow this byte</button><p id="ghostByteHint"></p></div>
-<section id="ghostByteLens" class="ghost-byte-lens" aria-label="Follow START_X from source to pixels" hidden>
-<div class="creation-guide-heading"><strong>Follow this byte</strong><button id="ghostByteClose">Close byte lens</button></div>
-<p id="ghostByteStatus" role="status" aria-live="polite"></p><button id="ghostByteCancel" hidden>Cancel replay</button><div id="ghostByteOutput"></div>
-</section>
-<details><summary>All steps &amp; session controls</summary><ol id="creationChecklist"></ol><p>Optional, local and account-free. Checks last for this page session. Closing keeps progress and never stops your machine.</p><button id="creationReset">Reset lesson checks only</button></details>
-</details>
 </div>
 </section>
 <section id="kiroPanel" aria-labelledby="kiroPaneTitle" hidden data-ide-pane>

@@ -97,11 +97,20 @@ test('compact files and support panes close safely without a redundant Code acti
  const e=await editor();e.value('modernWorkbench.setCompact(true)');assert.equal(e.e.workbenchScreen.classList.contains('ide-compact'),true);assert.equal(e.e.ideFilesToggle.attrs['aria-expanded'],'false');
  e.e.ideFilesToggle.click();assert.equal(e.e.workbenchScreen.classList.contains('files-peek'),true);e.e.kiroToggle.click();assert.equal(e.e.workbenchScreen.classList.contains('files-peek'),false);assert.equal(e.e.kiroPanel.hidden,false);
  e.e.ideKiroClose.click();assert.equal(e.e.kiroPanel.hidden,true);assert.equal(e.document.activeElement,e.e.source);
- e.e.creationToggle.click();e.e.creationClose.click();assert.equal(e.e.creationGuide.hidden,true);assert.equal(e.e.source.value,source);assert.equal(e.requests.length,1);
+ e.e.learningToggle.click();await until(()=>!e.e.learningPanel.hidden);e.e.learningTabStart.click();assert.equal(e.e.creationGuide.hidden,false);
+ // Back to lessons and the Guided tab both leave Start here without closing Learning; Close ends the whole window.
+ e.e.learningStartBack.click();assert.equal(e.e.creationGuide.hidden,true);assert.equal(e.e.learningPanel.hidden,false);
+ e.e.learningTabStart.click();assert.equal(e.e.creationGuide.hidden,false);e.e.learningTabGuided.click();assert.equal(e.e.creationGuide.hidden,true);assert.equal(e.e.learningPanel.hidden,false);
+ e.e.learningTabStart.click();assert.equal(e.e.creationGuide.hidden,false);
+ e.e.learningClose.click();assert.equal(e.e.creationGuide.hidden,true);assert.equal(e.e.learningPanel.hidden,true);assert.equal(e.e.source.value,source);assert.equal(e.requests.length,1);
 });
 test('wide support is docked rather than hiding source, while CSS makes compact panels exclusive without moving outer plane',()=>{
  const css=fs.readFileSync(path.join(__dirname,'../src/modern-workbench.css'),'utf8'),html=fs.readFileSync(path.join(__dirname,'../src/room.html'),'utf8');
- assert.match(css,/>\.ide-workspace\{grid-column:1;grid-row:3/);assert.match(css,/\.modern-workbench\.ide-compact:is\(\.kiro-open,\.creation-guide-open\)>\.ide-workspace\{display:none\}/);
+ assert.match(css,/>\.ide-workspace\{grid-column:1;grid-row:3/);assert.match(css,/\.modern-workbench\.ide-compact:is\((?=[^)]*\.kiro-open)(?=[^)]*\.(?:creation-guide|learning)-open)[^)]*\)>\.ide-workspace\{display:none\}/);
+ // Start here is nested in Learning, not a separate toolbar window.
+ assert.ok(!/id="creation(?:Toggle|Close)"/.test(html));assert.match(html,/id="learningToggle"[^>]*aria-controls="learningPanel"/);assert.match(html,/id="learningTabStart"[^>]*aria-controls="creationGuide"/);
+ assert.match(html,/<section id="learningPanel"[\s\S]*<section id="creationGuide"[^>]*aria-labelledby="learningTabStart"[^>]*hidden>/);
+ for(const id of ['learningStartBack','learningTabGuided','learningClose'])assert.match(html,new RegExp('id="'+id+'"'));
  assert.doesNotMatch(css,/(?:^|[;{])\s*(?:transform\s*:|position\s*:\s*fixed\b)/);assert.match(css,/#source\{display:block!important/);
  for(const name of ['ideExplorer','ideWorkspace','ideOutput','ideLineNumbers','ideCommands'])assert.match(html,new RegExp('id="'+name+'"'));
  assert.ok(!/<(?:iframe|canvas)[^>]*id="source"/.test(html));assert.match(html,/<textarea id="source"/);
@@ -116,7 +125,10 @@ test('imported savedAt never claims browser persistence and failed save never cl
  e.setStorageError(false);e.e.ideSave.click();await flush();assert.equal(e.e.ideSaveState.textContent,'Saved in this browser');
 });
 test('compact first-creation source navigation returns to the actual editor without clearing lesson',async()=>{
- const e=await editor();e.value('modernWorkbench.setCompact(true)');e.e.creationToggle.click();e.e.ideSourceFile.click();assert.equal(e.e.creationGuide.hidden,true);assert.equal(e.document.activeElement,e.e.source);e.e.creationToggle.click();assert.equal(e.e.creationGuide.hidden,false);
+ const e=await editor();e.value('modernWorkbench.setCompact(true)');e.e.learningToggle.click();await until(()=>!e.e.learningPanel.hidden);e.e.learningTabStart.click();assert.equal(e.e.creationGuide.hidden,false);
+ e.e.ideSourceFile.click();assert.equal(e.e.creationGuide.hidden,true);assert.equal(e.e.learningPanel.hidden,true);assert.equal(e.document.activeElement,e.e.source);
+ // Learning remembers its Start here view, so the lesson is still one click away.
+ e.e.learningToggle.click();assert.equal(e.e.creationGuide.hidden,false);
 });
 test('Ctrl/Command+S commits a pending project name and refuses an invalid name before saving',async()=>{
  const e=await editor();e.e.projectName.focus();e.e.projectName.value='New project name';key(e,'s',{target:e.e.projectName});await flush();
@@ -137,7 +149,8 @@ test('palette retains its active option and input focus across async state refre
 test('compact Output navigates to already-open diagnostics behind Kiro/Guide instead of closing it',async()=>{
  const e=await editor();e.value('modernWorkbench.setCompact(true)');e.e.ideOutputToggle.click();e.e.kiroToggle.click();assert.equal(e.e.ideOutput.hidden,false);assert.equal(e.e.kiroPanel.hidden,false);
  e.e.ideOutputToggle.click();assert.equal(e.e.kiroPanel.hidden,true);assert.equal(e.e.ideOutput.hidden,false);assert.equal(e.document.activeElement,e.e.ideOutputClose);
- e.e.creationToggle.click();e.e.ideOutputToggle.click();assert.equal(e.e.creationGuide.hidden,true);assert.equal(e.e.ideOutput.hidden,false);
+ e.e.learningToggle.click();await until(()=>!e.e.learningPanel.hidden);e.e.learningTabStart.click();assert.equal(e.e.creationGuide.hidden,false);
+ e.e.ideOutputToggle.click();assert.equal(e.e.creationGuide.hidden,true);assert.equal(e.e.learningPanel.hidden,true);assert.equal(e.e.ideOutput.hidden,false);
 });
 test('narrowing a wide docked editor moves focus out of panels hidden by compact layout',async()=>{
  const e=await editor();e.e.ideWorkspace.append(e.e.source);e.e.ideExplorer.append(e.e.projectName);e.e.kiroToggle.click();e.e.source.focus();e.value('modernWorkbench.setCompact(true)');assert.equal(e.document.activeElement,e.e.kiroInstruction);

@@ -1,9 +1,10 @@
 import { createGhostByteLens } from './ghost-byte-lens.mjs';
 import { createFirstCreationState, CREATION_STEPS, startXToken } from './first-creation-state.mjs';
 
-// Native, opt-in controls live inside the physical code monitor. No document
-// key handlers, modal, storage, network call, automatic edit or model dependency.
-// The two Start here choices only ask the room to open existing panels.
+// Native, opt-in controls live inside the Learning panel's Start here view. No
+// document key handlers, modal, storage, network call, automatic edit or model
+// dependency. The two Start here choices only ask the room to open existing panels.
+// Learning decides when the view is shown (show/hide); this controller owns its content.
 export function createFirstCreationGuide({ document, getState, actions, onOpen = () => {} }) {
   const $ = id => document.getElementById(id);
   const model = createFirstCreationState();
@@ -14,8 +15,6 @@ export function createFirstCreationGuide({ document, getState, actions, onOpen =
   function render() {
     const state = getState(), progress = model.snapshot(state);
     $('creationGuide').hidden = !opened;
-    $('creationToggle').setAttribute('aria-expanded', String(opened));
-    $('workbenchScreen').classList[opened ? 'add' : 'remove']('creation-guide-open');
     byteLens.refresh();
     if (!opened) return;
     const choiceBusy = entryBusy(state);
@@ -54,35 +53,48 @@ export function createFirstCreationGuide({ document, getState, actions, onOpen =
     }));
     lastChecklistStep = step;
   }
-  // startHere: opened from the rail, so the lesson stays collapsed and focus
-  // goes to the first choice. Programmatic callers (Learning) get the lesson.
-  function setOpen(value, { restoreFocus = false, startHere = false } = {}) {
-    opened = value;
-    if (!opened) byteLens.close();
-    if (opened) { $('startHereLesson').open = !startHere; onOpen(); if (!startHere) model.start(); actions.releaseKeyboard(); }
+  // show/hide: Learning's Start here view. `lesson` true opens and opts into the Game Boy
+  // source lesson, false collapses it, undefined leaves the learner's choice alone.
+  // `focus` moves focus only for explicit programmatic opens, never for a tab click.
+  function show({ lesson, focus = false } = {}) {
+    const wasOpen = opened;
+    opened = true;
+    if (lesson !== undefined) $('startHereLesson').open = !!lesson;
+    if (lesson === true) model.start();
+    if (!wasOpen || lesson !== undefined || focus) { onOpen(); actions.releaseKeyboard(); }
     render();
-    if (opened) {
-      const target = startHere ? $('startHereDraw') : $('creationAction');
+    if (focus) {
+      const target = lesson === true ? $('creationAction') : $('startHereDraw');
       target.focus();
-      // A busy session disables the target; keep focus inside the guide.
-      if (document.activeElement !== target) $('creationClose').focus();
+      // A busy session disables the target; keep focus inside the view.
+      if (document.activeElement !== target) $('learningTabStart').focus();
     }
-    if (!opened && restoreFocus) $('creationToggle').focus();
   }
-  // Stale or hidden clicks do nothing: the first handoff closes this guide.
+  function hide() {
+    if (!opened) return;
+    opened = false;
+    byteLens.close();
+    render();
+  }
+  // Programmatic callers (Learning drawer, command palette, window coordinator).
+  // Opening routes through the room so Learning shows its Start here tab first.
+  function setOpen(value, { startHere = false } = {}) {
+    if (!value) { hide(); return; }
+    if (actions.showStartHere) actions.showStartHere({ lesson: !startHere, focus: true });
+    else show({ lesson: !startHere, focus: true });
+  }
+  // Stale or hidden clicks do nothing: the first handoff closes Learning and this view.
   function choose(name) {
     if (!opened || entryBusy(getState())) return;
     actions[name]?.();
   }
-  // Opening the entry is not opting into the source lesson. Keep any checks
+  // Opening the view is not opting into the source lesson. Keep any checks
   // already earned, but start collecting new lesson evidence only on opt-in.
   $('startHereLesson').addEventListener('toggle', () => {
     if (opened && $('startHereLesson').open) { model.start(); render(); }
   });
-  $('creationToggle').addEventListener('click', () => setOpen(!opened, { startHere: true }));
   $('startHereDraw').addEventListener('click', () => choose('openFoundry'));
   $('startHereRemix').addEventListener('click', () => choose('openRemix'));
-  $('creationClose').addEventListener('click', () => setOpen(false, { restoreFocus: true }));
   $('creationReset').addEventListener('click', () => { model.reset(); byteLens.close(); evidenceVisible = false; render(); });
   $('creationView').addEventListener('click', () => actions.viewMachine());
   $('creationAction').addEventListener('click', async () => {
@@ -113,5 +125,5 @@ export function createFirstCreationGuide({ document, getState, actions, onOpen =
     render();
   });
   render();
-  return { setOpen, refresh: render, observe(type, event) { model.observe(type, event); render(); } };
+  return { setOpen, show, hide, shown: () => opened, refresh: render, observe(type, event) { model.observe(type, event); render(); } };
 }

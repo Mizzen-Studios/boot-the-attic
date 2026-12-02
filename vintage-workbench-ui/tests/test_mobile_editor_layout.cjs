@@ -19,7 +19,9 @@ test('compact source and gutter share a bounded flex viewport, contained above s
   assert.match(clean, /ide-compact\.has-secondary \.ide-editor-groups\{display:flex;flex-direction:column;gap:8px;flex:none\}/);
   assert.match(clean, /ide-compact\.has-secondary \.ide-editor-stack\{height:240px/);
   assert.match(clean, /body\.immersive-room\.ide-full-window #workbenchScreen\{[^}]*height:100dvh!important;[^}]*overflow:auto!important\}/);
-  assert.match(modern, /\.modern-workbench\.ide-compact>:is\(#kiroPanel,\.creation-guide\)\{[^}]*grid-row:3;[^}]*overflow:auto;/);
+  assert.match(modern, /\.modern-workbench\.ide-compact>(?::is\(#kiroPanel,\.creation-guide\)|#kiroPanel)\{[^}]*grid-row:3;[^}]*overflow:auto;/);
+  // Start here is nested in Learning, so it scrolls inside the Learning panel row asserted below.
+  assert.match(read('room.html'), /<section id="learningPanel"[\s\S]*<section id="creationGuide"[^>]*aria-labelledby="learningTabStart"/);
   for (const [file, pane] of [['learning-workbench.css', 'learning-panel'], ['sprite-foundry.css', 'foundry-panel']]) {
     assert.match(read(file), new RegExp(`\\.modern-workbench\\.ide-compact>\\.${pane}\\{[^}]*grid-row:3;[^}]*overflow:auto`));
   }
@@ -55,7 +57,7 @@ test('compact Output and support views remain mutually exclusive across repeated
   const e = await ready(false);
   e.value('modernWorkbench.setCompact(true)');
   const source = e.e.source.value;
-  const supports = [['learningToggle', 'learningPanel'], ['creationToggle', 'creationGuide'], ['kiroToggle', 'kiroPanel'], ['foundryToggle', 'foundryPanel']];
+  const supports = [['learningToggle', 'learningPanel'], ['kiroToggle', 'kiroPanel'], ['foundryToggle', 'foundryPanel']];
   for (const [toggle, panel] of [...supports, ...supports]) {
     if (e.e.ideOutput.hidden) e.e.ideOutputToggle.click();
     e.e[toggle].click();
@@ -70,4 +72,40 @@ test('compact Output and support views remain mutually exclusive across repeated
     assert.equal(e.e.ideOutputToggle.attrs['aria-expanded'], 'true');
     assert.equal(e.e.source.value, source);
   }
+  // Start here is a view inside Learning, so the same exclusivity holds for it without a panel of its own.
+  for (let round = 0; round < 2; round++) {
+    if (e.e.ideOutput.hidden) e.e.ideOutputToggle.click();
+    e.e.learningToggle.click();
+    await flush();
+    e.e.learningTabStart.click();
+    assert.equal(e.e.creationGuide.hidden, false);
+    assert.equal(e.e.ideOutputToggle.attrs['aria-expanded'], 'false', 'Output is covered by Start here');
+    e.e.ideOutputToggle.click();
+    await flush();
+    assert.equal(e.e.creationGuide.hidden, true, 'Output dismisses Start here');
+    assert.equal(e.e.learningPanel.hidden, true);
+    assert.equal(e.e.ideOutput.hidden, false);
+    assert.equal(e.e.source.value, source);
+  }
+});
+
+test('first focus inside the IDE offers Learning once; Close ends the offer and nothing else changes', async () => {
+  const e = await ready(false), source = e.e.source.value, requests = e.requests.length;
+  // Conventional focusin on the code monitor, as a real focus inside the IDE dispatches it.
+  e.e.source.focus();
+  e.e.workbenchScreen.fire('focusin', { target: e.e.source });
+  await flush();
+  assert.equal(e.e.learningPanel.hidden, false, 'Learning is the default support window');
+  assert.equal(e.e.creationGuide.hidden, true, 'Start here is not chosen for the learner');
+  assert.equal(e.document.activeElement, e.e.source, 'the offer never moves focus');
+  assert.equal(e.e.source.value, source);
+  assert.equal(e.requests.length, requests);
+  assert.equal(e.builds.length, 0);
+  // learningClose closes the whole window. Refocusing the editor never reopens it.
+  e.e.learningClose.click();
+  assert.equal(e.e.learningPanel.hidden, true);
+  e.e.workbenchScreen.fire('focusin', { target: e.e.source });
+  await flush();
+  assert.equal(e.e.learningPanel.hidden, true, 'the offer is made once');
+  assert.equal(e.e.source.value, source);
 });

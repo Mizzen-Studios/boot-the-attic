@@ -33,6 +33,12 @@ test('narrowing full-window Search or Run preserves the focused visible sidebar 
  const e=await ready(false);e.e.ideExplorer.append(e.e.ideFindText,e.e.ideEntryFile);e.e.ideFindToggle.click();e.value('modernWorkbench.setCompact(true)');assert.equal(e.e.workbenchScreen.classList.contains('files-peek'),true);assert.equal(e.document.activeElement,e.e.ideFindText);e.value('modernWorkbench.setCompact(false)');e.e.ideRunToggle.click();e.value('modernWorkbench.setCompact(true)');assert.equal(e.e.workbenchScreen.classList.contains('files-peek'),true);assert.equal(e.document.activeElement,e.e.ideEntryFile);
 });
 test('narrowing a focused Search or Run sidebar dismisses previously docked support before compact stacking',async()=>{
- for(const support of ['kiroToggle','creationToggle'])for(const pane of ['ideFindToggle','ideRunToggle']){const e=await ready(false);e.e.ideExplorer.append(e.e.ideFindText,e.e.ideEntryFile);e.value('modernWorkbench.setCompact(false)');e.e[support].click();e.e[pane].click();e.value('modernWorkbench.setCompact(true)');assert.equal(e.e.workbenchScreen.classList.contains('files-peek'),true);assert.equal(e.e.kiroPanel.hidden,true);assert.equal(e.e.creationGuide.hidden,true);assert.equal(e.document.activeElement,pane==='ideFindToggle'?e.e.ideFindText:e.e.ideEntryFile);}
+ // Start here is nested in Learning: its docked support is Learning's Start here tab, opened with learningToggle then learningTabStart.
+ const openers={
+  kiroToggle:async e=>{e.e.kiroToggle.click();assert.equal(e.e.kiroPanel.hidden,false);},
+  learningGuided:async e=>{e.e.learningToggle.click();await flush();assert.equal(e.e.learningPanel.hidden,false);assert.equal(e.e.creationGuide.hidden,true);},
+  learningStart:async e=>{e.e.learningToggle.click();await flush();e.e.learningTabStart.click();assert.equal(e.e.learningPanel.hidden,false);assert.equal(e.e.creationGuide.hidden,false);},
+ };
+ for(const support of Object.keys(openers))for(const pane of ['ideFindToggle','ideRunToggle']){const e=await ready(false);e.e.ideExplorer.append(e.e.ideFindText,e.e.ideEntryFile);e.value('modernWorkbench.setCompact(false)');await openers[support](e);e.e[pane].click();e.value('modernWorkbench.setCompact(true)');assert.equal(e.e.workbenchScreen.classList.contains('files-peek'),true);assert.equal(e.e.kiroPanel.hidden,true);assert.equal(e.e.learningPanel.hidden,true);assert.equal(e.e.creationGuide.hidden,true);assert.equal(e.document.activeElement,pane==='ideFindToggle'?e.e.ideFindText:e.e.ideEntryFile);}
  assert.match(read('clean-workbench.css'),/ide-compact\.has-secondary \.ide-editor-stack\{height:240px;flex:1;min-width:0\}/);
 });

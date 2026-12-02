@@ -3,7 +3,7 @@ import {installFloatingWindows} from './ide-floating-windows.mjs';
 /** Shared maximize/restore for existing docked panes. Never reparents content. */
 export const WINDOW_PANES=[
  ['foundryPanel','Create'],['gameLibraryPanel','Library'],['learningPanel','Learning'],
- ['creationGuide','Guide'],['remixGuide','Remix'],['kiroPanel','Kiro'],['ideOutput','Output'],
+ ['remixGuide','Remix'],['kiroPanel','Kiro'],['ideOutput','Output'],
 ];
 /** @param {{doc:Document,root:HTMLElement,onReset:(id:string)=>void}} options */
 export function installDockedWindows({doc,root,onReset}) {

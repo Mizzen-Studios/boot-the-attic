@@ -81,7 +81,7 @@ test('Challenge mode on a lesson for another computer shows an empty state and r
  assert.equal(e.builds.length,0);
 });
 test('first-creation expected-result figure is labelled and three phases reflect the eight-step guide without invented verification',async()=>{
- const e=await ready();e.e.creationToggle.click();assert.equal(e.e.creationPhases.children.length,3);assert.equal(e.e.creationPhases.children[0].attrs['aria-current'],'step');assert.match(e.e.creationProgress.textContent,/Step 2 of 8/);
+ const e=await ready();await openLearning(e);e.e.learningTabStart.click();await flush();assert.equal(e.e.creationPhases.children.length,3);assert.equal(e.e.creationPhases.children[0].attrs['aria-current'],'step');assert.match(e.e.creationProgress.textContent,/Step 2 of 8/);
  const html=src('room.html'),start=html.indexOf('<div class="studio-ghost-demo"'),end=html.indexOf('</div>',start);assert.ok(start>=0&&end>start);const figure=html.slice(start,end+6);
  assert.match(figure,/role="img" aria-label="Expected: the ghost moves 16 pixels right"/);assert.match(figure,/<small>16 pixels right<\/small>/);
  assert.doesNotMatch(figure,/Illustration|not live emulator output/i);

@@ -119,7 +119,7 @@ export function paletteViewportLimit(metrics) {
   return paletteViewportFit(metrics)?.maxHeight ?? null;
 }
 
-export function createModernWorkbench({ onScmOpen=()=>{},document: doc = document, snapshot, editSource, openWorkspaceFile=()=>false, chooseMachine, showSource, report, refreshWorkspaceSearch=()=>{}}) {
+export function createModernWorkbench({ onScmOpen=()=>{},openStartHere=()=>{},document: doc = document, snapshot, editSource, openWorkspaceFile=()=>false, chooseMachine, showSource, report, refreshWorkspaceSearch=()=>{}}) {
   const $ = id => doc.getElementById(id), root = $('workbenchScreen'), primarySource = $('source'), secondarySource = $('ideSecondarySource');
   let source=primarySource, fileId=snapshot().activeFileId||'main', history=new SourceHistory(source.value);
   const histories=new Map([[fileId,history]]);
@@ -187,7 +187,7 @@ export function createModernWorkbench({ onScmOpen=()=>{},document: doc = documen
   let _libraryCtrl = null;
   function setLibraryController(ctrl) { _libraryCtrl = ctrl; }
   function openSource() { if(!$('ideNoEditors').hidden){$('ideReopenFile').click();return;}showCode(); source.focus(); _libraryCtrl?.setOpen(false,{restoreFocus:false}); }
-  const guideTarget=()=>{const target=$('startHereLesson').open?$('creationAction'):$('startHereDraw');return target.disabled?$('creationClose'):target;};
+  const guideTarget=()=>{const target=$('startHereLesson').open?$('creationAction'):$('startHereDraw');return target.disabled?$('learningTabStart'):target;};
   function setCompact(value) {
     if (compact !== value) {
       const keepSidebar=(root.classList.contains('search-open')||root.classList.contains('run-open')||root.classList.contains('scm-open'))&&$('ideExplorer').contains(doc.activeElement);
@@ -316,7 +316,7 @@ export function createModernWorkbench({ onScmOpen=()=>{},document: doc = documen
     ['Open Sprite Foundry', () => { if ($('foundryPanel').hidden) $('foundryToggle').click(); }],
     ['Open Cartridge Club library', () => { if ($('gameLibraryPanel').hidden) $('libraryOpen').click(); }],
     ['Open Learning challenges', () => { if ($('learningPanel').hidden) $('learningToggle').click(); }],
-    ['Open Start here', () => { if ($('creationGuide').hidden) $('creationToggle').click(); }],
+    ['Open Start here', () => { if ($('creationGuide').hidden) openStartHere(); }],
     ['Kiro: Open Chat', () => { if ($('kiroPanel').hidden) $('kiroToggle').click(); else ($('kiroInstruction').disabled ? $('ideKiroClose') : $('kiroInstruction')).focus(); }],
     ['Undo source edit', () => travel(-1), 'ideUndo'], ['Redo source edit', () => travel(1), 'ideRedo'],
   ];
@@ -547,7 +547,6 @@ export function createModernWorkbench({ onScmOpen=()=>{},document: doc = documen
       else if ($('remixGuide')?.hidden===false) $('remixClose').click();
       else if ($('learningPanel')?.hidden===false) $('learningClose').click();
       else if (!$('kiroPanel').hidden) { $('kiroToggle').click(); openSource(); }
-      else if (!$('creationGuide').hidden) $('creationClose').click();
       else if(root.classList.contains('run-open'))openRun();
       else if (compact && root.classList.contains('files-peek')) openSource();
       else if (!$('ideOutput').hidden) setOutput(false, true);
@@ -578,7 +577,7 @@ export function createModernWorkbench({ onScmOpen=()=>{},document: doc = documen
   });
   // Account and lesson controls remain the original modules. Hide file peek
   // before they open, preserving their independent source-consent workflows.
-  for (const id of ['kiroToggle', 'creationToggle', 'learningToggle', 'foundryToggle', 'remixToggle', 'libraryOpen']) $(id).addEventListener('click', () => { changeClass('files-peek', false); if (compact) { filesVisible = false; $('ideFilesToggle').setAttribute('aria-expanded','false'); } });
+  for (const id of ['kiroToggle', 'learningToggle', 'foundryToggle', 'remixToggle', 'libraryOpen']) $(id).addEventListener('click', () => { changeClass('files-peek', false); if (compact) { filesVisible = false; $('ideFilesToggle').setAttribute('aria-expanded','false'); } });
   if (typeof ResizeObserver === 'function') new ResizeObserver(entries => { const width = entries[0]?.contentRect.width; if (width > 0) setCompact(width < 900); }).observe(root);
   setCompact(root.classList.contains('compact-screen') || !!root.clientWidth && root.clientWidth < 900);
   refresh();

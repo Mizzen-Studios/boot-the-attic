@@ -4,7 +4,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
-const {environment, respond, flush} = require('./test_room_ui.cjs');
+const {environment, respond, flush, until} = require('./test_room_ui.cjs');
 const gb = fs.readFileSync(path.join(__dirname, '../src/examples/ghost-garden.asm'), 'utf8');
 const plain = value => JSON.parse(JSON.stringify(value));
 async function ready() {
@@ -37,7 +37,13 @@ async function payload(e) {
 const closures = {
   'close button': e => e.e.foundryClose.click(),
   Escape: e => e.e.foundryPanel.fire('keydown', {key: 'Escape', stopPropagation() {}}),
-  'support-panel switch': e => e.e.creationToggle.click(),
+  'support-panel switch': async e => {
+    // Start here is a tab inside Learning. Learning loads lazily, so wait for it before choosing the tab.
+    e.e.learningToggle.click();
+    await until(() => e.e.learningPanel.hidden === false);
+    e.e.learningTabStart.click();
+    assert.equal(e.e.creationGuide.hidden, false);
+  },
 };
 for (const [label, close] of Object.entries(closures)) {
   for (const outcome of ['success', 'rejection']) {
@@ -49,7 +55,7 @@ for (const [label, close] of Object.entries(closures)) {
       const read = new Promise((yes, no) => { resolve = yes; reject = no; });
       const input = {files: [{size: data.length, text: () => read}], value: 'pending-world'};
       e.e.worldImport.fire('change', {target: input});
-      close(e);
+      await close(e);
       assert.equal(e.e.foundryPanel.hidden, true);
       e.e.foundryToggle.click();
       assert.equal(e.e.foundryPanel.hidden, false);
