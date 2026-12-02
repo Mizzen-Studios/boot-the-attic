@@ -5,7 +5,7 @@ import {createHash} from 'node:crypto';
 import {createRequire} from 'node:module';
 const {ProtocolIDB}=createRequire(import.meta.url)('./fixtures/document-idb.cjs');
 import {LEARNING_LESSONS,LEARNING_PATHS,lessonById,lessonVariant} from '../src/learning-catalog.mjs';
-import {createLearningState,parseLearningProgress,saveLearningCompletion as saveCompletion,LEARNING_STORAGE_KEY,DOS_POSITION_SAMPLE_ASSET,DOS_COLOUR_SAMPLE_ASSET,DEDICATED_SAMPLE_TARGETS,lessonSampleKey,sampleEventKey} from '../src/learning-state.mjs';
+import {createLearningState,parseLearningProgress,saveLearningCompletion as saveCompletion,LEARNING_STORAGE_KEY,DOS_POSITION_SAMPLE_ASSET,DOS_COLOUR_SAMPLE_ASSET,DOS_BOUNDARY_SAMPLE_ASSET,SPECTRUM_BOUNDARY_SAMPLE_ASSET,DEDICATED_SAMPLE_TARGETS,lessonSampleKey,sampleEventKey} from '../src/learning-state.mjs';
 const authorities=new WeakMap();
 const authority=storage=>{if(!authorities.has(storage))authorities.set(storage,new ProtocolIDB());return authorities.get(storage);};
 const saveLearningCompletion=(storage,progress,now)=>saveCompletion(storage,progress,now,{indexedDB:authority(storage)});
@@ -26,8 +26,8 @@ function journey(id='ghost-position'){
 }
 function completed(){const e=journey();e.model.predict(0);e.run(e.original);e.run(e.edited,2);e.model.inspect(e.current);e.model.reflect({observed:true,answer:1},e.current);return e;}
 
-test('all 44 real sample challenges have one unambiguous edit and meaningful choices',async()=>{
- assert.equal(LEARNING_LESSONS.length,44);assert.equal(new Set(LEARNING_LESSONS.map(x=>x.id)).size,44);
+test('all 47 real sample challenges have one unambiguous edit and meaningful choices',async()=>{
+ assert.equal(LEARNING_LESSONS.length,47);assert.equal(new Set(LEARNING_LESSONS.map(x=>x.id)).size,47);
  for(const item of LEARNING_LESSONS){
   const src=await readFile(sampleUrl(item),'utf8');
   const changed=lessonVariant(item,src);assert.ok(changed&&changed!==src,item.id);assert.ok(item.prediction.choices[item.prediction.answer]);assert.ok(item.choices[item.answer]);assert.ok(lessonById(item.next));
@@ -143,18 +143,19 @@ test('ghost-position accepts a reformatted START_X directive; wrong, duplicate a
  assert.equal(files.model.snapshot(state(formatted,filesBuild)).step,3);
 });
 
-test('seven progressive courses link through every challenge; DOS has eight and the rest six',()=>{
+test('seven progressive courses link through every challenge; DOS has nine, Atari 2600 and Spectrum seven, the rest six',()=>{
  assert.equal(LEARNING_PATHS.length,7);
+ const lengths={dos:9,atari2600:7,spectrum:7};
  const visited=[];
  for(const path of LEARNING_PATHS){
-  assert.equal(path.lessons.length,path.machineId==='dos'?8:6);
+  assert.equal(path.lessons.length,lengths[path.machineId]??6);
   path.lessons.forEach((id,index)=>{const item=lessonById(id);assert.equal(item.machineId,path.machineId);assert.equal(item.courseStep,index+1);assert.equal(item.courseLength,path.lessons.length);if(index<path.lessons.length-1)assert.equal(item.next,path.lessons[index+1]);visited.push(id);});
   assert.ok(new Set(path.lessons.map(id=>lessonById(id).level)).size>=2);
  }
- assert.equal(new Set(visited).size,44);
+ assert.equal(new Set(visited).size,47);
  let id=LEARNING_LESSONS[0].id;const linked=new Set();
  while(!linked.has(id)){linked.add(id);id=lessonById(id).next;}
- assert.equal(linked.size,44);assert.equal(id,LEARNING_LESSONS[0].id);
+ assert.equal(linked.size,47);assert.equal(id,LEARNING_LESSONS[0].id);
 });
 
 test('every challenge preserves separate original, edited, inspected and learner-reported gates',async()=>{
@@ -172,12 +173,12 @@ test('every challenge preserves separate original, edited, inspected and learner
  }
 });
 
-test('all 44 explicit completions round-trip and the prior eight records remain readable',async()=>{
+test('all 47 explicit completions round-trip and the prior eight records remain readable',async()=>{
  let raw=null;const storage={getItem:()=>raw,setItem:(key,value)=>{raw=value;}};
  for(const item of LEARNING_LESSONS){
   await saveLearningCompletion(storage,{complete:true,lesson:item,edited:{sourceSha256:sha(item.id+'source'),binarySha256:sha(item.id+'native')}},new Date('2026-11-07T12:00:00.000Z'));
  }
- const encoded=JSON.stringify(authority(storage).document(LEARNING_STORAGE_KEY).value),saved=parseLearningProgress(encoded);assert.equal(saved.records.length,44);assert.ok(encoded.length<20000);assert.equal(raw,null);
+ const encoded=JSON.stringify(authority(storage).document(LEARNING_STORAGE_KEY).value),saved=parseLearningProgress(encoded);assert.equal(saved.records.length,47);assert.ok(encoded.length<20000);assert.equal(raw,null);
  assert.equal(parseLearningProgress(JSON.stringify({...saved,records:saved.records.slice(0,8)})).records.length,8);
  assert.throws(()=>parseLearningProgress(JSON.stringify({...saved,records:[...saved.records,saved.records[0]]})),/format/);
 });
@@ -249,7 +250,7 @@ test('source evidence is keyed by machine and lesson, and survives lesson switch
  assert.equal(sampleEventKey(dosEvent()),'dos:dos-position');
  assert.equal(sampleEventKey({machineId:'dos',source:keyproof}),'dos');
  assert.equal(sampleEventKey({machineId:'gameboy',source:sample}),'gameboy');
- assert.deepEqual(LEARNING_LESSONS.filter(item=>item.dedicatedSample===true).map(item=>item.id),['dos-position','dos-colour']);
+ assert.deepEqual(LEARNING_LESSONS.filter(item=>item.dedicatedSample===true).map(item=>item.id),['dos-position','dos-colour','dos-boundary','spectrum-boundary']);
  const e=dosJourney();e.model.predict(0);runDos(e.model,e.original,1);runDos(e.model,e.edited,2);assert.equal(e.model.snapshot(e.current).step,5);
  // Another lesson's evidence is cleared on a switch. The session sample is kept, so returning starts clean at step 1.
  e.model.select('dos-banner');e.model.select('dos-position');
@@ -445,7 +446,7 @@ test('the fixed colour asset path resolves to the bundled file and matches the f
  assert.ok(room.includes(`ROOM_DOS_COLOUR_SAMPLE='${DOS_COLOUR_SAMPLE_ASSET}'`),'room.js fetches the same fixed path the model trusts');
  assert.equal(new URL(DOS_COLOUR_SAMPLE_ASSET,roomUrl).href,new URL('../src/examples/dos-colour.asm',import.meta.url).href);
  // room.js carries the same lesson, machine, file name and asset for every dedicated lesson, and no other entry.
- const entries=[...room.matchAll(/\[ROOM_(DOS_[A-Z]+)_LESSON\]:Object\.freeze\(\{machineId:'([a-z0-9]+)',sample:'([^']+)',asset:ROOM_\1_SAMPLE\}\)/g)];
+ const entries=[...room.matchAll(/\[ROOM_((?:DOS|SPECTRUM)_[A-Z]+)_LESSON\]:Object\.freeze\(\{machineId:'([a-z0-9]+)',sample:'([^']+)',asset:ROOM_\1_SAMPLE\}\)/g)];
  const constant=name=>room.match(new RegExp(`ROOM_${name}_LESSON='([^']+)'`))?.[1];
  const assetOf=name=>room.match(new RegExp(`ROOM_${name}_SAMPLE='([^']+)'`))?.[1];
  const fromRoom=Object.fromEntries(entries.map(([,name,machineId,file])=>[constant(name),{machineId,sample:file,asset:assetOf(name)}]));
@@ -456,4 +457,172 @@ test('the fixed colour asset path resolves to the bundled file and matches the f
  assert.ok(room.includes('localAsset(lessonSamplePath(lesson))'),'a lesson file is fetched only through the fixed table');
  assert.ok(!room.includes('localAsset(lesson.sample')&&!room.includes('localAsset(`'+'./examples/${'),'no fetch path is built from a lesson field');
  assert.equal(dosColourSource.split(colourLesson.from).length,2);assert.ok(!dosColourSource.includes(colourLesson.to));
+});
+
+// ---- Dedicated samples: dos-boundary and spectrum-boundary (their own bundled examples), and atari2600-boundary (the shared signal-garden.asm) ----
+const dosBoundarySource=await readFile(new URL('../src/examples/dos-boundary.asm',import.meta.url),'utf8');
+const spectrumBoundarySource=await readFile(new URL('../src/examples/spectrum-boundary.asm',import.meta.url),'utf8');
+const spectrumLightsSource=await readFile(new URL('../src/examples/spectrum-lights.asm',import.meta.url),'utf8');
+const signalGardenSource=await readFile(new URL('../src/examples/signal-garden.asm',import.meta.url),'utf8');
+const BOUNDARY_CASES=[
+ {id:'dos-boundary',machineId:'dos',source:dosBoundarySource,asset:DOS_BOUNDARY_SAMPLE_ASSET,from:'WALL_X equ 48',to:'WALL_X equ 36',other:'WALL_X equ 37',defaultLesson:'dos-banner',defaultSource:keyproof},
+ {id:'spectrum-boundary',machineId:'spectrum',source:spectrumBoundarySource,asset:SPECTRUM_BOUNDARY_SAMPLE_ASSET,from:'WALL_X EQU 24',to:'WALL_X EQU 18',other:'WALL_X EQU 19',defaultLesson:'spectrum-attributes',defaultSource:spectrumLightsSource},
+];
+const boundaryEvent=(item,extra={})=>({machineId:item.machineId,lessonId:item.id,asset:item.asset,source:item.source,...extra});
+const machineState=(machineId,source,b,extra={})=>({source,build:b,machineId,buildCurrent:true,...extra});
+const runOn=(model,machineId,b,epoch)=>{model.observe('started',{machineId,build:b,epoch});model.observe('frame',{machineId,build:b,epoch});};
+
+test('dos-boundary and spectrum-boundary each edit exactly one WALL_X line in their own bundled sample',()=>{
+ for(const item of BOUNDARY_CASES){
+  const lesson=lessonById(item.id),variant=lessonVariant(lesson,item.source);
+  assert.equal(lesson.machineId,item.machineId,item.id);assert.equal(lesson.sample,item.id+'.asm',item.id);assert.equal(lesson.dedicatedSample,true,item.id);
+  assert.equal(lesson.from,item.from,item.id);assert.equal(lesson.to,item.to,item.id);assert.equal(lesson.level,'Practice',item.id);
+  assert.equal(item.source.split(item.from).length,2,`${item.id}: the starting line appears exactly once`);assert.ok(!item.source.includes(item.to),item.id);
+  assert.ok(variant&&variant.includes(item.to)&&!variant.includes(item.from),item.id);
+  assert.ok(/WALL_X\s*\+\s*1/.test(item.source),`${item.id}: the wall sits at WALL_X+1`);
+  const before=item.source.split('\n'),after=variant.split('\n');assert.equal(after.length,before.length,item.id);
+  const changed=before.map((line,index)=>index).filter(index=>before[index]!==after[index]);
+  assert.equal(changed.length,1,`${item.id}: only one line differs`);assert.ok(before[changed[0]].includes(item.from));assert.equal(after[changed[0]],before[changed[0]].replace(item.from,item.to));
+  // The other bundled examples never hold this lesson's line, and this sample never holds theirs.
+  assert.equal(lessonVariant(lesson,item.defaultSource),null,item.id);
+  for(const other of BOUNDARY_CASES.filter(candidate=>candidate!==item))assert.equal(lessonVariant(lesson,other.source),null,item.id+' on '+other.id);
+ }
+});
+
+test('dos-boundary and spectrum-boundary complete only from their own sample and the exact one-line edit',()=>{
+ for(const item of BOUNDARY_CASES){
+  const lesson=lessonById(item.id),variant=lessonVariant(lesson,item.source),model=createLearningState();
+  model.observe('sample',boundaryEvent(item));model.select(item.id);
+  const original=build(item.source,21),edited=build(variant,22),current=machineState(item.machineId,variant,edited);
+  assert.equal(model.snapshot(machineState(item.machineId,item.source,original)).step,1,item.id);
+  model.predict(lesson.prediction.answer);assert.equal(model.snapshot(machineState(item.machineId,item.source,original)).step,2,item.id);
+  runOn(model,item.machineId,original,1);assert.equal(model.snapshot(machineState(item.machineId,item.source,original)).step,3,item.id);
+  assert.equal(model.snapshot(machineState(item.machineId,variant,original)).step,4,`${item.id}: edited source needs its own build`);
+  runOn(model,item.machineId,edited,2);assert.equal(model.snapshot(current).step,5,item.id);
+  model.inspect(current);model.reflect({observed:true,answer:lesson.answer},current);
+  const done=model.snapshot(current);assert.equal(done.complete,true,item.id);assert.equal(done.step,6,item.id);
+  // A different WALL_X value is not the lesson's edit.
+  const other=item.source.replace(item.from,item.other),otherBuild=build(other,23);
+  runOn(model,item.machineId,otherBuild,3);const wrong=model.snapshot(machineState(item.machineId,other,otherBuild));
+  assert.equal(wrong.step,3,item.id);assert.notEqual(wrong.complete,true,item.id);
+ }
+});
+
+test('boundary samples are isolated from every default and other dedicated sample in any arrival order',()=>{
+ const events={
+  keyproof:{machineId:'dos',source:keyproof},move:dosEvent(),colour:colourEvent(),dosBoundary:boundaryEvent(BOUNDARY_CASES[0]),
+  lights:{machineId:'spectrum',source:spectrumLightsSource},spectrumBoundary:boundaryEvent(BOUNDARY_CASES[1]),
+ };
+ const names=Object.keys(events),orders=[names,[...names].reverse(),[...names.slice(3),...names.slice(0,3)]];
+ const expectations=[['dos-banner','dos',keyproof],['dos-position','dos',dosMove],['dos-colour','dos',dosColourSource],['dos-boundary','dos',dosBoundarySource],['spectrum-attributes','spectrum',spectrumLightsSource],['spectrum-boundary','spectrum',spectrumBoundarySource]];
+ for(const order of orders){
+  const model=createLearningState();for(const name of order)model.observe('sample',events[name]);
+  for(const [id,machineId,own] of expectations){
+   model.select(id);const snap=model.snapshot(machineState(machineId,own,null));
+   assert.equal(snap.step,1,`${id}: ${order.join()}`);assert.equal(snap.sourceMatches,true,id);assert.equal(snap.expected,lessonVariant(lessonById(id),own),id);
+   for(const [otherId,otherMachine,otherSource] of expectations)if(otherId!==id&&otherMachine===machineId)assert.equal(model.snapshot(machineState(machineId,otherSource,null)).sourceMatches,false,`${otherId} source is not the ${id} sample`);
+  }
+ }
+ for(const item of BOUNDARY_CASES){
+  // Only the dedicated sample is known: the machine's default lessons have no starting point.
+  const only=createLearningState();only.observe('sample',boundaryEvent(item));only.select(item.id);
+  assert.equal(only.snapshot(machineState(item.machineId,item.source,null)).step,1,item.id);
+  for(const other of LEARNING_LESSONS.filter(candidate=>candidate.machineId===item.machineId&&candidate.dedicatedSample!==true)){
+   only.select(other.id);const snap=only.snapshot(machineState(item.machineId,item.source,null));assert.equal(snap.step,0,other.id);assert.equal(snap.expected,null,other.id);
+  }
+  // Only the default sample is known: the dedicated lesson has no starting point.
+  const plain=createLearningState();plain.observe('sample',{machineId:item.machineId,source:item.defaultSource});plain.select(item.id);
+  const none=plain.snapshot(machineState(item.machineId,item.source,null));assert.equal(none.step,0,item.id);assert.equal(none.expected,null,item.id);
+  // An untagged event carrying the dedicated source is a default event and never reaches the dedicated lesson.
+  const untagged=createLearningState();untagged.observe('sample',{machineId:item.machineId,source:item.source});untagged.select(item.id);
+  assert.equal(untagged.snapshot(machineState(item.machineId,item.source,null)).step,0,item.id);
+  // Keys: one key per machine and lesson, and the shared default key for the default lessons.
+  assert.equal(lessonSampleKey(lessonById(item.id)),`${item.machineId}:${item.id}`);assert.equal(sampleEventKey(boundaryEvent(item)),`${item.machineId}:${item.id}`);
+  assert.equal(lessonSampleKey(lessonById(item.defaultLesson)),item.machineId);
+ }
+});
+
+test('boundary strict binding refuses every cross-lesson or forged sample event and keeps a trusted sample',()=>{
+ for(const item of BOUNDARY_CASES){
+  const lesson=lessonById(item.id),other=BOUNDARY_CASES.find(candidate=>candidate!==item);
+  const bad={
+   assetOtherBoundary:boundaryEvent(item,{asset:other.asset}),assetPosition:boundaryEvent(item,{asset:DOS_POSITION_SAMPLE_ASSET}),assetColour:boundaryEvent(item,{asset:DOS_COLOUR_SAMPLE_ASSET}),
+   assetDefault:boundaryEvent(item,{asset:item.machineId==='dos'?'./programs/dos/KEYPROOF.asm':'./examples/spectrum-lights.asm'}),
+   assetAbsolute:boundaryEvent(item,{asset:item.asset.slice(1)}),assetTraversal:boundaryEvent(item,{asset:`./examples/../examples/${item.id}.asm`}),
+   assetUpper:boundaryEvent(item,{asset:item.asset.toUpperCase()}),assetMissing:boundaryEvent(item,{asset:undefined}),
+   lessonMissing:boundaryEvent(item,{lessonId:undefined}),lessonOtherBoundary:boundaryEvent(item,{lessonId:other.id}),lessonPosition:boundaryEvent(item,{lessonId:'dos-position'}),
+   lessonUnknown:boundaryEvent(item,{lessonId:'unknown-boundary'}),lessonProto:boundaryEvent(item,{lessonId:'__proto__'}),lessonConstructor:boundaryEvent(item,{lessonId:'constructor'}),lessonNumber:boundaryEvent(item,{lessonId:7}),
+   machineWrong:boundaryEvent(item,{machineId:'nes'}),machineOtherBoundary:boundaryEvent(item,{machineId:other.machineId}),machineMissing:boundaryEvent(item,{machineId:undefined}),
+   otherBoundarySource:boundaryEvent(item,{source:other.source}),otherBoundaryTagged:boundaryEvent(other,{lessonId:item.id}),defaultSource:boundaryEvent(item,{source:item.defaultSource}),
+   alreadyEdited:boundaryEvent(item,{source:lessonVariant(lesson,item.source)}),unrelated:boundaryEvent(item,{source:'unrelated source'}),duplicated:boundaryEvent(item,{source:item.source+item.source}),
+   sourceMissing:boundaryEvent(item,{source:undefined}),sourceNumber:boundaryEvent(item,{source:42}),
+   untaggedDedicatedKey:{machineId:`${item.machineId}:${item.id}`,source:item.source},
+  };
+  for(const [name,event] of Object.entries(bad)){
+   const model=createLearningState();
+   model.observe('sample',{machineId:item.machineId,source:item.defaultSource});model.observe('sample',event);
+   model.select(item.id);model.predict(0);
+   const entry=build(item.source,31);runOn(model,item.machineId,entry,1);
+   const refused=model.snapshot(machineState(item.machineId,item.source,entry));
+   assert.equal(refused.step,0,`${item.id} ${name}`);assert.equal(refused.expected,null,`${item.id} ${name}`);assert.equal(refused.original,null,`${item.id} ${name}`);assert.equal(refused.sourceMatches,false,`${item.id} ${name}`);
+   // The machine's default example is untouched by a refused dedicated event.
+   model.select(item.defaultLesson);assert.equal(model.snapshot(machineState(item.machineId,item.defaultSource,null)).step,1,`${item.id} ${name}`);
+  }
+  // Forged events never replace a trusted sample, and a replacement already holding the edit is refused.
+  const trusted=createLearningState();trusted.observe('sample',boundaryEvent(item));
+  for(const event of Object.values(bad))trusted.observe('sample',event);
+  trusted.select(item.id);const snap=trusted.snapshot(machineState(item.machineId,item.source,null));
+  assert.equal(snap.step,1,item.id);assert.equal(snap.expected,lessonVariant(lesson,item.source),item.id);
+ }
+ // atari2600-boundary is not dedicated: no tag can give it a starting point of its own.
+ for(const event of [
+  {machineId:'atari2600',lessonId:'atari2600-boundary',asset:'./examples/signal-garden.asm',source:signalGardenSource},
+  {machineId:'atari2600',lessonId:'atari2600-boundary',source:signalGardenSource},
+  {machineId:'atari2600',asset:'./examples/signal-garden.asm',source:signalGardenSource},
+  {machineId:'atari2600',lessonId:'atari2600-position',asset:'./examples/signal-garden.asm',source:signalGardenSource},
+ ]){
+  const model=createLearningState();model.observe('sample',event);model.select('atari2600-boundary');
+  const snap=model.snapshot(machineState('atari2600',signalGardenSource,null));assert.equal(snap.step,0,JSON.stringify(event).slice(0,80));assert.equal(snap.expected,null);
+ }
+});
+
+test('atari2600-boundary shares the default signal-garden.asm baseline with one unique edit and keeps its own progress',()=>{
+ const lesson=lessonById('atari2600-boundary'),variant=lessonVariant(lesson,signalGardenSource);
+ assert.equal(lesson.machineId,'atari2600');assert.equal(lesson.sample,'signal-garden.asm');assert.notEqual(lesson.dedicatedSample,true);
+ assert.equal(lesson.from,'cmp #142');assert.equal(lesson.to,'cmp #110');assert.equal(lesson.level,'Practice');
+ assert.equal(signalGardenSource.split('cmp #142').length,2);assert.ok(!signalGardenSource.includes('cmp #110'));
+ assert.ok(/Inputs:[\s\S]*?cmp #142\s*\n\s*bcs Left\s*\n\s*inc xpos/.test(signalGardenSource),'the edited compare is the Right check in Inputs');
+ assert.ok(variant&&variant.includes('cmp #110')&&!variant.includes('cmp #142'));
+ const before=signalGardenSource.split('\n'),after=variant.split('\n'),changed=before.map((line,index)=>index).filter(index=>before[index]!==after[index]);
+ assert.equal(after.length,before.length);assert.deepEqual(changed.map(index=>[before[index].trim(),after[index].trim()]),[['cmp #142','cmp #110']]);
+ assert.equal(lessonSampleKey(lesson),'atari2600');assert.equal(Object.hasOwn(DEDICATED_SAMPLE_TARGETS,'atari2600-boundary'),false);
+ // The same baseline serves every Atari 2600 lesson, and each lesson has its own distinct edit.
+ const edits=new Set();
+ for(const item of LEARNING_LESSONS.filter(candidate=>candidate.machineId==='atari2600')){
+  assert.equal(item.sample,'signal-garden.asm',item.id);assert.ok(lessonVariant(item,signalGardenSource),item.id);edits.add(item.from+'=>'+item.to);
+ }
+ assert.equal(edits.size,7);
+ const model=createLearningState();model.observe('sample',{machineId:'atari2600',source:signalGardenSource});model.select('atari2600-boundary');
+ const original=build(signalGardenSource,41),edited=build(variant,42),current=machineState('atari2600',variant,edited);
+ assert.equal(model.snapshot(machineState('atari2600',signalGardenSource,original)).step,1);
+ model.predict(lesson.prediction.answer);runOn(model,'atari2600',original,1);runOn(model,'atari2600',edited,2);assert.equal(model.snapshot(current).step,5);
+ model.inspect(current);model.reflect({observed:true,answer:lesson.answer},current);assert.equal(model.snapshot(current).complete,true);
+ // Another Atari 2600 lesson's edit is not this lesson's edit, and its progress never carries over.
+ const position=lessonById('atari2600-position'),positionSource=lessonVariant(position,signalGardenSource),positionBuild=build(positionSource,43);
+ runOn(model,'atari2600',positionBuild,3);const wrong=model.snapshot(machineState('atari2600',positionSource,positionBuild));assert.equal(wrong.step,3);assert.notEqual(wrong.complete,true);
+ model.select('atari2600-position');assert.equal(model.snapshot(current).complete,false);assert.equal(model.snapshot(machineState('atari2600',signalGardenSource,null)).step,1);
+ model.select('atari2600-boundary');const back=model.snapshot(machineState('atari2600',signalGardenSource,null));assert.equal(back.original,null);assert.equal(back.edited,null);assert.equal(back.complete,false);assert.equal(back.step,1);
+});
+
+test('the boundary asset paths resolve to the bundled files and match the fixed table in room.js, with no fetch for atari2600-boundary',async()=>{
+ const roomUrl=new URL('../src/room.js',import.meta.url),room=await readFile(roomUrl,'utf8');
+ for(const [name,item] of [['DOS_BOUNDARY',BOUNDARY_CASES[0]],['SPECTRUM_BOUNDARY',BOUNDARY_CASES[1]]]){
+  assert.ok(room.includes(`ROOM_${name}_LESSON='${item.id}'`),name);assert.ok(room.includes(`ROOM_${name}_SAMPLE='${item.asset}'`),`room.js fetches the same fixed path the model trusts: ${name}`);
+  assert.equal(new URL(item.asset,roomUrl).href,new URL(`../src/examples/${item.id}.asm`,import.meta.url).href,name);
+  assert.equal(DEDICATED_SAMPLE_TARGETS[item.id].asset,item.asset,name);assert.equal(DEDICATED_SAMPLE_TARGETS[item.id].machineId,item.machineId,name);assert.equal(DEDICATED_SAMPLE_TARGETS[item.id].sample,item.id+'.asm',name);
+ }
+ assert.deepEqual(Object.keys(DEDICATED_SAMPLE_TARGETS),['dos-position','dos-colour','dos-boundary','spectrum-boundary']);
+ assert.equal(new Set(Object.values(DEDICATED_SAMPLE_TARGETS).map(target=>target.asset)).size,4);
+ assert.ok(!room.includes('atari2600-boundary'),'atari2600-boundary has no sample table entry: it reuses the default signal-garden.asm');
+ for(const item of BOUNDARY_CASES){assert.equal(item.source.split(item.from).length,2,item.id);assert.ok(!item.source.includes(item.to),item.id);}
 });

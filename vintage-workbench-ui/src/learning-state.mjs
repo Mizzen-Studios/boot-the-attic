@@ -1,5 +1,5 @@
 import {createDocumentStorage} from './document-storage.mjs';
-import { LEARNING_LESSONS, lessonById, lessonVariant, dedicatedSampleTarget, DEDICATED_SAMPLE_TARGETS, DOS_POSITION_SAMPLE_ASSET, DOS_COLOUR_SAMPLE_ASSET } from './learning-catalog.mjs';
+import { LEARNING_LESSONS, lessonById, lessonVariant, dedicatedSampleTarget, DEDICATED_SAMPLE_TARGETS, DOS_POSITION_SAMPLE_ASSET, DOS_COLOUR_SAMPLE_ASSET, DOS_BOUNDARY_SAMPLE_ASSET, SPECTRUM_BOUNDARY_SAMPLE_ASSET } from './learning-catalog.mjs';
 
 // Text includes often add a trailing newline. Ignore blank lines and trailing
 // horizontal whitespace only; every instruction, value and comment stays exact.
@@ -11,7 +11,7 @@ const sameSource=(a,b)=>typeof a==='string'&&typeof b==='string'&&lessonSourceId
 // (and the reverse). Only the fixed targets in DEDICATED_SAMPLE_TARGETS (learning-catalog.mjs) are trusted: the event must
 // name the exact lesson, machine and bundled asset path. Room.js fetches those same literal paths (a test keeps them in
 // step). Any other tag combination is refused.
-export {DEDICATED_SAMPLE_TARGETS,DOS_POSITION_SAMPLE_ASSET,DOS_COLOUR_SAMPLE_ASSET};
+export {DEDICATED_SAMPLE_TARGETS,DOS_POSITION_SAMPLE_ASSET,DOS_COLOUR_SAMPLE_ASSET,DOS_BOUNDARY_SAMPLE_ASSET,SPECTRUM_BOUNDARY_SAMPLE_ASSET};
 export const lessonSampleKey=lesson=>lesson?.dedicatedSample===true?`${lesson.machineId}:${lesson.id}`:lesson?.machineId;
 // The key a sample event is stored under (the host keeps its own copy to replay). Validity is still decided by the model.
 export const sampleEventKey=event=>event?.lessonId!==undefined?`${event.machineId}:${event.lessonId}`:event?.machineId;

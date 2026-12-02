@@ -76,7 +76,20 @@ const originals=new Map();
 async function originalFor(key,text){if(!originals.has(key))originals.set(key,await compileAndSettle(text));return originals.get(key);}
 async function compileAndSettle(text){try{return await compiler.compile(text);}finally{await settleWorkers();}}
 async function until(predicate,label){for(let n=0;n<750&&!predicate();n++)await wait(20);assert.ok(predicate(),label);}
-for(const lesson of LEARNING_LESSONS.filter(item=>item.machineId==='dos'))test(lesson.id+': compiles and produces the documented guest behaviour',{timeout:180000},async()=>{
+// dos-boundary uses its own dedicated sample and a separate real regression (compile, guest keyboard and video). This legacy
+// file never compiles or runs it, and never feeds it KEYPROOF.asm: with KEYPROOF the lesson has no starting line at all.
+const HANDLED_BY_OWN_REGRESSION=new Set(['dos-boundary']);
+test('dos-boundary is left to its own real regression and never attempted with KEYPROOF.asm',()=>{
+ const boundary=LEARNING_LESSONS.find(item=>item.id==='dos-boundary');
+ assert.ok(boundary&&boundary.machineId==='dos'&&boundary.dedicatedSample===true&&boundary.sample==='dos-boundary.asm');
+ for(const text of [source,moveSource,colourSource])assert.equal(lessonVariant(boundary,text),null,'no legacy sample holds the dos-boundary starting line');
+ const legacy=LEARNING_LESSONS.filter(item=>item.machineId==='dos'&&!HANDLED_BY_OWN_REGRESSION.has(item.id));
+ assert.equal(legacy.length,LEARNING_LESSONS.filter(item=>item.machineId==='dos').length-1);
+ assert.ok(!legacy.some(item=>item.id==='dos-boundary'));
+ // Every lesson this file still compiles is one of the three it has always handled (KEYPROOF.asm, dos-move.asm, dos-colour.asm).
+ for(const item of legacy)assert.ok(lessonVariant(item,item.id==='dos-position'?moveSource:item.id==='dos-colour'?colourSource:source),item.id+' has its legacy sample');
+});
+for(const lesson of LEARNING_LESSONS.filter(item=>item.machineId==='dos'&&!HANDLED_BY_OWN_REGRESSION.has(item.id)))test(lesson.id+': compiles and produces the documented guest behaviour',{timeout:180000},async()=>{
  trace(`${lesson.id}: compiling`);
  const position=lesson.id==='dos-position',colour=lesson.id==='dos-colour',baseSource=position?moveSource:colour?colourSource:source;
  const original=await originalFor(position?'move':colour?'colour':'keyproof',baseSource);

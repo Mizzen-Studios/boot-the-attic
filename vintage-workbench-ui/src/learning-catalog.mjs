@@ -1310,6 +1310,114 @@ const extendedLessons = [
     "explanation": "The attribute is background × 16 + foreground. The low four bits colour the glyph. In the high four bits, bits 4 to 6 colour the cell behind it and bit 7 is blink under default VGA attributes. Blue is background index 1, so the attribute is 0x1E (blink off), and changing 14 to 12 gives 0x1C. Only the glyph colour changes.",
     "hint": "Find FG_COLOUR near the top and change only 14 to 12. Keep it from 0 to 15. MARK_FG is the fixed marker colour and stays 14.",
     "stretch": "Try 10 or 15 and predict the colour first. Then set FG_COLOUR equal to BG_COLOUR in free work and explain why the @ disappears."
+  },
+  {
+    // Uses its own bundled sample (src/examples/dos-boundary.asm), not KEYPROOF.asm, dos-move.asm or dos-colour.asm.
+    // The fixed lesson/machine/name/asset mapping is DEDICATED_SAMPLE_TARGETS below.
+    "id": "dos-boundary",
+    "machineId": "dos",
+    "machine": "DOS PC",
+    "title": "Stop the @ at a new wall",
+    "concept": "Text columns & comparisons",
+    "level": "Practice",
+    "minutes": 15,
+    "sample": "dos-boundary.asm",
+    "dedicatedSample": true,
+    "from": "WALL_X equ 48",
+    "to": "WALL_X equ 36",
+    "introduction": "BIOS text mode 3 has 80 columns, numbered from 0. The @ starts fixed at column 20, row 10; the wall is drawn at column WALL_X+1 (49 now), and a Right move is checked against WALL_X.",
+    "challenge": "Change WALL_X from 48 to 36, then rebuild.",
+    "prediction": {
+      "question": "Where should the wall be after the edit?",
+      "choices": [
+        "12 columns to the left, at column 37, with the @ still starting at column 20",
+        "12 columns to the right, at column 61",
+        "At column 37, with the @ starting 12 columns to the left"
+      ],
+      "answer": 0
+    },
+    "observe": "Before moving, the @ is at column 20, row 10 in both builds. The wall is at column 49 originally and 37 now. Press or tap Right repeatedly until the @ stops, then Left, then Right again: it stops at the same wall.",
+    "question": "Why does the @ still start at column 20 after the edit?",
+    "choices": [
+      "The start position is fixed in the source and does not use WALL_X",
+      "DOS ignores the wall until a key is pressed",
+      "The wall is drawn after the @ and moves it"
+    ],
+    "answer": 0,
+    "explanation": "WALL_X is an assembler constant, so one edit changes both the wall's drawn column and the column where a Right move is refused. The start column and row are separate fixed values. Text coordinates count character cells, not pixels. The edit changes the new .COM file, not the running program.",
+    "hint": "Change the number 48 to 36 on the WALL_X line near the top. Keep it above 20 and at most 78 so the wall stays on screen. Focus the DOS keyboard first; Escape releases capture.",
+    "stretch": "Try a wall at 30 and predict its column before you rebuild. Then explain what should happen if WALL_X were smaller than the start column 20."
+  },
+  {
+    // Uses its own bundled sample (src/examples/spectrum-boundary.asm), not spectrum-lights.asm.
+    // The fixed lesson/machine/name/asset mapping is DEDICATED_SAMPLE_TARGETS below.
+    "id": "spectrum-boundary",
+    "machineId": "spectrum",
+    "machine": "ZX Spectrum",
+    "title": "Move the square's wall",
+    "concept": "Comparisons & attribute columns",
+    "level": "Practice",
+    "minutes": 15,
+    "sample": "spectrum-boundary.asm",
+    "dedicatedSample": true,
+    "from": "WALL_X EQU 24",
+    "to": "WALL_X EQU 18",
+    "introduction": "The Spectrum colour grid has 32 columns, numbered from 0, and the square moves one 8-pixel cell at a time. It starts fixed at column 12, row 12; the wall is drawn at column WALL_X+1 (25 now), and a Right move is checked against WALL_X.",
+    "challenge": "Change WALL_X from 24 to 18, then rebuild.",
+    "prediction": {
+      "question": "Where should the wall be after the edit?",
+      "choices": [
+        "6 columns to the left, at column 19, with the square still starting at column 12",
+        "6 columns to the right, at column 31",
+        "At column 19, with the square starting 6 columns to the left"
+      ],
+      "answer": 0
+    },
+    "observe": "Before moving, the square is at column 12, row 12 in both builds. The wall is at column 25 originally and 19 now. Hold Right on the keyboard or tap it repeatedly until the square stops, then Left, then Right again: it stops at the same wall.",
+    "question": "Why does the square still start at column 12 after the edit?",
+    "choices": [
+      "The start position is fixed in the source and does not use WALL_X",
+      "The Spectrum ignores the wall until the border changes",
+      "The wall is drawn after the square and moves it"
+    ],
+    "answer": 0,
+    "explanation": "WALL_X is an assembler constant, so one edit changes both the wall's drawn column and the column where a Right move is refused. The start column and row are separate fixed values. The square moves in whole attribute cells, not pixels. The edit changes the new program, not the running one.",
+    "hint": "Change the number 24 to 18 on the WALL_X line near the top. Keep it above 12 and at most 30 so the wall stays on screen. This homebrew does not need a Spectrum ROM. Escape releases keyboard capture.",
+    "stretch": "Try a wall at 28 and predict its column before you rebuild. Then explain what should happen if WALL_X were smaller than the start column 12."
+  },
+  {
+    "id": "atari2600-boundary",
+    "machineId": "atari2600",
+    "machine": "Atari 2600",
+    "title": "Stop the lantern at a new limit",
+    "concept": "Unsigned compare & carry",
+    "level": "Practice",
+    "minutes": 15,
+    "sample": "signal-garden.asm",
+    "from": "cmp #142",
+    "to": "cmp #110",
+    "introduction": "In Inputs, the Right check compares xpos with 142. CMP sets carry when xpos is at least that value, and BCS Left then skips INC xpos. No wall is drawn: the lantern just stops, and xpos is a timed-positioning coordinate, not a screen pixel.",
+    "challenge": "In Inputs, change CMP #142 to CMP #110 in the Right check, then rebuild.",
+    "prediction": {
+      "question": "Where should holding Right stop the lantern in the changed build?",
+      "choices": [
+        "Sooner, because the xpos limit is 32 lower",
+        "In the same place, because only the start position matters",
+        "At the right edge, then wrap to the left"
+      ],
+      "answer": 0
+    },
+    "observe": "Hold Right on the keyboard or tap it repeatedly in each build until the lantern stops. The changed build stops sooner. Move left, then Right again: it stops at the same limit.",
+    "question": "What happens to xpos after CMP #110 on the Right check?",
+    "choices": [
+      "xpos is unchanged. BCS skips INC xpos once xpos is at least 110",
+      "xpos becomes the difference from 110",
+      "The lantern is blocked in both directions"
+    ],
+    "answer": 0,
+    "explanation": "CMP sets flags without changing xpos. Carry is set when unsigned xpos is at least the operand, so BCS Left skips INC xpos at the limit. The Left check has its own comparison, so the lantern can move away. A new compare value adds no instructions, so the timed drawing loop is untouched.",
+    "hint": "CMP #142 appears once, in the Right check right before BCS Left. The other CMP values are the left, down and up limits and the bitmap row test. Enter resets the lantern.",
+    "stretch": "In free work move the left limit as well, then test both limits. Keep START_X between them and predict where the lantern stops before each run."
   }
 ];
 
@@ -1337,7 +1445,8 @@ export const LEARNING_PATHS = Object.freeze([
       "dos-noecho",
       "dos-lowercase-hex",
       "dos-letter-mask",
-      "dos-exit"
+      "dos-exit",
+      "dos-boundary"
     ]
   },
   {
@@ -1385,7 +1494,8 @@ export const LEARNING_PATHS = Object.freeze([
       "atari2600-height",
       "atari2600-playfield",
       "atari2600-bitmap",
-      "atari2600-fire-mask"
+      "atari2600-fire-mask",
+      "atari2600-boundary"
     ]
   },
   {
@@ -1397,7 +1507,8 @@ export const LEARNING_PATHS = Object.freeze([
       "spectrum-bitmap",
       "spectrum-brightness",
       "spectrum-delay",
-      "spectrum-fire-border"
+      "spectrum-fire-border",
+      "spectrum-boundary"
     ]
   }
 ].map(path => Object.freeze({...path, lessons:Object.freeze(path.lessons)})));
@@ -1421,9 +1532,13 @@ export function lessonVariant(lesson, source) {
 // derived from a lesson field, a sample event or the learner, so no arbitrary path can be fetched or trusted.
 export const DOS_POSITION_SAMPLE_ASSET = './examples/dos-move.asm';
 export const DOS_COLOUR_SAMPLE_ASSET = './examples/dos-colour.asm';
+export const DOS_BOUNDARY_SAMPLE_ASSET = './examples/dos-boundary.asm';
+export const SPECTRUM_BOUNDARY_SAMPLE_ASSET = './examples/spectrum-boundary.asm';
 export const DEDICATED_SAMPLE_TARGETS = Object.freeze({
   'dos-position': Object.freeze({machineId:'dos', sample:'dos-move.asm', asset:DOS_POSITION_SAMPLE_ASSET}),
   'dos-colour': Object.freeze({machineId:'dos', sample:'dos-colour.asm', asset:DOS_COLOUR_SAMPLE_ASSET}),
+  'dos-boundary': Object.freeze({machineId:'dos', sample:'dos-boundary.asm', asset:DOS_BOUNDARY_SAMPLE_ASSET}),
+  'spectrum-boundary': Object.freeze({machineId:'spectrum', sample:'spectrum-boundary.asm', asset:SPECTRUM_BOUNDARY_SAMPLE_ASSET}),
 });
 // The exact target for a catalog lesson, or null. Own keys only, and the lesson must agree with the table.
 export const dedicatedSampleTarget = lesson => {
@@ -1452,6 +1567,9 @@ export const LEARNING_GOALS = Object.freeze([
   }),
   goalEntry('limit', 'Stop at a wall', {
     gameboy:'gameboy-boundary', nes:'nes-boundary', c64:'c64-boundary', atari:'atari-boundary',
+    atari2600:'atari2600-boundary', spectrum:'spectrum-boundary', dos:'dos-boundary',
+  }, {
+    atari2600:'The Atari 2600 draws no wall here. The lantern stops moving at the new limit.',
   }),
   goalEntry('colour', 'Change a colour', {
     gameboy:'gameboy-palette', nes:'nes-palette', c64:'c64-background', atari:'atari-colour',

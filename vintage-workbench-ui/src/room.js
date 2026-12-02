@@ -1268,16 +1268,20 @@ function addGeneratedWorkspaceFile({machineId,base,idPrefix,source,compactId=fal
 // Learning supporting files: one stable file per project, machine and lesson. Single-file catalog
 // lessons qualify by sample basename (see lessonFileSupported). The link is a file ID; the file itself lives in the workspace.
 const lessonFileLinks=new Map();
-// Dedicated lesson samples (dos-position and dos-colour). Each lesson ID, machine, file name and asset path is fixed here and
-// never taken from the catalog, the machine table or the learner. Every entry must equal DEDICATED_SAMPLE_TARGETS in
-// learning-catalog.mjs (a test keeps them equal), which learning-state.mjs also uses to refuse any sample event that does not
-// name the exact lesson, machine and path. A dedicated lesson never reads or replaces the build entry and never uses the
-// machine's default example, and no lesson can fetch another lesson's asset.
+// Dedicated lesson samples (dos-position, dos-colour, dos-boundary and spectrum-boundary). Each lesson ID, machine, file name and
+// asset path is fixed here and never taken from the catalog, the machine table or the learner. Every entry must equal
+// DEDICATED_SAMPLE_TARGETS in learning-catalog.mjs (a test keeps them equal), which learning-state.mjs also uses to refuse any
+// sample event that does not name the exact lesson, machine and path. A dedicated lesson never reads or replaces the build entry
+// and never uses the machine's default example, and no lesson can fetch another lesson's asset.
 const ROOM_DOS_POSITION_LESSON='dos-position',ROOM_DOS_POSITION_SAMPLE='./examples/dos-move.asm';
 const ROOM_DOS_COLOUR_LESSON='dos-colour',ROOM_DOS_COLOUR_SAMPLE='./examples/dos-colour.asm';
+const ROOM_DOS_BOUNDARY_LESSON='dos-boundary',ROOM_DOS_BOUNDARY_SAMPLE='./examples/dos-boundary.asm';
+const ROOM_SPECTRUM_BOUNDARY_LESSON='spectrum-boundary',ROOM_SPECTRUM_BOUNDARY_SAMPLE='./examples/spectrum-boundary.asm';
 const ROOM_DEDICATED_SAMPLES=Object.freeze({
   [ROOM_DOS_POSITION_LESSON]:Object.freeze({machineId:'dos',sample:'dos-move.asm',asset:ROOM_DOS_POSITION_SAMPLE}),
   [ROOM_DOS_COLOUR_LESSON]:Object.freeze({machineId:'dos',sample:'dos-colour.asm',asset:ROOM_DOS_COLOUR_SAMPLE}),
+  [ROOM_DOS_BOUNDARY_LESSON]:Object.freeze({machineId:'dos',sample:'dos-boundary.asm',asset:ROOM_DOS_BOUNDARY_SAMPLE}),
+  [ROOM_SPECTRUM_BOUNDARY_LESSON]:Object.freeze({machineId:'spectrum',sample:'spectrum-boundary.asm',asset:ROOM_SPECTRUM_BOUNDARY_SAMPLE}),
 });
 const dedicatedSampleOf=lesson=>{
   if(!lesson||lesson.dedicatedSample!==true||typeof lesson.id!=='string'||!Object.hasOwn(ROOM_DEDICATED_SAMPLES,lesson.id))return null;

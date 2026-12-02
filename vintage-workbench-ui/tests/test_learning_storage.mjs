@@ -45,8 +45,8 @@ test('quota and commit abort preserve records, allow retry and never report succ
 test('IndexedDB unavailable refuses all authority operations without localStorage fallback',async()=>{
  const storage=legacyStorage(),store=createLearningStorage({indexedDB:null,storage});await assert.rejects(store.read(),/unavailable/);await assert.rejects(store.save(completion('ghost-position')),/unavailable/);assert.equal(storage.map.size,0);
 });
-test('all 44 completions retain original payload format through migration and saves',async()=>{
- const x=setup();for(const lesson of LEARNING_LESSONS)await x.store.save(completion(lesson.id),date());const raw=JSON.stringify((await x.store.read()).progress),migrated=setup(raw);assert.equal((await migrated.store.read()).progress.records.length,44);assert.equal(parseLearningProgress(raw).records.length,44);assert.equal(migrated.storage.getItem(KEY),raw);
+test('all 47 completions retain original payload format through migration and saves',async()=>{
+ const x=setup();for(const lesson of LEARNING_LESSONS)await x.store.save(completion(lesson.id),date());const raw=JSON.stringify((await x.store.read()).progress),migrated=setup(raw);assert.equal((await migrated.store.read()).progress.records.length,47);assert.equal(parseLearningProgress(raw).records.length,47);assert.equal(migrated.storage.getItem(KEY),raw);
 });
 test('same lesson replaces one completion and snapshots cannot mutate saved payload',async()=>{
  const x=setup();await x.store.save(completion('ghost-position'),date());const p=completion('ghost-position');p.edited.binarySha256='c'.repeat(64);const result=await x.store.save(p,date());assert.equal(result.progress.records.length,1);result.progress.records[0].binarySha256='d'.repeat(64);assert.equal((await x.store.read()).progress.records[0].binarySha256,'c'.repeat(64));
@@ -59,6 +59,18 @@ test('dos-colour and dos-position completions are separate records that never re
  assert.equal(result.progress.records.find(record=>record.id==='dos-colour').binarySha256,'c'.repeat(64));
  assert.equal(result.progress.records.find(record=>record.id==='dos-position').binarySha256,'b'.repeat(64));
  assert.equal(result.progress.records.find(record=>record.id==='dos-colour').revision,lessonById('dos-colour').revision);
+});
+test('boundary completions are separate records that never replace each other or the other lessons of their computer',async()=>{
+ const ids3=['dos-boundary','spectrum-boundary','atari2600-boundary'],neighbours=['dos-position','dos-colour','spectrum-attributes','atari2600-position'];
+ const x=setup();for(const id of [...neighbours,...ids3])await x.store.save(completion(id),date());
+ assert.deepEqual(ids(await x.store.read()),[...neighbours,...ids3].sort());
+ const again=completion('spectrum-boundary');again.edited.binarySha256='c'.repeat(64);
+ const result=await x.store.save(again,date());assert.equal(result.progress.records.length,neighbours.length+ids3.length);
+ assert.equal(result.progress.records.find(record=>record.id==='spectrum-boundary').binarySha256,'c'.repeat(64));
+ for(const id of [...neighbours,'dos-boundary','atari2600-boundary'])assert.equal(result.progress.records.find(record=>record.id===id).binarySha256,'b'.repeat(64),id);
+ for(const id of ids3)assert.equal(result.progress.records.find(record=>record.id===id).revision,lessonById(id).revision,id);
+ // The saved payload still parses with the new records present.
+ assert.equal(parseLearningProgress(JSON.stringify(result.progress)).records.length,neighbours.length+ids3.length);
 });
 test('compatibility entry points require IDB and authoritative clear token',async()=>{
  const x=setup(),options={indexedDB:x.indexedDB};const payload=await saveLearningCompletion(x.storage,completion('ghost-position'),date(),options);assert.equal(payload.records.length,1);const token=await readLearningProgress(x.storage,options);await clearLearningProgress(x.storage,token,options);assert.deepEqual(ids(await x.store.read()),[]);
