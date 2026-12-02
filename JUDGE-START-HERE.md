@@ -74,6 +74,8 @@ Fixture tests use the real world and playtest model. View tests use a fake DOM a
 
 When you click **Try a new cell**, the app calls the selector written by Kiro's named builder. The [response and contribution record](docs/KIRO-CELL-TRANSFER-20261115.md) ties the generated module to that shipped action. Review rejected a separate counter proposal that could count one cell twice. Integration added current-result guards; 83 independent tests passed, including real NES checks. Kiro proposed source, not those test results.
 
+- **Current Learning panel.** Commit `7178b803b517126bdc20be268b13dcdddb586187` records Kiro implementing the shelf-driven picker, carousel, compact layout and migrated tests. Commit `348e5069e920833fea637b09c109f6aef0619b91` is the Kiro-authored dock follow-up. Example: Kiro anchored the Help drawer to the pane at 500–599px to fix a clipped Close button. Dot independently verified Help Close by tap at 390x520 in local Chrome and handled the build and deploy checks. The [project constraints](.kiro/steering/browser-local-workbench.md) are configuration, not proof that any hook ran.
+
 ## Still open
 
 Hosted 3D/mobile acceptance remains open. That covers physical phone, hosted 3D and mobile/landscape WebGL QA, hosted interaction testing of the newest URL, live-account acceptance and any public release. Signed-out access is not available. Seven lanes are not seven complete emulators. Checks concern particular programs and routes, not physical hardware or proven learning. [Evidence and limits](docs/JUDGE-EVIDENCE-APPENDIX.md).
