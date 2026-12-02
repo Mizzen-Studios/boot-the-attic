@@ -936,6 +936,10 @@ async function startSession(preferNative=false, bootFirmware=false, c64State=nul
     const atari2600Owner=id==='atari2600'&&!autoDemo&&!bootFirmware&&!c64State&&learningTag&&learningTag.lessonId===ROOM_ATARI2600_POSITION_LESSON&&typeof learningTag.fileId==='string'&&learningTag.fileId
       ?`learning:${learningTag.lessonId}:${learningTag.fileId}:${epoch}`:null;
     const atari2600Identity=atari2600Owner&&atari2600Owner.length<=120?Object.freeze({machineId:'atari2600',lessonId:learningTag.lessonId,fileId:learningTag.fileId,epoch,owner:atari2600Owner}):null;
+    // Atari 800 startup beacon witness: the same rule for the fresh linked atari-position lesson file run only.
+    const atari800Owner=id==='atari'&&!autoDemo&&!bootFirmware&&!c64State&&learningTag&&learningTag.lessonId==='atari-position'&&typeof learningTag.fileId==='string'&&learningTag.fileId
+      ?`learning:${learningTag.lessonId}:${learningTag.fileId}:${epoch}`:null;
+    const atari800Identity=atari800Owner&&atari800Owner.length<=120?Object.freeze({machineId:'atari',lessonId:learningTag.lessonId,fileId:learningTag.fileId,epoch,owner:atari800Owner}):null;
     // DOS startup banner witness: only the fresh linked dos-banner lesson file run (a compiled lesson build, never a demo,
     // debug run, boot shell, disk or restored state). The adapter reports once and itself ignores any other launch. That report
     // can arrive before the started evidence below, so the gate holds one copy and releases it right after that evidence.
@@ -972,6 +976,7 @@ async function startSession(preferNative=false, bootFirmware=false, c64State=nul
         if(nesIdentity&&['stopping','idle','error'].includes(status.state))learningWorkbench?.nesPositionEnded?.(nesIdentity);
         if(spectrumIdentity&&['stopping','idle','error'].includes(status.state))learningWorkbench?.spectrumAttributeEnded?.(spectrumIdentity);
         if(atari2600Identity&&['stopping','idle','error'].includes(status.state))learningWorkbench?.atari2600PositionEnded?.(atari2600Identity);
+        if(atari800Identity&&['stopping','idle','error'].includes(status.state))learningWorkbench?.atari800PositionEnded?.(atari800Identity);
         if(c64Identity&&['stopping','idle','error'].includes(status.state))learningWorkbench?.c64BackgroundEnded?.(c64Identity);
         if(dosIdentity&&['stopping','idle','error'].includes(status.state)){dosBannerGate.close();learningWorkbench?.dosBannerEnded?.(dosIdentity);}
         if(epoch!==runtimeEpoch || (launchPending&&!launchCurrent()))return;
@@ -1027,6 +1032,17 @@ async function startSession(preferNative=false, bootFirmware=false, c64State=nul
         if(epoch!==runtimeEpoch||adapter!==watched||watched.status.state!=='running'||(launchPending&&!launchCurrent()))return;
         if(!sample||sample.width!==160||sample.height!==192||!Number.isInteger(sample.x)||!Number.isInteger(sample.frame)||!Number.isInteger(sample.generation))return;
         learningWorkbench?.atari2600PositionSample?.({machineId:'atari2600',lessonId:atari2600Identity.lessonId,fileId:atari2600Identity.fileId,epoch,build:learningTag,owner:atari2600Identity.owner,x:sample.x,frame:sample.frame,generation:sample.generation,width:sample.width,height:sample.height});
+      }).catch(()=>{});
+    }
+    // Arm the one Atari 800 beacon observation the same way, after the started build above is recorded. A rejection
+    // (unsupported, not running, late, stale or unreadable frame) leaves the run unmeasured.
+    if(atari800Identity&&current.status.state==='running'&&typeof current.observeBeaconPosition==='function'){
+      const watched=current;
+      watched.observeBeaconPosition().then(sample=>{
+        // The epoch, adapter and launch must still be the ones that started this run, and the sample must be a native 384 x 240 frame.
+        if(epoch!==runtimeEpoch||adapter!==watched||watched.status.state!=='running'||(launchPending&&!launchCurrent()))return;
+        if(!sample||sample.width!==384||sample.height!==240||!Number.isInteger(sample.x)||!Number.isInteger(sample.column)||!Number.isInteger(sample.frame)||sample.frame<3||!Number.isInteger(sample.generation))return;
+        learningWorkbench?.atari800PositionSample?.({machineId:'atari',lessonId:atari800Identity.lessonId,fileId:atari800Identity.fileId,epoch,build:learningTag,owner:atari800Identity.owner,x:sample.x,column:sample.column,frame:sample.frame,generation:sample.generation,width:sample.width,height:sample.height});
       }).catch(()=>{});
     }
     // Arm the one C64 background observation the same way: right after start, while running, before the hidden-tab pause.
@@ -2494,6 +2510,8 @@ learningWorkbench=Object.freeze({
   spectrumAttributeEnded:value=>lazyLearning.real?.spectrumAttributeEnded(value),
   atari2600PositionSample:value=>lazyLearning.real?.atari2600PositionSample(value),
   atari2600PositionEnded:value=>lazyLearning.real?.atari2600PositionEnded(value),
+  atari800PositionSample:value=>lazyLearning.real?.atari800PositionSample(value),
+  atari800PositionEnded:value=>lazyLearning.real?.atari800PositionEnded(value),
   c64BackgroundSample:value=>lazyLearning.real?.c64BackgroundSample(value),
   c64BackgroundEnded:value=>lazyLearning.real?.c64BackgroundEnded(value),
   dosBannerSample:value=>lazyLearning.real?.dosBannerSample(value),

@@ -762,8 +762,28 @@ test('the workbench routes observations through the two-step hold/settle path an
   // The Run and Rebuild statuses use the linked-file run flag only.
   has(source, 'const dosLinked=!progress.wrongMachine&&!!linkOf(state)&&!isMissing(state);');
   has(source, 'originalRan:dosLinked&&!!progress.original,');
-  // The returned API exports both DOS entry points, alongside the other machines' exports.
-  has(source, 'dosBannerSample,dosBannerEnded,c64BackgroundSample,c64BackgroundEnded,snapshot:()=>current().progress,atari2600PositionSample,atari2600PositionEnded};');
+  // The returned API exposes both DOS entry points alongside the other machines'. Each required method must be a top-level key of
+  // the returned object; where it sits, and which other handlers (for example Atari 800) follow it, is not checked.
+  const returnStart = source.indexOf('render();return {');
+  assert.ok(returnStart > 0, 'the workbench must return its public object after the first render');
+  const objectStart = source.indexOf('{', returnStart);
+  const keys = [];
+  {
+    let depth = 0, segment = '';
+    for (let i = objectStart; i < source.length; i++) {
+      const ch = source[i];
+      if (ch === '{' || ch === '(' || ch === '[') { depth++; if (depth === 1) continue; }
+      else if (ch === '}' || ch === ')' || ch === ']') {
+        depth--;
+        if (depth === 0) { keys.push(segment); break; }
+      } else if (ch === ',' && depth === 1) { keys.push(segment); segment = ''; continue; }
+      segment += ch;
+    }
+  }
+  const exposed = new Set(keys.map(part => part.trim().match(/^(?:async\s+)?([A-Za-z_$][\w$]*)/)?.[1]).filter(Boolean));
+  for (const name of ['dosBannerSample', 'dosBannerEnded', 'c64BackgroundSample', 'c64BackgroundEnded', 'snapshot',
+    'atari2600PositionSample', 'atari2600PositionEnded'])
+    assert.ok(exposed.has(name), `the returned workbench must expose ${name}`);
   // Existing outputs remain intact: they still select their own lessons.
   has(source, "const c64Lesson=lesson.machineId==='c64'&&lesson.id===C64_BACKGROUND_LESSON;");
   has(source, 'nesPositionSample,nesPositionEnded,spectrumAttributeSample,spectrumAttributeEnded,refreshStorage');

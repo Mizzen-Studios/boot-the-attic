@@ -418,8 +418,15 @@ test('the workbench routes observations through the pure acceptance and keeps th
   const override=source.indexOf("if(atariLesson)$('learningStartup4').hidden=atariPanels.startup.hidden;");
   assert.ok(existing>0&&override>existing);
   has(source,"if(atariLesson&&rawLines){text('learningStartup4Label','MEASURED STARTUP POSITION');$('learningStartup4').setAttribute('aria-label','Measured startup position');}");
-  has(source,"$('learningMeasuredRun').hidden=atariPanels?atariPanels.run.hidden:spectrumLesson?!spectrumRunText:!runOriginal;");
-  has(source,'const rawLines=atariPanels?atariPanels.rebuild.text:spectrumLesson?spectrumRebuildText:nesLesson?nesPositionText(nesSeen):rawPositionText(seen);');
+  // The Run and Rebuild boxes read one shared alias that covers the Atari 2600 panels and the Atari 800 panels. Only the 2600
+  // lesson builds atariPanels, so the 2600 text and visibility rules are unchanged; every other lesson still gets null here.
+  has(source,'const measuredPanels=atariPanels||a800Panels;');
+  has(source,"$('learningMeasuredRun').hidden=measuredPanels?measuredPanels.run.hidden:spectrumLesson?!spectrumRunText:!runOriginal;");
+  has(source,"text('learningMeasuredRunText',measuredPanels?measuredPanels.run.text:spectrumLesson?spectrumRunText:");
+  has(source,'const rawLines=measuredPanels?measuredPanels.rebuild.text:spectrumLesson?spectrumRebuildText:nesLesson?nesPositionText(nesSeen):rawPositionText(seen);');
+  // The Rebuild box still follows the raw lines, and its summary keeps the 2600 label next to the other machines' labels.
+  has(source,"$('learningMeasuredRebuild').hidden=!rawLines;");
+  has(source,"label=atariLesson||a800Lesson?'Measured startup position':spectrumLesson?'Measured startup colour':nesLesson?'Measured startup position':'Raw OAM values'");
   has(source,"const atariLesson=lesson.machineId==='atari2600'&&lesson.id===ATARI2600_POSITION_LESSON;");
   has(source,'const atariPanels=atariLesson?atari2600Panels(');
   // The Run and Rebuild statuses are computed from the model's own runs, only for a linked lesson file.
@@ -431,7 +438,7 @@ test('the workbench routes observations through the pure acceptance and keeps th
   has(source,"if(spectrumLesson&&rawLines){text('learningStartup4Label','MEASURED STARTUP COLOUR');$('learningStartup4').setAttribute('aria-label','Measured startup colour');}");
   has(source,"if(nesLesson&&rawLines){text('learningStartup4Label','MEASURED STARTUP');$('learningStartup4').setAttribute('aria-label','Measured startup position');}");
   has(source,'nesPositionSample,nesPositionEnded,spectrumAttributeSample,spectrumAttributeEnded,refreshStorage');
-  has(source,'snapshot:()=>current().progress,atari2600PositionSample,atari2600PositionEnded};');
+  has(source,'snapshot:()=>current().progress,atari2600PositionSample,atari2600PositionEnded');
   // Only the Game Boy ghost lessons draw the position plot.
   has(source,"const positionLesson=lesson.machineId==='gameboy'&&GUIDED_GHOST_SCOPE_LESSONS.has(lesson.id);");
 });

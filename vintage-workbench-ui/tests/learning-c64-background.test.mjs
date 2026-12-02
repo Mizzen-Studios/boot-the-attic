@@ -18,6 +18,18 @@ import {
 
 const read=path=>readFileSync(fileURLToPath(new URL(path,import.meta.url)),'utf8');
 const has=(text,fragment)=>assert.ok(text.includes(fragment),`missing: ${fragment}`);
+// Body of one named function declaration, found by balanced braces (all braces in these bodies are balanced).
+const functionBody=(text,name)=>{
+  const start=text.indexOf(`function ${name}(`);
+  assert.ok(start>=0,`missing function ${name}`);
+  const open=text.indexOf('{',text.indexOf(')',start));
+  let depth=0;
+  for(let i=open;i<text.length;i++){
+    if(text[i]==='{')depth++;
+    else if(text[i]==='}'&&--depth===0)return text.slice(open,i+1);
+  }
+  assert.fail(`unbalanced function ${name}`);
+};
 const lessonOf=id=>LEARNING_LESSONS.find(item=>item.id===id);
 const c64=lessonOf(C64_BACKGROUND_LESSON);
 const LESSON='c64-background';
@@ -446,8 +458,11 @@ test('the workbench routes observations through the pure acceptance and keeps th
   has(source,'acceptC64BackgroundSample({progress,link,missing:isMissing(state),event,');
   has(source,'c64BackgroundReadingsEnded(c64Readings,event)');
   has(source,'readings:c64Readings});');
-  // Readings reset with the same lifecycle as the other machines, ahead of the unchanged Atari 2600 reset.
-  has(source,'c64Readings={original:null,edited:null};c64Disclosed={run:null,rebuild:null};atari2600Readings={original:null,edited:null};atari2600Disclosed={run:null,rebuild:null};latestEpochs.clear();}');
+  // Readings reset with the same lifecycle as the other machines. The shared reset function must clear the C64 and Atari 2600
+  // readings and disclosures and the run epochs; other machines' slots (such as Atari 800) may sit anywhere in it.
+  const reset=functionBody(source,'clearPositions');
+  for(const part of ['c64Readings={original:null,edited:null};','c64Disclosed={run:null,rebuild:null};','atari2600Readings={original:null,edited:null};','atari2600Disclosed={run:null,rebuild:null};','latestEpochs.clear();'])
+    assert.ok(reset.includes(part),`clearPositions missing: ${part}`);
   // Layout: the Rebuild ancestor follows the Rebuild text, applied after the existing hidden rules and with its own label.
   const atariOverride=source.indexOf("if(atariLesson)$('learningStartup4').hidden=atariPanels.startup.hidden;");
   const c64Override=source.indexOf("$('learningStartup4').hidden=c64Panels.startup.hidden;");
@@ -460,10 +475,11 @@ test('the workbench routes observations through the pure acceptance and keeps th
   has(source,'const c64Linked=!progress.wrongMachine&&!!linkOf(state)&&!isMissing(state);');
   has(source,'originalRan:c64Linked&&!!progress.original,');
   // Existing outputs still select their own lessons, and the exports keep their order.
-  has(source,"$('learningMeasuredRun').hidden=atariPanels?atariPanels.run.hidden:spectrumLesson?!spectrumRunText:!runOriginal;");
-  has(source,'const rawLines=atariPanels?atariPanels.rebuild.text:spectrumLesson?spectrumRebuildText:nesLesson?nesPositionText(nesSeen):rawPositionText(seen);');
+  has(source,'const measuredPanels=atariPanels||a800Panels;');
+  has(source,"$('learningMeasuredRun').hidden=measuredPanels?measuredPanels.run.hidden:spectrumLesson?!spectrumRunText:!runOriginal;");
+  has(source,'const rawLines=measuredPanels?measuredPanels.rebuild.text:spectrumLesson?spectrumRebuildText:nesLesson?nesPositionText(nesSeen):rawPositionText(seen);');
   has(source,'nesPositionSample,nesPositionEnded,spectrumAttributeSample,spectrumAttributeEnded,refreshStorage');
-  has(source,'c64BackgroundSample,c64BackgroundEnded,snapshot:()=>current().progress,atari2600PositionSample,atari2600PositionEnded};');
+  has(source,'c64BackgroundSample,c64BackgroundEnded,snapshot:()=>current().progress,atari2600PositionSample,atari2600PositionEnded');
   // Only the Game Boy ghost lessons draw the position plot.
   has(source,"const positionLesson=lesson.machineId==='gameboy'&&GUIDED_GHOST_SCOPE_LESSONS.has(lesson.id);");
 });
