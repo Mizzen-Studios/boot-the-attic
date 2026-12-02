@@ -951,6 +951,12 @@ async function startSession(preferNative=false, bootFirmware=false, c64State=nul
     const atari800Owner=id==='atari'&&!autoDemo&&!bootFirmware&&!c64State&&learningTag&&learningTag.lessonId==='atari-position'&&typeof learningTag.fileId==='string'&&learningTag.fileId
       ?`learning:${learningTag.lessonId}:${learningTag.fileId}:${epoch}`:null;
     const atari800Identity=atari800Owner&&atari800Owner.length<=120?Object.freeze({machineId:'atari',lessonId:learningTag.lessonId,fileId:learningTag.fileId,epoch,owner:atari800Owner}):null;
+    // C64 startup sprite witness: the same rule for the fresh linked c64-position lesson file run only. The adapter takes one
+    // request, armed once right after start, and itself refuses any session other than a replacement-firmware chips PRG run.
+    // The owner binds the observation to this file and run.
+    const c64PositionOwner=id==='c64'&&!autoDemo&&!bootFirmware&&!c64State&&!debugC64&&learningTag&&learningTag.lessonId===ROOM_C64_POSITION_LESSON&&typeof learningTag.fileId==='string'&&learningTag.fileId
+      ?`learning:${learningTag.lessonId}:${learningTag.fileId}:${epoch}`:null;
+    const c64PositionIdentity=c64PositionOwner&&c64PositionOwner.length<=120?Object.freeze({machineId:'c64',lessonId:learningTag.lessonId,fileId:learningTag.fileId,epoch,owner:c64PositionOwner}):null;
     // DOS startup banner witness: only the fresh linked dos-banner lesson file run (a compiled lesson build, never a demo,
     // debug run, boot shell, disk or restored state). The adapter reports once and itself ignores any other launch. That report
     // can arrive before the started evidence below, so the gate holds one copy and releases it right after that evidence.
@@ -990,6 +996,7 @@ async function startSession(preferNative=false, bootFirmware=false, c64State=nul
         if(atari2600Identity&&['stopping','idle','error'].includes(status.state))learningWorkbench?.atari2600PositionEnded?.(atari2600Identity);
         if(atari800Identity&&['stopping','idle','error'].includes(status.state))learningWorkbench?.atari800PositionEnded?.(atari800Identity);
         if(c64Identity&&['stopping','idle','error'].includes(status.state))learningWorkbench?.c64BackgroundEnded?.(c64Identity);
+        if(c64PositionIdentity&&['stopping','idle','error'].includes(status.state))learningWorkbench?.c64PositionEnded?.(c64PositionIdentity);
         if(dosIdentity&&['stopping','idle','error'].includes(status.state)){dosBannerGate.close();learningWorkbench?.dosBannerEnded?.(dosIdentity);}
         if(epoch!==runtimeEpoch || (launchPending&&!launchCurrent()))return;
         if(status.state!=='running')nativeTaps.cancelAll();
@@ -1055,6 +1062,19 @@ async function startSession(preferNative=false, bootFirmware=false, c64State=nul
         if(epoch!==runtimeEpoch||adapter!==watched||watched.status.state!=='running'||(launchPending&&!launchCurrent()))return;
         if(!sample||sample.width!==384||sample.height!==240||!Number.isInteger(sample.x)||!Number.isInteger(sample.column)||!Number.isInteger(sample.frame)||sample.frame<3||!Number.isInteger(sample.generation))return;
         learningWorkbench?.atari800PositionSample?.({machineId:'atari',lessonId:atari800Identity.lessonId,fileId:atari800Identity.fileId,epoch,build:learningTag,owner:atari800Identity.owner,x:sample.x,column:sample.column,frame:sample.frame,generation:sample.generation,width:sample.width,height:sample.height});
+      }).catch(()=>{});
+    }
+    // Arm the one C64 sprite observation the same way, for the c64-position lesson only. It stays armed over the first painted running
+    // frames (no timer, pause, debugger sample or extra worker message) until two consecutive painted frames of this run show the same
+    // unique isolated sprite. A rejection (unsupported session, not running, late, input sent, stale, unreadable, ambiguous or
+    // never-found sprite) leaves the run unmeasured, with no guess.
+    if(c64PositionIdentity&&current.status.state==='running'&&current.status.engine==='chips'&&current.status.firmware!=='user'&&typeof current.observeSpritePosition==='function'){
+      const watched=current;
+      watched.observeSpritePosition().then(sample=>{
+        // The epoch, adapter and launch must still be the ones that started this run, and the sample must be a native C64 frame.
+        if(epoch!==runtimeEpoch||adapter!==watched||watched.status.state!=='running'||(launchPending&&!launchCurrent()))return;
+        if(!sample||sample.width!==C64_WIDTH||sample.height!==C64_HEIGHT||!sample.sprite||!sample.window||!Number.isInteger(sample.frame)||!Number.isInteger(sample.firstFrame)||!Number.isInteger(sample.generation))return;
+        learningWorkbench?.c64PositionSample?.({machineId:'c64',lessonId:c64PositionIdentity.lessonId,fileId:c64PositionIdentity.fileId,epoch,build:learningTag,owner:c64PositionIdentity.owner,x:sample.sprite.x,y:sample.sprite.y,spriteWidth:sample.sprite.width,spriteHeight:sample.sprite.height,pixels:sample.sprite.pixels,window:{x:sample.window.x,y:sample.window.y,width:sample.window.width,height:sample.window.height},cells:sample.cells,frame:sample.frame,firstFrame:sample.firstFrame,generation:sample.generation,width:sample.width,height:sample.height});
       }).catch(()=>{});
     }
     // Arm the one C64 background observation the same way: right after start, while running, before the hidden-tab pause.
@@ -1320,6 +1340,7 @@ const ROOM_SPECTRUM_CELL_LESSON='spectrum-cell';
 // The one Atari 2600 lesson whose linked-file run may show the lantern's painted left edge, observed once from the adapter.
 const ROOM_ATARI2600_POSITION_LESSON='atari2600-position';
 const ROOM_C64_BACKGROUND_LESSON='c64-background';
+const ROOM_C64_POSITION_LESSON='c64-position';
 // The one DOS lesson whose linked-file run may show the first row of the guest VGA text screen, reported once by the DOS adapter.
 const ROOM_DOS_BANNER_LESSON='dos-banner',ROOM_DOS_BANNER_MAX_FRAMES=120;
 // ---- DOS banner gate (begin) ----
@@ -2570,7 +2591,7 @@ learningWorkbench=Object.freeze({
   atari800PositionSample:value=>lazyLearning.real?.atari800PositionSample(value),
   atari800PositionEnded:value=>lazyLearning.real?.atari800PositionEnded(value),
   c64BackgroundSample:value=>lazyLearning.real?.c64BackgroundSample(value),
-  c64BackgroundEnded:value=>lazyLearning.real?.c64BackgroundEnded(value),
+  c64BackgroundEnded:value=>lazyLearning.real?.c64BackgroundEnded(value),c64PositionSample:value=>lazyLearning.real?.c64PositionSample(value),c64PositionEnded:value=>lazyLearning.real?.c64PositionEnded(value),
   dosBannerSample:value=>lazyLearning.real?.dosBannerSample(value),
   dosBannerEnded:value=>lazyLearning.real?.dosBannerEnded(value),
   observe(type,event){

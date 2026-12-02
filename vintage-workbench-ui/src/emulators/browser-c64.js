@@ -121,7 +121,7 @@ function locateBackground(data) {
   let best = null, runnerUp = -1;
   for (let y0 = 0; y0 + BACKGROUND_WINDOW_HEIGHT <= HEIGHT; y0++) {
     for (let x0 = 0; x0 + BACKGROUND_WINDOW_WIDTH <= WIDTH; x0++) {
-      const papers = new Map(); let clean = 0, misses = 0;
+      const papers = new Map(), inks = new Set(); let clean = 0, misses = 0;
       cells: for (let row = 0; row < BACKGROUND_ROWS; row++) {
         for (let column = 0; column < BACKGROUND_COLUMNS; column++) {
           const ox = x0 + column * BACKGROUND_CELL, oy = y0 + row * BACKGROUND_CELL;
@@ -133,12 +133,12 @@ function locateBackground(data) {
               if (rgb(ox + dx, oy + dy) !== paper) { ok = false; break check; }
             }
           }
-          if (ok) { papers.set(paper, (papers.get(paper) || 0) + 1); clean++; }
+          if (ok) { papers.set(paper, (papers.get(paper) || 0) + 1); inks.add(ink); clean++; }
           else if (++misses > allowedMisses) break cells;
         }
       }
       if (clean < BACKGROUND_MIN_CELLS) continue;
-      if (!best || clean > best.clean) { if (best) runnerUp = Math.max(runnerUp, best.clean); best = {x: x0, y: y0, clean, papers}; }
+      if (!best || clean > best.clean) { if (best) runnerUp = Math.max(runnerUp, best.clean); best = {x: x0, y: y0, clean, papers, inks}; }
       else runnerUp = Math.max(runnerUp, clean);
     }
   }
@@ -146,8 +146,85 @@ function locateBackground(data) {
   if (best.clean === runnerUp) throw backgroundError('background-ambiguous', 'More than one C64 text-window origin matches equally.');
   if (best.papers.size !== 1) throw backgroundError('background-ambiguous', 'The C64 text window shows more than one background colour.');
   const [paper] = best.papers.keys();
-  return {r: paper >> 16 & 255, g: paper >> 8 & 255, b: paper & 255, x: best.x, y: best.y, cells: best.clean};
+  return {r: paper >> 16 & 255, g: paper >> 8 & 255, b: paper & 255, x: best.x, y: best.y, cells: best.clean, paper, inks: best.inks};
 }
+
+// Learning sprite position observation (opt-in, no UI). observeSpritePosition() arms one request that reuses the background
+// request's slot, ownership, early-frame window and supported session (chips PRG, replacement firmware, no debugger or restored
+// state). It reads only the adapter's own painted ImageData of a running frame in the same run generation, and only while a
+// request is armed. No canvas readback, VIC-II register, source text, constant, colour or coordinate is used.
+// The sprite is found from the frame alone. The 40x25 star lattice located above says what every pixel of the text window should
+// be (the background, or one of the star ink colours at the two star offsets) and the most common colour outside the window is the
+// border. A pixel that breaks that expectation is a violation. Violations are grouped by nearness on the 8x8 cell grid (cells at
+// most SPRITE_NEAR_BLOCKS apart join one group). Text such as the title breaks the expectation too, but its group usually holds
+// the background colour or another lattice colour as well, and a complete title is wider than a sprite. The sprite is a group
+// whose violations all share one colour that appears nowhere in the lattice or border. Exactly one such group of at most the 24x21
+// hardware sprite size must exist (a larger single-colour group is text), and it must lie inside the frame without touching its
+// edge. Zero candidates, several, a clipped one or a non-uniform border are rejected, never guessed.
+// The request stays armed across painted frames until two consecutive painted frames of the run measure the same sprite, so a
+// frame painted before the program has drawn it, or while it is still being drawn, does not end the request. Any key, input mode,
+// joystick port or reset sent to the run before the sample rejects it with 'interaction', since the sprite may then have moved.
+// Resolves {sprite:{x,y,width,height,pixels}, window:{x,y,width,height}, cells, frame, firstFrame, generation, width, height}.
+// x and y are the left and top painted pixel of the sprite in the native 392x272 frame (border included), not VIC-II coordinates.
+// Rejections carry error.code: not-running, unsupported-session, busy, late, cancelled, invalid-frame, interaction,
+// background-not-found, background-ambiguous, sprite-not-found, sprite-ambiguous. At the frame limit the last retriable
+// rejection is reported, or 'late' when frames kept changing.
+const SPRITE_MAX_WIDTH = 24, SPRITE_MAX_HEIGHT = 21, SPRITE_NEAR_BLOCKS = 2;
+const SPRITE_RETRY_CODES = new Set(['background-not-found', 'background-ambiguous', 'sprite-not-found', 'sprite-ambiguous']);
+function locateSprite(data) {
+  const found = locateBackground(data);
+  const wx = found.x, wy = found.y, paper = found.paper, inks = found.inks;
+  const colourAt = i => data[i] << 16 | data[i + 1] << 8 | data[i + 2];
+  const inWindow = (x, y) => x >= wx && x < wx + BACKGROUND_WINDOW_WIDTH && y >= wy && y < wy + BACKGROUND_WINDOW_HEIGHT;
+  const outside = new Map(); let outsideTotal = 0;
+  for (let y = 0; y < HEIGHT; y++) for (let x = 0; x < WIDTH; x++) {
+    if (inWindow(x, y)) { x = wx + BACKGROUND_WINDOW_WIDTH - 1; continue; }
+    const colour = colourAt((y * WIDTH + x) * 4);
+    outside.set(colour, (outside.get(colour) || 0) + 1); outsideTotal++;
+  }
+  let border = -1, borderCount = 0;
+  for (const [colour, count] of outside) if (count > borderCount) { border = colour; borderCount = count; }
+  if (borderCount * 2 <= outsideTotal) throw backgroundError('sprite-ambiguous', 'No single border colour surrounds the C64 text window.');
+  const reference = new Set([border, paper, ...inks]);
+  const vx = [], vy = [], vc = [];
+  for (let y = 0; y < HEIGHT; y++) for (let x = 0; x < WIDTH; x++) {
+    const colour = colourAt((y * WIDTH + x) * 4);
+    let expected;
+    if (inWindow(x, y)) {
+      const cx = (x - wx) & 7, cy = (y - wy) & 7;
+      expected = (cx === 3 && cy === 1) || (cx === 6 && cy === 6) ? inks.has(colour) : colour === paper;
+    } else expected = colour === border;
+    if (!expected) { vx.push(x); vy.push(y); vc.push(colour); }
+  }
+  if (!vx.length) throw backgroundError('sprite-not-found', 'No pixel of the painted C64 frame breaks the star lattice, so no sprite is painted.');
+  const blockOf = (x, y) => (Math.floor((x - wx) / BACKGROUND_CELL) + 64) * 256 + Math.floor((y - wy) / BACKGROUND_CELL) + 64;
+  const parent = new Map();
+  for (let n = 0; n < vx.length; n++) { const key = blockOf(vx[n], vy[n]); if (!parent.has(key)) parent.set(key, key); }
+  const root = key => { while (parent.get(key) !== key) { parent.set(key, parent.get(parent.get(key))); key = parent.get(key); } return key; };
+  for (const key of [...parent.keys()]) for (let a = -SPRITE_NEAR_BLOCKS; a <= SPRITE_NEAR_BLOCKS; a++) for (let b = -SPRITE_NEAR_BLOCKS; b <= SPRITE_NEAR_BLOCKS; b++) {
+    const other = key + a * 256 + b;
+    if (parent.has(other)) parent.set(root(other), root(key));
+  }
+  const groups = new Map();
+  for (let n = 0; n < vx.length; n++) {
+    const key = root(blockOf(vx[n], vy[n]));
+    let group = groups.get(key);
+    if (!group) groups.set(key, group = {x0: vx[n], y0: vy[n], x1: vx[n], y1: vy[n], count: 0, colours: new Set()});
+    group.x0 = Math.min(group.x0, vx[n]); group.x1 = Math.max(group.x1, vx[n]);
+    group.y0 = Math.min(group.y0, vy[n]); group.y1 = Math.max(group.y1, vy[n]);
+    group.count++; group.colours.add(vc[n]);
+  }
+  const pure = [...groups.values()].filter(group => group.colours.size === 1 && !reference.has(group.colours.values().next().value));
+  // Text is wider than a sprite, so a single-coloured group larger than 24x21 is never a sprite candidate.
+  const candidates = pure.filter(group => group.x1 - group.x0 + 1 <= SPRITE_MAX_WIDTH && group.y1 - group.y0 + 1 <= SPRITE_MAX_HEIGHT);
+  if (!candidates.length) throw backgroundError('sprite-not-found', 'No isolated single-colour shape of sprite size is painted: every deviation from the star lattice shares a colour with the lattice or other text, or is larger than 24x21.');
+  if (candidates.length > 1) throw backgroundError('sprite-ambiguous', 'More than one isolated single-colour sprite candidate is painted.');
+  const [sprite] = candidates, width = sprite.x1 - sprite.x0 + 1, height = sprite.y1 - sprite.y0 + 1;
+  if (sprite.x0 < 1 || sprite.y0 < 1 || sprite.x1 > WIDTH - 2 || sprite.y1 > HEIGHT - 2) throw backgroundError('sprite-ambiguous', 'The painted sprite touches the edge of the frame, so its position may be clipped.');
+  return {x: sprite.x0, y: sprite.y0, width, height, pixels: sprite.count, colour: sprite.colours.values().next().value, windowX: wx, windowY: wy, cells: found.cells};
+}
+const sameSprite = (a, b) => a.x === b.x && a.y === b.y && a.width === b.width && a.height === b.height && a.pixels === b.pixels
+  && a.colour === b.colour && a.windowX === b.windowX && a.windowY === b.windowY;
 
 export function createBrowserC64Adapter({onFrame = () => {}, onStatus = () => {}, onOutput = () => {},
   workerFactory = () => new Worker(new URL('./browser-c64-worker.js', import.meta.url), {type: 'module'}),
@@ -160,7 +237,7 @@ export function createBrowserC64Adapter({onFrame = () => {}, onStatus = () => {}
   let generation = 0, resource = null, raf = null, timer = null, lastTime = null, debt = 0;
   let audioIntent = 0, frameId = 0, pendingFrame = null, pendingStart = null, pendingState = null, stateId = 0;
   let recoveryDisk = null, pendingDebug=null, breakpoints=[], debugAddress=0x80;
-  /** @type {{token:number, owner:object, resolve:Function, reject:Function}|null} Opt-in background request; never armed by default. */
+  /** @type {{token:number, owner:object, resolve:Function, reject:Function, kind?:'sprite', candidate?:object|null, last?:Error|null}|null} Opt-in background or sprite request; never armed by default. */
   let observation = null;
   const settleObservation = error => {
     const pending = observation; observation = null;
@@ -247,8 +324,36 @@ export function createBrowserC64Adapter({onFrame = () => {}, onStatus = () => {}
   const schedule = token => {
     if (raf === null && resource && token === generation && status.state === 'running') raf = requestFrame(time => tick(time, token));
   };
+  // Sprite request (see locateSprite). Unlike the one-frame background sample it may span several painted frames of one run.
+  function sampleSprite(request, frames) {
+    try {
+      if (request.token !== generation || request.owner !== resource || status.state !== 'running')
+        throw backgroundError('cancelled', 'C64 sprite observation no longer matches the painted runtime.');
+      if (resource.inputs !== 0)
+        throw backgroundError('interaction', 'Input reached the C64 before the sprite was measured, so the sprite may have moved.');
+      if (frames > BACKGROUND_EARLY_FRAMES)
+        throw request.last || backgroundError('late', `C64 sprite observation is limited to the first ${BACKGROUND_EARLY_FRAMES} frames.`);
+      let found;
+      try { found = locateSprite(request.owner.image.data); }
+      catch (error) {
+        if (!SPRITE_RETRY_CODES.has(error?.code)) throw error;
+        request.last = error; request.candidate = null; return;
+      }
+      const prior = request.candidate;
+      if (prior && sameSprite(prior.found, found)) {
+        observation = null;
+        request.resolve(Object.freeze({
+          sprite: Object.freeze({x: found.x, y: found.y, width: found.width, height: found.height, pixels: found.pixels}),
+          window: Object.freeze({x: found.windowX, y: found.windowY, width: BACKGROUND_WINDOW_WIDTH, height: BACKGROUND_WINDOW_HEIGHT}),
+          cells: found.cells, frame: frames, firstFrame: prior.frame, generation: request.token, width: WIDTH, height: HEIGHT}));
+        return;
+      }
+      request.last = null; request.candidate = {found, frame: frames};
+    } catch (error) { if (observation === request) observation = null; request.reject(error); }
+  }
   // Takes the single requested sample from the bytes just painted. Called only for the armed request.
   function sampleObservation(request, frames) {
+    if (request.kind === 'sprite') { sampleSprite(request, frames); return; }
     observation = null;
     try {
       if (request.token !== generation || request.owner !== resource || status.state !== 'running')
@@ -329,7 +434,7 @@ export function createBrowserC64Adapter({onFrame = () => {}, onStatus = () => {}
         status.width=w;status.height=h;status.frameRate=rate;
       };
       const worker = workerFactory();
-      resource = {worker, canvas, context, image, playToken: 0, shown: false,
+      resource = {worker, canvas, context, image, playToken: 0, shown: false, inputs: 0,
         backgroundSupported: engine === 'chips' && !debug && saved === undefined && roms === undefined && bytes !== undefined && ['auto', 'run'].includes(launch)};
       const ready = new Promise((resolve, reject) => { pendingStart = {resolve, reject}; });
       // Observe synchronous postMessage failures as well as asynchronous startup.
@@ -606,6 +711,15 @@ export function createBrowserC64Adapter({onFrame = () => {}, onStatus = () => {}
       if (status.frames > BACKGROUND_EARLY_FRAMES) return Promise.reject(backgroundError('late', `C64 background observation is limited to the first ${BACKGROUND_EARLY_FRAMES} frames.`));
       return new Promise((resolve, reject) => { observation = {token: generation, owner: resource, resolve, reject}; });
     },
+    /** Opt-in sprite position from consecutive painted frames of the run. See locateSprite. Shares the background request's slot. */
+    observeSpritePosition() {
+      if (!resource || status.state !== 'running') return Promise.reject(backgroundError('not-running', 'C64 sprite observation needs a running session.'));
+      if (!resource.backgroundSupported) return Promise.reject(backgroundError('unsupported-session', 'C64 sprite observation supports only a chips PRG session with replacement firmware, without debugger or restored state.'));
+      if (observation) return Promise.reject(backgroundError('busy', 'A C64 observation is already pending.'));
+      if (resource.inputs !== 0) return Promise.reject(backgroundError('interaction', 'Input reached the C64 before the sprite observation was armed.'));
+      if (status.frames > BACKGROUND_EARLY_FRAMES) return Promise.reject(backgroundError('late', `C64 sprite observation is limited to the first ${BACKGROUND_EARLY_FRAMES} frames.`));
+      return new Promise((resolve, reject) => { observation = {kind: 'sprite', token: generation, owner: resource, resolve, reject, candidate: null, last: null}; });
+    },
     redraw() { if(resource && ['running','paused'].includes(status.state)) safe(onFrame,resource.canvas); },
     captureState(){return capture('state');},
     captureDisk(){
@@ -615,7 +729,7 @@ export function createBrowserC64Adapter({onFrame = () => {}, onStatus = () => {}
     },
     reset() {
       if (!resource || !['running','paused'].includes(status.state) || pendingState || status.debugSupported) return false;
-      try { release(); resource.audio?.silence(); resource.worker.postMessage({type:'reset'}); return true; } catch(error) { fail(error);return false; }
+      try { release(); resource.audio?.silence(); resource.worker.postMessage({type:'reset'}); resource.inputs++; return true; } catch(error) { fail(error);return false; }
     },
     async setMuted(muted = true) {
       if (typeof muted !== 'boolean') throw new TypeError('C64 mute expects a boolean.');
@@ -641,13 +755,13 @@ export function createBrowserC64Adapter({onFrame = () => {}, onStatus = () => {}
     setInputMode(inputMode) {
       validateC64InputMode(inputMode);
       if (!resource || !['running', 'paused'].includes(status.state) || pendingPlay) return false;
-      try { release(); resource.worker.postMessage({type: 'inputMode', inputMode}); status.inputMode = inputMode; update(status.state); return true; }
+      try { release(); resource.worker.postMessage({type: 'inputMode', inputMode}); resource.inputs++; status.inputMode = inputMode; update(status.state); return true; }
       catch (error) { fail(error); return false; }
     },
     setJoystickPort(joystickPort) {
       validateC64JoystickPort(joystickPort);
       if (!resource || !['running', 'paused'].includes(status.state) || pendingPlay) return false;
-      try { release(); resource.worker.postMessage({type: 'joystickPort', joystickPort}); status.joystickPort = joystickPort; update(status.state); return true; }
+      try { release(); resource.worker.postMessage({type: 'joystickPort', joystickPort}); resource.inputs++; status.joystickPort = joystickPort; update(status.state); return true; }
       catch (error) { fail(error); return false; }
     },
     get status() { return publicStatus(); },
@@ -690,7 +804,7 @@ export function createBrowserC64Adapter({onFrame = () => {}, onStatus = () => {}
       if (!Object.hasOwn(C64_KEYS, code) || !resource || status.state !== 'running') return false;
       if (down === held.has(code)) return true;
       try {
-        resource.worker.postMessage({type: 'key', code, down});
+        resource.worker.postMessage({type: 'key', code, down}); resource.inputs++;
         if (down) held.add(code); else held.delete(code);
         return true;
       } catch (error) { fail(error); return false; }

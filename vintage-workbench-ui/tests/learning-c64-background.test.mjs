@@ -8,7 +8,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {fileURLToPath} from 'node:url';
-import {LEARNING_LESSONS} from '../src/learning-catalog.mjs';
+import {LEARNING_LESSONS,lessonById} from '../src/learning-catalog.mjs';
 import {
   C64_BACKGROUND_LESSON,c64BackgroundStartupOwner,validC64BackgroundReading,c64BackgroundChangeText,c64BackgroundText,c64BackgroundPanels,
   measuredC64Backgrounds,acceptC64BackgroundSample,c64BackgroundReadingsEnded,
@@ -17,6 +17,10 @@ import {
 } from '../src/learning-workbench.mjs';
 
 const read=path=>readFileSync(fileURLToPath(new URL(path,import.meta.url)),'utf8');
+import {
+  C64_POSITION_LESSON,c64PositionStartupOwner,validC64PositionReading,c64PositionComparable,c64PositionChangeText,c64PositionText,c64PositionPanels,
+  measuredC64Positions,acceptC64PositionSample,c64PositionReadingsEnded,
+} from '../src/learning-workbench.mjs';
 const has=(text,fragment)=>assert.ok(text.includes(fragment),`missing: ${fragment}`);
 // Body of one named function declaration, found by balanced braces (all braces in these bodies are balanced).
 const functionBody=(text,name)=>{
@@ -406,6 +410,345 @@ test('plain C64 runs and other C64 lessons are unaffected: no link, no lesson ma
     assert.deepEqual(measuredC64Backgrounds({...scope,lesson:item,readings:{original:reading(),edited:null}}),none,item.id);
     assert.equal(acceptC64BackgroundSample({progress:progressOf({lesson:item}),link:{id:FILE},event:eventOf(buildOf()),pinnedBuild:undefined,held:none}),null,item.id);
   }
+});
+
+// ===========================================================================================================
+// c64-position: measured sprite position (pure validation, acceptance and wiring). Readings here are deterministic fixtures
+// standing in for adapter observations. They are not emulator output: the real measurement is covered by
+// c64-learning-background.test.mjs (the real tests there). The fixture numbers are arbitrary and unrelated to the lesson's
+// START_X values, so a passing test cannot come from the source or from a value hardcoded in the implementation.
+// ===========================================================================================================
+const POSITION_LESSON='c64-position';
+const positionLesson=lessonById(POSITION_LESSON);
+const POS_FILE='lesson-c64-position--0123456789abcdef0123456789abcdef';
+const posFields=(over={})=>({x:200,y:120,spriteWidth:18,spriteHeight:17,pixels:150,window:{x:36,y:36,width:320,height:200},cells:985,frame:6,firstFrame:5,generation:5,width:392,height:272,...over});
+const posReading=(over={})=>({lessonId:POSITION_LESSON,fileId:POS_FILE,epoch:3,binarySha256:ORIGINAL_HASH,sourceSha256:ORIGINAL_SOURCE,...posFields(),...over});
+// The changed run moved right by 17 pixels (not the lesson's number).
+const posEdited=(over={})=>posReading({epoch:4,binarySha256:EDITED_HASH,sourceSha256:EDITED_SOURCE,x:217,generation:6,...over});
+const posScope={lesson:positionLesson,fileId:POS_FILE,originalHash:ORIGINAL_HASH,editedHash:EDITED_HASH,originalSourceHash:ORIGINAL_SOURCE,editedSourceHash:EDITED_SOURCE,currentEdited:true};
+const POS_NOT_MEASURED='sprite not measured. No valid unique painted-sprite reading arrived for this exact build.';
+const POS_NOTE='Measured from the painted sprite pixels in the running chips emulator (native 392 × 272 frame, border included), not from a VIC-II register or the source text. These are frame pixels, not VIC-II coordinates.';
+const POS_ORIGINAL_LINE='Original run: sprite left edge at painted-frame x 200, top edge at y 120 (18 × 17 px, 150 sprite pixels)';
+const POS_EDITED_LINE='Changed run: sprite left edge at painted-frame x 217, top edge at y 120 (18 × 17 px, 150 sprite pixels)';
+const POS_CHANGE_LINE='Right 17 px · (200, 120) → (217, 120) · Δx +17, Δy 0';
+
+test('c64-position: the lesson is a separate C64 lesson tied to the example by text only',()=>{
+  assert.equal(C64_POSITION_LESSON,POSITION_LESSON);
+  assert.ok(positionLesson);
+  assert.equal(positionLesson.machineId,'c64');
+  assert.equal(positionLesson.sample,'firefly-field.asm');
+  assert.notEqual(positionLesson.id,c64.id);
+  assert.equal(c64PositionStartupOwner(POSITION_LESSON,POS_FILE,3),`learning:${POSITION_LESSON}:${POS_FILE}:3`);
+  assert.ok(c64PositionStartupOwner(POSITION_LESSON,POS_FILE,123456).length<=120);
+  assert.ok(read('../src/examples/firefly-field.asm').includes(positionLesson.from));
+});
+
+test('c64-position: readings need strict sprite bounds inside the native frame, a 320 x 200 window and two early painted frames',()=>{
+  for(const good of [posReading(),posEdited(),posReading({x:1,y:1}),posReading({x:367,spriteWidth:24}),posReading({y:250,spriteHeight:21}),
+    posReading({spriteWidth:1,spriteHeight:1,pixels:1}),posReading({spriteWidth:24,spriteHeight:21,pixels:504}),
+    posReading({window:{x:72,y:72,width:320,height:200}}),posReading({window:{x:0,y:0,width:320,height:200}}),
+    posReading({cells:960}),posReading({cells:1000}),posReading({frame:2,firstFrame:1}),posReading({frame:300,firstFrame:299}),posReading({epoch:0})])
+    assert.equal(validC64PositionReading(good),true,JSON.stringify(good));
+  for(const bad of [null,undefined,{},posReading({width:320}),posReading({width:undefined}),posReading({height:271}),
+    posReading({spriteWidth:0}),posReading({spriteWidth:25}),posReading({spriteWidth:1.5}),posReading({spriteWidth:undefined}),posReading({spriteHeight:0}),posReading({spriteHeight:22}),
+    posReading({pixels:0}),posReading({pixels:307}),posReading({pixels:1.5}),posReading({pixels:undefined}),posReading({spriteWidth:24,spriteHeight:21,pixels:505}),
+    posReading({x:0}),posReading({x:368,spriteWidth:24}),posReading({x:374}),posReading({x:1.5}),posReading({x:'200'}),posReading({y:0}),posReading({y:251,spriteHeight:21}),posReading({y:255}),posReading({y:undefined}),
+    posReading({window:undefined}),posReading({window:{x:36,y:36,width:319,height:200}}),posReading({window:{x:36,y:36,width:320,height:199}}),
+    posReading({window:{x:73,y:36,width:320,height:200}}),posReading({window:{x:36,y:73,width:320,height:200}}),posReading({window:{x:-1,y:36,width:320,height:200}}),posReading({window:{x:36.5,y:36,width:320,height:200}}),
+    posReading({cells:959}),posReading({cells:1001}),posReading({cells:undefined}),
+    posReading({frame:1,firstFrame:1}),posReading({frame:301,firstFrame:300}),posReading({frame:6,firstFrame:6}),posReading({frame:6,firstFrame:7}),posReading({firstFrame:0}),posReading({frame:2.5}),
+    posReading({generation:0}),posReading({generation:undefined}),posReading({epoch:-1}),posReading({epoch:1.5})])
+    assert.equal(validC64PositionReading(bad),false,JSON.stringify(bad));
+});
+
+test('c64-position: measured text comes from the reading: not from the lesson, a constant or a fixed result',()=>{
+  const seen=measuredC64Positions({...posScope,readings:{original:posReading(),edited:posEdited()}});
+  assert.equal(seen.original.x,200);assert.equal(seen.edited.x,217);
+  assert.equal(c64PositionText(seen),[POS_ORIGINAL_LINE,POS_EDITED_LINE,POS_CHANGE_LINE,POS_NOTE].join('\n'));
+  // Other measurements give other text, including vertical, mixed and no movement, and a leftward move.
+  assert.equal(c64PositionChangeText(posReading(),posReading({y:128})),'Down 8 px · (200, 120) → (200, 128) · Δx 0, Δy +8');
+  assert.equal(c64PositionChangeText(posReading(),posReading({x:195})),'Left 5 px · (200, 120) → (195, 120) · Δx -5, Δy 0');
+  assert.equal(c64PositionChangeText(posReading(),posReading({x:203,y:122})),'Right 3, down 2 px · (200, 120) → (203, 122) · Δx +3, Δy +2');
+  assert.equal(c64PositionChangeText(posReading(),posReading({epoch:9})),'No movement · (200, 120) → (200, 120) · Δx 0, Δy 0');
+  assert.match(c64PositionText({original:posReading({x:11,y:12}),edited:posEdited({x:70,y:12})}),/\nRight 59 px · \(11, 12\) → \(70, 12\) · Δx \+59, Δy 0\n/);
+  // A move is claimed only against the same text window: a window shift is not sprite movement.
+  const shifted=posEdited({window:{x:40,y:36,width:320,height:200}});
+  assert.equal(c64PositionComparable(posReading(),shifted),false);
+  assert.equal(c64PositionChangeText(posReading(),shifted),'Not compared: the two runs painted the text window at different places.');
+  assert.doesNotMatch(c64PositionText({original:posReading(),edited:shifted}),/Right|Δx/);
+});
+
+test('c64-position: the implementation holds no measured position and never reads the lesson or example constants',()=>{
+  const source=read('../src/learning-workbench.mjs');
+  const start=source.indexOf('// ---- Guided Commodore 64 sprite position'),end=source.indexOf('// ---- Guided Commodore 64 text-window background');
+  assert.ok(start>0&&end>start);
+  const code=source.slice(start,end).split('\n').filter(line=>!line.trim().startsWith('//')).join('\n');
+  assert.doesNotMatch(code,/START_X|START_Y|firefly-field|\$D0|0xD0|lesson\.(from|to|sample)\b|\b(160|192|32)\b|\bpalette\b|colour index/i);
+});
+
+test('c64-position: display text shows one run alone, both runs with the move, or nothing; an unmeasured run says so',()=>{
+  assert.equal(c64PositionText(),'');
+  assert.equal(c64PositionText({original:null,edited:null}),'');
+  assert.deepEqual(c64PositionText({original:posReading()}).split('\n'),[POS_ORIGINAL_LINE,POS_NOTE]);
+  const edited=c64PositionText({edited:posEdited()}).split('\n');
+  assert.equal(edited[0],POS_EDITED_LINE);
+  assert.ok(!edited.some(line=>/Δx|Not compared/.test(line)),'no comparison without an original reading');
+  assert.equal(c64PositionText({original:posReading({x:0}),edited:posEdited({width:0})}),'','invalid readings are never displayed');
+  const text=c64PositionText({originalRan:true});
+  assert.equal(text,`Original run: ${POS_NOT_MEASURED}`);
+  assert.doesNotMatch(text,/painted-frame x|Δx|painted sprite pixels/);
+  const mixed=c64PositionText({original:posReading(),originalRan:true,editedRan:true}).split('\n');
+  assert.equal(mixed[0],POS_ORIGINAL_LINE);assert.equal(mixed[1],`Changed run: ${POS_NOT_MEASURED}`);
+  assert.ok(!mixed.some(line=>/Δx/.test(line)),'an unmeasured changed run gets no comparison');
+  assert.equal(c64PositionText({original:posReading({frame:1}),originalRan:true}),`Original run: ${POS_NOT_MEASURED}`);
+  assert.equal(c64PositionText({originalRan:false,editedRan:false}),'');
+});
+
+test('c64-position: the Rebuild ancestor is shown exactly when its result has text, in Run and Rebuild',()=>{
+  const hiddenAll=c64PositionPanels();
+  assert.deepEqual([hiddenAll.run.hidden,hiddenAll.rebuild.hidden,hiddenAll.startup.hidden],[true,true,true]);
+  const original=c64PositionPanels({original:posReading()});
+  assert.deepEqual([original.run.hidden,original.rebuild.hidden,original.startup.hidden],[false,false,false]);
+  assert.doesNotMatch(original.rebuild.text,/Δx/);
+  const both=c64PositionPanels({original:posReading(),edited:posEdited(),originalRan:true,editedRan:true});
+  assert.equal(both.startup.hidden,false);
+  assert.ok(both.rebuild.text.split('\n').includes(POS_CHANGE_LINE));
+  assert.doesNotMatch(both.run.text,/Changed run|Δx/,'the Run box describes the original run only');
+  const unmeasured=c64PositionPanels({originalRan:true});
+  assert.equal(unmeasured.run.text,`Original run: ${POS_NOT_MEASURED}`);assert.equal(unmeasured.startup.hidden,false);
+  const onlyEdited=c64PositionPanels({edited:posEdited()});
+  assert.equal(onlyEdited.run.hidden,true);assert.equal(onlyEdited.startup.hidden,false);assert.doesNotMatch(onlyEdited.rebuild.text,/Δx/);
+  for(const o of [null,posReading(),posReading({x:0})])for(const e of [null,posEdited(),posEdited({frame:1})])for(const oRan of [false,true])for(const eRan of [false,true]){
+    const panels=c64PositionPanels({original:o,edited:e,originalRan:oRan,editedRan:eRan});
+    assert.equal(panels.startup.hidden,!panels.rebuild.text);assert.equal(panels.rebuild.hidden,!panels.rebuild.text);assert.equal(panels.run.hidden,!panels.run.text);
+    assert.equal(/Δx/.test(panels.rebuild.text),validC64PositionReading(o)&&validC64PositionReading(e),'a comparison needs two valid readings');
+  }
+});
+
+test('c64-position: only c64-position on the Commodore 64 accepts readings; other lessons and machines never do',()=>{
+  const readings={original:posReading(),edited:posEdited()};
+  const accepted=[...new Set([...LEARNING_LESSONS,positionLesson])].filter(item=>{const seen=measuredC64Positions({...posScope,lesson:item,readings});return seen.original||seen.edited;}).map(item=>item.id);
+  assert.deepEqual(accepted,[POSITION_LESSON]);
+  for(const lesson of [{...positionLesson,machineId:'atari'},{...positionLesson,machineId:'nes'},{...positionLesson,id:'c64-other'},null])assert.deepEqual(measuredC64Positions({...posScope,lesson,readings}),none);
+  assert.deepEqual(measuredC64Positions({...posScope,wrongMachine:true,readings}),none);
+  // The background lesson and this one never borrow each other's readings.
+  assert.deepEqual(measuredC64Positions({...posScope,lesson:c64,readings:{original:reading(),edited:editedReading()}}),none);
+  assert.deepEqual(measuredC64Backgrounds({...scope,readings:{original:posReading(),edited:posEdited()}}),none);
+  assert.equal(validC64BackgroundReading(posReading()),false);assert.equal(validC64PositionReading(reading()),false);
+});
+
+test('c64-position: each reading needs its own file, bytes, source digest and edit currency',()=>{
+  const original=posReading(),edited=posEdited();
+  const call=over=>measuredC64Positions({...posScope,readings:{original,edited},...over});
+  assert.deepEqual([!!call().original,!!call().edited],[true,true]);
+  assert.deepEqual([!!call({currentEdited:false}).original,!!call({currentEdited:false}).edited],[true,false]);
+  assert.deepEqual([!!call({originalHash:'e'.repeat(64)}).original,!!call({originalHash:'e'.repeat(64)}).edited],[false,true]);
+  assert.equal(call({originalSourceHash:'e'.repeat(64)}).original,null);
+  assert.equal(call({editedHash:'e'.repeat(64)}).edited,null);
+  assert.equal(call({editedSourceHash:'e'.repeat(64)}).edited,null);
+  assert.equal(call({editedSourceHash:undefined}).edited,null,'the changed run must always prove its source digest');
+  assert.ok(call({originalSourceHash:undefined}).original);
+  assert.equal(call({readings:{original:posReading({sourceSha256:''}),edited:null}}).original,null);
+  assert.equal(call({editedHash:ORIGINAL_HASH,readings:{original,edited:posReading()}}).edited,null,'identical bytes: no changed run');
+  assert.deepEqual(call({fileId:'lesson-c64-position--ffffffffffffffffffffffffffffffff'}),none);
+  assert.deepEqual(call({readings:{original:posReading({fileId:'other'}),edited:null}}),none);
+  assert.deepEqual(call({readings:{original:posReading({lessonId:'c64-other'}),edited:null}}),none);
+  assert.deepEqual(call({fileId:''}),none);assert.deepEqual(call({originalHash:'',editedHash:''}),none);assert.deepEqual(call({readings:null}),none);
+  assert.equal(call({readings:{original:edited,edited:null}}).original,null);assert.equal(call({readings:{original:null,edited:original}}).edited,null);
+});
+
+// ---- Acceptance of one resolved sprite observation ----
+const posBuildOf=(over={})=>({lessonId:POSITION_LESSON,fileId:POS_FILE,binarySha256:ORIGINAL_HASH,sourceSha256:ORIGINAL_SOURCE,...over});
+const posProgressOf=(over={})=>({lesson:positionLesson,wrongMachine:false,original:{binarySha256:ORIGINAL_HASH,sourceSha256:ORIGINAL_SOURCE},edited:{binarySha256:EDITED_HASH,sourceSha256:EDITED_SOURCE},currentEdited:true,...over});
+const posEventOf=(build,over={})=>{
+  const epoch=over.epoch??3;
+  return {machineId:'c64',lessonId:POSITION_LESSON,fileId:POS_FILE,epoch,build,owner:c64PositionStartupOwner(POSITION_LESSON,POS_FILE,epoch),...posFields(),...over};
+};
+const posAccept=(over={},eventOver={},buildOver={})=>{
+  const build=posBuildOf(buildOver);
+  return acceptC64PositionSample({progress:posProgressOf(),link:{id:POS_FILE},event:posEventOf(build,eventOver),pinnedBuild:build,latestEpoch:eventOver.epoch??3,held:none,...over});
+};
+
+test('c64-position: an original-run observation becomes the original reading with the exact scope recorded',()=>{
+  const result=posAccept();
+  assert.equal(result.slot,'original');
+  assert.deepEqual({...result.reading},{lessonId:POSITION_LESSON,fileId:POS_FILE,epoch:3,binarySha256:ORIGINAL_HASH,sourceSha256:ORIGINAL_SOURCE,x:200,y:120,spriteWidth:18,spriteHeight:17,pixels:150,
+    window:{x:36,y:36,width:320,height:200},cells:985,frame:6,firstFrame:5,generation:5,width:392,height:272});
+  assert.ok(Object.isFrozen(result.reading)&&Object.isFrozen(result.reading.window));
+  assert.equal(posAccept({},{x:77,y:99}).reading.x,77,'the recorded position is whatever was observed');
+  const event=posEventOf(posBuildOf());
+  const stored=acceptC64PositionSample({progress:posProgressOf(),link:{id:POS_FILE},event,pinnedBuild:event.build,latestEpoch:3,held:none});
+  event.window.x=0;event.x=1;
+  assert.equal(stored.reading.window.x,36);assert.equal(stored.reading.x,200,'the stored reading shares nothing mutable with the event');
+});
+
+test('c64-position: a changed-run observation becomes the changed reading only for the current edited source',()=>{
+  const edited={binarySha256:EDITED_HASH,sourceSha256:EDITED_SOURCE};
+  const result=posAccept({},{epoch:4,x:217},edited);
+  assert.equal(result.slot,'edited');assert.equal(result.reading.x,217);assert.equal(result.reading.epoch,4);
+  assert.equal(posAccept({progress:posProgressOf({currentEdited:false})},{epoch:4},edited),null);
+  assert.equal(posAccept({progress:posProgressOf({edited:{binarySha256:EDITED_HASH,sourceSha256:'e'.repeat(64)}})},{epoch:4},edited),null);
+  assert.equal(posAccept({progress:posProgressOf({edited:{binarySha256:'e'.repeat(64),sourceSha256:EDITED_SOURCE}})},{epoch:4},edited),null);
+  assert.equal(posAccept({progress:posProgressOf({original:{binarySha256:ORIGINAL_HASH,sourceSha256:'e'.repeat(64)}})}),null);
+  assert.equal(posAccept({progress:posProgressOf({edited:{binarySha256:ORIGINAL_HASH,sourceSha256:ORIGINAL_SOURCE}})}),null,'identical bytes in both roles are ambiguous');
+  assert.equal(posAccept({progress:posProgressOf({original:null,edited:null})}),null);
+  assert.equal(posAccept({},{},{binarySha256:'9'.repeat(64),sourceSha256:'8'.repeat(64)}),null,'a build the model never recorded is never measured');
+});
+
+test('c64-position: machine, lesson, file, owner, epoch and build switches reject the observation',()=>{
+  assert.equal(posAccept({progress:posProgressOf({wrongMachine:true})}),null);
+  assert.equal(posAccept({link:null}),null);assert.equal(posAccept({link:{id:''}}),null);
+  assert.equal(posAccept({link:{id:'lesson-c64-position--ffffffffffffffffffffffffffffffff'}}),null);
+  assert.equal(posAccept({missing:true}),null);
+  for(const machineId of ['nes','spectrum','atari2600','atari','gameboy','dos',undefined])assert.equal(posAccept({},{machineId}),null,String(machineId));
+  assert.equal(posAccept({},{lessonId:'c64-other'}),null);assert.equal(posAccept({},{fileId:'other'}),null);
+  assert.equal(posAccept({},{owner:c64PositionStartupOwner(POSITION_LESSON,POS_FILE,2)}),null);
+  assert.equal(posAccept({},{owner:c64PositionStartupOwner('c64-other',POS_FILE,3)}),null);
+  assert.equal(posAccept({},{owner:c64PositionStartupOwner('c64-background',POS_FILE,3)}),null,'a background-lesson owner is not a position owner');
+  assert.equal(posAccept({},{owner:undefined}),null);
+  assert.equal(posAccept({pinnedBuild:posBuildOf()}),null,'the pinned build must be the very build in the event');
+  assert.equal(posAccept({pinnedBuild:undefined}),null);
+  assert.equal(posAccept({},{},{lessonId:'c64-other'}),null);assert.equal(posAccept({},{},{fileId:'other'}),null);
+  assert.equal(posAccept({},{},{binarySha256:''}),null);assert.equal(posAccept({},{},{sourceSha256:undefined}),null);
+  // The background lesson's readings and every other catalog lesson are refused, even with matching identity.
+  for(const item of LEARNING_LESSONS.filter(value=>value.id!==POSITION_LESSON)){
+    const build=posBuildOf({lessonId:item.id});
+    assert.equal(acceptC64PositionSample({progress:posProgressOf({lesson:item}),link:{id:POS_FILE},event:{...posEventOf(build),lessonId:item.id,owner:c64PositionStartupOwner(item.id,POS_FILE,3)},pinnedBuild:build,held:none}),null,item.id);
+  }
+  const positionBuild=posBuildOf();
+  assert.equal(acceptC64BackgroundSample({progress:posProgressOf(),link:{id:POS_FILE},event:{...posEventOf(positionBuild),machineId:'c64'},pinnedBuild:positionBuild,held:none}),null,'the background acceptor refuses the position lesson');
+});
+
+test('c64-position: stale, late, malformed and out-of-bounds observations leave the run unmeasured',()=>{
+  assert.equal(posAccept({latestEpoch:4}),null);assert.ok(posAccept({latestEpoch:3}));assert.ok(posAccept({latestEpoch:undefined}));
+  assert.equal(posAccept({held:{original:posReading({epoch:5}),edited:null},latestEpoch:undefined}),null);
+  assert.equal(posAccept({held:{original:posReading({epoch:3}),edited:null}}),null);
+  assert.equal(posAccept({held:{original:posReading({epoch:2}),edited:null}}).reading.epoch,3);
+  assert.equal(posAccept({},{epoch:-1,owner:c64PositionStartupOwner(POSITION_LESSON,POS_FILE,-1)}),null);
+  assert.equal(posAccept({event:null}),null);
+  for(const bad of [{x:0},{x:1.5},{y:0},{y:271},{spriteWidth:25},{spriteHeight:22},{spriteWidth:undefined},{pixels:0},{pixels:undefined},{frame:1,firstFrame:1},{frame:301},{firstFrame:6},
+    {window:undefined},{window:{x:36,y:36,width:300,height:200}},{window:{x:99,y:36,width:320,height:200}},{cells:10},{cells:1001},{generation:0},{generation:undefined},{width:320},{height:0}])
+    assert.equal(posAccept({},bad),null,JSON.stringify(bad));
+  const none2=posAccept({},{x:0});
+  const seen=measuredC64Positions({...posScope,readings:{original:none2?.reading??null,edited:null}});
+  assert.deepEqual(seen,none);
+  assert.equal(c64PositionText({...seen,originalRan:true}),`Original run: ${POS_NOT_MEASURED}`);
+  assert.doesNotMatch(c64PositionPanels({...seen,originalRan:true,editedRan:true}).rebuild.text,/painted-frame x|Δx/);
+});
+
+test('c64-position: a stopped run clears only its own changed reading and keeps the original',()=>{
+  const readings={original:posReading(),edited:posEdited()};
+  const identity={machineId:'c64',lessonId:POSITION_LESSON,fileId:POS_FILE,epoch:4};
+  const ended=c64PositionReadingsEnded(readings,identity);
+  assert.equal(ended.edited,null);assert.equal(ended.original,readings.original);
+  for(const other of [{...identity,epoch:5},{...identity,fileId:'other'},{...identity,lessonId:'c64-other'},{...identity,machineId:'nes'},{...identity,machineId:'atari2600'},null,undefined])
+    assert.equal(c64PositionReadingsEnded(readings,other),readings,JSON.stringify(other));
+  assert.equal(c64PositionReadingsEnded(readings,{...identity,epoch:3}),readings);
+  assert.equal(c64PositionReadingsEnded({original:posReading(),edited:null},identity).original.epoch,3);
+});
+
+test('c64-position: session replay of original, changed run, stop, a later edit and a new rebuild never mixes runs',()=>{
+  let held={original:null,edited:null};
+  const record=(progress,build,eventOver)=>{
+    const result=acceptC64PositionSample({progress,link:{id:POS_FILE},event:posEventOf(build,eventOver),pinnedBuild:build,latestEpoch:eventOver.epoch,held});
+    if(result)held={...held,[result.slot]:result.reading};
+    return result;
+  };
+  const show=progress=>{
+    const seen=measuredC64Positions({lesson:positionLesson,fileId:POS_FILE,originalHash:progress.original?.binarySha256,editedHash:progress.edited?.binarySha256,
+      originalSourceHash:progress.original?.sourceSha256,editedSourceHash:progress.edited?.sourceSha256,currentEdited:!!progress.edited&&progress.currentEdited===true,readings:held});
+    return c64PositionPanels({...seen,originalRan:!!progress.original,
+      editedRan:!!progress.edited&&progress.currentEdited===true&&progress.original.binarySha256!==progress.edited.binarySha256});
+  };
+  const originalOnly=posProgressOf({edited:null,currentEdited:false});
+  assert.ok(record(originalOnly,posBuildOf(),{epoch:3}));
+  let panels=show(originalOnly);
+  assert.match(panels.run.text,/painted-frame x 200, top edge at y 120/);assert.doesNotMatch(panels.rebuild.text,/Δx/);
+  const both=posProgressOf(),editedBuild=posBuildOf({binarySha256:EDITED_HASH,sourceSha256:EDITED_SOURCE});
+  assert.ok(record(both,editedBuild,{epoch:4,x:217,generation:6}));
+  panels=show(both);
+  assert.ok(panels.rebuild.text.split('\n').includes(POS_CHANGE_LINE));assert.equal(panels.startup.hidden,false);
+  // Stopping the changed run drops its reading. The original stays and no move is claimed.
+  const keptEdited=held.edited;
+  held=c64PositionReadingsEnded(held,{machineId:'c64',lessonId:POSITION_LESSON,fileId:POS_FILE,epoch:4});
+  panels=show(both);
+  assert.match(panels.rebuild.text,/painted-frame x 200/);assert.ok(panels.rebuild.text.includes(`Changed run: ${POS_NOT_MEASURED}`));assert.doesNotMatch(panels.rebuild.text,/Δx/);
+  // The learner edits again: the changed build is no longer current, so only the original is shown.
+  held={...held,edited:keptEdited};
+  panels=show(posProgressOf({currentEdited:false}));
+  assert.doesNotMatch(panels.rebuild.text,/Changed run|Δx/);assert.match(panels.rebuild.text,/painted-frame x 200/);
+  // A new rebuild (other bytes and digest) must not reuse the earlier changed reading.
+  const rebuilt=posProgressOf({edited:{binarySha256:'f'.repeat(64),sourceSha256:'9'.repeat(64)}});
+  panels=show(rebuilt);
+  assert.ok(panels.rebuild.text.includes(`Changed run: ${POS_NOT_MEASURED}`));assert.doesNotMatch(panels.rebuild.text,/Δx/);
+  const rebuiltBuild=posBuildOf({binarySha256:'f'.repeat(64),sourceSha256:'9'.repeat(64)});
+  assert.ok(record(rebuilt,rebuiltBuild,{epoch:6,x:231,generation:9}));
+  panels=show(rebuilt);
+  assert.ok(panels.rebuild.text.split('\n').includes('Right 31 px · (200, 120) → (231, 120) · Δx +31, Δy 0'));
+  assert.equal(record(rebuilt,rebuiltBuild,{epoch:4,x:1}),null,'an older run arriving now is refused');
+});
+
+test('c64-position: room.js arms one sprite observation only for the fresh linked c64-position run, without timers or pauses',()=>{
+  const room=read('../src/room.js');
+  has(room,"const ROOM_C64_POSITION_LESSON='c64-position';");
+  const ownerStart=room.indexOf('const c64PositionOwner='),identityEnd=room.indexOf('const dosOwner',ownerStart);
+  assert.ok(ownerStart>0&&identityEnd>ownerStart);
+  const identity=room.slice(ownerStart,identityEnd);
+  has(identity,"const c64PositionOwner=id==='c64'&&!autoDemo&&!bootFirmware&&!c64State&&!debugC64&&learningTag&&learningTag.lessonId===ROOM_C64_POSITION_LESSON&&typeof learningTag.fileId==='string'&&learningTag.fileId");
+  has(identity,'`learning:${learningTag.lessonId}:${learningTag.fileId}:${epoch}`:null;');
+  has(identity,"c64PositionOwner&&c64PositionOwner.length<=120?Object.freeze({machineId:'c64',lessonId:learningTag.lessonId,fileId:learningTag.fileId,epoch,owner:c64PositionOwner}):null");
+  // The background lesson keeps its own identity and its single request.
+  has(room,"const ROOM_C64_BACKGROUND_LESSON='c64-background';");
+  assert.equal(room.split('observeBackgroundColor(').length-1,1);
+  assert.equal(room.split('observeSpritePosition(').length-1,1);
+  const gate="if(c64PositionIdentity&&current.status.state==='running'&&current.status.engine==='chips'&&current.status.firmware!=='user'&&typeof current.observeSpritePosition==='function'){";
+  has(room,gate);
+  const call=room.indexOf(gate);
+  assert.ok(call>room.indexOf("else if(foundry?.learningProjection)learningWorkbench?.observe('started'"),'armed after the started evidence');
+  const pause=room.indexOf('if(document.hidden || diskBusy || diskGuard){releaseKeyboard();current.pause(true);}',call);
+  assert.ok(pause>call,'armed before the hidden-tab pause');
+  const end=room.indexOf('}).catch(()=>{});',call);
+  assert.ok(end>call&&end<pause);
+  const block=room.slice(call,end+'}).catch(()=>{});'.length);
+  has(block,"if(epoch!==runtimeEpoch||adapter!==watched||watched.status.state!=='running'||(launchPending&&!launchCurrent()))return;");
+  has(block,'if(!sample||sample.width!==C64_WIDTH||sample.height!==C64_HEIGHT||!sample.sprite||!sample.window||!Number.isInteger(sample.frame)||!Number.isInteger(sample.firstFrame)||!Number.isInteger(sample.generation))return;');
+  has(block,"learningWorkbench?.c64PositionSample?.({machineId:'c64',lessonId:c64PositionIdentity.lessonId,fileId:c64PositionIdentity.fileId,epoch,build:learningTag,owner:c64PositionIdentity.owner,");
+  assert.ok(block.endsWith('}).catch(()=>{});'));
+  for(const part of [block,identity])
+    assert.doesNotMatch(part,/setTimeout|setInterval|requestAnimationFrame|\.pause\(|debugCommand|capturePlayState|restorePlayState|\bawait\b|updateWorkspace|workspaceWorkbench|controller\.|c64Workbench|settings\(|\.start\(|engine:|firmware:|\b(160|192|32)\b/);
+  assert.doesNotMatch(room,/current\.start\(\{[^\n]*c64Position(Identity|Owner)/);
+  has(room,"if(c64PositionIdentity&&['stopping','idle','error'].includes(status.state))learningWorkbench?.c64PositionEnded?.(c64PositionIdentity);");
+  has(room,'c64PositionSample:value=>lazyLearning.real?.c64PositionSample(value),');
+  has(room,'c64PositionEnded:value=>lazyLearning.real?.c64PositionEnded(value),');
+  // The background and other machines' probes are untouched.
+  has(room,'c64BackgroundSample:value=>lazyLearning.real?.c64BackgroundSample(value),');
+  has(room,'watched.observeLanternPosition().then(sample=>{');
+});
+
+test('c64-position: the workbench routes observations through the pure acceptance, resets them before Atari 2600 and keeps the other displays intact',()=>{
+  const source=read('../src/learning-workbench.mjs');
+  has(source,'acceptC64PositionSample({progress,link,missing:isMissing(state),event,');
+  has(source,'c64PositionReadingsEnded(c64PositionReadings,event)');
+  has(source,'readings:c64PositionReadings});');
+  const reset=functionBody(source,'clearPositions');
+  for(const part of ['c64PositionReadings={original:null,edited:null};','c64PositionDisclosed={run:null,rebuild:null};','c64Readings={original:null,edited:null};','atari2600Readings={original:null,edited:null};','latestEpochs.clear();'])
+    assert.ok(reset.includes(part),`clearPositions missing: ${part}`);
+  // The new resets sit before the Atari 2600 resets, and the Atari lifecycle assertion shape is kept.
+  assert.ok(reset.indexOf('c64PositionReadings={original:null,edited:null};')<reset.indexOf('atari2600Readings={original:null,edited:null};'));
+  assert.ok(reset.indexOf('c64PositionDisclosed={run:null,rebuild:null};')<reset.indexOf('atari2600Disclosed={run:null,rebuild:null};'));
+  // The existing panels: the same two boxes, the ancestor follows the Rebuild text, set after the other machines' rules.
+  const c64Override=source.indexOf("$('learningStartup4').hidden=c64Panels.startup.hidden;"),positionOverride=source.indexOf("$('learningStartup4').hidden=c64PosPanels.startup.hidden;");
+  assert.ok(c64Override>0&&positionOverride>c64Override);
+  has(source,"const c64PosLesson=lesson.machineId==='c64'&&lesson.id===C64_POSITION_LESSON;");
+  has(source,"if(!c64PosPanels.rebuild.hidden){text('learningStartup4Label','MEASURED STARTUP POSITION');$('learningStartup4').setAttribute('aria-label','Measured startup position');}");
+  has(source,"$('learningMeasuredRun').hidden=c64PosPanels.run.hidden;text('learningMeasuredRunText',c64PosPanels.run.text);");
+  has(source,"$('learningMeasuredRebuild').hidden=c64PosPanels.rebuild.hidden;text('learningMeasuredRebuildText',c64PosPanels.rebuild.text);");
+  has(source,'const c64PosLinked=!progress.wrongMachine&&!!linkOf(state)&&!isMissing(state);');
+  has(source,'originalRan:c64PosLinked&&!!progress.original,');
+  has(source,'c64PositionSample,c64PositionEnded};');
+  // The background lesson's wiring and exports are unchanged.
+  has(source,'c64BackgroundSample,c64BackgroundEnded,snapshot:()=>current().progress,atari2600PositionSample,atari2600PositionEnded');
+  has(source,"const c64Lesson=lesson.machineId==='c64'&&lesson.id===C64_BACKGROUND_LESSON;");
 });
 
 test('room.js arms the background observation once, only for the fresh linked lesson run, without timers or pauses',()=>{
