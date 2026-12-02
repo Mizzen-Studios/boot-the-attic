@@ -220,6 +220,88 @@ export function atari2600ReadingsEnded(readings,event){
   return {...readings,edited:null};
 }
 
+// ---- Guided Commodore 64 text-window background (pure helpers, exported for tests) ----
+// The C64 adapter reports the background colour it measured in the first running frame it painted for one armed request:
+// the RGB of the pixels behind the 40 x 25 text cells of the native 392 x 272 frame (frame counter 1-300). It comes from
+// painted pixels only, never from a VIC-II register, a colour number or the source text, so nothing here names a C64
+// colour and no number comes from the lesson. A reading is shown only when it is internally consistent and matches the
+// exact lesson, file, source digest, build and run epoch.
+export const C64_BACKGROUND_LESSON='c64-background';
+const C64_BACKGROUND_UNMEASURED='background not measured. No valid painted-frame reading arrived for this exact build.';
+export const c64BackgroundStartupOwner=(lessonId,fileId,epoch)=>`learning:${lessonId}:${fileId}:${epoch}`;
+const rgbChannel=value=>within(value,0,255);
+export const validC64BackgroundReading=held=>!!held&&!!held.rgb&&rgbChannel(held.rgb.r)&&rgbChannel(held.rgb.g)&&rgbChannel(held.rgb.b)
+  &&held.width===392&&held.height===272&&!!held.window&&held.window.width===320&&held.window.height===200
+  &&within(held.window.x,0,held.width-held.window.width)&&within(held.window.y,0,held.height-held.window.height)
+  &&within(held.cells,960,1000)&&within(held.frame,1,300)&&within(held.generation,1,Number.MAX_SAFE_INTEGER)&&within(held.epoch,0,Number.MAX_SAFE_INTEGER);
+const c64RgbText=held=>`RGB ${held.rgb.r}, ${held.rgb.g}, ${held.rgb.b} (#${[held.rgb.r,held.rgb.g,held.rgb.b].map(value=>value.toString(16).toUpperCase().padStart(2,'0')).join('')})`;
+export function c64BackgroundChangeText(original,edited){
+  const same=original.rgb.r===edited.rgb.r&&original.rgb.g===edited.rgb.g&&original.rgb.b===edited.rgb.b;
+  return same?`Background unchanged: ${c64RgbText(original)} in both runs.`:`Background changed: ${c64RgbText(original)} → ${c64RgbText(edited)}`;
+}
+// `originalRan` / `editedRan` say a run of that build completed. Without a valid reading that run is shown as not measured.
+export function c64BackgroundText({original=null,edited=null,originalRan=false,editedRan=false}={}){
+  const o=validC64BackgroundReading(original)?original:null,e=validC64BackgroundReading(edited)?edited:null;
+  const lines=[];
+  if(o)lines.push(`Original run: background ${c64RgbText(o)}`);else if(originalRan)lines.push(`Original run: ${C64_BACKGROUND_UNMEASURED}`);
+  if(e)lines.push(`Changed run: background ${c64RgbText(e)}`);else if(editedRan)lines.push(`Changed run: ${C64_BACKGROUND_UNMEASURED}`);
+  // A change is stated only when both runs were measured. A missing or stale reading never gets a comparison.
+  if(o&&e)lines.push(c64BackgroundChangeText(o,e));
+  if(o||e)lines.push('Measured from the painted C64 text-window pixels in the running chips emulator, not from a VIC-II register or the source text.');
+  return lines.join('\n');
+}
+// What the Run box, the Rebuild box and the Rebuild box's ancestor (#learningStartup4) show. The ancestor is visible exactly
+// when the Rebuild box has text.
+export function c64BackgroundPanels({original=null,edited=null,originalRan=false,editedRan=false}={}){
+  const run=c64BackgroundText({original,originalRan}),rebuild=c64BackgroundText({original,edited,originalRan,editedRan});
+  return {run:{hidden:!run,text:run},rebuild:{hidden:!rebuild,text:rebuild},startup:{hidden:!rebuild}};
+}
+export function measuredC64Backgrounds({lesson,fileId,wrongMachine=false,originalHash,editedHash,originalSourceHash,editedSourceHash,currentEdited=false,readings}){
+  const none={original:null,edited:null};
+  if(!lesson||lesson.id!==C64_BACKGROUND_LESSON||lesson.machineId!=='c64'||wrongMachine||typeof fileId!=='string'||!fileId||!readings)return none;
+  const ok=(held,hash)=>validC64BackgroundReading(held)&&typeof hash==='string'&&!!hash&&held.lessonId===lesson.id&&held.fileId===fileId&&held.binarySha256===hash&&typeof held.sourceSha256==='string'&&!!held.sourceSha256;
+  // The original's source digest is checked when the model recorded one. The changed run must always match its own digest.
+  const original=ok(readings.original,originalHash)&&(typeof originalSourceHash!=='string'||readings.original.sourceSha256===originalSourceHash)?readings.original:null;
+  // Identical bytes mean the edit changed nothing in the program: there is no changed run to compare.
+  const edited=currentEdited&&originalHash!==editedHash&&ok(readings.edited,editedHash)&&typeof editedSourceHash==='string'&&readings.edited.sourceSha256===editedSourceHash?readings.edited:null;
+  return {original,edited};
+}
+// Decide whether one resolved background observation may become a reading. Returns {slot,reading} or null (fail closed).
+// `pinnedBuild` is the build this panel already pinned for the event's run; `latestEpoch` the newest run it has seen for this file.
+export function acceptC64BackgroundSample({progress,link=null,missing=false,event,pinnedBuild,latestEpoch,held={}}){
+  const lesson=progress?.lesson;
+  if(!lesson||lesson.id!==C64_BACKGROUND_LESSON||lesson.machineId!=='c64'||progress.wrongMachine||!link||typeof link.id!=='string'||!link.id||missing)return null;
+  if(!event||event.machineId!=='c64'||event.lessonId!==lesson.id||event.fileId!==link.id||!within(event.epoch,0,Number.MAX_SAFE_INTEGER))return null;
+  if(event.owner!==c64BackgroundStartupOwner(lesson.id,link.id,event.epoch))return null;
+  const build=event.build;
+  if(!build||build.lessonId!==lesson.id||build.fileId!==link.id||pinnedBuild!==build)return null;
+  // A run that was superseded by a newer one for this file never contributes.
+  if(Number.isInteger(latestEpoch)&&event.epoch<latestEpoch)return null;
+  const hash=build.binarySha256,source=build.sourceSha256;
+  if(typeof hash!=='string'||!hash||typeof source!=='string'||!source)return null;
+  const rgb=event.rgb,window=event.window;
+  // Copy every field so the stored reading shares nothing mutable with the event.
+  const reading={lessonId:lesson.id,fileId:link.id,epoch:event.epoch,binarySha256:hash,sourceSha256:source,
+    rgb:Object.freeze({r:rgb?.r,g:rgb?.g,b:rgb?.b}),frame:event.frame,generation:event.generation,width:event.width,height:event.height,
+    window:Object.freeze({x:window?.x,y:window?.y,width:window?.width,height:window?.height}),cells:event.cells};
+  if(!validC64BackgroundReading(reading))return null;
+  const edited=progress.edited,original=progress.original;
+  const isEdited=!!edited&&progress.currentEdited===true&&edited.binarySha256===hash&&edited.sourceSha256===source;
+  const isOriginal=!!original&&original.binarySha256===hash&&(typeof original.sourceSha256!=='string'||original.sourceSha256===source);
+  // Identical bytes in both roles would be ambiguous: record nothing.
+  const slot=isEdited&&!isOriginal?'edited':isOriginal&&!isEdited?'original':null;
+  if(!slot)return null;
+  const prior=held?.[slot];
+  if(prior&&(event.epoch<prior.epoch||(prior.epoch===event.epoch&&prior.binarySha256===hash)))return null;
+  return {slot,reading:Object.freeze(reading)};
+}
+// The run ended (stop, error, replacement, machine switch). Its changed-build reading goes; the original stays as an earlier reading.
+export function c64BackgroundReadingsEnded(readings,event){
+  const edited=readings?.edited;
+  if(!edited||event?.machineId!=='c64'||edited.lessonId!==event.lessonId||edited.fileId!==event.fileId||edited.epoch!==event.epoch)return readings;
+  return {...readings,edited:null};
+}
+
 /** Native lesson controls. Learners edit/build through the existing workbench.
  * Opening a lesson never switches machines, replaces source or calls a model.
  */
@@ -262,7 +344,10 @@ export function createLearningWorkbench({document:doc=document,getState,actions,
   // Separate Atari 2600 painted-lantern readings. Never shared with other slots.
   let atari2600Readings={original:null,edited:null};
   let atari2600Disclosed={run:null,rebuild:null};
-  function clearPositions(){positions={original:null,edited:null};nesPositions={original:null,edited:null};nesDisclosed={run:null,rebuild:null};spectrumReadings={original:null,edited:null};spectrumDisclosed={run:null,rebuild:null};atari2600Readings={original:null,edited:null};atari2600Disclosed={run:null,rebuild:null};latestEpochs.clear();}
+  // Separate C64 painted-background readings. Never shared with other slots.
+  let c64Readings={original:null,edited:null};
+  let c64Disclosed={run:null,rebuild:null};
+  function clearPositions(){positions={original:null,edited:null};nesPositions={original:null,edited:null};nesDisclosed={run:null,rebuild:null};spectrumReadings={original:null,edited:null};spectrumDisclosed={run:null,rebuild:null};c64Readings={original:null,edited:null};c64Disclosed={run:null,rebuild:null};atari2600Readings={original:null,edited:null};atari2600Disclosed={run:null,rebuild:null};latestEpochs.clear();}
   // Lessons whose source the learner explicitly loaded into the build entry (More → Load
   // into build entry). Only that guarded legacy path lets a file-first lesson use the main file.
   const legacyLoaded=new Set();
@@ -754,6 +839,30 @@ export function createLearningWorkbench({document:doc=document,getState,actions,
     // The ancestor of the Rebuild result must be shown whenever that result has text, not only its details child.
     if(atariLesson)$('learningStartup4').hidden=atariPanels.startup.hidden;
     if(atariLesson&&rawLines){text('learningStartup4Label','MEASURED STARTUP POSITION');$('learningStartup4').setAttribute('aria-label','Measured startup position');}
+    // Measured C64 background: the same two boxes and the same ancestor rule. A completed run without a valid reading says so,
+    // never a guess, and a comparison appears only when both runs were measured for the current builds.
+    const c64Lesson=lesson.machineId==='c64'&&lesson.id===C64_BACKGROUND_LESSON;
+    if(c64Lesson){
+      const c64Seen=visibleC64Backgrounds(state,progress,lesson);
+      const c64Linked=!progress.wrongMachine&&!!linkOf(state)&&!isMissing(state);
+      const c64Panels=c64BackgroundPanels({...c64Seen,originalRan:c64Linked&&!!progress.original,
+        editedRan:c64Linked&&!!progress.edited&&progress.currentEdited===true&&progress.original?.binarySha256!==progress.edited.binarySha256});
+      $('learningMeasuredRun').hidden=c64Panels.run.hidden;text('learningMeasuredRunText',c64Panels.run.text);
+      $('learningMeasuredRebuild').hidden=c64Panels.rebuild.hidden;text('learningMeasuredRebuildText',c64Panels.rebuild.text);
+      for(const id of ['learningMeasuredRun','learningMeasuredRebuild']){
+        const summary=$(id).querySelector?.('summary');
+        if(summary&&summary.textContent!=='Measured startup background')summary.textContent='Measured startup background';
+      }
+      // The ancestor of the Rebuild result is shown exactly when that result has text.
+      $('learningStartup4').hidden=c64Panels.startup.hidden;
+      if(!c64Panels.rebuild.hidden){text('learningStartup4Label','MEASURED STARTUP BACKGROUND');$('learningStartup4').setAttribute('aria-label','Measured startup background');}
+      // Boxes open once per new reading (or per newly reported "not measured" run), then the learner decides.
+      const tag=reading=>reading?`${reading.epoch}:${reading.binarySha256}`:'none';
+      for(const [box,slot,shown,key] of [['learningMeasuredRun','run',!c64Panels.run.hidden,`${tag(c64Seen.original)}:${progress.original?.binarySha256}`],['learningMeasuredRebuild','rebuild',!c64Panels.rebuild.hidden,`${tag(c64Seen.original)}:${tag(c64Seen.edited)}:${progress.edited?.binarySha256}`]]){
+        if(!shown)continue;
+        if(c64Disclosed[slot]!==key){c64Disclosed[slot]=key;$(box).open=true;}
+      }
+    }
     if(positionLesson){
       const plots=positionPlots(seen);drawPlot(1,plots.start);drawPlot(2,plots.run);drawPlot(4,plots.rebuild);
       // The Rebuild plot sits outside the Expected group: it is a reading only when one exists.
@@ -970,6 +1079,30 @@ export function createLearningWorkbench({document:doc=document,getState,actions,
     return measuredAtari2600Positions({lesson,fileId:link.id,wrongMachine:progress.wrongMachine,originalHash:progress.original?.binarySha256,editedHash:progress.edited?.binarySha256,
       originalSourceHash:progress.original?.sourceSha256,editedSourceHash:progress.edited?.sourceSha256,currentEdited:!!progress.edited&&progress.currentEdited===true,readings:atari2600Readings});
   }
+  // ---- Measured startup background (C64 c64-background lesson only) ----
+  // The host forwards one reading per armed request: the painted text-window background of the first running frame the adapter
+  // painted after a fresh linked lesson start. It is kept only when the event owner equals the owner the host derived for this
+  // run, the build is the one already pinned for that epoch, and a newer run for this file has not been seen.
+  function c64BackgroundSample(event){
+    const {state,progress,link}=current(),lesson=progress.lesson;
+    const accepted=acceptC64BackgroundSample({progress,link,missing:isMissing(state),event,
+      pinnedBuild:link?pinned.get(`${lesson.id}:${link.id}:${event?.epoch}`):undefined,
+      latestEpoch:link?latestEpochs.get(`${lesson.id}:${link.id}`):undefined,held:c64Readings});
+    if(!accepted)return;
+    c64Readings={...c64Readings,[accepted.slot]:accepted.reading};
+    render();
+  }
+  function c64BackgroundEnded(event){
+    const next=c64BackgroundReadingsEnded(c64Readings,event);
+    if(next===c64Readings)return;
+    c64Readings=next;render();
+  }
+  function visibleC64Backgrounds(state,progress,lesson){
+    const link=linkOf(state);
+    if(!link||isMissing(state))return {original:null,edited:null};
+    return measuredC64Backgrounds({lesson,fileId:link.id,wrongMachine:progress.wrongMachine,originalHash:progress.original?.binarySha256,editedHash:progress.edited?.binarySha256,
+      originalSourceHash:progress.original?.sourceSha256,editedSourceHash:progress.edited?.sourceSha256,currentEdited:!!progress.edited&&progress.currentEdited===true,readings:c64Readings});
+  }
   // SVG elements ignore the hidden property, so the attribute is set too.
   function showSvg(id,on){const element=$(id);element.hidden=!on;if(on)element.removeAttribute('hidden');else element.setAttribute('hidden','');}
   function drawPlot(n,{before,now,measured,caption}){
@@ -1009,5 +1142,5 @@ export function createLearningWorkbench({document:doc=document,getState,actions,
     if(event.epoch>(latestEpochs.get(runKey)??-1)){latestEpochs.set(runKey,event.epoch);if(latestEpochs.size>12)latestEpochs.delete(latestEpochs.keys().next().value);}
     return true;
   }
-  render();return {setOpen,refresh:render,positionSample,positionEnded,nesPositionSample,nesPositionEnded,spectrumAttributeSample,spectrumAttributeEnded,refreshStorage(){if(opened&&!storageBusy)void readProgress();},observe(type,event){if(type==='sample'&&typeof event?.source==='string')lastSample={machineId:event.machineId,source:event.source};if(accepts(type,event))model.observe(type,event);transfer.observe(type,event);render();},snapshot:()=>current().progress,atari2600PositionSample,atari2600PositionEnded};
+  render();return {setOpen,refresh:render,positionSample,positionEnded,nesPositionSample,nesPositionEnded,spectrumAttributeSample,spectrumAttributeEnded,refreshStorage(){if(opened&&!storageBusy)void readProgress();},observe(type,event){if(type==='sample'&&typeof event?.source==='string')lastSample={machineId:event.machineId,source:event.source};if(accepts(type,event))model.observe(type,event);transfer.observe(type,event);render();},c64BackgroundSample,c64BackgroundEnded,snapshot:()=>current().progress,atari2600PositionSample,atari2600PositionEnded};
 }

@@ -923,6 +923,13 @@ async function startSession(preferNative=false, bootFirmware=false, c64State=nul
       if(!sample||sample.owner!==nesIdentity.owner||sample.index!==0||sample.tile!==2||sample.coordinateSpace!=='screen')return;
       learningWorkbench?.nesPositionSample?.({machineId:'nes',lessonId:nesIdentity.lessonId,fileId:nesIdentity.fileId,epoch,build:learningTag,owner:sample.owner,index:sample.index,tile:sample.tile,x:sample.x,y:sample.y,frames:sample.frames});
     }}):null;
+    // C64 startup background witness: only the fresh linked c64-background lesson file run (a compiled lesson build, never a
+    // demo, imported program, firmware boot, restored state or debug run). The adapter takes one request, armed once right
+    // after start, and itself refuses any session other than a replacement-firmware chips PRG run.
+    // The owner binds the observation to this file and run.
+    const c64Owner=id==='c64'&&!autoDemo&&!bootFirmware&&!c64State&&!debugC64&&learningTag&&learningTag.lessonId===ROOM_C64_BACKGROUND_LESSON&&typeof learningTag.fileId==='string'&&learningTag.fileId
+      ?`learning:${learningTag.lessonId}:${learningTag.fileId}:${epoch}`:null;
+    const c64Identity=c64Owner&&c64Owner.length<=120?Object.freeze({machineId:'c64',lessonId:learningTag.lessonId,fileId:learningTag.fileId,epoch,owner:c64Owner}):null;
     // Atari 2600 startup lantern witness: only the fresh linked atari2600-position lesson file run (a compiled lesson build,
     // never a demo, imported cartridge or firmware boot). The adapter takes one request, armed once right after start.
     // The owner binds the observation to this file and run.
@@ -955,6 +962,7 @@ async function startSession(preferNative=false, bootFirmware=false, c64State=nul
         if(nesIdentity&&['stopping','idle','error'].includes(status.state))learningWorkbench?.nesPositionEnded?.(nesIdentity);
         if(spectrumIdentity&&['stopping','idle','error'].includes(status.state))learningWorkbench?.spectrumAttributeEnded?.(spectrumIdentity);
         if(atari2600Identity&&['stopping','idle','error'].includes(status.state))learningWorkbench?.atari2600PositionEnded?.(atari2600Identity);
+        if(c64Identity&&['stopping','idle','error'].includes(status.state))learningWorkbench?.c64BackgroundEnded?.(c64Identity);
         if(epoch!==runtimeEpoch || (launchPending&&!launchCurrent()))return;
         if(status.state!=='running')nativeTaps.cancelAll();
         if(['nes',...CAPABILITY_GATED_DEBUG].includes(id)&&['breakpoint','watchpoint','watch'].includes(status.debug?.reason)&&status.state==='paused'&&keyboard)releaseKeyboard();
@@ -1006,6 +1014,18 @@ async function startSession(preferNative=false, bootFirmware=false, c64State=nul
         if(epoch!==runtimeEpoch||adapter!==watched||watched.status.state!=='running'||(launchPending&&!launchCurrent()))return;
         if(!sample||sample.width!==160||sample.height!==192||!Number.isInteger(sample.x)||!Number.isInteger(sample.frame)||!Number.isInteger(sample.generation))return;
         learningWorkbench?.atari2600PositionSample?.({machineId:'atari2600',lessonId:atari2600Identity.lessonId,fileId:atari2600Identity.fileId,epoch,build:learningTag,owner:atari2600Identity.owner,x:sample.x,frame:sample.frame,generation:sample.generation,width:sample.width,height:sample.height});
+      }).catch(()=>{});
+    }
+    // Arm the one C64 background observation the same way: right after start, while running, before the hidden-tab pause.
+    // It waits for the next painted running frame (no timer, pause, debugger sample or extra worker message). A rejection
+    // (unsupported session, not running, late, unreadable or ambiguous frame) leaves the run unmeasured, with no guess.
+    if(c64Identity&&current.status.state==='running'&&current.status.engine==='chips'&&current.status.firmware!=='user'&&typeof current.observeBackgroundColor==='function'){
+      const watched=current;
+      watched.observeBackgroundColor().then(sample=>{
+        // The epoch, adapter and launch must still be the ones that started this run, and the sample must be a native C64 frame.
+        if(epoch!==runtimeEpoch||adapter!==watched||watched.status.state!=='running'||(launchPending&&!launchCurrent()))return;
+        if(!sample||sample.width!==C64_WIDTH||sample.height!==C64_HEIGHT||!sample.rgb||!sample.window||!Number.isInteger(sample.frame)||!Number.isInteger(sample.generation))return;
+        learningWorkbench?.c64BackgroundSample?.({machineId:'c64',lessonId:c64Identity.lessonId,fileId:c64Identity.fileId,epoch,build:learningTag,owner:c64Identity.owner,rgb:{r:sample.rgb.r,g:sample.rgb.g,b:sample.rgb.b},frame:sample.frame,generation:sample.generation,width:sample.width,height:sample.height,window:{x:sample.window.x,y:sample.window.y,width:sample.window.width,height:sample.window.height},cells:sample.cells});
       }).catch(()=>{});
     }
     if(document.hidden || diskBusy || diskGuard){releaseKeyboard();current.pause(true);}
@@ -1228,6 +1248,7 @@ const ROOM_NES_POSITION_LESSON='nes-position';
 const ROOM_SPECTRUM_ATTRIBUTE_LESSON='spectrum-attributes',ROOM_SPECTRUM_ATTRIBUTE_ADDRESS=0x598f;
 // The one Atari 2600 lesson whose linked-file run may show the lantern's painted left edge, observed once from the adapter.
 const ROOM_ATARI2600_POSITION_LESSON='atari2600-position';
+const ROOM_C64_BACKGROUND_LESSON='c64-background';
 let lessonFilePending=false;
 const lessonFileKey=lesson=>JSON.stringify([projectSlot(controller.project),controller.current,lesson.id]);
 const sampleBasename=value=>typeof value==='string'?value.split(/[\\/]/).pop().toLowerCase():'';
@@ -2430,6 +2451,8 @@ learningWorkbench=Object.freeze({
   spectrumAttributeEnded:value=>lazyLearning.real?.spectrumAttributeEnded(value),
   atari2600PositionSample:value=>lazyLearning.real?.atari2600PositionSample(value),
   atari2600PositionEnded:value=>lazyLearning.real?.atari2600PositionEnded(value),
+  c64BackgroundSample:value=>lazyLearning.real?.c64BackgroundSample(value),
+  c64BackgroundEnded:value=>lazyLearning.real?.c64BackgroundEnded(value),
   observe(type,event){
     if(lazyLearning.real){lazyLearning.real.observe(type,event);return;}
     learningBacklog.push([type,event]);
