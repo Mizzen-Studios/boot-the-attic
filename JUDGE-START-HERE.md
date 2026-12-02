@@ -12,16 +12,18 @@ Vercel sign in is required.
 
 ## First run: move the Game Boy ghost
 
-1. **Open the lesson.** Open the **Protected preview** above and sign in to Vercel when asked. On the shelf, choose **Game Boy** if it is not already selected. On a modern PC, open **Full workspace**. **Learning** opens by default. In the Learning dropdown, choose **Read the other coordinate** and open the example.
+1. **Open the lesson.** Open the **Protected preview** above and sign in to Vercel when asked. On the shelf, choose **Game Boy** if it is not already selected. Open **Full workspace** from the modern PC. **Room controls**, then **Use the code screen**, is a reliable alternative to entering the modern PC. **Learning** opens by default. In the Learning dropdown, choose **2. Read the other coordinate** and open the example.
 2. **Predict, then run the original.** In the lesson card, choose and confirm your prediction for what increasing `START_Y` does to the ghost. Then run the original build and note where the ghost appears.
 3. **Edit.** Choose **Back to lesson** to get to Edit. Use **Jump to line** to find `START_Y` and change it from `72` to `88`.
-4. **Rebuild and compare.** Rebuild, then choose **Back to lesson** and use the **Rebuild slide** to see the measured before and after. The ghost should be 16 pixels lower.
+4. **Run the change and compare.** Choose **Run changed lesson-ghost-height.asm**. If the dialog asks whether to replace the current Nintendo Game Boy run with this Foundry preview, choose **OK**. That stops the running game. It does not replace your source or saved projects. Then choose **Back to lesson** and use the **Rebuild slide** to see the measured before and after. The ghost should be 16 pixels lower.
 
 The original and rebuilt values come from emulated sprite memory (OAM) in the browser emulator. They are not readings from physical Game Boy hardware.
 
-**Optional epilogue: the virtual circuit board.** Return to the room and click the screwdriver pot to see the virtual Game Boy boards. Hover over a chip, or tap it on a touch screen, to inspect it.
+**Optional epilogue: the virtual circuit board.** After viewing the result, exit **Full workspace**. Then open **Room controls** and choose **Explore hardware**. That is the keyboard and menu equivalent of clicking the screwdriver pot, and it shows the virtual Game Boy boards. Hover over a chip, or tap it on a touch screen, to inspect it.
 
-**What is and is not checked.** The exact current local Chrome flat fallback passed this ghost path at 1440x900, 390x844 and 320x844. The two native Game Boy builds had different binary hashes. OAM X stayed 80 and OAM Y changed from 72 to 88, which is screen Y 56 to 72. There has been no hosted interaction test of this path, no physical Game Boy test, and no 3D acceptance. The hosted preview has not been interaction-tested by this guide for the room's circuit boards either. The local results belong to the app commit, not to a hosted run.
+**What is and is not checked.** One local desktop Chrome session (WebGL2, 1280x800, software rendering) ran exact preview app revision `348e506`. It went from a cold, clean room through **Full workspace**, then the original and changed Game Boy runs. The two native Game Boy builds had different binary hashes. OAM X stayed 80 and OAM Y changed from 72 to 88, which is screen Y 56 to 72. The session then used an actual canvas click on the **System** chip, with the edited source preserved. It saw no off-origin traffic and no page errors.
+
+Separately, the earlier local Chrome flat fallback passed this ghost path at 1440x900, 390x844 and 320x844. There has been no hosted interaction test of this path and no physical Game Boy test. The hosted preview has not been interaction-tested by this guide for the room's circuit boards either. The local results belong to the app commit, not to a hosted run.
 
 <details>
 <summary>Optional: two-machine comparison (DOS and Game Boy)</summary>
@@ -43,7 +45,8 @@ Exact revision `348e5069e920833fea637b09c109f6aef0619b91`:
 - 235 focused Node checks passed.
 - 14 Python checks passed.
 - Local Chrome at 1440x900, 390x844, 320x844 and 390x520.
-- Prior revision `dcdf742` passed 415 configured suites. That is earlier evidence, not a result for the newest commit.
+- A fresh clean full regression of this exact revision passed all 415 configured suites and the complete inventory.
+- One local desktop Chrome WebGL2 session (1280x800, software rendering) on this exact revision: cold clean room, **Full workspace**, original and changed Game Boy runs (OAM X 80, OAM Y 72 to 88, distinct hashes), then an actual canvas click on the **System** chip with the edited source preserved. No off-origin traffic or page errors.
 
 These are local results. They are not a hosted test of the newest URL, not a physical phone or device test, and not hosted 3D or mobile acceptance. `preview-build.json` was not inspected. Local setup: [local server](docs/JUDGE-EVIDENCE-APPENDIX.md#local-server).
 
