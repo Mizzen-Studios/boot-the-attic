@@ -185,6 +185,14 @@ export function createBrowserC64Adapter({onFrame = () => {}, onStatus = () => {}
     safe(onStatus, publicStatus());
   };
   const cancelWatchdog = () => { if (timer !== null) clearTimer(timer); timer = null; };
+  // A throwing per-frame sink must not stop video: drop it, fail muted and cancel any pending unmute.
+  // A later explicit setMuted(false) creates a fresh sink.
+  const failAudio = (current, error) => {
+    const failed = current.audio;
+    current.audio = null; status.muted = true; audioIntent++;
+    try { failed?.dispose(); } catch { /* Video owns an independent lifetime. */ }
+    safe(onOutput, `SID audio unavailable; video continues muted: ${error?.message || error}`);
+  };
   const release = () => {
     held.clear();
     if (resource) resource.worker.postMessage({type: 'release'});
@@ -478,7 +486,15 @@ export function createBrowserC64Adapter({onFrame = () => {}, onStatus = () => {}
             // Only a running, non-debugger frame can satisfy a request armed before this frame was painted.
             const armed = !sample && status.state === 'running' ? observation : null;
             if (status.state === 'running' || sample || settledPause) {
-              if (!sample && !settledPause && !status.muted && message.audio) resource.audio?.play(message.audio, message.sampleRate);
+              if (!sample && !settledPause && !status.muted && message.audio) {
+                const current = resource;
+                try { current.audio?.play(message.audio, message.sampleRate); }
+                catch (error) {
+                  failAudio(current, error);
+                  // onOutput may synchronously Stop or restart; never touch newer state.
+                  if (token !== generation || resource !== current) return;
+                }
+              }
               resource.image.data.set(message.rgba);
               resource.context.putImageData(resource.image, 0, 0); resource.shown = true;
               if (armed && observation === armed) sampleObservation(armed, message.frames);

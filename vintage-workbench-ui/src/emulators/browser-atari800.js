@@ -216,6 +216,14 @@ export function createBrowserAtari800Adapter({onFrame = () => {}, onStatus = () 
     safe(onStatus, {...status});
   };
   const cancelWatchdog = () => { if (timer !== null) clearTimer(timer); timer = null; };
+  // A throwing per-frame sink must not stop video: drop it, fail muted and cancel any pending unmute.
+  // A later explicit setMuted(false) creates a fresh sink.
+  const failAudio = (current, error) => {
+    const failed = current.audio;
+    current.audio = null; status.muted = true; audioIntent++;
+    try { failed?.dispose(); } catch { /* Video owns an independent lifetime. */ }
+    safe(onOutput, `POKEY audio unavailable; video continues muted: ${error?.message || error}`);
+  };
   const release = () => {
     audioIntent++; held.clear(); resource?.audio?.silence();
     if (resource) resource.worker.postMessage({type: 'release'});
@@ -489,9 +497,16 @@ export function createBrowserAtari800Adapter({onFrame = () => {}, onStatus = () 
             if (!completed.discard && (status.state === 'running' || (status.state === 'paused' && (completed.drain || paintPaused)))) {
               // A drained or newly eligible paused frame finishes silently so the picture matches the counter.
               const wasRunning = status.state === 'running';
-              if (!wasRunning) resource.audio?.silence();
-              if (wasRunning && !status.muted && completed.audioIntent === audioIntent && message.audio) resource.audio?.play(message.audio, message.sampleRate);
               const current = resource;
+              if (!wasRunning) current.audio?.silence();
+              if (wasRunning && !status.muted && completed.audioIntent === audioIntent && message.audio) {
+                try { current.audio?.play(message.audio, message.sampleRate); }
+                catch (error) {
+                  failAudio(current, error);
+                  // onOutput may synchronously Stop or restart; never touch newer state.
+                  if (token !== generation || resource !== current) return;
+                }
+              }
               resource.image.data.set(message.rgba);
               resource.context.putImageData(resource.image, 0, 0);
               resource.paintedFrames = message.frames;

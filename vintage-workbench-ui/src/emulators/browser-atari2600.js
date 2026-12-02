@@ -169,6 +169,14 @@ export function createBrowserAtari2600Adapter({onFrame = () => {}, onStatus = ()
     safe(onStatus, {...status});
   };
   const cancelWatchdog = () => { if (timer !== null) clearTimer(timer); timer = null; };
+  // A throwing per-frame sink must not stop video: drop it, fail muted and cancel any pending unmute.
+  // A later explicit setMuted(false) creates a fresh sink.
+  const failAudio = (current, error) => {
+    const failed = current.audio;
+    current.audio = null; status.muted = true; audioIntent++;
+    try { failed?.dispose(); } catch { /* Video owns an independent lifetime. */ }
+    safe(onOutput, `Atari 2600 audio unavailable; video continues muted: ${error?.message || error}`);
+  };
   const release = () => {
     held.clear(); audioIntent++; resource?.audio?.silence();
     if (resource) resource.worker.postMessage({type: 'release'});
@@ -385,8 +393,15 @@ export function createBrowserAtari2600Adapter({onFrame = () => {}, onStatus = ()
             }
             if(token!==generation||!resource)return;
             if(armed&&observation===armed)sampleObservation(armed,message.frames);
-            if (message.audio && status.state==='running' && status.muted===false && completed.audioIntent===audioIntent)
-              resource.audio?.play(message.audio, message.sampleRate);
+            if (message.audio && status.state==='running' && status.muted===false && completed.audioIntent===audioIntent) {
+              const current = resource;
+              try { current.audio?.play(message.audio, message.sampleRate); }
+              catch (error) {
+                failAudio(current, error);
+                // onOutput may synchronously Stop or restart; never touch newer state.
+                if (token !== generation || resource !== current) return;
+              }
+            }
             if(status.state==='running'){safe(onStatus,{...status});schedule(token);}
             else if(!sample){
               if(status.debugSupported)sendDebug('pause');
