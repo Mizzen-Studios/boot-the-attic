@@ -30,6 +30,44 @@ export {validateAtari2600ROM} from './atari2600-format.mjs';
 //  - A frame still in flight when the user pauses is painted silently when play state
 //    is supported, so the picture and frame counter match the saved state.
 
+// Learning position observation (opt-in, no UI). observeLanternPosition() arms exactly one request.
+// Nothing runs unless a request is armed: the normal frame path never scans pixels, no timer, worker
+// message, pause, debug sample or play state is involved, and status gains no field. The one sample is
+// taken synchronously from the first frame that the production Worker returns after the request AND
+// that this adapter then paints in the same run generation while running (a frame already painted,
+// a debugger stop, a paused/silent paint or a stale generation never counts). The scanned bytes are
+// the adapter's own ImageData buffer that was just handed to putImageData, i.e. the native 160x192
+// RGBA pixels the Worker returned. No canvas readback, ROM bytes, TIA registers or scaling are used.
+// The lantern is the only 8x8 cell group whose 8-row GRP0 shape (below) is drawn in one uniform color
+// while every unlit cell is a different color. Zero or several matches, a malformed frame
+// (non-opaque pixels) or a frame number beyond the early window are rejected, never guessed.
+// Resolves {x, frame, generation, width, height}; x is the leftmost painted column in native pixels,
+// frame is the core frame counter of the sampled frame. Rejections carry error.code:
+// not-running, busy, late, cancelled, invalid-frame, lantern-not-found, lantern-ambiguous.
+const LANTERN_ROWS = Object.freeze([0b00111100, 0b01100110, 0b11111111, 0b11011011, 0b11011011, 0b11111111, 0b01100110, 0b00111100]);
+const POSITION_EARLY_FRAMES = 300;
+const positionError = (code, message) => Object.assign(new Error(message), {name: 'PositionObservationError', code});
+function locateLantern(data) {
+  if (!(data instanceof Uint8ClampedArray) || data.length !== WIDTH * HEIGHT * 4)
+    throw positionError('invalid-frame', 'The painted Atari 2600 frame is not a native 160x192 RGBA buffer.');
+  for (let i = 3; i < data.length; i += 4)
+    if (data[i] !== 255) throw positionError('invalid-frame', 'The painted Atari 2600 frame is not fully opaque.');
+  const rgb = (x, y) => { const i = (y * WIDTH + x) * 4; return data[i] << 16 | data[i + 1] << 8 | data[i + 2]; };
+  let found = -1;
+  for (let y = 0; y + LANTERN_ROWS.length <= HEIGHT; y++) {
+    candidate: for (let x = 0; x + 8 <= WIDTH; x++) {
+      const color = rgb(x + 2, y); // Row 0 of the lantern is lit at columns 2..5.
+      for (let row = 0; row < LANTERN_ROWS.length; row++)
+        for (let column = 0; column < 8; column++)
+          if ((rgb(x + column, y + row) === color) !== ((LANTERN_ROWS[row] >> (7 - column) & 1) === 1)) continue candidate;
+      if (found >= 0) throw positionError('lantern-ambiguous', 'More than one Atari 2600 lantern shape is painted.');
+      found = x;
+    }
+  }
+  if (found < 0) throw positionError('lantern-not-found', 'No complete Atari 2600 lantern is painted.');
+  return found;
+}
+
 const word = value => Number.isInteger(value) && value >= 0 && value <= 0xffff;
 const byte = value => Number.isInteger(value) && value >= 0 && value <= 0xff;
 const ramAddress = value => byte(value) && value >= 0x80 && value <= 0xf0;
@@ -99,6 +137,12 @@ export function createBrowserAtari2600Adapter({onFrame = () => {}, onStatus = ()
   let frameId = 0, pendingFrame = null, pendingStart = null;
   let pendingDebug = null, points = [], debugAddress = 0x80, watchArmed = [];
   let audioIntent = 0, audioEnabled = false, bankCount = 0, bankedCalls = false;
+  /** @type {{token:number, owner:object, resolve:Function, reject:Function}|null} Opt-in position request; never armed by default. */
+  let observation = null;
+  const settleObservation = error => {
+    const pending = observation; observation = null;
+    if (pending && error) pending.reject(error);
+  };
   const held = new Set();
   const PLAY_TIMEOUT_MS = 5000;
   /** @type {{id:number, kind:'capture'|'restore', record?:object, owner:object, posted:boolean, address:number, resolve:Function, reject:Function, timer:any}|null} */
@@ -118,6 +162,7 @@ export function createBrowserAtari2600Adapter({onFrame = () => {}, onStatus = ()
     if (error) pending.reject(error); else pending.resolve(value);
   };
   const update = (state, error) => {
+    if (state !== 'running') settleObservation(positionError('not-running', 'The Atari 2600 left the running state before a frame was observed.'));
     status = {...status, state};
     if (status.playStateSupported !== undefined) status.playStateBusy = status.playStateSupported === true && state === 'paused' && playBusy();
     if (error) status.error = String(error.message || error); else delete status.error;
@@ -129,6 +174,7 @@ export function createBrowserAtari2600Adapter({onFrame = () => {}, onStatus = ()
     if (resource) resource.worker.postMessage({type: 'release'});
   };
   const cleanup = () => {
+    settleObservation(positionError('cancelled', 'Atari 2600 position observation cancelled because the runtime changed.'));
     settlePlay(Object.assign(new Error('Atari 2600 play state request cancelled because the runtime changed.'), {name: 'AbortError'}));
     playSlot = null; retiredPlayIds.clear();
     delete status.playStateSupported; delete status.playStateBusy;
@@ -152,6 +198,7 @@ export function createBrowserAtari2600Adapter({onFrame = () => {}, onStatus = ()
     if (pending) { if (error) pending.reject(error); else pending.resolve(); }
   };
   const fail = error => {
+    settleObservation(error);
     settlePlay(error);
     cleanup(); settleStart(error); update('error', error);
   };
@@ -230,6 +277,18 @@ export function createBrowserAtari2600Adapter({onFrame = () => {}, onStatus = ()
       pumpPlay();
       if (token === generation && resource === current && pendingPlay?.id === id) update('paused');
     });
+  }
+  // Takes the single requested sample from the bytes just painted. Called only for the armed request.
+  function sampleObservation(request, frames) {
+    observation = null;
+    try {
+      if (request.token !== generation || request.owner !== resource || status.state !== 'running')
+        throw positionError('cancelled', 'Atari 2600 position observation no longer matches the painted runtime.');
+      if (frames > POSITION_EARLY_FRAMES)
+        throw positionError('late', `Atari 2600 position observation is limited to the first ${POSITION_EARLY_FRAMES} frames.`);
+      const x = locateLantern(request.owner.image.data);
+      request.resolve(Object.freeze({x, frame: frames, generation: request.token, width: WIDTH, height: HEIGHT}));
+    } catch (error) { request.reject(error); }
   }
   function paint(buffer) {
     if (!(buffer instanceof Uint8ClampedArray) || buffer.length!==WIDTH*HEIGHT*4) throw new Error('Invalid Atari 2600 RGBA frame buffer.');
@@ -311,6 +370,8 @@ export function createBrowserAtari2600Adapter({onFrame = () => {}, onStatus = ()
             const sample=stopped?validateDebugSample(message.debug,pendingFrame.address,['breakpoint','watch'],watchArmed,bankCount,bankedCalls,status.debugTiaActivitySupported===true):null;
             const completed=pendingFrame;
             cancelWatchdog();pendingFrame=null;status.frames=message.frames;
+            // Only a running, non-debugger frame can satisfy a request armed before this frame was painted.
+            const armed=!stopped&&status.state==='running'?observation:null;
             if (sample) {
               status.debug=sample;status.debugBusy=false;
               if(raf!==null)cancelFrame(raf);raf=null;lastTime=null;debt=0;
@@ -323,6 +384,7 @@ export function createBrowserAtari2600Adapter({onFrame = () => {}, onStatus = ()
                 throw new Error('Invalid Atari 2600 RGBA frame buffer.');
             }
             if(token!==generation||!resource)return;
+            if(armed&&observation===armed)sampleObservation(armed,message.frames);
             if (message.audio && status.state==='running' && status.muted===false && completed.audioIntent===audioIntent)
               resource.audio?.play(message.audio, message.sampleRate);
             if(status.state==='running'){safe(onStatus,{...status});schedule(token);}
@@ -436,6 +498,13 @@ export function createBrowserAtari2600Adapter({onFrame = () => {}, onStatus = ()
       status.volume = volume; resource?.audio?.setVolume?.(volume); update(status.state); return true;
     },
     releaseKeys() { try { release(); } catch (error) { fail(error); } },
+    /** Opt-in, non-pausing, one-sample lantern X from the next painted native frame. See the header comment. */
+    observeLanternPosition() {
+      if (!resource || status.state !== 'running') return Promise.reject(positionError('not-running', 'Atari 2600 position observation needs a running session.'));
+      if (observation) return Promise.reject(positionError('busy', 'An Atari 2600 position observation is already pending.'));
+      if (status.frames > POSITION_EARLY_FRAMES) return Promise.reject(positionError('late', `Atari 2600 position observation is limited to the first ${POSITION_EARLY_FRAMES} frames.`));
+      return new Promise((resolve, reject) => { observation = {token: generation, owner: resource, resolve, reject}; });
+    },
     capturePlayState() { return startPlay('capture'); },
     restorePlayState(handle) { return startPlay('restore', handle); },
     setDebugBreakpoints(addresses) {
