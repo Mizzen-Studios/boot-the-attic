@@ -1,7 +1,8 @@
 # Seven practical learning paths
 
-The modern PC's Learning panel has 42 optional local challenges: six for each
-of the seven machines. No account, remote tutor or commercial software is needed.
+The modern PC's Learning panel has 47 optional local challenges: Game Boy 6,
+DOS PC 9, NES 6, Commodore 64 6, Atari 800 6, Atari 2600 7, ZX Spectrum 7.
+No account, remote tutor or commercial software is needed.
 These are bounded source experiments against the implemented native toolchains,
 not claims of complete historical-machine compatibility.
 
@@ -17,6 +18,28 @@ not claims of complete historical-machine compatibility.
 Every lesson starts from the original example. Carrying a previous lesson's edit
 into the next one is useful free experimentation, but does not match that lesson's
 bounded source check. You may choose any challenge without finishing earlier ones.
+
+## Portable goals
+
+Three goals each name one existing lesson on all seven machines, so the same
+outcome can be tried on any computer. A goal only chooses which existing lesson
+to open. Lesson IDs, revisions and saved-completion records are unchanged, and a
+computer with no honest match would be left as a gap rather than given a near
+match. Every goal currently covers all seven machines. Goal data is local catalog
+data: it needs no account, sign-in or Kiro connection.
+
+| Goal | Game Boy | DOS PC | NES | Commodore 64 | Atari 800 | Atari 2600 | ZX Spectrum |
+|---|---|---|---|---|---|---|---|
+| Move a character | Move a ghost with a number | Move a character across the text screen | Place the lantern on the stage | Position a VIC-II sprite | Move a beacon by one byte column | Place the lantern before drawing | Address a different attribute row |
+| Change a colour | Decode four shades in one byte | Change a text colour | Choose a PPU palette colour | Write a VIC-II background | Change a GTIA beacon colour | Colour a scanline-driven garden | Colour one attribute cell |
+| Stop at a wall | Give the ghost a right wall | Stop the @ at a new wall | Move the right-hand fence | Stop the firefly at a new wall | Constrain the beacon movement | Stop the lantern at a new limit | Move the square's wall |
+
+Machine notes:
+
+- Move a character, ZX Spectrum: The Spectrum square moves in whole 8-pixel attribute cells, not single pixels.
+- Change a colour, Game Boy: The Game Boy shows four shades, and this palette edit appears after pressing Z.
+- Change a colour, DOS PC: The DOS PC changes only the text foreground. The background stays blue.
+- Stop at a wall, Atari 2600: The Atari 2600 draws no wall here. The lantern stops moving at the new limit.
 
 ## Game Boy
 
@@ -118,7 +141,31 @@ The output helper prints a dollar-terminated byte string. Carriage return (13) m
 
 **Keep exploring:** In free work remove only the carriage return and inspect the resulting cursor position. Restore it before continuing; different output devices may handle line feeds differently.
 
-### 3. Read a key without echoing it
+### 3. Move a character across the text screen
+
+First steps · about 8 minutes · Text coordinates & BIOS calls
+
+BIOS text mode 3 is a grid of 80 columns by 25 rows. Coordinates start at zero: column 0 is the left edge and row 0 is the top. This 16-bit NASM program sets the cursor with INT 10h function 02h (DH is the row, DL is the column), then draws a character with function 09h. START_X supplies the column for the @ character. A fixed ^ marker sits one row lower at column 20.
+
+**Try it:** Change only START_X from 20 to 36. Keep the spacing, and leave START_Y, MARK_X and the rest of the source alone. Rebuild so the new column goes into a new .COM program.
+
+**Compare:** Compare the bright yellow @ on red with the cyan ^ marker. Before the edit they share column 20. After the rebuild the ^ stays put and the @ is 16 columns to its right, still one row above. The program waits for a key and ignores it. Escape releases keyboard capture.
+
+**Keep exploring:** Try START_Y next and predict how many rows the @ will move. Then find the largest column that still fits and explain why column 80 would not.
+
+### 4. Change a text colour
+
+First steps · about 8 minutes · Text attributes & colour
+
+In BIOS text mode 3 each character cell has one attribute byte. With VGA default attributes, the low four bits pick one of 16 foreground colours, the next three pick one of 8 background colours (0 to 7), and bit 7 is blink. This program draws an @ on blue background 1 with FG_COLOUR. A ^ marker below stays yellow.
+
+**Try it:** Change only FG_COLOUR from 14 to 12. Leave BG_COLOUR, the positions and MARK_FG alone, then rebuild.
+
+**Compare:** Compare the @ with the ^ marker. Both start yellow. After the rebuild the @ is light red, with the same shape, place and blue background. The ^ stays yellow. Escape releases keyboard capture.
+
+**Keep exploring:** Try 10 or 15 and predict the colour first. Then set FG_COLOUR equal to BG_COLOUR in free work and explain why the @ disappears.
+
+### 5. Read a key without echoing it
 
 Next steps · about 12 minutes · DOS function contracts
 
@@ -130,7 +177,7 @@ INT 21h selects a DOS service with AH. Function 01h waits for and echoes a chara
 
 **Keep exploring:** Compare input echo with the later output calls. Describe why no-echo input alone is not enough to make a secure password feature.
 
-### 4. Print hexadecimal a through f
+### 6. Print hexadecimal a through f
 
 Next steps · about 15 minutes · ASCII offsets & branches
 
@@ -142,7 +189,7 @@ The nibble routine masks to 0–15. Values 0–9 skip the extra offset and later
 
 **Keep exploring:** Write out the conversions for 9, 10 and 15 in free work. Then inspect how SHR by four selects the high nibble before the first call.
 
-### 5. Explore an ASCII case bit
+### 7. Explore an ASCII case bit
 
 Practice · about 15 minutes · Bitwise OR & input domain
 
@@ -154,7 +201,7 @@ ASCII uppercase A–Z and lowercase a–z differ by bit $20. OR sets that bit. I
 
 **Keep exploring:** In free work add range checks for A and Z before OR. Test A, Z, a, 0 and @, and update the printed label to describe the transformation.
 
-### 6. Let a key end the input loop
+### 8. Let a key end the input loop
 
 Practice · about 20 minutes · Conditional flow & DOS exit
 
@@ -165,6 +212,18 @@ KEYPROOF loops forever until the workbench stops it. A COM program can instead r
 **Compare:** Type A first and verify normal reporting. Then type lowercase q: it is echoed by function 01h but should not produce a new ASCII report. The program exits to the guest DOS runner/shell; the emulator itself may remain running. Use Stop before rebuilding.
 
 **Keep exploring:** In free work choose another quit key or a nonzero exit code. Explain the difference between returning a guest program to DOS and stopping the emulator.
+
+### 9. Stop the @ at a new wall
+
+Practice · about 15 minutes · Text columns & comparisons
+
+BIOS text mode 3 has 80 columns, numbered from 0. The @ starts fixed at column 20, row 10; the wall is drawn at column WALL_X+1 (49 now), and a Right move is checked against WALL_X.
+
+**Try it:** Change WALL_X from 48 to 36, then rebuild.
+
+**Compare:** Before moving, the @ is at column 20, row 10 in both builds. The wall is at column 49 originally and 37 now. Press or tap Right repeatedly until the @ stops, then Left, then Right again: it stops at the same wall.
+
+**Keep exploring:** Try a wall at 30 and predict its column before you rebuild. Then explain what should happen if WALL_X were smaller than the start column 20.
 
 ## NES
 
@@ -462,6 +521,18 @@ Signal Garden changes its stored background colour with EOR when fire is newly p
 
 **Keep exploring:** Try a different hue-bit mask in free work. Predict both first and second press values before running, and leave luminance bits alone initially.
 
+### 7. Stop the lantern at a new limit
+
+Practice · about 15 minutes · Unsigned compare & carry
+
+In Inputs, the Right check compares xpos with 142. CMP sets carry when xpos is at least that value, and BCS Left then skips INC xpos. No wall is drawn: the lantern just stops, and xpos is a timed-positioning coordinate, not a screen pixel.
+
+**Try it:** In Inputs, change CMP #142 to CMP #110 in the Right check, then rebuild.
+
+**Compare:** Hold Right on the keyboard or tap it repeatedly in each build until the lantern stops. The changed build stops sooner. Move left, then Right again: it stops at the same limit.
+
+**Keep exploring:** In free work move the left limit as well, then test both limits. Keep START_X between them and predict where the lantern stops before each run.
+
 ## ZX Spectrum
 
 ### 1. Colour one attribute cell
@@ -536,22 +607,40 @@ The sample reads Kempston joystick bits from port $1F. Fire is bit 4. It then wr
 
 **Keep exploring:** Try another border value from 0–7 in free work. Explain why the input mask 16 is a bit position, while output value 2 is a colour index.
 
+### 7. Move the square's wall
+
+Practice · about 15 minutes · Comparisons & attribute columns
+
+The Spectrum colour grid has 32 columns, numbered from 0, and the square moves one 8-pixel cell at a time. It starts fixed at column 12, row 12; the wall is drawn at column WALL_X+1 (25 now), and a Right move is checked against WALL_X.
+
+**Try it:** Change WALL_X from 24 to 18, then rebuild.
+
+**Compare:** Before moving, the square is at column 12, row 12 in both builds. The wall is at column 25 originally and 19 now. Hold Right on the keyboard or tap it repeatedly until the square stops, then Left, then Right again: it stops at the same wall.
+
+**Keep exploring:** Try a wall at 28 and predict its column before you rebuild. Then explain what should happen if WALL_X were smaller than the start column 12.
+
 ## Evidence and scope
 
-- The 42 exact source edits compile with production assemblers. The six DOS
-  challenges execute in actual NASM/v86/FreeDOS; the other target tests use their
-  production CPU/video cores and native bytes.
-- Twenty-nine expansion runtime cases verify startup graphics, input-triggered
-  changes, held/released/repressed buttons, movement bounds and the Spectrum CPU
-  delay. Existing flagship and palette tests cover the retained lessons.
+- Recorded for the historical 42-lesson catalog: its 42 exact source edits compile
+  with production assemblers. Its six DOS challenges execute in actual
+  NASM/v86/FreeDOS; the other target tests use their production CPU/video cores
+  and native bytes.
+- Recorded for that expansion: twenty-nine runtime cases verify startup graphics,
+  input-triggered changes, held/released/repressed buttons, movement bounds and
+  the Spectrum CPU delay. Existing flagship and palette tests cover the retained lessons.
+- These records are not regenerated for the five later lessons (DOS move, text
+  colour and wall; Atari 2600 limit; Spectrum wall), and this guide claims no
+  compile, runtime or browser result for them. Four of the five (the three DOS
+  lessons and the Spectrum wall) start from their own bundled sample rather than
+  the machine's default example; the Atari 2600 limit uses the Signal Garden sample.
 - The in-app check still requires an explicit learner observation. Test framebuffer
   evidence does not silently answer or complete a learner's challenge.
-- Legacy completion IDs/revisions are retained. Storage now permits all 42 lessons,
-  still bounded to known IDs, hashes and dates. Current storage reports success only
+- Legacy completion IDs/revisions are retained. At the 42-lesson expansion, storage
+  permitted all 42 lessons, still bounded to known IDs, hashes and dates. Current storage reports success only
   after an IndexedDB transaction commits; see [the storage guide](BROWSER-PROJECT-STORAGE.md).
 - Optional Kiro questions are prepared locally, require separate review and sending,
   and are not represented as real Kiro feedback. No new live Kiro call was made.
-- This expansion does not add new emulators, firmware, source examples, accounts,
+- The 42-lesson expansion did not add new emulators, firmware, source examples, accounts,
   public publication or deployment. Exact native/browser support limits remain in
   the per-machine documents.
 
@@ -566,8 +655,11 @@ flow. See LEARNING-WORKBENCH.md for safeguards and evidence distinctions.
 
 ## Local QA note, 30 November 2026
 
+This note records the 42-lesson catalog as it stood on that date. It is not
+re-measured for the five later lessons.
+
 - First open selects the active machine's first lesson. Reopening keeps the current session's lesson and progress.
-- Answer choices are balanced across the 42 lessons: 14 correct answers in each
+- Answer choices were balanced across those 42 lessons: 14 correct answers in each
   of three visual positions. Original answer IDs are unchanged.
 - Game Boy lesson 1 (ghost position) alone accepts whitespace or comment changes
   on the edited START_X definition. The live lesson requires the intended

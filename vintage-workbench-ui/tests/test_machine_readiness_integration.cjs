@@ -40,19 +40,27 @@ test('combined room keeps all seven targets and unique machine, Learning, Guide,
   for (const id of ['stateFile','saveStateBtn','resetBtn','dosDiskLibrary']) assert.match(read('browser-dos.html'), new RegExp('id="'+id+'"'));
 });
 
+// Expected per-machine lesson counts, in course order. Written out here so they do not depend on the catalog
+// under test or on the rendered selector list. Update deliberately when the curriculum changes.
+const EXPECTED_PATH_COUNTS = Object.freeze([['gameboy',6],['dos',9],['nes',6],['c64',6],['atari',6],['atari2600',7],['spectrum',7]]);
+const EXPECTED_LESSON_COUNT = 47;
+
 test('all seven expanded Learning paths remain passive while C64 machine controls stay live', async () => {
   const {LEARNING_PATHS,LEARNING_LESSONS} = await import('../src/learning-catalog.mjs');
-  assert.equal(LEARNING_PATHS.length,7);assert.equal(LEARNING_LESSONS.length,42);
-  assert.equal(new Set(LEARNING_LESSONS.map(lesson=>lesson.id)).size,42);
+  assert.equal(EXPECTED_PATH_COUNTS.reduce((sum,[,count])=>sum+count,0),EXPECTED_LESSON_COUNT);
+  assert.equal(LEARNING_PATHS.length,7);assert.equal(LEARNING_LESSONS.length,EXPECTED_LESSON_COUNT);
+  assert.equal(new Set(LEARNING_LESSONS.map(lesson=>lesson.id)).size,EXPECTED_LESSON_COUNT);
+  assert.deepEqual(LEARNING_PATHS.map(path=>[path.machineId,path.lessons.length]),EXPECTED_PATH_COUNTS);
   const e=await c64(), adapter=await compile(e,true), source=e.e.source.value, requests=e.requests.length;
-  for(const path of LEARNING_PATHS){
-    e.e.learningMachine.value=path.machineId;e.e.learningMachine.fire('change');
-    assert.equal(e.e.learningSelect.children.length,6);assert.equal(path.lessons.length,6);
+  for(const [machineId,expected] of EXPECTED_PATH_COUNTS){
+    e.e.learningMachine.value=machineId;e.e.learningMachine.fire('change');
+    assert.equal(e.e.learningSelect.children.length,expected,machineId+' rendered lesson list');
+    assert.equal(LEARNING_LESSONS.filter(lesson=>lesson.machineId===machineId).length,expected,machineId+' catalog lessons');
     assert.equal(e.value('controller.current'),'c64');assert.equal(e.value('adapter'),adapter);
     assert.equal(e.e.source.value,source);assert.equal(adapter.stops,0);
     assert.equal(e.e.c64Reset.disabled,false);assert.equal(e.e.c64StateSave.disabled,false);
   }
-  e.e.learningMachine.value='all';e.e.learningMachine.fire('change');assert.equal(e.e.learningSelect.children.length,42);
+  e.e.learningMachine.value='all';e.e.learningMachine.fire('change');assert.equal(e.e.learningSelect.children.length,EXPECTED_LESSON_COUNT);
   assert.equal(e.requests.length,requests);assert.equal(e.builds.length,1);assert.equal(e.storage.size,0);
 });
 

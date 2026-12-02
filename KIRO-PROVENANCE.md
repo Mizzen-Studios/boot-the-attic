@@ -59,8 +59,9 @@ new Kiro account request, generated response or live acceptance is claimed.
 
 ## Learning workbench
 
-The current 42-lesson Learning catalog (six challenges for each of seven machines),
-its expansion from the historical eight-lesson catalog, event model, native panel,
+The current 47-lesson Learning catalog (Game Boy 6, DOS PC 9, NES 6, Commodore 64 6,
+Atari 800 6, Atari 2600 7, ZX Spectrum 7) is recorded here in two parts. The
+historical 42-lesson catalog (six challenges for each of seven machines), its expansion from the historical eight-lesson catalog, event model, native panel,
 progress schema and associated tests are assistant-authored. The original eight
 lesson IDs remain valid; older receipts and reports retain their original scope.
 The Game Boy lessons reuse the existing Ghost Garden source whose genuine historical Kiro provenance is recorded above.
@@ -70,6 +71,19 @@ The optional question handoff uses the existing private Learn scaffold and still
 requires an authenticated, available account, preview and explicit Send once.
 No live learning feedback or competition judgment is claimed. See
 `vintage-workbench-ui/LEARNING-WORKBENCH.md` for exact evidence boundaries.
+
+The five later lessons (DOS move, text colour and wall; Atari 2600 limit; Spectrum
+wall) and the three portable goals (Move a character, Change a colour, Stop at a
+wall, each mapped to one lesson on all seven machines) are not part of that
+historical 42-lesson record. Kiro CLI authored the portable-goal wiring plus the
+five new lessons and their scoped tests, in scoped Kiro CLI sessions on 2 December
+2026. Local test execution and review are separate from that authorship. No
+archived receipt for those sessions is published in this repository, and no
+historical receipt above covers them. No live in-product Kiro feedback or hook use
+is claimed. The catalog source's own "assistant-authored" label for its additional
+lessons is not updated by this record. Provenance of their bundled sample sources
+is not asserted here and must be recorded separately. Choosing a goal needs no
+account or sign-in.
 
 
 ## 8 November 2026 bounded auditor run

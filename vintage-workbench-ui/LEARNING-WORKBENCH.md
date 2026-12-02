@@ -20,16 +20,20 @@ behind without clearing source or stopping a program.
 
 ## Curriculum
 
-**42 versioned hands-on challenges, six per machine**, use the shipped original
-examples. The **Learning path** selector narrows the list by machine; **All 42
-challenges** shows the complete catalog. The selector changes only the lesson,
+**47 versioned hands-on challenges** (Game Boy 6, DOS PC 9, NES 6, Commodore 64 6,
+Atari 800 6, Atari 2600 7, ZX Spectrum 7) use the shipped original examples. Four
+later lessons (three on DOS, one on Spectrum) start from their own bundled sample
+rather than the machine's default example. The **Learning path** selector narrows
+the list by machine; its all-machines choice shows the complete 47-challenge
+catalog. The selector changes only the lesson,
 not the active machine, source, running program or saved files. Course position
 and explicitly saved completions are displayed separately from live checks.
 
 1. Game Boy: X/Y coordinates, two-bit palettes and button edges, transparent tile
    art, unsigned movement bounds, then a real multi-file include.
-2. DOS PC: strings and control bytes, echo versus no-echo services, hexadecimal
-   formatting, a bounded ASCII bit-mask experiment, then a conditional exit to DOS.
+2. DOS PC: strings and control bytes, text-screen coordinates and colour
+   attributes, echo versus no-echo services, hexadecimal formatting, a bounded
+   ASCII bit-mask experiment, a conditional exit to DOS, then a text-column wall.
 3. NES: palette indices, sprite coordinates and tile selection, CHR bitplanes,
    carry-based bounds and sprite attribute flips.
 4. C64: VIC-II colour and coordinates, edge-triggered fire, shared character RAM,
@@ -37,16 +41,27 @@ and explicitly saved completions are displayed separately from live checks.
 5. Atari 800: GTIA colour roles, byte-column coordinates and recentering,
    two-bit ripple patterns, equality-bound pitfalls and indirect bitmap stores.
 6. Atari 2600: safe colour/position edits, scanline-based Y selection, mirrored
-   playfield bits, one-bit sprite art and XOR-driven fire colour.
+   playfield bits, one-bit sprite art, XOR-driven fire colour and an unsigned
+   position limit.
 7. Spectrum: ink and attribute addressing, bitmap/attribute composition,
-   BRIGHT bits, measured CPU busy-wait effects and port-driven border input.
+   BRIGHT bits, measured CPU busy-wait effects, port-driven border input and a
+   wall in attribute columns.
+
+**Portable goals.** Move a character, Change a colour and Stop at a wall each
+name one existing lesson on all seven machines, so the same outcome can be tried
+on any computer. A goal only chooses which existing lesson to open: lesson IDs,
+revisions and saved-completion records are unchanged. Every goal currently covers
+all seven machines; a machine with no honest match would be a reported gap, not a
+near match. Goal data is local catalog data and involves no account, sign-in or
+Kiro connection. The lesson for each machine is listed in
+[the course guide](LEARNING-COURSES.md#portable-goals).
 
 Each path progresses from first steps to practice, but no lesson is locked. The
-next-challenge action stays within a machine until its six challenges are done,
+next-challenge action stays within a machine until all of its challenges are done,
 then offers the next course without automatically switching the machine.
 **Every challenge starts from the original built-in example**, not the preceding
 lesson's edited source. Save/export experiments before explicitly loading it.
-See [the complete course guide](LEARNING-COURSES.md) for all 42 challenges.
+See [the complete course guide](LEARNING-COURSES.md) for all 47 challenges.
 
 Each lesson provides a short explanation, a prediction, exact edit instructions,
 a hint, an expected observation, an explanatory question, feedback, a next
@@ -97,8 +112,9 @@ session's checks.
 
 **Save completion in this browser** is explicit, bounded and validated. Success
 is reported only after an IndexedDB transaction commits. A record contains only
-lesson ID/revision, completion date, source SHA-256 and native SHA-256. All 42
-records fit within the bounded schema; earlier lesson records remain valid.
+lesson ID/revision, completion date, source SHA-256 and native SHA-256. At the 42-lesson
+expansion all 42 records fit within the bounded schema; this guide does not re-record
+that check for the five later lessons. Earlier lesson records remain valid.
 Source, prompts, account tokens and private learner prose are not saved here.
 Historical completion never restores live run verification.
 
@@ -171,12 +187,15 @@ hit targets, compact measured-screen rules and a forced-colours fallback.
 ## Verification and remaining acceptance
 
 See `artifacts/learning/` for the original evidence and
-`artifacts/learning-expansion/` for the new exact commands, counts and scope. Tests include:
+`artifacts/learning-expansion/` for the 42-lesson expansion's exact commands, counts and scope.
+Those historical counts are not regenerated for the five later lessons (DOS move,
+text colour and wall; Atari 2600 limit; Spectrum wall). Tests include:
 
 - model and UI adversarial cases for opt-in behaviour, cancellation, stale builds,
   wrong machines, corrupt/quota-failed storage, exact source context, local-only
   Kiro preparation, compact navigation and preserved source;
-- real production assemblers for all 42 edits, including NASM running inside
+- recorded at the 42-lesson expansion: real production assemblers for all 42 edits,
+  including NASM running inside
   v86, plus real RGBDS/binjgb verification of the flagship's 16-pixel horizontal
   sprite movement and production-core palette observations; the expansion adds 29 focused
   production-runtime cases and six real DOS input/output cases;
