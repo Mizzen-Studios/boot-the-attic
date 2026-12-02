@@ -74,6 +74,79 @@ export function nesPositionText({original=null,edited=null}={}){
   return lines.length?[...lines,'Measured from sprite 0 in the running NES, in screen pixels.'].join('\n'):'';
 }
 
+// ---- Guided Spectrum startup attribute (pure helpers, exported for tests) ----
+// The Spectrum core reports the ULA attribute byte at the first square's cell ($598F) after a startup frame.
+// Colour names come only from that byte. A reading is shown only when it is internally consistent and matches the exact
+// lesson, file, source digest, build and run epoch. Nothing is read from source text.
+export const SPECTRUM_ATTRIBUTE_LESSON='spectrum-attributes';
+export const SPECTRUM_ATTRIBUTE_ADDRESS=0x598f;
+const SPECTRUM_INK_NAMES=Object.freeze(['black','blue','red','magenta','green','cyan','yellow','white']);
+const SPECTRUM_UNMEASURED='colour not measured. No valid startup reading arrived for this exact build.';
+export const spectrumStartupOwner=(lessonId,fileId,epoch)=>`learning:${lessonId}:${fileId}:${epoch}`;
+export const validSpectrumReading=held=>!!held&&held.address===SPECTRUM_ATTRIBUTE_ADDRESS&&within(held.attribute,0x40,0xff)&&(held.attribute&0x40)!==0
+  &&held.bright===true&&held.flash===((held.attribute&0x80)!==0)&&held.paper===((held.attribute>>3)&7)&&held.ink===(held.attribute&7)
+  &&within(held.frames,1,60)&&within(held.epoch,0,Number.MAX_SAFE_INTEGER);
+const hexByte=value=>'0x'+value.toString(16).toUpperCase().padStart(2,'0');
+export const spectrumColourName=held=>held.ink===0?'black':`${held.bright?'bright ':''}${SPECTRUM_INK_NAMES[held.ink]}`;
+const spectrumDescribe=held=>`${spectrumColourName(held)} ink, byte ${hexByte(held.attribute)}${held.paper?`, paper ${held.paper}`:''}${held.flash?', flashing':''}`;
+export function spectrumChangeText(original,edited){
+  const from=spectrumColourName(original),to=spectrumColourName(edited);
+  if(original.attribute===edited.attribute)return `Colour unchanged: byte ${hexByte(original.attribute)} in both runs.`;
+  if(from!==to)return `Colour changed: ${from} → ${to} · byte ${hexByte(original.attribute)} → ${hexByte(edited.attribute)}`;
+  return `Same ink, other attribute bits changed: byte ${hexByte(original.attribute)} → ${hexByte(edited.attribute)}`;
+}
+// `originalRan` / `editedRan` say a run of that build completed. Without a valid reading that run is shown as not measured.
+export function spectrumAttributeText({original=null,edited=null,originalRan=false,editedRan=false}={}){
+  const o=validSpectrumReading(original)?original:null,e=validSpectrumReading(edited)?edited:null;
+  const lines=[];
+  if(o)lines.push(`Original run: ${spectrumDescribe(o)}`);else if(originalRan)lines.push(`Original run: ${SPECTRUM_UNMEASURED}`);
+  if(e)lines.push(`Changed run: ${spectrumDescribe(e)}`);else if(editedRan)lines.push(`Changed run: ${SPECTRUM_UNMEASURED}`);
+  if(o&&e)lines.push(spectrumChangeText(o,e));
+  if(o||e)lines.push(`Read from attribute memory at ${hexByte(SPECTRUM_ATTRIBUTE_ADDRESS)} in the running Spectrum, not from the source text.`);
+  return lines.join('\n');
+}
+export function measuredSpectrumAttributes({lesson,fileId,wrongMachine=false,originalHash,editedHash,originalSourceHash,editedSourceHash,currentEdited=false,readings}){
+  const none={original:null,edited:null};
+  if(!lesson||lesson.id!==SPECTRUM_ATTRIBUTE_LESSON||lesson.machineId!=='spectrum'||wrongMachine||typeof fileId!=='string'||!fileId||!readings)return none;
+  const ok=(held,hash)=>validSpectrumReading(held)&&typeof hash==='string'&&!!hash&&held.lessonId===lesson.id&&held.fileId===fileId&&held.binarySha256===hash&&typeof held.sourceSha256==='string'&&!!held.sourceSha256;
+  // The original's source digest is checked when the model recorded one. The changed run must always match its own digest.
+  const original=ok(readings.original,originalHash)&&(typeof originalSourceHash!=='string'||readings.original.sourceSha256===originalSourceHash)?readings.original:null;
+  // Identical bytes mean the edit changed nothing in the snapshot: there is no changed run to compare.
+  const edited=currentEdited&&originalHash!==editedHash&&ok(readings.edited,editedHash)&&typeof editedSourceHash==='string'&&readings.edited.sourceSha256===editedSourceHash?readings.edited:null;
+  return {original,edited};
+}
+// Decide whether one completed startup reply may become a reading. Returns {slot,reading} or null (fail closed).
+// `pinnedBuild` is the build this panel already pinned for the event's run; `latestEpoch` the newest run it has seen for this file.
+export function acceptSpectrumSample({progress,link=null,missing=false,event,pinnedBuild,latestEpoch,held={}}){
+  const lesson=progress?.lesson;
+  if(!lesson||lesson.id!==SPECTRUM_ATTRIBUTE_LESSON||lesson.machineId!=='spectrum'||progress.wrongMachine||!link||typeof link.id!=='string'||!link.id||missing)return null;
+  if(!event||event.machineId!=='spectrum'||event.lessonId!==lesson.id||event.fileId!==link.id||!within(event.epoch,0,Number.MAX_SAFE_INTEGER))return null;
+  if(event.owner!==spectrumStartupOwner(lesson.id,link.id,event.epoch))return null;
+  const build=event.build;
+  if(!build||build.lessonId!==lesson.id||build.fileId!==link.id||pinnedBuild!==build)return null;
+  // A run that was superseded by a newer one for this file never contributes.
+  if(Number.isInteger(latestEpoch)&&event.epoch<latestEpoch)return null;
+  const hash=build.binarySha256,source=build.sourceSha256;
+  if(typeof hash!=='string'||!hash||typeof source!=='string'||!source)return null;
+  const reading={lessonId:lesson.id,fileId:link.id,epoch:event.epoch,binarySha256:hash,sourceSha256:source,frames:event.frames,address:event.address,attribute:event.attribute,bright:event.bright,flash:event.flash,paper:event.paper,ink:event.ink};
+  if(!validSpectrumReading(reading))return null;
+  const edited=progress.edited,original=progress.original;
+  const isEdited=!!edited&&progress.currentEdited===true&&edited.binarySha256===hash&&edited.sourceSha256===source;
+  const isOriginal=!!original&&original.binarySha256===hash&&(typeof original.sourceSha256!=='string'||original.sourceSha256===source);
+  // Identical bytes in both roles would be ambiguous: record nothing.
+  const slot=isEdited&&!isOriginal?'edited':isOriginal&&!isEdited?'original':null;
+  if(!slot)return null;
+  const prior=held?.[slot];
+  if(prior&&(event.epoch<prior.epoch||(prior.epoch===event.epoch&&prior.binarySha256===hash)))return null;
+  return {slot,reading:Object.freeze(reading)};
+}
+// The run ended (stop, error, replacement, machine switch). Its changed-build reading goes; the original stays as an earlier reading.
+export function spectrumReadingsEnded(readings,event){
+  const edited=readings?.edited;
+  if(!edited||event?.machineId!=='spectrum'||edited.lessonId!==event.lessonId||edited.fileId!==event.fileId||edited.epoch!==event.epoch)return readings;
+  return {...readings,edited:null};
+}
+
 /** Native lesson controls. Learners edit/build through the existing workbench.
  * Opening a lesson never switches machines, replaces source or calls a model.
  */
@@ -109,7 +182,11 @@ export function createLearningWorkbench({document:doc=document,getState,actions,
   let nesPositions={original:null,edited:null};
   // Last auto-expanded key per box: at most one for Run and one for Rebuild.
   let nesDisclosed={run:null,rebuild:null};
-  function clearPositions(){positions={original:null,edited:null};nesPositions={original:null,edited:null};nesDisclosed={run:null,rebuild:null};}
+  // Separate Spectrum startup attribute readings and the newest run epoch seen per lesson file. Never shared with other slots.
+  let spectrumReadings={original:null,edited:null};
+  const latestEpochs=new Map();
+  let spectrumDisclosed={run:null,rebuild:null};
+  function clearPositions(){positions={original:null,edited:null};nesPositions={original:null,edited:null};nesDisclosed={run:null,rebuild:null};spectrumReadings={original:null,edited:null};spectrumDisclosed={run:null,rebuild:null};latestEpochs.clear();}
   // Lessons whose source the learner explicitly loaded into the build entry (More → Load
   // into build entry). Only that guarded legacy path lets a file-first lesson use the main file.
   const legacyLoaded=new Set();
@@ -528,17 +605,33 @@ export function createLearningWorkbench({document:doc=document,getState,actions,
     const seen=visiblePositions(state,progress,lesson);
     const nesLesson=lesson.machineId==='nes'&&lesson.id===NES_POSITION_LESSON;
     const nesSeen=nesLesson?visibleNesPositions(state,progress,lesson):{original:null,edited:null};
+    // Measured Spectrum attribute colour: the same two boxes. A run that completed without a valid reading says so, never a guess.
+    const spectrumLesson=lesson.machineId==='spectrum'&&lesson.id===SPECTRUM_ATTRIBUTE_LESSON;
+    const spectrumSeen=spectrumLesson?visibleSpectrumAttributes(state,progress,lesson):{original:null,edited:null};
+    const spectrumLinked=spectrumLesson&&!progress.wrongMachine&&!!linkOf(state)&&!isMissing(state);
+    const spectrumOriginalRan=spectrumLinked&&!!progress.original;
+    const spectrumEditedRan=spectrumLinked&&!!progress.edited&&progress.currentEdited===true&&progress.original?.binarySha256!==progress.edited.binarySha256;
+    const spectrumRunText=spectrumLesson?spectrumAttributeText({original:spectrumSeen.original,originalRan:spectrumOriginalRan}):'';
+    const spectrumRebuildText=spectrumLesson?spectrumAttributeText({...spectrumSeen,originalRan:spectrumOriginalRan,editedRan:spectrumEditedRan}):'';
     // Raw OAM numbers sit behind a disclosure; the plot carries the screen coordinates.
     // NES shows its own measured screen X/Y (no OAM offsets) in the same two boxes.
     const runOriginal=nesLesson?nesSeen.original:seen.original;
-    $('learningMeasuredRun').hidden=!runOriginal;
-    text('learningMeasuredRunText',nesLesson?nesPositionText({original:nesSeen.original}):rawPositionText({original:seen.original}));
-    const rawLines=nesLesson?nesPositionText(nesSeen):rawPositionText(seen);
+    $('learningMeasuredRun').hidden=spectrumLesson?!spectrumRunText:!runOriginal;
+    text('learningMeasuredRunText',spectrumLesson?spectrumRunText:nesLesson?nesPositionText({original:nesSeen.original}):rawPositionText({original:seen.original}));
+    const rawLines=spectrumLesson?spectrumRebuildText:nesLesson?nesPositionText(nesSeen):rawPositionText(seen);
     $('learningMeasuredRebuild').hidden=!rawLines;
     text('learningMeasuredRebuildText',rawLines);
     for(const id of ['learningMeasuredRun','learningMeasuredRebuild']){
-      const summary=$(id).querySelector?.('summary'),label=nesLesson?'Measured startup position':'Raw OAM values';
+      const summary=$(id).querySelector?.('summary'),label=spectrumLesson?'Measured startup colour':nesLesson?'Measured startup position':'Raw OAM values';
       if(summary&&summary.textContent!==label)summary.textContent=label;
+    }
+    // Spectrum boxes open once per new reading (or per newly reported "not measured" run), then the learner decides.
+    if(spectrumLesson){
+      const tag=reading=>reading?`${reading.epoch}:${reading.binarySha256}`:'none';
+      for(const [box,slot,shown,key] of [['learningMeasuredRun','run',!!spectrumRunText,`${tag(spectrumSeen.original)}:${progress.original?.binarySha256}`],['learningMeasuredRebuild','rebuild',!!spectrumRebuildText,`${tag(spectrumSeen.original)}:${tag(spectrumSeen.edited)}:${progress.edited?.binarySha256}`]]){
+        if(!shown)continue;
+        if(spectrumDisclosed[slot]!==key){spectrumDisclosed[slot]=key;$(box).open=true;}
+      }
     }
     // A new reading opens its box once, so the X/Y and shift are visible. The learner may close it afterwards.
     if(nesLesson){
@@ -564,8 +657,9 @@ export function createLearningWorkbench({document:doc=document,getState,actions,
     // gameboy-files, never show the position plot.
     const positionLesson=lesson.machineId==='gameboy'&&GUIDED_GHOST_SCOPE_LESSONS.has(lesson.id);
     for(const id of ['learningGhost1','learningGhost2','learningGhost4'])$(id).hidden=!positionLesson;
-    $('learningStartup4').hidden=!positionLesson&&!(nesLesson&&!!rawLines);
+    $('learningStartup4').hidden=!positionLesson&&!((nesLesson||spectrumLesson)&&!!rawLines);
     if(nesLesson&&rawLines){text('learningStartup4Label','MEASURED STARTUP');$('learningStartup4').setAttribute('aria-label','Measured startup position');}
+    if(spectrumLesson&&rawLines){text('learningStartup4Label','MEASURED STARTUP COLOUR');$('learningStartup4').setAttribute('aria-label','Measured startup colour');}
     if(positionLesson){
       const plots=positionPlots(seen);drawPlot(1,plots.start);drawPlot(2,plots.run);drawPlot(4,plots.rebuild);
       // The Rebuild plot sits outside the Expected group: it is a reading only when one exists.
@@ -735,6 +829,29 @@ export function createLearningWorkbench({document:doc=document,getState,actions,
     if(!link||isMissing(state))return {original:null,edited:null};
     return measuredNesPositions({lesson,fileId:link.id,wrongMachine:progress.wrongMachine,originalHash:progress.original?.binarySha256,editedHash:progress.edited?.binarySha256,currentEdited:!!progress.edited&&progress.currentEdited===true,positions:nesPositions});
   }
+  // ---- Measured startup colour (Spectrum spectrum-attributes lesson only) ----
+  // Same ownership as above with its own slots. The event owner must equal the owner the host derived for this run, the
+  // build must be the one already pinned for that epoch, and a reading from a run older than the newest one is refused.
+  function spectrumAttributeSample(event){
+    const {state,progress,link}=current(),lesson=progress.lesson;
+    const accepted=acceptSpectrumSample({progress,link,missing:isMissing(state),event,
+      pinnedBuild:link?pinned.get(`${lesson.id}:${link.id}:${event?.epoch}`):undefined,
+      latestEpoch:link?latestEpochs.get(`${lesson.id}:${link.id}`):undefined,held:spectrumReadings});
+    if(!accepted)return;
+    spectrumReadings={...spectrumReadings,[accepted.slot]:accepted.reading};
+    render();
+  }
+  function spectrumAttributeEnded(event){
+    const next=spectrumReadingsEnded(spectrumReadings,event);
+    if(next===spectrumReadings)return;
+    spectrumReadings=next;render();
+  }
+  function visibleSpectrumAttributes(state,progress,lesson){
+    const link=linkOf(state);
+    if(!link||isMissing(state))return {original:null,edited:null};
+    return measuredSpectrumAttributes({lesson,fileId:link.id,wrongMachine:progress.wrongMachine,originalHash:progress.original?.binarySha256,editedHash:progress.edited?.binarySha256,
+      originalSourceHash:progress.original?.sourceSha256,editedSourceHash:progress.edited?.sourceSha256,currentEdited:!!progress.edited&&progress.currentEdited===true,readings:spectrumReadings});
+  }
   // SVG elements ignore the hidden property, so the attribute is set too.
   function showSvg(id,on){const element=$(id);element.hidden=!on;if(on)element.removeAttribute('hidden');else element.setAttribute('hidden','');}
   function drawPlot(n,{before,now,measured,caption}){
@@ -768,7 +885,11 @@ export function createLearningWorkbench({document:doc=document,getState,actions,
     if(!['started','frame'].includes(type)||!Number.isInteger(event.epoch))return true;
     const key=`${lesson.id}:${link.id}:${event.epoch}`;
     if(!pinned.has(key)){pinned.set(key,event.build);if(pinned.size>12)pinned.delete(pinned.keys().next().value);}
-    return pinned.get(key)===event.build;
+    if(pinned.get(key)!==event.build)return false;
+    // Newest run seen for this lesson file. A later startup reading from an older run is refused.
+    const runKey=`${lesson.id}:${link.id}`;
+    if(event.epoch>(latestEpochs.get(runKey)??-1)){latestEpochs.set(runKey,event.epoch);if(latestEpochs.size>12)latestEpochs.delete(latestEpochs.keys().next().value);}
+    return true;
   }
-  render();return {setOpen,refresh:render,positionSample,positionEnded,nesPositionSample,nesPositionEnded,refreshStorage(){if(opened&&!storageBusy)void readProgress();},observe(type,event){if(type==='sample'&&typeof event?.source==='string')lastSample={machineId:event.machineId,source:event.source};if(accepts(type,event))model.observe(type,event);transfer.observe(type,event);render();},snapshot:()=>current().progress};
+  render();return {setOpen,refresh:render,positionSample,positionEnded,nesPositionSample,nesPositionEnded,spectrumAttributeSample,spectrumAttributeEnded,refreshStorage(){if(opened&&!storageBusy)void readProgress();},observe(type,event){if(type==='sample'&&typeof event?.source==='string')lastSample={machineId:event.machineId,source:event.source};if(accepts(type,event))model.observe(type,event);transfer.observe(type,event);render();},snapshot:()=>current().progress};
 }

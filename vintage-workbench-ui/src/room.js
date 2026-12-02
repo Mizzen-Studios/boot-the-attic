@@ -900,6 +900,18 @@ async function startSession(preferNative=false, bootFirmware=false, c64State=nul
       if(sample?.probe!==positionProbe||epoch!==runtimeEpoch||adapter!==current||current.status.state!=='running'||(launchPending&&!launchCurrent()))return;
       learningWorkbench?.positionSample?.({machineId:id,lessonId:positionIdentity.lessonId,fileId:positionIdentity.fileId,epoch,build:learningTag,oamX:sample.oamX,oamY:sample.oamY,frame:sample.frame});
     }}):null;
+    // Spectrum startup attribute witness: only the linked spectrum-attributes lesson file run, and only without local
+    // firmware (the measured path ran firmware-free). Regular builds, imports and every other machine never ask.
+    // The owner binds the sample to this file and run.
+    const spectrumOwner=id==='spectrum'&&!spectrumFirmware&&learningTag&&learningTag.lessonId===ROOM_SPECTRUM_ATTRIBUTE_LESSON&&typeof learningTag.fileId==='string'&&learningTag.fileId
+      ?`learning:${learningTag.lessonId}:${learningTag.fileId}:${epoch}`:null;
+    const spectrumIdentity=spectrumOwner&&spectrumOwner.length<=120?Object.freeze({machineId:'spectrum',lessonId:learningTag.lessonId,fileId:learningTag.fileId,epoch,owner:spectrumOwner}):null;
+    const spectrumStartupAttribute=spectrumIdentity?Object.freeze({owner:spectrumIdentity.owner,onSample(sample){
+      // The epoch, adapter and launch must still be the ones that started this run, and the sample must carry this run's owner and cell.
+      if(epoch!==runtimeEpoch||adapter!==current||current.status.state!=='running'||(launchPending&&!launchCurrent()))return;
+      if(!sample||sample.owner!==spectrumIdentity.owner||sample.address!==ROOM_SPECTRUM_ATTRIBUTE_ADDRESS)return;
+      learningWorkbench?.spectrumAttributeSample?.({machineId:'spectrum',lessonId:spectrumIdentity.lessonId,fileId:spectrumIdentity.fileId,epoch,build:learningTag,owner:sample.owner,frames:sample.frames,address:sample.address,attribute:sample.attribute,bright:sample.bright,flash:sample.flash,paper:sample.paper,ink:sample.ink});
+    }}):null;
     // NES startup sprite witness: only the linked nes-position lesson file run. Regular builds, library files,
     // imports and the debugger never request a sample. The owner binds the sample to this file and run.
     const nesOwner=id==='nes'&&learningTag&&learningTag.lessonId===ROOM_NES_POSITION_LESSON&&typeof learningTag.fileId==='string'&&learningTag.fileId
@@ -935,6 +947,7 @@ async function startSession(preferNative=false, bootFirmware=false, c64State=nul
         // A run that is stopping, stopped or failed no longer backs a running-startup reading.
         if(positionIdentity&&['stopping','idle','error'].includes(status.state))learningWorkbench?.positionEnded?.(positionIdentity);
         if(nesIdentity&&['stopping','idle','error'].includes(status.state))learningWorkbench?.nesPositionEnded?.(nesIdentity);
+        if(spectrumIdentity&&['stopping','idle','error'].includes(status.state))learningWorkbench?.spectrumAttributeEnded?.(spectrumIdentity);
         if(epoch!==runtimeEpoch || (launchPending&&!launchCurrent()))return;
         if(status.state!=='running')nativeTaps.cancelAll();
         if(['nes',...CAPABILITY_GATED_DEBUG].includes(id)&&['breakpoint','watchpoint','watch'].includes(status.debug?.reason)&&status.state==='paused'&&keyboard)releaseKeyboard();
@@ -969,7 +982,7 @@ async function startSession(preferNative=false, bootFirmware=false, c64State=nul
       // Record the baseline before the first asynchronous snapshot or UI action.
       atariDisk={nativeIdentity:original,filename:build.filename,bytes:build.program.slice(),baseline:build.program.slice(),importBaseline:build.program.slice(),writable:$('atariDiskWritable').checked && build.program[15]===0,mayHaveWrites:$('atariDiskWritable').checked && build.program[15]===0,savedId:original?.saved?.id,revision:original?.saved?.revision};
     }
-    if(!preparedC64)await current.start({program:build.program,filename:['spectrum','atari','c64'].includes(id)?build.filename:'PROGRAM.'+MACHINES[id].extension.toUpperCase(),...(id==='atari'?{debug:debugAtari800,inputMode:atariInputMode,diskWritable:$('atariDiskWritable').checked,basicEnabled:$('atariDiskBasic').checked}:{}),...(id==='c64'?{inputMode:c64InputMode,joystickPort:c64JoystickPort,...(autoDemo?{engine:'chips',region:'pal',launch:'auto'}:c64Workbench.settings(preferNative)),...(c64State?{state:c64State}: {}),...(debugC64?{debug:true,launch:'run'}:{})}:{}),...(id==='atari2600'?{board:build.board||'4k',audio:true}:{}),...((id==='gameboy'&&debugGameBoy)||(id==='dos'&&debugDos)?{debug:true}:{}),...(positionProbe?{positionProbe}:{}),...(nesStartupSprite?{startupSprite:nesStartupSprite}:{}),...(id==='spectrum' && spectrumFirmware && !autoDemo ? {rom:spectrumFirmware} : {})});
+    if(!preparedC64)await current.start({program:build.program,filename:['spectrum','atari','c64'].includes(id)?build.filename:'PROGRAM.'+MACHINES[id].extension.toUpperCase(),...(id==='atari'?{debug:debugAtari800,inputMode:atariInputMode,diskWritable:$('atariDiskWritable').checked,basicEnabled:$('atariDiskBasic').checked}:{}),...(id==='c64'?{inputMode:c64InputMode,joystickPort:c64JoystickPort,...(autoDemo?{engine:'chips',region:'pal',launch:'auto'}:c64Workbench.settings(preferNative)),...(c64State?{state:c64State}: {}),...(debugC64?{debug:true,launch:'run'}:{})}:{}),...(id==='atari2600'?{board:build.board||'4k',audio:true}:{}),...((id==='gameboy'&&debugGameBoy)||(id==='dos'&&debugDos)?{debug:true}:{}),...(positionProbe?{positionProbe}:{}),...(nesStartupSprite?{startupSprite:nesStartupSprite}:{}),...(spectrumStartupAttribute?{startupAttribute:spectrumStartupAttribute}:{}),...(id==='spectrum' && spectrumFirmware && !autoDemo ? {rom:spectrumFirmware} : {})});
     if(epoch!==runtimeEpoch||!launchCurrent()){if(epoch===runtimeEpoch)await stopSession(false);else await releaseRuntime(current);return;}
     if(!['running','paused'].includes(current.status.state))throw new Error(current.status.error||'Runtime did not start.');
     if(atariDisk && current.status.disk)atariDisk.writable=current.status.disk.writable;
@@ -1191,6 +1204,9 @@ const lessonFileLinks=new Map();
 const POSITION_LESSONS=new Set(['ghost-position','ghost-height']);
 // The one NES lesson whose linked-file run may show the startup sprite 0 screen position read from the NES core.
 const ROOM_NES_POSITION_LESSON='nes-position';
+// The one Spectrum lesson whose linked-file run may show the startup ULA attribute byte read from the Spectrum core
+// at the first square's attribute cell (Spectrum Lights starts its square at $598F).
+const ROOM_SPECTRUM_ATTRIBUTE_LESSON='spectrum-attributes',ROOM_SPECTRUM_ATTRIBUTE_ADDRESS=0x598f;
 let lessonFilePending=false;
 const lessonFileKey=lesson=>JSON.stringify([projectSlot(controller.project),controller.current,lesson.id]);
 const sampleBasename=value=>typeof value==='string'?value.split(/[\\/]/).pop().toLowerCase():'';
@@ -2389,6 +2405,8 @@ learningWorkbench=Object.freeze({
   positionEnded:value=>lazyLearning.real?.positionEnded(value),
   nesPositionSample:value=>lazyLearning.real?.nesPositionSample(value),
   nesPositionEnded:value=>lazyLearning.real?.nesPositionEnded(value),
+  spectrumAttributeSample:value=>lazyLearning.real?.spectrumAttributeSample(value),
+  spectrumAttributeEnded:value=>lazyLearning.real?.spectrumAttributeEnded(value),
   observe(type,event){
     if(lazyLearning.real){lazyLearning.real.observe(type,event);return;}
     learningBacklog.push([type,event]);
