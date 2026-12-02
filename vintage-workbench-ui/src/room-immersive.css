@@ -420,3 +420,11 @@ body.immersive-room.scene-ready:not(.readable-screens):not(.flat-room):not(.ide-
 #teardownTooltip{position:fixed;left:0;top:0;z-index:14;box-sizing:border-box;width:max-content;max-width:min(260px,calc(100vw - 16px));padding:7px 10px;border:1px solid #91896b;border-radius:9px;background:#15231ff7;color:#f3efdf;box-shadow:0 6px 20px #0008;font:12px/1.35 system-ui,sans-serif;pointer-events:none;user-select:none;-webkit-user-select:none;transition:none}
 #teardownTooltip[hidden]{display:none}
 #teardownTooltip strong{display:block;color:#ffd08b;font:700 13px/1.3 system-ui,sans-serif}
+
+/* Flat fallback, compact viewport, active workbench (editor): the absolute
+   WebGL notice at top ~160px would cover Build & Run. Visually collapse it but
+   keep it in the accessibility tree; it reappears on keyboard focus. The room
+   view (no data-screen) and the machine screen are unchanged. */
+@media(max-width:760px),(max-height:520px){
+ body.flat-room[data-screen]:not([data-screen="machine"]) #webglFallback:not(:focus-within){position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0,0,0,0);clip-path:inset(50%);white-space:nowrap;border:0;pointer-events:none}
+}
