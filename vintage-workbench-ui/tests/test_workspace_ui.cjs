@@ -1,6 +1,18 @@
 'use strict';
 const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
 const {ready,edit,flush}=require('./test_room_ui.cjs');
+const GAMEBOY_PROJECT='Explore Game Boy source';
+// Project lessons live in Learning's existing chooser. Open Learning if closed, wait for the lazy module, open the picker,
+// then choose the rendered learningProjectCards child whose <strong> holds the title.
+async function chooseProject(e,title){
+ if(e.e.learningPanel.hidden){e.e.learningToggle.click();await flush();}
+ assert.equal(e.e.learningPanel.hidden,false);
+ if(e.e.learningBrowse.hidden)e.e.learningPicker.click();
+ assert.equal(e.e.learningBrowse.hidden,false);
+ const card=e.e.learningProjectCards.children.find(child=>child.children.some(part=>part.tagName==='STRONG'&&part.textContent===title));
+ assert.ok(card,'rendered project card '+title);card.click();
+ assert.equal(e.e.learningProjectView.hidden,false);
+}
 async function workspace(){const e=await ready(false);e.value(String.raw`controller.updateWorkspace([{id:'a',path:'main.asm',source:'; first\nstart:\n  nop\n'},{id:'b',path:'lib/other.inc',source:'; other\nvalue EQU 1\n'},{id:'notes',path:'notes.txt',source:'notes only'}],{entryFileId:'a',activeFileId:'a'});workspaceWorkbench.openFile('a')`);return e;}
 const file=(e,id)=>JSON.parse(e.value(`JSON.stringify(controller.project.files.find(file=>file.id===${JSON.stringify(id)}))`));
 const fileRow=(e,id)=>{const row=e.e.ideWorkspaceFiles.querySelector('[data-file-action="open:'+id+'"]');assert.ok(row,'file row exists for '+id);return row;};
@@ -65,8 +77,8 @@ test('Search and Run are actual sidebar panes; one visible room-return button an
 });
 test('compact Run navigation dismisses Kiro and guide before exposing real entry controls',async()=>{
  const e=await workspace();e.value('modernWorkbench.setCompact(true)');e.e.kiroToggle.click();assert.equal(e.e.kiroPanel.hidden,false);e.e.ideRunToggle.click();assert.equal(e.e.kiroPanel.hidden,true);assert.equal(e.e.ideRunPanel.hidden,false);assert.equal(e.e.workbenchScreen.classList.contains('files-peek'),true);
- // Start here is nested in Learning: open Learning, then select its Start here tab.
- e.e.learningToggle.click();await flush();e.e.learningTabStart.click();assert.equal(e.e.learningPanel.hidden,false);assert.equal(e.e.creationGuide.hidden,false);
+ // The Game Boy guide is a project in Learning's existing chooser: open Learning, open the picker, choose its rendered card.
+ await chooseProject(e,GAMEBOY_PROJECT);assert.equal(e.e.learningPanel.hidden,false);assert.equal(e.e.creationGuide.hidden,false);
  e.e.ideRunToggle.click();assert.equal(e.e.creationGuide.hidden,true);assert.equal(e.e.learningPanel.hidden,true);assert.equal(e.document.activeElement,e.e.ideEntryFile);
 });
 test('Rename and Delete target the focused secondary file and name it explicitly',async()=>{

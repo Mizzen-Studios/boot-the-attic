@@ -490,6 +490,40 @@ export function dosBannerPendingEnded(pending,event){
   return pending&&event?.machineId==='dos'&&pending.lessonId===event.lessonId&&pending.fileId===event.fileId&&pending.epoch===event.epoch?null:pending;
 }
 
+// ---- Project lessons (first projects) ----
+// A separate track from the native one-line challenges in LEARNING_LESSONS. They are selectable in the same lesson picker but
+// are not in the catalog, goals, course counts, saved completions or generic verification. Selecting one only shows its view.
+// Nothing is loaded, copied, built, run, saved, downloaded or sent until the learner presses an action in that view.
+// `handoff` names the host action the view's one button performs. The Game Boy lesson has no handoff: its eight steps, proof,
+// export and re-import run inline through the existing first-creation controller, which starts only when it is selected.
+export const GAMEBOY_PROJECT='project-gameboy-source';
+export const PROJECT_LESSONS=Object.freeze([
+  Object.freeze({id:'project-draw',title:'Draw a game',machine:'Game Boy or NES',level:'Beginner · no code',minutes:10,
+    objective:'Draw an 8 × 8 character and play it on a vintage screen. You paint pixels instead of writing code.',
+    steps:Object.freeze([
+      'In Create, keep “Moving sprite demo” and choose Game Boy or NES under “Play on”.',
+      'Paint cells with a click, or move with the arrow keys and press Space. Index 0 is transparent. “Start from a shape” loads a seed.',
+      'Choose Build & play. Your drawing is built into a native cartridge for that console and runs on the vintage screen.',
+      'Optional: Export drawing keeps your pixels. “Playable signal quest” adds a map once the sprite works.',
+    ]),
+    handoff:'openFoundry',action:'Open Create drawing',
+    next:'Opens Create. Nothing is built, saved or sent until you choose it there.'}),
+  Object.freeze({id:'project-remix',title:'Remix SNEK',machine:'NES · NTSC NROM',level:'Beginner · one-line source change',minutes:15,
+    objective:'Change one colour constant in a real open-source NES game, rebuild it and explain what you saw.',
+    steps:Object.freeze([
+      'Open the guided SNEK copy in Library. This only selects the pinned source and licence notes to read.',
+      'When you are ready, choose “Open guided remix copy” there. It makes a separate workspace copy, so save your own work first.',
+      'In the Remix guide, build and run the original, then change FIELD_COLOR = $09 to FIELD_COLOR = $0C.',
+      'Rebuild, compare the field colour and write what you noticed. Save or export the project to keep your source.',
+    ]),
+    handoff:'openRemix',action:'Open Library guided copy',
+    next:'Opens Library. No source is copied until you choose “Open guided remix copy”.'}),
+  Object.freeze({id:GAMEBOY_PROJECT,title:'Explore Game Boy source',machine:'Game Boy · RGBDS assembly',level:'Beginner · reads assembly',minutes:15,
+    objective:'Change START_X from 80 to 96 in the Ghost Garden cartridge, rebuild it, then export the .GB and import it again to check it arrived intact.',
+    steps:Object.freeze([]),handoff:null,action:'',next:''}),
+]);
+export const projectLessonById=id=>PROJECT_LESSONS.find(item=>item.id===id)||null;
+
 /** Native lesson controls. Learners edit/build through the existing workbench.
  * Opening a lesson never switches machines, replaces source or calls a model.
  */
@@ -512,7 +546,12 @@ export function createLearningWorkbench({document:doc=document,getState,actions,
   let noticeStep=null,rawShown=false;
   // Carousel view state. `viewed` is only what is on screen; earned progress stays in the model.
   const SLIDES=['Load','Predict','Run','Edit','Rebuild','Reflect'];
-  let viewed=0,lastReal=-1,viewedLesson=null,mode='guided',lessonMode='guided',overlay=null,overlayTrigger=null,drawer=null,resetting=false,resetToken=0,jumping=false,jumpSeq=0;
+  let viewed=0,lastReal=-1,viewedLesson=null,mode='guided',overlay=null,overlayTrigger=null,drawer=null,resetting=false,resetToken=0,jumping=false,jumpSeq=0;
+  // The selected project lesson (see PROJECT_LESSONS), or null while a native challenge is selected. Selecting a project
+  // lesson never touches the model, machine, source or evidence. The challenge selection and its Guided/Challenge view return on leaving.
+  // projectCardsIdentity starts as a sentinel that never equals projectId (null or a lesson id), so the first render builds the cards.
+  let projectId=null,projectCardsIdentity=Symbol('project-cards-unrendered'),projectStepsFor=null;
+  const projectLesson=()=>projectLessonById(projectId);
   const note=(value,{step=null}={})=>{noticeStep=step;text('learningNotice',value);};
   // Linked lesson files. The lesson comes from the model, then the host state is
   // read for that lesson. Guards go stale on lesson change, close or file switch.
@@ -664,9 +703,11 @@ export function createLearningWorkbench({document:doc=document,getState,actions,
     const goal=goalById(value);
     if(!goal){goalSelect.value=goalId;return;}
     goalId=goal.id;
+    // Choosing a goal is choosing among native challenges: leave a project lesson. The challenge selection is unchanged.
+    projectId=null;
     const machineId=getState().machineId,target=goalLesson(goal.id,machineId),lesson=model.snapshot({}).lesson;
     if(target){
-      if(lesson.id!==target.id){model.select(target.id);reenter();leaveStart();}
+      if(lesson.id!==target.id){model.select(target.id);reenter();}
       note(`Goal ${goal.label}: ${target.title} for ${machineName(machineId)}.`);
     }else note(`${goal.label} has no ${machineName(machineId)} lesson yet. The current lesson is unchanged.`);
     render();
@@ -679,22 +720,23 @@ export function createLearningWorkbench({document:doc=document,getState,actions,
       optionsIdentity=identity;
       $('learningSelect').replaceChildren(...LEARNING_LESSONS.filter(item=>courseFilter==='all'||item.machineId===courseFilter).map(item=>makeOption(item.id,`${courseFilter==='all'?item.machine+' · ':''}${item.courseStep}/${item.courseLength} · ${item.title}${saved.records.some(record=>record.id===item.id)?' · saved':''}`)));
     }
-    $('learningSelect').value=selected.id;
+    $('learningSelect').value=projectId?'':selected.id;
     const path=LEARNING_PATHS.find(item=>item.machineId===selected.machineId);
     const completed=path.lessons.filter(id=>saved.records.some(record=>record.id===id)).length;
     text('learningCourse',`${path.title}: challenge ${selected.courseStep} of ${selected.courseLength} · ${completed}/${path.lessons.length} completions saved. Start anywhere.`);
-    text('learningPathSummary',`${path.title} · ${selected.courseStep}/${selected.courseLength}`);
-    const cardKey=identity+':'+selected.id;
+    text('learningPathSummary',projectId?'Project lesson':`${path.title} · ${selected.courseStep}/${selected.courseLength}`);
+    // While a project lesson is selected no challenge card is shown as the current lesson.
+    const shownId=projectId?'':selected.id,cardKey=identity+':'+shownId;
     if(cardsIdentity!==cardKey){
       cardsIdentity=cardKey;
       $('learningLessonCards').replaceChildren(...LEARNING_LESSONS.filter(item=>courseFilter==='all'||item.machineId===courseFilter).map(item=>{
         const button=doc.createElement('button');button.type='button';
-        button.setAttribute('aria-pressed',String(item.id===selected.id));
+        button.setAttribute('aria-pressed',String(item.id===shownId));
         const number=doc.createElement('span');number.textContent=String(item.courseStep).padStart(2,'0');
         const title=doc.createElement('strong');title.textContent=item.title;
         const meta=doc.createElement('small');meta.textContent=`${courseFilter==='all'?item.machine+' · ':''}${item.minutes} min${saved.records.some(record=>record.id===item.id)?' · saved':''}`;
         button.append(number,title,meta);
-        button.addEventListener('click',()=>{goalId='';model.select(item.id);reenter();leaveStart();note('Lesson selected.');closeOverlay(true);});
+        button.addEventListener('click',()=>{goalId='';model.select(item.id);reenter();leaveProject();note('Lesson selected.');closeOverlay(true);});
         return button;
       }));
     }
@@ -702,7 +744,7 @@ export function createLearningWorkbench({document:doc=document,getState,actions,
   function render(){
     $('learningPanel').hidden=!opened;$('learningToggle').setAttribute('aria-expanded',String(opened));
     $('workbenchScreen').classList[opened?'add':'remove']('learning-open');
-    syncStart();
+    syncProject();
     if(opened)followGoal();
     const {state,progress,link,loadFirst}=current(),{lesson,step}=progress;
     settleDosBanner({state,progress,link});
@@ -712,6 +754,7 @@ export function createLearningWorkbench({document:doc=document,getState,actions,
     // Keep storage failures and explicit save results until another action.
     if(noticeStep!==null&&noticeStep!==step)note('');
     renderOptions(lesson);renderGoal(state,lesson);
+    renderProjectCards();
     if(renderedLesson!==lesson.id){
       renderedLesson=lesson.id;lastStep=null;draftPrediction=progress.prediction;$('learningSelect').value=lesson.id;
       text('learningTitle',lesson.title);text('learningPillTitle',lesson.title);text('learningMeta',`${lesson.machine} · ${lesson.level} · ${lesson.minutes} min`);
@@ -726,6 +769,7 @@ export function createLearningWorkbench({document:doc=document,getState,actions,
       text('learningObservation',lesson.observe);text('learningStretch',lesson.stretch);
       $('learningEvidenceDetails').open=false;rawShown=false;
     }
+    renderProject(state,lesson);
     $('learningObserved').checked=progress.observed;
     $('learningAnswer').value=progress.answer===null?'':String(progress.answer);
     $('learningPrediction').value=progress.prediction===null?(draftPrediction===null?'':String(draftPrediction)):String(progress.prediction);
@@ -870,11 +914,77 @@ export function createLearningWorkbench({document:doc=document,getState,actions,
     if(view&&typeof view.addEventListener==='function')view.addEventListener('resize',()=>{if(opened)scheduleFit();});
     if(view?.visualViewport&&typeof view.visualViewport.addEventListener==='function')view.visualViewport.addEventListener('resize',()=>{if(opened)scheduleFit();});
   }
+  // ---- Project lessons ----
+  // Three first projects live in the lesson picker beside the native challenges. They have their own view (title, objective,
+  // next action) and no tab. Selecting one changes only this view: it never switches the machine, loads or replaces source,
+  // builds, runs, saves, downloads or contacts a model, and it keeps the challenge selection and all session evidence.
+  const projectMeta=item=>`${item.machine} · ${item.level} · about ${item.minutes} min`;
+  function leaveProject(){projectId=null;text('learningProjectNote','');}
+  function renderProject(state,lesson){
+    const project=projectLesson();
+    // The selected view owns the visible and accessible title; the challenge title returns when a challenge is selected.
+    text('learningPillTitle',project?project.title:lesson.title);
+    text('learningTitle',project?project.title:lesson.title);
+    text('learningMeta',project?projectMeta(project):`${lesson.machine} · ${lesson.level} · ${lesson.minutes} min`);
+    $('learningTitle').hidden=!!project;$('learningMeta').hidden=!!project;
+    $('learningProjectView').hidden=!project;
+    if(!project)return;
+    const inline=project.id===GAMEBOY_PROJECT,busy=!!(state.entryBusy??state.busy);
+    text('learningProjectMeta',projectMeta(project));text('learningProjectTitle',project.title);text('learningProjectObjective',project.objective);
+    if(projectStepsFor!==project.id){projectStepsFor=project.id;$('learningProjectSteps').replaceChildren(...project.steps.map(step=>{const li=doc.createElement('li');li.textContent=step;return li;}));}
+    // The Game Boy lesson shows its own eight steps and next action inline (the first-creation view below); the others hand off with one button.
+    $('learningProjectSteps').hidden=inline;$('learningProjectNext').hidden=inline;
+    text('learningProjectAction',project.action);$('learningProjectAction').disabled=busy;
+    text('learningProjectNextText',busy?'A build, save or switch is in progress. Try again when it finishes.':project.next);
+  }
+  function renderProjectCards(){
+    if(projectCardsIdentity===projectId)return;
+    projectCardsIdentity=projectId;
+    $('learningProjectCards').replaceChildren(...PROJECT_LESSONS.map(item=>{
+      const button=doc.createElement('button');button.type='button';
+      button.setAttribute('aria-pressed',String(item.id===projectId));
+      const kind=doc.createElement('span');kind.textContent='Project';
+      const title=doc.createElement('strong');title.textContent=item.title;
+      const meta=doc.createElement('small');meta.textContent=projectMeta(item);
+      button.append(kind,title,meta);
+      button.addEventListener('click',()=>selectProject(item.id));
+      return button;
+    }));
+  }
+  function selectProject(id,{focus=true}={}){
+    const project=projectLessonById(id);
+    if(!project||!opened)return;
+    goalId='';overlay=null;overlayTrigger=null;drawer=null;
+    projectId=project.id;
+    // Only the explicitly selected Game Boy lesson starts that lesson's checks. Evidence already earned this session is kept.
+    if(project.id===GAMEBOY_PROJECT)actions.startHere?.show({lesson:true});
+    text('learningProjectNote',`${project.title} selected.`);
+    render();
+    if(focus)$('learningProjectTitle').focus();
+  }
+  // Explicit programmatic open (the Game Boy native-file round trip, the room's Learning handoff). Without a project it opens the picker.
+  function showProject({id=null,lesson=false,focus=true}={}){
+    if(!opened)return;
+    const target=id||(lesson?GAMEBOY_PROJECT:null);
+    if(target&&projectLessonById(target)){selectProject(target,{focus});return;}
+    openOverlay('picker',$('learningPicker'),'learningBrowseTitle');
+  }
+  // The Game Boy lesson's inline view is shown only while that project lesson is selected and Learning is open.
+  function syncProject(){
+    const host=actions.startHere;if(!host)return;
+    const want=opened&&projectId===GAMEBOY_PROJECT,actual=!!host.shown?.();
+    if(want&&!actual)host.show({});else if(!want&&actual)host.hide();
+  }
+  $('learningProjectAction').addEventListener('click',()=>{
+    const project=projectLesson(),state=current().state;
+    if(!opened||!project?.handoff||(state.entryBusy??state.busy))return;
+    actions[project.handoff]?.();
+  });
   function setOpen(value,{restoreFocus=false,focus=true}={}){
     opened=!!value;recoveryExport=null;++panelIntent;++readIntent;++resetToken;resetting=false;++jumpSeq;jumping=false;overlay=null;overlayTrigger=null;drawer=null;progressLoading=false;if(!opened){lessonEpoch++;linkEpoch++;}if(opened){if(!selectedOnce){selectedOnce=true;const first=LEARNING_PATHS.find(path=>path.machineId===getState().machineId)?.lessons[0];model.select(first||'ghost-position');}reenter();actions.releaseKeyboard();onOpen();if(!storageBusy)void readProgress();}
     // focus:false (the automatic first open) leaves focus where the learner put it, unless the
     // compact layout just hid the editor that held it. Then it moves to the panel title.
-    render();if(opened){const held=doc.activeElement,hidden=!!held&&held!==doc.body&&!!$('workbenchScreen').classList?.contains?.('ide-compact')&&!!$('ideWorkspace')?.contains?.(held);if(focus||hidden)$('learningTitle').focus();}else if(restoreFocus)$('learningToggle').focus();
+    render();if(opened){const held=doc.activeElement,hidden=!!held&&held!==doc.body&&!!$('workbenchScreen').classList?.contains?.('ide-compact')&&!!$('ideWorkspace')?.contains?.(held);if(focus||hidden)(projectId?$('learningProjectTitle'):$('learningTitle')).focus();}else if(restoreFocus)$('learningToggle').focus();
   }
   $('learningToggle').addEventListener('click',()=>setOpen(!opened,{restoreFocus:opened}));
   $('learningClose').addEventListener('click',()=>setOpen(false,{restoreFocus:true}));
@@ -883,10 +993,10 @@ export function createLearningWorkbench({document:doc=document,getState,actions,
     const value=$('learningMachine').value;
     if(value!=='all'&&!LEARNING_PATHS.some(path=>path.machineId===value))return;
     courseFilter=value;
-    if(value!=='all'&&current().progress.lesson.machineId!==value){goalId='';model.select(LEARNING_PATHS.find(path=>path.machineId===value).lessons[0]);}
+    if(value!=='all'&&current().progress.lesson.machineId!==value){goalId='';model.select(LEARNING_PATHS.find(path=>path.machineId===value).lessons[0]);leaveProject();}
     note('Path selected.');render();
   });
-  $('learningSelect').addEventListener('change',()=>{goalId='';model.select($('learningSelect').value);reenter();leaveStart();note('Lesson selected.');render();});
+  $('learningSelect').addEventListener('change',()=>{goalId='';model.select($('learningSelect').value);reenter();leaveProject();note('Lesson selected.');render();});
   // Native select arrow keys fire change before a learner has finished choosing.
   // Keep this draft local until the primary button explicitly confirms it.
   $('learningPrediction').addEventListener('change',()=>{
@@ -966,7 +1076,7 @@ export function createLearningWorkbench({document:doc=document,getState,actions,
   $('learningRecoveryExport').addEventListener('click',()=>recoverLearning(false));
   $('learningRecoveryAccept').addEventListener('click',()=>recoverLearning(true));
   $('learningExportProject').addEventListener('click',()=>actions.exportProject());
-  $('learningNativeGuide').addEventListener('click',()=>showStart({lesson:true}));
+  $('learningNativeGuide').addEventListener('click',()=>showProject({id:GAMEBOY_PROJECT}));
   $('learningKiro').addEventListener('click',()=>{
     const {state,progress}=current(),lesson=progress.lesson;
     if(state.machineId!==lesson.machineId){note('Choose this lesson’s machine before preparing Kiro context.');return;}
@@ -1015,9 +1125,12 @@ export function createLearningWorkbench({document:doc=document,getState,actions,
   }
   function renderShell({state,progress,lesson,step,supported}){
     const wrong=progress.wrongMachine,statusOf=index=>index<step?'done':index===step?'current':'upcoming';
-    $('learningGuidedPane').hidden=mode!=='guided';$('learningChallengePane').hidden=mode!=='challenge';$('learningGuidedDock').hidden=mode!=='guided';
-    $('learningDock').hidden=mode==='start';$('learningFoot').hidden=mode==='start';
-    if($('learningPanel').getAttribute('data-lw-mode')!==mode)$('learningPanel').setAttribute('data-lw-mode',mode);
+    // A selected project lesson replaces the challenge panes, tabs, dock and help footer. It has no tab of its own.
+    const project=!!projectLesson();
+    $('learningGuidedPane').hidden=project||mode!=='guided';$('learningChallengePane').hidden=project||mode!=='challenge';$('learningGuidedDock').hidden=project||mode!=='guided';
+    $('learningTabs').hidden=project;$('learningDock').hidden=project;$('learningFoot').hidden=project;
+    const view=project?'project':mode;
+    if($('learningPanel').getAttribute('data-lw-mode')!==view)$('learningPanel').setAttribute('data-lw-mode',view);
     for(const [id,value] of TABS){$(id).setAttribute('aria-selected',String(mode===value));$(id).tabIndex=mode===value?0:-1;}
     SLIDES.forEach((_,index)=>{$('learningSlide'+index).hidden=index!==viewed;});
     const here=statusOf(viewed);
@@ -1196,7 +1309,8 @@ export function createLearningWorkbench({document:doc=document,getState,actions,
     $('learningChallengeEmpty').hidden=lesson.machineId==='gameboy';
     if(!$('coordinateTransfer').open)$('coordinateTransfer').open=true;
     // Header, overlays, drawers
-    $('learningPicker').setAttribute('aria-label',`Choose lesson. Current: ${lesson.title}, ${$('learningPathSummary').textContent}${goalId?`. Goal: ${goalById(goalId).label}`:''}`);$('learningPicker').title=`${$('learningPathSummary').textContent} · ${lesson.title}`;
+    const selectedProject=projectLesson();
+    $('learningPicker').setAttribute('aria-label',`Choose lesson. Current: ${selectedProject?`${selectedProject.title}, project lesson`:`${lesson.title}, ${$('learningPathSummary').textContent}`}${goalId?`. Goal: ${goalById(goalId).label}`:''}`);$('learningPicker').title=selectedProject?`Project lesson · ${selectedProject.title}`:`${$('learningPathSummary').textContent} · ${lesson.title}`;
     const attention=legacyBackupRetained||legacyChanged||legacyCheckUnavailable||!!progressError;
     $('learningMore').setAttribute('aria-label',attention?'More learning options. Saved records need attention.':'More learning options');$('learningMore').setAttribute('data-attention',String(attention));
     $('learningBrowse').hidden=overlay!=='picker';$('learningOverflow').hidden=overlay!=='more';$('learningDrawer').hidden=overlay!=='drawer';
@@ -1216,27 +1330,12 @@ export function createLearningWorkbench({document:doc=document,getState,actions,
     if(!delta||event.altKey||event.ctrlKey||event.metaKey)return;
     event.preventDefault();go(viewed+delta);dots[viewed].focus();
   });
-  // Tab order: Start here, then the lesson views. `lessonMode` is the lesson view Back returns to.
-  const TABS=[['learningTabStart','start'],['learningTabGuided','guided'],['learningTabChallenge','challenge']];
+  // Two lesson views for the native challenges. Project lessons have no tab: selecting one replaces these views until you leave it.
+  const TABS=[['learningTabGuided','guided'],['learningTabChallenge','challenge']];
   const tabOf=value=>TABS.find(item=>item[1]===value)[0];
-  // The Start here view (Draw a game, Remix SNEK, Game Boy source) lives in this panel. Learning decides when it shows;
-  // the Start here controller owns its proof, focus and handoffs. Showing it from here never moves focus.
-  function syncStart(){
-    const host=actions.startHere;if(!host)return;
-    const want=opened&&mode==='start',actual=!!host.shown?.();
-    if(want&&!actual)host.show({focus:false});else if(!want&&actual)host.hide();
-  }
   function setMode(value,focusTab){
-    if(value!=='start')lessonMode=value;
     if(mode!==value){mode=value;render();}
     if(focusTab)$(tabOf(value)).focus();
-  }
-  // Explicit programmatic open of Start here (palette, native-file round trip). Moves focus into the view on purpose.
-  function showStart({lesson=false,focus=true}={}){
-    if(!opened)return;
-    overlay=null;overlayTrigger=null;drawer=null;
-    mode='start';render();
-    actions.startHere?.show({lesson,focus});
   }
   for(const [id,value] of TABS)$(id).addEventListener('click',()=>setMode(value,false));
   for(const [id] of TABS)$(id).addEventListener('keydown',event=>{
@@ -1244,9 +1343,8 @@ export function createLearningWorkbench({document:doc=document,getState,actions,
     const next=event.key==='ArrowRight'?order[(at+1)%order.length]:event.key==='ArrowLeft'?order[(at+order.length-1)%order.length]:event.key==='Home'?order[0]:event.key==='End'?order[order.length-1]:null;
     if(!next)return;event.preventDefault();setMode(next,true);
   });
-  $('learningStartBack').addEventListener('click',()=>setMode(lessonMode,true));
-  // Choosing a lesson from the picker or a goal is a lesson action: leave Start here for the lesson view.
-  const leaveStart=()=>{if(mode==='start')setMode(lessonMode,false);};
+  // A clear way back to lesson browsing. Leaving keeps the machine, source, build and session evidence untouched; it builds, downloads, saves and contacts nothing.
+  $('learningStartBack').addEventListener('click',()=>{leaveProject();openOverlay('picker',$('learningPicker'),'learningBrowseTitle');});
   $('learningTryChallenge').addEventListener('click',()=>setMode('challenge',true));
   $('learningBackToGuided').addEventListener('click',()=>setMode('guided',true));
   function focusIn(id){const element=$(id);if(element&&!element.hidden)element.focus();}
@@ -1538,5 +1636,5 @@ export function createLearningWorkbench({document:doc=document,getState,actions,
     if(event.epoch>(latestEpochs.get(runKey)??-1)){latestEpochs.set(runKey,event.epoch);if(latestEpochs.size>12)latestEpochs.delete(latestEpochs.keys().next().value);}
     return true;
   }
-  render();return {setOpen,showStart,refresh:render,positionSample,positionEnded,nesPositionSample,nesPositionEnded,spectrumAttributeSample,spectrumAttributeEnded,refreshStorage(){if(opened&&!storageBusy)void readProgress();},observe(type,event){if(type==='sample'&&typeof event?.source==='string'&&(event.lessonId===undefined)===(event.asset===undefined))lastSamples.set(sampleEventKey(event),{machineId:event.machineId,source:event.source,...(event.lessonId!==undefined?{lessonId:event.lessonId,asset:event.asset}:{})});if(accepts(type,event))model.observe(type,event);transfer.observe(type,event);render();},dosBannerSample,dosBannerEnded,c64BackgroundSample,c64BackgroundEnded,snapshot:()=>current().progress,atari2600PositionSample,atari2600PositionEnded,atari800PositionSample,atari800PositionEnded};
+  render();return {setOpen,showProject,refresh:render,positionSample,positionEnded,nesPositionSample,nesPositionEnded,spectrumAttributeSample,spectrumAttributeEnded,refreshStorage(){if(opened&&!storageBusy)void readProgress();},observe(type,event){if(type==='sample'&&typeof event?.source==='string'&&(event.lessonId===undefined)===(event.asset===undefined))lastSamples.set(sampleEventKey(event),{machineId:event.machineId,source:event.source,...(event.lessonId!==undefined?{lessonId:event.lessonId,asset:event.asset}:{})});if(accepts(type,event))model.observe(type,event);transfer.observe(type,event);render();},dosBannerSample,dosBannerEnded,c64BackgroundSample,c64BackgroundEnded,snapshot:()=>current().progress,atari2600PositionSample,atari2600PositionEnded,atari800PositionSample,atari800PositionEnded};
 }

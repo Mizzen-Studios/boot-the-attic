@@ -20,8 +20,9 @@ test('compact source and gutter share a bounded flex viewport, contained above s
   assert.match(clean, /ide-compact\.has-secondary \.ide-editor-stack\{height:240px/);
   assert.match(clean, /body\.immersive-room\.ide-full-window #workbenchScreen\{[^}]*height:100dvh!important;[^}]*overflow:auto!important\}/);
   assert.match(modern, /\.modern-workbench\.ide-compact>(?::is\(#kiroPanel,\.creation-guide\)|#kiroPanel)\{[^}]*grid-row:3;[^}]*overflow:auto;/);
-  // Start here is nested in Learning, so it scrolls inside the Learning panel row asserted below.
-  assert.match(read('room.html'), /<section id="learningPanel"[\s\S]*<section id="creationGuide"[^>]*aria-labelledby="learningTabStart"/);
+  // The Game Boy guide is a project lesson nested in Learning, so it scrolls inside the Learning panel row asserted below.
+  assert.match(read('room.html'), /<section id="learningPanel"[\s\S]*<section id="creationGuide"/);
+  assert.ok(!read('room.html').includes('id="learningTabStart"'), 'no separate Start here tab');
   for (const [file, pane] of [['learning-workbench.css', 'learning-panel'], ['sprite-foundry.css', 'foundry-panel']]) {
     assert.match(read(file), new RegExp(`\\.modern-workbench\\.ide-compact>\\.${pane}\\{[^}]*grid-row:3;[^}]*overflow:auto`));
   }
@@ -72,17 +73,19 @@ test('compact Output and support views remain mutually exclusive across repeated
     assert.equal(e.e.ideOutputToggle.attrs['aria-expanded'], 'true');
     assert.equal(e.e.source.value, source);
   }
-  // Start here is a view inside Learning, so the same exclusivity holds for it without a panel of its own.
+  // The Game Boy project is a view inside Learning, chosen from the existing picker, so the same exclusivity holds for it.
   for (let round = 0; round < 2; round++) {
     if (e.e.ideOutput.hidden) e.e.ideOutputToggle.click();
     e.e.learningToggle.click();
     await flush();
-    e.e.learningTabStart.click();
+    if (e.e.learningBrowse.hidden) e.e.learningPicker.click();
+    e.e.learningProjectCards.children.find(child => child.children.some(part => part.tagName === 'STRONG' && part.textContent === 'Explore Game Boy source')).click();
+    assert.equal(e.e.learningProjectView.hidden, false);
     assert.equal(e.e.creationGuide.hidden, false);
-    assert.equal(e.e.ideOutputToggle.attrs['aria-expanded'], 'false', 'Output is covered by Start here');
+    assert.equal(e.e.ideOutputToggle.attrs['aria-expanded'], 'false', 'Output is covered by the Game Boy project');
     e.e.ideOutputToggle.click();
     await flush();
-    assert.equal(e.e.creationGuide.hidden, true, 'Output dismisses Start here');
+    assert.equal(e.e.creationGuide.hidden, true, 'Output dismisses the Game Boy project');
     assert.equal(e.e.learningPanel.hidden, true);
     assert.equal(e.e.ideOutput.hidden, false);
     assert.equal(e.e.source.value, source);
@@ -96,7 +99,8 @@ test('first focus inside the IDE offers Learning once; Close ends the offer and 
   e.e.workbenchScreen.fire('focusin', { target: e.e.source });
   await flush();
   assert.equal(e.e.learningPanel.hidden, false, 'Learning is the default support window');
-  assert.equal(e.e.creationGuide.hidden, true, 'Start here is not chosen for the learner');
+  assert.equal(e.e.creationGuide.hidden, true, 'the Game Boy guide is not chosen for the learner');
+  assert.equal(e.e.learningProjectView.hidden, true, 'no project is chosen for the learner');
   assert.equal(e.document.activeElement, e.e.source, 'the offer never moves focus');
   assert.equal(e.e.source.value, source);
   assert.equal(e.requests.length, requests);

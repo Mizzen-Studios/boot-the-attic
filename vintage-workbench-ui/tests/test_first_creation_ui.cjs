@@ -6,13 +6,15 @@ const {environment,respond,flush,edit,until}=require('./test_room_ui.cjs');
 const source=fs.readFileSync(path.join(__dirname,'../src/examples/ghost-garden.asm'),'utf8');
 const variant=source.replace(/DEF START_X\s+EQU 80/,'DEF START_X           EQU 96');
 async function ready(){const e=environment();respond(e.requests[0],source);await flush();e.e.source.setSelectionRange=(a,b)=>{e.selection=[a,b];};return e;}
-// Start here is a view inside Learning. Open Learning, choose its Start here tab, then select the
-// native source lesson explicitly; all frame/hash/import assertions below stay unchanged.
+// The Game Boy source lesson is a project lesson inside Learning. Open Learning, then select
+// "Explore Game Boy source" in the lesson picker; selecting it is the explicit opt-in. All
+// frame/hash/import assertions below stay unchanged.
 async function openStart(e){
  if(e.e.learningPanel.hidden){e.e.learningToggle.click();await until(()=>!e.e.learningPanel.hidden);}
- e.e.learningTabStart.click();assert.equal(e.e.creationGuide.hidden,false);
+ e.e.learningPicker.click();assert.equal(e.e.learningBrowse.hidden,false);
+ e.e.learningProjectCards.children[2].click();assert.equal(e.e.learningProjectTitle.textContent,'Explore Game Boy source');assert.equal(e.e.creationGuide.hidden,false);
 }
-async function openLesson(e){await openStart(e);e.e.startHereLesson.open=true;e.e.startHereLesson.fire('toggle');assert.equal(e.e.startHereLesson.open,true);}
+async function openLesson(e){await openStart(e);assert.equal(e.e.learningProjectView.hidden,false);}
 async function compile(e,fill=1){
  const count=e.builds.length;e.e.creationAction.click();await until(()=>e.builds.length>count);
  const job=e.builds.at(-1);job.resolve({program:new Uint8Array(32768).fill(fill),diagnostics:[],compilerVersion:'RGBDS-test'});
@@ -44,7 +46,7 @@ test('full journey uses live editor, observed frame, build hashes and exact impo
 });
 test('close and reopen preserve checks; reset never changes source or stops runtime',async()=>{
  const e=await ready(),adapter=await original(e);e.e.learningClose.click();assert.equal(e.e.creationGuide.hidden,true);await openStart(e);assert.match(e.e.creationProgress.textContent,/Step 3/);
- const stops=adapter.stops;e.e.startHereLesson.open=true;e.e.startHereLesson.fire('toggle');e.e.creationReset.click();assert.equal(adapter.stops,stops);assert.equal(e.e.source.value,source);assert.match(e.e.creationProgress.textContent,/Step 2/);
+ const stops=adapter.stops;e.e.creationReset.click();assert.equal(adapter.stops,stops);assert.equal(e.e.source.value,source);assert.match(e.e.creationProgress.textContent,/Step 2/);
 });
 test('failed compilation, aborted work and stale frame never mark a run complete',async()=>{
  const e=await ready();await openLesson(e);e.e.creationAction.click();await until(()=>e.builds.length===1);

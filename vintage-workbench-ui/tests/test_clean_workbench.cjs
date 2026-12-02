@@ -2,6 +2,18 @@
 const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
 const {ready,flush}=require('./test_room_ui.cjs');
 const read=name=>fs.readFileSync(path.join(__dirname,'../src',name),'utf8');
+const GAMEBOY_PROJECT='Explore Game Boy source';
+// Project lessons live in Learning's existing chooser. Open Learning if closed, wait for the lazy module, open the picker,
+// then choose the rendered learningProjectCards child whose <strong> holds the title.
+async function chooseProject(e,title){
+ if(e.e.learningPanel.hidden){e.e.learningToggle.click();await flush();}
+ assert.equal(e.e.learningPanel.hidden,false);
+ if(e.e.learningBrowse.hidden)e.e.learningPicker.click();
+ assert.equal(e.e.learningBrowse.hidden,false);
+ const card=e.e.learningProjectCards.children.find(child=>child.children.some(part=>part.tagName==='STRONG'&&part.textContent===title));
+ assert.ok(card,'rendered project card '+title);card.click();
+ assert.equal(e.e.learningProjectView.hidden,false);
+}
 test('no Code/Focus button or action rail remains; real room alternatives sit in a named native dialog',()=>{
  const html=read('room.html');assert.ok(!/id="(?:ideSourceJump|ideGroupSwitch)"/.test(html));assert.ok(!html.includes('class="view-tools"'));const dialog=html.match(/<dialog id="roomControlsDialog"[\s\S]*?<\/dialog>/)[0];for(const id of ['editorOpen','playOpen','physicalOpen','gameboyTools','readableView','deskReturn','viewBtn','disksOpen','roomDetails','lampEffect','licencesLink'])assert.ok(dialog.includes('id="'+id+'"'),id);assert.match(dialog,/aria-labelledby="roomControlsTitle"/);assert.match(html,/id="skipRoomControls"/);
 });
@@ -33,11 +45,11 @@ test('narrowing full-window Search or Run preserves the focused visible sidebar 
  const e=await ready(false);e.e.ideExplorer.append(e.e.ideFindText,e.e.ideEntryFile);e.e.ideFindToggle.click();e.value('modernWorkbench.setCompact(true)');assert.equal(e.e.workbenchScreen.classList.contains('files-peek'),true);assert.equal(e.document.activeElement,e.e.ideFindText);e.value('modernWorkbench.setCompact(false)');e.e.ideRunToggle.click();e.value('modernWorkbench.setCompact(true)');assert.equal(e.e.workbenchScreen.classList.contains('files-peek'),true);assert.equal(e.document.activeElement,e.e.ideEntryFile);
 });
 test('narrowing a focused Search or Run sidebar dismisses previously docked support before compact stacking',async()=>{
- // Start here is nested in Learning: its docked support is Learning's Start here tab, opened with learningToggle then learningTabStart.
+ // The Game Boy lesson is a project in Learning's existing chooser: open Learning, open the picker, then choose its rendered card.
  const openers={
   kiroToggle:async e=>{e.e.kiroToggle.click();assert.equal(e.e.kiroPanel.hidden,false);},
   learningGuided:async e=>{e.e.learningToggle.click();await flush();assert.equal(e.e.learningPanel.hidden,false);assert.equal(e.e.creationGuide.hidden,true);},
-  learningStart:async e=>{e.e.learningToggle.click();await flush();e.e.learningTabStart.click();assert.equal(e.e.learningPanel.hidden,false);assert.equal(e.e.creationGuide.hidden,false);},
+  learningProject:async e=>{await chooseProject(e,GAMEBOY_PROJECT);assert.equal(e.e.learningPanel.hidden,false);assert.equal(e.e.creationGuide.hidden,false);},
  };
  for(const support of Object.keys(openers))for(const pane of ['ideFindToggle','ideRunToggle']){const e=await ready(false);e.e.ideExplorer.append(e.e.ideFindText,e.e.ideEntryFile);e.value('modernWorkbench.setCompact(false)');await openers[support](e);e.e[pane].click();e.value('modernWorkbench.setCompact(true)');assert.equal(e.e.workbenchScreen.classList.contains('files-peek'),true);assert.equal(e.e.kiroPanel.hidden,true);assert.equal(e.e.learningPanel.hidden,true);assert.equal(e.e.creationGuide.hidden,true);assert.equal(e.document.activeElement,pane==='ideFindToggle'?e.e.ideFindText:e.e.ideEntryFile);}
  assert.match(read('clean-workbench.css'),/ide-compact\.has-secondary \.ide-editor-stack\{height:240px;flex:1;min-width:0\}/);

@@ -2420,19 +2420,8 @@ const firstUseEntryBusy=()=>!!(starting||stopping||diskBusy||diskGuard||controll
 firstCreationGuide=createFirstCreationGuide({document,
   getState:()=>({machineId:controller.current,source:buildEntry().source,build:lastBuild,busy:starting||stopping,entryBusy:firstUseEntryBusy(),revision:documentRevision,buildCurrent:buildIsCurrent(lastBuild)}),
   actions:{
-    // Start here is a view inside Learning: opening it opens Learning on that tab.
-    showStartHere:options=>learningWorkbench.showStart(options),
-    openFoundry(){
-      if(firstUseEntryBusy()||!spriteFoundry)return;
-      $('foundryToggle').focus();spriteFoundry.setOpen(true);
-      if(!$('foundryPanel').hidden)$('worldMode').focus();
-    },
-    openRemix(){
-      if(firstUseEntryBusy()||!libraryCtrl)return;
-      // Library records a visible opener for Close/Escape. Selection reads the
-      // pinned local source; copying it still requires the existing copy action.
-      $('libraryOpen').focus();libraryCtrl.setOpen(true);libraryCtrl.whenOpen(()=>$('libraryRemixStart').click());
-    },
+    // The Game Boy source lesson is a project lesson inside Learning: opening it opens Learning on that lesson.
+    showProject:options=>learningWorkbench.showProject(options),
     releaseKeyboard,chooseMachine:requestMachine,loadSample,focusSource:()=>{workspaceWorkbench?.openEntry();modernWorkbench?.showCode();},
     revealSource:range=>modernWorkbench?.revealSelection(range.start,range.end),
     build:()=>runGuideSession(),
@@ -2456,7 +2445,7 @@ bindWorkspaceSync({document,window,pauseInput:releaseKeyboard,
 sourceControl=bindWorkspaceSourceControl({document,pauseInput:releaseKeyboard,
   snapshot:()=>({project:controller.project,mainPath:MACHINES[controller.current].file,key:projectSlot(controller.project),dirty:controller.dirty}),
   load:(project,isCurrent)=>loadProject(project,{isCurrent})});
-modernWorkbench=createModernWorkbench({document,onScmOpen:()=>sourceControl.open(),openStartHere:()=>learningWorkbench.showStart({lesson:false,focus:true}),refreshWorkspaceSearch:()=>workspaceWorkbench.refreshSearch(),
+modernWorkbench=createModernWorkbench({document,onScmOpen:()=>sourceControl.open(),refreshWorkspaceSearch:()=>workspaceWorkbench.refreshSearch(),
   snapshot:()=>{
     const project=controller.project,machine=MACHINES[controller.current];
     return {project,dirty:controller.dirty,build:lastBuild,buildError:lastBuildError,buildingSource,
@@ -2473,7 +2462,7 @@ modernWorkbench=createModernWorkbench({document,onScmOpen:()=>sourceControl.open
 const learningOptions={document,
   storage:{getItem:key=>localStorage.getItem(key)},
   getState:lesson=>{let source='';try{source=prepareWorkspaceBuild(controller.project,MACHINES[controller.current].file).source;}catch{source=buildEntry().source;}
-    const state={machineId:controller.current,projectId:projectBoundary,source,build:lastBuild,buildCurrent:buildIsCurrent(lastBuild),lessonLegacyLoad:lesson?.dedicatedSample!==true,busy:starting||stopping||diskBusy||!!diskGuard};
+    const state={machineId:controller.current,projectId:projectBoundary,source,build:lastBuild,buildCurrent:buildIsCurrent(lastBuild),lessonLegacyLoad:lesson?.dedicatedSample!==true,busy:starting||stopping||diskBusy||!!diskGuard,entryBusy:firstUseEntryBusy()};
     const supported=lessonFileSupported(lesson);
     if(!supported)return {...state,lessonFileSupported:false,lessonFile:null,lessonFileMissing:false};
     const {linked,file,ambiguous}=linkedLessonFile(lesson);
@@ -2511,8 +2500,20 @@ const learningOptions={document,
       }
     },
     viewMachine(){roomSurfaces?.focus('machine');},exportProject(){$('exportBtn').click();},
-    // Start here is a view inside Learning. Learning shows or hides it; its controller keeps its own proof and handoffs.
+    // Project lessons are views inside Learning. Learning shows or hides the Game Boy source lesson's inline view; its controller keeps its own proof.
     startHere:{show:options=>firstCreationGuide?.show(options),hide:()=>firstCreationGuide?.hide(),shown:()=>!!firstCreationGuide?.shown()},
+    // Project lesson handoffs. Each only opens an existing panel; copying, building and saving stay explicit actions there.
+    openFoundry(){
+      if(firstUseEntryBusy()||!spriteFoundry)return;
+      $('foundryToggle').focus();spriteFoundry.setOpen(true);
+      if(!$('foundryPanel').hidden)$('worldMode').focus();
+    },
+    openRemix(){
+      if(firstUseEntryBusy()||!libraryCtrl)return;
+      // Library records a visible opener for Close/Escape. Selection reads the
+      // pinned local source; copying it still requires the existing copy action.
+      $('libraryOpen').focus();libraryCtrl.setOpen(true);libraryCtrl.whenOpen(()=>$('libraryRemixStart').click());
+    },
     kiroAvailability:()=>kiroWorkbench?.availability()||{ready:false,busy:false,blocked:false},
     prepareKiro:(instruction,isCurrent)=>kiroWorkbench?.prepareContextRequest({mode:'learn',instruction,isCurrent},text=>window.confirm(text)),
   },
@@ -2532,11 +2533,11 @@ const lazyLearning=createLazyPanel({toggleId:'learningToggle',
   failure:'Learning challenges could not load. Select Learn again to retry. Your source and build are unchanged.'});
 learningWorkbench=Object.freeze({
   setOpen:(value,options)=>lazyLearning.setOpen(value,options),
-  // Opens Learning if needed, then shows its Start here tab. Loads the Learning module on demand.
-  showStart(options={}){
+  // Opens Learning if needed, then selects a project lesson (or the lesson picker). Loads the Learning module on demand.
+  showProject(options={}){
     learningDefaultSettled=true;
-    if(lazyLearning.real&&!$('learningPanel').hidden)lazyLearning.real.showStart(options);
-    else{void lazyLearning.setOpen(true,{focus:false});lazyLearning.whenOpen(()=>lazyLearning.real.showStart(options));}
+    if(lazyLearning.real&&!$('learningPanel').hidden)lazyLearning.real.showProject(options);
+    else{void lazyLearning.setOpen(true,{focus:false});lazyLearning.whenOpen(()=>lazyLearning.real.showProject(options));}
   },
   refresh:()=>lazyLearning.real?.refresh(),
   refreshStorage:()=>lazyLearning.real?.refreshStorage(),

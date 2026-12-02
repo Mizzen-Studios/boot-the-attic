@@ -43,7 +43,7 @@ test('second pointer cannot steal an active resize',()=>{const{grip}=fixture();g
 test('compact transition moves focused separator into the visible panel',()=>{const{doc,root,panel,grip}=fixture();let focused=false;panel.querySelector=()=>({focus(){focused=true;}});doc.activeElement=grip;root.classes.add('ide-compact');observers[0].f();assert(focused);});
 test('every support view grid mode lists the same open-state classes, including remix',()=>{
  const css=fs.readFileSync(new URL('../src/ide-refinements.css',import.meta.url),'utf8');
- // Start here is a tab inside Learning, so learning-open covers it. A legacy creation-guide-open
+ // The Game Boy project lesson is inline inside Learning, so learning-open covers it. A legacy creation-guide-open
  // class may remain, but then every grid mode must list it identically.
  const required=['foundry-open','learning-open','remix-open','kiro-open','library-open'];
  const supportGrids=[...css.matchAll(/([^{}]*):is\(([^)]*-open[^)]*)\)\{([^}]*)\}/g)].filter(m=>/grid-template-columns:[^;}]*--ide-support-width/.test(m[3]));
@@ -55,22 +55,32 @@ test('every support view grid mode lists the same open-state classes, including 
   assert.equal(listed.includes('creation-guide-open'),legacyListed,'creation-guide-open must be listed in every grid mode or none: '+states);
  }
 });
-test('Start here is a tab panel owned by Learning, with no standalone toggle or close',()=>{
+test('project lessons live in the existing Learning chooser, with no Start here tab, toggle or close',()=>{
  const html=fs.readFileSync(new URL('../src/room.html',import.meta.url),'utf8');
- assert(!html.includes('id="creationToggle"'));assert(!html.includes('id="creationClose"'));
- const learning=html.indexOf('<section id="learningPanel"'),guide=html.indexOf('<section id="creationGuide"');
- assert(learning>=0&&guide>learning,'creationGuide is declared inside the Learning panel');
+ for(const id of ['creationToggle','creationClose','learningTabStart','startHereLesson'])assert(!html.includes('id="'+id+'"'),id+' no longer exists');
+ assert(!html.includes('Start here</button>'));
+ const learning=html.indexOf('<section id="learningPanel"'),projectView=html.indexOf('<section id="learningProjectView"'),guide=html.indexOf('id="creationGuide"');
+ assert(learning>=0&&projectView>learning&&guide>projectView,'creationGuide is declared inside the project view inside the Learning panel');
  for(const id of ['foundryPanel','gameLibraryPanel','remixGuide','kiroPanel','ideOutput']){
-  const at=html.indexOf('<section id="'+id+'"');assert(!(at>learning&&at<guide),id+' interrupts Learning before Start here');
+  const at=html.indexOf('<section id="'+id+'"');assert(!(at>learning&&at<guide),id+' interrupts Learning before the Game Boy project lesson');
  }
- const tag=html.slice(guide,html.indexOf('>',guide)+1);
- assert.match(tag,/role="tabpanel"/);assert.match(tag,/aria-labelledby="learningTabStart"/);assert(!/data-ide-pane|data-ide-window-header|data-ide-window-close/.test(tag));
- assert.match(html,/<button id="learningTabStart"[^>]*role="tab"[^>]*aria-controls="creationGuide"/);
+ const tag=html.slice(html.lastIndexOf('<',guide),html.indexOf('>',guide)+1);
+ assert(/^<section\s/.test(tag)&&/\sid="creationGuide"/.test(tag),'creationGuide is a native named section');
+ assert.match(tag,/\saria-label="[^"\s][^"]*"/);assert.match(tag,/\shidden(?=[\s>])/);
+ assert(!/role="tabpanel"|data-ide-pane|data-ide-window-header|data-ide-window-close/.test(tag));
+ // The chooser (opened by the lesson pill) lists the project lessons, and each shows the same project view.
+ assert.match(html,/<button id="learningPicker"[^>]*aria-controls="learningBrowse"/);
+ assert.match(html,/<div id="learningBrowse"[^>]*role="dialog"/);
+ assert(html.indexOf('id="learningProjectCards"')>html.indexOf('id="learningBrowse"')&&html.indexOf('id="learningProjectCards"')<projectView,'project cards are in the chooser');
+ assert.match(html,/<section id="learningProjectView"[^>]*role="region"[^>]*hidden>/);
+ assert(html.indexOf('id="learningProjectAction"')>projectView&&html.indexOf('id="learningProjectAction"')<guide,'explicit project action sits in the project view');
+ assert(html.indexOf('id="creationAction"')>guide,'Game Boy guide keeps its own explicit action');
  assert.match(html,/<button id="learningTabGuided"[^>]*role="tab"[^>]*aria-controls="learningGuidedPane"/);
  assert.match(html,/<button id="learningStartBack" type="button">/);
+ assert(html.indexOf('id="learningStartBack"')>projectView&&html.indexOf('id="learningStartBack"')<guide,'Back is in the project view');
  assert.match(html,/<button id="learningClose"[^>]*data-ide-window-close[^>]*aria-label="Close Learning"/);
  const windows=fs.readFileSync(new URL('../src/ide-window-controls.mjs',import.meta.url),'utf8');
- assert(!/\['creationGuide'/.test(windows),'Start here has no window controls of its own');
+ assert(!/\['creationGuide'/.test(windows),'the project lesson has no window controls of its own');
 });
 test('activity icons: Create is a paintbrush and Library is a remote, both with visible labels',()=>{
  const html=fs.readFileSync(new URL('../src/room.html',import.meta.url),'utf8');
@@ -156,7 +166,7 @@ test('Output resize separator follows editor groups and precedes Output in flex 
 
 test('every support pane inherits width across switches and compact orientation changes',()=>{
  observers=[];const root=new El,ids=['foundryPanel','gameLibraryPanel','learningPanel','remixGuide','kiroPanel'];
- // Start here (creationGuide) is nested in Learning: it is never a separate support pane.
+ // The Game Boy project lesson (creationGuide) is nested in Learning: it is never a separate support pane.
  const panels=Object.fromEntries([...ids,'creationGuide'].map(id=>{const el=new El;el.id=id;el.hidden=true;return[id,el];}));
  const doc=makeDoc(id=>id==='workbenchScreen'?root:panels[id]||null);
  const dispose=installPanelResize(doc),grip=root.child;
@@ -171,7 +181,7 @@ test('every support pane inherits width across switches and compact orientation 
   assert.equal(grip.attrs['aria-valuenow'],'349');
   root.clientWidth=1200;observers[1].f();assert.equal(grip.attrs['aria-valuenow'],'360');
  }
- // Selecting Start here shows creationGuide inside the open Learning pane; Learning stays the resize target.
+ // Choosing the Game Boy project shows creationGuide inside the open Learning pane; Learning stays the resize target.
  Object.values(panels).forEach(p=>p.hidden=true);panels.learningPanel.hidden=false;panels.creationGuide.hidden=false;observers[0].f();
  assert.equal(grip.attrs['aria-controls'],'learningPanel');assert(!grip.hidden);
  dispose();

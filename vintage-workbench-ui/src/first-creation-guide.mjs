@@ -1,25 +1,21 @@
 import { createGhostByteLens } from './ghost-byte-lens.mjs';
 import { createFirstCreationState, CREATION_STEPS, startXToken } from './first-creation-state.mjs';
 
-// Native, opt-in controls live inside the Learning panel's Start here view. No
-// document key handlers, modal, storage, network call, automatic edit or model
-// dependency. The two Start here choices only ask the room to open existing panels.
-// Learning decides when the view is shown (show/hide); this controller owns its content.
+// Native, opt-in controls for the Game Boy source project lesson, shown inline in the Learning panel while that
+// project lesson is selected. No document key handlers, modal, storage, network call, automatic edit or model dependency.
+// Learning decides when the view is shown (show/hide) and owns the other two project lessons and their handoffs;
+// this controller owns only the eight-step Game Boy proof, export and re-import flow.
 export function createFirstCreationGuide({ document, getState, actions, onOpen = () => {} }) {
   const $ = id => document.getElementById(id);
   const model = createFirstCreationState();
-  let opened = false, evidenceVisible = false, lastChecklistStep = null;
+  let opened = false, started = false, evidenceVisible = false, lastChecklistStep = null;
   const byteLens = createGhostByteLens({ document, getContext: () => ({ state: getState(), ...model.snapshot(getState()) }), focusSource: actions.focusSource });
   const setText = (element, value) => { if (element.textContent !== value) element.textContent = value; };
-  const entryBusy = state => !!(state.entryBusy ?? state.busy);
   function render() {
     const state = getState(), progress = model.snapshot(state);
     $('creationGuide').hidden = !opened;
     byteLens.refresh();
     if (!opened) return;
-    const choiceBusy = entryBusy(state);
-    $('startHereDraw').disabled = choiceBusy;
-    $('startHereRemix').disabled = choiceBusy;
     const { step, wrongMachine, sourceMatches } = progress;
     setText($('creationProgress'), wrongMachine ? 'Paused · Game Boy lesson' : step === 8 ? '8 of 8 steps verified this session' : `Step ${step + 1} of 8 · ${CREATION_STEPS[step]}`);
     const instructions = [
@@ -53,22 +49,15 @@ export function createFirstCreationGuide({ document, getState, actions, onOpen =
     }));
     lastChecklistStep = step;
   }
-  // show/hide: Learning's Start here view. `lesson` true opens and opts into the Game Boy
-  // source lesson, false collapses it, undefined leaves the learner's choice alone.
-  // `focus` moves focus only for explicit programmatic opens, never for a tab click.
-  function show({ lesson, focus = false } = {}) {
+  // show/hide: the inline Game Boy source project lesson. `lesson` true opts into the lesson and starts collecting new
+  // checks (earned checks are kept); otherwise showing never starts it. Focus is placed by Learning, never here.
+  function show({ lesson } = {}) {
     const wasOpen = opened;
     opened = true;
-    if (lesson !== undefined) $('startHereLesson').open = !!lesson;
-    if (lesson === true) model.start();
-    if (!wasOpen || lesson !== undefined || focus) { onOpen(); actions.releaseKeyboard(); }
+    // Selecting the lesson again never restarts it: start once per session (until its checks are reset).
+    if (lesson === true && !started) { started = true; model.start(); }
+    if (!wasOpen || lesson !== undefined) { onOpen(); actions.releaseKeyboard(); }
     render();
-    if (focus) {
-      const target = lesson === true ? $('creationAction') : $('startHereDraw');
-      target.focus();
-      // A busy session disables the target; keep focus inside the view.
-      if (document.activeElement !== target) $('learningTabStart').focus();
-    }
   }
   function hide() {
     if (!opened) return;
@@ -76,26 +65,13 @@ export function createFirstCreationGuide({ document, getState, actions, onOpen =
     byteLens.close();
     render();
   }
-  // Programmatic callers (Learning drawer, command palette, window coordinator).
-  // Opening routes through the room so Learning shows its Start here tab first.
+  // Programmatic callers (window coordinator, source view). Opening routes through Learning so it shows the project
+  // lesson in its own panel: the Game Boy lesson by default, or the lesson picker when `startHere` is set.
   function setOpen(value, { startHere = false } = {}) {
     if (!value) { hide(); return; }
-    if (actions.showStartHere) actions.showStartHere({ lesson: !startHere, focus: true });
-    else show({ lesson: !startHere, focus: true });
+    actions.showProject?.({ lesson: !startHere, focus: true });
   }
-  // Stale or hidden clicks do nothing: the first handoff closes Learning and this view.
-  function choose(name) {
-    if (!opened || entryBusy(getState())) return;
-    actions[name]?.();
-  }
-  // Opening the view is not opting into the source lesson. Keep any checks
-  // already earned, but start collecting new lesson evidence only on opt-in.
-  $('startHereLesson').addEventListener('toggle', () => {
-    if (opened && $('startHereLesson').open) { model.start(); render(); }
-  });
-  $('startHereDraw').addEventListener('click', () => choose('openFoundry'));
-  $('startHereRemix').addEventListener('click', () => choose('openRemix'));
-  $('creationReset').addEventListener('click', () => { model.reset(); byteLens.close(); evidenceVisible = false; render(); });
+  $('creationReset').addEventListener('click', () => { model.reset(); started = false; byteLens.close(); evidenceVisible = false; render(); });
   $('creationView').addEventListener('click', () => actions.viewMachine());
   $('creationAction').addEventListener('click', async () => {
     const state = getState(), progress = model.snapshot(state);

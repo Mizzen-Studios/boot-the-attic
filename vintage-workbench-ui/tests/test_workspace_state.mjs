@@ -150,12 +150,15 @@ test('room Kiro proposal is invalid after context switch-back or dependency edit
 });
 test('guide opens the build entry before selecting START_X while dependency is active',async()=>{
  const sample=await source('examples/ghost-garden.asm');const e=environment();respond(e.requests[0],sample);await flush();load(e,workspace({files:[{...main,source:sample},dependency],activeFileId:'sprite'}));
- // Start here is a tab inside Learning: learningToggle opens Learning, then learningTabStart selects the nested guide.
+ // The Game Boy guide is a project in Learning's existing chooser: learningToggle opens Learning, learningPicker opens the chooser,
+ // and the rendered Game Boy card in learningProjectCards starts it explicitly. There is no separate Start here tab or details.
  e.e.learningToggle.click();await flush();assert.equal(e.e.learningPanel.hidden,false);assert.equal(e.e.creationGuide.hidden,true);
- e.e.learningTabStart.click();assert.equal(e.e.creationGuide.hidden,false);
- // Opening Start here alone deliberately does not opt into lesson evidence.
- assert.equal(e.e.startHereLesson.open,false);
- e.e.startHereLesson.open=true;e.e.startHereLesson.fire('toggle');
+ assert.equal(e.e.startHereLesson,undefined);assert.equal(e.e.learningTabStart,undefined);
+ e.e.learningPicker.click();assert.equal(e.e.learningBrowse.hidden,false);
+ const card=e.e.learningProjectCards.children.find(child=>child.children.some(part=>part.tagName==='STRONG'&&part.textContent==='Explore Game Boy source'));assert.ok(card,'rendered Game Boy project card');
+ assert.equal(e.builds.length,0);card.click();assert.equal(e.e.learningProjectView.hidden,false);assert.equal(e.e.creationGuide.hidden,false);
+ // Selecting only shows the lesson: nothing is built or switched until the guide's own action.
+ assert.equal(e.builds.length,0);assert.equal(e.value('controller.project.activeFileId'),'sprite');
  e.e.creationAction.click();await until(()=>e.builds.length===1);await finishBuild(e);e.instances[0].frame({width:160,height:144});assert.match(e.e.creationProgress.textContent,/Step 3/);assert.equal(e.value('controller.project.activeFileId'),'sprite');
  e.e.creationAction.click();assert.equal(e.value('controller.project.activeFileId'),'main');assert.equal(e.e.source.value,sample);assert.equal(e.e.source.value.slice(e.e.source.selectionStart,e.e.source.selectionEnd),'80');assert.equal(e.value('controller.project.files[1].source'),dependency.source);
 });

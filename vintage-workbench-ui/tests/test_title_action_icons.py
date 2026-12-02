@@ -34,11 +34,24 @@ class TitleActionIcons(unittest.TestCase):
         self.assertNotIn('<rect', create)
         self.assertIn('<rect x="6.5" y="2" width="11" height="20" rx="1.5"/>', library)
         self.assertNotIn('M21 3l-9 9', library)
-    def test_start_here_has_no_standalone_activity_button(self):
+    def test_start_here_has_no_standalone_activity_button_or_tab(self):
         self.assertNotIn('id="creationToggle"', HTML)
         self.assertNotIn('id="creationClose"', HTML)
+        self.assertNotIn('id="learningTabStart"', HTML)
+        self.assertNotIn('id="startHereLesson"', HTML)
         self.assertIn('id="learningToggle"', HTML)
-        self.assertRegex(HTML, r'<button id="learningTabStart"[^>]*aria-controls="creationGuide"')
+        # Project lessons are chosen in the existing Learning chooser and open a shared project view.
+        self.assertRegex(HTML, r'<button id="learningPicker"[^>]*aria-controls="learningBrowse"')
+        cards = HTML.index('id="learningProjectCards"')
+        view = HTML.index('<section id="learningProjectView"')
+        guide = HTML.index('id="creationGuide"')
+        self.assertGreater(HTML.index('id="learningBrowse"'), HTML.index('<section id="learningPanel"'))
+        self.assertLess(HTML.index('id="learningBrowse"'), cards)
+        self.assertLess(cards, view)
+        self.assertLess(view, HTML.index('id="learningProjectAction"'))
+        self.assertLess(HTML.index('id="learningProjectAction"'), guide)
+        self.assertLess(view, HTML.index('id="learningStartBack"'))
+        self.assertLess(guide, HTML.index('id="creationAction"'))
 class ActivityRailIcons(unittest.TestCase):
     HTML = (pathlib.Path(__file__).parents[1] / 'src/room.html').read_text()
     def button(self, ident):

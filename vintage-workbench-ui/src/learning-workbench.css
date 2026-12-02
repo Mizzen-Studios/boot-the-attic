@@ -54,7 +54,8 @@
 #learningPanel .lw-more[data-attention=true]{border-color:#f0d399;box-shadow:inset 0 0 0 1px #f0d399}
 #learningPanel #learningTitle{font:650 15px/1.3 system-ui,sans-serif;letter-spacing:0;margin:6px 0 0;color:#f4f8ef}
 #learningPanel #learningMeta{margin:0;font-size:11px}
-#learningPanel .lw-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;margin-top:6px;border-bottom:1px solid #425c61}
+#learningPanel .lw-tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0;margin-top:6px;border-bottom:1px solid #425c61}
+#learningPanel .lw-tabs[hidden]{display:none}
 #learningPanel .lw-tabs button{min-height:40px;min-width:0;padding-inline:4px;overflow-wrap:anywhere;border-radius:7px 7px 0 0;border-bottom:3px solid transparent;background:transparent}
 #learningPanel .lw-tabs button[aria-selected=true]{background:#253c34;border-bottom-color:#c5edb0;color:#fff;font-weight:700}
 #learningPanel .lw-pane{flex:1 1 0;min-height:0;min-width:0;overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain}
@@ -96,12 +97,22 @@
 #learningPanel .studio-completion{margin-top:8px;padding:10px}
 #learningPanel .studio-completion button{margin-bottom:6px!important}
 .lw-foot{flex:none;position:relative}
-/* Start here is a view inside Learning, not a second window: it scrolls like a lesson pane and replaces the lesson dock and help footer. */
+/* A project lesson is a view inside Learning, not a tab or a second window: it scrolls like a lesson pane and replaces the tabs, lesson dock and help footer. */
 #learningPanel #creationGuide{position:static;inset:auto;width:auto;max-width:none;height:auto;max-height:none;margin:0;padding:2px 0;border:0;box-shadow:none;background:transparent}
 #learningPanel #creationGuide[hidden]{display:none}
-#learningPanel[data-lw-mode=start] .lw-dock,#learningPanel[data-lw-mode=start] .lw-foot{display:none}
+#learningPanel[data-lw-mode=project] .lw-dock,#learningPanel[data-lw-mode=project] .lw-foot,#learningPanel[data-lw-mode=project] .lw-tabs{display:none}
+#learningPanel .lw-project-view[hidden]{display:none}
+#learningPanel .lw-project-view h3{font:650 15px/1.3 system-ui,sans-serif;margin:2px 0 6px;color:#f4f8ef}
+#learningPanel .lw-project-view h3:focus-visible{outline:2px solid #f0d399;outline-offset:2px}
+#learningPanel .lw-project-steps{margin:6px 0;padding-left:20px}
+#learningPanel .lw-project-steps[hidden]{display:none}
+#learningPanel .lw-project-view .learning-current[hidden]{display:none}
+#learningPanel .lw-project-view .learning-current>p{margin:0 0 6px;font-size:11px;line-height:1.4}
+#learningPanel .lw-project-view .learning-current>button{margin:0}
+#learningPanel .lw-project-inline{margin-top:6px}
 #learningPanel .lw-start-back{margin:0 0 6px}
 #learningPanel .lw-start-back button{width:100%}
+#learningPanel .lw-overlay #learningProjectCards button strong,#learningPanel .lw-overlay #learningProjectCards button small{display:block;overflow-wrap:anywhere}
 #learningPanel .lw-footer{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;padding-top:6px;border-top:1px solid #425c61}
 #learningPanel .lw-footer button{min-width:0;padding:4px 2px;font-size:12px;border-bottom:3px solid transparent}
 #learningPanel .lw-footer button[aria-expanded=true]{border-bottom-color:#f0d399;background:#304a4f;font-weight:700}

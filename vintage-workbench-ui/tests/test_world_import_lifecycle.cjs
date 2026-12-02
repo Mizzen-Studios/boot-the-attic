@@ -38,11 +38,10 @@ const closures = {
   'close button': e => e.e.foundryClose.click(),
   Escape: e => e.e.foundryPanel.fire('keydown', {key: 'Escape', stopPropagation() {}}),
   'support-panel switch': async e => {
-    // Start here is a tab inside Learning. Learning loads lazily, so wait for it before choosing the tab.
+    // Learning loads lazily, so wait for it. Switching support windows needs only ordinary Learning, not a project.
     e.e.learningToggle.click();
     await until(() => e.e.learningPanel.hidden === false);
-    e.e.learningTabStart.click();
-    assert.equal(e.e.creationGuide.hidden, false);
+    assert.equal(e.e.learningPanel.hidden, false);
   },
 };
 for (const [label, close] of Object.entries(closures)) {

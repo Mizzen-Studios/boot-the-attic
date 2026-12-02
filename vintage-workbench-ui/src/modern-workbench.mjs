@@ -119,7 +119,7 @@ export function paletteViewportLimit(metrics) {
   return paletteViewportFit(metrics)?.maxHeight ?? null;
 }
 
-export function createModernWorkbench({ onScmOpen=()=>{},openStartHere=()=>{},document: doc = document, snapshot, editSource, openWorkspaceFile=()=>false, chooseMachine, showSource, report, refreshWorkspaceSearch=()=>{}}) {
+export function createModernWorkbench({ onScmOpen=()=>{},document: doc = document, snapshot, editSource, openWorkspaceFile=()=>false, chooseMachine, showSource, report, refreshWorkspaceSearch=()=>{}}) {
   const $ = id => doc.getElementById(id), root = $('workbenchScreen'), primarySource = $('source'), secondarySource = $('ideSecondarySource');
   let source=primarySource, fileId=snapshot().activeFileId||'main', history=new SourceHistory(source.value);
   const histories=new Map([[fileId,history]]);
@@ -187,7 +187,9 @@ export function createModernWorkbench({ onScmOpen=()=>{},openStartHere=()=>{},do
   let _libraryCtrl = null;
   function setLibraryController(ctrl) { _libraryCtrl = ctrl; }
   function openSource() { if(!$('ideNoEditors').hidden){$('ideReopenFile').click();return;}showCode(); source.focus(); _libraryCtrl?.setOpen(false,{restoreFocus:false}); }
-  const guideTarget=()=>{const target=$('startHereLesson').open?$('creationAction'):$('startHereDraw');return target.disabled?$('learningTabStart'):target;};
+  // A selected project lesson's next control: the inline Game Boy lesson's action, or the other lessons' handoff. A busy (disabled) control falls back to the lesson title.
+  const projectShown=()=>$('learningPanel')?.hidden===false&&$('learningProjectView')?.hidden===false;
+  const projectTarget=()=>{const target=!$('creationGuide').hidden?$('creationAction'):$('learningProjectAction');return target.disabled?$('learningProjectTitle'):target;};
   function setCompact(value) {
     if (compact !== value) {
       const keepSidebar=(root.classList.contains('search-open')||root.classList.contains('run-open')||root.classList.contains('scm-open'))&&$('ideExplorer').contains(doc.activeElement);
@@ -197,10 +199,10 @@ export function createModernWorkbench({ onScmOpen=()=>{},openStartHere=()=>{},do
       $('ideFilesToggle').setAttribute('aria-expanded', String(filesVisible&&!root.classList.contains('search-open')&&!root.classList.contains('run-open')&&!root.classList.contains('scm-open')));
       const libraryPanelOpen = $('gameLibraryPanel')&&!$('gameLibraryPanel').hidden;
       if (compact && !keepSidebar && $('ideExplorer').contains(doc.activeElement)) {
-        (!$('kiroPanel').hidden ? $('kiroInstruction') : !$('creationGuide').hidden ? guideTarget() : $('remixGuide')?.hidden===false ? $('remixAction') : $('learningPanel')?.hidden===false ? $('learningAction') : $('foundryPanel')?.hidden===false ? $('foundryPaint') : libraryPanelOpen ? $('librarySearch') : source).focus();
+        (!$('kiroPanel').hidden ? $('kiroInstruction') : projectShown() ? projectTarget() : $('remixGuide')?.hidden===false ? $('remixAction') : $('learningPanel')?.hidden===false ? $('learningAction') : $('foundryPanel')?.hidden===false ? $('foundryPaint') : libraryPanelOpen ? $('librarySearch') : source).focus();
       } else if (compact && $('ideWorkspace').contains(doc.activeElement)) {
         if (!$('kiroPanel').hidden) $('kiroInstruction').focus();
-        else if (!$('creationGuide').hidden) guideTarget().focus();
+        else if (projectShown()) projectTarget().focus();
         else if ($('remixGuide')?.hidden===false) $('remixAction').focus();
         else if ($('learningPanel')?.hidden===false) $('learningAction').focus();
         else if ($('foundryPanel')?.hidden===false) $('foundryPaint').focus();
@@ -316,7 +318,6 @@ export function createModernWorkbench({ onScmOpen=()=>{},openStartHere=()=>{},do
     ['Open Sprite Foundry', () => { if ($('foundryPanel').hidden) $('foundryToggle').click(); }],
     ['Open Cartridge Club library', () => { if ($('gameLibraryPanel').hidden) $('libraryOpen').click(); }],
     ['Open Learning challenges', () => { if ($('learningPanel').hidden) $('learningToggle').click(); }],
-    ['Open Start here', () => { if ($('creationGuide').hidden) openStartHere(); }],
     ['Kiro: Open Chat', () => { if ($('kiroPanel').hidden) $('kiroToggle').click(); else ($('kiroInstruction').disabled ? $('ideKiroClose') : $('kiroInstruction')).focus(); }],
     ['Undo source edit', () => travel(-1), 'ideUndo'], ['Redo source edit', () => travel(1), 'ideRedo'],
   ];

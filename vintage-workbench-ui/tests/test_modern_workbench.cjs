@@ -4,6 +4,19 @@
 const test = require('node:test'), assert = require('node:assert/strict'), fs = require('node:fs'), path = require('node:path');
 const {ready, edit, flush, respond, until, start} = require('./test_room_ui.cjs');
 const source = '; demo\nstart:\n  nop\n  jp start\n';
+const GAMEBOY_PROJECT = 'Explore Game Boy source';
+// Project lessons live in Learning's existing chooser. Open Learning if closed, wait for the lazy module, open the picker,
+// then choose the rendered learningProjectCards child whose <strong> holds the title. Returns the chosen card.
+async function chooseProject(e, title) {
+ if (e.e.learningPanel.hidden) { e.e.learningToggle.click(); await flush(); }
+ assert.equal(e.e.learningPanel.hidden, false);
+ if (e.e.learningBrowse.hidden) e.e.learningPicker.click();
+ assert.equal(e.e.learningBrowse.hidden, false);
+ const card = e.e.learningProjectCards.children.find(child => child.children.some(part => part.tagName === 'STRONG' && part.textContent === title));
+ assert.ok(card, 'rendered project card ' + title); card.click();
+ assert.equal(e.e.learningProjectView.hidden, false);
+ return card;
+}
 async function editor(text = source) { const e = await ready(false); edit(e, text); return e; }
 function key(e, key, options = {}) { const event = e.e.workbenchScreen.fire('keydown', {target:e.e.source, key, code:key, ctrlKey:true, ...options, stopPropagation(){this.stopped=true;}}); return event; }
 function selection(e, start, end = start) { e.e.source.setSelectionRange(start,end); e.e.source.fire('select'); }
@@ -97,19 +110,34 @@ test('compact files and support panes close safely without a redundant Code acti
  const e=await editor();e.value('modernWorkbench.setCompact(true)');assert.equal(e.e.workbenchScreen.classList.contains('ide-compact'),true);assert.equal(e.e.ideFilesToggle.attrs['aria-expanded'],'false');
  e.e.ideFilesToggle.click();assert.equal(e.e.workbenchScreen.classList.contains('files-peek'),true);e.e.kiroToggle.click();assert.equal(e.e.workbenchScreen.classList.contains('files-peek'),false);assert.equal(e.e.kiroPanel.hidden,false);
  e.e.ideKiroClose.click();assert.equal(e.e.kiroPanel.hidden,true);assert.equal(e.document.activeElement,e.e.source);
- e.e.learningToggle.click();await until(()=>!e.e.learningPanel.hidden);e.e.learningTabStart.click();assert.equal(e.e.creationGuide.hidden,false);
- // Back to lessons and the Guided tab both leave Start here without closing Learning; Close ends the whole window.
- e.e.learningStartBack.click();assert.equal(e.e.creationGuide.hidden,true);assert.equal(e.e.learningPanel.hidden,false);
- e.e.learningTabStart.click();assert.equal(e.e.creationGuide.hidden,false);e.e.learningTabGuided.click();assert.equal(e.e.creationGuide.hidden,true);assert.equal(e.e.learningPanel.hidden,false);
- e.e.learningTabStart.click();assert.equal(e.e.creationGuide.hidden,false);
+ e.e.learningToggle.click();await until(()=>!e.e.learningPanel.hidden);assert.equal(e.e.creationGuide.hidden,true);
+ await chooseProject(e,GAMEBOY_PROJECT);assert.equal(e.e.creationGuide.hidden,false);
+ // Back opens the same lesson picker without closing Learning. Choosing a challenge leaves the project; Close ends the whole window.
+ e.e.learningStartBack.click();assert.equal(e.e.creationGuide.hidden,true);assert.equal(e.e.learningPanel.hidden,false);assert.equal(e.e.learningBrowse.hidden,false);assert.equal(e.e.learningProjectView.hidden,true);
+ await chooseProject(e,GAMEBOY_PROJECT);assert.equal(e.e.creationGuide.hidden,false);
+ e.e.learningPicker.click();e.e.learningLessonCards.children[0].click();assert.equal(e.e.creationGuide.hidden,true);assert.equal(e.e.learningPanel.hidden,false);assert.equal(e.e.learningProjectView.hidden,true);
+ await chooseProject(e,GAMEBOY_PROJECT);assert.equal(e.e.creationGuide.hidden,false);
  e.e.learningClose.click();assert.equal(e.e.creationGuide.hidden,true);assert.equal(e.e.learningPanel.hidden,true);assert.equal(e.e.source.value,source);assert.equal(e.requests.length,1);
+});
+test('Draw and Remix project lessons show their own view and need an explicit action before anything is copied or built',async()=>{
+ const e=await editor(),before=e.e.source.value,revision=e.value('documentRevision'),requests=e.requests.length;
+ e.e.learningToggle.click();await flush();e.e.learningPicker.click();
+ assert.deepEqual(e.e.learningProjectCards.children.map(card=>card.children.find(part=>part.tagName==='STRONG').textContent),['Draw a game','Remix SNEK',GAMEBOY_PROJECT]);
+ for(const [title,action] of [['Draw a game',/Create/],['Remix SNEK',/Library/]]){
+  await chooseProject(e,title);
+  assert.equal(e.e.learningProjectTitle.textContent,title);assert.equal(e.e.creationGuide.hidden,true);assert.match(e.e.learningProjectAction.textContent,action);assert.equal(e.e.learningProjectAction.disabled,false);
+  assert.equal(e.e.source.value,before);assert.equal(e.value('documentRevision'),revision);assert.equal(e.requests.length,requests);assert.equal(e.builds.length,0);
+  e.e.learningStartBack.click();assert.equal(e.e.learningProjectView.hidden,true);assert.equal(e.e.learningBrowse.hidden,false);
+ }
 });
 test('wide support is docked rather than hiding source, while CSS makes compact panels exclusive without moving outer plane',()=>{
  const css=fs.readFileSync(path.join(__dirname,'../src/modern-workbench.css'),'utf8'),html=fs.readFileSync(path.join(__dirname,'../src/room.html'),'utf8');
  assert.match(css,/>\.ide-workspace\{grid-column:1;grid-row:3/);assert.match(css,/\.modern-workbench\.ide-compact:is\((?=[^)]*\.kiro-open)(?=[^)]*\.(?:creation-guide|learning)-open)[^)]*\)>\.ide-workspace\{display:none\}/);
- // Start here is nested in Learning, not a separate toolbar window.
- assert.ok(!/id="creation(?:Toggle|Close)"/.test(html));assert.match(html,/id="learningToggle"[^>]*aria-controls="learningPanel"/);assert.match(html,/id="learningTabStart"[^>]*aria-controls="creationGuide"/);
- assert.match(html,/<section id="learningPanel"[\s\S]*<section id="creationGuide"[^>]*aria-labelledby="learningTabStart"[^>]*hidden>/);
+ // Project lessons (including the Game Boy guide) live in Learning's existing chooser: no separate Start here tab or details.
+ assert.ok(!/id="creation(?:Toggle|Close)"/.test(html));assert.match(html,/id="learningToggle"[^>]*aria-controls="learningPanel"/);
+ for(const id of ['learningTabStart','startHereLesson'])assert.ok(!html.includes('id="'+id+'"'),id+' is gone');
+ for(const id of ['learningPicker','learningProjectCards','learningProjectView','learningProjectAction'])assert.match(html,new RegExp('id="'+id+'"'));
+ assert.match(html,/<section id="learningPanel"[\s\S]*<section id="creationGuide"[^>]*hidden>/);
  for(const id of ['learningStartBack','learningTabGuided','learningClose'])assert.match(html,new RegExp('id="'+id+'"'));
  assert.doesNotMatch(css,/(?:^|[;{])\s*(?:transform\s*:|position\s*:\s*fixed\b)/);assert.match(css,/#source\{display:block!important/);
  for(const name of ['ideExplorer','ideWorkspace','ideOutput','ideLineNumbers','ideCommands'])assert.match(html,new RegExp('id="'+name+'"'));
@@ -125,9 +153,9 @@ test('imported savedAt never claims browser persistence and failed save never cl
  e.setStorageError(false);e.e.ideSave.click();await flush();assert.equal(e.e.ideSaveState.textContent,'Saved in this browser');
 });
 test('compact first-creation source navigation returns to the actual editor without clearing lesson',async()=>{
- const e=await editor();e.value('modernWorkbench.setCompact(true)');e.e.learningToggle.click();await until(()=>!e.e.learningPanel.hidden);e.e.learningTabStart.click();assert.equal(e.e.creationGuide.hidden,false);
+ const e=await editor();e.value('modernWorkbench.setCompact(true)');await chooseProject(e,GAMEBOY_PROJECT);assert.equal(e.e.creationGuide.hidden,false);
  e.e.ideSourceFile.click();assert.equal(e.e.creationGuide.hidden,true);assert.equal(e.e.learningPanel.hidden,true);assert.equal(e.document.activeElement,e.e.source);
- // Learning remembers its Start here view, so the lesson is still one click away.
+ // Learning remembers its selected project, so the lesson is still one click away.
  e.e.learningToggle.click();assert.equal(e.e.creationGuide.hidden,false);
 });
 test('Ctrl/Command+S commits a pending project name and refuses an invalid name before saving',async()=>{
@@ -149,7 +177,7 @@ test('palette retains its active option and input focus across async state refre
 test('compact Output navigates to already-open diagnostics behind Kiro/Guide instead of closing it',async()=>{
  const e=await editor();e.value('modernWorkbench.setCompact(true)');e.e.ideOutputToggle.click();e.e.kiroToggle.click();assert.equal(e.e.ideOutput.hidden,false);assert.equal(e.e.kiroPanel.hidden,false);
  e.e.ideOutputToggle.click();assert.equal(e.e.kiroPanel.hidden,true);assert.equal(e.e.ideOutput.hidden,false);assert.equal(e.document.activeElement,e.e.ideOutputClose);
- e.e.learningToggle.click();await until(()=>!e.e.learningPanel.hidden);e.e.learningTabStart.click();assert.equal(e.e.creationGuide.hidden,false);
+ await chooseProject(e,GAMEBOY_PROJECT);assert.equal(e.e.creationGuide.hidden,false);
  e.e.ideOutputToggle.click();assert.equal(e.e.creationGuide.hidden,true);assert.equal(e.e.learningPanel.hidden,true);assert.equal(e.e.ideOutput.hidden,false);
 });
 test('narrowing a wide docked editor moves focus out of panels hidden by compact layout',async()=>{
