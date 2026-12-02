@@ -1619,4 +1619,81 @@ test('an active teardown keeps its selected board and part when WebGL fails',asy
  assert.match(e.e.teardownChipInfo.textContent,/amplified/);
  e.e.teardownClose.click();assert.ok(e.e.teardownPanel.hidden);
 });
+// DOS and Atari 800 source-debug preflight. These call startOptInDebug() directly (the function behind the editor Debug
+// button) so the compile double stays pending while the previous program is still alive. Fake adapters and compilers only.
+const DOS_DEBUG_SOURCE='org 100h\nmov ax,3\ninc ax';
+async function readyRunningDos(){
+ const env=await ready(false);await env.value("requestMachine('dos',{keepEditor:true})");edit(env,DOS_DEBUG_SOURCE);
+ const old=await start(env);assert.equal(env.value('adapter'),old);assert.equal(old.status.state,'running');
+ return {env,old,output:env.value('lastBuild'),builds:env.builds.length};
+}
+const dosPreflightBuild={program:Uint8Array.from([0xb8,3,0,0x40]),diagnostics:[],debugInfo:{format:'nasm-com-lines-v1',locations:[[0x100,2,3],[0x103,3,1]]}};
+function assertDebugRunKept(env,old,output){
+ assert.equal(old.stops,0);assert.equal(old.status.state,'running');assert.equal(env.value('adapter'),old);assert.equal(env.instances.length,1);
+ assert.equal(env.value('lastBuild'),output);assert.equal(env.value('starting'),false);assert.equal(env.value('stopping'),false);assert.equal(env.value('debugPreflightPending'),false);
+}
+test('DOS debug preflight rejects legacy source and compiler errors while the previous program keeps running',async()=>{
+ const {env,old,output,builds}=await readyRunningDos();
+ edit(env,'.code16\nmov ax,1');
+ await env.value('startOptInDebug()');
+ assert.equal(env.builds.length,builds,'legacy source is refused before any compile');
+ assert.match(env.e.status.textContent,/legacy GNU AS/);assert.match(env.e.diagnostics.textContent,/legacy GNU AS/);
+ assertDebugRunKept(env,old,output);
+ edit(env,'org 100h\nmov ax,1');
+ const launch=env.value('startOptInDebug()');
+ await until(()=>env.builds.length===builds+1);
+ assert.equal(env.builds.at(-1).options.debug,true);assert.equal(old.stops,0,'the running program is kept while the check is pending');assert.equal(env.value('debugPreflightPending'),true);
+ env.builds.at(-1).reject(Object.assign(new Error('nasm: error: bogus operand'),{diagnostics:['line 2: bogus operand']}));
+ await launch;await flush();
+ assert.match(env.e.status.textContent,/bogus operand/);assert.match(env.e.diagnostics.textContent,/bogus operand/);
+ assert.equal(env.builds.length,builds+1,'a rejected preflight never compiles a second time');
+ assertDebugRunKept(env,old,output);
+});
+test('valid DOS debug preflight keeps the old run until ready, then starts the checked build exactly once',async()=>{
+ const {env,old,builds}=await readyRunningDos();
+ const launch=env.value('startOptInDebug()');
+ await until(()=>env.builds.length===builds+1);
+ assert.equal(env.builds.at(-1).options.debug,true);assert.equal(old.stops,0);assert.equal(env.value('adapter'),old);assert.equal(env.instances.length,1);
+ env.builds.at(-1).resolve(dosPreflightBuild);
+ await launch;await flush();
+ assert.equal(old.stops,1);assert.equal(env.instances.length,2);assert.equal(env.builds.length,builds+1,'the launch reuses the preflight build');
+ const next=env.instances[1];assert.equal(env.value('adapter'),next);assert.equal(next.args.debug,true);assert.deepEqual([...next.args.program],[0xb8,3,0,0x40]);
+ assert.equal(env.value('starting'),false);assert.equal(env.value('debugPreflightPending'),false);assert.ok(env.value('dosDebugLines.size')>0);
+});
+test('DOS debug preflight is superseded by an edit that is reverted during the wait',async()=>{
+ const {env,old,output,builds}=await readyRunningDos();
+ const identity=env.value('projectContentIdentity(controller.project)'),revision=env.value('documentRevision');
+ const launch=env.value('startOptInDebug()');
+ await until(()=>env.builds.length===builds+1);
+ edit(env,DOS_DEBUG_SOURCE+'\nnop');edit(env,DOS_DEBUG_SOURCE);
+ assert.equal(env.value('projectContentIdentity(controller.project)'),identity,'the source content is back to what was checked');
+ assert.ok(env.value('documentRevision')>revision,'the document revision still records the edit');
+ env.builds.at(-1).resolve(dosPreflightBuild);
+ await launch;await flush();
+ assert.match(env.e.status.textContent,/Debug launch cancelled/);assert.equal(env.builds.length,builds+1);
+ assertDebugRunKept(env,old,output);
+});
+test('DOS debug preflight respects the disk save guard and never stops the program',async()=>{
+ const {env,old,output,builds}=await readyRunningDos();
+ const launch=env.value('startOptInDebug()');
+ await until(()=>env.builds.length===builds+1);
+ env.value('diskBusy=true');
+ try{env.builds.at(-1).resolve(dosPreflightBuild);await launch;await flush();}finally{env.value('diskBusy=false');}
+ assert.match(env.e.status.textContent,/Debug launch cancelled/);assert.equal(env.builds.length,builds+1);
+ assertDebugRunKept(env,old,output);
+});
+test('Atari 800 debug preflight compile failure keeps the running program and starts nothing',async()=>{
+ const e=await readyAtari800();e.e.startBtn.click();await until(()=>e.builds.length===1);
+ e.builds[0].resolve({program:atari800Program(),diagnostics:[]});await until(()=>e.instances.length===1&&!e.value('starting'));
+ const old=e.instances[0],output=e.value('lastBuild');assert.equal(e.value('controller.current'),'atari');
+ edit(e,'.segment "CODE"\nloop: jmp missing');
+ const launch=e.value('startOptInDebug()');
+ await until(()=>e.builds.length===2);
+ assert.equal(old.stops,0);assert.equal(e.value('debugPreflightPending'),true);
+ e.builds[1].reject(Object.assign(new Error('ca65: error: undefined symbol missing'),{diagnostics:[]}));
+ await launch;await flush();
+ assert.match(e.e.status.textContent,/undefined symbol missing/);assert.equal(e.builds.length,2);
+ assertDebugRunKept(e,old,output);
+});
+
 if(require.main===module)(async()=>{({TEARDOWNS}=await import('../src/room-teardown.mjs'));for(const {name,fn} of tests){try{await fn();console.log('PASS',name);}catch(error){console.error('FAIL',name);throw error;}}console.log(`Browser-room UI: ${tests.length} deterministic integration cases passed. No real-browser claim.`);})();

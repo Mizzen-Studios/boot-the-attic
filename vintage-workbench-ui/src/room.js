@@ -132,6 +132,8 @@ let measuredPlayPending=false,worldPlayPending=false,foundryPlayPending=false,fo
 let playStateSlot=null,playStateBusy=false,playStateIntent=0;
 function clearPlayState(){playStateSlot=null;playStateBusy=false;++playStateIntent;}
 let starting = false, stopping = false, keyboard = false, overview = false;
+// True only while a DOS or Atari 800 debug build is being checked beside a live run (see preflightSourceDebug).
+let debugPreflightPending = false;
 let pendingDemoMachine=null;
 let overviewKeysMuted=false, startupDemo=false, debugBuild=null, debugLines=null, debugSampleAt=0, nesDebugBuild=null, nesDebugLines=null, atari800DebugBuild=null, atari800DebugLines=null, dosDebugBuild=null, dosDebugLines=null;
 let libraryRemixGuide=null, libraryCtrl=null, learningDefaultSettled=false;
@@ -254,7 +256,7 @@ function debugContext(){
   const location=atariCurrent&&dosCurrent&&ready&&status.state==='paused'&&status.debug?
     (platform?platform.position():status.debug.atInstruction===false?null:positions.get(status.debug.pc))||null:null;
   return {key:machine+':'+projectSlot(controller.project),name:MACHINES[machine].name,engine:runtime,enabled,ready,positions,location,
-    canBuild:['c64','gameboy','atari','dos'].includes(machine)?enabled&&!starting&&!stopping&&!diskBusy&&!diskGuard:!$('startBtn').disabled,
+    canBuild:['c64','gameboy','atari','dos'].includes(machine)?enabled&&!starting&&!stopping&&!diskBusy&&!diskGuard&&!debugPreflightPending:!$('startBtn').disabled,
     stop:['running','paused'].includes(status?.state)?status.state:null,
     sample:ready&&status.state==='paused'?status.debug:null, waiting:!!status?.debugBusy,
     step:()=>runtime?.debugCommand?.('step',status?.debug?.address ?? debugBaseAddress(machine))===true,
@@ -813,10 +815,89 @@ function selectAtariDisk(program,filename,saved=null,binarySha256=null) {
   renderRuntime();
 }
 
-async function startSession(preferNative=false, bootFirmware=false, c64State=null, preparedC64=null, {expectedNative=null,isCurrent=()=>true,signal,autoDemo=false,demoSource=null,debugC64=false,debugGameBoy=false,debugAtari800=false,debugDos=false,foundry=null}={}) {
+// ---- Shared build and debug-eligibility rules (begin) ----
+// startSession and the debug preflight both use these, so a launch and its preflight cannot disagree.
+// None of them touches lastBuild, the diagnostics panel, debug maps or the running session.
+async function compileWorkspaceBuild(id,project,{signal,debug=false,kind='compiled',onPhase,onCaptured}={}) {
+  onPhase?.('workspace');
+  const captured=prepareWorkspaceBuild(project,MACHINES[id].file);
+  onCaptured?.(captured);
+  const {source,identity,lineMap,entry,dependencies}=captured;
+  onPhase?.('compiler');
+  const result=await compilers[id](source,{signal,...(debug?{debug:true}:{})});
+  onPhase?.(null);
+  const build={program:result.program.slice(),source,sourceSha256:await hash(new TextEncoder().encode(source)),binarySha256:await hash(result.program),
+    workspaceIdentity:identity,workspaceSha256:await hash(new TextEncoder().encode(identity)),entryFileId:entry.id,entryPath:entry.path,dependencies,lineMap,
+    kind,filename:'PROGRAM.'+MACHINES[id].extension.toUpperCase(),diagnostics:(result.diagnostics||[]).map(value=>mapWorkspaceDiagnostics(value,lineMap)),compilerVersion:result.compilerVersion,debugInfo:result.debugInfo || null};
+  return {captured,build};
+}
+const DEBUG_TOOLS_ERROR='Debug tools could not load. Reload and try again, or use regular Build & Run.';
+const DOS_DEBUG_ERROR='DOS debugging requires a flat 8086 COM with ORG 100h and an instruction at entry. Use regular Build & Run for other NASM sources.';
+// Returns the debug builds and line maps for this build, or throws when the requested debug launch is not possible.
+function prepareSourceDebugMaps(id,build,debugTools,{atari800=false,dos=false}={}) {
+  if((atari800||dos)&&!debugTools)throw new Error(DEBUG_TOOLS_ERROR);
+  const atariBuild=atari800&&id==='atari'&&build.kind==='compiled'?build:null;
+  const atariLines=atariBuild?debugTools.createDebugSourceMap(build,{format:debugTools.ATARI800_DEBUG_FORMAT,min:0x2000,max:0xbfff}):null;
+  const dosBuild=dos&&id==='dos'&&build.kind==='compiled'?build:null;
+  const dosLines=dosBuild?debugTools.createDebugSourceMap(build,{format:debugTools.DOS_DEBUG_FORMAT,min:0x100,max:0xffff}):null;
+  if(dos&&!dosLines?.size)throw new Error(DOS_DEBUG_ERROR);
+  return {atariBuild,atariLines,dosBuild,dosLines};
+}
+// Records one failed build in the diagnostics, status line and problem list.
+function reportBuildFailure(error,{id,capturedWorkspace,buildPhase,problemsAllowed,failure}) {
+  lastBuildError=mapWorkspaceDiagnostics(error.message,capturedWorkspace?.lineMap);
+  $('diagnostics').textContent=lastBuildError+'\n'+(error.diagnostics||[]).map(value=>mapWorkspaceDiagnostics(value,capturedWorkspace?.lineMap)).join('\n');
+  buildFailure=buildPhase?Object.freeze({revision:failure.revision,projectIdentity:failure.projectIdentity,machineId:id,entryPath:failure.entryPath,phase:buildPhase,diagnostics:$('diagnostics').textContent}):null;
+  // Raw assembler text only; the shown text above stays as mapped.
+  const rawDiagnostics=[error.message,...(Array.isArray(error.diagnostics)?error.diagnostics:[])];
+  const eligible=buildFailure&&buildPhase==='compiler'&&problemsAllowed;
+  let problems=[],truncated=false;
+  if(eligible){const report=workspaceDiagnosticReport(rawDiagnostics,capturedWorkspace?.lineMap);problems=report.problems;truncated=report.truncated;}
+  // Unrecognized wording keeps the earlier single-location behavior.
+  if(!problems.length&&eligible){const first=firstWorkspaceDiagnosticLocation(rawDiagnostics,capturedWorkspace?.lineMap);if(first)problems=[first];}
+  buildErrorTarget=problems.length?Object.freeze({failure:buildFailure,location:problems[0],problems,truncated,contentGeneration:failure.contentGeneration,contentIdentity:failure.contentIdentity,machineId:id}):null;
+  message(lastBuildError);
+}
+// Checks a DOS or Atari 800 debug launch while the current run is still alive: legacy DOS source, compiler and include
+// errors, missing debug helpers and an ineligible COM are all found here. Only a rejection reports; nothing here stops the run,
+// replaces lastBuild or sets debug maps. Resolves {status:'ready',prepared}, 'rejected' (reported) or 'superseded' (silent
+// unless the run is intact and the source moved on). Any Stop, start, switch, edit or disk action invalidates the result.
+async function preflightSourceDebug(id,isCurrent) {
+  const live=adapter,epoch=runtimeEpoch,revision=documentRevision,abort=new AbortController();
+  // documentRevision moves on every edit, so an edit that is reverted during an await still supersedes this check.
+  const stale=()=>abort.signal.aborted||adapter!==live||runtimeEpoch!==epoch||documentRevision!==revision||starting||stopping||diskBusy||!!diskGuard||controller.current!==id||!isCurrent();
+  if(id==='dos'&&legacyDosSource(buildEntry().source)){message(legacyDosWarning);$('diagnostics').textContent=legacyDosWarning;return {status:'rejected'};}
+  const contentIdentity=projectContentIdentity(controller.project);
+  const failure={revision,projectIdentity:serializeProject(controller.project),entryPath:buildEntry().path,contentGeneration,contentIdentity};
+  let capturedWorkspace=null,buildPhase=null;
+  debugPreflightPending=true;buildAbort=abort;
+  message(`Checking the ${MACHINES[id].name} debug build. The running program is kept until it is ready.`);renderRuntime();
+  try{
+    const tools=await loadDebugTools().catch(()=>null);
+    if(stale())return {status:'superseded'};
+    if(!tools)throw new Error(DEBUG_TOOLS_ERROR);
+    const {build}=await compileWorkspaceBuild(id,controller.project,{signal:abort.signal,debug:id==='dos',
+      onPhase:phase=>{buildPhase=phase;},onCaptured:captured=>{capturedWorkspace=captured;}});
+    if(stale())return {status:'superseded'};
+    prepareSourceDebugMaps(id,build,tools,{atari800:id==='atari',dos:id==='dos'});
+    return {status:'ready',prepared:Object.freeze({machineId:id,contentIdentity,build})};
+  }catch(error){
+    if(error?.name==='AbortError'||stale())return {status:'superseded'};
+    reportBuildFailure(error,{id,capturedWorkspace,buildPhase,problemsAllowed:true,failure});
+    return {status:'rejected',error};
+  }finally{
+    debugPreflightPending=false;if(buildAbort===abort)buildAbort=null;
+    renderRuntime();
+  }
+}
+// ---- Shared build and debug-eligibility rules (end) ----
+async function startSession(preferNative=false, bootFirmware=false, c64State=null, preparedC64=null, {expectedNative=null,isCurrent=()=>true,signal,autoDemo=false,demoSource=null,debugC64=false,debugGameBoy=false,debugAtari800=false,debugDos=false,preparedDebug=null,foundry=null}={}) {
   const id=controller.current;
   const launchCurrent=()=>!signal?.aborted&&isCurrent()&&(!expectedNative||nativePrograms.get(id)===expectedNative);
   if(!launchCurrent())return;
+  // A prepared debug build is only for the exact machine and source it was compiled from.
+  if(preparedDebug&&(!(debugDos||debugAtari800)||preferNative||bootFirmware||c64State||foundry||autoDemo||demoSource!==null||
+    preparedDebug.machineId!==id||preparedDebug.contentIdentity!==projectContentIdentity(controller.project)))return;
   if(starting || stopping || diskBusy || diskGuard || ['running','paused'].includes(adapter?.status.state) || !MACHINES[id].live)return;
   if(!autoDemo && !preferNative && !foundry && id==='dos' && legacyDosSource(buildEntry().source)){message(legacyDosWarning);$('diagnostics').textContent=legacyDosWarning;return;}
   if(bootFirmware && !['atari','c64'].includes(id) && (id!=='spectrum' || !spectrumFirmware))return;
@@ -833,7 +914,7 @@ async function startSession(preferNative=false, bootFirmware=false, c64State=nul
   let launchPending=true;
   const cancelLaunch=()=>{if(launchPending&&epoch===runtimeEpoch)void stopSession(false);};
   signal?.addEventListener('abort',cancelLaunch,{once:true});
-  message(foundry?'Starting the Foundry preview locally…':compilers[id] && !preferNative && !bootFirmware && !c64State?'Building real native code in your browser…':'Loading a native program locally…');
+  message(foundry?'Starting the Foundry preview locally…':preparedDebug?'Starting the checked debug build locally…':compilers[id] && !preferNative && !bootFirmware && !c64State?'Building real native code in your browser…':'Loading a native program locally…');
   try {
     // Start loading the emulator module now so it overlaps with the build.
     // A rejection is reported where it is awaited below.
@@ -849,17 +930,13 @@ async function startSession(preferNative=false, bootFirmware=false, c64State=nul
     } else if(foundry) {
       // Ephemeral, already compiled snapshot of generated source. Never an editor build, import or proof.
       build={...foundry,program:foundry.program.slice()};
+    } else if(preparedDebug) {
+      // Already compiled and judged eligible by preflightSourceDebug from this same source. No second build.
+      build={...preparedDebug.build,program:preparedDebug.build.program.slice()};
     } else if(compilers[id] && !preferNative) {
-      buildPhase=autoDemo?null:'workspace';
-      capturedWorkspace=prepareWorkspaceBuild(project,MACHINES[id].file);
-      const {source,identity,lineMap,entry,dependencies}=capturedWorkspace;
-      buildingSource=source;buildingWorkspace={source,workspaceIdentity:identity};renderRuntime();
-      buildPhase=autoDemo?null:'compiler';
-      const result=await compilers[id](source,{signal:abort.signal,...(debugDos?{debug:true}:{})});
-      buildPhase=null;
-      build={program:result.program.slice(),source,sourceSha256:await hash(new TextEncoder().encode(source)),binarySha256:await hash(result.program),
-        workspaceIdentity:identity,workspaceSha256:await hash(new TextEncoder().encode(identity)),entryFileId:entry.id,entryPath:entry.path,dependencies,lineMap,
-        kind:demoSource===null?'compiled':'demo',filename:'PROGRAM.'+MACHINES[id].extension.toUpperCase(),diagnostics:(result.diagnostics||[]).map(value=>mapWorkspaceDiagnostics(value,lineMap)),compilerVersion:result.compilerVersion,debugInfo:result.debugInfo || null};
+      ({build}=await compileWorkspaceBuild(id,project,{signal:abort.signal,debug:debugDos,kind:demoSource===null?'compiled':'demo',
+        onPhase:phase=>{buildPhase=autoDemo?null:phase;},
+        onCaptured:captured=>{capturedWorkspace=captured;buildingSource=captured.source;buildingWorkspace={source:captured.source,workspaceIdentity:captured.identity};renderRuntime();}}));
     } else {
       const imported=autoDemo?null:nativePrograms.get(id);
       const program=imported?.program || await localAsset('./programs/dos/KEYPROOF.COM',true);
@@ -873,14 +950,12 @@ async function startSession(preferNative=false, bootFirmware=false, c64State=nul
     // Fail open: a missing debug helper only disables source-line mapping.
     const debugTools=debugLoad?await debugLoad.catch(()=>null):null;
     if(epoch!==runtimeEpoch || controller.current!==id || !launchCurrent())return;
+    // Judge debug eligibility before this build can replace lastBuild or any debug state.
+    const debugMaps=prepareSourceDebugMaps(id,build,debugTools,{atari800:debugAtari800,dos:debugDos});
     if(!bootFirmware && !c64State)lastBuild=build;else if(!['atari','c64'].includes(id))lastBuild=null;
     $('diagnostics').textContent=JSON.stringify({machineId:id,nativeFormat:c64State?(c64Workbench.engine==='vice'?'.SLVICE':'.SLC64'):bootFirmware?(id==='atari'?'Built-in Altirra replacement BASIC':id==='c64'?(c64Workbench.engine==='vice'?'VICE local firmware':'C64 firmware'):'16K firmware'):'.'+(['spectrum','atari','c64'].includes(id)?build.filename.split('.').at(-1):MACHINES[id].extension).toUpperCase(),kind:build.kind,filename:build.filename,cartridgeBoard:id==='atari2600'?(build.board||'4k'):undefined,bytes:build.program?.length || 0,binarySha256:build.binarySha256,sourceSha256:build.sourceSha256,workspaceSha256:build.workspaceSha256||null,entryPath:build.entryPath||null,dependencies:build.dependencies||[],diagnostics:build.diagnostics || [],compilerVersion:build.compilerVersion || null,foundryProof:build.foundryProof||null,worldProof:build.worldProof||null,note:build.foundryPreview?previewOrigin(build.foundryPreview)+' Compiled locally for a temporary preview; not an import or a verified proof. Neither route updates any files.':build.worldProof?'Exact route-verified NES cartridge, not editor source. Live play starts from reset and does not replay the recorded route. The unsigned local proof describes only its captured route.':build.foundryProof?'Exact measured Foundry cartridge, not the editor source. Proof hashes describe the captured no-input experiment, not the evolving live frame.':build.source===null?'Native file not built from editor source.':'Source hash identifies the exact expanded assembler input. Workspace hash identifies the entry and captured included files; later dependency edits require rebuilding.'},null,2);
-    if((debugAtari800||debugDos)&&!debugTools)throw new Error('Debug tools could not load. Reload and try again, or use regular Build & Run.');
-    atari800DebugBuild=debugAtari800&&id==='atari'&&build.kind==='compiled'?build:null;
-    atari800DebugLines=atari800DebugBuild?debugTools.createDebugSourceMap(build,{format:debugTools.ATARI800_DEBUG_FORMAT,min:0x2000,max:0xbfff}):null;
-    dosDebugBuild=debugDos&&id==='dos'&&build.kind==='compiled'?build:null;
-    dosDebugLines=dosDebugBuild?debugTools.createDebugSourceMap(build,{format:debugTools.DOS_DEBUG_FORMAT,min:0x100,max:0xffff}):null;
-    if(debugDos&&!dosDebugLines?.size)throw new Error('DOS debugging requires a flat 8086 COM with ORG 100h and an instruction at entry. Use regular Build & Run for other NASM sources.');
+    atari800DebugBuild=debugMaps.atariBuild;atari800DebugLines=debugMaps.atariLines;
+    dosDebugBuild=debugMaps.dosBuild;dosDebugLines=debugMaps.dosLines;
     if(id==='spectrum')spectrumDebug.reset(build);
     if(id==='atari2600')atari2600Debug.reset(build);
     if(id==='c64')c64Debug.reset(debugC64?build:null);
@@ -1117,16 +1192,9 @@ async function startSession(preferNative=false, bootFirmware=false, c64State=nul
   } catch(error){
     // A generated preview is not an editor build: report it without build-failure or problem-list state.
     if(foundry&&epoch===runtimeEpoch&&error.name!=='AbortError'){message('Foundry preview did not start: '+error.message);return {status:'failed',error};}
-    if(epoch===runtimeEpoch && error.name!=='AbortError'){lastBuildError=mapWorkspaceDiagnostics(error.message,capturedWorkspace?.lineMap);$('diagnostics').textContent=lastBuildError+'\n'+(error.diagnostics||[]).map(value=>mapWorkspaceDiagnostics(value,capturedWorkspace?.lineMap)).join('\n');if(buildPhase)buildFailure=Object.freeze({revision:failureRevision,projectIdentity:failureProjectIdentity,machineId:id,entryPath:failureEntryPath,phase:buildPhase,diagnostics:$('diagnostics').textContent});
-    // Raw assembler text only; the shown text above stays as mapped.
-    const rawDiagnostics=[error.message,...(Array.isArray(error.diagnostics)?error.diagnostics:[])];
-    const eligible=buildFailure&&buildPhase==='compiler'&&!autoDemo&&demoSource===null;
-    let problems=[],truncated=false;
-    if(eligible){const report=workspaceDiagnosticReport(rawDiagnostics,capturedWorkspace?.lineMap);problems=report.problems;truncated=report.truncated;}
-    // Unrecognized wording keeps the earlier single-location behavior.
-    if(!problems.length&&eligible){const first=firstWorkspaceDiagnosticLocation(rawDiagnostics,capturedWorkspace?.lineMap);if(first)problems=[first];}
-    buildErrorTarget=problems.length?Object.freeze({failure:buildFailure,location:problems[0],problems,truncated,contentGeneration:failureContentGeneration,contentIdentity:failureContentIdentity,machineId:id}):null;
-    message(lastBuildError);}return {status:'failed',error};}
+    if(epoch===runtimeEpoch && error.name!=='AbortError')reportBuildFailure(error,{id,capturedWorkspace,buildPhase,problemsAllowed:!autoDemo&&demoSource===null,
+      failure:{revision:failureRevision,projectIdentity:failureProjectIdentity,entryPath:failureEntryPath,contentGeneration:failureContentGeneration,contentIdentity:failureContentIdentity}});
+    return {status:'failed',error};}
   finally{launchPending=false;signal?.removeEventListener('abort',cancelLaunch);if(epoch===runtimeEpoch){starting=false;buildAbort=null;buildingSource=null;buildingWorkspace=null;renderRuntime();}}
 }
 async function playMeasuredCartridge(candidate,{signal,isCurrent=()=>true}={}) {
@@ -1778,12 +1846,32 @@ $('availableMachineBtn').addEventListener('click',()=>{const id=availableMachine
 async function startOptInDebug(){
   const machine=controller.current;
   const available=()=>controller.current===machine&&(machine==='gameboy'||machine==='atari'||machine==='dos'||c64DebugAvailable());
-  if(!available()||starting||stopping||diskBusy||diskGuard)return;
+  if(!available()||starting||stopping||diskBusy||diskGuard||debugPreflightPending)return;
   const identity=projectContentIdentity(controller.project), current=()=>available()&&identity===projectContentIdentity(controller.project);
+  let preparedDebug=null;
   if(['running','paused'].includes(adapter?.status.state)){
-    if(!await stopSession(false,{isCurrent:current})||!current())return;
+    const live=adapter,epoch=runtimeEpoch,revision=documentRevision,intact=()=>adapter===live&&runtimeEpoch===epoch&&['running','paused'].includes(live.status.state)&&!starting&&!stopping;
+    // DOS and Atari 800 launches are checked first, so a source or eligibility problem leaves this run, its media, its
+    // saved Play State and the last native export untouched. The other machines keep the earlier stop-then-build order.
+    if(machine==='dos'||machine==='atari'){
+      const outcome=await preflightSourceDebug(machine,current);
+      if(outcome.status!=='ready'){
+        if(outcome.status==='superseded'&&intact())message('Debug launch cancelled because the source or machine state changed. The running program was kept.');
+        return;
+      }
+      preparedDebug=outcome.prepared;
+      // Re-check right before the run is stopped: runtime identity, source (including an edit that was reverted) and disk guards.
+      if(!intact()||!current()||documentRevision!==revision||diskBusy||diskGuard){
+        if(intact())message('Debug launch cancelled because the source or machine state changed. The running program was kept.');
+        return;
+      }
+    }
+    if(!await stopSession(false,{isCurrent:current})||!current()){
+      if(intact())message('Debug launch cancelled. The running program was kept.');
+      return;
+    }
   }
-  return startSession(false,false,null,null,{debugC64:machine==='c64',debugGameBoy:machine==='gameboy',debugAtari800:machine==='atari',debugDos:machine==='dos',isCurrent:current});
+  return startSession(false,false,null,null,{debugC64:machine==='c64',debugGameBoy:machine==='gameboy',debugAtari800:machine==='atari',debugDos:machine==='dos',preparedDebug,isCurrent:current});
 }
 $('startBtn').addEventListener('click',async()=>{
   if(starting||stopping)return;
