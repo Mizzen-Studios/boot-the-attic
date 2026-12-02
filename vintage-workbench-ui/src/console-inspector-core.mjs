@@ -109,11 +109,28 @@ function dos(bytes,pc){
  if(o===0xcd)return [2,'INT '+dollar(b,2)];
  if(o===0xeb||o>=0xe0&&o<=0xe3)return [2,(o===0xeb?'JMP':['LOOPNZ','LOOPZ','LOOP','JCXZ'][o&3])+' '+relative(pc,b)];
  if(o===0xe8||o===0xe9)return bytes.length>2?[3,(o===0xe8?'CALL ':'JMP ')+dollar((pc+3+(b|c<<8))&65535,4)]:null;
- if(o>=0x88&&o<=0x8b&&(b>>6)===3){
-  const rs=o&1?registers16:registers8, reg=rs[b>>3&7], rm=rs[b&7];
-  return [2,'MOV '+(o&2?reg+','+rm:rm+','+reg)];
+ const op=o>=0x88&&o<=0x8b?'MOV':o<=0x03?'ADD':o>=0x38&&o<=0x3b?'CMP':null;
+ return op?modrm(bytes,op):null;
+}
+const rmBase=['BX+SI','BX+DI','BP+SI','BP+DI','SI','DI','BP','BX'];
+// 8086 ModRM forms for opcodes xx0..xx3: bit 0 selects word, bit 1 selects
+// register destination. Unsupported prefixes never reach here.
+function modrm(bytes,op){
+ const [o,m]=bytes, mod=m>>6, rm=m&7, rs=o&1?registers16:registers8, reg=rs[m>>3&7];
+ let length=2, operand;
+ if(mod===3)operand=rs[rm];
+ else{
+  const size=mod===1?1:mod===2||rm===6?2:0;
+  if(bytes.length<2+size)return null;
+  length+=size;
+  const raw=size===1?bytes[2]:size===2?bytes[2]|bytes[3]<<8:0;
+  if(mod===0&&rm===6)operand='['+dollar(raw,4)+']';
+  else{
+   const disp=size===1?signedByte(raw):size===2?(raw>32767?raw-65536:raw):0;
+   operand='['+rmBase[rm]+(size?(disp<0?'-':'+')+dollar(Math.abs(disp),size*2):'')+']';
+  }
  }
- return null;
+ return [length,op+' '+(o&2?reg+','+operand:operand+','+reg)];
 }
 /** @returns {{address:number,bytes:number[],text:string,unknown:boolean}[]} */
 export function consoleDisassemble(machine,pc,data){
