@@ -8,6 +8,21 @@ import {createBrowserNasmCompiler} from './fixtures/legacy-dos-nasm.mjs';
 import {createBrowserDosAdapter} from '../src/emulators/browser-dos.js';
 const read=p=>readFile(new URL(p,import.meta.url)),wait=ms=>new Promise(resolve=>setTimeout(resolve,ms)),results=[];
 const source=(await read('../src/programs/dos/KEYPROOF.asm')).toString();
+// dos-position edits the bundled cursor-movement example, not the keyboard proof program.
+const moveSource=(await read('../src/examples/dos-move.asm')).toString();
+// Decode production guest pixels (80x25 text cells, RGBA) delivered to the canvas sink.
+function analyzeFrame(frame){
+ if(!frame?.data||!frame.width||!frame.height||frame.data.length!==frame.width*frame.height*4)return null;
+ const {width,height,data}=frame,cellWidth=width/80,cellHeight=height/25;
+ if(!Number.isInteger(cellWidth)||!Number.isInteger(cellHeight))return null;
+ const red=new Map();let redTotal=0;
+ for(let y=0;y<height;y++)for(let x=0;x<width;x++){const i=(y*width+x)*4;if(data[i]===168&&data[i+1]===0&&data[i+2]===0){redTotal++;const key=Math.floor(y/cellHeight)*80+Math.floor(x/cellWidth);red.set(key,(red.get(key)||0)+1);}}
+ // Pixels in a cell that differ from that cell's top-left background pixel.
+ const ink=(col,row)=>{let count=0;const x0=col*cellWidth,y0=row*cellHeight,first=(y0*width+x0)*4;
+  for(let y=y0;y<y0+cellHeight;y++)for(let x=x0;x<x0+cellWidth;x++){const i=(y*width+x)*4;if(data[i]!==data[first]||data[i+1]!==data[first+1]||data[i+2]!==data[first+2])count++;}
+  return count;};
+ return {width,height,cellWidth,cellHeight,redTotal,redCells:[...red].map(([key,pixels])=>({col:key%80,row:Math.floor(key/80),pixels})),ink};
+}
 // Browser Worker.terminate() returns void, while Node's bridge returns an exit
 // promise. The production compiler may resolve before that promise settles.
 // Never overlap teardown of one v86 isolate with boot of the next test guest.
@@ -28,15 +43,41 @@ async function settleWorkers(){await Promise.all(workers.map(record=>record.exit
 
 const dependencies={createWorker,fetchAsset:async name=>new Uint8Array(await read('../src/vendor/'+name))};
 const compiler=createBrowserNasmCompiler({...dependencies,fetchFile:async name=>new Uint8Array(await read('./fixtures/private-legacy-nasm/'+name))});
-let original;
+const originals=new Map();
+async function originalFor(key,text){if(!originals.has(key))originals.set(key,await compileAndSettle(text));return originals.get(key);}
 async function compileAndSettle(text){try{return await compiler.compile(text);}finally{await settleWorkers();}}
 async function until(predicate,label){for(let n=0;n<750&&!predicate();n++)await wait(20);assert.ok(predicate(),label);}
 for(const lesson of LEARNING_LESSONS.filter(item=>item.machineId==='dos'))test(lesson.id+': compiles and produces the documented guest behaviour',{timeout:180000},async()=>{
  trace(`${lesson.id}: compiling`);
- original??=await compileAndSettle(source);
- const build=await compileAndSettle(lessonVariant(lesson,source));assert.notEqual(build.binarySha256,original.binarySha256);
- let screen='',frameCount=0;
- const adapter=createBrowserDosAdapter({...dependencies,onOutput:text=>{screen=text;},onFrame:()=>frameCount++,createCanvas:()=>({getContext:()=>({createImageData:(width,height)=>({data:new Uint8ClampedArray(width*height*4)}),putImageData(){}})})});
+ const position=lesson.id==='dos-position',baseSource=position?moveSource:source;
+ const original=await originalFor(position?'move':'keyproof',baseSource);
+ const build=await compileAndSettle(lessonVariant(lesson,baseSource));assert.notEqual(build.binarySha256,original.binarySha256);
+ let screen='',frameCount=0,frame=null;
+ const createAdapter=()=>createBrowserDosAdapter({...dependencies,onOutput:text=>{screen=text;},onFrame:()=>frameCount++,createCanvas:()=>({getContext:()=>({createImageData:(width,height)=>({width,height,data:new Uint8ClampedArray(width*height*4)}),putImageData(image){frame=image;}})})});
+ if(position){
+  // Real original and edited native guests; frames are the production v86 pixels.
+  const observe=async(program,column,label)=>{
+   screen='';frameCount=0;frame=null;const guest=createAdapter();
+   try{
+    trace(`${lesson.id}: starting ${label} guest`);await guest.start({program});
+    let seen=null;await until(()=>{seen=analyzeFrame(frame);return seen&&seen.redCells.length===1&&seen.ink(20,11)>0;},`${label}: native @ and fixed ^ are visible`);
+    await wait(200);seen=analyzeFrame(frame);
+    assert.ok(frameCount>0);assert.equal(seen.width,720);assert.equal(seen.height,400);
+    assert.equal(seen.redCells.length,1,`${label}: exactly one red-background @ cell`);
+    const cell=seen.redCells[0];assert.equal(cell.row,10,`${label}: @ row`);assert.equal(cell.col,column,`${label}: @ column`);
+    assert.ok(cell.pixels>0&&cell.pixels<seen.cellWidth*seen.cellHeight,`${label}: red background with visible glyph pixels`);
+    assert.equal(cell.pixels,seen.redTotal);
+    assert.ok(seen.ink(20,11)>0,`${label}: fixed ^ at column 20 row 11`);
+    assert.ok(!seen.redCells.some(item=>item.col===20&&item.row===11),'fixed ^ is not on the red background');
+    return {...cell,frames:frameCount,screen};
+   }finally{await guest.dispose();await settleWorkers();trace(`${lesson.id}: ${label} guest exit settled`);}
+  };
+  const before=await observe(original.program,20,'original'),after=await observe(build.program,36,'edited');
+  assert.equal(after.pixels,before.pixels,'same @ glyph and background after the edit');
+  results.push({lessonId:lesson.id,compilerVersion:build.compilerVersion,originalNativeSha256:original.binarySha256,editedNativeSha256:build.binarySha256,sourceSha256:build.sourceSha256,nativeBytes:build.program.length,frames:after.frames,observedGuestScreen:after.screen,observedGuestPixels:{original:{col:before.col,row:before.row,redPixels:before.pixels},edited:{col:after.col,row:after.row,redPixels:after.pixels},fixedCaret:{col:20,row:11}},scope:'actual NASM/v86 compile and production guest video pixels'});
+  return;
+ }
+ const adapter=createAdapter();
  const type=async(code,shift=false)=>{if(shift)adapter.key('ShiftLeft',true);adapter.key(code,true);await wait(60);adapter.key(code,false);if(shift)adapter.key('ShiftLeft',false);};
  try{
   trace(`${lesson.id}: starting guest`);await adapter.start({program:build.program});await until(()=>screen.includes('Type a key'),'guest banner appears');
