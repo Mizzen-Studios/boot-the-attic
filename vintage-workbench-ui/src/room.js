@@ -33,6 +33,7 @@ import { ATARI800_MAX_MEDIA_BYTES, ATARI800_MAX_ATR_BYTES } from './emulators/at
 import { createAtari800DiskStore } from './emulators/atari800-disk-store.mjs';
 import { ATARI2600_MAX_ROM_BYTES, ATARI2600_BOARDS } from './emulators/atari2600-format.mjs';
 import { NES_MAX_ROM_BYTES } from './emulators/nes-format.mjs';
+import { DOS_MAX_ISO_BYTES, isDosIsoSize, inspectDosIso } from './emulators/dos-iso.mjs';
 import {createC64Workbench} from './c64-workbench.mjs';
 import {C64_VICE_MAX_MEDIA_BYTES,C64_VICE_DISK_WRITES_SUPPORTED} from './emulators/c64-vice-media.mjs';
 import {C64_MAX_NATIVE_PRG_BYTES} from './emulators/c64-media.mjs';
@@ -126,6 +127,9 @@ const atariDiskStore=createAtari800DiskStore({indexedDB:browserIndexedDB()});
 let atariDisk=null,diskBusy=false,diskGuard=null,atariListIntent=0,diskSwitchResume=null;
 let resettingAtari=false;
 let dosSpeakerBusy=false,dosSpeakerNote='',dosWatch={adapter:null,addresses:[],note:''};
+// Optional read-only CD (drive D:) for the next DOS source-debug launch only. Memory only: never saved, uploaded or
+// attached to a running guest. dosCdRevision changes whenever the selection changes; dosCdIntent identifies one file read.
+let dosCd=null,dosCdRevision=0,dosCdIntent=0,dosCdBusy=false,dosCdNote='';
 let measuredPlayPending=false,worldPlayPending=false,foundryPlayPending=false,foundryReturn=null;
 // One opaque, volatile play-state slot for the current session. It is never
 // persisted, exported or accepted from a file; adapters own its contents.
@@ -256,7 +260,7 @@ function debugContext(){
   const location=atariCurrent&&dosCurrent&&ready&&status.state==='paused'&&status.debug?
     (platform?platform.position():status.debug.atInstruction===false?null:positions.get(status.debug.pc))||null:null;
   return {key:machine+':'+projectSlot(controller.project),name:MACHINES[machine].name,engine:runtime,enabled,ready,positions,location,
-    canBuild:['c64','gameboy','atari','dos'].includes(machine)?enabled&&!starting&&!stopping&&!diskBusy&&!diskGuard&&!debugPreflightPending:!$('startBtn').disabled,
+    canBuild:['c64','gameboy','atari','dos'].includes(machine)?enabled&&!starting&&!stopping&&!diskBusy&&!diskGuard&&!debugPreflightPending&&!(machine==='dos'&&dosCdBusy):!$('startBtn').disabled,
     stop:['running','paused'].includes(status?.state)?status.state:null,
     sample:ready&&status.state==='paused'?status.debug:null, waiting:!!status?.debugBusy,
     step:()=>runtime?.debugCommand?.('step',status?.debug?.address ?? debugBaseAddress(machine))===true,
@@ -891,7 +895,7 @@ async function preflightSourceDebug(id,isCurrent) {
   }
 }
 // ---- Shared build and debug-eligibility rules (end) ----
-async function startSession(preferNative=false, bootFirmware=false, c64State=null, preparedC64=null, {expectedNative=null,isCurrent=()=>true,signal,autoDemo=false,demoSource=null,debugC64=false,debugGameBoy=false,debugAtari800=false,debugDos=false,preparedDebug=null,foundry=null}={}) {
+async function startSession(preferNative=false, bootFirmware=false, c64State=null, preparedC64=null, {expectedNative=null,isCurrent=()=>true,signal,autoDemo=false,demoSource=null,debugC64=false,debugGameBoy=false,debugAtari800=false,debugDos=false,debugIso=null,preparedDebug=null,foundry=null}={}) {
   const id=controller.current;
   const launchCurrent=()=>!signal?.aborted&&isCurrent()&&(!expectedNative||nativePrograms.get(id)===expectedNative);
   if(!launchCurrent())return;
@@ -1118,7 +1122,7 @@ async function startSession(preferNative=false, bootFirmware=false, c64State=nul
       // Record the baseline before the first asynchronous snapshot or UI action.
       atariDisk={nativeIdentity:original,filename:build.filename,bytes:build.program.slice(),baseline:build.program.slice(),importBaseline:build.program.slice(),writable:$('atariDiskWritable').checked && build.program[15]===0,mayHaveWrites:$('atariDiskWritable').checked && build.program[15]===0,savedId:original?.saved?.id,revision:original?.saved?.revision};
     }
-    if(!preparedC64)await current.start({program:build.program,filename:['spectrum','atari','c64'].includes(id)?build.filename:'PROGRAM.'+MACHINES[id].extension.toUpperCase(),...(id==='atari'?{debug:debugAtari800,inputMode:atariInputMode,diskWritable:$('atariDiskWritable').checked,basicEnabled:$('atariDiskBasic').checked}:{}),...(id==='c64'?{inputMode:c64InputMode,joystickPort:c64JoystickPort,...(autoDemo?{engine:'chips',region:'pal',launch:'auto'}:c64Workbench.settings(preferNative)),...(c64State?{state:c64State}: {}),...(debugC64?{debug:true,launch:'run'}:{})}:{}),...(id==='atari2600'?{board:build.board||'4k',audio:true}:{}),...((id==='gameboy'&&debugGameBoy)||(id==='dos'&&debugDos)?{debug:true}:{}),...(positionProbe?{positionProbe}:{}),...(nesStartupSprite?{startupSprite:nesStartupSprite}:{}),...(spectrumStartupAttribute?{startupAttribute:spectrumStartupAttribute}:{}),...(spectrumStartupCell?{startupCell:spectrumStartupCell}:{}),...(dosBannerGate?{onBanner:dosBannerGate.report}:{}),...(dosPositionGate?{onPosition:dosPositionGate.report}:{}),...(id==='spectrum' && spectrumFirmware && !autoDemo ? {rom:spectrumFirmware} : {})});
+    if(!preparedC64)await current.start({program:build.program,filename:['spectrum','atari','c64'].includes(id)?build.filename:'PROGRAM.'+MACHINES[id].extension.toUpperCase(),...(id==='atari'?{debug:debugAtari800,inputMode:atariInputMode,diskWritable:$('atariDiskWritable').checked,basicEnabled:$('atariDiskBasic').checked}:{}),...(id==='c64'?{inputMode:c64InputMode,joystickPort:c64JoystickPort,...(autoDemo?{engine:'chips',region:'pal',launch:'auto'}:c64Workbench.settings(preferNative)),...(c64State?{state:c64State}: {}),...(debugC64?{debug:true,launch:'run'}:{})}:{}),...(id==='atari2600'?{board:build.board||'4k',audio:true}:{}),...((id==='gameboy'&&debugGameBoy)||(id==='dos'&&debugDos)?{debug:true}:{}),...(id==='dos'&&debugDos&&debugIso?{isoImage:debugIso.bytes.slice()}:{}),...(positionProbe?{positionProbe}:{}),...(nesStartupSprite?{startupSprite:nesStartupSprite}:{}),...(spectrumStartupAttribute?{startupAttribute:spectrumStartupAttribute}:{}),...(spectrumStartupCell?{startupCell:spectrumStartupCell}:{}),...(dosBannerGate?{onBanner:dosBannerGate.report}:{}),...(dosPositionGate?{onPosition:dosPositionGate.report}:{}),...(id==='spectrum' && spectrumFirmware && !autoDemo ? {rom:spectrumFirmware} : {})});
     if(epoch!==runtimeEpoch||!launchCurrent()){if(epoch===runtimeEpoch)await stopSession(false);else await releaseRuntime(current);return;}
     if(!['running','paused'].includes(current.status.state))throw new Error(current.status.error||'Runtime did not start.');
     if(atariDisk && current.status.disk)atariDisk.writable=current.status.disk.writable;
@@ -1847,7 +1851,11 @@ async function startOptInDebug(){
   const machine=controller.current;
   const available=()=>controller.current===machine&&(machine==='gameboy'||machine==='atari'||machine==='dos'||c64DebugAvailable());
   if(!available()||starting||stopping||diskBusy||diskGuard||debugPreflightPending)return;
-  const identity=projectContentIdentity(controller.project), current=()=>available()&&identity===projectContentIdentity(controller.project);
+  if(machine==='dos'&&dosCdBusy){message('Wait for the CD image check to finish, then start debugging.');return;}
+  // The CD choice is captured here, once. A later selection change cancels this launch instead of changing it, so the
+  // guest sees exactly the image that was selected when Start debugging was pressed.
+  const cdRevision=dosCdRevision,debugIso=machine==='dos'&&dosCd?Object.freeze({revision:cdRevision,bytes:dosCd.bytes}):null;
+  const identity=projectContentIdentity(controller.project), current=()=>available()&&identity===projectContentIdentity(controller.project)&&(machine!=='dos'||dosCdRevision===cdRevision);
   let preparedDebug=null;
   if(['running','paused'].includes(adapter?.status.state)){
     const live=adapter,epoch=runtimeEpoch,revision=documentRevision,intact=()=>adapter===live&&runtimeEpoch===epoch&&['running','paused'].includes(live.status.state)&&!starting&&!stopping;
@@ -1871,7 +1879,9 @@ async function startOptInDebug(){
       return;
     }
   }
-  return startSession(false,false,null,null,{debugC64:machine==='c64',debugGameBoy:machine==='gameboy',debugAtari800:machine==='atari',debugDos:machine==='dos',preparedDebug,isCurrent:current});
+  const outcome=await startSession(false,false,null,null,{debugC64:machine==='c64',debugGameBoy:machine==='gameboy',debugAtari800:machine==='atari',debugDos:machine==='dos',debugIso,preparedDebug,isCurrent:current});
+  if(!outcome&&machine==='dos'&&dosCdRevision!==cdRevision&&controller.current===machine&&!starting&&!stopping)message('Debug launch cancelled because the CD image selection changed. Start debugging again to use it.');
+  return outcome;
 }
 $('startBtn').addEventListener('click',async()=>{
   if(starting||stopping)return;
@@ -2082,6 +2092,7 @@ function renderDosDebug(){
   const selected=controller.current==='dos',status=selected?adapter?.status:null;
   $('liveDosDebug').hidden=!selected;
   if(!selected)return;
+  renderDosCd(status);
   const sample=status?.state==='paused'?status.debug:null;
   $('dosDebugRead').disabled=!sample||!!status.debugBusy;
   $('dosDebugStep').disabled=!sample||sample.atInstruction===false||!!status.debugBusy;
@@ -2154,6 +2165,55 @@ $('dosDebugApplyWatches').addEventListener('click',()=>{
     if(addresses.length&&status.state==='paused'&&!status.debugBusy&&status.debug)current.debugCommand?.('inspect',status.debug.address);
     renderRuntime();
   }else say('Watches were not set. The emulator accepts only offsets it can prove are conventional RAM.');
+});
+// Optional read-only CD (drive D:) for the next DOS source-debug launch only. Choosing or clearing never touches the running
+// guest, the last build or export, or a saved Play State. Nothing is persisted or sent anywhere.
+function dosCdFrozen(){return starting||stopping||diskBusy||!!diskGuard||debugPreflightPending;}
+function renderDosCd(status){
+  const frozen=dosCdBusy||dosCdFrozen();
+  $('dosCdChoose').disabled=frozen;
+  $('dosCdClear').disabled=frozen||!dosCd;
+  const text=(dosCd?`CD image D: ${dosCd.filename} · ${dosCd.byteLength} bytes · volume ${dosCd.volumeLabel||'(none)'} · ${dosCd.files} file${dosCd.files===1?'':'s'} · read-only. Used by the next Start debugging only.`:'No CD image. Debug launches mount no drive D:.')+
+    (['running','paused'].includes(status?.state)?' The running DOS session keeps its current drives.':'')+(dosCdNote?' '+dosCdNote:'');
+  if($('dosCdStatus').textContent!==text)$('dosCdStatus').textContent=text;
+}
+async function chooseDosCd(file){
+  if(!file||controller.current!=='dos')return;
+  const reject=reason=>{dosCdNote='Not changed: '+reason;renderRuntime();};
+  if(dosCdBusy)return reject('another CD image is still being checked.');
+  if(dosCdFrozen())return reject('wait for the current launch or stop to finish.');
+  // Cheap checks first, before any bytes are read.
+  const raw=String(file.name??'');
+  if(!/\.iso$/i.test(raw))return reject('choose a file ending in .iso.');
+  if(!isDosIsoSize(file.size))return reject(`choose an image of 19 to ${DOS_MAX_ISO_BYTES/2048} sectors (2048 bytes each, at most ${DOS_MAX_ISO_BYTES/1048576} MiB).`);
+  const intent=++dosCdIntent,epoch=runtimeEpoch,revision=dosCdRevision,size=file.size;
+  const stale=()=>intent!==dosCdIntent||epoch!==runtimeEpoch||revision!==dosCdRevision||controller.current!=='dos'||dosCdFrozen();
+  const STALE='the machine, a launch or the selection changed while the file was read. Choose it again.';
+  dosCdBusy=true;dosCdNote='Checking the CD image…';renderRuntime();
+  try{
+    const buffer=await file.arrayBuffer();
+    if(stale())throw new Error(STALE);
+    if(buffer?.byteLength!==size)throw new Error('the file changed while it was read. Choose it again.');
+    const bytes=new Uint8Array(buffer),info=inspectDosIso(bytes);
+    if(stale())throw new Error(STALE);
+    const clean=text=>String(text).replace(/[^\x20-\x7e]/g,'?');
+    dosCd=Object.freeze({filename:clean(raw).slice(0,80),bytes,byteLength:bytes.length,volumeLabel:clean(info.volumeLabel).slice(0,32),files:info.files.size});
+    dosCdRevision++;dosCdNote='';
+  }catch(error){dosCdNote='Not changed: '+(error?.message||'the file could not be read.');}
+  finally{dosCdBusy=false;renderRuntime();}
+}
+$('dosCdChoose').addEventListener('click',()=>{
+  if(controller.current==='dos'&&!$('dosCdChoose').disabled&&!dosCdBusy&&!dosCdFrozen())$('dosCdFile').click();
+});
+$('dosCdFile').addEventListener('change',event=>{
+  const input=event.target,file=input.files?.[0];
+  // Reset so the same file can be chosen again. Focus is never moved by this control.
+  input.value='';
+  void chooseDosCd(file);
+});
+$('dosCdClear').addEventListener('click',()=>{
+  if(controller.current!=='dos'||$('dosCdClear').disabled||dosCdBusy||dosCdFrozen()||!dosCd)return;
+  dosCd=null;dosCdRevision++;++dosCdIntent;dosCdNote='';renderRuntime();
 });
 function renderAtari800Debug(){
   const selected=controller.current==='atari',status=selected?adapter?.status:null;

@@ -52,8 +52,10 @@ async function boot({files,assets,render=true,diskImage=null,diskImageB=null,har
  if(watchAddresses!==null&&!watchList(watchAddresses))throw Error('Invalid DOS watchpoints.');
  if(debugProgram&&(!(debugProgram instanceof Uint8Array)||!debugProgram.length||debugProgram.length>0xff00||!render||
    (debugPoints!==null&&!wordList(debugPoints))||(startAddress!==null&&!(word(startAddress)&&startAddress<=0xfff0))))throw Error('Debug startup requires a source-built COM only.');
- if(debugProgram&&!restoreDebug&&(diskImage||diskImageB||hardDiskImage||isoImage||machineState))throw Error('Debug startup requires a source-built COM only.');
- if(restoreDebug&&(!(debugCheckpoint instanceof Uint32Array)||debugCheckpoint.length!==8||!machineState||!(diskImage instanceof Uint8Array)||diskImageB||hardDiskImage||isoImage||machineState.diskB||machineState.hardDisk||machineState.iso))throw Error('Invalid DOS debug restore.');
+ // A debug guest may carry one optional read-only ISO and nothing else: no writable disks, no general machine state.
+ if(debugProgram&&!restoreDebug&&(diskImage||diskImageB||hardDiskImage||machineState))throw Error('Debug startup requires a source-built COM only.');
+ // The restored debug guest must have exactly the ISO the checkpoint was saved with, or none for both.
+ if(restoreDebug&&(!(debugCheckpoint instanceof Uint32Array)||debugCheckpoint.length!==8||!machineState||!(diskImage instanceof Uint8Array)||diskImageB||hardDiskImage||machineState.diskB||machineState.hardDisk||!!isoImage!==!!machineState.iso))throw Error('Invalid DOS debug restore.');
  if(started)throw Error('Worker already booted.');started=true;const suppliedDisk=!!diskImage;
  disk=diskImage?copyDosDisk(diskImage):createFat12(assets.boot,[{name:'KERNEL.SYS',contents:assets.kernel},{name:'COMMAND.COM',contents:assets.command},...(isoImage?[{name:'GCDROM.SYS',contents:assets.gcdrom},{name:'SHSUCDX.COM',contents:assets.shsucdx}]:[]),...files],geometryBytes);
  diskB=diskImageB?copyDosDisk(diskImageB):null;hardDisk=hardDiskImage?copyDosHardDisk(hardDiskImage):null;iso=isoImage?copyDosIso(isoImage):null;

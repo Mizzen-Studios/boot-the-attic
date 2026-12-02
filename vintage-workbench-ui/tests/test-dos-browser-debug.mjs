@@ -3,6 +3,7 @@ import {readFile} from 'node:fs/promises';
 import {Worker} from 'node:worker_threads';
 import {createBrowserNasmCompiler} from './fixtures/legacy-dos-nasm.mjs';
 import {createBrowserDosAdapter} from '../src/emulators/browser-dos.js';
+import {createIsoFixture} from './fixtures/iso9660.mjs';
 
 function createWorker(url){
  const worker=new Worker(new URL('./fixtures/library-v86-node-worker.mjs',import.meta.url),{workerData:{script:url.href}});
@@ -32,9 +33,13 @@ const checkpointSource='bits 16\ncpu 8086\norg 100h\n mov ax,0x13\n int 0x10\n m
 // Lines: 15 A nop, 16 rewrite cell at B800:1000, 17 B nop, 18 mov ax,13h, 19 int 10h, 20 G nop, 21 Forever spin.
 const vgaTextSource=['bits 16','cpu 8086','org 100h','mov ax,3','int 10h','mov ax,0b800h','mov es,ax','mov word [es:0],1741h','mov word [es:1000h],4f42h','mov dx,3d4h','mov ax,080ch','out dx,ax','mov ax,000dh','out dx,ax','A_Point: nop','mov word [es:1000h],1e43h','B_Point: nop','mov ax,13h','int 10h','G_Point: nop','Forever: jmp short Forever'].join('\n');
 const halting=process.argv.includes('--halt');
+// Read-only ISO fixture: mode 13h gives a frame, then the guest opens D:\README.TXT through DOS, reads 4 bytes into buf, and stops at
+// read_done (line 16). path and buf follow the 2-byte spin jump: path is 14 bytes (13 characters and a NUL), buf is at spin+16.
+const isoReadSource=['bits 16','cpu 8086','org 100h','mov ax,13h','int 10h','mov ax,3d00h','mov dx,path','int 21h','mov bx,ax','mov ah,3fh','mov cx,4','mov dx,buf','int 21h','mov ah,3eh','int 21h','read_done: nop','spin: jmp short spin','path: db "D:\\README.TXT",0','buf: db 0,0,0,0'].join('\n');
 const build=await compiler.compile(halting?haltSource:source,{debug:true,timeoutMs:30000});
 const checkpointBuild=halting?null:await compiler.compile(checkpointSource,{debug:true,timeoutMs:30000});
 const vgaTextBuild=halting?null:await compiler.compile(vgaTextSource,{debug:true,timeoutMs:30000});
+const isoReadBuild=halting?null:await compiler.compile(isoReadSource,{debug:true,timeoutMs:30000});
 compiler.dispose();
 assert.ok(build.debugInfo?.locations.length);
 let frames=0;
@@ -272,5 +277,57 @@ try{
   await adapter.stop();
   assert.equal(adapter.status.state,'idle');
   console.log('Debug VGA text: A/B cell change, restore to A, B and graphics (null) again.');
+
+  // Optional read-only ISO: only on a fresh debug COM launch, and it survives the exact private restore.
+  const bytesEqual=(a,b)=>a.length===b.length&&a.every((v,i)=>v===b[i]);
+  const isoOf=()=>createIsoFixture();
+  // Every other medium, a shell, a file set and a general snapshot stay refused, and a refused start leaves the adapter idle.
+  for(const extra of [{diskImage:new Uint8Array(1)},{diskImageB:new Uint8Array(1)},{hardDiskImage:new Uint8Array(1)},{shell:true},{files:[]},{snapshot:new Uint8Array(1)}])
+   await assert.rejects(adapter.start({program:isoReadBuild.program,debug:true,isoImage:isoOf(),...extra}),/mounted media other than an optional read-only ISO/);
+  assert.equal(adapter.status.state,'idle');
+  await assert.rejects(adapter.start({program:isoReadBuild.program,debug:true,isoImage:new Uint8Array(1)}));
+  assert.equal(adapter.status.state,'idle');
+
+  await adapter.start({program:isoReadBuild.program,debug:true,isoImage:isoOf()});
+  await paused(s=>s.reason==='entry');
+  const iat=line=>isoReadBuild.debugInfo.locations.find(([,l])=>l===line)[0];
+  const readDone=iat(16),spinAt=iat(17),bufAddr=spinAt+16;
+  assert.equal(readDone+1,spinAt);
+  assert.equal(adapter.setDebugBreakpoints([readDone]),true);
+  await sleep(150);
+  assert.equal(adapter.debugCommand('resume'),true);
+  const stopRead=await paused(s=>s.reason==='breakpoint'&&s.pc===readDone);
+  // The guest itself read the ISO file through DOS drive D: ("iso ").
+  const readBuf=async()=>{
+   assert.equal(adapter.debugCommand('inspect',bufAddr),true);
+   return (await paused(s=>s.address===bufAddr)).memory.slice(0,4);
+  };
+  assert.deepEqual(await readBuf(),[0x69,0x73,0x6f,0x20],'Guest did not read README.TXT from the ISO');
+  for(let i=0;i<500&&!(adapter.status.frames>0);i++){
+   const s=adapter.status;if(s.state==='error')throw Error(s.error);
+   await sleep(12);
+  }
+  assert.ok(adapter.status.frames>0,'No frame painted before the ISO checkpoint: '+JSON.stringify(adapter.status));
+  assert.ok(bytesEqual(await adapter.exportDisk('d'),isoOf()),'Mounted D: is not the supplied ISO');
+  // Portable snapshots stay refused in debug even with an ISO.
+  await assert.rejects(adapter.saveState());
+  const isoHandle=await adapter.capturePlayState();
+  assert.equal(adapter.status.state,'paused');
+  for(let round=0;round<2;round++){
+   assert.equal(await adapter.restorePlayState(isoHandle),true);
+   const st=adapter.status;
+   assert.equal(st.state,'paused');assert.equal(st.debug.pc,readDone);assert.equal(st.debug.count,stopRead.count);
+   assert.deepEqual(regs(st.debug),regs(stopRead));
+   assert.ok(bytesEqual(await adapter.exportDisk('d'),isoOf()),'Restored D: differs from the supplied ISO');
+   assert.deepEqual(await readBuf(),[0x69,0x73,0x6f,0x20]);
+   // The restored guest runs and the host-side breakpoint set is kept.
+   assert.equal(adapter.debugCommand('resume'),true);
+   await sleep(100);
+   adapter.pause(true);
+   await paused(s=>s.reason==='pause');
+  }
+  await adapter.stop();
+  assert.equal(adapter.status.state,'idle');
+  console.log('Debug read-only ISO: guest read of D:, exact D: bytes, private checkpoint restore, other media still refused.');
  }
 }finally{await adapter.dispose();}

@@ -245,7 +245,11 @@
 <p id="dosDebugWatchStatus" role="status"></p>
 <pre id="dosDebugWatchValues" aria-label="Watch values and byte changes"></pre></div>
 <pre id="dosDebugMemory" aria-label="8086 registers and read-only COM segment memory"></pre>
-<p>Debug mode runs flat 8086 COM builds. Use regular Run for other source formats and imported media.</p>
+<fieldset id="dosCdControls"><legend>Read-only CD image (drive D:)</legend>
+<div class="kiro-actions"><button id="dosCdChoose" type="button" aria-describedby="dosCdStatus dosCdHelp">Choose CD image…</button><input id="dosCdFile" type="file" accept=".iso" hidden aria-label="Local .iso CD image for the next DOS debug launch"><button id="dosCdClear" type="button" disabled aria-describedby="dosCdStatus">Clear CD</button></div>
+<p id="dosCdStatus" role="status" aria-live="polite">No CD image. Debug launches mount no drive D:.</p>
+<p id="dosCdHelp">Optional local .iso, 2048-byte sectors, up to 32 MiB. Mounted read-only by the next Start debugging only. A running DOS session is not changed. Not uploaded, not saved and forgotten on reload.</p></fieldset>
+<p>Debug mode runs flat 8086 COM builds. Use regular Run for other source formats and imported media. Debug launches accept only the optional read-only CD above.</p>
 <a href="./vendor/v86/DEBUG-BUILD.md">Debugger source and licence</a>
 </details><details id="liveGameBoyDebug" open><summary>Game Boy debugger</summary>
 <p id="gameboyDebugNativeStatus"></p><div class="kiro-actions"><button id="gameboyDebugPause" type="button" data-debug-icon="pause" aria-label="Pause" hidden>Pause</button><button id="gameboyDebugStep" type="button" data-debug-icon="into" aria-label="Step CPU instruction" hidden>Step instruction</button><button id="gameboyDebugOver" type="button" data-debug-icon="over" aria-label="Step over (F10)" title="Step over (F10)" aria-keyshortcuts="F10" hidden disabled>Step over</button><button id="gameboyDebugOut" type="button" data-debug-icon="out" aria-label="Step out (Shift+F11)" title="Returns from a call the debugger saw being made (Shift+F11)" aria-keyshortcuts="Shift+F11" hidden disabled>Step out</button><button id="gameboyDebugInspect" type="button" hidden>Inspect</button></div>

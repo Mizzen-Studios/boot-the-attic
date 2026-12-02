@@ -225,9 +225,11 @@ export function createBrowserDosAdapter({onFrame=()=>{},onStatus=()=>{},onOutput
  }
  async function start({program,filename='PROGRAM.COM',files,entry=null,diskImage,diskImageB,hardDiskImage,isoImage,geometryBytes=DOS_DISK_BYTES,shell=false,snapshot,debug=false,onBanner,onPosition}={}){
   if(disposed)throw Error('DOS adapter has been disposed.');if(['loading','running','paused','stopping'].includes(state))throw Error('Stop the current DOS session before starting another.');
+  // Debugging is a fresh source-built COM launch. The only media allowed is an optional read-only ISO (drive D:).
+  // Writable disks, file sets, shells and saved general snapshots stay refused.
   if(debug&&(snapshot!==undefined||shell||files!==undefined||
-    [diskImage,diskImageB,hardDiskImage,isoImage].some(value=>value!==undefined)||!filename.toUpperCase().endsWith('.COM')))
-    throw Error('DOS debugging requires a source-built COM without mounted media.');
+    [diskImage,diskImageB,hardDiskImage].some(value=>value!==undefined)||!filename.toUpperCase().endsWith('.COM')))
+    throw Error('DOS debugging requires a source-built COM without mounted media other than an optional read-only ISO.');
   // Banner and position measurement apply only to a fresh single non-debug .COM launch with no media, shell or snapshot. Otherwise the callback is ignored.
   const freshComLaunch=!debug&&!shell&&snapshot===undefined&&files===undefined&&program instanceof Uint8Array&&
    [diskImage,diskImageB,hardDiskImage,isoImage].every(value=>value===undefined)&&typeof filename==='string'&&filename.toUpperCase().endsWith('.COM');
