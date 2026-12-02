@@ -66,7 +66,7 @@
    button makes its touch target taller than it looks without making the rail taller. */
 #learningPanel .lw-tabs{flex:none;margin-left:auto;display:inline-flex;gap:2px;padding:2px;border:1px solid #3d525d;border-radius:999px;background:#2a3943}
 #learningPanel .lw-tabs[hidden]{display:none}
-#learningPanel .lw-tabs button{position:relative;flex:0 0 auto;min-width:0;min-height:30px;margin:0;padding:2px 10px;border:0;border-radius:999px;background:transparent;color:#cfe0e6;font-size:11.5px;font-weight:600;line-height:1.2;white-space:nowrap;overflow-wrap:normal}
+#learningPanel .lw-tabs button{position:relative;flex:0 0 auto;min-width:0;min-height:26px;margin:0;padding:1px 7px;border:0;border-radius:999px;background:transparent;color:#cfe0e6;font-size:11px;font-weight:600;line-height:1.2;white-space:nowrap;overflow-wrap:normal}
 #learningPanel .lw-tabs button:after{content:'';position:absolute;inset:-3px -1px}
 #learningPanel .lw-tabs button:hover{background:#34464f}
 #learningPanel .lw-tabs button[aria-selected=true]{background:#bfecd5;color:#10211b;font-weight:700}
@@ -139,12 +139,14 @@
 #learningPanel #learningAction:hover:not(:disabled){background:#d3f6e3}
 #learningPanel #learningAction:disabled{opacity:.45;cursor:default}
 /* Progress navigation under the card: simple chevrons and small neutral dots; the viewed slide is a mint pill. */
-#learningPanel .lw-nav{display:flex;align-items:center;justify-content:center;gap:0}
-#learningPanel .lw-chev{flex:none;width:32px;min-width:32px;height:32px;min-height:32px;margin:0;padding:0;border:0;border-radius:50%;background:transparent;color:#cfe0e6;font-size:22px;line-height:1}
+#learningPanel .lw-nav{flex:none;display:flex;align-items:center;justify-content:center;gap:0}
+/* Chevron, dots and the row share one height, so each centre sits on the row's centre line. The chevron is an SVG centred by grid, not a text glyph on a baseline. */
+#learningPanel .lw-chev{flex:none;display:grid;place-items:center;width:32px;min-width:32px;height:32px;min-height:32px;margin:0;padding:0;border:0;border-radius:50%;background:transparent;color:#cfe0e6;line-height:1}
+#learningPanel .lw-chev svg{display:block;width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
 #learningPanel .lw-chev:hover:not(:disabled){background:#2d3f4a}
 #learningPanel .lw-chev:disabled{opacity:.35}
 #learningPanel .lw-dots{display:flex;align-items:center;justify-content:center;flex:none}
-#learningPanel .lw-dot{position:relative;width:22px;min-width:22px;height:30px;min-height:30px;margin:0;padding:0;border:0;border-radius:6px;background:transparent}
+#learningPanel .lw-dot{position:relative;width:22px;min-width:22px;height:32px;min-height:32px;margin:0;padding:0;border:0;border-radius:6px;background:transparent}
 #learningPanel .lw-dot:after{content:'';position:absolute;left:50%;top:50%;width:7px;height:7px;transform:translate(-50%,-50%);border-radius:999px;background:#566872}
 #learningPanel .lw-dot[data-state=done]:after{background:#a2b6c0}
 #learningPanel .lw-dot[aria-current=true]:after{width:20px;background:#bfecd5}
@@ -154,7 +156,8 @@
 #learningPanel .studio-completion{margin-top:8px;padding:10px}
 #learningPanel .studio-completion[hidden]{display:none}
 #learningPanel .studio-completion button{margin-bottom:6px!important}
-.lw-foot{flex:none;position:relative;margin-top:auto}
+/* The dock (progress row, then notice) owns the auto margin and docks to the bottom; the footer follows it with no extra gap and no overlay. */
+.lw-foot{flex:none;position:relative;margin-top:0}
 /* A project lesson is a view inside Learning, not a tab or a second window: it scrolls like a lesson pane and replaces the tabs, lesson dock and help footer. */
 #learningPanel #creationGuide{position:static;inset:auto;width:auto;max-width:none;height:auto;max-height:none;margin:0;padding:2px 0;border:0;box-shadow:none;background:transparent}
 #learningPanel #creationGuide[hidden]{display:none}
@@ -170,10 +173,10 @@
 #learningPanel .lw-project-inline{margin-top:6px}
 /* Help footer: four quiet outline icons over their labels under a thin top border. */
 #learningPanel .lw-footer{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:2px;padding-top:2px;border-top:1px solid #34484f}
-#learningPanel .lw-footer button{min-width:0;min-height:40px;margin:0;padding:3px 2px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;border:0;border-radius:8px;background:transparent;color:#b9cbd3;font-size:11px;line-height:1.2;white-space:normal}
+#learningPanel .lw-footer button{min-width:0;min-height:30px;margin:0;padding:2px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;border:0;border-radius:7px;background:transparent;color:#b9cbd3;font-size:10px;line-height:1.2;white-space:normal}
 #learningPanel .lw-footer button:hover{background:#243640;color:#e0e9ef}
 #learningPanel .lw-footer button[aria-expanded=true]{background:#243a38;color:#bfecd5;font-weight:700}
-#learningPanel .lw-ico{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+#learningPanel .lw-ico{width:14px;height:14px;flex:none;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
 #learningPanel .lw-drawer{position:absolute;left:0;right:0;bottom:100%;max-height:min(55vh,280px);overflow:auto;z-index:4;padding:8px 10px;background:#1c2d33;border:1px solid #526b72;border-radius:8px 8px 0 0;box-shadow:0 -6px 16px #0008}
 #learningPanel .lw-drawer[hidden]{display:none}
 #learningPanel .lw-overlay-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
@@ -218,10 +221,10 @@
 @media(max-height:480px){#learningPanel .lw-ghost{display:none}}
 /* Notice sits under the progress row. */
 #learningPanel .lw-sr{position:absolute!important;width:1px;height:1px;margin:-1px;padding:0;border:0;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap}
-#learningPanel .lw-dock{flex:none;display:flex;flex-direction:column;gap:4px;min-width:0}
+#learningPanel .lw-dock{flex:none;display:flex;flex-direction:column;gap:4px;min-width:0;margin-top:auto}
 #learningPanel .lw-guided-dock{display:flex;flex-direction:column;gap:4px;min-width:0}
 #learningPanel .lw-guided-dock[hidden]{display:none}
-#learningPanel #learningNotice{margin:0;max-height:3.6em;overflow:auto;font-size:11px;line-height:1.4}
+#learningPanel #learningNotice{order:-1;margin:0;max-height:3.6em;overflow:auto;font-size:11px;line-height:1.4}
 #learningPanel #learningNotice:not(:empty){padding:4px 8px}
 #learningPanel #learningNotice:empty{display:none}
 #learningPanel #learningRebuildDiagnostic{max-height:7.5em;overflow:auto;margin:4px 0;font-size:11px}
@@ -238,7 +241,7 @@
 /* --lw-fit is the measured viewport/keyboard clamp; the percentage caps it to the panel's allotted grid track so it cannot overlap the next row. */
 .immersive-room .modern-workbench.ide-compact>#learningPanel{box-sizing:border-box;height:var(--lw-fit,auto);max-height:min(100%,var(--lw-fit,100%));padding:8px}
 /* Genuinely unusable heights: the Learning body (not the shared layout) scrolls so the progress row and help footer are never clipped. */
-@media(max-height:420px){#learningPanel>.ide-pane-body{overflow-y:auto;overscroll-behavior:contain}#learningPanel .lw-pane{flex:1 0 auto;min-height:9em;overflow-y:visible}}
+@media(max-height:499px){#learningPanel>.ide-pane-body{overflow-y:auto;overscroll-behavior:contain}#learningPanel .lw-pane{flex:1 0 auto;min-height:9em;overflow-y:visible}}
 /* Reflect: tighter type so the card fits where reasonable. Raw hashes stay behind their explicit toggle. */
 #learningPanel #learningSlide5{font-size:11.5px;line-height:1.4}
 #learningPanel #learningSlide5 p{margin:4px 0}
@@ -261,7 +264,8 @@
 #learningPanel .lw-measured[hidden]{display:none}
 #learningPanel .lw-measured p{margin:2px 0}
 @media(forced-colors:active){#learningPanel .lw-measured{border-color:CanvasText;background:Canvas;color:CanvasText}}
-@media(pointer:coarse){#learningPanel .lw-picker{min-height:44px}#learningPanel .lw-tabs button:after{inset:-6px -1px}#learningPanel #learningJump{min-height:36px}#learningPanel .lw-footer button{min-height:44px}}
+/* Touch: the compact tabs and footer buttons stay safe targets. Tabs are 28px tall plus an 8px invisible extension each side (44px); footer buttons are 40px with 4px between them. */
+@media(pointer:coarse){#learningPanel .lw-picker{min-height:44px}#learningPanel .lw-tabs button{min-height:28px}#learningPanel .lw-tabs button:after{inset:-8px -1px}#learningPanel #learningJump{min-height:36px}#learningPanel .lw-footer{gap:4px}#learningPanel .lw-footer button{min-height:40px;font-size:10.5px}#learningPanel .lw-ico{width:16px;height:16px}}
 @media(pointer:coarse){#learningPanel .lw-chev{width:40px;min-width:40px;height:40px;min-height:40px}#learningPanel .lw-dot{width:28px;min-width:28px;height:40px;min-height:40px}}
 @media(max-width:360px){#learningPanel .lw-expected-pair{grid-template-columns:minmax(0,1fr)}#learningPanel .lw-expected-pair>span{display:none}}
 /* Narrow screens only: tighter chrome so the badge, title, change and action share one phone viewport. The IDE layout of other panels is untouched. */
@@ -279,8 +283,20 @@
    pane's top from 154px to 118px and its bottom reserve from 90px to 40px (height 100dvh - 244px becomes 100dvh - 158px). Scoped to the flat
    readable-screens room and the non-fullscreen workbench (the full-workspace toggle reports aria-pressed=false). It is never applied to the
    zoomed-out projection, the full workspace, other panels, short viewports (those keep the stock box and scroll inside the pane) or wide screens. */
-@media(max-width:700px) and (min-height:600px){
+@media(max-width:700px) and (min-height:500px){
   :is(.flat-room,.readable-screens):has(#ideFullscreen[aria-pressed=false]) #workbenchScreen.surface-focused.modern-workbench.ide-compact.learning-open,
   #workbenchScreen.surface-focused.modern-workbench.ide-compact.learning-open:is(.flat-room,.readable-screens):has(#ideFullscreen[aria-pressed=false]){top:118px!important;height:calc(100dvh - 158px)!important;max-height:calc(100dvh - 158px)}
+}
+/* Short portrait phone (500-599px tall), compact Learning open: the help drawer is anchored to .ide-pane-body (which clips it), not to .lw-foot,
+   so it can never reach above the pane into the workbench rail. --lw-foot-h is the help footer's height (30px buttons + 2px padding + 1px border;
+   40px buttons on touch = 43px). The drawer sits directly above the footer, is capped to the body height minus the footer, and scrolls inside.
+   Below 500px tall the pane body itself scrolls (see max-height:499px above) and this block is not applied. Desktop and taller phones are unchanged. */
+@media(min-height:500px) and (max-height:599px) and (orientation:portrait){
+  .immersive-room .modern-workbench.ide-compact.learning-open #learningPanel{--lw-foot-h:33px}
+  .immersive-room .modern-workbench.ide-compact.learning-open #learningPanel .lw-foot{position:static}
+  .immersive-room .modern-workbench.ide-compact.learning-open #learningPanel .lw-drawer{box-sizing:border-box;top:auto;left:0;right:0;bottom:var(--lw-foot-h);min-height:0;max-height:calc(100% - var(--lw-foot-h));overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain}
+}
+@media(min-height:500px) and (max-height:599px) and (orientation:portrait) and (pointer:coarse){
+  .immersive-room .modern-workbench.ide-compact.learning-open #learningPanel{--lw-foot-h:43px}
 }
 @media(forced-colors:active){#learningPanel .lw-picker,#learningPanel .lw-tabs,#learningPanel .lw-card,#learningPanel .lw-module,#learningPanel .lw-resultstrip,#learningPanel .lw-recovery{border:1px solid CanvasText;background:Canvas;color:CanvasText;box-shadow:none}#learningPanel .lw-picker:focus-within{outline:2px solid Highlight}#learningPanel .lw-tabs button[aria-selected=true],#learningPanel .lw-footer button[aria-expanded=true]{border:1px solid Highlight;outline:2px solid Highlight;background:Canvas;color:CanvasText}#learningPanel #learningAction{background:ButtonFace;color:ButtonText;border:1px solid ButtonText}#learningPanel .lw-dot:after{background:CanvasText}#learningPanel .lw-dot[aria-current=true]:after{background:Highlight}#learningPanel .lw-dot[aria-current=true]{outline:2px solid Highlight}#learningPanel .lw-result{background:Canvas}#learningPanel .lw-diff>div:first-child code:before,#learningPanel .lw-diff .studio-change-target code:before{color:CanvasText}#learningPanel .lw-drawer{background:Canvas;border:1px solid CanvasText}#learningPanel .lw-error{border-color:CanvasText;background:Canvas;color:CanvasText}.lw-ghost-screen{fill:Canvas;stroke:CanvasText}.lw-ghost-now path,.lw-ghost-before path{fill:CanvasText}.lw-ghost-eye{fill:Canvas}.lw-ghost-maybe path,.lw-ghost-arrow{stroke:CanvasText}.lw-ghost-label{fill:CanvasText}#learningPanel .lw-takeaway,#learningPanel .lw-flow li{border:1px solid CanvasText;background:Canvas;color:CanvasText}}

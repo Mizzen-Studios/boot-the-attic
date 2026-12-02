@@ -141,6 +141,25 @@ class ActivityRailIcons(unittest.TestCase):
         self.assertEqual(order[4:9], ['learningToggle', 'foundryToggle', 'libraryOpen', 'remixToggle', 'kiroToggle'])
         self.assertEqual(order.index('learningToggle') + 1, order.index('foundryToggle'))
         self.assertEqual(order.index('foundryToggle') + 1, order.index('libraryOpen'))
+    def test_learning_ask_kiro_uses_the_sidebar_ghost_and_chevrons_are_svg(self):
+        _, rail = self.button('kiroToggle')
+        _, ask = self.button('learningKiroToggle')
+        rail_paths = [p.attrib['d'] for p in rail.find('svg')]
+        ask_svg = ask.find('svg')
+        self.assertEqual([p.attrib['d'] for p in ask_svg], rail_paths)
+        self.assertEqual(ask_svg.attrib['viewBox'], '0 0 24 24')
+        self.assertEqual(ask_svg.attrib['aria-hidden'], 'true')
+        self.assertEqual(ask_svg.attrib['class'], 'lw-ico')
+        self.assertEqual(ask.find('span').text, 'Ask Kiro')
+        for ident, label in (('learningPrev', 'Previous slide'), ('learningNext', 'Next slide')):
+            tag, root = self.button(ident)
+            self.assertIn('aria-label="'+label+'"', tag)
+            svg = root.find('svg')
+            self.assertEqual(svg.attrib['viewBox'], '0 0 24 24')
+            self.assertEqual(svg.attrib['aria-hidden'], 'true')
+            self.assertEqual(len(svg.findall('path')), 1)
+            self.assertNotIn('‹', tag)
+            self.assertNotIn('›', tag)
     def test_sidebar_kiro_is_an_inline_outline_ghost(self):
         tag, root = self.button('kiroToggle')
         self.assertNotIn('<img', tag)
