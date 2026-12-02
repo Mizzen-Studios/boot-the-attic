@@ -120,6 +120,116 @@ test('startup position readout stays hidden for an unlinked or forged identity a
  assert.match(e.e.learningExpectedNote.textContent,/^Expected: /);
 });
 
+// Lesson goals: deterministic DOM/runtime doubles, not browser or live-account evidence. A goal only selects an existing lesson.
+// The tests drive the real #learningGoal select and read #learningGoalStatus from room.html. There is no test-only handle,
+// and a computer switch relies on the room's own render path to refresh Learning (no manual refresh call).
+const catalogUrl=require('node:url').pathToFileURL(path.join(__dirname,'../src/learning-catalog.mjs')).href;
+const roomHtml=fs.readFileSync(path.join(__dirname,'../src/room.html'),'utf8');
+function chooseGoal(e,id){e.e.learningGoal.value=id;e.e.learningGoal.fire('change');}
+async function switchComputer(e,id,text='; placeholder sample\n'){
+ const before=e.requests.length;e.machine(id).click();await flush();
+ if(e.requests.length>before){respond(e.requests.at(-1),text);await flush();}
+ // Compact layouts return to the source view after a switch, closing Learning. Reopening is a real user action.
+ if(e.e.learningPanel.hidden)await openLearning(e);
+}
+test('goal selection and browse by computer are separate, labelled controls in the real Learning markup',()=>{
+ const browse=roomHtml.slice(roomHtml.indexOf('id="learningBrowse"'),roomHtml.indexOf('id="learningGuidedPane"'));
+ assert.ok(browse.length>0);
+ assert.match(browse,/<label for="learningGoal">Goal<\/label><select id="learningGoal" aria-describedby="learningGoalStatus"><\/select><p id="learningGoalStatus"[^>]*role="status"[^>]*aria-live="polite"/);
+ assert.match(browse,/<h4[^>]*>Start from a goal<\/h4>/);assert.match(browse,/<h4[^>]*>Or browse by computer<\/h4>/);
+ assert.ok(browse.indexOf('id="learningGoal"')<browse.indexOf('Or browse by computer'),'goal controls come before the browse group');
+ assert.ok(browse.indexOf('Or browse by computer')<browse.indexOf('id="learningMachine"'),'Computer and Challenge sit under the browse heading');
+ assert.equal((roomHtml.match(/id="learningGoal"/g)||[]).length,1);assert.equal((roomHtml.match(/id="learningGoalStatus"/g)||[]).length,1);
+});
+test('the workbench exposes no test-only goal handle',async()=>{
+ const e=await ready();await openLearning(e);
+ assert.equal(e.value('typeof learningWorkbench.goal'),'undefined');
+ assert.match(e.e.learningGoalStatus.textContent,/^Pick a goal and the lesson follows the computer you choose\./);
+});
+test('a goal opens the active computer’s lesson, keeps the goal across console changes and never edits, builds or saves',async()=>{
+ const e=await ready();await openLearning(e);const requests=e.requests.length,text=e.e.source.value;
+ const goal=e.e.learningGoal,status=e.e.learningGoalStatus;
+ assert.equal(goal.value,'');assert.deepEqual(Array.from(goal.children).map(option=>option.value),['','move','limit','colour']);
+ chooseGoal(e,'move');
+ assert.equal(goal.value,'move');assert.equal(e.e.learningSelect.value,'ghost-position');assert.match(status.textContent,/^Move a character on Game Boy: Move a ghost with a number\./);
+ assert.equal(e.value('controller.current'),'gameboy');assert.equal(e.e.source.value,text);assert.equal(e.requests.length,requests);assert.equal(e.builds.length,0);assert.equal(e.instances.length,0);assert.equal(e.storage.size,0);
+ await switchComputer(e,'nes');
+ assert.equal(e.value('controller.current'),'nes');assert.equal(goal.value,'move');
+ assert.equal(e.e.learningSelect.value,'nes-position');assert.match(status.textContent,/^Move a character on NES: /);assert.match(e.e.learningNotice.textContent,/opened .* for NES/);
+ assert.doesNotMatch(e.e.learningProgress.textContent,/Paused/);assert.equal(e.builds.length,0);assert.equal(e.instances.length,0);assert.equal(e.storage.size,0);
+ // A computer with no matching lesson keeps the goal and the previous lesson. Nothing is substituted.
+ await switchComputer(e,'dos',fs.readFileSync(path.join(__dirname,'../src/programs/dos/KEYPROOF.asm'),'utf8'));
+ assert.equal(e.value('controller.current'),'dos');assert.equal(goal.value,'move');assert.equal(e.e.learningSelect.value,'nes-position');
+ assert.match(status.textContent,/^Move a character has no DOS PC lesson yet\. The NES lesson stays paused\./);assert.match(e.e.learningProgress.textContent,/Paused/);
+ assert.equal(e.builds.length,0);assert.equal(e.storage.size,0);
+ // The goal resumes on the next computer that has a lesson for it.
+ await switchComputer(e,'c64');
+ assert.equal(e.value('controller.current'),'c64');assert.equal(goal.value,'move');assert.equal(e.e.learningSelect.value,'c64-position');assert.doesNotMatch(e.e.learningProgress.textContent,/Paused/);
+ assert.equal(e.builds.length,0);assert.equal(e.instances.length,0);assert.equal(e.storage.size,0);
+});
+test('following a goal to another computer shows only that lesson’s output and keeps goal text out of the lesson notice',async()=>{
+ const {lessonById}=await import(catalogUrl);
+ const e=await ready();await openLearning(e);
+ chooseGoal(e,'move');
+ const gb=lessonById('ghost-position'),nes=lessonById('nes-position');
+ assert.equal(e.e.learningFrom.textContent,gb.from);assert.equal(e.e.learningTitle.textContent,gb.title);
+ await switchComputer(e,'nes');
+ assert.equal(e.e.learningSelect.value,nes.id);assert.equal(e.e.learningTitle.textContent,nes.title);
+ assert.equal(e.e.learningFrom.textContent,nes.from);assert.equal(e.e.learningTo.textContent,nes.to);
+ assert.doesNotMatch(e.e.learningFrom.textContent+e.e.learningTo.textContent+e.e.learningChallenge.textContent,/EQU|OAM/);
+ // No Game Boy position plot or measured reading crosses over to the NES lesson.
+ for(const id of ['learningMeasuredRun','learningMeasuredRebuild','learningStartup4','learningGhost1','learningGhost2','learningGhost4'])assert.equal(e.e[id].hidden,true,`${id} stays hidden`);
+ assert.equal(e.e.learningMeasuredRunText.textContent,'');assert.equal(e.e.learningMeasuredRebuildText.textContent,'');
+ // The goal status and the lesson notice are separate outputs and never carry each other's text.
+ assert.match(e.e.learningGoalStatus.textContent,/^Move a character on NES: /);assert.doesNotMatch(e.e.learningNotice.textContent,/^Move a character on NES: /);
+ assert.match(e.e.learningNotice.textContent,/Goal Move a character: opened .* for NES\./);assert.doesNotMatch(e.e.learningGoalStatus.textContent,/opened/);
+ // Following a goal only selects a lesson: no build, run or save came from it.
+ assert.equal(e.value('controller.current'),'nes');
+ assert.equal(e.builds.length,0);assert.equal(e.instances.length,0);assert.equal(e.storage.size,0);
+});
+test('browsing by computer clears the goal and never selects one silently',async()=>{
+ const {LEARNING_PATHS}=await import(catalogUrl);
+ const e=await ready();await openLearning(e);const requests=e.requests.length,text=e.e.source.value;
+ chooseGoal(e,'limit');assert.equal(e.e.learningSelect.value,'gameboy-boundary');assert.equal(e.e.learningGoal.value,'limit');
+ e.e.learningMachine.value='nes';e.e.learningMachine.fire('change');
+ assert.equal(e.e.learningGoal.value,'');assert.match(e.e.learningGoalStatus.textContent,/^Pick a goal and the lesson follows the computer you choose\./);
+ assert.equal(e.e.learningSelect.value,LEARNING_PATHS.find(item=>item.machineId==='nes').lessons[0]);
+ assert.doesNotMatch(e.e.learningPicker.attrs['aria-label'],/Goal:/);
+ assert.equal(e.value('controller.current'),'gameboy');assert.equal(e.e.source.value,text);assert.equal(e.requests.length,requests);assert.equal(e.builds.length,0);assert.equal(e.storage.size,0);
+ // A goal chosen afterwards follows the active computer again.
+ chooseGoal(e,'colour');assert.equal(e.e.learningGoal.value,'colour');assert.equal(e.e.learningSelect.value,'gameboy-palette');
+});
+test('every goal reports a computer without a lesson and leaves the current lesson, source and checks unchanged',async()=>{
+ const e=await ready();const dosSample=fs.readFileSync(path.join(__dirname,'../src/programs/dos/KEYPROOF.asm'),'utf8');
+ await switchComputer(e,'dos',dosSample);
+ assert.equal(e.e.learningSelect.value,'dos-banner');const text=e.e.source.value,requests=e.requests.length,goal=e.e.learningGoal,status=e.e.learningGoalStatus;
+ for(const id of ['move','limit','colour']){
+  chooseGoal(e,id);
+  assert.equal(goal.value,id);assert.equal(e.e.learningSelect.value,'dos-banner');assert.match(status.textContent,/no DOS PC lesson yet\. The current lesson is unchanged\./);
+  assert.match(e.e.learningNotice.textContent,/no DOS PC lesson yet/);assert.doesNotMatch(e.e.learningProgress.textContent,/Paused/);
+ }
+ assert.equal(e.e.source.value,text);assert.equal(e.requests.length,requests);assert.equal(e.builds.length,0);assert.equal(e.instances.length,0);assert.equal(e.storage.size,0);
+});
+test('a goal keeps the lesson already open, picking a lesson by hand clears the goal, and a forged goal is ignored',async()=>{
+ const e=await ready();await openLegacy(e);predict(e);const goal=e.e.learningGoal,status=e.e.learningGoalStatus;
+ assert.equal(e.value('learningWorkbench.snapshot().prediction'),0);
+ chooseGoal(e,'move');
+ assert.equal(e.e.learningSelect.value,'ghost-position');assert.equal(e.value('learningWorkbench.snapshot().prediction'),0,'the lesson that already matches keeps its session checks');
+ // The goal's lesson for this computer, not the first lesson in the path.
+ chooseGoal(e,'limit');assert.equal(e.e.learningSelect.value,'gameboy-boundary');
+ chooseGoal(e,'colour');assert.equal(e.e.learningSelect.value,'gameboy-palette');assert.match(status.textContent,/four shades.*after pressing Z/);
+ assert.match(e.e.learningPicker.attrs['aria-label'],/^Choose lesson\. Current: .*Goal: Change a colour$/);
+ // A tampered select value that is not a catalog goal is ignored and the select shows the real goal again.
+ goal.value='not-a-goal';goal.fire('change');
+ assert.equal(goal.value,'colour');assert.equal(e.e.learningSelect.value,'gameboy-palette');
+ select(e,'ghost-height');assert.equal(goal.value,'');assert.doesNotMatch(e.e.learningPicker.attrs['aria-label'],/Goal:/);
+ chooseGoal(e,'move');assert.equal(e.e.learningSelect.value,'ghost-position');
+ e.e.learningPicker.click();e.e.learningLessonCards.children[2].click();assert.equal(goal.value,'');
+ chooseGoal(e,'limit');goal.value='';goal.fire('change');
+ assert.equal(goal.value,'');assert.equal(e.e.learningSelect.value,'gameboy-boundary');assert.match(e.e.learningNotice.textContent,/Goal cleared/);
+ assert.equal(e.builds.length,0);assert.equal(e.storage.size,0);
+});
+
 test('course selection exposes six ordered lessons without changing the machine or source',async()=>{
  const e=await ready();await openLearning(e);const requests=e.requests.length;
  assert.equal(e.e.learningMachine.value,'gameboy');assert.equal(e.e.learningSelect.children.length,6);assert.match(e.e.learningCourse.textContent,/challenge 1 of 6/);

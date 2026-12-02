@@ -1338,4 +1338,49 @@ export function lessonVariant(lesson, source) {
   if (typeof source !== 'string' || source.indexOf(lesson.from) < 0 || source.indexOf(lesson.from) !== source.lastIndexOf(lesson.from)) return null;
   return source.replace(lesson.from, lesson.to);
 }
+
+// Goals map what a learner wants to do onto one existing native lesson per computer. Each entry names the exact lesson ID;
+// nothing is derived, aliased or invented, and a computer with no honest match is simply absent (a gap). Lesson IDs,
+// revisions and saved-completion records are untouched: a goal only chooses which existing lesson to open.
+const goalEntry = (id, label, lessons, notes = {}) => Object.freeze({id, label,
+  lessons:Object.freeze({...lessons}), notes:Object.freeze({...notes})});
+export const LEARNING_GOALS = Object.freeze([
+  goalEntry('move', 'Move a character', {
+    gameboy:'ghost-position', nes:'nes-position', c64:'c64-position', atari:'atari-position',
+    atari2600:'atari2600-position', spectrum:'spectrum-cell',
+  }, {
+    spectrum:'The Spectrum square moves in whole 8-pixel attribute cells, not single pixels.',
+  }),
+  goalEntry('limit', 'Stop at a wall', {
+    gameboy:'gameboy-boundary', nes:'nes-boundary', c64:'c64-boundary', atari:'atari-boundary',
+  }),
+  goalEntry('colour', 'Change a colour', {
+    gameboy:'gameboy-palette', nes:'nes-palette', c64:'c64-background', atari:'atari-colour',
+    atari2600:'atari2600-colour', spectrum:'spectrum-attributes',
+  }, {
+    gameboy:'The Game Boy shows four shades, and this palette edit appears after pressing Z.',
+  }),
+]);
+for (const goal of LEARNING_GOALS) {
+  for (const [machineId, lessonId] of Object.entries(goal.lessons)) {
+    const target = lessonById(lessonId);
+    if (!target || target.machineId !== machineId) throw new Error(`Goal ${goal.id} maps ${machineId} to a lesson that is not its own: ${lessonId}`);
+  }
+}
+const hasOwn = (object, key) => Object.prototype.hasOwnProperty.call(object, key);
+export const goalById = id => LEARNING_GOALS.find(goal => goal.id === id) || null;
+export const goalLessonId = (goalId, machineId) => {
+  const goal = goalById(goalId);
+  return goal && hasOwn(goal.lessons, machineId) ? goal.lessons[machineId] : null;
+};
+export const goalLesson = (goalId, machineId) => {
+  const id = goalLessonId(goalId, machineId);
+  return id ? lessonById(id) : null;
+};
+export const goalNote = (goalId, machineId) => {
+  const goal = goalById(goalId);
+  return goal && hasOwn(goal.notes, machineId) ? goal.notes[machineId] : '';
+};
+// Computers that have no lesson for this goal. Reported to the learner; never filled with a near match.
+export const goalGaps = goalId => goalById(goalId) ? LEARNING_PATHS.map(path => path.machineId).filter(machineId => !goalLessonId(goalId, machineId)) : [];
 export const LEARNING_STEPS = Object.freeze(['Open the example','Make a prediction','Run the original','Edit real source','Build and run your change','Compare and explain','Challenge complete']);

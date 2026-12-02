@@ -1,6 +1,6 @@
 import {createCoordinateTransferView} from './coordinate-transfer-view.mjs';
 import {challengeEvidence} from './kiro-grounding.mjs';
-import {LEARNING_LESSONS,LEARNING_PATHS,LEARNING_STEPS} from './learning-catalog.mjs';
+import {LEARNING_GOALS,LEARNING_LESSONS,LEARNING_PATHS,LEARNING_STEPS,goalById,goalLesson,goalNote} from './learning-catalog.mjs';
 import {createLearningState,createLearningStorage} from './learning-state.mjs';
 
 // ---- Guided Game Boy position plot (pure helpers, exported for tests) ----
@@ -496,7 +496,7 @@ export function dosBannerPendingEnded(pending,event){
 export function createLearningWorkbench({document:doc=document,getState,actions,storage,indexedDB,onOpen=()=>{}}) {
   // Mandatory refs must exist. Anything else resolves to a detached stand-in, so a
   // transient or missing optional field can never throw while panels change.
-  const REQUIRED=['learningPanel','learningToggle','workbenchScreen','learningClose','learningExplore','learningMachine','learningSelect','learningLessonCards','learningPrediction','learningAnswer','learningObserved','learningAction','learningLoad','learningTitle','learningProgress','learningNotice','learningDots','learningGuidedPane','learningChallengePane','learningPrev','learningNext','learningEvidenceDetails','learningEvidence','learningReflection','learningCompletion','learningSaveProgress','learningClearProgress','learningSaved','learningPicker','learningMore','learningBrowse','learningOverflow','learningDrawer',...Array.from({length:6},(_,index)=>'learningSlide'+index)];
+  const REQUIRED=['learningPanel','learningToggle','workbenchScreen','learningClose','learningExplore','learningMachine','learningSelect','learningGoal','learningGoalStatus','learningLessonCards','learningPrediction','learningAnswer','learningObserved','learningAction','learningLoad','learningTitle','learningProgress','learningNotice','learningDots','learningGuidedPane','learningChallengePane','learningPrev','learningNext','learningEvidenceDetails','learningEvidence','learningReflection','learningCompletion','learningSaveProgress','learningClearProgress','learningSaved','learningPicker','learningMore','learningBrowse','learningOverflow','learningDrawer',...Array.from({length:6},(_,index)=>'learningSlide'+index)];
   const absent=REQUIRED.filter(id=>!doc.getElementById(id));
   if(absent.length)throw new Error('Learning panel markup is missing: '+absent.join(', '));
   const stand=new Map();
@@ -620,6 +620,51 @@ export function createLearningWorkbench({document:doc=document,getState,actions,
   }
   function makeOption(value,label){const option=doc.createElement('option');option.value=value;option.textContent=label;return option;}
   $('learningMachine').replaceChildren(makeOption('all',`All ${LEARNING_LESSONS.length} challenges`),...LEARNING_PATHS.map(path=>makeOption(path.machineId,`${path.title} · ${path.lessons.length} challenges`)));
+  // ---- Lesson goal ----
+  // A goal is an explicit map from what the learner wants to do to one existing native lesson per computer (see LEARNING_GOALS).
+  // Following a goal only selects a lesson, the same local action as the picker. It never switches the computer, loads or edits
+  // source, builds, runs, saves or contacts a model. A computer with no mapped lesson is reported, never given a near match.
+  // The goal stays selected when the computer changes. Picking any lesson by hand clears it.
+  let goalId='';
+  const machineName=machineId=>LEARNING_PATHS.find(path=>path.machineId===machineId)?.title||String(machineId);
+  const goalSelect=doc.getElementById('learningGoal'),goalStatus=doc.getElementById('learningGoalStatus');
+  goalSelect.replaceChildren(makeOption('','No goal (choose any lesson)'),...LEARNING_GOALS.map(goal=>makeOption(goal.id,goal.label)));
+  // Called from render while Learning is open. Only a computer change can move the lesson, and only to the goal's own lesson
+  // for that computer. A lesson already on the active computer is never replaced, and a gap leaves the lesson as it is.
+  function followGoal(){
+    if(!goalId)return;
+    const machineId=getState().machineId,lesson=model.snapshot({}).lesson;
+    if(lesson.machineId===machineId)return;
+    const target=goalLesson(goalId,machineId);
+    if(!target)return;
+    model.select(target.id);reenter();
+    note(`Goal ${goalById(goalId).label}: opened ${target.title} for ${machineName(machineId)}.`);
+  }
+  function goalMessage(machineId,lesson){
+    const goal=goalById(goalId);
+    if(!goal)return 'Pick a goal and the lesson follows the computer you choose.';
+    const target=goalLesson(goal.id,machineId);
+    if(target){const extra=goalNote(goal.id,machineId);return `${goal.label} on ${machineName(machineId)}: ${target.title}.${extra?' '+extra:''}`;}
+    return `${goal.label} has no ${machineName(machineId)} lesson yet. ${lesson.machineId===machineId?'The current lesson is unchanged.':`The ${lesson.machine} lesson stays paused.`} Choose another goal or lesson.`;
+  }
+  function renderGoal(state,lesson){
+    if(goalSelect.value!==goalId)goalSelect.value=goalId;
+    const message=goalMessage(state.machineId,lesson);
+    if(goalStatus.textContent!==message)goalStatus.textContent=message;
+  }
+  goalSelect.addEventListener('change',()=>{
+    const value=goalSelect.value;
+    if(value===''){goalId='';note('Goal cleared. The current lesson stays selected.');render();return;}
+    const goal=goalById(value);
+    if(!goal){goalSelect.value=goalId;return;}
+    goalId=goal.id;
+    const machineId=getState().machineId,target=goalLesson(goal.id,machineId),lesson=model.snapshot({}).lesson;
+    if(target){
+      if(lesson.id!==target.id){model.select(target.id);reenter();}
+      note(`Goal ${goal.label}: ${target.title} for ${machineName(machineId)}.`);
+    }else note(`${goal.label} has no ${machineName(machineId)} lesson yet. The current lesson is unchanged.`);
+    render();
+  });
   function renderOptions(selected){
     if(courseFilter!=='all'&&courseFilter!==selected.machineId)courseFilter=selected.machineId;
     $('learningMachine').value=courseFilter;
@@ -643,7 +688,7 @@ export function createLearningWorkbench({document:doc=document,getState,actions,
         const title=doc.createElement('strong');title.textContent=item.title;
         const meta=doc.createElement('small');meta.textContent=`${courseFilter==='all'?item.machine+' · ':''}${item.minutes} min${saved.records.some(record=>record.id===item.id)?' · saved':''}`;
         button.append(number,title,meta);
-        button.addEventListener('click',()=>{model.select(item.id);reenter();note('Lesson selected.');closeOverlay(true);});
+        button.addEventListener('click',()=>{goalId='';model.select(item.id);reenter();note('Lesson selected.');closeOverlay(true);});
         return button;
       }));
     }
@@ -651,6 +696,7 @@ export function createLearningWorkbench({document:doc=document,getState,actions,
   function render(){
     $('learningPanel').hidden=!opened;$('learningToggle').setAttribute('aria-expanded',String(opened));
     $('workbenchScreen').classList[opened?'add':'remove']('learning-open');
+    if(opened)followGoal();
     const {state,progress,link,loadFirst}=current(),{lesson,step}=progress;
     settleDosBanner({state,progress,link});
     syncViewed(lesson,step);transfer.refresh({visible:opened&&lesson.machineId==='gameboy'});
@@ -658,7 +704,7 @@ export function createLearningWorkbench({document:doc=document,getState,actions,
     // A prediction acknowledgement belongs only to the original-run step.
     // Keep storage failures and explicit save results until another action.
     if(noticeStep!==null&&noticeStep!==step)note('');
-    renderOptions(lesson);
+    renderOptions(lesson);renderGoal(state,lesson);
     if(renderedLesson!==lesson.id){
       renderedLesson=lesson.id;lastStep=null;draftPrediction=progress.prediction;$('learningSelect').value=lesson.id;
       text('learningTitle',lesson.title);text('learningPillTitle',lesson.title);text('learningMeta',`${lesson.machine} · ${lesson.level} · ${lesson.minutes} min`);
@@ -808,10 +854,10 @@ export function createLearningWorkbench({document:doc=document,getState,actions,
     const value=$('learningMachine').value;
     if(value!=='all'&&!LEARNING_PATHS.some(path=>path.machineId===value))return;
     courseFilter=value;
-    if(value!=='all'&&current().progress.lesson.machineId!==value)model.select(LEARNING_PATHS.find(path=>path.machineId===value).lessons[0]);
+    if(value!=='all'&&current().progress.lesson.machineId!==value){goalId='';model.select(LEARNING_PATHS.find(path=>path.machineId===value).lessons[0]);}
     note('Path selected.');render();
   });
-  $('learningSelect').addEventListener('change',()=>{model.select($('learningSelect').value);reenter();note('Lesson selected.');render();});
+  $('learningSelect').addEventListener('change',()=>{goalId='';model.select($('learningSelect').value);reenter();note('Lesson selected.');render();});
   // Native select arrow keys fire change before a learner has finished choosing.
   // Keep this draft local until the primary button explicitly confirms it.
   $('learningPrediction').addEventListener('change',()=>{
@@ -837,7 +883,7 @@ export function createLearningWorkbench({document:doc=document,getState,actions,
       case 2:case 4:if(missingLink){await launch('open');return;}if(linked){await launch('run');return;}await actions.build();break;
       case 3:if(missingLink){await launch('open');return;}if(linked){await launch('focus');return;}actions.focusSource(progress.lesson);break;
       case 5:model.inspect(state);$('learningEvidenceDetails').open=true;$('learningEvidenceHeading').focus();break;
-      case 6:model.select(progress.lesson.next);note('Next challenge selected.');break;
+      case 6:goalId='';model.select(progress.lesson.next);note('Next challenge selected.');break;
     }
     render();
   });
@@ -1119,7 +1165,7 @@ export function createLearningWorkbench({document:doc=document,getState,actions,
     $('learningChallengeEmpty').hidden=lesson.machineId==='gameboy';
     if(!$('coordinateTransfer').open)$('coordinateTransfer').open=true;
     // Header, overlays, drawers
-    $('learningPicker').setAttribute('aria-label',`Choose lesson. Current: ${lesson.title}, ${$('learningPathSummary').textContent}`);$('learningPicker').title=`${$('learningPathSummary').textContent} · ${lesson.title}`;
+    $('learningPicker').setAttribute('aria-label',`Choose lesson. Current: ${lesson.title}, ${$('learningPathSummary').textContent}${goalId?`. Goal: ${goalById(goalId).label}`:''}`);$('learningPicker').title=`${$('learningPathSummary').textContent} · ${lesson.title}`;
     const attention=legacyBackupRetained||legacyChanged||legacyCheckUnavailable||!!progressError;
     $('learningMore').setAttribute('aria-label',attention?'More learning options. Saved records need attention.':'More learning options');$('learningMore').setAttribute('data-attention',String(attention));
     $('learningBrowse').hidden=overlay!=='picker';$('learningOverflow').hidden=overlay!=='more';$('learningDrawer').hidden=overlay!=='drawer';
