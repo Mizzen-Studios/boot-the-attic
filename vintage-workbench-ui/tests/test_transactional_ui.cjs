@@ -27,15 +27,15 @@ function loadButton(e){return e.e.diskList.children[0].children[1];}
 
 test('a learning read returning after committed Save cannot erase saved marks',async()=>{
  const r=reads(),e=await ready({learningStorageFactory:r.factory});r.hold=1;await complete(e);await until(()=>r.pending.length===1);
- assert.equal(e.e.learningSaved.attrs['aria-busy'],'true');e.e.learningSaveProgress.click();await flush();assert.match(e.e.learningSaved.textContent,/Previously completed/);
- r.pending[0].release();await flush();assert.match(e.e.learningSaved.textContent,/Previously completed/);assert.match(e.e.learningCourse.textContent,/1\/6 completions/);
+ assert.equal(e.e.learningSaved.attrs['aria-busy'],'true');e.e.learningSaveProgress.click();await flush();assert.equal(e.authority(LEARNING).records.length,1);assert.match(e.e.learningSaved.textContent,/Saved in this browser/);
+ r.pending[0].release();await flush();assert.match(e.e.learningSaved.textContent,/Saved in this browser/);assert.match(e.e.learningPathSummary.textContent,/1 of 6 complete/);
 });
 
 test('a learning read returning after committed Clear cannot resurrect saved marks',async()=>{
  const r=reads(),e=await ready({learningStorageFactory:r.factory});await complete(e);e.e.learningSaveProgress.click();await flush();
  e.e.learningClose.click();r.hold=1;e.e.learningToggle.click();await until(()=>r.pending.length===1);
- e.e.learningClearProgress.click();await flush();assert.equal(e.authority(LEARNING).records.length,0);assert.match(e.e.learningSaved.textContent,/No completion/);
- r.pending[0].release();await flush();assert.match(e.e.learningSaved.textContent,/No completion/);assert.match(e.e.learningCourse.textContent,/0\/6 completions/);
+ e.e.learningClearProgress.click();await flush();assert.equal(e.authority(LEARNING).records.length,0);assert.equal(e.e.learningSaved.hidden,true);assert.equal(e.e.learningSaved.textContent,'');
+ r.pending[0].release();await flush();assert.equal(e.e.learningSaved.hidden,true);assert.equal(e.e.learningSaved.textContent,'');assert.match(e.e.learningPathSummary.textContent,/0 of 6 complete/);
 });
 
 test('closing or reopening Learning cancels pending unconfirmed Clear and never opens a late confirmation',async()=>{
@@ -52,7 +52,7 @@ test('a late closed-panel read cannot reopen Learning or steal focus',async()=>{
 
 test('Clear reports a retained migration copy before confirmation and after commit',async()=>{
  const e=await ready();e.storage.set(LEARNING,JSON.stringify({version:1,records:[]}));e.e.learningToggle.click();await until(()=>e.value('learningWorkbench.snapshot()')!==undefined);await flush();const original=e.storage.get(LEARNING);let prompt='';e.setConfirmHandler(text=>{prompt=text;return true;});
- e.e.learningClearProgress.click();await flush();assert.match(prompt,/recovery backup.*will remain/);assert.match(e.e.learningNotice.textContent,/Current saved.*cleared/);assert.match(e.e.learningNotice.textContent,/does not erase that backup/);assert.equal(e.storage.get(LEARNING),original);assert.equal(e.authority(LEARNING).records.length,0);
+ e.e.learningClearProgress.click();await flush();assert.match(prompt,/recovery backup.*will remain/);assert.match(e.e.learningNotice.textContent,/Current saved.*cleared/);assert.equal(e.e.learningRecovery.hidden,false);assert.match(e.e.learningRecoveryText.textContent,/does not erase that backup/);assert.equal(e.storage.get(LEARNING),original);assert.equal(e.authority(LEARNING).records.length,0);
 });
 
 test('learning commit abort never claims saved and preserves current source, evidence and export',async()=>{
@@ -97,12 +97,12 @@ test('Load re-reads the slot instead of using the old listing snapshot',async()=
 
 test('new document persistence defers denied IndexedDB getter, preserving editor/export/runtime wiring with native-disk doubles',async()=>{
  const e=await ready({indexedDBAccessError:'privacy denied'});edit(e,'keep editable source');e.e.saveBtn.click();await flush();assert.match(e.e.status.textContent,/unavailable|refused access/);assert.equal(e.value('controller.dirty'),true);
- e.e.learningToggle.click();await until(()=>e.value('learningWorkbench.snapshot()')!==undefined);await flush();assert.match(e.e.learningSaved.textContent,/could not be read/);e.e.learningClose.click();e.e.disksOpen.click();await flush();assert.match(e.e.diskError.textContent,/unavailable|refused access/);e.e.diskDialog.close();
+ e.e.learningToggle.click();await until(()=>e.value('learningWorkbench.snapshot()')!==undefined);await flush();assert.equal(e.e.learningRecovery.hidden,false);assert.match(e.e.learningRecoveryText.textContent,/could not be read/);e.e.learningClose.click();e.e.disksOpen.click();await flush();assert.match(e.e.diskError.textContent,/unavailable|refused access/);e.e.diskDialog.close();
  e.e.exportBtn.click();assert.equal(e.document.downloads.at(-1).parentNode,null);assert.match(e.document.downloads.at(-1).download,/\.json$/);e.e.startBtn.click();e.builds[0].resolve({program:new Uint8Array(32768),diagnostics:[]});await until(()=>!e.value('starting'));assert.equal(e.instances.at(-1).status.state,'running');assert.equal(e.e.source.value,'keep editable source');
 });
 
 test('focus refresh reveals current IDB state and old-client recovery warning without replacing source',async()=>{
- const e=await savedRoom();e.e.learningToggle.click();await until(()=>e.value('learningWorkbench.snapshot()')!==undefined);await flush();e.storage.set(PROJECTS,'old-client bytes');e.storage.set(LEARNING,'old-client progress');e.window.fire('focus');await flush();assert.equal(e.e.source.value,source);assert.match(e.e.learningSaved.textContent,/Older-version storage changed/);
+ const e=await savedRoom();e.e.learningToggle.click();await until(()=>e.value('learningWorkbench.snapshot()')!==undefined);await flush();e.storage.set(PROJECTS,'old-client bytes');e.storage.set(LEARNING,'old-client progress');e.window.fire('focus');await flush();assert.equal(e.e.source.value,source);assert.equal(e.e.learningRecovery.hidden,false);assert.match(e.e.learningRecoveryText.textContent,/Older-version storage changed/);
  e.e.disksOpen.click();await flush();assert.match(e.e.diskError.textContent,/Older-version storage changed/);assert.match(e.e.diskError.textContent,/Saves are blocked/);assert.equal(e.storage.get(PROJECTS),'old-client bytes');
 });
 
