@@ -147,6 +147,79 @@ export function spectrumReadingsEnded(readings,event){
   return {...readings,edited:null};
 }
 
+// ---- Guided Atari 2600 startup lantern position (pure helpers, exported for tests) ----
+// The Atari 2600 adapter reports the leftmost painted column of the lantern in the first running frame it paints for one
+// armed request (native 160 x 192 pixels, frame counter 1-300). START_X is only an input to the timed positioning routine,
+// not the column that appears, so no number here comes from the source text. A reading is shown only when it is internally
+// consistent and matches the exact lesson, file, source digest, build and run epoch.
+export const ATARI2600_POSITION_LESSON='atari2600-position';
+const ATARI2600_UNMEASURED='lantern not measured. No valid painted-frame reading arrived for this exact build.';
+export const atari2600StartupOwner=(lessonId,fileId,epoch)=>`learning:${lessonId}:${fileId}:${epoch}`;
+export const validAtari2600Reading=held=>!!held&&held.width===160&&held.height===192&&within(held.x,0,held.width-8)
+  &&within(held.frame,1,300)&&within(held.generation,1,Number.MAX_SAFE_INTEGER)&&within(held.epoch,0,Number.MAX_SAFE_INTEGER);
+export function atari2600ShiftText(original,edited){
+  const dx=edited.x-original.x;
+  return dx?`X shift: ${dx>0?'right':'left'} ${Math.abs(dx)} px (Δx ${signed(dx)})`:'X shift: none (Δx 0)';
+}
+// `originalRan` / `editedRan` say a run of that build completed. Without a valid reading that run is shown as not measured.
+export function atari2600PositionText({original=null,edited=null,originalRan=false,editedRan=false}={}){
+  const o=validAtari2600Reading(original)?original:null,e=validAtari2600Reading(edited)?edited:null;
+  const lines=[];
+  if(o)lines.push(`Original run: lantern left edge at native x ${o.x}`);else if(originalRan)lines.push(`Original run: ${ATARI2600_UNMEASURED}`);
+  if(e)lines.push(`Changed run: lantern left edge at native x ${e.x}`);else if(editedRan)lines.push(`Changed run: ${ATARI2600_UNMEASURED}`);
+  // A shift exists only when both runs were measured. A missing or stale reading never gets a delta.
+  if(o&&e)lines.push(atari2600ShiftText(o,e));
+  if(o||e)lines.push('Measured from the lantern painted in the running Atari 2600 (native 160-pixel line), not from the source text.');
+  return lines.join('\n');
+}
+// What the Run box, the Rebuild box and the Rebuild box's ancestor (#learningStartup4) show. The ancestor is visible exactly
+// when the Rebuild box has text: hiding only the details child would leave a valid result invisible.
+export function atari2600Panels({original=null,edited=null,originalRan=false,editedRan=false}={}){
+  const run=atari2600PositionText({original,originalRan}),rebuild=atari2600PositionText({original,edited,originalRan,editedRan});
+  return {run:{hidden:!run,text:run},rebuild:{hidden:!rebuild,text:rebuild},startup:{hidden:!rebuild}};
+}
+export function measuredAtari2600Positions({lesson,fileId,wrongMachine=false,originalHash,editedHash,originalSourceHash,editedSourceHash,currentEdited=false,readings}){
+  const none={original:null,edited:null};
+  if(!lesson||lesson.id!==ATARI2600_POSITION_LESSON||lesson.machineId!=='atari2600'||wrongMachine||typeof fileId!=='string'||!fileId||!readings)return none;
+  const ok=(held,hash)=>validAtari2600Reading(held)&&typeof hash==='string'&&!!hash&&held.lessonId===lesson.id&&held.fileId===fileId&&held.binarySha256===hash&&typeof held.sourceSha256==='string'&&!!held.sourceSha256;
+  // The original's source digest is checked when the model recorded one. The changed run must always match its own digest.
+  const original=ok(readings.original,originalHash)&&(typeof originalSourceHash!=='string'||readings.original.sourceSha256===originalSourceHash)?readings.original:null;
+  // Identical bytes mean the edit changed nothing in the cartridge: there is no changed run to compare.
+  const edited=currentEdited&&originalHash!==editedHash&&ok(readings.edited,editedHash)&&typeof editedSourceHash==='string'&&readings.edited.sourceSha256===editedSourceHash?readings.edited:null;
+  return {original,edited};
+}
+// Decide whether one resolved lantern observation may become a reading. Returns {slot,reading} or null (fail closed).
+// `pinnedBuild` is the build this panel already pinned for the event's run; `latestEpoch` the newest run it has seen for this file.
+export function acceptAtari2600Sample({progress,link=null,missing=false,event,pinnedBuild,latestEpoch,held={}}){
+  const lesson=progress?.lesson;
+  if(!lesson||lesson.id!==ATARI2600_POSITION_LESSON||lesson.machineId!=='atari2600'||progress.wrongMachine||!link||typeof link.id!=='string'||!link.id||missing)return null;
+  if(!event||event.machineId!=='atari2600'||event.lessonId!==lesson.id||event.fileId!==link.id||!within(event.epoch,0,Number.MAX_SAFE_INTEGER))return null;
+  if(event.owner!==atari2600StartupOwner(lesson.id,link.id,event.epoch))return null;
+  const build=event.build;
+  if(!build||build.lessonId!==lesson.id||build.fileId!==link.id||pinnedBuild!==build)return null;
+  // A run that was superseded by a newer one for this file never contributes.
+  if(Number.isInteger(latestEpoch)&&event.epoch<latestEpoch)return null;
+  const hash=build.binarySha256,source=build.sourceSha256;
+  if(typeof hash!=='string'||!hash||typeof source!=='string'||!source)return null;
+  const reading={lessonId:lesson.id,fileId:link.id,epoch:event.epoch,binarySha256:hash,sourceSha256:source,x:event.x,frame:event.frame,generation:event.generation,width:event.width,height:event.height};
+  if(!validAtari2600Reading(reading))return null;
+  const edited=progress.edited,original=progress.original;
+  const isEdited=!!edited&&progress.currentEdited===true&&edited.binarySha256===hash&&edited.sourceSha256===source;
+  const isOriginal=!!original&&original.binarySha256===hash&&(typeof original.sourceSha256!=='string'||original.sourceSha256===source);
+  // Identical bytes in both roles would be ambiguous: record nothing.
+  const slot=isEdited&&!isOriginal?'edited':isOriginal&&!isEdited?'original':null;
+  if(!slot)return null;
+  const prior=held?.[slot];
+  if(prior&&(event.epoch<prior.epoch||(prior.epoch===event.epoch&&prior.binarySha256===hash)))return null;
+  return {slot,reading:Object.freeze(reading)};
+}
+// The run ended (stop, error, replacement, machine switch). Its changed-build reading goes; the original stays as an earlier reading.
+export function atari2600ReadingsEnded(readings,event){
+  const edited=readings?.edited;
+  if(!edited||event?.machineId!=='atari2600'||edited.lessonId!==event.lessonId||edited.fileId!==event.fileId||edited.epoch!==event.epoch)return readings;
+  return {...readings,edited:null};
+}
+
 /** Native lesson controls. Learners edit/build through the existing workbench.
  * Opening a lesson never switches machines, replaces source or calls a model.
  */
@@ -186,7 +259,10 @@ export function createLearningWorkbench({document:doc=document,getState,actions,
   let spectrumReadings={original:null,edited:null};
   const latestEpochs=new Map();
   let spectrumDisclosed={run:null,rebuild:null};
-  function clearPositions(){positions={original:null,edited:null};nesPositions={original:null,edited:null};nesDisclosed={run:null,rebuild:null};spectrumReadings={original:null,edited:null};spectrumDisclosed={run:null,rebuild:null};latestEpochs.clear();}
+  // Separate Atari 2600 painted-lantern readings. Never shared with other slots.
+  let atari2600Readings={original:null,edited:null};
+  let atari2600Disclosed={run:null,rebuild:null};
+  function clearPositions(){positions={original:null,edited:null};nesPositions={original:null,edited:null};nesDisclosed={run:null,rebuild:null};spectrumReadings={original:null,edited:null};spectrumDisclosed={run:null,rebuild:null};atari2600Readings={original:null,edited:null};atari2600Disclosed={run:null,rebuild:null};latestEpochs.clear();}
   // Lessons whose source the learner explicitly loaded into the build entry (More → Load
   // into build entry). Only that guarded legacy path lets a file-first lesson use the main file.
   const legacyLoaded=new Set();
@@ -613,17 +689,32 @@ export function createLearningWorkbench({document:doc=document,getState,actions,
     const spectrumEditedRan=spectrumLinked&&!!progress.edited&&progress.currentEdited===true&&progress.original?.binarySha256!==progress.edited.binarySha256;
     const spectrumRunText=spectrumLesson?spectrumAttributeText({original:spectrumSeen.original,originalRan:spectrumOriginalRan}):'';
     const spectrumRebuildText=spectrumLesson?spectrumAttributeText({...spectrumSeen,originalRan:spectrumOriginalRan,editedRan:spectrumEditedRan}):'';
+    // Measured Atari 2600 lantern column: the same two boxes. A completed run without a valid reading says so, never a guess,
+    // and a shift appears only when both runs were measured for the current builds.
+    const atariLesson=lesson.machineId==='atari2600'&&lesson.id===ATARI2600_POSITION_LESSON;
+    const atariSeen=atariLesson?visibleAtari2600Positions(state,progress,lesson):{original:null,edited:null};
+    const atariLinked=atariLesson&&!progress.wrongMachine&&!!linkOf(state)&&!isMissing(state);
+    const atariPanels=atariLesson?atari2600Panels({...atariSeen,originalRan:atariLinked&&!!progress.original,
+      editedRan:atariLinked&&!!progress.edited&&progress.currentEdited===true&&progress.original?.binarySha256!==progress.edited.binarySha256}):null;
     // Raw OAM numbers sit behind a disclosure; the plot carries the screen coordinates.
     // NES shows its own measured screen X/Y (no OAM offsets) in the same two boxes.
     const runOriginal=nesLesson?nesSeen.original:seen.original;
-    $('learningMeasuredRun').hidden=spectrumLesson?!spectrumRunText:!runOriginal;
-    text('learningMeasuredRunText',spectrumLesson?spectrumRunText:nesLesson?nesPositionText({original:nesSeen.original}):rawPositionText({original:seen.original}));
-    const rawLines=spectrumLesson?spectrumRebuildText:nesLesson?nesPositionText(nesSeen):rawPositionText(seen);
+    $('learningMeasuredRun').hidden=atariPanels?atariPanels.run.hidden:spectrumLesson?!spectrumRunText:!runOriginal;
+    text('learningMeasuredRunText',atariPanels?atariPanels.run.text:spectrumLesson?spectrumRunText:nesLesson?nesPositionText({original:nesSeen.original}):rawPositionText({original:seen.original}));
+    const rawLines=atariPanels?atariPanels.rebuild.text:spectrumLesson?spectrumRebuildText:nesLesson?nesPositionText(nesSeen):rawPositionText(seen);
     $('learningMeasuredRebuild').hidden=!rawLines;
     text('learningMeasuredRebuildText',rawLines);
     for(const id of ['learningMeasuredRun','learningMeasuredRebuild']){
-      const summary=$(id).querySelector?.('summary'),label=spectrumLesson?'Measured startup colour':nesLesson?'Measured startup position':'Raw OAM values';
+      const summary=$(id).querySelector?.('summary'),label=atariLesson?'Measured startup position':spectrumLesson?'Measured startup colour':nesLesson?'Measured startup position':'Raw OAM values';
       if(summary&&summary.textContent!==label)summary.textContent=label;
+    }
+    // Atari 2600 boxes open once per new reading (or per newly reported "not measured" run), then the learner decides.
+    if(atariLesson){
+      const tag=reading=>reading?`${reading.epoch}:${reading.binarySha256}`:'none';
+      for(const [box,slot,shown,key] of [['learningMeasuredRun','run',!atariPanels.run.hidden,`${tag(atariSeen.original)}:${progress.original?.binarySha256}`],['learningMeasuredRebuild','rebuild',!atariPanels.rebuild.hidden,`${tag(atariSeen.original)}:${tag(atariSeen.edited)}:${progress.edited?.binarySha256}`]]){
+        if(!shown)continue;
+        if(atari2600Disclosed[slot]!==key){atari2600Disclosed[slot]=key;$(box).open=true;}
+      }
     }
     // Spectrum boxes open once per new reading (or per newly reported "not measured" run), then the learner decides.
     if(spectrumLesson){
@@ -660,6 +751,9 @@ export function createLearningWorkbench({document:doc=document,getState,actions,
     $('learningStartup4').hidden=!positionLesson&&!((nesLesson||spectrumLesson)&&!!rawLines);
     if(nesLesson&&rawLines){text('learningStartup4Label','MEASURED STARTUP');$('learningStartup4').setAttribute('aria-label','Measured startup position');}
     if(spectrumLesson&&rawLines){text('learningStartup4Label','MEASURED STARTUP COLOUR');$('learningStartup4').setAttribute('aria-label','Measured startup colour');}
+    // The ancestor of the Rebuild result must be shown whenever that result has text, not only its details child.
+    if(atariLesson)$('learningStartup4').hidden=atariPanels.startup.hidden;
+    if(atariLesson&&rawLines){text('learningStartup4Label','MEASURED STARTUP POSITION');$('learningStartup4').setAttribute('aria-label','Measured startup position');}
     if(positionLesson){
       const plots=positionPlots(seen);drawPlot(1,plots.start);drawPlot(2,plots.run);drawPlot(4,plots.rebuild);
       // The Rebuild plot sits outside the Expected group: it is a reading only when one exists.
@@ -852,6 +946,30 @@ export function createLearningWorkbench({document:doc=document,getState,actions,
     return measuredSpectrumAttributes({lesson,fileId:link.id,wrongMachine:progress.wrongMachine,originalHash:progress.original?.binarySha256,editedHash:progress.edited?.binarySha256,
       originalSourceHash:progress.original?.sourceSha256,editedSourceHash:progress.edited?.sourceSha256,currentEdited:!!progress.edited&&progress.currentEdited===true,readings:spectrumReadings});
   }
+  // ---- Measured startup position (Atari 2600 atari2600-position lesson only) ----
+  // The host forwards one reading per armed request: the lantern's leftmost painted column from the first running frame the
+  // adapter painted after a fresh linked lesson start. It is kept only when the event owner equals the owner the host derived
+  // for this run, the build is the one already pinned for that epoch, and a newer run for this file has not been seen.
+  function atari2600PositionSample(event){
+    const {state,progress,link}=current(),lesson=progress.lesson;
+    const accepted=acceptAtari2600Sample({progress,link,missing:isMissing(state),event,
+      pinnedBuild:link?pinned.get(`${lesson.id}:${link.id}:${event?.epoch}`):undefined,
+      latestEpoch:link?latestEpochs.get(`${lesson.id}:${link.id}`):undefined,held:atari2600Readings});
+    if(!accepted)return;
+    atari2600Readings={...atari2600Readings,[accepted.slot]:accepted.reading};
+    render();
+  }
+  function atari2600PositionEnded(event){
+    const next=atari2600ReadingsEnded(atari2600Readings,event);
+    if(next===atari2600Readings)return;
+    atari2600Readings=next;render();
+  }
+  function visibleAtari2600Positions(state,progress,lesson){
+    const link=linkOf(state);
+    if(!link||isMissing(state))return {original:null,edited:null};
+    return measuredAtari2600Positions({lesson,fileId:link.id,wrongMachine:progress.wrongMachine,originalHash:progress.original?.binarySha256,editedHash:progress.edited?.binarySha256,
+      originalSourceHash:progress.original?.sourceSha256,editedSourceHash:progress.edited?.sourceSha256,currentEdited:!!progress.edited&&progress.currentEdited===true,readings:atari2600Readings});
+  }
   // SVG elements ignore the hidden property, so the attribute is set too.
   function showSvg(id,on){const element=$(id);element.hidden=!on;if(on)element.removeAttribute('hidden');else element.setAttribute('hidden','');}
   function drawPlot(n,{before,now,measured,caption}){
@@ -891,5 +1009,5 @@ export function createLearningWorkbench({document:doc=document,getState,actions,
     if(event.epoch>(latestEpochs.get(runKey)??-1)){latestEpochs.set(runKey,event.epoch);if(latestEpochs.size>12)latestEpochs.delete(latestEpochs.keys().next().value);}
     return true;
   }
-  render();return {setOpen,refresh:render,positionSample,positionEnded,nesPositionSample,nesPositionEnded,spectrumAttributeSample,spectrumAttributeEnded,refreshStorage(){if(opened&&!storageBusy)void readProgress();},observe(type,event){if(type==='sample'&&typeof event?.source==='string')lastSample={machineId:event.machineId,source:event.source};if(accepts(type,event))model.observe(type,event);transfer.observe(type,event);render();},snapshot:()=>current().progress};
+  render();return {setOpen,refresh:render,positionSample,positionEnded,nesPositionSample,nesPositionEnded,spectrumAttributeSample,spectrumAttributeEnded,refreshStorage(){if(opened&&!storageBusy)void readProgress();},observe(type,event){if(type==='sample'&&typeof event?.source==='string')lastSample={machineId:event.machineId,source:event.source};if(accepts(type,event))model.observe(type,event);transfer.observe(type,event);render();},snapshot:()=>current().progress,atari2600PositionSample,atari2600PositionEnded};
 }

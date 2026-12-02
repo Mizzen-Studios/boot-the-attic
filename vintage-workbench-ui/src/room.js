@@ -923,6 +923,12 @@ async function startSession(preferNative=false, bootFirmware=false, c64State=nul
       if(!sample||sample.owner!==nesIdentity.owner||sample.index!==0||sample.tile!==2||sample.coordinateSpace!=='screen')return;
       learningWorkbench?.nesPositionSample?.({machineId:'nes',lessonId:nesIdentity.lessonId,fileId:nesIdentity.fileId,epoch,build:learningTag,owner:sample.owner,index:sample.index,tile:sample.tile,x:sample.x,y:sample.y,frames:sample.frames});
     }}):null;
+    // Atari 2600 startup lantern witness: only the fresh linked atari2600-position lesson file run (a compiled lesson build,
+    // never a demo, imported cartridge or firmware boot). The adapter takes one request, armed once right after start.
+    // The owner binds the observation to this file and run.
+    const atari2600Owner=id==='atari2600'&&!autoDemo&&!bootFirmware&&!c64State&&learningTag&&learningTag.lessonId===ROOM_ATARI2600_POSITION_LESSON&&typeof learningTag.fileId==='string'&&learningTag.fileId
+      ?`learning:${learningTag.lessonId}:${learningTag.fileId}:${epoch}`:null;
+    const atari2600Identity=atari2600Owner&&atari2600Owner.length<=120?Object.freeze({machineId:'atari2600',lessonId:learningTag.lessonId,fileId:learningTag.fileId,epoch,owner:atari2600Owner}):null;
     const callbacks={
       onFrame(canvas){
         if(epoch!==runtimeEpoch || (launchPending&&!launchCurrent()))return;
@@ -948,6 +954,7 @@ async function startSession(preferNative=false, bootFirmware=false, c64State=nul
         if(positionIdentity&&['stopping','idle','error'].includes(status.state))learningWorkbench?.positionEnded?.(positionIdentity);
         if(nesIdentity&&['stopping','idle','error'].includes(status.state))learningWorkbench?.nesPositionEnded?.(nesIdentity);
         if(spectrumIdentity&&['stopping','idle','error'].includes(status.state))learningWorkbench?.spectrumAttributeEnded?.(spectrumIdentity);
+        if(atari2600Identity&&['stopping','idle','error'].includes(status.state))learningWorkbench?.atari2600PositionEnded?.(atari2600Identity);
         if(epoch!==runtimeEpoch || (launchPending&&!launchCurrent()))return;
         if(status.state!=='running')nativeTaps.cancelAll();
         if(['nes',...CAPABILITY_GATED_DEBUG].includes(id)&&['breakpoint','watchpoint','watch'].includes(status.debug?.reason)&&status.state==='paused'&&keyboard)releaseKeyboard();
@@ -989,6 +996,18 @@ async function startSession(preferNative=false, bootFirmware=false, c64State=nul
     if(id==='c64') { c64InputMode=current.status.inputMode || c64InputMode; c64JoystickPort=current.status.joystickPort || c64JoystickPort; }
     if(!autoDemo && !foundry && !bootFirmware && !c64State){firstCreationGuide?.observe('started',{machineId:id,build,epoch});learningWorkbench?.observe('started',{machineId:id,build,epoch});libraryRemixGuide?.observe('started',{machineId:id,build,epoch});}
     else if(foundry?.learningProjection)learningWorkbench?.observe('started',{machineId:id,build:foundry.learningProjection,epoch,lessonId:foundry.learningProjection.lessonId,fileId:foundry.learningProjection.fileId});
+    // Arm the one lantern observation now, before any frame is painted and while running. It waits for the next painted
+    // running frame without a timer, pause, debug sample or extra worker message, so ordinary play is unchanged. A
+    // rejection (not running, late, stale, unreadable or ambiguous frame) simply leaves the run unmeasured.
+    if(atari2600Identity&&current.status.state==='running'&&typeof current.observeLanternPosition==='function'){
+      const watched=current;
+      watched.observeLanternPosition().then(sample=>{
+        // The epoch, adapter and launch must still be the ones that started this run, and the sample must be a native 160 x 192 frame.
+        if(epoch!==runtimeEpoch||adapter!==watched||watched.status.state!=='running'||(launchPending&&!launchCurrent()))return;
+        if(!sample||sample.width!==160||sample.height!==192||!Number.isInteger(sample.x)||!Number.isInteger(sample.frame)||!Number.isInteger(sample.generation))return;
+        learningWorkbench?.atari2600PositionSample?.({machineId:'atari2600',lessonId:atari2600Identity.lessonId,fileId:atari2600Identity.fileId,epoch,build:learningTag,owner:atari2600Identity.owner,x:sample.x,frame:sample.frame,generation:sample.generation,width:sample.width,height:sample.height});
+      }).catch(()=>{});
+    }
     if(document.hidden || diskBusy || diskGuard){releaseKeyboard();current.pause(true);}
     launchPending=false;
     captureKeyboard(true);
@@ -1207,6 +1226,8 @@ const ROOM_NES_POSITION_LESSON='nes-position';
 // The one Spectrum lesson whose linked-file run may show the startup ULA attribute byte read from the Spectrum core
 // at the first square's attribute cell (Spectrum Lights starts its square at $598F).
 const ROOM_SPECTRUM_ATTRIBUTE_LESSON='spectrum-attributes',ROOM_SPECTRUM_ATTRIBUTE_ADDRESS=0x598f;
+// The one Atari 2600 lesson whose linked-file run may show the lantern's painted left edge, observed once from the adapter.
+const ROOM_ATARI2600_POSITION_LESSON='atari2600-position';
 let lessonFilePending=false;
 const lessonFileKey=lesson=>JSON.stringify([projectSlot(controller.project),controller.current,lesson.id]);
 const sampleBasename=value=>typeof value==='string'?value.split(/[\\/]/).pop().toLowerCase():'';
@@ -2407,6 +2428,8 @@ learningWorkbench=Object.freeze({
   nesPositionEnded:value=>lazyLearning.real?.nesPositionEnded(value),
   spectrumAttributeSample:value=>lazyLearning.real?.spectrumAttributeSample(value),
   spectrumAttributeEnded:value=>lazyLearning.real?.spectrumAttributeEnded(value),
+  atari2600PositionSample:value=>lazyLearning.real?.atari2600PositionSample(value),
+  atari2600PositionEnded:value=>lazyLearning.real?.atari2600PositionEnded(value),
   observe(type,event){
     if(lazyLearning.real){lazyLearning.real.observe(type,event);return;}
     learningBacklog.push([type,event]);
