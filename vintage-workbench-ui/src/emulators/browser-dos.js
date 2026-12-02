@@ -32,6 +32,24 @@ export function measureDosBanner(text){
  const banner=rows[0];
  return banner.length<=79&&/^[\x20-\x7e]*[\x21-\x7e][\x20-\x7e]*$/.test(banner)?banner:null;
 }
+// Opt-in startup position measurement (start option onPosition) for the bundled dos-move sample. Same source as the banner: only the
+// guest VGA text screen the production v86 Worker publishes through onText. Program bytes, source, file names and the batch file are
+// never read. The complete screen must be exactly the rows below, so the report cannot come from a partial print, a shell prompt,
+// a typed key or another program. Row r is text.split('\n')[r]; rows are trimmed on the right and the screen end is trimmed.
+//   rows 0-9, 12, 13  blank            row 10  spaces then one @ (its column is the measurement)
+//   row 11            20 spaces then ^  rows 14-15  the two caption rows, printed last
+// Only the @ column is read from the screen. The marker and caption cells are checked, not measured.
+export const DOS_POSITION_ROW_COUNT=16,DOS_POSITION_SPRITE_ROW=10,DOS_POSITION_MARKER_ROW=11,DOS_POSITION_MARKER_COLUMN=20,DOS_POSITION_MAX_FRAMES=120;
+const DOS_POSITION_CAPTION=Object.freeze(['Compare the yellow @ with the ^ marker.','Edit START_X and rebuild to move the @.']);
+export function measureDosPosition(text){
+ if(typeof text!=='string'||text.length>4096)return null;
+ const rows=text.split('\n');
+ if(rows.length!==DOS_POSITION_ROW_COUNT)return null;
+ for(let r=0;r<DOS_POSITION_ROW_COUNT;r++)if(![DOS_POSITION_SPRITE_ROW,DOS_POSITION_MARKER_ROW,14,15].includes(r)&&rows[r]!=='')return null;
+ if(rows[DOS_POSITION_MARKER_ROW]!==' '.repeat(DOS_POSITION_MARKER_COLUMN)+'^'||rows[14]!==DOS_POSITION_CAPTION[0]||rows[15]!==DOS_POSITION_CAPTION[1])return null;
+ const sprite=/^( {0,79})@$/.exec(rows[DOS_POSITION_SPRITE_ROW]);
+ return sprite?Object.freeze({column:sprite[1].length,row:DOS_POSITION_SPRITE_ROW,markerColumn:DOS_POSITION_MARKER_COLUMN,markerRow:DOS_POSITION_MARKER_ROW}):null;
+}
 const textFile=(name,text)=>({name,contents:new TextEncoder().encode(text)});
 function scancodes(code,down){if(code===0x245)return down?[0xE1,0x1D,0x45,0xE1,0x9D,0xC5]:[];if(code===0x137)return down?[0xE0,0x2A,0xE0,0x37]:[0xE0,0xB7,0xE0,0xAA];const byte=(code&255)|(down?0:128);return code&256?[0xE0,byte]:[byte];}
 const debugWord=value=>Number.isInteger(value)&&value>=0&&value<=0xffff;
@@ -122,6 +140,8 @@ export function createBrowserDosAdapter({onFrame=()=>{},onStatus=()=>{},onOutput
  let debugSupported=false,debugBusy=false,debugSample=null,debugRefused='',pendingAdvanced=null,speakerVolume=1;
  // Armed only by an eligible start({onBanner}): {g,report,pending}. Cleared on report, pause, reset, frame bound and terminate.
  let bannerWatch=null;
+ // Same shape for onPosition, armed only by an eligible start({onPosition}). Independent of bannerWatch.
+ let positionWatch=null;
  // Watch config: confirmed addresses, one in-flight install, and whether the Worker reported support (null until the first stop).
  let debugWatches=[],pendingWatches=null,watchSupport=null,advancedSupport=null;
  // Validates a Worker stop against the current/in-flight watch list; adopts the in-flight list when the Worker reports it.
@@ -161,9 +181,9 @@ export function createBrowserDosAdapter({onFrame=()=>{},onStatus=()=>{},onOutput
  function drawFrame(frame){
   validFrame(frame);const {width:w,height:h,rgba}=frame;
   if(!canvas){canvas=createCanvas();context=canvas.getContext('2d',{alpha:false});}if(!context)throw Error('A 2D canvas is required for the DOS framebuffer.');
-  if(w!==width||h!==height||!image){width=w;height=h;canvas.width=w;canvas.height=h;image=context.createImageData(w,h);}image.data.set(rgba);context.putImageData(image,0,0);frames++;if(bannerWatch&&frames>DOS_BANNER_MAX_FRAMES)bannerWatch=null;notify(onFrame,canvas);if(frames===1)notify(onStatus,status());
+  if(w!==width||h!==height||!image){width=w;height=h;canvas.width=w;canvas.height=h;image=context.createImageData(w,h);}image.data.set(rgba);context.putImageData(image,0,0);frames++;if(bannerWatch&&frames>DOS_BANNER_MAX_FRAMES)bannerWatch=null;if(positionWatch&&frames>DOS_POSITION_MAX_FRAMES)positionWatch=null;notify(onFrame,canvas);if(frames===1)notify(onStatus,status());
  }
- function terminate(){bannerWatch=null;cancelCandidate();slot=null;playOp=null;holdFrames=null;debugOrigin=null;debugPoints=[];debugSupported=false;debugBusy=false;debugSample=null;debugRefused='';pendingAdvanced=null;debugWatches=[];pendingWatches=null;watchSupport=null;advancedSupport=null;clearTimeout(timer);timer=null;session?.terminate();session=null;held.clear();mouseButtons=0;speaker.reset();speaker.pause(false);}
+ function terminate(){bannerWatch=null;positionWatch=null;cancelCandidate();slot=null;playOp=null;holdFrames=null;debugOrigin=null;debugPoints=[];debugSupported=false;debugBusy=false;debugSample=null;debugRefused='';pendingAdvanced=null;debugWatches=[];pendingWatches=null;watchSupport=null;advancedSupport=null;clearTimeout(timer);timer=null;session?.terminate();session=null;held.clear();mouseButtons=0;speaker.reset();speaker.pause(false);}
  function fail(e,g){if(g!==run||disposed)return;run++;const reject=rejectStart;rejectStart=null;terminate();reject?.(e);setState('error',e.message||String(e));}
  function sendBanner(watch,banner,screen){
   bannerWatch=null;
@@ -184,14 +204,34 @@ export function createBrowserDosAdapter({onFrame=()=>{},onStatus=()=>{},onOutput
   const {pending}=watch;watch.pending=null;
   if(pending)sendBanner(watch,pending.banner,pending.screen);
  }
- async function start({program,filename='PROGRAM.COM',files,entry=null,diskImage,diskImageB,hardDiskImage,isoImage,geometryBytes=DOS_DISK_BYTES,shell=false,snapshot,debug=false,onBanner}={}){
+ function sendPosition(watch,position,screen){
+  positionWatch=null;
+  notify(watch.report,Object.freeze({column:position.column,row:position.row,markerColumn:position.markerColumn,markerRow:position.markerRow,screen,frames,origin:'v86-vga-text'}));
+ }
+ // Same holding rule as the banner: while loading only the latest screen is remembered (a changed screen drops it), so an abort or
+ // startup timeout reports nothing. start() flushes it once DOS is running. One report per start.
+ function observePosition(text,g){
+  const watch=positionWatch;
+  if(!watch||watch.g!==g||g!==run||disposed||!session)return;
+  const position=measureDosPosition(text);
+  if(state==='loading')watch.pending=position===null?null:{position,screen:text};
+  else if(state==='running'&&position!==null)sendPosition(watch,position,text);
+ }
+ function flushPosition(g){
+  const watch=positionWatch;
+  if(!watch||watch.g!==g||g!==run||disposed||state!=='running')return;
+  const {pending}=watch;watch.pending=null;
+  if(pending)sendPosition(watch,pending.position,pending.screen);
+ }
+ async function start({program,filename='PROGRAM.COM',files,entry=null,diskImage,diskImageB,hardDiskImage,isoImage,geometryBytes=DOS_DISK_BYTES,shell=false,snapshot,debug=false,onBanner,onPosition}={}){
   if(disposed)throw Error('DOS adapter has been disposed.');if(['loading','running','paused','stopping'].includes(state))throw Error('Stop the current DOS session before starting another.');
   if(debug&&(snapshot!==undefined||shell||files!==undefined||
     [diskImage,diskImageB,hardDiskImage,isoImage].some(value=>value!==undefined)||!filename.toUpperCase().endsWith('.COM')))
     throw Error('DOS debugging requires a source-built COM without mounted media.');
-  // Banner measurement applies only to a fresh single non-debug .COM launch with no media, shell or snapshot. Otherwise onBanner is ignored.
-  const watchBanner=typeof onBanner==='function'&&!debug&&!shell&&snapshot===undefined&&files===undefined&&program instanceof Uint8Array&&
+  // Banner and position measurement apply only to a fresh single non-debug .COM launch with no media, shell or snapshot. Otherwise the callback is ignored.
+  const freshComLaunch=!debug&&!shell&&snapshot===undefined&&files===undefined&&program instanceof Uint8Array&&
    [diskImage,diskImageB,hardDiskImage,isoImage].every(value=>value===undefined)&&typeof filename==='string'&&filename.toUpperCase().endsWith('.COM');
+  const watchBanner=typeof onBanner==='function'&&freshComLaunch,watchPosition=typeof onPosition==='function'&&freshComLaunch;
   const intent=++preparation;let media=[],launch=null,disk=null,diskB=null,hardDisk=null,iso=null,machineState=null;
   dosGeometry(geometryBytes);if(diskImageB!==undefined)diskB=copyDosDisk(diskImageB);if(hardDiskImage!==undefined)hardDisk=copyDosHardDisk(hardDiskImage);if(isoImage!==undefined)iso=copyDosIso(isoImage);
   if(snapshot!==undefined){if(program!==undefined||files!==undefined||diskImage!==undefined||diskImageB!==undefined||hardDiskImage!==undefined||isoImage!==undefined||shell)throw Error('Choose a saved machine state or boot media, not both.');const decoding=decodeDosSnapshot(snapshot);snapshot=null;machineState=await decoding;if(intent!==preparation||disposed)throw abortError();if(['loading','running','paused','stopping'].includes(state))throw Error('Stop the current DOS session before restoring another.');disk=machineState.disk;diskB=machineState.diskB||null;hardDisk=machineState.hardDisk||null;iso=machineState.iso||null;}
@@ -199,7 +239,7 @@ export function createBrowserDosAdapter({onFrame=()=>{},onStatus=()=>{},onOutput
   else if(files!==undefined){if(program!==undefined)throw Error('Choose one program or a file set, not both.');({files:media,entry:launch}=prepareDosFiles(files,entry,geometryBytes,{cdrom:!!iso}));}
   else if(shell){if(program!==undefined)throw Error('Choose a program or an empty shell.');}
   else{if(!(program instanceof Uint8Array)||program.length<1||(filename.toUpperCase().endsWith('.COM')&&program.length>65280))throw Error('A DOS .COM program must contain 1–65,280 bytes.');launch=validateDosExecutable(program,filename);media=[{name:launch,contents:program.slice()}];}
-  const restoring=!!machineState,batch=createDosConfig(launch,{cdrom:!!iso}),g=++run;bannerWatch=watchBanner?{g,report:onBanner,pending:null}:null;frames=width=height=0;image=null;debugOrigin=debug?program.slice():null;debugPoints=[];debugSupported=debug;debugBusy=debug;debugSample=null;debugRefused='';pendingAdvanced=null;speaker.pause(!!machineState);setState('loading');if(g!==run||disposed)throw abortError();
+  const restoring=!!machineState,batch=createDosConfig(launch,{cdrom:!!iso}),g=++run;bannerWatch=watchBanner?{g,report:onBanner,pending:null}:null;positionWatch=watchPosition?{g,report:onPosition,pending:null}:null;frames=width=height=0;image=null;debugOrigin=debug?program.slice():null;debugPoints=[];debugSupported=debug;debugBusy=debug;debugSample=null;debugRefused='';pendingAdvanced=null;speaker.pause(!!machineState);setState('loading');if(g!==run||disposed)throw abortError();
   const aborted=new Promise((_,reject)=>{rejectStart=reject;});
   let acceptEntry;
   const entryReady=debug?new Promise(resolve=>{acceptEntry=resolve;}):null;
@@ -209,7 +249,7 @@ export function createBrowserDosAdapter({onFrame=()=>{},onStatus=()=>{},onOutput
     debugSample=acceptDebugSample(sample);debugBusy=false;releaseKeys();speaker.pause(true);
     acceptEntry?.();acceptEntry=null;setState('paused');
    }catch(e){fail(e,g);}
-  },onError:e=>fail(e,g),onSpeaker:value=>{if(g===run)speaker.signal(value);},onText:text=>{if(g!==run)return;notify(onOutput,'[VGA text screen]\n'+text+'\n');observeBanner(text,g);},onFrame:frame=>{
+  },onError:e=>fail(e,g),onSpeaker:value=>{if(g===run)speaker.signal(value);},onText:text=>{if(g!==run)return;notify(onOutput,'[VGA text screen]\n'+text+'\n');observeBanner(text,g);observePosition(text,g);},onFrame:frame=>{
    if(g!==run||!['running','paused'].includes(state))return;
    try{drawFrame(frame);}catch(e){fail(e,g);}
   }});session=own;
@@ -221,7 +261,7 @@ export function createBrowserDosAdapter({onFrame=()=>{},onStatus=()=>{},onOutput
    await Promise.race([booting,aborted]);
    if(entryReady)await Promise.race([entryReady,aborted]);
    if(g!==run)throw abortError();
-   if(!debug){speaker.pause(restoring);setState(restoring?'paused':'running');flushBanner(g);}}
+   if(!debug){speaker.pause(restoring);setState(restoring?'paused':'running');flushBanner(g);flushPosition(g);}}
   catch(e){if(g===run)fail(e,g);throw e;}finally{if(g===run){clearTimeout(timer);timer=null;rejectStart=null;}}
  }
  function mouse(dx=0,dy=0,buttons=0){if(state!=='running'||!session)return false;if(!Number.isFinite(dx)||!Number.isFinite(dy)||Math.abs(dx)>32767||Math.abs(dy)>32767||!Number.isInteger(buttons)||buttons<0||buttons>7)return false;mouseButtons=buttons;session.mouse({dx,dy,buttons});return true;}
@@ -231,7 +271,7 @@ export function createBrowserDosAdapter({onFrame=()=>{},onStatus=()=>{},onOutput
   if(playOp)return;
   if(!session||!['running','paused'].includes(state))return;
   if(debugSupported){debugCommand(paused?'pause':'resume');return;}
-  if(paused)bannerWatch=null;
+  if(paused){bannerWatch=null;positionWatch=null;}
   if(!paused)holdFrames=null;
   releaseKeys();session.pause(!!paused);speaker.pause(paused);setState(paused?'paused':'running');}
  function setRefused(message){debugRefused=message;notify(onStatus,status());}
@@ -419,7 +459,7 @@ export function createBrowserDosAdapter({onFrame=()=>{},onStatus=()=>{},onOutput
    throw e;
   }finally{if(playOp===op)playOp=null;}
  }
- async function reset(){if(playOp)throw Error('Wait for the DOS play-state operation to finish.');if(!session||!['running','paused'].includes(state))throw Error('Start DOS before resetting it.');const own=session,g=run;releaseKeys();bannerWatch=null;slot=null;holdFrames=null;speaker.reset();await own.reset();if(g!==run||session!==own)throw abortError();}
+ async function reset(){if(playOp)throw Error('Wait for the DOS play-state operation to finish.');if(!session||!['running','paused'].includes(state))throw Error('Start DOS before resetting it.');const own=session,g=run;releaseKeys();bannerWatch=null;positionWatch=null;slot=null;holdFrames=null;speaker.reset();await own.reset();if(g!==run||session!==own)throw abortError();}
  async function enableSpeaker(value){const enabled=await speaker.enable(!!value);notify(onStatus,status());return enabled;}
  function setSpeakerVolume(value){speaker.setVolume(value);speakerVolume=value;notify(onStatus,status());return true;}
  return{start,key,mouse,debugCommand,setDebugBreakpoints,setDebugWatches,pause,releaseKeys,stop,dispose,exportDisk,saveState,capturePlayState,restorePlayState,reset,enableSpeaker,setVolume:setSpeakerVolume,get status(){return status();}};

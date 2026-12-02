@@ -257,6 +257,123 @@ export function spectrumCellReadingsEnded(readings,event){
   return {...readings,edited:null};
 }
 
+// ---- Guided DOS startup position (pure helpers, exported for tests) ----
+// The native DOS adapter reports, once per armed start of the dos-position lesson file, the column of the @ character on the
+// guest VGA text screen (origin 'v86-vga-text'), together with the complete screen text it was read from. The screen must be
+// exactly the bundled sample's rows: blank rows, one row of spaces then @ (row 10), one row of 20 spaces then ^ (row 11), two blank
+// rows and the two caption rows (rows 14 and 15, printed last). Rows count from 0 at the top, columns from 0 at the left, as in
+// BIOS text mode 3 (80 x 25). Only the @ column is measured. It is never taken from the lesson, the source or a constant here.
+// This layout is deliberately a second copy of the adapter's (src/emulators/browser-dos.js), so the panel re-checks the screen itself
+// and does not import the emulator; a test keeps the two copies in agreement. A reading is shown only when it is internally
+// consistent and matches the exact lesson, file, source digest, build and run epoch. A report may arrive before the model has
+// recorded the run's builds, so one bounded report is held and classified later, never guessed (same rule as the banner).
+export const DOS_POSITION_LESSON='dos-position';
+export const DOS_POSITION_ORIGIN='v86-vga-text';
+// Same bound as the adapter's report window (DOS_POSITION_MAX_FRAMES in emulators/browser-dos.js; a test keeps them equal).
+export const DOS_POSITION_MAX_FRAMES=120;
+export const DOS_POSITION_SPRITE_ROW=10,DOS_POSITION_MARKER_ROW=11,DOS_POSITION_MARKER_COLUMN=20;
+const DOS_POSITION_ROW_COUNT=16,DOS_POSITION_MAX_SCREEN=4096;
+const DOS_POSITION_CAPTION=Object.freeze(['Compare the yellow @ with the ^ marker.','Edit START_X and rebuild to move the @.']);
+const DOS_POSITION_UNMEASURED='@ not measured. No valid VGA text reading arrived for this exact build.';
+export const dosPositionStartupOwner=(lessonId,fileId,epoch)=>`learning:${lessonId}:${fileId}:${epoch}`;
+// The @ position of one complete screen, or null unless every row matches. Returns a frozen {column,row,markerColumn,markerRow}.
+export function dosPositionFromScreen(screen){
+  if(typeof screen!=='string'||screen.length>DOS_POSITION_MAX_SCREEN)return null;
+  const rows=screen.split('\n');
+  if(rows.length!==DOS_POSITION_ROW_COUNT)return null;
+  const fixed=[DOS_POSITION_SPRITE_ROW,DOS_POSITION_MARKER_ROW,14,15];
+  if(rows.some((row,index)=>!fixed.includes(index)&&row!==''))return null;
+  if(rows[DOS_POSITION_MARKER_ROW]!==' '.repeat(DOS_POSITION_MARKER_COLUMN)+'^'||rows[14]!==DOS_POSITION_CAPTION[0]||rows[15]!==DOS_POSITION_CAPTION[1])return null;
+  const sprite=/^( {0,79})@$/.exec(rows[DOS_POSITION_SPRITE_ROW]);
+  return sprite?Object.freeze({column:sprite[1].length,row:DOS_POSITION_SPRITE_ROW,markerColumn:DOS_POSITION_MARKER_COLUMN,markerRow:DOS_POSITION_MARKER_ROW}):null;
+}
+export const validDosPositionReading=held=>!!held&&within(held.column,0,79)&&held.row===DOS_POSITION_SPRITE_ROW&&held.markerRow===DOS_POSITION_MARKER_ROW
+  &&held.markerColumn===DOS_POSITION_MARKER_COLUMN&&held.origin===DOS_POSITION_ORIGIN&&within(held.frames,0,DOS_POSITION_MAX_FRAMES)&&within(held.epoch,0,Number.MAX_SAFE_INTEGER);
+const dosPositionColumns=count=>`${count} column${count===1?'':'s'}`;
+const dosPositionRelation=column=>column===DOS_POSITION_MARKER_COLUMN?'same column as the ^ marker':`${dosPositionColumns(Math.abs(column-DOS_POSITION_MARKER_COLUMN))} ${column>DOS_POSITION_MARKER_COLUMN?'right':'left'} of the ^ marker`;
+const dosPositionDescribe=held=>`@ at column ${held.column}, row ${held.row} · ${dosPositionRelation(held.column)} (column ${held.markerColumn}, row ${held.markerRow})`;
+export function dosPositionShiftText(original,edited){
+  const dx=edited.column-original.column;
+  return dx?`Column shift: ${dx>0?'right':'left'} ${dosPositionColumns(Math.abs(dx))} (Δcolumn ${signed(dx)})`:'Column shift: none (Δcolumn 0)';
+}
+// `originalRan` / `editedRan` say a run of that build completed. Without a valid reading that run is shown as not measured.
+export function dosPositionText({original=null,edited=null,originalRan=false,editedRan=false}={}){
+  const o=validDosPositionReading(original)?original:null,e=validDosPositionReading(edited)?edited:null;
+  const lines=[];
+  if(o)lines.push(`Original run: ${dosPositionDescribe(o)}`);else if(originalRan)lines.push(`Original run: ${DOS_POSITION_UNMEASURED}`);
+  if(e)lines.push(`Changed run: ${dosPositionDescribe(e)}`);else if(editedRan)lines.push(`Changed run: ${DOS_POSITION_UNMEASURED}`);
+  // A shift is stated only when both runs were measured. A missing or stale reading never gets a comparison.
+  if(o&&e)lines.push(dosPositionShiftText(o,e));
+  if(o||e)lines.push('Read from the guest VGA text screen of the running DOS PC (80 columns by 25 rows, counted from 0 at the top left), not from the source text.');
+  return lines.join('\n');
+}
+// What the Run box, the Rebuild box and the Rebuild box's ancestor (#learningStartup4) show. The ancestor is visible exactly
+// when the Rebuild box has text.
+export function dosPositionPanels({original=null,edited=null,originalRan=false,editedRan=false}={}){
+  const run=dosPositionText({original,originalRan}),rebuild=dosPositionText({original,edited,originalRan,editedRan});
+  return {run:{hidden:!run,text:run},rebuild:{hidden:!rebuild,text:rebuild},startup:{hidden:!rebuild}};
+}
+export function measuredDosPositions({lesson,fileId,wrongMachine=false,originalHash,editedHash,originalSourceHash,editedSourceHash,currentEdited=false,readings}){
+  const none={original:null,edited:null};
+  if(!lesson||lesson.id!==DOS_POSITION_LESSON||lesson.machineId!=='dos'||wrongMachine||typeof fileId!=='string'||!fileId||!readings)return none;
+  const ok=(held,hash)=>validDosPositionReading(held)&&typeof hash==='string'&&!!hash&&held.lessonId===lesson.id&&held.fileId===fileId&&held.binarySha256===hash&&typeof held.sourceSha256==='string'&&!!held.sourceSha256;
+  // The original's source digest is checked when the model recorded one. The changed run must always match its own digest.
+  const original=ok(readings.original,originalHash)&&(typeof originalSourceHash!=='string'||readings.original.sourceSha256===originalSourceHash)?readings.original:null;
+  // Identical bytes mean the edit changed nothing in the program: there is no changed run to compare.
+  const edited=currentEdited&&originalHash!==editedHash&&ok(readings.edited,editedHash)&&typeof editedSourceHash==='string'&&readings.edited.sourceSha256===editedSourceHash?readings.edited:null;
+  return {original,edited};
+}
+// Identity and shape of one report, without the model's original/changed classification. Returns a frozen reading or null.
+// The reported cells must equal what this module reads from the reported screen itself.
+// `pinnedBuild` is the build this panel already pinned for the event's run; `latestEpoch` the newest run it has seen for this file.
+export function dosPositionReadingFrom({progress,link=null,missing=false,event,pinnedBuild,latestEpoch}){
+  const lesson=progress?.lesson;
+  if(!lesson||lesson.id!==DOS_POSITION_LESSON||lesson.machineId!=='dos'||progress.wrongMachine||!link||typeof link.id!=='string'||!link.id||missing)return null;
+  if(!event||event.machineId!=='dos'||event.lessonId!==lesson.id||event.fileId!==link.id||!within(event.epoch,0,Number.MAX_SAFE_INTEGER))return null;
+  if(event.owner!==dosPositionStartupOwner(lesson.id,link.id,event.epoch))return null;
+  const build=event.build;
+  if(!build||build.kind!=='compiled'||build.lessonId!==lesson.id||build.fileId!==link.id||pinnedBuild!==build)return null;
+  // A run that was superseded by a newer one for this file never contributes.
+  if(Number.isInteger(latestEpoch)&&event.epoch<latestEpoch)return null;
+  const hash=build.binarySha256,source=build.sourceSha256;
+  if(typeof hash!=='string'||!hash||typeof source!=='string'||!source)return null;
+  const seen=dosPositionFromScreen(event.screen);
+  if(!seen||seen.column!==event.column||seen.row!==event.row||seen.markerColumn!==event.markerColumn||seen.markerRow!==event.markerRow)return null;
+  const reading={lessonId:lesson.id,fileId:link.id,epoch:event.epoch,binarySha256:hash,sourceSha256:source,column:seen.column,row:seen.row,markerColumn:seen.markerColumn,markerRow:seen.markerRow,frames:event.frames,origin:event.origin};
+  return validDosPositionReading(reading)?Object.freeze(reading):null;
+}
+// Decide whether one report may become a reading now. Returns {slot,reading} or null (fail closed).
+// The slot rules are the banner's (dosBannerSlot): they depend only on the reading's hashes and epoch.
+export function acceptDosPositionSample({progress,link=null,missing=false,event,pinnedBuild,latestEpoch,held={}}){
+  const reading=dosPositionReadingFrom({progress,link,missing,event,pinnedBuild,latestEpoch});
+  const slot=reading?dosBannerSlot({progress,reading,held}):null;
+  return slot?{slot,reading}:null;
+}
+// Keep at most one pending report for a later classification. Only a report that already passes every identity and screen check is
+// held; a newer run replaces an older one and an older run never replaces a newer one.
+export function holdDosPositionSample({pending=null,event,...scope}){
+  if(!dosPositionReadingFrom({...scope,event}))return pending;
+  if(pending&&event.epoch<pending.epoch)return pending;
+  const {machineId,lessonId,fileId,epoch,build,owner,column,row,markerColumn,markerRow,screen,frames,origin}=event;
+  return Object.freeze({machineId,lessonId,fileId,epoch,build,owner,column,row,markerColumn,markerRow,screen,frames,origin});
+}
+// Retry the pending report against the model's current evidence. Returns {pending,accepted}: accepted when it became a
+// reading, pending unchanged while the model has not recorded the build yet, and null once a newer run superseded it.
+export function settleDosPositionSample({pending=null,progress,link=null,missing=false,pinnedBuild,latestEpoch,held={}}){
+  if(!pending)return {pending:null,accepted:null};
+  if(Number.isInteger(latestEpoch)&&pending.epoch<latestEpoch)return {pending:null,accepted:null};
+  const accepted=acceptDosPositionSample({progress,link,missing,event:pending,pinnedBuild,latestEpoch,held});
+  return accepted?{pending:null,accepted}:{pending,accepted:null};
+}
+// The run ended (stop, error, replacement, machine switch). Its changed-build reading goes; the original stays as an earlier reading.
+export function dosPositionReadingsEnded(readings,event){
+  const edited=readings?.edited;
+  if(!edited||event?.machineId!=='dos'||edited.lessonId!==event.lessonId||edited.fileId!==event.fileId||edited.epoch!==event.epoch)return readings;
+  return {...readings,edited:null};
+}
+// A run that ended also drops its own pending report (the banner's rule, which only compares machine, lesson, file and epoch).
+export const dosPositionPendingEnded=(pending,event)=>dosBannerPendingEnded(pending,event);
+
 // ---- Guided Atari 2600 startup lantern position (pure helpers, exported for tests) ----
 // The Atari 2600 adapter reports the leftmost painted column of the lantern in the first running frame it paints for one
 // armed request (native 160 x 192 pixels, frame counter 1-300). START_X is only an input to the timed positioning routine,
@@ -693,7 +810,10 @@ export function createLearningWorkbench({document:doc=document,getState,actions,
   // Separate DOS VGA-text banner readings, plus at most one report held until the model records its build. Never shared with other slots.
   let dosReadings={original:null,edited:null},dosDisclosed={run:null,rebuild:null},dosPending=null;
   function clearDosBanner(){dosReadings={original:null,edited:null};dosDisclosed={run:null,rebuild:null};dosPending=null;}
-  function clearPositions(){positions={original:null,edited:null};nesPositions={original:null,edited:null};clearDosBanner();nesDisclosed={run:null,rebuild:null};spectrumReadings={original:null,edited:null};spectrumDisclosed={run:null,rebuild:null};c64Readings={original:null,edited:null};c64Disclosed={run:null,rebuild:null};atari800Readings={original:null,edited:null};atari800Disclosed={run:null,rebuild:null};spectrumCellReadings={original:null,edited:null};spectrumCellDisclosed={run:null,rebuild:null};atari2600Readings={original:null,edited:null};atari2600Disclosed={run:null,rebuild:null};latestEpochs.clear();}
+  // Separate DOS @ position readings and their one held report. Never shared with the banner slots.
+  let dosPositionReadings={original:null,edited:null},dosPositionDisclosed={run:null,rebuild:null},dosPositionPending=null;
+  function clearDosPosition(){dosPositionReadings={original:null,edited:null};dosPositionDisclosed={run:null,rebuild:null};dosPositionPending=null;}
+  function clearPositions(){positions={original:null,edited:null};nesPositions={original:null,edited:null};clearDosBanner();clearDosPosition();nesDisclosed={run:null,rebuild:null};spectrumReadings={original:null,edited:null};spectrumDisclosed={run:null,rebuild:null};c64Readings={original:null,edited:null};c64Disclosed={run:null,rebuild:null};atari800Readings={original:null,edited:null};atari800Disclosed={run:null,rebuild:null};spectrumCellReadings={original:null,edited:null};spectrumCellDisclosed={run:null,rebuild:null};atari2600Readings={original:null,edited:null};atari2600Disclosed={run:null,rebuild:null};latestEpochs.clear();}
   // Lessons whose source the learner explicitly loaded into the build entry (Reset drawer → Load into build entry). Only that guarded legacy path lets a file-first lesson use the main file.
   const legacyLoaded=new Set();
   const linkOf=state=>state?.lessonFileSupported===true&&state.lessonFile&&typeof state.lessonFile.id==='string'?state.lessonFile:null;
@@ -839,6 +959,7 @@ export function createLearningWorkbench({document:doc=document,getState,actions,
     $('workbenchScreen').classList[opened?'add':'remove']('learning-open');
     syncProject();
     settleDosBanner({state,progress,link});
+    settleDosPosition({state,progress,link});
     syncViewed(lesson,step);transfer.refresh({visible:opened&&lesson.machineId==='gameboy'});
     if(!opened)return;
     // A prediction acknowledgement belongs only to the original-run step.
@@ -1419,6 +1540,30 @@ export function createLearningWorkbench({document:doc=document,getState,actions,
         if(dosDisclosed[slot]!==key){dosDisclosed[slot]=key;$(box).open=true;}
       }
     }
+    // Measured DOS @ position: the same two boxes and the same ancestor rule, for its own lesson only. A completed run without a valid
+    // reading says so, never a guess, and a shift appears only when both runs were measured for the current builds.
+    const dosPositionLesson=lesson.machineId==='dos'&&lesson.id===DOS_POSITION_LESSON;
+    if(dosPositionLesson){
+      const placed=visibleDosPositions(state,progress,lesson);
+      const placedLinked=!progress.wrongMachine&&!!linkOf(state)&&!isMissing(state);
+      const placedPanels=dosPositionPanels({...placed,originalRan:placedLinked&&!!progress.original,
+        editedRan:placedLinked&&!!progress.edited&&progress.currentEdited===true&&progress.original?.binarySha256!==progress.edited.binarySha256});
+      $('learningMeasuredRun').hidden=placedPanels.run.hidden;text('learningMeasuredRunText',placedPanels.run.text);
+      $('learningMeasuredRebuild').hidden=placedPanels.rebuild.hidden;text('learningMeasuredRebuildText',placedPanels.rebuild.text);
+      for(const id of ['learningMeasuredRun','learningMeasuredRebuild']){
+        const summary=$(id).querySelector?.('summary');
+        if(summary&&summary.textContent!=='Measured startup position')summary.textContent='Measured startup position';
+      }
+      // The ancestor of the Rebuild result is shown exactly when that result has text.
+      $('learningStartup4').hidden=placedPanels.startup.hidden;
+      if(!placedPanels.rebuild.hidden){text('learningStartup4Label','MEASURED STARTUP POSITION');$('learningStartup4').setAttribute('aria-label','Measured startup position');}
+      // Boxes open once per new reading (or per newly reported "not measured" run), then the learner decides.
+      const tag=reading=>reading?`${reading.epoch}:${reading.binarySha256}`:'none';
+      for(const [box,slot,shown,key] of [['learningMeasuredRun','run',!placedPanels.run.hidden,`${tag(placed.original)}:${progress.original?.binarySha256}`],['learningMeasuredRebuild','rebuild',!placedPanels.rebuild.hidden,`${tag(placed.original)}:${tag(placed.edited)}:${progress.edited?.binarySha256}`]]){
+        if(!shown)continue;
+        if(dosPositionDisclosed[slot]!==key){dosPositionDisclosed[slot]=key;$(box).open=true;}
+      }
+    }
     if(positionLesson){
       const plots=positionPlots(seen);drawPlot(1,plots.start);drawPlot(2,plots.run);drawPlot(4,plots.rebuild);
       // The Rebuild plot sits outside the Expected group: it is a reading only when one exists.
@@ -1744,6 +1889,35 @@ export function createLearningWorkbench({document:doc=document,getState,actions,
     return measuredDosBanners({lesson,fileId:link.id,wrongMachine:progress.wrongMachine,originalHash:progress.original?.binarySha256,editedHash:progress.edited?.binarySha256,
       originalSourceHash:progress.original?.sourceSha256,editedSourceHash:progress.edited?.sourceSha256,currentEdited:!!progress.edited&&progress.currentEdited===true,readings:dosReadings});
   }
+  // ---- Measured startup position (DOS dos-position lesson only) ----
+  // The host forwards one report per armed start: the @ column read from the complete guest VGA text screen. Like the banner it may
+  // arrive before the model has recorded the run's build, so one bounded report is held and retried on every render until it can be
+  // classified, replaced by a newer run, or dropped when its run ends. It is kept only when the event owner equals the owner the
+  // host derived for this run, the build is the one already pinned for that epoch, the screen re-checks here, and a newer run for
+  // this file has not been seen.
+  function settleDosPosition({state,progress,link}){
+    if(!dosPositionPending)return;
+    const settled=settleDosPositionSample({...dosScope(state,progress,link,dosPositionPending.epoch),pending:dosPositionPending,held:dosPositionReadings});
+    dosPositionPending=settled.pending;
+    if(settled.accepted)dosPositionReadings={...dosPositionReadings,[settled.accepted.slot]:settled.accepted.reading};
+  }
+  function dosPositionSample(event){
+    const {state,progress,link}=current();
+    dosPositionPending=holdDosPositionSample({...dosScope(state,progress,link,event?.epoch),pending:dosPositionPending,event});
+    render();
+  }
+  function dosPositionEnded(event){
+    dosPositionPending=dosPositionPendingEnded(dosPositionPending,event);
+    const next=dosPositionReadingsEnded(dosPositionReadings,event);
+    if(next===dosPositionReadings)return;
+    dosPositionReadings=next;render();
+  }
+  function visibleDosPositions(state,progress,lesson){
+    const link=linkOf(state);
+    if(!link||isMissing(state))return {original:null,edited:null};
+    return measuredDosPositions({lesson,fileId:link.id,wrongMachine:progress.wrongMachine,originalHash:progress.original?.binarySha256,editedHash:progress.edited?.binarySha256,
+      originalSourceHash:progress.original?.sourceSha256,editedSourceHash:progress.edited?.sourceSha256,currentEdited:!!progress.edited&&progress.currentEdited===true,readings:dosPositionReadings});
+  }
   // SVG elements ignore the hidden property, so the attribute is set too.
   function showSvg(id,on){const element=$(id);element.hidden=!on;if(on)element.removeAttribute('hidden');else element.setAttribute('hidden','');}
   function drawPlot(n,{before,now,measured,caption}){
@@ -1784,5 +1958,5 @@ export function createLearningWorkbench({document:doc=document,getState,actions,
     if(event.epoch>(latestEpochs.get(runKey)??-1)){latestEpochs.set(runKey,event.epoch);if(latestEpochs.size>12)latestEpochs.delete(latestEpochs.keys().next().value);}
     return true;
   }
-  render();return {setOpen,showProject,refresh:render,positionSample,positionEnded,nesPositionSample,nesPositionEnded,spectrumAttributeSample,spectrumAttributeEnded,refreshStorage(){if(opened&&!storageBusy)void readProgress();},observe(type,event){if(type==='sample'&&typeof event?.source==='string'&&(event.lessonId===undefined)===(event.asset===undefined))lastSamples.set(sampleEventKey(event),{machineId:event.machineId,source:event.source,...(event.lessonId!==undefined?{lessonId:event.lessonId,asset:event.asset}:{})});if(accepts(type,event))model.observe(type,event);transfer.observe(type,event);render();},dosBannerSample,dosBannerEnded,c64BackgroundSample,c64BackgroundEnded,snapshot:()=>current().progress,atari2600PositionSample,atari2600PositionEnded,atari800PositionSample,atari800PositionEnded,spectrumCellSample,spectrumCellEnded};
+  render();return {setOpen,showProject,refresh:render,positionSample,positionEnded,nesPositionSample,nesPositionEnded,spectrumAttributeSample,spectrumAttributeEnded,refreshStorage(){if(opened&&!storageBusy)void readProgress();},observe(type,event){if(type==='sample'&&typeof event?.source==='string'&&(event.lessonId===undefined)===(event.asset===undefined))lastSamples.set(sampleEventKey(event),{machineId:event.machineId,source:event.source,...(event.lessonId!==undefined?{lessonId:event.lessonId,asset:event.asset}:{})});if(accepts(type,event))model.observe(type,event);transfer.observe(type,event);render();},dosBannerSample,dosBannerEnded,dosPositionSample,dosPositionEnded,c64BackgroundSample,c64BackgroundEnded,snapshot:()=>current().progress,atari2600PositionSample,atari2600PositionEnded,atari800PositionSample,atari800PositionEnded,spectrumCellSample,spectrumCellEnded};
 }
