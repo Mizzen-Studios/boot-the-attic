@@ -2,39 +2,58 @@
 
 Details behind the [judge guide](../JUDGE-START-HERE.md).
 
-**Private review checkpoint · runtime 4f468cf. Not publicly released or submitted.** [Protected preview](https://boot-the-attic-github-preview-ols-ols4.vercel.app/room.html)
+**Private review checkpoint · runtime 348e506. Not publicly released or submitted.** [Protected preview](https://second-life-private-preview-holkpo32b-ols-ols4.vercel.app/room.html)
 
-Direct two-machine lab link (preview login required): [?lesson=compare](https://boot-the-attic-github-preview-ols-ols4.vercel.app/room.html?lesson=compare)
+The two-machine lab route `?lesson=compare` on the hosted newest preview has not been tested. It was tested locally on `348e506`; see [Local comparison check](#local-comparison-check-348e506). Earlier direct lab links on older aliases are in the historical sections below and do not describe the newest preview.
 
 ## Identity and access
 
 Current private runtime:
 
-- Deployed browser source: `4f468cf705acfd64d300f5379def354422aa2280`, tree `e09de96df40eb81bb8ce842800df8138c323b583`, deployment `dpl_8BnQUdhKuCsUrJJY2UdB6VFMxYHv`. Private.
-- Exact 394 offline configured suites passed for this runtime.
+- Deployed browser source: `348e5069e920833fea637b09c109f6aef0619b91`, deployment `dpl_FU52C3H4KFqAqMtXMWW6MvaiGwhW` (from deployment metadata). Private.
+- Exact new app evidence, local only: 235 focused Node tests and 14 Python focused tests passed, and local Chrome ran at four viewports (1440x900, 390x844, 320x844 and 390x520).
+- Baseline `dcdf742` passed 415 configured suites. That is earlier baseline evidence, not a result for `348e506`.
+- No hosted interaction assertion was made on the newest URL. The earlier 394-suite run, the `4f468cf` measurements and the signed-in stable-alias results below are historical and are not assigned to this URL.
 - The documentation commit is staged separately from this runtime. Its SHA is not the deployed runtime identity, and the two must not be conflated.
 - The GitHub repository is private. Neither public nor judge access is claimed, and signed-out access is not available.
-- The preview requires Vercel login: https://boot-the-attic-github-preview-ols-ols4.vercel.app/room.html
+- The preview requires Vercel login: https://second-life-private-preview-holkpo32b-ols-ols4.vercel.app/room.html
 - `preview-build.json` was not inspected, so this appendix does not confirm deployed-file hashes.
-- No public release, footage, submission or usage figures exist. No new demonstration was made.
+- No public release, video, submission, live-account acceptance or usage figures exist or are claimed. No new demonstration was made.
 
 ## Entry route
 
-- Primary: the direct authenticated link https://boot-the-attic-github-preview-ols-ols4.vercel.app/room.html?lesson=compare . It needs only preview authentication, does not run anything automatically, and the plain room has no lab button.
-- Fallback (manual): Full workspace > Create > World > Try the sample, then DOS + Game Boy.
+- Primary: open the newest preview, sign in to Vercel, choose **Game Boy** on the shelf, open **Full workspace** on a modern PC, then use **Learning**, which opens by default. Nothing runs automatically.
+- Optional, untested on the hosted URL: `?lesson=compare` on the newest preview. A local check of that route is in [Local comparison check](#local-comparison-check-348e506). If the hosted route does not open the lab, use the Game Boy path.
 
-## Hosted desktop measurements (signed in)
+## Newest app local evidence (not hosted)
 
-Signed-in desktop Chrome stable on the stable alias, opening the same direct route. The sample did not autorun. After an explicit **Recorded run**:
+- 235 focused Node tests and 14 Python focused tests passed for `348e506`.
+- Local Chrome ran at 1440x900, 390x844, 320x844 and 390x520.
+- These are local results. They are not a hosted test of the newest URL, not a physical phone or device test, and not hosted 3D or mobile acceptance. Hosted 3D/mobile acceptance remains open.
+
+## Local comparison check (348e506)
+
+Exact revision `348e5069e920833fea637b09c109f6aef0619b91`, local Chrome only (no Firefox), opening the direct route `/room.html?lesson=compare` in the flat WebGL fallback at 1440x900, 390x844 and 320x640, with real DOS and Game Boy workers:
+
+- The recorded **Right** move left 1 signal on each machine. The alternate **Up** move left 2 on each.
+- The verdict and both machine rows were visible.
+- The workspace source was unchanged.
+- No requests went off-origin.
+
+This supplements the earlier local dock tests. It is not a hosted interaction test of the newest URL, not a physical phone or device test, and not hosted 3D or mobile acceptance.
+
+## Historical hosted desktop measurements (4f468cf, signed in, older stable alias)
+
+For the earlier runtime `4f468cf` (tree `e09de96df40eb81bb8ce842800df8138c323b583`, deployment `dpl_8BnQUdhKuCsUrJJY2UdB6VFMxYHv`, 394 offline configured suites), signed-in desktop Chrome stable opened the direct lab route on the older stable alias (https://boot-the-attic-github-preview-ols-ols4.vercel.app/room.html). The sample did not autorun. After an explicit **Recorded run**:
 
 - DOS and Game Boy each displayed 1 signal for **Right** and 2 for **Up**.
 - Game Boy displayed row 3, column 4 for Right and row 3, column 3 for Up.
 - DOS displayed counts only. No DOS position exists.
-- Not claimed: hosted 3D or mobile acceptance, physical phone, signed-out access. Hosted 3D/mobile acceptance remains open.
+- Not claimed: hosted 3D or mobile acceptance, physical phone, signed-out access. Hosted 3D/mobile acceptance remains open. These signed-in hosted readings were not repeated on the newest URL. A local re-measurement on `348e506` is in [Local comparison check](#local-comparison-check-348e506).
 
-## Local measurements (not hosted)
+## Historical local measurements (4f468cf, not hosted)
 
-Local Chrome with real emulation workers, at desktop 1440 and at 320 with touch emulation. The 320 runs are local only, not hosted and not a physical phone.
+Local Chrome with real emulation workers, at desktop 1440 and at 320 with touch emulation, for runtime `4f468cf`. The 320 runs are local only, not hosted and not a physical phone.
 
 - Recorded **Right**: one signal remaining. Alternate **Up**: two signals remaining.
 - Game Boy measured positions: 35 (row 3, column 4) for Right versus 34 (row 3, column 3) for Up.

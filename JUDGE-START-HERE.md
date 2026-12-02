@@ -1,42 +1,36 @@
 # Boot the Attic: make it yours, then see what runs
 
-**Private review checkpoint · runtime 4f468cf. Not publicly released or submitted.** [Protected preview](https://boot-the-attic-github-preview-ols-ols4.vercel.app/room.html)
+**Private review checkpoint · runtime 348e506. Not publicly released or submitted.** [Protected preview](https://second-life-private-preview-holkpo32b-ols-ols4.vercel.app/room.html)
 
-Deployed runtime `4f468cf705acfd64d300f5379def354422aa2280`. [Open the two-machine lab (preview login required)](https://boot-the-attic-github-preview-ols-ols4.vercel.app/room.html?lesson=compare) · [Local setup](docs/JUDGE-EVIDENCE-APPENDIX.md#local-server).
+**Newest private preview: [https://second-life-private-preview-holkpo32b-ols-ols4.vercel.app/room.html](https://second-life-private-preview-holkpo32b-ols-ols4.vercel.app/room.html)** (Vercel sign in required)
 
-## Start here: the two-machine lab
+- App commit: `348e5069e920833fea637b09c109f6aef0619b91`, deployment `dpl_FU52C3H4KFqAqMtXMWW6MvaiGwhW` (from deployment metadata).
+- This document's changes are not deployed. The preview contains the app commit above, not this text.
+- No public access, judge access, video or submission is claimed.
 
-1. Open the direct link above. It needs only the Vercel preview authentication. No other account is needed, and no public or judge access is claimed.
-2. The link opens the lab. It does not run anything by itself. The plain room has no lab button, and there is no restored room button.
-3. Choose your prediction, then run the comparison yourself.
+## First click path
 
-**Fallback (manual).** If the link does not open the lab, open the [room](https://boot-the-attic-github-preview-ols-ols4.vercel.app/room.html), then **Full workspace > Create > World > Try the sample**. Pick **DOS + Game Boy**, choose your prediction and run.
+1. Open the newest private preview above and sign in to Vercel when asked.
+2. On the shelf, choose **Game Boy**.
+3. On a modern PC, open **Full workspace**.
+4. **Learning** opens by default. Pick a lesson in the lesson picker, then progress with the docked controls.
 
-### Identity of what this guide describes
+Cross-machine lab: if you want the two-machine lab and this preview serves the lesson route, you can try `https://second-life-private-preview-holkpo32b-ols-ols4.vercel.app/room.html?lesson=compare`. The hosted route has not been tested by this guide, so treat it as untested. If it does not open the lab, use the Game Boy path above.
 
-- Runtime deployment: commit `4f468cf705acfd64d300f5379def354422aa2280`, tree `e09de96df40eb81bb8ce842800df8138c323b583`, deployment `dpl_8BnQUdhKuCsUrJJY2UdB6VFMxYHv`. Private. The exact 394 offline configured suites passed.
-- These documents are staged separately. The commit that holds this text is not the deployed runtime, so do not read either identity as the other.
-- Hosted desktop proof (separate from the local 320 runs below): a signed-in desktop Chrome stable session opened this same direct route on the stable alias. Nothing ran automatically, and an explicit **Recorded run** is described below. Signed-out access is not available.
-- Not claimed: hosted 3D or mobile acceptance, a physical phone, a new demo, public judge access or submission. `preview-build.json` was not inspected.
+To reproduce the comparison locally, start the [local server](docs/JUDGE-EVIDENCE-APPENDIX.md#local-server), open `http://127.0.0.1:8779/room.html?lesson=compare`, choose your prediction, then run the recorded Right move and the alternate Up move yourself. Expect 1 signal left on each machine for Right and 2 for Up. Details: [local comparison check](docs/JUDGE-EVIDENCE-APPENDIX.md#local-comparison-check-348e506).
 
-### What was measured
+The lab opens only the lesson. Nothing runs by itself. Choose your prediction, then run the comparison yourself.
 
-**Hosted desktop (signed in).** In desktop Chrome stable, signed in to Vercel, on the stable alias at the same direct route, the sample did not autorun. After an explicit **Recorded run**, DOS and Game Boy each displayed 1 signal for Right and 2 for Up. Game Boy showed row 3, column 4 for Right and row 3, column 3 for Up. DOS displayed counts only. Hosted 3D/mobile acceptance remains open. The hosted desktop check is separate from the local runs below.
+## Evidence for the newest app commit
 
-**Local (not hosted).** Local Chrome with real emulation workers, at desktop 1440 and at 320 with touch emulation (not a phone), recorded:
+Exact revision `348e5069e920833fea637b09c109f6aef0619b91`:
 
-| Machine | Recorded move **Right** | Alternate move **Up** |
-| --- | --- | --- |
-| DOS and Game Boy | one signal remaining | two signals remaining |
-| Game Boy position | 35 (row 3, column 4) | 34 (row 3, column 3) |
+- 235 focused Node checks passed.
+- 14 Python checks passed.
+- Local Chrome at 1440x900, 390x844, 320x844 and 390x520.
+- Prior revision `dcdf742` passed 415 configured suites. That is earlier evidence, not a result for the newest commit.
 
-DOS shows signal counts only, so no DOS position exists. The editor workspace stayed unchanged. These are emulator readings, not physical hardware.
-
-### A test failure and its fix (no hook execution)
-
-Kiro wrote [`requirements.md`](.kiro/specs/cross-machine-replay/requirements.md), [`design.md`](.kiro/specs/cross-machine-replay/design.md) and [`tasks.md`](.kiro/specs/cross-machine-replay/tasks.md) before any product file. The spec fixed the sample start tile at **17**. The first test run passed 33 of 39, so 6 checks failed. They had at least two causes. One was a product error: the `createWorld` default start was **33**, not the spec's 17. The sample now explicitly starts at **17** (`test_world_replay_sample`, lines 19 and 35). Another was a test-fixture issue: a fake `select` double had no default, and it was fixed in the double. The same five Node test files then passed 39/39 with no assertion weakened or skipped. This note does not assign all six failures to either cause. No hook execution is claimed, and no native Kiro hooks are configured or tested. Details are in the [spec tasks](.kiro/specs/cross-machine-replay/tasks.md).
-
-Fixture tests use the real world and playtest model. View tests use a fake DOM and a deterministic fake runner, so they are not WASM/CPU tests. The Chrome runs above used real workers and are separate from live-account or physical-device evidence.
+These are local results. They are not a hosted test of the newest URL, not a physical phone or device test, and not hosted 3D or mobile acceptance. `preview-build.json` was not inspected. Local setup: [local server](docs/JUDGE-EVIDENCE-APPENDIX.md#local-server).
 
 ## The beginner problem
 
@@ -44,7 +38,7 @@ A beginner changes a small game, then wonders whether the result belongs to the 
 
 ## Optional: NES memory trace (local)
 
-This lesson was not interaction-tested on the hosted preview. Run the [local setup](docs/JUDGE-EVIDENCE-APPENDIX.md#local-server), then:
+This lesson was not interaction-tested on any hosted preview listed here. Run the [local setup](docs/JUDGE-EVIDENCE-APPENDIX.md#local-server), then:
 
 1. Open the local `room.html?lesson=trace`.
 2. Click the lesson button yourself. Nothing starts automatically.
@@ -53,7 +47,7 @@ This lesson was not interaction-tested on the hosted preview. Run the [local set
 
 The check runs locally in your browser.
 
-**Game Boy video path.** Open the modern editor from the Room menu if it is not already open, and pick **Game Boy**. Then use **Learning > lesson picker > Explore Game Boy source > Build & run original > Find START_X in source > 80 to 96 > rebuild > Follow this byte**. The result is the byte value measured in your run in the local emulator, not a physical Game Boy. The path is Learning lesson picker → named project → explicit next action. Working-copy path, verified in local desktop and phone-size Chrome; not included on the separate portable lesson private preview.
+**Game Boy video path.** Open the modern editor from the Room menu if it is not already open, and pick **Game Boy**. Then use **Learning > lesson picker > Explore Game Boy source > Build & run original > Find START_X in source > 80 to 96 > rebuild > Follow this byte**. The result is the byte value measured in your run in the local emulator, not a physical Game Boy. The path is Learning lesson picker → named project → explicit next action. Working-copy path, verified in local desktop and phone-size Chrome in an earlier checkpoint; not included on the separate portable lesson private preview.
 
 ## Three steps (NES)
 
@@ -70,14 +64,46 @@ On a fresh page, select **Nintendo NES**, open the modern PC's workspace, and ch
 
 Want a new problem? **Try a repair challenge** asks for one wall changed to floor and a winning route. Several repairs can pass.
 
+## A test failure and its fix (no hook execution)
+
+Kiro wrote [`requirements.md`](.kiro/specs/cross-machine-replay/requirements.md), [`design.md`](.kiro/specs/cross-machine-replay/design.md) and [`tasks.md`](.kiro/specs/cross-machine-replay/tasks.md) before any product file. The spec fixed the sample start tile at **17**. The first test run passed 33 of 39, so 6 checks failed. They had at least two causes. One was a product error: the `createWorld` default start was **33**, not the spec's 17. The sample now explicitly starts at **17** (`test_world_replay_sample`, lines 19 and 35). Another was a test-fixture issue: a fake `select` double had no default, and it was fixed in the double. The same five Node test files then passed 39/39 with no assertion weakened or skipped. This note does not assign all six failures to either cause. No hook execution is claimed, and no native Kiro hooks are configured or tested. Details are in the [spec tasks](.kiro/specs/cross-machine-replay/tasks.md).
+
+Fixture tests use the real world and playtest model. View tests use a fake DOM and a deterministic fake runner, so they are not WASM/CPU tests. Chrome runs with real workers are separate from live-account or physical-device evidence.
+
 ## What Kiro changed
 
 When you click **Try a new cell**, the app calls the selector written by Kiro's named builder. The [response and contribution record](docs/KIRO-CELL-TRANSFER-20261115.md) ties the generated module to that shipped action. Review rejected a separate counter proposal that could count one cell twice. Integration added current-result guards; 83 independent tests passed, including real NES checks. Kiro proposed source, not those test results.
 
 ## Still open
 
-Physical phone, hosted 3D and mobile/landscape WebGL QA, live-account acceptance and any public release. Hosted 3D/mobile acceptance remains open, although we separately verified the signed-in hosted desktop sample described above. Signed-out access is not available. Seven lanes are not seven complete emulators. Checks concern particular programs and routes, not physical hardware or proven learning. [Evidence and limits](docs/JUDGE-EVIDENCE-APPENDIX.md).
+Hosted 3D/mobile acceptance remains open. That covers physical phone, hosted 3D and mobile/landscape WebGL QA, hosted interaction testing of the newest URL, live-account acceptance and any public release. Signed-out access is not available. Seven lanes are not seven complete emulators. Checks concern particular programs and routes, not physical hardware or proven learning. [Evidence and limits](docs/JUDGE-EVIDENCE-APPENDIX.md).
 
 ## Historical (superseded)
+
+Everything in this section describes earlier checkpoints. It does not describe the newest app commit `348e5069e920833fea637b09c109f6aef0619b91`, and none of it is proof for that commit.
+
+### Earlier checkpoint: runtime 4f468cf
+
+- Alias (historical, not the current entry point): [boot-the-attic-github-preview-ols-ols4.vercel.app/room.html](https://boot-the-attic-github-preview-ols-ols4.vercel.app/room.html). Its earlier lab link was [`?lesson=compare`](https://boot-the-attic-github-preview-ols-ols4.vercel.app/room.html?lesson=compare) (preview login required).
+- Runtime deployment: commit `4f468cf705acfd64d300f5379def354422aa2280`, tree `e09de96df40eb81bb8ce842800df8138c323b583`, deployment `dpl_8BnQUdhKuCsUrJJY2UdB6VFMxYHv`. Private. The exact 394 offline configured suites passed for that commit.
+- Those documents were staged separately from the runtime, so the commit that held that text was not the deployed runtime.
+- Hosted desktop proof for 4f468cf (separate from the local 320 runs below): a signed-in desktop Chrome stable session opened that direct route on that alias. Nothing ran automatically, and an explicit **Recorded run** is described below. Signed-out access was not available.
+- Not claimed then or now: hosted 3D or mobile acceptance, a physical phone, a new demo, public judge access or submission.
+- Earlier fallback (manual): open that alias's room, then **Full workspace > Create > World > Try the sample**. Pick **DOS + Game Boy**, choose your prediction and run.
+
+### Historical measured values (4f468cf)
+
+**Hosted desktop (signed in), 4f468cf.** In desktop Chrome stable, signed in to Vercel, on that alias at the same direct route, the sample did not autorun. After an explicit **Recorded run**, DOS and Game Boy each displayed 1 signal for Right and 2 for Up. Game Boy showed row 3, column 4 for Right and row 3, column 3 for Up. DOS displayed counts only. These hosted readings were not repeated on the newest app commit; the local re-measurement is in the [appendix](docs/JUDGE-EVIDENCE-APPENDIX.md#local-comparison-check-348e506).
+
+**Local (not hosted), 4f468cf.** Local Chrome with real emulation workers, at desktop 1440 and at 320 with touch emulation (not a phone), recorded:
+
+| Machine | Recorded move **Right** | Alternate move **Up** |
+| --- | --- | --- |
+| DOS and Game Boy | one signal remaining | two signals remaining |
+| Game Boy position | 35 (row 3, column 4) | 34 (row 3, column 3) |
+
+DOS shows signal counts only, so no DOS position exists. The editor workspace stayed unchanged. These are emulator readings, not physical hardware.
+
+### Other earlier checkpoints
 
 Earlier checkpoints, including runtime `ea88ada` and its observations of a since-removed "Try the two-machine lab" button, are kept in the [appendix](docs/JUDGE-EVIDENCE-APPENDIX.md#historical-evidence-superseded-checkpoints). They do not describe the current runtime.
