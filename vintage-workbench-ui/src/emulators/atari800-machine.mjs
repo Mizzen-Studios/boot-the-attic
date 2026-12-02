@@ -13,13 +13,23 @@ const modifiers=new Set(['ShiftLeft','ShiftRight','ControlLeft','ControlRight'])
 const joystickBits={ArrowUp:1,ArrowDown:2,ArrowLeft:4,ArrowRight:8,Space:16};
 const modes=new Set(['joystick','keyboard']);
 
-export async function createAtari800Machine(program,{filename='PROGRAM.XEX',inputMode='joystick',diskWritable=false,basicEnabled=false,wasmBinary,moduleFactory=createAtari800Module,debug=false}={}) {
+export async function createAtari800Machine(program,{filename='PROGRAM.XEX',inputMode='joystick',diskWritable=false,basicEnabled=false,wasmBinary,moduleFactory=createAtari800Module,debug=false,readOnlyDisk}={}) {
   if(typeof diskWritable!=='boolean'||typeof basicEnabled!=='boolean')throw new TypeError('Atari800 disk options must be booleans.');
   if(!modes.has(inputMode))throw new Error('Atari800 input mode must be joystick or keyboard.');
   const media=program===undefined?null:parseAtari800Media(program,{format:filename?.split('.').at(-1).toLowerCase()||'xex'});
   if(debug&&media?.format!=='xex')throw new Error('Atari800 source debugging requires an XEX.');
+  // Optional private D1 for the source debugger only. It is mounted boot=0 and writable=0, so the XEX stays the
+  // program that runs and the guest can read the disk but never change it. parseAtari800Media returns an owned copy.
+  let readOnly=null;
+  if(readOnlyDisk!==undefined) {
+    if(!debug||media?.format!=='xex')throw new Error('Atari800 read-only D1 needs a source-debug XEX launch.');
+    if(diskWritable||basicEnabled)throw new Error('Atari800 read-only D1 cannot be combined with a writable disk or BASIC.');
+    readOnly=parseAtari800Media(readOnlyDisk,{format:'atr'});
+  }
   const module=await moduleFactory({...(wasmBinary?{wasmBinary}:{}),print:()=>{},printErr:()=>{}});
-  let disposed=false,frames=0,startupFrames=0,mode=inputMode;
+  if(readOnly&&!['_a8_load_xex','_a8_mount_atr','_a8_disk_size','_a8_disk_copy','_a8_disk_writable','_malloc','_free'].every(name=>typeof module[name]==='function'))
+    throw new Error('This Atari800 debug runtime cannot mount a read-only D1 ATR.');
+  let disposed=false,frames=0,startupFrames=0,mode=inputMode,debugFramesStarted=false,verifiedDisk=null;
   const held=new Set();
   // Play state: one opaque identity, one native slot. Old cores lack the exports.
   const stateExports=['_a8_state_available','_a8_save_state','_a8_restore_state','_a8_clear_state'].every(name=>typeof module[name]==='function');
@@ -44,7 +54,10 @@ export async function createAtari800Machine(program,{filename='PROGRAM.XEX',inpu
     return pointer;
   };
   const diskInfo=()=>{
-    alive();const size=module._a8_disk_size();
+    alive();
+    // A debug frame can stay suspended inside WASM after it starts, so no disk export may run then.
+    if(debug&&debugFramesStarted)throw new Error('Atari800 debugger frames may be suspended; disk exports are unavailable.');
+    const size=module._a8_disk_size();
     if(size<0)throw new Error(`Atari800 disk snapshot failed (core code ${-size}).`);
     if(!size)return null;
     if(!Number.isSafeInteger(size)||size<16||size>ATARI800_MAX_ATR_BYTES)throw new Error('Invalid Atari800 mounted disk size.');
@@ -66,6 +79,22 @@ export async function createAtari800Machine(program,{filename='PROGRAM.XEX',inpu
       return {...info,bytes};
     }finally{module._free(pointer);}
   };
+  // Sequence for a read-only D1 launch, all before the first frame: init, mount ATR (boot=0 returns before native code
+  // touches BINLOAD or resets the CPU), load XEX (arms BINLOAD; its boot-sector read is served by the loader), then
+  // compare the mounted bytes with the original. A mismatch aborts the start.
+  const mountReadOnly=()=>{
+    const pointer=module._malloc(readOnly.bytes.length);
+    if(!pointer)throw new Error('Atari800 could not allocate read-only disk memory.');
+    try {module.HEAPU8.set(readOnly.bytes,range(pointer,readOnly.bytes.length));check(module._a8_mount_atr(pointer,readOnly.bytes.length,0,0,0),'read-only ATR mount');}
+    finally {module._free(pointer);}
+  };
+  const verifyReadOnly=()=>{
+    const disk=captureDisk(),want=readOnly.bytes;
+    if(!disk||disk.writable!==false||disk.byteLength!==want.length||disk.bytes.length!==want.length)
+      throw new Error('Atari800 read-only D1 is not mounted read-only with the exact ATR length.');
+    for(let i=0;i<want.length;i++)if(disk.bytes[i]!==want[i])throw new Error(`Atari800 read-only D1 differs from the original ATR at byte ${i}.`);
+    verifiedDisk=Object.freeze({byteLength:want.length,writable:false});
+  };
   try {
     check(module._a8_init(SAMPLE_RATE),'initialization');
     if(media?.format==='atr') {
@@ -75,10 +104,12 @@ export async function createAtari800Machine(program,{filename='PROGRAM.XEX',inpu
       finally {module._free(pointer);}
       for(;startupFrames<120;startupFrames++)step();
     }else if(media) {
+      if(readOnly)mountReadOnly();
       const pointer=module._malloc(media.bytes.length);
       if(!pointer)throw new Error('Atari800 could not allocate native-file memory.');
       try {module.HEAPU8.set(media.bytes,range(pointer,media.bytes.length));check(module._a8_load_xex(pointer,media.bytes.length),'native XEX load');}
       finally {module._free(pointer);}
+      if(readOnly)verifyReadOnly();
       // Tick the real replacement OS and BINLOAD, including INITAD routines.
       // An INITAD that never returns must not hang initialization indefinitely.
       if(!debug) {
@@ -151,8 +182,11 @@ export async function createAtari800Machine(program,{filename='PROGRAM.XEX',inpu
   };
   return {
     diskInfo,captureDisk,
+    /** Frozen {byteLength,writable:false} once the exact read-only D1 ATR was verified before the first frame, else null. Reads no WASM state. */
+    get verifiedReadOnlyDisk(){return verifiedDisk;},
     mountDisk(program,{writable=false,boot=false,basicEnabled=false}={}) {
       alive();
+      if(readOnly)throw new Error('Atari800 read-only D1 cannot be remounted, ejected or reset.');
       if([writable,boot,basicEnabled].some(value=>typeof value!=='boolean'))throw new TypeError('Atari800 disk options must be booleans.');
       const media=parseAtari800Media(program,{format:'atr'}),pointer=module._malloc(media.bytes.length);
       if(!pointer)throw new Error('Atari800 could not allocate disk-image memory.');
@@ -167,11 +201,16 @@ export async function createAtari800Machine(program,{filename='PROGRAM.XEX',inpu
     /** Warm start the current machine without replacing its media or frame clock. */
     warmReset() {
       alive();
+      if(readOnly)throw new Error('Atari800 read-only D1 cannot be remounted, ejected or reset.');
       invalidatePlayState();
       check(module._a8_reset(0),'warm reset');
       held.clear();
     },
-    ejectDisk(){alive();invalidatePlayState();check(module._a8_eject_disk(),'disk eject');},
+    ejectDisk(){
+      alive();
+      if(readOnly)throw new Error('Atari800 read-only D1 cannot be remounted, ejected or reset.');
+      invalidatePlayState();check(module._a8_eject_disk(),'disk eject');
+    },
     /** True when the machine is live, non-debug, has the callback exports and native _a8_state_available() reports 1. */
     get playStateSupported(){return playStateEligible();},
     /** Save into the native slot. Returns a frozen opaque identity; it carries no state bytes. */
@@ -230,6 +269,7 @@ export async function createAtari800Machine(program,{filename='PROGRAM.XEX',inpu
     async debugFrame(count=1) {
       if(!debug)throw new Error('Atari800 debug runtime is not active.');
       checkCount(count);
+      debugFramesStarted=true;
       const chunks=[];
       for(let i=0;i<count;i++){
         check(await module.ccall('a8_frame','number',[],[],{async:true}),'frame execution');

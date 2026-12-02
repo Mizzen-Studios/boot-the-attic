@@ -321,7 +321,7 @@ export function createBrowserAtari800Adapter({onFrame = () => {}, onStatus = () 
       resource.worker.postMessage({type: 'frame', id: pendingFrame.id, count});
     } catch (error) { if (token === generation) fail(error); }
   }
-  async function start({program, filename, inputMode = 'joystick', diskWritable = false, basicEnabled = false, debug = false, checkpoint = true} = {}) {
+  async function start({program, filename, inputMode = 'joystick', diskWritable = false, basicEnabled = false, debug = false, checkpoint = true, readOnlyDisk} = {}) {
     const token = ++generation;
     cleanup(); recoveryDisk = null; settleStart(); status.disk = null; status.frames = 0; update('loading');
     // A consumer may synchronously Stop or start another XEX from onStatus.
@@ -336,6 +336,17 @@ export function createBrowserAtari800Adapter({onFrame = () => {}, onStatus = () 
       if(debug&&(format!=='xex'||!bytes))throw new Error('Atari800 source debugging requires an XEX build.');
       status.debugSupported=debug;status.debugBusy=debug;
       if (format === 'atr') status.disk = {byteLength: bytes.length, writable: diskWritable && bytes[15] === 0};
+      // Optional read-only D1 ATR, only for an explicit source-debug XEX launch. The caller's array is only read.
+      // diskBytes is a private copy that is transferred to this Worker; resource.disk (below) is a second private
+      // copy that every cold candidate re-copies, so a transfer never detaches the retained original.
+      let diskBytes, diskLength = 0;
+      if (readOnlyDisk !== undefined) {
+        if (!debug || format !== 'xex') throw new Error('Atari800 read-only D1 needs a source-debug XEX launch.');
+        if (diskWritable || basicEnabled) throw new Error('Atari800 read-only D1 cannot be combined with a writable disk or BASIC.');
+        diskBytes = new Uint8Array(validateAtari800Media(readOnlyDisk, {format: 'atr'}));
+        diskLength = diskBytes.length;
+        status.disk = {byteLength: diskLength, writable: false};
+      }
       const canvas = createCanvas(); canvas.width = WIDTH; canvas.height = HEIGHT;
       const context = canvas.getContext('2d');
       if (!context) throw new Error('Canvas2D is unavailable.');
@@ -344,7 +355,7 @@ export function createBrowserAtari800Adapter({onFrame = () => {}, onStatus = () 
       // A private copy of the XEX lets a checkpoint candidate boot the same program (the original bytes are transferred).
       const useCheckpoint = debug && checkpoint;
       resource = {worker, canvas, context, image, xex: format === 'xex' && !!bytes && !debug, paintedFrames: -1, playToken: 0, basicEnabled, dirty: null,
-        program: useCheckpoint ? bytes.slice() : null, filename, run: {}, rebind: null};
+        program: useCheckpoint ? bytes.slice() : null, disk: useCheckpoint && diskBytes ? diskBytes.slice() : null, filename, run: {}, rebind: null};
       const ready = new Promise((resolve, reject) => { pendingStart = {resolve, reject}; });
       // Observe synchronous postMessage failures as well as asynchronous startup.
       ready.catch(() => {});
@@ -451,6 +462,12 @@ export function createBrowserAtari800Adapter({onFrame = () => {}, onStatus = () 
             if (status.state !== 'loading' || !pendingStart) throw new Error('Unexpected Atari800 worker startup message.');
             if (message.disk !== undefined && message.disk !== null && (typeof message.disk.writable !== 'boolean' || !Number.isSafeInteger(message.disk.byteLength))) throw new Error('Invalid Atari800 disk metadata.');
             status.disk = message.disk ? {...message.disk} : null;
+            // A source-debug Worker reports a disk only for the explicit read-only request, and only after it compared the
+            // mounted bytes with the original ATR before its first frame. Anything else is a protocol error.
+            if (debug && (diskLength
+              ? !(plain(message.disk) && message.disk.byteLength === diskLength && message.disk.writable === false && message.readOnlyDiskVerified === true)
+              : (message.disk !== undefined && message.disk !== null) || message.readOnlyDiskVerified !== undefined))
+              throw new Error('Atari800 did not report the verified read-only D1 ATR it was asked to mount.');
             applyPlaySupport(message.playStateSupported);
             if(message.debugWatchesSupported!==undefined&&typeof message.debugWatchesSupported!=='boolean')throw new Error('Invalid Atari800 debug watch support flag.');
             // Only source-debug sessions expose the flag; normal play and legacy workers never gain it.
@@ -463,7 +480,7 @@ export function createBrowserAtari800Adapter({onFrame = () => {}, onStatus = () 
             if(debug&&message.debugAnticSupported!==undefined)status.debugAnticSupported=message.debugAnticSupported;
             if(message.checkpointProbeSupported!==undefined&&typeof message.checkpointProbeSupported!=='boolean')throw new Error('Invalid Atari800 checkpoint support flag.');
             // Eligibility is advertised only for a source-debug session whose Worker confirmed the checkpoint feature.
-            if(useCheckpoint&&message.checkpointProbeSupported===true&&resource.program)status.playStateSupported=true;
+            if(useCheckpoint&&message.checkpointProbeSupported===true&&resource.program&&(!diskLength||resource.disk))status.playStateSupported=true;
             cancelWatchdog(); if(!debug)settleStart(); update('running');
             if (token !== generation || status.state !== 'running') return;
             safe(onOutput, `${filename || (bytes ? 'Native XEX' : 'Replacement BASIC')}: running locally in Atari800 7.2.1 (GPL-2.0-or-later), with Altirra replacement OS/BASIC. POKEY audio muted. Browser and general-game compatibility acceptance remains unverified.`);
@@ -531,7 +548,7 @@ export function createBrowserAtari800Adapter({onFrame = () => {}, onStatus = () 
       };
       resource.rebind = bind; bind(worker);
       armWatchdog(token, 10000, 'Atari800 startup timed out; check that the local runtime files are available.');
-      worker.postMessage({type: 'load', program: bytes, filename, inputMode, diskWritable, basicEnabled, ...(useCheckpoint ? {checkpointProbe: true} : {})}, bytes ? [bytes.buffer] : []);
+      worker.postMessage({type: 'load', program: bytes, filename, inputMode, diskWritable, basicEnabled, ...(diskBytes ? {readOnlyDisk: diskBytes} : {}), ...(useCheckpoint ? {checkpointProbe: true} : {})}, bytes ? (diskBytes ? [bytes.buffer, diskBytes.buffer] : [bytes.buffer]) : []);
       await ready;
     } catch (error) {
       if (token === generation && status.state !== 'error') fail(error);
@@ -731,8 +748,10 @@ export function createBrowserAtari800Adapter({onFrame = () => {}, onStatus = () 
     worker.onerror = event => { event?.preventDefault?.(); stageAbort(op, stage, 'candidate worker failed'); };
     worker.onmessageerror = () => stageAbort(op, stage, 'candidate worker returned unreadable data');
     const program = new Uint8Array(owner.program);
+    // The retained read-only D1 copy is copied again for every candidate; the transfer detaches only this copy.
+    const disk = owner.disk ? new Uint8Array(owner.disk) : null;
     worker.postMessage({type: 'load', program, filename: owner.filename, inputMode: record.transcript.initialMode, diskWritable: false,
-      basicEnabled: false, checkpointProbe: true}, [program.buffer]);
+      basicEnabled: false, checkpointProbe: true, ...(disk ? {readOnlyDisk: disk} : {})}, disk ? [program.buffer, disk.buffer] : [program.buffer]);
   }
   function stageMessage(op, stage, message) {
     // Stale candidate or original events (other generation, other Worker, finished operation) are ignored.
@@ -742,7 +761,10 @@ export function createBrowserAtari800Adapter({onFrame = () => {}, onStatus = () 
       if (message?.type === 'error') refuse('candidate worker error');
       if (message?.type === 'probeRefused') refuse(`candidate refused ${String(message.op).slice(0, 20)}: ${String(message.reason).slice(0, 60)}`);
       if (stage.phase === 'ready') {
-        if (message?.type !== 'ready' || message.checkpointProbeSupported !== true || (message.disk !== undefined && message.disk !== null) ||
+        if (message?.type !== 'ready' || message.checkpointProbeSupported !== true ||
+            (op.owner.disk
+              ? !(plain(message.disk) && message.disk.byteLength === op.owner.disk.length && message.disk.writable === false && message.readOnlyDiskVerified === true)
+              : (message.disk !== undefined && message.disk !== null) || message.readOnlyDiskVerified !== undefined) ||
             (message.debugWatchesSupported === true) !== (status.debugWatchesSupported === true) ||
             (message.debugAdvancedSupported === true) !== (status.debugAdvancedSupported === true) ||
             message.debugAnticSupported !== status.debugAnticSupported) refuse('candidate capabilities differ');

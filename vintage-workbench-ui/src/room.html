@@ -232,7 +232,11 @@
 <p id="atari800DebugWatchStatus" role="status"></p>
 <pre id="atari800DebugWatchValues" aria-label="Watch values and changes"></pre></div>
 <pre id="atari800DebugMemory" aria-label="6502 registers and read-only backing RAM"></pre>
-<p>Debug mode runs editor-built XEX programs. Use regular Run for disks and BASIC.</p>
+<fieldset id="atariD1Controls"><legend>Read-only D1 disk</legend>
+<div class="kiro-actions"><button id="atariD1Choose" type="button" aria-describedby="atariD1Status atariD1Help">Choose D1 disk…</button><input id="atariD1File" type="file" accept=".atr" hidden aria-label="Local .atr disk image for the next Atari 800 debug launch"><button id="atariD1Clear" type="button" disabled aria-describedby="atariD1Status">Clear D1</button></div>
+<p id="atariD1Status" role="status" aria-live="polite">No D1 disk. Debug launches mount no disk.</p>
+<p id="atariD1Help">Optional local .atr, up to 16 MiB. Mounted read-only as D1, with BASIC off, by the next Start debugging only. A running session is not changed. Not uploaded, not saved and forgotten on reload. Separate from ATR import, boot and save.</p></fieldset>
+<p>Debug mode runs editor-built XEX programs. Use regular Run for disks and BASIC. A debug launch accepts only the optional read-only D1 disk above.</p>
 <a href="./vendor/atari800/DEBUG-BUILD.md">Debugger source and licence</a>
 </details><details id="liveDosDebug" open hidden><summary>DOS debugger</summary>
 <p id="dosDebugState" role="status"></p>

@@ -324,7 +324,11 @@ async function dispatch(msg) {
     if(opening||core)throw new Error('Duplicate Atari800 debugger startup.');
     opening=true;inputMode=msg.inputMode;
     const wantProbe=msg.checkpointProbe===true;
-    core=await createAtari800Machine(msg.program,{filename:msg.filename,inputMode,debug:true,
+    // Optional explicit read-only D1 ATR. The machine mounts it boot=0/writable=0 and byte-compares it with these
+    // bytes before the first frame. After that no disk export is ever called: a frame may be suspended in Wasm.
+    const disk=msg.readOnlyDisk;
+    if(disk!==undefined&&disk!==null&&!(disk instanceof Uint8Array))throw new Error('Invalid Atari800 read-only D1 ATR.');
+    core=await createAtari800Machine(msg.program,{filename:msg.filename,inputMode,debug:true,...(disk?{readOnlyDisk:disk}:{}),
       async moduleFactory(options){
         module=await createDebugModule(options);
         if(wantProbe){
@@ -383,7 +387,10 @@ async function dispatch(msg) {
       antic={pointer};
     }
     control();
-    self.postMessage({type:'ready',disk:null,...(watch?{debugWatchesSupported:true}:{}),
+    // Metadata comes from the verification made before the first frame; no Wasm export is called here or later.
+    const verifiedDisk=core.verifiedReadOnlyDisk;
+    self.postMessage({type:'ready',disk:verifiedDisk?{byteLength:verifiedDisk.byteLength,writable:false}:null,
+      ...(verifiedDisk?{readOnlyDiskVerified:true}:{}),...(watch?{debugWatchesSupported:true}:{}),
       ...(advanced?{debugAdvancedSupported:true}:{}),...(antic?{debugAnticSupported:true}:{}),
       ...(probe?{checkpointProbeSupported:true}:{})});
     return;
