@@ -8,6 +8,128 @@ export {validateAtari800Media} from './atari800-media.mjs';
 export {validateAtari800XEX} from './atari800-format.mjs';
 const JOYSTICK_KEYS = Object.freeze({...ATARI800_KEYS, F2: true, F3: true, F4: true, F7: true});
 
+// Learning beacon observation (opt-in, no UI). observeBeaconPosition() arms exactly one request for the
+// unmodified-input startup of the Beacon Pond XEX. Nothing runs unless a request is armed: the ordinary frame path
+// only tests one null variable, and arming posts no worker message and starts no timer, pause, debug sample,
+// extra Worker or animation frame. The request is evaluated synchronously on each frame that the production Worker
+// returned after arming AND that this adapter then painted while running in the same run (a discarded, paused,
+// debugger or stale-generation frame never counts). A fresh cold start paints two transitional frames (Chrome
+// shows a non-mode-E 336px picture on the first and unsettled rows on the second), so frames whose native frame
+// number is below BEACON_FIRST_FRAME are neither scanned nor counted. At most ATARI800_BEACON_SAMPLE_LIMIT
+// frames from that number on are examined; a frame without a recognisable scene keeps the request waiting for the
+// next frame the run already schedules. Waiting uses only those scheduled frames: no timer, message or extra frame. The scanned bytes are the adapter's own ImageData buffer that was just handed to putImageData, i.e.
+// the 384x240 RGBA frame the Worker returned. No canvas readback, CPU/register/memory sample, source constant or
+// predicted palette colour is used.
+//
+// Coordinate definition (all derived from the pixels, none assumed):
+//  - Side overscan: the real core paints a constant vertical border at both frame edges. It is ignored only when it is
+//    verifiable: the leftmost and rightmost columns are each one uniform colour over every row, the two colours are
+//    equal, and that colour differs from the background. The contiguous constant columns of that colour are then
+//    excluded from the row analysis (x values stay raw frame coordinates). Anything else is left untouched, so a
+//    border that is simply background coloured is never trimmed and an uneven or non-uniform edge is not guessed at.
+//  - Background = the dominant colour of the frame. The ripple bands that Beacon Pond writes across all 40 bytes
+//    of several mode-E rows are contiguous non-background spans of identical extent; that shared extent
+//    [left, right] IS the native playfield, so the border is everything outside it.
+//  - scale = playfield width / 160. ANTIC mode E has 160 pixels across the normal-width playfield. The width must
+//    be an exact multiple of 160, otherwise the frame is rejected as 'viewport'; the physical emulation scale is
+//    measured, never guessed.
+//  - The beacon is the only run exactly 4*scale pixels wide (one packed byte of four mode-E pixels), aligned to
+//    the byte grid, inside a ripple row that is otherwise one colour ("band"), with that band colour on both
+//    flanks and on the rows directly above and below, and a colour different from both band and background.
+//  - x      = (frameX - playfield.left) / scale: native mode-E pixel from the playfield's left edge (0..159).
+//  - column = x / 4: the byte column, i.e. the program's xpos.
+//  - frameX / frameY are raw coordinates in the 384x240 buffer and include the border offset.
+// Zero or several matches, a non-opaque or wrong-sized buffer, a playfield clipped by the frame, conflicting
+// playfield extents or a non-integer scale are rejected, never guessed. Resolves {x, column, frameX, frameY, scale,
+// playfield, colors, frame, generation, width, height, attempts}. Rejections carry error.code: not-running, busy,
+// unsupported, stale, late, cancelled, viewport, invalid-frame, playfield-not-found, beacon-not-found,
+// beacon-ambiguous. Only a program-run key press, warm reset or disk mount makes a run 'stale'.
+export const ATARI800_BEACON_SAMPLE_LIMIT = 6;
+export const ATARI800_BEACON_EARLY_FRAMES = 300;
+const BEACON_PIXELS_PER_BYTE = 4, BEACON_PLAYFIELD_PIXELS = 160, BEACON_MIN_BAND_ROWS = 6;
+// Native frames 1 and 2 of a fresh run are transitional; the picture is stable from frame 3 (measured in Chrome).
+const BEACON_FIRST_FRAME = 3;
+const BEACON_RETRY_CODES = new Set(['playfield-not-found', 'beacon-not-found']);
+const beaconError = (code, message) => Object.assign(new Error(message), {name: 'BeaconObservationError', code});
+/**
+ * Locates the unique placed Beacon Pond beacon in one painted 384x240 RGBA frame, or throws a coded error.
+ * @param {Uint8ClampedArray} data
+ */
+export function locateAtari800Beacon(data) {
+  if (!(data instanceof Uint8ClampedArray) || data.length !== WIDTH * HEIGHT * 4)
+    throw beaconError('invalid-frame', `The painted Atari800 frame is not a ${WIDTH}x${HEIGHT} RGBA buffer.`);
+  for (let i = 3; i < data.length; i += 4)
+    if (data[i] !== 255) throw beaconError('invalid-frame', 'The painted Atari800 frame is not fully opaque.');
+  const rgb = (x, y) => { const i = (y * WIDTH + x) * 4; return data[i] << 16 | data[i + 1] << 8 | data[i + 2]; };
+  const counts = new Map();
+  let background = 0, most = 0;
+  for (let y = 0; y < HEIGHT; y++) for (let x = 0; x < WIDTH; x++) {
+    const color = rgb(x, y), n = (counts.get(color) || 0) + 1;
+    counts.set(color, n);
+    if (n > most) { most = n; background = color; }
+  }
+  if (most * 2 <= WIDTH * HEIGHT) throw beaconError('playfield-not-found', 'The Atari800 frame has no dominant background colour.');
+  // Invariant side overscan: a uniform non-background column colour shared by both frame edges is not part of the scene.
+  const uniform = (x, color) => { for (let y = 0; y < HEIGHT; y++) if (rgb(x, y) !== color) return false; return true; };
+  let lo = 0, hi = WIDTH - 1;
+  const edge = rgb(0, 0);
+  if (edge !== background && uniform(0, edge) && uniform(WIDTH - 1, edge)) {
+    while (lo < WIDTH && uniform(lo, edge)) lo++;
+    while (hi >= 0 && uniform(hi, edge)) hi--;
+    if (lo >= hi) throw beaconError('playfield-not-found', 'The Atari800 frame has no scene between its side borders.');
+  }
+  // Non-background extent of each row inside [lo, hi]; "solid" means no background pixel inside it.
+  const rows = [];
+  for (let y = 0; y < HEIGHT; y++) {
+    let left = -1, right = -1, lit = 0;
+    for (let x = lo; x <= hi; x++) if (rgb(x, y) !== background) { if (left < 0) left = x; right = x; lit++; }
+    rows.push(lit ? {left, right, solid: lit === right - left + 1} : null);
+  }
+  const groups = new Map();
+  for (const row of rows) {
+    if (!row?.solid) continue;
+    const key = `${row.left}:${row.right}`;
+    groups.set(key, {left: row.left, right: row.right, count: (groups.get(key)?.count || 0) + 1});
+  }
+  const fields = [...groups.values()].filter(group => group.count >= BEACON_MIN_BAND_ROWS);
+  if (!fields.length) throw beaconError('playfield-not-found', 'No Atari800 ripple-band playfield is painted.');
+  if (fields.length > 1) throw beaconError('viewport', 'The Atari800 frame shows conflicting playfield extents.');
+  const {left: L, right: R} = fields[0], span = R - L + 1;
+  if (span < BEACON_PLAYFIELD_PIXELS) throw beaconError('playfield-not-found', 'The painted Atari800 bands are narrower than a mode-E playfield.');
+  if (L <= lo || R >= hi) throw beaconError('viewport', 'The Atari800 playfield touches the frame edge or its constant side border, so its border is clipped.');
+  if (span % BEACON_PLAYFIELD_PIXELS) throw beaconError('viewport', `The Atari800 playfield is ${span} pixels wide, not a whole multiple of ${BEACON_PLAYFIELD_PIXELS} mode-E pixels.`);
+  const scale = span / BEACON_PLAYFIELD_PIXELS, run = BEACON_PIXELS_PER_BYTE * scale;
+  const found = [];
+  for (let y = 1; y < HEIGHT - 1; y++) {
+    const row = rows[y];
+    if (!row?.solid || row.left !== L || row.right !== R) continue;
+    for (let start = L; start <= R;) {
+      const color = rgb(start, y);
+      let end = start;
+      while (end < R && rgb(end + 1, y) === color) end++;
+      const first = start; start = end + 1;
+      if (end - first + 1 !== run || (first - L) % run !== 0 || first === L || end === R) continue;
+      const band = rgb(first - 1, y);
+      if (color === background || band === background || band === color || rgb(end + 1, y) !== band) continue;
+      // The row must be one band colour interrupted only by this run.
+      let others = 0;
+      for (let x = L; x <= R; x++) if (rgb(x, y) !== band) others++;
+      if (others !== run) continue;
+      let framed = true;
+      for (let x = first - 1; x <= end + 1 && framed; x++) framed = rgb(x, y - 1) === band && rgb(x, y + 1) === band;
+      if (framed) found.push({x: first, y, color, band});
+    }
+  }
+  if (found.length > 1) throw beaconError('beacon-ambiguous', 'More than one Atari800 beacon shape is painted.');
+  if (!found.length) throw beaconError('beacon-not-found', 'No complete Atari800 beacon is painted.');
+  const [beacon] = found, offset = beacon.x - L;
+  return Object.freeze({
+    x: offset / scale, column: offset / run, frameX: beacon.x, frameY: beacon.y, scale,
+    playfield: Object.freeze({left: L, right: R, width: span}),
+    colors: Object.freeze({beacon: beacon.color, band: beacon.band, background}),
+  });
+}
+
 export function createBrowserAtari800Adapter({onFrame = () => {}, onStatus = () => {}, onOutput = () => {},
   workerFactory = () => new Worker(new URL('./browser-atari800-worker.js', import.meta.url), {type: 'module'}),
   debugWorkerFactory = () => new Worker(new URL('./browser-atari800-debug-worker.js', import.meta.url), {type: 'module'}),
@@ -20,6 +142,8 @@ export function createBrowserAtari800Adapter({onFrame = () => {}, onStatus = () 
   let generation = 0, resource = null, raf = null, timer = null, lastTime = null, debt = 0;
   let audioIntent = 0, frameId = 0, pendingFrame = null, pendingStart = null;
   let debugAction=null, stepBudget=0, watches=[], breakpoints=[];
+  /** @type {{token:number, owner:object, attempts:number, resolve:Function, reject:Function}|null} Opt-in beacon request; never armed by default. */
+  let observation = null;
   const STEPPING=['step','over','out'], ADVANCED_REASONS=['over','return','untracked','limit'], ADVANCED_FRAMES=32;
   let diskId = 0, pendingDisk = null, recoveryDisk = null;
   /** @type {{id:number, resolve:(value:boolean)=>void, timer:ReturnType<typeof setTimeout>}|null} */
@@ -48,7 +172,43 @@ export function createBrowserAtari800Adapter({onFrame = () => {}, onStatus = () 
   const validDiskSnapshot = disk => disk && disk.bytes instanceof Uint8Array && disk.bytes.length >= 16 && disk.bytes.length <= ATARI800_MAX_ATR_BYTES && typeof disk.writable === 'boolean' && (disk.byteLength === undefined || disk.byteLength === disk.bytes.length);
   const held = new Set();
   const safe = (callback, value) => { try { callback(value); } catch { /* Consumer exceptions cannot leak workers. */ } };
+  const settleObservation = error => {
+    const pending = observation; observation = null;
+    if (pending && error) pending.reject(error);
+  };
+  // A key press, warm reset or disk mount means the run no longer shows the untouched startup; it stays stale.
+  const markDirty = reason => {
+    if (resource && !resource.dirty) resource.dirty = reason;
+    settleObservation(beaconError('stale', `Atari800 beacon observation cancelled: ${reason} changed the run after startup.`));
+  };
+  // Takes the armed request's sample from the bytes just painted. Called only when a request exists.
+  function sampleObservation(current, frames) {
+    const request = observation;
+    if (!request) return;
+    try {
+      if (request.token !== generation || request.owner !== current || resource !== current || status.state !== 'running' || current.dirty)
+        throw beaconError('stale', 'Atari800 beacon observation no longer matches the painted run.');
+      if (frames > ATARI800_BEACON_EARLY_FRAMES)
+        throw beaconError('late', `Atari800 beacon observation is limited to the first ${ATARI800_BEACON_EARLY_FRAMES} frames.`);
+      if (current.canvas.width !== WIDTH || current.canvas.height !== HEIGHT || current.image.data.length !== WIDTH * HEIGHT * 4)
+        throw beaconError('viewport', 'The Atari800 viewport is not the native frame size.');
+      // Transitional cold-start frame: skip without scanning or counting; the next scheduled frame is examined.
+      if (frames < BEACON_FIRST_FRAME) return;
+      request.attempts++;
+      let located;
+      try { located = locateAtari800Beacon(current.image.data); }
+      catch (error) {
+        if (!BEACON_RETRY_CODES.has(error.code)) throw error;
+        // Wait for the next frame the run already schedules; never wake the runtime for it.
+        if (request.attempts < ATARI800_BEACON_SAMPLE_LIMIT) return;
+        throw Object.assign(error, {attempts: request.attempts});
+      }
+      observation = null;
+      request.resolve(Object.freeze({...located, frame: frames, generation: request.token, width: WIDTH, height: HEIGHT, attempts: request.attempts}));
+    } catch (error) { observation = null; request.reject(error); }
+  }
   const update = (state, error) => {
+    if (state !== 'running') settleObservation(beaconError('not-running', 'The Atari800 left the running state before a frame was observed.'));
     status = {...status, state};
     // A paused source-debug session always holds its suspended frame, so only a checkpoint operation is "busy" there.
     if (status.playStateSupported !== undefined) status.playStateBusy = status.playStateSupported === true && state === 'paused' && !!(pendingPlay || (!status.debugSupported && pendingFrame));
@@ -102,6 +262,7 @@ export function createBrowserAtari800Adapter({onFrame = () => {}, onStatus = () 
     if (status.playStateSupported !== undefined) status.playStateSupported = false;
   };
   const cleanup = () => {
+    settleObservation(beaconError('cancelled', 'Atari800 beacon observation cancelled because the runtime changed.'));
     settlePlay(cancelled()); playSlot = null; retiredPlayIds.clear();
     delete status.playStateSupported; delete status.playStateBusy;
     debugAction=null;stepBudget=0;watches=[];breakpoints=[];delete status.debugWatchesSupported;delete status.debugAdvancedSupported;delete status.debugAnticSupported;status.debugSupported=false;status.debugBusy=false;status.debug=null;
@@ -123,6 +284,7 @@ export function createBrowserAtari800Adapter({onFrame = () => {}, onStatus = () 
     if (pending) { if (error) pending.reject(error); else pending.resolve(); }
   };
   const fail = error => {
+    settleObservation(error);
     settlePlay(error);
     if (status.disk?.writable && !recoveryDisk && !/unsaved disk writes may be lost/.test(error.message)) error = new Error(`${error.message || error} Runtime recovery is unavailable; unsaved disk writes may be lost.`);
     cleanup(); settleStart(error); update('error', error);
@@ -173,7 +335,7 @@ export function createBrowserAtari800Adapter({onFrame = () => {}, onStatus = () 
       const worker = debug ? debugWorkerFactory() : workerFactory();
       // A private copy of the XEX lets a checkpoint candidate boot the same program (the original bytes are transferred).
       const useCheckpoint = debug && checkpoint;
-      resource = {worker, canvas, context, image, xex: format === 'xex' && !!bytes && !debug, paintedFrames: -1, playToken: 0,
+      resource = {worker, canvas, context, image, xex: format === 'xex' && !!bytes && !debug, paintedFrames: -1, playToken: 0, basicEnabled, dirty: null,
         program: useCheckpoint ? bytes.slice() : null, filename, run: {}, rebind: null};
       const ready = new Promise((resolve, reject) => { pendingStart = {resolve, reject}; });
       // Observe synchronous postMessage failures as well as asynchronous startup.
@@ -333,6 +495,7 @@ export function createBrowserAtari800Adapter({onFrame = () => {}, onStatus = () 
               resource.image.data.set(message.rgba);
               resource.context.putImageData(resource.image, 0, 0);
               resource.paintedFrames = message.frames;
+              if (wasRunning && observation) sampleObservation(current, message.frames);
               safe(onFrame, resource.canvas);
               if (token !== generation || resource !== current) return;
               if (status.state === 'running') safe(onStatus, {...status});
@@ -373,7 +536,7 @@ export function createBrowserAtari800Adapter({onFrame = () => {}, onStatus = () 
     if (pendingDisk) return Promise.reject(new Error('An Atari800 disk request is already in progress.'));
     const current = resource, token = generation, id = ++diskId;
     // Only a mutating mount invalidates saved play state; a read-only snapshot leaves it intact.
-    if (type === 'mountDisk') invalidatePlay();
+    if (type === 'mountDisk') { invalidatePlay(); markDirty('disk mount'); }
     if (raf !== null) cancelFrame(raf);
     raf = null;
     const promise = new Promise((resolve, reject) => {
@@ -711,6 +874,7 @@ export function createBrowserAtari800Adapter({onFrame = () => {}, onStatus = () 
       if (!current || status.debugSupported || !['running', 'paused'].includes(status.state) || pendingDisk || pendingReset || pendingPlay) return Promise.resolve(false);
       return new Promise(resolve => {
         const id = ++resetId;
+        markDirty('reset');
         invalidatePlay();
         pendingReset = {id, resolve, timer: setTimer(() => {
           if (token !== generation || resource !== current || pendingReset?.id !== id) return;
@@ -768,6 +932,16 @@ export function createBrowserAtari800Adapter({onFrame = () => {}, onStatus = () 
     capturePlayState() { return status.debugSupported ? startCheckpoint('capture') : startPlay('capture'); },
     restorePlayState(handle) { return status.debugSupported ? startCheckpoint('restore', handle) : startPlay('restore', handle); },
     get status() { return {...status, ...(status.disk ? {disk: {...status.disk}} : {})}; },
+    /** Opt-in, non-pausing beacon position from the next painted native frame(s). See the header comment. */
+    observeBeaconPosition() {
+      if (!resource || status.state !== 'running') return Promise.reject(beaconError('not-running', 'Atari800 beacon observation needs a running session.'));
+      if (!resource.xex || resource.basicEnabled || status.debugSupported || status.disk || pendingDisk || pendingReset || pendingPlay)
+        return Promise.reject(beaconError('unsupported', 'Atari800 beacon observation needs a plain native XEX run without BASIC, a disk or the debugger.'));
+      if (resource.dirty) return Promise.reject(beaconError('stale', `Atari800 beacon observation is unavailable after ${resource.dirty}.`));
+      if (observation) return Promise.reject(beaconError('busy', 'An Atari800 beacon observation is already pending.'));
+      if (status.frames > ATARI800_BEACON_EARLY_FRAMES) return Promise.reject(beaconError('late', `Atari800 beacon observation is limited to the first ${ATARI800_BEACON_EARLY_FRAMES} frames.`));
+      return new Promise((resolve, reject) => { observation = {token: generation, owner: resource, attempts: 0, resolve, reject}; });
+    },
     releaseKeys() { try { release(); } catch (error) { fail(error); } },
     pause(paused = true) {
       if (typeof paused !== 'boolean') throw new TypeError('Atari800 pause expects a boolean.');
@@ -793,7 +967,7 @@ export function createBrowserAtari800Adapter({onFrame = () => {}, onStatus = () 
       if (down === held.has(code)) return true;
       try {
         resource.worker.postMessage({type: 'key', code, down});
-        if (down) held.add(code); else held.delete(code);
+        if (down) { held.add(code); markDirty('input'); } else held.delete(code);
         return true;
       } catch (error) { fail(error); return false; }
     },
