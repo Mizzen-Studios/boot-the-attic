@@ -169,3 +169,108 @@ test('restore and debugger commands end sampling', async () => {
   assert.equal(samples.length, 0, 'debugger');
   await h.adapter.stop();
 });
+
+// Lantern Patrol shape: rendering is enabled first, so OAM still holds the raw zero dummy sprite 0 (tile 0, X 0, Y 0)
+// for ~11 frames. Only afterwards is sprite 0 written as tile 2 at X=0x50, OAM Y=0x3F.
+// JSNES ignores $2004 writes while rendering is on (sramWrite), so rendering is paused ($2001=0) just around the
+// OAM writes and re-enabled ($2001=$16) afterwards.
+// Offsets from $8000 and relative branches (target = address after the branch + signed operand):
+//  $0A LDA #1 (outer counter)   $0C LDY #$FF   $0E LDX #$FF
+//  $10 DEX   $11 BNE $FD -> $13-3 = $10     (inner, 255 iterations)
+//  $13 DEY   $14 BNE $F8 -> $16-8 = $0E     (middle, 255 iterations)
+//  $16 SEC   $17 SBC #1   $19 BNE $F1 -> $1B-15 = $0C  (outer; A becomes 0 so it falls through)
+// ~255*(255*5+5) = ~326k CPU cycles, about 11 frames of 29780 cycles.
+function dummyFirstRom() {
+  const code = [0x78, 0xd8, 0xa2, 0xff, 0x9a, 0xa9, 0x16, 0x8d, 1, 0x20,
+    0xa9, 1, 0xa0, 0xff, 0xa2, 0xff, 0xca, 0xd0, 0xfd, 0x88, 0xd0, 0xf8, 0x38, 0xe9, 0x01, 0xd0, 0xf1,
+    0xa9, 0, 0x8d, 1, 0x20,                       // rendering off
+    0xa9, 0, 0x8d, 3, 0x20, 0xa9, 0x3f, 0x8d, 4, 0x20, 0xa9, 2, 0x8d, 4, 0x20,
+    0xa9, 0, 0x8d, 4, 0x20, 0xa9, 0x50, 0x8d, 4, 0x20,
+    0xa9, 0x16, 0x8d, 1, 0x20];                   // rendering back on
+  assert.equal(code[0x11], 0xd0); assert.equal(0x13 + (code[0x12] << 24 >> 24), 0x10);
+  assert.equal(code[0x14], 0xd0); assert.equal(0x16 + (code[0x15] << 24 >> 24), 0x0e);
+  assert.equal(code[0x19], 0xd0); assert.equal(0x1b + (code[0x1a] << 24 >> 24), 0x0c);
+  const at = 0x8000 + code.length;
+  code.push(0x4c, at & 255, at >> 8);
+  const bytes = new Uint8Array(16 + 16384 + 8192);
+  bytes.set([0x4e, 0x45, 0x53, 0x1a, 1, 1], 0);
+  bytes.set(code, 16);
+  bytes.set([0, 0x80, 0, 0x80, 0, 0x80], 16 + 0x3ffa);
+  return bytes;
+}
+
+test('tile filter: silently skips the raw dummy sprite and samples the requested tile once, with no extra frames', async () => {
+  const h = harness(), samples = [];
+  await h.adapter.start({program: dummyFirstRom(), startupSprite: {index: 0, tile: 2, onSample: s => samples.push(s)}});
+  for (let i = 0; i < 25; i++) await h.step();
+  assert.equal(samples.length, 1);
+  assert.deepEqual({index: samples[0].index, tile: samples[0].tile, x: samples[0].x, y: samples[0].y}, {index: 0, tile: 2, x: 0x50, y: 0x40});
+  assert.ok(samples[0].frames > 3 && samples[0].frames <= 30);
+  assert.equal(h.adapter.status.state, 'running');
+  assert.equal(h.adapter.status.frames, 25, 'exactly one core frame per tick');
+  assert.ok(h.frameMessages().every(m => m.count === 1));
+  const asked = h.frameMessages().filter(m => m.sprite !== undefined);
+  assert.equal(asked.length, samples[0].frames, 'asks once per frame until the tile is seen, then stops');
+  assert.ok(asked.every(m => m.spriteTile === 2));
+  await h.adapter.stop();
+});
+
+test('without a tile filter the dummy sprite is still the first sample and no tile is sent', async () => {
+  const h = harness(), samples = [];
+  await h.adapter.start({program: dummyFirstRom(), startupSprite: {index: 0, onSample: s => samples.push(s)}});
+  for (let i = 0; i < 4; i++) await h.step();
+  assert.equal(samples.length, 1);
+  assert.equal(samples[0].tile, 0);
+  assert.equal(samples[0].frames, 1);
+  assert.ok(h.frameMessages().every(m => !('spriteTile' in m)));
+  await h.adapter.stop();
+});
+
+test('tile filter: an absent tile yields no sample within the 30-frame bound, and bad tiles are rejected', async () => {
+  const samples = [];
+  let h = harness();
+  await h.adapter.start({program: dummyFirstRom(), startupSprite: {index: 0, tile: 9, onSample: s => samples.push(s)}});
+  for (let i = 0; i < 34; i++) await h.step();
+  assert.equal(samples.length, 0);
+  assert.equal(h.frameMessages().filter(m => m.sprite !== undefined).length, 30);
+  assert.equal(h.adapter.status.state, 'running');
+  await h.adapter.stop();
+
+  for (const tile of [-1, 256, 1.5, '2', null, NaN]) {
+    h = harness();
+    await assert.rejects(h.adapter.start({program: dummyFirstRom(), startupSprite: {index: 0, tile, onSample() {}}}), `tile ${String(tile)}`);
+    assert.equal(h.adapter.status.state, 'error');
+  }
+});
+
+test('tile filter: the adapter rejects a reply whose tile differs from the request', async () => {
+  const samples = [];
+  let raf = null, time = 0;
+  const adapter = createBrowserNesAdapter({
+    workerFactory: () => {
+      const worker = {
+        postMessage(message) { queueMicrotask(() => { if (!worker.dead) { current = worker; self.onmessage({data: message}); } }); },
+        terminate() { worker.dead = true; }, onerror: null, onmessageerror: null,
+        // The worker stand-in calls this getter result with each reply; corrupt the startup sample tile.
+        set onmessage(fn) { worker.handler = fn; },
+        get onmessage() {
+          return event => worker.handler?.({data: event.data.startupSprite
+            ? {...event.data, startupSprite: {...event.data.startupSprite, tile: 3}} : event.data});
+        },
+      };
+      return worker;
+    },
+    createCanvas: () => ({getContext: () => ({createImageData: (w, h) => ({data: new Uint8ClampedArray(w * h * 4)}), putImageData() {}})}),
+    requestFrame: callback => { raf = callback; return 1; }, cancelFrame: () => { raf = null; },
+    setTimer: () => 1, clearTimer: () => {},
+  });
+  await adapter.start({program: dummyFirstRom(), startupSprite: {index: 0, tile: 2, onSample: s => samples.push(s)}});
+  for (let i = 0; i < 25 && adapter.status.state === 'running'; i++) {
+    const callback = raf; raf = null; time += 17; callback(time);
+    await new Promise(resolve => setImmediate(resolve));
+  }
+  assert.equal(samples.length, 0);
+  assert.equal(adapter.status.state, 'error');
+  assert.match(adapter.status.error, /startup sprite/i);
+  await adapter.stop();
+});

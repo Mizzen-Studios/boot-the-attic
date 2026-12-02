@@ -36,7 +36,10 @@ function observeSprites(sample) {
 // has passed, a debugger stop occurred, sprites are disabled, or the sprite is off-screen
 // or clipped, so the caller never receives an invented position.
 const STARTUP_SAMPLE_FRAMES = 30;
-function sampleStartupSprite(index, result) {
+// An optional tile is an identity filter: a different tile is a silent no-sample, so the
+// adapter keeps asking within the same bounded window without extra frames.
+function sampleStartupSprite(index, result, tile) {
+  if (tile !== undefined && (!Number.isInteger(tile) || tile < 0 || tile > 255)) return null;
   if (!Number.isInteger(index) || index < 0 || index > 63 || result.debug || !result.rgba ||
       !Number.isSafeInteger(result.frames) || result.frames < 1 || result.frames > STARTUP_SAMPLE_FRAMES) return null;
   try {
@@ -44,6 +47,7 @@ function sampleStartupSprite(index, result) {
     if (sample.frames !== result.frames || !sample.spritesVisible) return null;
     const y = sample.oam[index * 4] + 1, x = sample.oam[index * 4 + 3];
     if (y >= 240 || (sample.clipLeft && x === 0)) return null;
+    if (tile !== undefined && sample.oam[index * 4 + 1] !== tile) return null;
     const attributes = sample.oam[index * 4 + 2];
     return {index, frames: sample.frames, x, y, width: 8, height: sample.tall ? 16 : 8, tile: sample.oam[index * 4 + 1],
       palette: attributes & 3, behindBackground: (attributes & 0x20) !== 0, flipH: (attributes & 0x40) !== 0, flipV: (attributes & 0x80) !== 0};
@@ -60,7 +64,7 @@ self.onmessage = event => {
       if (!core) throw new Error('NES cartridge has not been loaded.');
       const result=core.frame(message.count,message.breakpoints,message.watches,message.watchChanges);
       if(message.sprite!==undefined){
-        const startupSprite=sampleStartupSprite(message.sprite,result);
+        const startupSprite=sampleStartupSprite(message.sprite,result,message.spriteTile);
         if(startupSprite)result.startupSprite=startupSprite;
       }
       sendResult('frame',message.id,result);

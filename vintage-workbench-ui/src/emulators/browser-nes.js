@@ -55,6 +55,7 @@ export function createBrowserNesAdapter({onFrame = () => {}, onStatus = () => {}
   function validStartupSprite(s, request, frames) {
     const int = (v, lo, hi) => Number.isInteger(v) && v >= lo && v <= hi;
     if (!s || typeof s !== 'object' || s.index !== request.sprite || s.frames !== frames || !int(frames, 1, STARTUP_FRAMES) ||
+        (request.startup.tile !== undefined && s.tile !== request.startup.tile) ||
         !int(s.x, 0, 255) || !int(s.y, 1, 239) || s.width !== 8 || (s.height !== 8 && s.height !== 16) ||
         !int(s.tile, 0, 255) || !int(s.palette, 0, 3) ||
         typeof s.behindBackground !== 'boolean' || typeof s.flipH !== 'boolean' || typeof s.flipV !== 'boolean') return null;
@@ -131,6 +132,7 @@ export function createBrowserNesAdapter({onFrame = () => {}, onStatus = () => {}
       // Ask for a startup sample only inside the window, with no debugger configuration, and until one is delivered.
       if (startup && !startup.done && status.frames < STARTUP_FRAMES && !breakpoints.length && !watches.length) {
         pendingFrame.sprite = message.sprite = startup.index; pendingFrame.startup = startup;
+        if (startup.tile !== undefined) message.spriteTile = startup.tile;
       }
       armWatchdog(token, 2000, 'NES frame timed out; the runtime worker was stopped.');
       resource.worker.postMessage(message);
@@ -150,8 +152,10 @@ export function createBrowserNesAdapter({onFrame = () => {}, onStatus = () => {}
             startupSprite.index < 0 || startupSprite.index > 63 || typeof startupSprite.onSample !== 'function' ||
             (startupSprite.owner !== undefined && (typeof startupSprite.owner !== 'string' || startupSprite.owner.length > 120)))
           throw new Error('NES startup sprite needs an index 0-63, an onSample function and an optional string owner.');
+        if (startupSprite.tile !== undefined && (!Number.isInteger(startupSprite.tile) || startupSprite.tile < 0 || startupSprite.tile > 255))
+          throw new Error('NES startup sprite tile must be an integer 0-255.');
         // Only NROM supports the direct OAM read; other mappers silently run without sampling.
-        if (cartridge.mapper === 0) requested = {index: startupSprite.index, onSample: startupSprite.onSample, owner: startupSprite.owner, done: false};
+        if (cartridge.mapper === 0) requested = {index: startupSprite.index, onSample: startupSprite.onSample, owner: startupSprite.owner, tile: startupSprite.tile, done: false};
       }
       const canvas = createCanvas(); canvas.width = WIDTH; canvas.height = HEIGHT;
       const context = canvas.getContext('2d');
