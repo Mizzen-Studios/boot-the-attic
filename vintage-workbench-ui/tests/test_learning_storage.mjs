@@ -45,8 +45,8 @@ test('quota and commit abort preserve records, allow retry and never report succ
 test('IndexedDB unavailable refuses all authority operations without localStorage fallback',async()=>{
  const storage=legacyStorage(),store=createLearningStorage({indexedDB:null,storage});await assert.rejects(store.read(),/unavailable/);await assert.rejects(store.save(completion('ghost-position')),/unavailable/);assert.equal(storage.map.size,0);
 });
-test('all 42 completions retain original payload format through migration and saves',async()=>{
- const x=setup();for(const lesson of LEARNING_LESSONS)await x.store.save(completion(lesson.id),date());const raw=JSON.stringify((await x.store.read()).progress),migrated=setup(raw);assert.equal((await migrated.store.read()).progress.records.length,42);assert.equal(parseLearningProgress(raw).records.length,42);assert.equal(migrated.storage.getItem(KEY),raw);
+test('all 43 completions retain original payload format through migration and saves',async()=>{
+ const x=setup();for(const lesson of LEARNING_LESSONS)await x.store.save(completion(lesson.id),date());const raw=JSON.stringify((await x.store.read()).progress),migrated=setup(raw);assert.equal((await migrated.store.read()).progress.records.length,43);assert.equal(parseLearningProgress(raw).records.length,43);assert.equal(migrated.storage.getItem(KEY),raw);
 });
 test('same lesson replaces one completion and snapshots cannot mutate saved payload',async()=>{
  const x=setup();await x.store.save(completion('ghost-position'),date());const p=completion('ghost-position');p.edited.binarySha256='c'.repeat(64);const result=await x.store.save(p,date());assert.equal(result.progress.records.length,1);result.progress.records[0].binarySha256='d'.repeat(64);assert.equal((await x.store.read()).progress.records[0].binarySha256,'c'.repeat(64));

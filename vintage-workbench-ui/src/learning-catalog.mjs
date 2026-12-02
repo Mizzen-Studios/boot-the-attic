@@ -1236,6 +1236,43 @@ const extendedLessons = [
     "explanation": "The control bytes determine layout; the terminator determines where the DOS service stops reading. Keeping both roles explicit avoids accidentally printing bytes beyond the intended string.",
     "hint": "Only edit the newline: definition. This keeps the banner layout unchanged, so compare after typing rather than only on startup.",
     "stretch": "In free work remove only the carriage return and inspect the resulting cursor position. Restore it before continuing; different output devices may handle line feeds differently."
+  },
+  {
+    // Uses its own bundled sample (src/examples/dos-move.asm), not KEYPROOF.asm.
+    // dedicatedSample keeps its starting source separate from the DOS machine's default example.
+    "id": "dos-position",
+    "machineId": "dos",
+    "machine": "DOS PC",
+    "title": "Move a character across the text screen",
+    "concept": "Text coordinates & BIOS calls",
+    "level": "First steps",
+    "minutes": 8,
+    "sample": "dos-move.asm",
+    "dedicatedSample": true,
+    "from": "START_X equ 20",
+    "to": "START_X equ 36",
+    "introduction": "BIOS text mode 3 is a grid of 80 columns by 25 rows. Coordinates start at zero: column 0 is the left edge and row 0 is the top. This 16-bit NASM program sets the cursor with INT 10h function 02h (DH is the row, DL is the column), then draws a character with function 09h. START_X supplies the column for the @ character. A fixed ^ marker sits one row lower at column 20.",
+    "challenge": "Change only START_X from 20 to 36. Keep the spacing, and leave START_Y, MARK_X and the rest of the source alone. Rebuild so the new column goes into a new .COM program.",
+    "prediction": {
+      "question": "Where should the @ start after the edit?",
+      "choices": [
+        "16 columns to the right of the ^ marker, one row above it",
+        "16 rows below the ^ marker",
+        "In the same column, with a different colour"
+      ],
+      "answer": 0
+    },
+    "observe": "Compare the bright yellow @ on red with the cyan ^ marker. Before the edit they share column 20. After the rebuild the ^ stays put and the @ is 16 columns to its right, still one row above. The program waits for a key and ignores it. Escape releases keyboard capture.",
+    "question": "Which register does the program load with START_X before calling the BIOS?",
+    "choices": [
+      "DL, the column",
+      "DH, the row",
+      "AH, the function number"
+    ],
+    "answer": 0,
+    "explanation": "INT 10h function 02h takes the row in DH and the column in DL. START_X goes into DL, so it chooses the column. Function 09h then writes the character at the cursor without moving it. Text coordinates count character cells, not pixels, so an 80-column screen has columns 0 to 79.",
+    "hint": "Find START_X near the top. Change only the number 20 to 36 on that line. MARK_X is the fixed marker and must stay at 20. Keep the value between 0 and 79 so the @ stays on the screen.",
+    "stretch": "Try START_Y next and predict how many rows the @ will move. Then find the largest column that still fits and explain why column 80 would not."
   }
 ];
 
@@ -1258,6 +1295,7 @@ export const LEARNING_PATHS = Object.freeze([
     "lessons": [
       "dos-banner",
       "dos-linebreaks",
+      "dos-position",
       "dos-noecho",
       "dos-lowercase-hex",
       "dos-letter-mask",
@@ -1347,7 +1385,7 @@ const goalEntry = (id, label, lessons, notes = {}) => Object.freeze({id, label,
 export const LEARNING_GOALS = Object.freeze([
   goalEntry('move', 'Move a character', {
     gameboy:'ghost-position', nes:'nes-position', c64:'c64-position', atari:'atari-position',
-    atari2600:'atari2600-position', spectrum:'spectrum-cell',
+    atari2600:'atari2600-position', spectrum:'spectrum-cell', dos:'dos-position',
   }, {
     spectrum:'The Spectrum square moves in whole 8-pixel attribute cells, not single pixels.',
   }),

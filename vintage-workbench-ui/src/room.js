@@ -1268,6 +1268,16 @@ function addGeneratedWorkspaceFile({machineId,base,idPrefix,source,compactId=fal
 // Learning supporting files: one stable file per project, machine and lesson. Single-file catalog
 // lessons qualify by sample basename (see lessonFileSupported). The link is a file ID; the file itself lives in the workspace.
 const lessonFileLinks=new Map();
+// Dedicated lesson sample (dos-position only). The asset path is fixed here and never taken from the catalog, the machine
+// table or the learner. It must equal DOS_POSITION_SAMPLE_ASSET in learning-state.mjs (a test keeps them equal), which also
+// refuses any sample event that does not name this exact lesson, machine and path. A dedicated lesson never reads or
+// replaces the build entry and never uses the machine's default example.
+const ROOM_DOS_POSITION_LESSON='dos-position',ROOM_DOS_POSITION_SAMPLE='./examples/dos-move.asm';
+const dedicatedSampleOf=lesson=>lesson&&lesson.dedicatedSample===true&&lesson.id===ROOM_DOS_POSITION_LESSON&&lesson.machineId==='dos'&&lesson.sample==='dos-move.asm'?ROOM_DOS_POSITION_SAMPLE:null;
+const lessonSamplePath=lesson=>dedicatedSampleOf(lesson)??MACHINES[controller.current].sample;
+// A dedicated sample must hold the unedited starting line exactly once and not the edit. Other lessons are unchanged.
+const lessonSampleUsable=(lesson,source)=>dedicatedSampleOf(lesson)===null||(typeof source==='string'&&source.split(lesson.from).length===2&&!source.includes(lesson.to));
+const lessonSampleEvent=(lesson,machineId,source,projectId)=>dedicatedSampleOf(lesson)===null?{machineId,source,projectId}:{machineId,lessonId:lesson.id,asset:ROOM_DOS_POSITION_SAMPLE,source,projectId};
 // Lessons whose linked-file run may show the startup OAM sprite-0 position measured by the Game Boy core.
 const POSITION_LESSONS=new Set(['ghost-position','ghost-height']);
 // The one NES lesson whose linked-file run may show the startup sprite 0 screen position read from the NES core.
@@ -1315,7 +1325,11 @@ const sampleBasename=value=>typeof value==='string'?value.split(/[\\/]/).pop().t
 const lessonFileSupported=lesson=>{
   if(!lesson||lesson.machineId!==controller.current||lesson.requiresWorkspace||typeof lesson.id!=='string'||!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(lesson.id))return false;
   const machine=MACHINES[controller.current];
-  if(!machine?.live||!compilers[controller.current]||!machine.sample)return false;
+  if(!machine?.live||!compilers[controller.current])return false;
+  // A dedicated sample is trusted only for its one fixed target. Any other dedicated lesson is unsupported, never
+  // matched against the machine's default example.
+  if(lesson.dedicatedSample===true)return dedicatedSampleOf(lesson)!==null;
+  if(!machine.sample)return false;
   const base=sampleBasename(lesson.sample);
   return base!==''&&sampleBasename(machine.sample)===base;
 };
@@ -1359,7 +1373,7 @@ async function openLessonFile(lesson,{isCurrent=()=>true}={}){
   if(existing.file){
     revealLessonFile(lesson,existing.file);
     // A reloaded project has no canonical-sample observation. The Challenge needs one to recognise its unedited baseline.
-    if(lesson.byteEvidence===true){const id=controller.current,boundary=projectBoundary;void localAsset(MACHINES[id].sample).then(source=>{if(typeof source==='string'&&source&&source.length<=MAX_PROJECT_BYTES&&controller.current===id&&projectBoundary===boundary&&isCurrent())learningWorkbench?.observe('sample',{machineId:id,source,projectId:boundary});}).catch(()=>{});}
+    if(lesson.byteEvidence===true||dedicatedSampleOf(lesson)!==null){const id=controller.current,boundary=projectBoundary,fileId=existing.file.id;void localAsset(lessonSamplePath(lesson)).then(source=>{if(typeof source==='string'&&source&&source.length<=MAX_PROJECT_BYTES&&controller.current===id&&projectBoundary===boundary&&isCurrent()&&linkedLessonFile(lesson).file?.id===fileId&&lessonSampleUsable(lesson,source))learningWorkbench?.observe('sample',lessonSampleEvent(lesson,id,source,boundary));}).catch(()=>{});}
     return {status:'opened',created:false,file:{id:existing.file.id,path:existing.file.path}};
   }
   if(lessonFilePending||foundryPlayPending||starting||stopping||diskBusy||diskGuard||controller.saving||controller.pendingSwitch)return {status:'cancelled'};
@@ -1367,16 +1381,16 @@ async function openLessonFile(lesson,{isCurrent=()=>true}={}){
   const current=()=>isCurrent()&&controller.current===id&&documentRevision===revision&&projectBoundary===boundary&&projectSlot(controller.project)===slot&&!controller.pendingSwitch&&!controller.saving&&!lessonFilePending;
   lessonFilePending=true;
   let source;
-  try{source=await localAsset(MACHINES[id].sample);}
+  try{source=await localAsset(lessonSamplePath(lesson));}
   finally{lessonFilePending=false;}
-  if(typeof source!=='string'||!source||source.length>MAX_PROJECT_BYTES)throw new Error('The lesson sample could not be read.');
+  if(typeof source!=='string'||!source||source.length>MAX_PROJECT_BYTES||!lessonSampleUsable(lesson,source))throw new Error('The lesson sample could not be read.');
   if(!current())return {status:'cancelled'};
   // A link made while the sample loaded wins; never add a second file.
   const raced=linkedLessonFile(lesson);
   if(raced.ambiguous)return {status:'cancelled',message:ambiguousMessage};
   if(raced.file){revealLessonFile(lesson,raced.file);return {status:'opened',created:false,file:{id:raced.file.id,path:raced.file.path}};}
   // Canonical fetched source, observed once before the new link exists. The initial default may never establish it.
-  learningWorkbench?.observe('sample',{machineId:id,source,projectId:boundary});
+  learningWorkbench?.observe('sample',lessonSampleEvent(lesson,id,source,boundary));
   const tag=lessonIdTag(lesson);
   const created=addGeneratedWorkspaceFile({machineId:id,base:`lesson-${lesson.id}`,idPrefix:tag||'lesson-',source,compactId:!!tag});
   lessonFileLinks.set(key,created.id);
@@ -1460,7 +1474,7 @@ async function resetLessonFile(lesson,{isCurrent=()=>true}={}){
   };
   lessonFilePending=true;
   let canonical;
-  try{canonical=await localAsset(MACHINES[id].sample);}
+  try{canonical=await localAsset(lessonSamplePath(lesson));}
   catch(error){message('The lesson sample could not be read, so nothing was reset: '+(error?.message||error));return false;}
   finally{lessonFilePending=false;}
   if(typeof canonical!=='string'||!canonical||canonical.length>MAX_PROJECT_BYTES){message('The lesson sample could not be verified, so nothing was reset.');return false;}
@@ -2441,7 +2455,7 @@ modernWorkbench=createModernWorkbench({document,onScmOpen:()=>sourceControl.open
 const learningOptions={document,
   storage:{getItem:key=>localStorage.getItem(key)},
   getState:lesson=>{let source='';try{source=prepareWorkspaceBuild(controller.project,MACHINES[controller.current].file).source;}catch{source=buildEntry().source;}
-    const state={machineId:controller.current,projectId:projectBoundary,source,build:lastBuild,buildCurrent:buildIsCurrent(lastBuild),busy:starting||stopping||diskBusy||!!diskGuard};
+    const state={machineId:controller.current,projectId:projectBoundary,source,build:lastBuild,buildCurrent:buildIsCurrent(lastBuild),lessonLegacyLoad:lesson?.dedicatedSample!==true,busy:starting||stopping||diskBusy||!!diskGuard};
     const supported=lessonFileSupported(lesson);
     if(!supported)return {...state,lessonFileSupported:false,lessonFile:null,lessonFileMissing:false};
     const {linked,file,ambiguous}=linkedLessonFile(lesson);

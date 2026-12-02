@@ -5,12 +5,15 @@ import {createHash} from 'node:crypto';
 import {createRequire} from 'node:module';
 const {ProtocolIDB}=createRequire(import.meta.url)('./fixtures/document-idb.cjs');
 import {LEARNING_LESSONS,LEARNING_PATHS,lessonById,lessonVariant} from '../src/learning-catalog.mjs';
-import {createLearningState,parseLearningProgress,saveLearningCompletion as saveCompletion,LEARNING_STORAGE_KEY} from '../src/learning-state.mjs';
+import {createLearningState,parseLearningProgress,saveLearningCompletion as saveCompletion,LEARNING_STORAGE_KEY,DOS_POSITION_SAMPLE_ASSET,lessonSampleKey,sampleEventKey} from '../src/learning-state.mjs';
 const authorities=new WeakMap();
 const authority=storage=>{if(!authorities.has(storage))authorities.set(storage,new ProtocolIDB());return authorities.get(storage);};
 const saveLearningCompletion=(storage,progress,now)=>saveCompletion(storage,progress,now,{indexedDB:authority(storage)});
 const sha=value=>createHash('sha256').update(value).digest('hex');
 const sample=await readFile(new URL('../src/examples/ghost-garden.asm',import.meta.url),'utf8');
+// Dedicated lessons start from their own bundled example; every other DOS lesson starts from KEYPROOF.asm.
+const sampleUrl=item=>new URL(item.dedicatedSample===true||item.machineId!=='dos'?'../src/examples/'+item.sample:'../src/programs/dos/KEYPROOF.asm',import.meta.url);
+const sampleEvent=(item,source)=>item.dedicatedSample===true?{machineId:item.machineId,lessonId:item.id,asset:DOS_POSITION_SAMPLE_ASSET,source}:{machineId:item.machineId,source};
 const lesson=lessonById('ghost-position'),variant=lessonVariant(lesson,sample);
 const build=(source,value=1,extra={})=>({source,kind:'compiled',sourceSha256:sha(source),binarySha256:sha(String(value)),program:new Uint8Array([value]),workspaceIdentity:source,dependencies:[{id:'main',path:'GARDEN.ASM'}],...extra});
 const workspaceEvidence=source=>({entryFileId:'main',dependencies:[{id:'main',path:'GARDEN.ASM'},{id:'config',path:'config.inc'}],lineMap:source.split('\n').map((line,index)=>({fileId:line.startsWith('DEF START_X')?'config':'main',path:line.startsWith('DEF START_X')?'config.inc':'GARDEN.ASM',line:index+1}))});
@@ -23,10 +26,10 @@ function journey(id='ghost-position'){
 }
 function completed(){const e=journey();e.model.predict(0);e.run(e.original);e.run(e.edited,2);e.model.inspect(e.current);e.model.reflect({observed:true,answer:1},e.current);return e;}
 
-test('all 42 real sample challenges have one unambiguous edit and meaningful choices',async()=>{
- assert.equal(LEARNING_LESSONS.length,42);assert.equal(new Set(LEARNING_LESSONS.map(x=>x.id)).size,42);
+test('all 43 real sample challenges have one unambiguous edit and meaningful choices',async()=>{
+ assert.equal(LEARNING_LESSONS.length,43);assert.equal(new Set(LEARNING_LESSONS.map(x=>x.id)).size,43);
  for(const item of LEARNING_LESSONS){
-  const src=await readFile(new URL(item.machineId==='dos'?'../src/programs/dos/KEYPROOF.asm':'../src/examples/'+item.sample,import.meta.url),'utf8');
+  const src=await readFile(sampleUrl(item),'utf8');
   const changed=lessonVariant(item,src);assert.ok(changed&&changed!==src,item.id);assert.ok(item.prediction.choices[item.prediction.answer]);assert.ok(item.choices[item.answer]);assert.ok(lessonById(item.next));
   assert.equal(lessonVariant(item,'unrelated source'),null);assert.equal(lessonVariant(item,src+src),null);
  }
@@ -140,25 +143,25 @@ test('ghost-position accepts a reformatted START_X directive; wrong, duplicate a
  assert.equal(files.model.snapshot(state(formatted,filesBuild)).step,3);
 });
 
-test('seven progressive courses contain exactly six unique challenges and link through every course',()=>{
+test('seven progressive courses link through every challenge; DOS has seven and the rest six',()=>{
  assert.equal(LEARNING_PATHS.length,7);
  const visited=[];
  for(const path of LEARNING_PATHS){
-  assert.equal(path.lessons.length,6);
-  path.lessons.forEach((id,index)=>{const item=lessonById(id);assert.equal(item.machineId,path.machineId);assert.equal(item.courseStep,index+1);assert.equal(item.courseLength,6);if(index<5)assert.equal(item.next,path.lessons[index+1]);visited.push(id);});
+  assert.equal(path.lessons.length,path.machineId==='dos'?7:6);
+  path.lessons.forEach((id,index)=>{const item=lessonById(id);assert.equal(item.machineId,path.machineId);assert.equal(item.courseStep,index+1);assert.equal(item.courseLength,path.lessons.length);if(index<path.lessons.length-1)assert.equal(item.next,path.lessons[index+1]);visited.push(id);});
   assert.ok(new Set(path.lessons.map(id=>lessonById(id).level)).size>=2);
  }
- assert.equal(new Set(visited).size,42);
+ assert.equal(new Set(visited).size,43);
  let id=LEARNING_LESSONS[0].id;const linked=new Set();
  while(!linked.has(id)){linked.add(id);id=lessonById(id).next;}
- assert.equal(linked.size,42);assert.equal(id,LEARNING_LESSONS[0].id);
+ assert.equal(linked.size,43);assert.equal(id,LEARNING_LESSONS[0].id);
 });
 
 test('every challenge preserves separate original, edited, inspected and learner-reported gates',async()=>{
  for(const item of LEARNING_LESSONS){
-  const src=await readFile(new URL(item.machineId==='dos'?'../src/programs/dos/KEYPROOF.asm':'../src/examples/'+item.sample,import.meta.url),'utf8');
+  const src=await readFile(sampleUrl(item),'utf8');
   const changed=lessonVariant(item,src),model=createLearningState();
-  model.observe('sample',{machineId:item.machineId,source:src});model.select(item.id);model.predict(item.prediction.answer);
+  model.observe('sample',sampleEvent(item,src));model.select(item.id);model.predict(item.prediction.answer);
   const original=build(src,1),edited=build(changed,2,item.requiresWorkspace?workspaceEvidence(changed):{});
   const current={machineId:item.machineId,source:changed,build:edited,buildCurrent:true};
   for(const [epoch,b] of [[1,original],[2,edited]]){model.observe('started',{machineId:item.machineId,build:b,epoch});model.observe('frame',{machineId:item.machineId,build:b,epoch});}
@@ -169,12 +172,139 @@ test('every challenge preserves separate original, edited, inspected and learner
  }
 });
 
-test('all 42 explicit completions round-trip and the prior eight records remain readable',async()=>{
+test('all 43 explicit completions round-trip and the prior eight records remain readable',async()=>{
  let raw=null;const storage={getItem:()=>raw,setItem:(key,value)=>{raw=value;}};
  for(const item of LEARNING_LESSONS){
   await saveLearningCompletion(storage,{complete:true,lesson:item,edited:{sourceSha256:sha(item.id+'source'),binarySha256:sha(item.id+'native')}},new Date('2026-11-07T12:00:00.000Z'));
  }
- const encoded=JSON.stringify(authority(storage).document(LEARNING_STORAGE_KEY).value),saved=parseLearningProgress(encoded);assert.equal(saved.records.length,42);assert.ok(encoded.length<20000);assert.equal(raw,null);
+ const encoded=JSON.stringify(authority(storage).document(LEARNING_STORAGE_KEY).value),saved=parseLearningProgress(encoded);assert.equal(saved.records.length,43);assert.ok(encoded.length<20000);assert.equal(raw,null);
  assert.equal(parseLearningProgress(JSON.stringify({...saved,records:saved.records.slice(0,8)})).records.length,8);
  assert.throws(()=>parseLearningProgress(JSON.stringify({...saved,records:[...saved.records,saved.records[0]]})),/format/);
+});
+
+// ---- Dedicated sample: dos-position (its own bundled example, never the DOS default KEYPROOF.asm) ----
+const dosMove=await readFile(new URL('../src/examples/dos-move.asm',import.meta.url),'utf8');
+const keyproof=await readFile(new URL('../src/programs/dos/KEYPROOF.asm',import.meta.url),'utf8');
+const dosLesson=lessonById('dos-position'),dosVariant=lessonVariant(dosLesson,dosMove);
+const bannerLesson=lessonById('dos-banner'),bannerVariant=lessonVariant(bannerLesson,keyproof);
+const dosEvent=(extra={})=>({machineId:'dos',lessonId:'dos-position',asset:DOS_POSITION_SAMPLE_ASSET,source:dosMove,...extra});
+const dosState=(source,b,extra={})=>({source,build:b,machineId:'dos',buildCurrent:true,...extra});
+const runDos=(model,b,epoch)=>{model.observe('started',{machineId:'dos',build:b,epoch});model.observe('frame',{machineId:'dos',build:b,epoch});};
+function dosJourney(){
+ const model=createLearningState();model.observe('sample',dosEvent());model.select('dos-position');
+ const original=build(dosMove,1),edited=build(dosVariant,2);
+ return {model,original,edited,current:dosState(dosVariant,edited)};
+}
+
+test('dos-position completes from the actual bundled dos-move.asm and its one-line edit',()=>{
+ assert.ok(dosMove.includes('START_X equ 20')&&!dosMove.includes('START_X equ 36'));
+ assert.ok(dosVariant&&dosVariant.includes('START_X equ 36')&&!dosVariant.includes('START_X equ 20'));
+ assert.equal(dosVariant.split('\n').length,dosMove.split('\n').length);
+ const e=dosJourney(),{model}=e;
+ assert.equal(model.snapshot(dosState(dosMove,e.original)).step,1);
+ model.predict(dosLesson.prediction.answer);assert.equal(model.snapshot(dosState(dosMove,e.original)).step,2);
+ runDos(model,e.original,1);assert.equal(model.snapshot(dosState(dosMove,e.original)).step,3);
+ assert.equal(model.snapshot(dosState(dosVariant,e.original)).step,4,'edited source needs its own build');
+ runDos(model,e.edited,2);assert.equal(model.snapshot(e.current).step,5);
+ model.inspect(e.current);model.reflect({observed:true,answer:dosLesson.answer},e.current);
+ const done=model.snapshot(e.current);assert.equal(done.complete,true);assert.equal(done.step,6);
+ // A different edit of the same sample is not the lesson's edit.
+ const other=dosMove.replace('START_X equ 20','START_X equ 37'),otherBuild=build(other,3);
+ runDos(model,otherBuild,3);const wrong=model.snapshot(dosState(other,otherBuild));assert.equal(wrong.step,3);assert.notEqual(wrong.complete,true);
+});
+
+test('a dedicated sample is isolated from the machine default sample in both directions',()=>{
+ // Only the default DOS example is known: dos-position has no starting point, even if the build entry holds dos-move.asm.
+ const only=createLearningState();only.observe('sample',{machineId:'dos',source:keyproof});only.select('dos-position');only.predict(0);
+ const moveBuild=build(dosMove,1);runDos(only,moveBuild,1);
+ const none=only.snapshot(dosState(dosMove,moveBuild));assert.equal(none.step,0);assert.equal(none.expected,null);assert.equal(none.original,null);
+ // The default sample is not made the original of dos-position either.
+ const keyBuild=build(keyproof,5);runDos(only,keyBuild,2);assert.equal(only.snapshot(dosState(keyproof,keyBuild)).original,null);
+ // An untagged event carrying dos-move.asm is a default event and never reaches the dedicated lesson.
+ const untagged=createLearningState();untagged.observe('sample',{machineId:'dos',source:dosMove});untagged.select('dos-position');
+ assert.equal(untagged.snapshot(dosState(dosMove,null)).step,0);assert.equal(untagged.snapshot(dosState(dosMove,null)).expected,null);
+ // Both samples known: each lesson uses only its own, in either arrival order.
+ for(const order of [['default','dedicated'],['dedicated','default']]){
+  const model=createLearningState();
+  for(const kind of order)model.observe('sample',kind==='default'?{machineId:'dos',source:keyproof}:dosEvent());
+  model.select('dos-banner');
+  const banner=model.snapshot(dosState(keyproof,null));assert.equal(banner.step,1,order.join());assert.equal(banner.sourceMatches,true);assert.equal(banner.expected,bannerVariant);
+  assert.equal(model.snapshot(dosState(dosMove,null)).sourceMatches,false,'dos-move.asm is not the banner sample');
+  model.select('dos-position');
+  const move=model.snapshot(dosState(dosMove,null));assert.equal(move.step,1,order.join());assert.equal(move.sourceMatches,true);assert.equal(move.expected,dosVariant);
+  assert.equal(model.snapshot(dosState(keyproof,null)).sourceMatches,false,'KEYPROOF.asm is not the position sample');
+  assert.equal(model.snapshot(dosState(keyproof,null)).step,0);
+ }
+ // The default flow keeps working exactly as before, with no dedicated event at all.
+ const plain=createLearningState();plain.observe('sample',{machineId:'dos',source:keyproof});plain.select('dos-banner');plain.predict(0);
+ const original=build(keyproof,1),edited=build(bannerVariant,2);runDos(plain,original,1);runDos(plain,edited,2);
+ assert.equal(plain.snapshot(dosState(bannerVariant,edited)).step,5);
+});
+
+test('source evidence is keyed by machine and lesson, and survives lesson switches as a session sample',()=>{
+ assert.equal(lessonSampleKey(dosLesson),'dos:dos-position');
+ assert.equal(lessonSampleKey(bannerLesson),'dos');
+ assert.equal(lessonSampleKey(lessonById('ghost-position')),'gameboy');
+ assert.equal(sampleEventKey(dosEvent()),'dos:dos-position');
+ assert.equal(sampleEventKey({machineId:'dos',source:keyproof}),'dos');
+ assert.equal(sampleEventKey({machineId:'gameboy',source:sample}),'gameboy');
+ assert.deepEqual(LEARNING_LESSONS.filter(item=>item.dedicatedSample===true).map(item=>item.id),['dos-position']);
+ const e=dosJourney();e.model.predict(0);runDos(e.model,e.original,1);runDos(e.model,e.edited,2);assert.equal(e.model.snapshot(e.current).step,5);
+ // Another lesson's evidence is cleared on a switch. The session sample is kept, so returning starts clean at step 1.
+ e.model.select('dos-banner');e.model.select('dos-position');
+ const back=e.model.snapshot(dosState(dosMove,null));assert.equal(back.original,null);assert.equal(back.edited,null);assert.equal(back.step,1);
+ // A Game Boy sample event for the default key does not disturb the dedicated sample.
+ e.model.observe('sample',{machineId:'gameboy',source:sample});assert.equal(e.model.snapshot(dosState(dosMove,null)).step,1);
+});
+
+test('strict binding: only the exact dos-position target, asset and unedited source are trusted',()=>{
+ const doubled=dosMove+dosMove,bad={
+  assetAbsolute:dosEvent({asset:'/examples/dos-move.asm'}),assetOtherExample:dosEvent({asset:'./examples/KEYPROOF.asm'}),
+  assetDefaultDos:dosEvent({asset:'./programs/dos/KEYPROOF.asm'}),assetTraversal:dosEvent({asset:'./examples/../examples/dos-move.asm'}),assetMissing:dosEvent({asset:undefined}),
+  lessonMissing:dosEvent({lessonId:undefined}),lessonOtherDos:dosEvent({lessonId:'dos-banner'}),lessonUnknown:dosEvent({lessonId:'dos-unknown'}),
+  lessonProto:dosEvent({lessonId:'__proto__'}),lessonConstructor:dosEvent({lessonId:'constructor'}),
+  machineWrong:dosEvent({machineId:'nes'}),machineMissing:dosEvent({machineId:undefined}),
+  untaggedDedicatedKey:{machineId:'dos:dos-position',source:dosMove},
+  otherLessonTagged:{machineId:'gameboy',lessonId:'ghost-position',asset:DOS_POSITION_SAMPLE_ASSET,source:sample},
+  alreadyEdited:dosEvent({source:dosVariant}),unrelated:dosEvent({source:'unrelated source'}),duplicated:dosEvent({source:doubled}),
+  keyproofSource:dosEvent({source:keyproof}),sourceMissing:dosEvent({source:undefined}),sourceNumber:dosEvent({source:42}),
+ };
+ for(const [name,event] of Object.entries(bad)){
+  const model=createLearningState();
+  model.observe('sample',{machineId:'dos',source:keyproof});
+  model.observe('sample',event);
+  model.select('dos-position');model.predict(0);
+  const move=build(dosMove,1);runDos(model,move,1);
+  const refused=model.snapshot(dosState(dosMove,move));
+  assert.equal(refused.step,0,name);assert.equal(refused.expected,null,name);assert.equal(refused.original,null,name);assert.equal(refused.sourceMatches,false,name);
+  // The machine's default example is untouched by a refused dedicated event.
+  model.select('dos-banner');assert.equal(model.snapshot(dosState(keyproof,null)).step,1,name);
+ }
+ // A refused event never replaces an already trusted sample.
+ const e=dosJourney();e.model.observe('sample',dosEvent({asset:'./examples/other.asm',source:'different'}));
+ assert.equal(e.model.snapshot(dosState(dosMove,null)).step,1);
+ // A source whose starting line is gone cannot silently become the trusted start.
+ const replaced=createLearningState();replaced.observe('sample',dosEvent());replaced.observe('sample',dosEvent({source:dosVariant}));replaced.select('dos-position');
+ assert.equal(replaced.snapshot(dosState(dosMove,null)).step,1);
+});
+
+test('dos-position needs its own sample and ignores the build entry for starting evidence',()=>{
+ // Even with the trusted sample, a build of the default DOS example cannot become the dos-position original.
+ const e=dosJourney();e.model.predict(0);
+ const keyBuild=build(keyproof,7);runDos(e.model,keyBuild,1);
+ assert.equal(e.model.snapshot(dosState(keyproof,keyBuild)).original,null);
+ assert.equal(e.model.snapshot(dosState(dosMove,e.original)).step,2);
+ // An edited run made before the original has run does not count.
+ runDos(e.model,e.edited,2);assert.equal(e.model.snapshot(dosState(dosMove,e.original)).step,2);
+ runDos(e.model,e.original,3);assert.equal(e.model.snapshot(e.current).step,4);
+ runDos(e.model,e.edited,4);assert.equal(e.model.snapshot(e.current).step,5);
+});
+
+test('the fixed dedicated asset path resolves to the bundled file and matches room.js',async()=>{
+ const roomUrl=new URL('../src/room.js',import.meta.url),room=await readFile(roomUrl,'utf8');
+ assert.ok(room.includes(`ROOM_DOS_POSITION_SAMPLE='${DOS_POSITION_SAMPLE_ASSET}'`),'room.js fetches the same fixed path the model trusts');
+ assert.equal(new URL(DOS_POSITION_SAMPLE_ASSET,roomUrl).href,new URL('../src/examples/dos-move.asm',import.meta.url).href);
+ assert.equal(dosLesson.sample,'dos-move.asm');assert.equal(dosLesson.dedicatedSample,true);
+ // The fetched bytes are the bytes this test asserts on, and still hold the lesson's single starting line.
+ assert.equal(dosMove.split(dosLesson.from).length,2);assert.ok(!dosMove.includes(dosLesson.to));
 });

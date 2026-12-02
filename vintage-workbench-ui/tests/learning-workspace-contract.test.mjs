@@ -5,7 +5,7 @@ import {LEARNING_GOALS, LEARNING_LESSONS, LEARNING_PATHS, goalById, goalGaps, go
 
 // Goal mappings are restated here on purpose: a change to the catalog must be a deliberate change to this table.
 const EXPECTED_GOALS = {
-  move: {gameboy:'ghost-position', nes:'nes-position', c64:'c64-position', atari:'atari-position', atari2600:'atari2600-position', spectrum:'spectrum-cell'},
+  move: {gameboy:'ghost-position', nes:'nes-position', c64:'c64-position', atari:'atari-position', atari2600:'atari2600-position', spectrum:'spectrum-cell', dos:'dos-position'},
   limit: {gameboy:'gameboy-boundary', nes:'nes-boundary', c64:'c64-boundary', atari:'atari-boundary'},
   colour: {gameboy:'gameboy-palette', nes:'nes-palette', c64:'c64-background', atari:'atari-colour', atari2600:'atari2600-colour', spectrum:'spectrum-attributes'},
 };
@@ -22,16 +22,23 @@ test('goal mappings are explicit, name each computer’s own existing lesson and
       assert.equal(goalLessonId(goalId, machineId), lessonId);
     }
   }
-  // Movement is not offered for DOS, which has no lesson that moves anything. Boundaries are missing for the Atari 2600,
-  // Spectrum and DOS. No other lesson stands in for them.
-  assert.deepEqual(goalGaps('move'), ['dos']);
+  // Movement is offered for DOS through its native text-coordinate lesson. Boundaries are missing for the Atari 2600,
+  // Spectrum and DOS, and colour is missing for DOS. No other lesson stands in for them.
+  assert.deepEqual(goalGaps('move'), []);
   assert.deepEqual(goalGaps('limit'), ['dos', 'atari2600', 'spectrum']);
   assert.deepEqual(goalGaps('colour'), ['dos']);
-  for (const [goalId, machineId] of [['move', 'dos'], ['limit', 'dos'], ['limit', 'atari2600'], ['limit', 'spectrum'], ['colour', 'dos']]) {
+  for (const [goalId, machineId] of [['limit', 'dos'], ['limit', 'atari2600'], ['limit', 'spectrum'], ['colour', 'dos']]) {
     assert.equal(goalLesson(goalId, machineId), null, `${goalId} on ${machineId}`);
     assert.equal(goalLessonId(goalId, machineId), null);
   }
   assert.deepEqual(goalGaps('unknown'), []);
+  // Move a character supports all seven computers. DOS uses its own native lesson file and sample, not KEYPROOF.asm.
+  assert.equal(Object.keys(goalById('move').lessons).length, 7);
+  assert.equal(LEARNING_PATHS.find(path => path.machineId === 'dos').lessons.length, 7);
+  const dosMove = goalLesson('move', 'dos');
+  assert.equal(dosMove.id, 'dos-position');
+  assert.equal(dosMove.sample, 'dos-move.asm');
+  assert.equal(dosMove.dedicatedSample, true);
   assert.equal(goalNote('colour', 'gameboy').includes('four shades'), true);
   assert.equal(goalNote('move', 'spectrum').includes('8-pixel'), true);
   assert.equal(goalNote('move', 'nes'), '');
@@ -45,8 +52,8 @@ test('goal lookups ignore inherited names and unknown goals, and leave the lesso
   }
   assert.equal(goalById('constructor'), null);
   assert.equal(goalLesson('nope', 'nes'), null);
-  assert.equal(LEARNING_LESSONS.length, 42);
-  assert.equal(new Set(LEARNING_LESSONS.map(lesson => lesson.id)).size, 42);
+  assert.equal(LEARNING_LESSONS.length, 43);
+  assert.equal(new Set(LEARNING_LESSONS.map(lesson => lesson.id)).size, 43);
   assert.equal(Object.isFrozen(LEARNING_GOALS), true);
   assert.equal(Object.isFrozen(goalById('move').lessons), true);
   // Every goal lesson is reachable from its own computer's path, so selecting it never leaves that course.

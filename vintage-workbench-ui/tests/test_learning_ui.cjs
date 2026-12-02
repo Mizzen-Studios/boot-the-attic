@@ -157,14 +157,17 @@ test('a goal opens the active computer’s lesson, keeps the goal across console
  assert.equal(e.value('controller.current'),'nes');assert.equal(goal.value,'move');
  assert.equal(e.e.learningSelect.value,'nes-position');assert.match(status.textContent,/^Move a character on NES: /);assert.match(e.e.learningNotice.textContent,/opened .* for NES/);
  assert.doesNotMatch(e.e.learningProgress.textContent,/Paused/);assert.equal(e.builds.length,0);assert.equal(e.instances.length,0);assert.equal(e.storage.size,0);
+ // Move a character is available on every computer; only limit and colour still have a DOS gap.
  // A computer with no matching lesson keeps the goal and the previous lesson. Nothing is substituted.
+ chooseGoal(e,'limit');
+ assert.equal(goal.value,'limit');assert.equal(e.e.learningSelect.value,'nes-boundary');assert.match(status.textContent,/^Stop at a wall on NES: /);
  await switchComputer(e,'dos',fs.readFileSync(path.join(__dirname,'../src/programs/dos/KEYPROOF.asm'),'utf8'));
- assert.equal(e.value('controller.current'),'dos');assert.equal(goal.value,'move');assert.equal(e.e.learningSelect.value,'nes-position');
- assert.match(status.textContent,/^Move a character has no DOS PC lesson yet\. The NES lesson stays paused\./);assert.match(e.e.learningProgress.textContent,/Paused/);
+ assert.equal(e.value('controller.current'),'dos');assert.equal(goal.value,'limit');assert.equal(e.e.learningSelect.value,'nes-boundary');
+ assert.match(status.textContent,/^Stop at a wall has no DOS PC lesson yet\. The NES lesson stays paused\./);assert.match(e.e.learningProgress.textContent,/Paused/);
  assert.equal(e.builds.length,0);assert.equal(e.storage.size,0);
  // The goal resumes on the next computer that has a lesson for it.
  await switchComputer(e,'c64');
- assert.equal(e.value('controller.current'),'c64');assert.equal(goal.value,'move');assert.equal(e.e.learningSelect.value,'c64-position');assert.doesNotMatch(e.e.learningProgress.textContent,/Paused/);
+ assert.equal(e.value('controller.current'),'c64');assert.equal(goal.value,'limit');assert.equal(e.e.learningSelect.value,'c64-boundary');assert.doesNotMatch(e.e.learningProgress.textContent,/Paused/);
  assert.equal(e.builds.length,0);assert.equal(e.instances.length,0);assert.equal(e.storage.size,0);
 });
 test('following a goal to another computer shows only that lesson’s output and keeps goal text out of the lesson notice',async()=>{
@@ -203,7 +206,7 @@ test('every goal reports a computer without a lesson and leaves the current less
  const e=await ready();const dosSample=fs.readFileSync(path.join(__dirname,'../src/programs/dos/KEYPROOF.asm'),'utf8');
  await switchComputer(e,'dos',dosSample);
  assert.equal(e.e.learningSelect.value,'dos-banner');const text=e.e.source.value,requests=e.requests.length,goal=e.e.learningGoal,status=e.e.learningGoalStatus;
- for(const id of ['move','limit','colour']){
+ for(const id of ['limit','colour']){
   chooseGoal(e,id);
   assert.equal(goal.value,id);assert.equal(e.e.learningSelect.value,'dos-banner');assert.match(status.textContent,/no DOS PC lesson yet\. The current lesson is unchanged\./);
   assert.match(e.e.learningNotice.textContent,/no DOS PC lesson yet/);assert.doesNotMatch(e.e.learningProgress.textContent,/Paused/);
@@ -234,10 +237,10 @@ test('course selection exposes six ordered lessons without changing the machine 
  const e=await ready();await openLearning(e);const requests=e.requests.length;
  assert.equal(e.e.learningMachine.value,'gameboy');assert.equal(e.e.learningSelect.children.length,6);assert.match(e.e.learningCourse.textContent,/challenge 1 of 6/);
  e.e.learningMachine.value='dos';e.e.learningMachine.fire('change');
- assert.equal(e.e.learningSelect.value,'dos-banner');assert.equal(e.e.learningSelect.children.length,6);assert.equal(e.e.learningSelect.children[5].value,'dos-exit');
+ assert.equal(e.e.learningSelect.value,'dos-banner');assert.equal(e.e.learningSelect.children.length,7);assert.equal(e.e.learningSelect.children[6].value,'dos-exit');
  assert.equal(e.value('controller.current'),'gameboy');assert.equal(e.e.source.value,source);assert.equal(e.requests.length,requests);assert.equal(e.builds.length,0);assert.equal(e.storage.size,0);
  assert.match(e.e.learningProgress.textContent,/Paused/);assert.match(e.e.learningNotice.textContent,/Path selected/);
- e.e.learningMachine.value='all';e.e.learningMachine.fire('change');assert.equal(e.e.learningSelect.children.length,42);assert.equal(e.e.learningSelect.value,'dos-banner');
+ e.e.learningMachine.value='all';e.e.learningMachine.fire('change');assert.equal(e.e.learningSelect.children.length,43);assert.equal(e.e.learningSelect.value,'dos-banner');
  select(e,'spectrum-delay');assert.match(e.e.learningCourse.textContent,/ZX Spectrum: challenge 5 of 6/);
  e.e.learningClose.click();await openLearning(e);assert.equal(e.e.learningSelect.value,'spectrum-delay');assert.equal(e.e.learningMachine.value,'all');
 });
@@ -268,10 +271,10 @@ test('course progress marks only explicit saved completions and clears without c
  e.e.learningClearProgress.click();await flush();assert.match(e.e.learningCourse.textContent,/0\/6 completions saved/);assert.equal(e.e.source.value,variant);assert.equal(e.e.learningCompletion.hidden,false);
 });
 
-test('rendered prediction and answer choices place the correct value evenly across all 42 lessons',async()=>{
+test('rendered prediction and answer choices place the correct value evenly across all 43 lessons',async()=>{
  const {LEARNING_LESSONS}=await import(require('node:url').pathToFileURL(path.join(__dirname,'../src/learning-catalog.mjs')).href);
  const e=await ready();await openLearning(e);e.e.learningMachine.value='all';e.e.learningMachine.fire('change');
- assert.equal(LEARNING_LESSONS.length,42);
+ assert.equal(LEARNING_LESSONS.length,43);
  const rendered=element=>Array.from(element.children).slice(1).map(child=>Number(child.value));
  const prediction=[0,0,0],answer=[0,0,0];
  for(const lesson of LEARNING_LESSONS){
@@ -284,7 +287,8 @@ test('rendered prediction and answer choices place the correct value evenly acro
   assert.ok(p>=0,`${lesson.id} prediction answer is offered`);assert.ok(a>=0,`${lesson.id} answer is offered`);
   prediction[p]++;answer[a]++;
  }
- assert.deepEqual(prediction,[14,14,14]);assert.deepEqual(answer,[14,14,14]);
+ // 43 is not divisible by three, so an even placement means the buckets differ by at most one lesson.
+ for(const counts of [prediction,answer]){assert.equal(counts.reduce((sum,value)=>sum+value,0),43);assert.ok(Math.max(...counts)-Math.min(...counts)<=1,`balanced placement ${counts}`);}
  assert.equal(e.value('controller.current'),'gameboy');
 });
 

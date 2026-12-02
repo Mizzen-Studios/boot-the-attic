@@ -1,7 +1,7 @@
 import {createCoordinateTransferView} from './coordinate-transfer-view.mjs';
 import {challengeEvidence} from './kiro-grounding.mjs';
 import {LEARNING_GOALS,LEARNING_LESSONS,LEARNING_PATHS,LEARNING_STEPS,goalById,goalLesson,goalNote} from './learning-catalog.mjs';
-import {createLearningState,createLearningStorage} from './learning-state.mjs';
+import {createLearningState,createLearningStorage,lessonSampleKey,sampleEventKey} from './learning-state.mjs';
 
 // ---- Guided Game Boy position plot (pure helpers, exported for tests) ----
 // Screen is 160 x 144. Screen X = OAM X - 8 and screen Y = OAM Y - 16. Origin is the top left;
@@ -516,7 +516,10 @@ export function createLearningWorkbench({document:doc=document,getState,actions,
   const note=(value,{step=null}={})=>{noticeStep=step;text('learningNotice',value);};
   // Linked lesson files. The lesson comes from the model, then the host state is
   // read for that lesson. Guards go stale on lesson change, close or file switch.
-  let launching=false,lessonEpoch=0,linkEpoch=0,trackedLesson=null,trackedLink=null,lastSample=null;
+  let launching=false,lessonEpoch=0,linkEpoch=0,trackedLesson=null,trackedLink=null;
+  // Latest sample event per sample key (a machine's default example, or one dedicated lesson sample). Replayed only to
+  // its own key; the model still validates every replay.
+  const lastSamples=new Map();
   const pinned=new Map(),seenLinks=new Map();
   // Startup sprite-0 position read from the running Game Boy core (ghost-position/ghost-height only).
   // `original` is kept as a labeled earlier reading; `edited` is cleared when its run ends.
@@ -560,7 +563,8 @@ export function createLearningWorkbench({document:doc=document,getState,actions,
     if(link&&!seen.has(link.id)){
       seen.add(link.id);
       model.restart();renderedLesson=null;
-      if(lastSample&&lastSample.machineId===model.snapshot({}).lesson.machineId)model.observe('sample',lastSample);
+      const replay=lastSamples.get(lessonSampleKey(model.snapshot({}).lesson));
+      if(replay)model.observe('sample',replay);
     }
   }
   function current(){
@@ -574,6 +578,8 @@ export function createLearningWorkbench({document:doc=document,getState,actions,
   // Selecting or reopening a lesson that still needs Load shows Load again.
   function reenter(){if(current().loadFirst)viewedLesson=null;}
   const usesLinkedFile=(state,link)=>!!link&&state.lessonFileMissing!==true;
+  // A lesson with its own sample must never load the machine's default example into the build entry. The host says so.
+  const legacyLoadBlocked=state=>state?.lessonLegacyLoad===false;
   async function launch(kind){
     if(launching)return;
     const {state,progress,link}=current(),lesson=progress.lesson;
@@ -778,7 +784,7 @@ export function createLearningWorkbench({document:doc=document,getState,actions,
     $('learningRecoveryExport').disabled=storageBusy;
     $('learningRecoveryAccept').hidden=!legacyChanged;
     $('learningRecoveryAccept').disabled=storageBusy||!recoveryExport||!Number.isSafeInteger(recoveryExport?.revision)||typeof recoveryExport?.generation!=='string'||legacyCheckUnavailable;
-    $('learningLoad').hidden=!supported;$('learningLoad').disabled=progress.wrongMachine||!!state.busy||launching;
+    $('learningLoad').hidden=!supported||legacyLoadBlocked(state);$('learningLoad').disabled=progress.wrongMachine||!!state.busy||launching;
     // Normal card: short evidence checks only. Raw hashes are built only after an explicit request.
     text('learningEvidence',progress.edited?[
       `${progress.currentEdited?'✓':'✗'} Edited build matches the current source`,
@@ -876,7 +882,7 @@ export function createLearningWorkbench({document:doc=document,getState,actions,
     const linked=usesLinkedFile(state,link),missingLink=isMissing(state)||(!!link&&!linked);
     const gate=slideAction(progress,state,loadFirst);if(!gate.enabled)return;
     switch(gate.s){
-      case 0:if(link||missingLink||state.lessonFileSupported===true){await launch('open');return;}await actions.loadSample();break;
+      case 0:if(link||missingLink||state.lessonFileSupported===true){await launch('open');return;}if(legacyLoadBlocked(state)){note('This lesson needs its own example file, which this build cannot create. Nothing was loaded and your source is unchanged.');break;}await actions.loadSample();break;
       case 1:
         if(draftPrediction===null){note('Choose a prediction.');$('learningPrediction').focus();break;}
         model.predict(draftPrediction);note('Prediction recorded.',{step:2});break;
@@ -887,7 +893,7 @@ export function createLearningWorkbench({document:doc=document,getState,actions,
     }
     render();
   });
-  $('learningLoad').addEventListener('click',async()=>{const {state,progress}=current();if(state.busy||launching)return;if(state.machineId!==progress.lesson.machineId){note('Choose the lesson’s machine first.');return;}const id=progress.lesson.id;await actions.loadSample();if(current().progress.lesson.id===id&&current().progress.sourceMatches)legacyLoaded.add(id);render();});
+  $('learningLoad').addEventListener('click',async()=>{const {state,progress}=current();if(state.busy||launching)return;if(legacyLoadBlocked(state)){note('This lesson uses its own example file. It is not loaded into the build entry.');render();return;}if(state.machineId!==progress.lesson.machineId){note('Choose the lesson’s machine first.');return;}const id=progress.lesson.id;await actions.loadSample();if(current().progress.lesson.id===id&&current().progress.sourceMatches)legacyLoaded.add(id);render();});
   $('learningSaveProgress').addEventListener('click',async()=>{
     if(storageBusy)return;
     const progress=current().progress;
@@ -1471,7 +1477,8 @@ export function createLearningWorkbench({document:doc=document,getState,actions,
     // While the linked file is missing nothing counts. Recreation gets a new file ID and a fresh start.
     if(isMissing(state))return false;
     const tagged=event?.lessonId!==undefined||event?.fileId!==undefined;
-    if(!link)return !tagged;
+    // A dedicated-sample lesson never counts builds of the main entry, whatever its source.
+    if(!link)return !tagged&&lesson.dedicatedSample!==true;
     if(!tagged||event.lessonId!==lesson.id||event.fileId!==link.id)return false;
     if(!['started','frame'].includes(type)||!Number.isInteger(event.epoch))return true;
     const key=`${lesson.id}:${link.id}:${event.epoch}`;
@@ -1482,5 +1489,5 @@ export function createLearningWorkbench({document:doc=document,getState,actions,
     if(event.epoch>(latestEpochs.get(runKey)??-1)){latestEpochs.set(runKey,event.epoch);if(latestEpochs.size>12)latestEpochs.delete(latestEpochs.keys().next().value);}
     return true;
   }
-  render();return {setOpen,refresh:render,positionSample,positionEnded,nesPositionSample,nesPositionEnded,spectrumAttributeSample,spectrumAttributeEnded,refreshStorage(){if(opened&&!storageBusy)void readProgress();},observe(type,event){if(type==='sample'&&typeof event?.source==='string')lastSample={machineId:event.machineId,source:event.source};if(accepts(type,event))model.observe(type,event);transfer.observe(type,event);render();},dosBannerSample,dosBannerEnded,c64BackgroundSample,c64BackgroundEnded,snapshot:()=>current().progress,atari2600PositionSample,atari2600PositionEnded,atari800PositionSample,atari800PositionEnded};
+  render();return {setOpen,refresh:render,positionSample,positionEnded,nesPositionSample,nesPositionEnded,spectrumAttributeSample,spectrumAttributeEnded,refreshStorage(){if(opened&&!storageBusy)void readProgress();},observe(type,event){if(type==='sample'&&typeof event?.source==='string'&&(event.lessonId===undefined)===(event.asset===undefined))lastSamples.set(sampleEventKey(event),{machineId:event.machineId,source:event.source,...(event.lessonId!==undefined?{lessonId:event.lessonId,asset:event.asset}:{})});if(accepts(type,event))model.observe(type,event);transfer.observe(type,event);render();},dosBannerSample,dosBannerEnded,c64BackgroundSample,c64BackgroundEnded,snapshot:()=>current().progress,atari2600PositionSample,atari2600PositionEnded,atari800PositionSample,atari800PositionEnded};
 }

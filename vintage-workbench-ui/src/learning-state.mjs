@@ -6,12 +6,38 @@ import { LEARNING_LESSONS, lessonById, lessonVariant } from './learning-catalog.
 export const lessonSourceIdentity=source=>typeof source==='string'?source.split('\n').map(line=>line.replace(/[\t ]+$/,'')).filter(line=>line.trim()!=='').join('\n'):null;
 const sameSource=(a,b)=>typeof a==='string'&&typeof b==='string'&&lessonSourceIdentity(a)===lessonSourceIdentity(b);
 
+// A default sample belongs to a machine and is keyed by machineId. A dedicated sample belongs to one lesson and is keyed by
+// machine and lesson, so it never replaces or satisfies the machine's default example (and the reverse). Only the targets
+// listed here are trusted: the event must name the exact lesson, machine and fixed bundled asset path. Room.js fetches that
+// same path (a test keeps the two in step). Any other tag combination is refused.
+export const DOS_POSITION_SAMPLE_ASSET='./examples/dos-move.asm';
+const DEDICATED_SAMPLE_TARGETS=Object.freeze({'dos-position':Object.freeze({machineId:'dos',asset:DOS_POSITION_SAMPLE_ASSET})});
+export const lessonSampleKey=lesson=>lesson?.dedicatedSample===true?`${lesson.machineId}:${lesson.id}`:lesson?.machineId;
+// The key a sample event is stored under (the host keeps its own copy to replay). Validity is still decided by the model.
+export const sampleEventKey=event=>event?.lessonId!==undefined?`${event.machineId}:${event.lessonId}`:event?.machineId;
+
 /** Session evidence only. Never hydrate a live run from persisted completion. */
 export function createLearningState() {
   let selected=lessonById('ghost-position'),active=false,prediction=null,original=null,edited=null,inspected=false,observed=false,answer=null;
   const samples=new Map(),runs=new Map();
   const reset=()=>{prediction=original=edited=answer=null;inspected=observed=false;runs.clear();};
-  const expected=()=>lessonVariant(selected,samples.get(selected.machineId));
+  const sampleFor=lesson=>samples.get(lessonSampleKey(lesson));
+  const expected=()=>lessonVariant(selected,sampleFor(selected));
+  function acceptSample(event){
+    if(typeof event?.source!=='string'||typeof event.machineId!=='string')return;
+    // Default events carry neither tag and keep feeding the machine's default example only.
+    if(event.lessonId===undefined&&event.asset===undefined){
+      // A machine id is plain letters and digits, so a default event can never name a dedicated key.
+      if(/^[a-z0-9]+$/.test(event.machineId))samples.set(event.machineId,event.source);
+      return;
+    }
+    const target=Object.hasOwn(DEDICATED_SAMPLE_TARGETS,event.lessonId)?DEDICATED_SAMPLE_TARGETS[event.lessonId]:null;
+    const lesson=target?lessonById(event.lessonId):null;
+    if(!lesson||lesson.dedicatedSample!==true||lesson.machineId!==target.machineId||event.machineId!==target.machineId||event.asset!==target.asset)return;
+    // The unedited starting line must be present exactly once and the lesson's edit absent.
+    if(lessonVariant(lesson,event.source)===null||event.source.includes(lesson.to))return;
+    samples.set(lessonSampleKey(lesson),event.source);
+  }
   // Only the Game Boy ghost-position edit may vary on its one directive line
   // (horizontal whitespace and a trailing semicolon comment). Everything else is exact.
   const START_DIRECTIVE=/^[ \t]*DEF[ \t]+START_X[ \t]+EQU[ \t]+96[ \t]*(?:;[^\r\n]*)?\r?$/;
@@ -43,7 +69,7 @@ export function createLearningState() {
     return !!origin && origin.fileId!==build.entryFileId && /(?:^|\/)config\.inc$/i.test(origin.path) && build.dependencies.some(file=>file.id===origin.fileId&&file.path===origin.path);
   }
   function observe(type,event={}) {
-    if(type==='sample' && typeof event.source==='string') {samples.set(event.machineId,event.source);return;}
+    if(type==='sample'){acceptSample(event);return;}
     if(!active || event.machineId!==selected.machineId || !['started','frame'].includes(type) || !validBuild(event.build))return;
     const {build,epoch}=event;
     if(!Number.isInteger(epoch))return;
@@ -51,14 +77,14 @@ export function createLearningState() {
     if(run.build!==build)return;
     run[type]=true;runs.set(epoch,run);if(runs.size>12)runs.delete(runs.keys().next().value);
     if(!run.started||!run.frame||prediction===null)return;
-    if(sameSource(build.source,samples.get(selected.machineId)) && !original)original=build;
+    if(sameSource(build.source,sampleFor(selected)) && !original)original=build;
     if(original && variantMatches(build.source,expected()) && build.binarySha256!==original.binarySha256 && workspaceMatches(build)) {
       if(edited!==build){inspected=observed=false;answer=null;}
       edited=build;
     }
   }
   function snapshot(state={}) {
-    const sample=samples.get(selected.machineId),variant=expected(),source=state.source;
+    const sample=sampleFor(selected),variant=expected(),source=state.source;
     const wrongMachine=state.machineId!==selected.machineId;
     const isSample=sameSource(source,sample),isVariant=variantMatches(source,variant);
     const sourceMatches=!!variant&&(isSample||isVariant);
