@@ -11,35 +11,17 @@ function sendResult(type,id,result){
   }
   self.postMessage({type,id,...result},transfer);
 }
-// Read-only sprite observation derived from the core's verified frame-boundary
-// snapshot (JSNES PPU OAM plus $2000/$2001 flags). Screen coordinates follow the
-// PPU: x is the OAM X byte, y is the OAM Y byte + 1 (sprites render one line low).
+// Read-only sprite observation from a direct, fixed-size live OAM copy taken by the
+// core at a completed frame boundary. Screen coordinates follow the PPU: x is the
+// OAM X byte, y is the OAM Y byte + 1 (sprites render one line low).
 // Any missing, malformed or hidden state throws so the caller fails closed.
-function oamBytes(value, length) {
-  const isArray = Array.isArray(value);
-  if (!isArray && (value === null || typeof value !== 'object')) throw new Error('NES sprite memory is unavailable.');
-  if ((isArray ? value.length : Object.keys(value).length) !== length) throw new Error('NES sprite memory is unavailable.');
-  const bytes = new Uint8Array(length);
-  for (let i = 0; i < length; i++) {
-    const byte = value[i];
-    if (!Number.isInteger(byte) || byte < 0 || byte > 255) throw new Error('NES sprite memory is malformed.');
-    bytes[i] = byte;
-  }
-  return bytes;
-}
-function observeSprites(state) {
-  if (!state || state.version !== 1 || state.mapper !== 0 || !Number.isSafeInteger(state.frames) || typeof state.json !== 'string')
-    throw new Error('NES sprite observation needs a supported frame snapshot.');
-  if (state.frames < 1) throw new Error('NES sprite observation needs a completed frame.');
-  const ppu = JSON.parse(state.json)?.ppu;
-  if (!ppu || typeof ppu !== 'object') throw new Error('NES sprite observation could not read the PPU.');
-  for (const flag of ['f_spVisibility', 'f_spriteSize', 'f_spClipping', 'f_bgClipping'])
-    if (ppu[flag] !== 0 && ppu[flag] !== 1) throw new Error('NES sprite observation found malformed PPU flags.');
-  if (ppu.f_spVisibility !== 1) throw new Error('NES sprites are disabled.');
-  const oam = oamBytes(ppu.spriteMem, 256);
-  const height = ppu.f_spriteSize === 1 ? 16 : 8;
+function observeSprites(sample) {
+  if (!sample || !Number.isSafeInteger(sample.frames) || sample.frames < 1 || !(sample.oam instanceof Uint8Array) || sample.oam.length !== 256)
+    throw new Error('NES sprite observation needs a completed frame.');
+  if (!sample.spritesVisible) throw new Error('NES sprites are disabled.');
+  const oam = sample.oam, height = sample.tall ? 16 : 8;
   // JSNES blanks the left 8 columns when either layer's left clipping is off.
-  const clipLeft = ppu.f_spClipping === 0 || ppu.f_bgClipping === 0;
+  const clipLeft = sample.clipLeft;
   const sprites = [];
   for (let index = 0; index < 64; index++) {
     const y = oam[index * 4] + 1, tile = oam[index * 4 + 1], attributes = oam[index * 4 + 2], x = oam[index * 4 + 3];
@@ -47,7 +29,7 @@ function observeSprites(state) {
     sprites.push({index, x, y, width: 8, height, tile, palette: attributes & 3,
       behindBackground: (attributes & 0x20) !== 0, flipH: (attributes & 0x40) !== 0, flipV: (attributes & 0x80) !== 0});
   }
-  return {frames: state.frames, spriteSize: height, sprites};
+  return {frames: sample.frames, spriteSize: height, sprites};
 }
 self.onmessage = event => {
   const message = event.data;
@@ -72,7 +54,7 @@ self.onmessage = event => {
       try {
         if (!core) throw new Error('NES cartridge has not been loaded.');
         if (!Number.isSafeInteger(message.id)) throw new Error('Invalid NES sprite request.');
-        self.postMessage({type: 'sprites', id: message.id, ...observeSprites(core.captureState())});
+        self.postMessage({type: 'sprites', id: message.id, ...observeSprites(core.readSpriteOam())});
       } catch (error) {
         self.postMessage({type: 'spritesError', id: Number.isSafeInteger(message.id) ? message.id : -1,
           error: String(error.message || error).slice(0, 500)});

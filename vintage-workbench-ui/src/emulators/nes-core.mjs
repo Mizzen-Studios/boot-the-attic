@@ -160,6 +160,27 @@ export function createNesCore(program) {
       nes = fresh; runner = null; frames = state.frames; audioLength = 0; atBoundary = true;
       return {frames};
     },
+    // Minimal read-only sprite observation: a fixed 256-byte copy of the live PPU OAM
+    // plus the four sprite-related PPU flags. Only valid at a completed frame boundary
+    // (never after a mid-frame debugger stop). No JSON, no fresh core and no references
+    // into the PPU leave this function; the caller owns the returned copy.
+    readSpriteOam() {
+      alive();
+      if (nes.rom.mapperType !== 0) throw new Error('NES sprite observation supports NROM only.');
+      if (!atBoundary || frames < 1) throw new Error('NES sprite observation needs a completed frame.');
+      const ppu = nes.ppu, oam = ppu.spriteMem;
+      if (!oam || oam.length !== 256) throw new Error('NES sprite memory is unavailable.');
+      const flags = [ppu.f_spVisibility, ppu.f_spriteSize, ppu.f_spClipping, ppu.f_bgClipping];
+      if (flags.some(flag => flag !== 0 && flag !== 1)) throw new Error('NES sprite observation found malformed PPU flags.');
+      const copy = new Uint8Array(256);
+      for (let i = 0; i < 256; i++) {
+        const byte = oam[i];
+        if (!Number.isInteger(byte) || byte < 0 || byte > 255) throw new Error('NES sprite memory is malformed.');
+        copy[i] = byte;
+      }
+      return {frames, spritesVisible: flags[0] === 1, tall: flags[1] === 1,
+        clipLeft: flags[2] === 0 || flags[3] === 0, oam: copy};
+    },
     // Read-only CPU address-space snapshot for original hardware diagnostics.
     // No mutable references, debugger writes or alternate execution path.
     inspect(address = 0, length = 128) {
