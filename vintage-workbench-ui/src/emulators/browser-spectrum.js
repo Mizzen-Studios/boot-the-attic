@@ -8,6 +8,8 @@ export {validateSpectrumSNA, validateSpectrumSnapshot} from './spectrum-format.m
 const validWord = value => Number.isInteger(value) && value >= 0 && value <= 0xffff;
 const validRamAddress = value => validWord(value) && value >= 0x4000 && value <= 0xfff0;
 const validByte = value => Number.isInteger(value) && value >= 0 && value <= 255;
+// Opt-in startup ULA attribute sample. These mirror the core's constants; the core is only loaded in the Worker.
+const STARTUP_ATTRIBUTE_ADDRESS = 0x598f, STARTUP_ATTRIBUTE_FRAMES = 60;
 function validateWatches(sample, watch) {
   const addresses = watch?.addresses || [], hit = sample.watchHit;
   if (addresses.length) {
@@ -50,6 +52,8 @@ export function createBrowserSpectrumAdapter({onFrame = () => {}, onStatus = () 
   const watchRequest = () => status.debugWatchesSupported === true && watchAddresses.length ? {addresses: [...watchAddresses], stop: watchStop} : null;
   let audioIntent = 0, frameId = 0, pendingFrame = null, pendingStart = null;
   let pendingPlay = null, playSlot = null;
+  // Startup sampling request for the current start() call only; null when not requested or ended.
+  let startup = null;
   const playHandles = new WeakMap();
   const held = new Set();
   const safe = (callback, value) => { try { callback(value); } catch { /* Consumer exceptions cannot leak workers. */ } };
@@ -67,7 +71,7 @@ export function createBrowserSpectrumAdapter({onFrame = () => {}, onStatus = () 
     settlePlay(new Error('Spectrum play state operation was cancelled.')); playSlot = null;
     audioIntent++; status.muted = true;
     if (raf !== null) cancelFrame(raf);
-    raf = null; lastTime = null; debt = 0; pendingFrame = null;
+    raf = null; lastTime = null; debt = 0; pendingFrame = null; startup = null;
     cancelWatchdog(); held.clear(); pendingDebug = null; breakpoints = []; debugAddress = 0x4000; watchAddresses = []; watchStop = false;
     delete status.debug; delete status.debugBusy; delete status.debugSupported; delete status.debugAdvancedSupported; delete status.debugWatchesSupported; delete status.debugRom; delete status.playStateSupported;
     const old = resource; resource = null;
@@ -109,11 +113,25 @@ export function createBrowserSpectrumAdapter({onFrame = () => {}, onStatus = () 
       if (!count) { schedule(token); return; }
       debt -= count;
       const watch = watchRequest();
-      pendingFrame = {id: ++frameId, count, address:debugAddress, watch};
+      // Ask only inside the early window, with no debugger configuration, and until one sample is delivered.
+      const ask = startup !== null && !startup.done && status.frames < STARTUP_ATTRIBUTE_FRAMES && !breakpoints.length && !watch;
+      pendingFrame = {id: ++frameId, count, address:debugAddress, watch, startup: ask ? startup : null};
       armWatchdog(token, 2000, 'Spectrum frame timed out; the runtime worker was stopped.');
       resource.worker.postMessage({type: 'frame', id: pendingFrame.id, count, breakpoints, address:debugAddress,
-        ...(watch ? {watches: watch.addresses, watchChanges: watch.stop} : {})});
+        ...(watch ? {watches: watch.addresses, watchChanges: watch.stop} : {}),
+        ...(ask ? {startupAttribute: true} : {})});
     } catch (error) { if (token === generation) fail(error); }
+  }
+  // Strict copy of one worker startup attribute sample; anything unexpected throws so the session fails closed.
+  function validStartupAttribute(sample, request, frames, hit, advanced) {
+    if (!request.startup || request.startup !== startup || startup.done || hit || advanced < 1)
+      throw new Error('Unexpected Spectrum startup attribute sample.');
+    if (!sample || typeof sample !== 'object' || sample.frames !== frames || !Number.isSafeInteger(frames) || frames < 1 ||
+        frames > STARTUP_ATTRIBUTE_FRAMES || sample.address !== STARTUP_ATTRIBUTE_ADDRESS || !validByte(sample.attribute) ||
+        (sample.attribute & 0x40) === 0) throw new Error('Invalid Spectrum startup attribute sample.');
+    const attribute = sample.attribute;
+    return Object.freeze({owner: request.startup.owner, frames, address: STARTUP_ATTRIBUTE_ADDRESS, attribute,
+      bright: true, flash: (attribute & 0x80) !== 0, paper: (attribute >> 3) & 7, ink: attribute & 7});
   }
   function paint(rgba) {
     const current = resource;
@@ -126,7 +144,7 @@ export function createBrowserSpectrumAdapter({onFrame = () => {}, onStatus = () 
     if (expected ? !(rgba instanceof Uint8ClampedArray) || rgba.length !== WIDTH * HEIGHT * 4 : rgba !== null)
       throw new Error('Invalid Spectrum RGBA frame buffer.');
   }
-  async function start({program, filename, rom} = {}) {
+  async function start({program, filename, rom, startupAttribute} = {}) {
     const token = ++generation;
     cleanup(); settleStart(); status.frames = 0; status.muted = true; update('loading');
     // A consumer may synchronously Stop or start another SNA from onStatus.
@@ -135,12 +153,20 @@ export function createBrowserSpectrumAdapter({onFrame = () => {}, onStatus = () 
       const firmware = rom === undefined ? undefined : validateSpectrumROM(rom).slice();
       const format = filename?.split('.').at(-1).toLowerCase();
       const bytes = program === undefined && firmware ? undefined : validateSpectrumSnapshot(program, {format,allowROM:!!firmware}).slice();
+      let requested = null;
+      if (startupAttribute !== undefined) {
+        if (startupAttribute === null || typeof startupAttribute !== 'object' || typeof startupAttribute.onSample !== 'function' ||
+            (startupAttribute.owner !== undefined && (typeof startupAttribute.owner !== 'string' || startupAttribute.owner.length > 120)))
+          throw new Error('Spectrum startup attribute needs an onSample function and an optional string owner.');
+        requested = {onSample: startupAttribute.onSample, owner: startupAttribute.owner, done: false};
+      }
       const canvas = createCanvas(); canvas.width = WIDTH; canvas.height = HEIGHT;
       const context = canvas.getContext('2d');
       if (!context) throw new Error('Canvas2D is unavailable.');
       const image = context.createImageData(WIDTH, HEIGHT);
       const worker = workerFactory();
       resource = {worker, canvas, context, image};
+      startup = requested;
       const ready = new Promise((resolve, reject) => { pendingStart = {resolve, reject}; });
       // Observe synchronous postMessage failures as well as asynchronous startup.
       ready.catch(() => {});
@@ -168,8 +194,13 @@ export function createBrowserSpectrumAdapter({onFrame = () => {}, onStatus = () 
             validateVideo(message.rgba, advanced > 0);
             if (message.audio !== undefined && (!(message.audio instanceof Float32Array) || message.audio.length > 4096 || message.sampleRate !== 44100 ||
                 message.audio.some(x => !Number.isFinite(x) || Math.abs(x) > 1))) throw new Error('Invalid Spectrum audio frame.');
+            // A startup sample is accepted only for the exact request that asked for it, on a plain completed batch.
+            const request = pendingFrame;
+            const startupSample = message.startupAttribute === undefined ? null
+              : validStartupAttribute(message.startupAttribute, request, message.frames, hit, advanced);
             cancelWatchdog(); pendingFrame = null; status.frames = message.frames;
             if (hit) {
+              startup = null;
               status.debug = hit; status.debugBusy = false;
               release(); resource.audio?.silence(); lastTime = null; debt = 0;
               if (message.rgba) paint(message.rgba);
@@ -200,6 +231,11 @@ export function createBrowserSpectrumAdapter({onFrame = () => {}, onStatus = () 
               if (token === generation && status.state === 'running') safe(onStatus, {...status});
             }
             schedule(token);
+            // Deliver once, after the frame was painted and status published, only while this exact owner still runs.
+            if (startupSample && status.state === 'running' && token === generation && resource && startup === request.startup && !startup.done) {
+              const owner = startup; owner.done = true;
+              safe(owner.onSample, startupSample);
+            }
           } else if (message?.type === 'capture' || message?.type === 'restore') {
             const op = pendingPlay;
             if (!op || op.kind !== message.type || message.id !== op.id || status.state !== 'paused' || pendingFrame || pendingDebug)
@@ -224,7 +260,7 @@ export function createBrowserSpectrumAdapter({onFrame = () => {}, onStatus = () 
               current.context.putImageData(current.image, 0, 0);
               current.painted = true;
               current.audio?.silence();
-              status.frames = message.frames; delete status.debug; lastTime = null; debt = 0;
+              status.frames = message.frames; delete status.debug; lastTime = null; debt = 0; startup = null;
               safe(onFrame, current.canvas);
               settlePlay(null, true);
             }
@@ -337,6 +373,7 @@ export function createBrowserSpectrumAdapter({onFrame = () => {}, onStatus = () 
       if (advanced && (status.debugAdvancedSupported !== true ||
           (mode === 'over' ? status.debug?.atInstruction !== true : status.debug?.canStepOut !== true))) return false;
       const token = generation, worker = resource.worker;
+      startup = null;
       try {
         const watch = watchRequest();
         debugAddress = address; pendingDebug = {id: ++frameId, mode, address, watch};

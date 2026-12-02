@@ -1,5 +1,5 @@
 // Disposable worker owns every CPU cycle. Adapter bounds batches and watchdogs.
-import {createSpectrumCore} from './spectrum-core.mjs';
+import {createSpectrumCore, SPECTRUM_STARTUP_ATTRIBUTE_ADDRESS, SPECTRUM_STARTUP_ATTRIBUTE_FRAMES} from './spectrum-core.mjs';
 let core = null;
 // The real core handle never leaves this worker. Only one latest slot exists; the adapter sees just its token.
 let slot = null, nativeFrames = 0, tokenCounter = 0;
@@ -8,6 +8,20 @@ const currentFrames = fallback => {
   let frames; try { frames = core.inspect?.().frames; } catch { frames = undefined; }
   return Number.isSafeInteger(frames) && frames >= 0 ? frames : fallback;
 };
+// Opt-in startup sample of the ULA attribute at 0x598F, read from live RAM right after the frame
+// response that was just produced. It never runs a frame. Returns null (no sample) outside the early
+// window, on a debugger stop, without a painted frame, or while the attribute is not bright (the
+// reset value 0 is rejected), so the caller never receives an invented colour.
+function sampleStartupAttribute(result) {
+  if (!core || result.debug || !result.rgba || !Number.isSafeInteger(result.frames) || result.frames < 1 ||
+      result.frames > SPECTRUM_STARTUP_ATTRIBUTE_FRAMES) return null;
+  try {
+    const sample = core.readStartupAttribute();
+    if (sample.frames !== result.frames || sample.address !== SPECTRUM_STARTUP_ATTRIBUTE_ADDRESS ||
+        !Number.isInteger(sample.attribute) || sample.attribute < 0 || sample.attribute > 255 || (sample.attribute & 0x40) === 0) return null;
+    return {frames: sample.frames, address: sample.address, attribute: sample.attribute};
+  } catch { return null; }
+}
 self.onmessage = async event => {
   const message = event.data;
   try {
@@ -51,6 +65,10 @@ self.onmessage = async event => {
       const result = watching ? core.frame(message.count, message.breakpoints, message.address, message.watches, message.watchChanges === true)
         : core.frame(message.count, message.breakpoints, message.address);
       if (Number.isSafeInteger(result.frames)) nativeFrames = result.frames;
+      if (message.startupAttribute === true) {
+        const startupAttribute = sampleStartupAttribute(result);
+        if (startupAttribute) result.startupAttribute = startupAttribute;
+      }
       self.postMessage({type: 'frame', id: message.id, ...result}, [result.rgba?.buffer,result.audio.buffer,result.debug?.ram.buffer,result.debug?.opcode.buffer,result.debug?.fetchBytes?.buffer,result.debug?.screenBytes.buffer].filter(Boolean));
     } else if (message.type === 'debug') {
       if (!core) throw new Error('Spectrum SNA has not been loaded.');

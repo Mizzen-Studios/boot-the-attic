@@ -5,6 +5,9 @@ import Z80 from '../vendor/minzx/z80.mjs';
 import {SPECTRUM_WIDTH as W,SPECTRUM_HEIGHT as H,SPECTRUM_FRAME_TSTATES,parseSpectrumSnapshot,validateSpectrumROM,SPECTRUM_SCREEN_START,SPECTRUM_SCREEN_BYTES,SPECTRUM_PALETTE,drawSpectrumScreen} from './spectrum-format.mjs';
 const ROWS=[['ShiftLeft','KeyZ','KeyX','KeyC','KeyV'],['KeyA','KeyS','KeyD','KeyF','KeyG'],['KeyQ','KeyW','KeyE','KeyR','KeyT'],['Digit1','Digit2','Digit3','Digit4','Digit5'],['Digit0','Digit9','Digit8','Digit7','Digit6'],['KeyP','KeyO','KeyI','KeyU','KeyY'],['Enter','KeyL','KeyK','KeyJ','KeyH'],['Space','ShiftRight','KeyM','KeyN','KeyB']];
 const JOY={ArrowRight:1,ArrowLeft:2,ArrowDown:4,ArrowUp:8,Space:16};
+// Opt-in startup sampler: one fixed ULA attribute cell (row 12, column 15) and the number
+// of early completed frames in which the worker may report it.
+export const SPECTRUM_STARTUP_ATTRIBUTE_ADDRESS=0x598f,SPECTRUM_STARTUP_ATTRIBUTE_FRAMES=60;
 export function createSpectrumCore(input, {rom, format} = {}) {
   if (rom !== undefined) validateSpectrumROM(rom);
   const snapshot = input === undefined ? null : parseSpectrumSnapshot(input, {format, allowROM:!!rom});
@@ -248,6 +251,8 @@ export function createSpectrumCore(input, {rom, format} = {}) {
       armWatches(watches,watchChanges);
       try{return runDebug(mode,address,breakpoints);}finally{disarmWatches();}
     },
+    // Read-only: one live ULA attribute byte at a completed-frame boundary. Never runs an instruction.
+    readStartupAttribute(){live();return {frames,address:SPECTRUM_STARTUP_ATTRIBUTE_ADDRESS,attribute:memory[SPECTRUM_STARTUP_ATTRIBUTE_ADDRESS]};},
     key(code,down){if(down)held.add(code);else held.delete(code);},releaseKeys(){held.clear();},
     dispose(){disposed=true;held.clear();calls.length=0;},
     // Read-only test/debug snapshots, never references to mutable machine memory.
