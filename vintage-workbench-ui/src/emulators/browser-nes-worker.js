@@ -31,6 +31,24 @@ function observeSprites(sample) {
   }
   return {frames: sample.frames, spriteSize: height, sprites};
 }
+// Opt-in startup sample for one sprite, taken from the frame response that just finished.
+// Reads the live OAM only; it never runs a frame. Returns null (no sample) when the window
+// has passed, a debugger stop occurred, sprites are disabled, or the sprite is off-screen
+// or clipped, so the caller never receives an invented position.
+const STARTUP_SAMPLE_FRAMES = 30;
+function sampleStartupSprite(index, result) {
+  if (!Number.isInteger(index) || index < 0 || index > 63 || result.debug || !result.rgba ||
+      !Number.isSafeInteger(result.frames) || result.frames < 1 || result.frames > STARTUP_SAMPLE_FRAMES) return null;
+  try {
+    const sample = core.readSpriteOam();
+    if (sample.frames !== result.frames || !sample.spritesVisible) return null;
+    const y = sample.oam[index * 4] + 1, x = sample.oam[index * 4 + 3];
+    if (y >= 240 || (sample.clipLeft && x === 0)) return null;
+    const attributes = sample.oam[index * 4 + 2];
+    return {index, frames: sample.frames, x, y, width: 8, height: sample.tall ? 16 : 8, tile: sample.oam[index * 4 + 1],
+      palette: attributes & 3, behindBackground: (attributes & 0x20) !== 0, flipH: (attributes & 0x40) !== 0, flipV: (attributes & 0x80) !== 0};
+  } catch { return null; }
+}
 self.onmessage = event => {
   const message = event.data;
   try {
@@ -40,7 +58,12 @@ self.onmessage = event => {
       self.postMessage({type: 'ready',debugSupported:core.debugSupported,playStateSupported:core.playStateSupported});
     } else if (message.type === 'frame') {
       if (!core) throw new Error('NES cartridge has not been loaded.');
-      sendResult('frame',message.id,core.frame(message.count,message.breakpoints,message.watches,message.watchChanges));
+      const result=core.frame(message.count,message.breakpoints,message.watches,message.watchChanges);
+      if(message.sprite!==undefined){
+        const startupSprite=sampleStartupSprite(message.sprite,result);
+        if(startupSprite)result.startupSprite=startupSprite;
+      }
+      sendResult('frame',message.id,result);
     } else if(message.type==='debug'){
       if(!core)throw new Error('NES cartridge has not been loaded.');
       sendResult('debug',message.id,core.debug(message.mode,message.address,message.breakpoints,message.watches,message.watchChanges));

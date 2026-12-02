@@ -16,6 +16,9 @@ export function createBrowserNesAdapter({onFrame = () => {}, onStatus = () => {}
   let generation = 0, resource = null, raf = null, timer = null, lastTime = null, debt = 0;
   let audioIntent = 0, frameId = 0, pendingFrame = null, pendingStart = null;
   let breakpoints=[],watches=[],watchChanges=false;
+  // Opt-in startup sprite sampling for the current start() call only; null when not requested or ended.
+  const STARTUP_FRAMES = 30;
+  let startup = null;
   const held = new Set();
   const playStates = new WeakMap();
   const STATE_MAX_CHARS = 24 * 1024 * 1024;
@@ -48,6 +51,17 @@ export function createBrowserNesAdapter({onFrame = () => {}, onStatus = () => {}
     }
     return Object.freeze({frames, spriteSize: message.spriteSize, sprites: Object.freeze(sprites)});
   }
+  // Strict copy of one worker startup sprite sample; null means fail closed.
+  function validStartupSprite(s, request, frames) {
+    const int = (v, lo, hi) => Number.isInteger(v) && v >= lo && v <= hi;
+    if (!s || typeof s !== 'object' || s.index !== request.sprite || s.frames !== frames || !int(frames, 1, STARTUP_FRAMES) ||
+        !int(s.x, 0, 255) || !int(s.y, 1, 239) || s.width !== 8 || (s.height !== 8 && s.height !== 16) ||
+        !int(s.tile, 0, 255) || !int(s.palette, 0, 3) ||
+        typeof s.behindBackground !== 'boolean' || typeof s.flipH !== 'boolean' || typeof s.flipV !== 'boolean') return null;
+    return Object.freeze({owner: request.startup.owner, index: s.index, frames, coordinateSpace: 'screen', x: s.x, y: s.y,
+      width: 8, height: s.height, tile: s.tile, palette: s.palette,
+      behindBackground: s.behindBackground, flipH: s.flipH, flipV: s.flipV});
+  }
   const safe = (callback, value) => { try { callback(value); } catch { /* Consumer exceptions cannot leak workers. */ } };
   // Play-state requests are refused from inside onFrame so a consumer cannot
   // re-enter a restore/capture while a frame or restored image is being emitted.
@@ -75,7 +89,7 @@ export function createBrowserNesAdapter({onFrame = () => {}, onStatus = () => {}
     audioIntent++; status.muted = true;
     const cancelled = pendingFrame;
     if (raf !== null) cancelFrame(raf);
-    raf = null; lastTime = null; debt = 0; pendingFrame = null;
+    raf = null; lastTime = null; debt = 0; pendingFrame = null; startup = null;
     cancelWatchdog(); held.clear();breakpoints=[];watches=[];watchChanges=false;delete status.debug;delete status.debugSupported;delete status.debugBusy;delete status.playStateSupported;
     try { cancelled?.reject?.(new Error('NES play-state request was cancelled.')); } catch { /* Settled already. */ }
     const old = resource; resource = null;
@@ -113,11 +127,16 @@ export function createBrowserNesAdapter({onFrame = () => {}, onStatus = () => {}
       if (!count) { schedule(token); return; }
       debt -= count;
       pendingFrame = {id: ++frameId, count};
+      const message = {type: 'frame', id: pendingFrame.id, count, breakpoints,watches,watchChanges};
+      // Ask for a startup sample only inside the window, with no debugger configuration, and until one is delivered.
+      if (startup && !startup.done && status.frames < STARTUP_FRAMES && !breakpoints.length && !watches.length) {
+        pendingFrame.sprite = message.sprite = startup.index; pendingFrame.startup = startup;
+      }
       armWatchdog(token, 2000, 'NES frame timed out; the runtime worker was stopped.');
-      resource.worker.postMessage({type: 'frame', id: pendingFrame.id, count, breakpoints,watches,watchChanges});
+      resource.worker.postMessage(message);
     } catch (error) { if (token === generation) fail(error); }
   }
-  async function start({program, filename = 'PROGRAM.NES'} = {}) {
+  async function start({program, filename = 'PROGRAM.NES', startupSprite} = {}) {
     const token = ++generation;
     cleanup(); settleStart(); status.frames = 0; status.volume = 0.35; update('loading');
     // A consumer may synchronously Stop or start another ROM from onStatus.
@@ -125,12 +144,22 @@ export function createBrowserNesAdapter({onFrame = () => {}, onStatus = () => {}
     try {
       const bytes = validateNesROM(program).slice();
       const cartridge = inspectNesROM(bytes);
+      let requested = null;
+      if (startupSprite !== undefined) {
+        if (startupSprite === null || typeof startupSprite !== 'object' || !Number.isInteger(startupSprite.index) ||
+            startupSprite.index < 0 || startupSprite.index > 63 || typeof startupSprite.onSample !== 'function' ||
+            (startupSprite.owner !== undefined && (typeof startupSprite.owner !== 'string' || startupSprite.owner.length > 120)))
+          throw new Error('NES startup sprite needs an index 0-63, an onSample function and an optional string owner.');
+        // Only NROM supports the direct OAM read; other mappers silently run without sampling.
+        if (cartridge.mapper === 0) requested = {index: startupSprite.index, onSample: startupSprite.onSample, owner: startupSprite.owner, done: false};
+      }
       const canvas = createCanvas(); canvas.width = WIDTH; canvas.height = HEIGHT;
       const context = canvas.getContext('2d');
       if (!context) throw new Error('Canvas2D is unavailable.');
       const image = context.createImageData(WIDTH, HEIGHT);
       const worker = workerFactory();
       resource = {worker, canvas, context, image, drawn: false};
+      startup = requested;
       const ready = new Promise((resolve, reject) => { pendingStart = {resolve, reject}; });
       // Observe synchronous postMessage failures as well as asynchronous startup.
       ready.catch(() => {});
@@ -184,7 +213,7 @@ export function createBrowserNesAdapter({onFrame = () => {}, onStatus = () => {}
               if (!validImage(request.image)) throw new Error('Invalid NES screen snapshot.');
               // Commit: drop stale debugger samples and input, then redraw the exact saved image.
               const current = resource;
-              audioIntent++; release(); current.audio?.silence();
+              audioIntent++; release(); current.audio?.silence(); startup = null;
               status.frames = message.frames; lastTime = null; debt = 0; delete status.debug;
               current.image.data.set(request.image);
               current.context.putImageData(current.image, 0, 0);
@@ -208,8 +237,17 @@ export function createBrowserNesAdapter({onFrame = () => {}, onStatus = () => {}
             if(delta>0&&(!(message.rgba instanceof Uint8ClampedArray)||message.rgba.length!==WIDTH*HEIGHT*4))
               throw new Error('Invalid NES RGBA frame buffer.');
             if(message.audio!==undefined)validateNesAudio(message.audio,message.sampleRate);
+            // A startup sample is accepted only for the exact request that asked for it, on a plain completed batch.
+            let startupSample=null;
+            if(message.startupSprite!==undefined){
+              if(request.sprite===undefined||request.startup!==startup||startup.done||hit||isCommand||delta<1)
+                throw new Error('Unexpected NES startup sprite sample.');
+              startupSample=validStartupSprite(message.startupSprite,request,message.frames);
+              if(!startupSample)throw new Error('Invalid NES startup sprite sample.');
+            }
             cancelWatchdog();pendingFrame=null;status.frames=message.frames;
             delete status.debugBusy;
+            if(hit)startup=null;
             if(hit){
               audioIntent++;release();resource.audio?.silence();lastTime=null;debt=0;
             }
@@ -229,6 +267,11 @@ export function createBrowserNesAdapter({onFrame = () => {}, onStatus = () => {}
             if(sample)status.debug={...sample,ram:Array.from(sample.ram)};
             if(hit)update('paused');else safe(onStatus,{...status});
             schedule(token);
+            // Deliver after the frame was painted and status published; only while still running in this generation.
+            if(startupSample&&status.state==='running'&&token===generation&&resource&&startup===request.startup&&!startup.done){
+              const owner=startup;owner.done=true;
+              safe(owner.onSample,startupSample);
+            }
           } else throw new Error('Invalid NES worker response.');
         } catch (error) {
           if (token === generation) fail(error);
@@ -355,6 +398,7 @@ export function createBrowserNesAdapter({onFrame = () => {}, onStatus = () => {}
       if(!resource||!status.debugSupported||status.state!=='paused'||pendingFrame||
         !['step','over','out','inspect'].includes(mode)||!Number.isInteger(address)||address<0||address>0x7f0)return false;
       const token=generation;
+      startup=null;
       try{
         const req={id:++frameId,mode,address,count:mode==='inspect'?0:mode==='step'?1:3};pendingFrame=req;
         status.debugBusy=true;
