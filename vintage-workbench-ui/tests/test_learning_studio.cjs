@@ -48,8 +48,8 @@ test('lesson cards change only local curriculum, close the picker and return foc
  assert.match(e.e.learningNotice.textContent,/^Lesson selected\.$/);
  assert.equal(e.e.learningLessonCards.children[1].attrs['aria-pressed'],'true');
 });
-test('all-machine cards include 43 actual lessons and preserve existing machine switching protections',async()=>{
- const e=await ready();await openLearning(e);e.e.learningPicker.click();e.e.learningMachine.value='all';e.e.learningMachine.fire('change');assert.equal(e.e.learningLessonCards.children.length,43);
+test('all-machine cards include 44 actual lessons and preserve existing machine switching protections',async()=>{
+ const e=await ready();await openLearning(e);e.e.learningPicker.click();e.e.learningMachine.value='all';e.e.learningMachine.fire('change');assert.equal(e.e.learningLessonCards.children.length,44);
  const card=e.e.learningLessonCards.children.find(x=>x.children[1].textContent==='Print your own DOS banner');card.click();assert.equal(e.e.learningBrowse.hidden,true);assert.equal(e.e.learningSelect.value,'dos-banner');assert.equal(e.value('controller.current'),'gameboy');assert.match(e.e.learningProgress.textContent,/Paused/);assert.match(e.e.learningTo.textContent,/MY FIRST/);
  assert.match(e.e.learningAction.textContent,/^Choose /);
 });

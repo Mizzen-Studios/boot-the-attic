@@ -1273,6 +1273,43 @@ const extendedLessons = [
     "explanation": "INT 10h function 02h takes the row in DH and the column in DL. START_X goes into DL, so it chooses the column. Function 09h then writes the character at the cursor without moving it. Text coordinates count character cells, not pixels, so an 80-column screen has columns 0 to 79.",
     "hint": "Find START_X near the top. Change only the number 20 to 36 on that line. MARK_X is the fixed marker and must stay at 20. Keep the value between 0 and 79 so the @ stays on the screen.",
     "stretch": "Try START_Y next and predict how many rows the @ will move. Then find the largest column that still fits and explain why column 80 would not."
+  },
+  {
+    // Uses its own bundled sample (src/examples/dos-colour.asm), not KEYPROOF.asm or dos-move.asm.
+    // The fixed lesson/machine/name/asset mapping is DEDICATED_SAMPLE_TARGETS below.
+    "id": "dos-colour",
+    "machineId": "dos",
+    "machine": "DOS PC",
+    "title": "Change a text colour",
+    "concept": "Text attributes & colour",
+    "level": "First steps",
+    "minutes": 8,
+    "sample": "dos-colour.asm",
+    "dedicatedSample": true,
+    "from": "FG_COLOUR equ 14",
+    "to": "FG_COLOUR equ 12",
+    "introduction": "In BIOS text mode 3 each character cell has one attribute byte. With VGA default attributes, the low four bits pick one of 16 foreground colours, the next three pick one of 8 background colours (0 to 7), and bit 7 is blink. This program draws an @ on blue background 1 with FG_COLOUR. A ^ marker below stays yellow.",
+    "challenge": "Change only FG_COLOUR from 14 to 12. Leave BG_COLOUR, the positions and MARK_FG alone, then rebuild.",
+    "prediction": {
+      "question": "What should the edit change?",
+      "choices": [
+        "Only the @ colour, from yellow to light red",
+        "The @ moves two columns left",
+        "The blue background changes"
+      ],
+      "answer": 0
+    },
+    "observe": "Compare the @ with the ^ marker. Both start yellow. After the rebuild the @ is light red, with the same shape, place and blue background. The ^ stays yellow. Escape releases keyboard capture.",
+    "question": "Which part of the attribute byte does FG_COLOUR set?",
+    "choices": [
+      "The background, in the high four bits",
+      "The foreground, in the low four bits",
+      "The cursor column"
+    ],
+    "answer": 1,
+    "explanation": "The attribute is background × 16 + foreground. The low four bits colour the glyph. In the high four bits, bits 4 to 6 colour the cell behind it and bit 7 is blink under default VGA attributes. Blue is background index 1, so the attribute is 0x1E (blink off), and changing 14 to 12 gives 0x1C. Only the glyph colour changes.",
+    "hint": "Find FG_COLOUR near the top and change only 14 to 12. Keep it from 0 to 15. MARK_FG is the fixed marker colour and stays 14.",
+    "stretch": "Try 10 or 15 and predict the colour first. Then set FG_COLOUR equal to BG_COLOUR in free work and explain why the @ disappears."
   }
 ];
 
@@ -1296,6 +1333,7 @@ export const LEARNING_PATHS = Object.freeze([
       "dos-banner",
       "dos-linebreaks",
       "dos-position",
+      "dos-colour",
       "dos-noecho",
       "dos-lowercase-hex",
       "dos-letter-mask",
@@ -1377,6 +1415,29 @@ export function lessonVariant(lesson, source) {
   return source.replace(lesson.from, lesson.to);
 }
 
+// Dedicated lesson samples. A dedicated lesson starts from its own bundled example, never the machine's default one.
+// This one fixed table names, for each such lesson, its computer, sample file name and bundled asset path. Learning state
+// trusts only these entries, and room.js fetches only the same literal paths (a test keeps the two in step). Nothing here is
+// derived from a lesson field, a sample event or the learner, so no arbitrary path can be fetched or trusted.
+export const DOS_POSITION_SAMPLE_ASSET = './examples/dos-move.asm';
+export const DOS_COLOUR_SAMPLE_ASSET = './examples/dos-colour.asm';
+export const DEDICATED_SAMPLE_TARGETS = Object.freeze({
+  'dos-position': Object.freeze({machineId:'dos', sample:'dos-move.asm', asset:DOS_POSITION_SAMPLE_ASSET}),
+  'dos-colour': Object.freeze({machineId:'dos', sample:'dos-colour.asm', asset:DOS_COLOUR_SAMPLE_ASSET}),
+});
+// The exact target for a catalog lesson, or null. Own keys only, and the lesson must agree with the table.
+export const dedicatedSampleTarget = lesson => {
+  if (!lesson || lesson.dedicatedSample !== true || typeof lesson.id !== 'string' || !Object.hasOwn(DEDICATED_SAMPLE_TARGETS, lesson.id)) return null;
+  const target = DEDICATED_SAMPLE_TARGETS[lesson.id];
+  return target.machineId === lesson.machineId && target.sample === lesson.sample ? target : null;
+};
+for (const lesson of LEARNING_LESSONS) {
+  if (lesson.dedicatedSample === true && !dedicatedSampleTarget(lesson)) throw new Error(`Dedicated sample lesson ${lesson.id} has no matching fixed target`);
+}
+for (const id of Object.keys(DEDICATED_SAMPLE_TARGETS)) {
+  if (!dedicatedSampleTarget(lessonById(id))) throw new Error(`Dedicated sample target ${id} does not match a dedicated lesson`);
+}
+
 // Goals map what a learner wants to do onto one existing native lesson per computer. Each entry names the exact lesson ID;
 // nothing is derived, aliased or invented, and a computer with no honest match is simply absent (a gap). Lesson IDs,
 // revisions and saved-completion records are untouched: a goal only chooses which existing lesson to open.
@@ -1394,9 +1455,10 @@ export const LEARNING_GOALS = Object.freeze([
   }),
   goalEntry('colour', 'Change a colour', {
     gameboy:'gameboy-palette', nes:'nes-palette', c64:'c64-background', atari:'atari-colour',
-    atari2600:'atari2600-colour', spectrum:'spectrum-attributes',
+    atari2600:'atari2600-colour', spectrum:'spectrum-attributes', dos:'dos-colour',
   }, {
     gameboy:'The Game Boy shows four shades, and this palette edit appears after pressing Z.',
+    dos:'The DOS PC changes only the text foreground. The background stays blue.',
   }),
 ]);
 for (const goal of LEARNING_GOALS) {

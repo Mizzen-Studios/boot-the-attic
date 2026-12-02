@@ -1,5 +1,5 @@
 import {createDocumentStorage} from './document-storage.mjs';
-import { LEARNING_LESSONS, lessonById, lessonVariant } from './learning-catalog.mjs';
+import { LEARNING_LESSONS, lessonById, lessonVariant, dedicatedSampleTarget, DEDICATED_SAMPLE_TARGETS, DOS_POSITION_SAMPLE_ASSET, DOS_COLOUR_SAMPLE_ASSET } from './learning-catalog.mjs';
 
 // Text includes often add a trailing newline. Ignore blank lines and trailing
 // horizontal whitespace only; every instruction, value and comment stays exact.
@@ -7,11 +7,11 @@ export const lessonSourceIdentity=source=>typeof source==='string'?source.split(
 const sameSource=(a,b)=>typeof a==='string'&&typeof b==='string'&&lessonSourceIdentity(a)===lessonSourceIdentity(b);
 
 // A default sample belongs to a machine and is keyed by machineId. A dedicated sample belongs to one lesson and is keyed by
-// machine and lesson, so it never replaces or satisfies the machine's default example (and the reverse). Only the targets
-// listed here are trusted: the event must name the exact lesson, machine and fixed bundled asset path. Room.js fetches that
-// same path (a test keeps the two in step). Any other tag combination is refused.
-export const DOS_POSITION_SAMPLE_ASSET='./examples/dos-move.asm';
-const DEDICATED_SAMPLE_TARGETS=Object.freeze({'dos-position':Object.freeze({machineId:'dos',asset:DOS_POSITION_SAMPLE_ASSET})});
+// machine and lesson, so it never replaces or satisfies the machine's default example, or another dedicated lesson's sample
+// (and the reverse). Only the fixed targets in DEDICATED_SAMPLE_TARGETS (learning-catalog.mjs) are trusted: the event must
+// name the exact lesson, machine and bundled asset path. Room.js fetches those same literal paths (a test keeps them in
+// step). Any other tag combination is refused.
+export {DEDICATED_SAMPLE_TARGETS,DOS_POSITION_SAMPLE_ASSET,DOS_COLOUR_SAMPLE_ASSET};
 export const lessonSampleKey=lesson=>lesson?.dedicatedSample===true?`${lesson.machineId}:${lesson.id}`:lesson?.machineId;
 // The key a sample event is stored under (the host keeps its own copy to replay). Validity is still decided by the model.
 export const sampleEventKey=event=>event?.lessonId!==undefined?`${event.machineId}:${event.lessonId}`:event?.machineId;
@@ -31,9 +31,9 @@ export function createLearningState() {
       if(/^[a-z0-9]+$/.test(event.machineId))samples.set(event.machineId,event.source);
       return;
     }
-    const target=Object.hasOwn(DEDICATED_SAMPLE_TARGETS,event.lessonId)?DEDICATED_SAMPLE_TARGETS[event.lessonId]:null;
-    const lesson=target?lessonById(event.lessonId):null;
-    if(!lesson||lesson.dedicatedSample!==true||lesson.machineId!==target.machineId||event.machineId!==target.machineId||event.asset!==target.asset)return;
+    const lesson=typeof event.lessonId==='string'?lessonById(event.lessonId):null;
+    const target=dedicatedSampleTarget(lesson);
+    if(!target||event.machineId!==target.machineId||event.asset!==target.asset)return;
     // The unedited starting line must be present exactly once and the lesson's edit absent.
     if(lessonVariant(lesson,event.source)===null||event.source.includes(lesson.to))return;
     samples.set(lessonSampleKey(lesson),event.source);

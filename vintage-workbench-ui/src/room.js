@@ -1268,16 +1268,29 @@ function addGeneratedWorkspaceFile({machineId,base,idPrefix,source,compactId=fal
 // Learning supporting files: one stable file per project, machine and lesson. Single-file catalog
 // lessons qualify by sample basename (see lessonFileSupported). The link is a file ID; the file itself lives in the workspace.
 const lessonFileLinks=new Map();
-// Dedicated lesson sample (dos-position only). The asset path is fixed here and never taken from the catalog, the machine
-// table or the learner. It must equal DOS_POSITION_SAMPLE_ASSET in learning-state.mjs (a test keeps them equal), which also
-// refuses any sample event that does not name this exact lesson, machine and path. A dedicated lesson never reads or
-// replaces the build entry and never uses the machine's default example.
+// Dedicated lesson samples (dos-position and dos-colour). Each lesson ID, machine, file name and asset path is fixed here and
+// never taken from the catalog, the machine table or the learner. Every entry must equal DEDICATED_SAMPLE_TARGETS in
+// learning-catalog.mjs (a test keeps them equal), which learning-state.mjs also uses to refuse any sample event that does not
+// name the exact lesson, machine and path. A dedicated lesson never reads or replaces the build entry and never uses the
+// machine's default example, and no lesson can fetch another lesson's asset.
 const ROOM_DOS_POSITION_LESSON='dos-position',ROOM_DOS_POSITION_SAMPLE='./examples/dos-move.asm';
-const dedicatedSampleOf=lesson=>lesson&&lesson.dedicatedSample===true&&lesson.id===ROOM_DOS_POSITION_LESSON&&lesson.machineId==='dos'&&lesson.sample==='dos-move.asm'?ROOM_DOS_POSITION_SAMPLE:null;
+const ROOM_DOS_COLOUR_LESSON='dos-colour',ROOM_DOS_COLOUR_SAMPLE='./examples/dos-colour.asm';
+const ROOM_DEDICATED_SAMPLES=Object.freeze({
+  [ROOM_DOS_POSITION_LESSON]:Object.freeze({machineId:'dos',sample:'dos-move.asm',asset:ROOM_DOS_POSITION_SAMPLE}),
+  [ROOM_DOS_COLOUR_LESSON]:Object.freeze({machineId:'dos',sample:'dos-colour.asm',asset:ROOM_DOS_COLOUR_SAMPLE}),
+});
+const dedicatedSampleOf=lesson=>{
+  if(!lesson||lesson.dedicatedSample!==true||typeof lesson.id!=='string'||!Object.hasOwn(ROOM_DEDICATED_SAMPLES,lesson.id))return null;
+  const target=ROOM_DEDICATED_SAMPLES[lesson.id];
+  return target.machineId===lesson.machineId&&target.sample===lesson.sample?target.asset:null;
+};
 const lessonSamplePath=lesson=>dedicatedSampleOf(lesson)??MACHINES[controller.current].sample;
 // A dedicated sample must hold the unedited starting line exactly once and not the edit. Other lessons are unchanged.
 const lessonSampleUsable=(lesson,source)=>dedicatedSampleOf(lesson)===null||(typeof source==='string'&&source.split(lesson.from).length===2&&!source.includes(lesson.to));
-const lessonSampleEvent=(lesson,machineId,source,projectId)=>dedicatedSampleOf(lesson)===null?{machineId,source,projectId}:{machineId,lessonId:lesson.id,asset:ROOM_DOS_POSITION_SAMPLE,source,projectId};
+const lessonSampleEvent=(lesson,machineId,source,projectId)=>{
+  const asset=dedicatedSampleOf(lesson);
+  return asset===null?{machineId,source,projectId}:{machineId,lessonId:lesson.id,asset,source,projectId};
+};
 // Lessons whose linked-file run may show the startup OAM sprite-0 position measured by the Game Boy core.
 const POSITION_LESSONS=new Set(['ghost-position','ghost-height']);
 // The one NES lesson whose linked-file run may show the startup sprite 0 screen position read from the NES core.

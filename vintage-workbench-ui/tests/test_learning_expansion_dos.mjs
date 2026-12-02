@@ -10,6 +10,8 @@ const read=p=>readFile(new URL(p,import.meta.url)),wait=ms=>new Promise(resolve=
 const source=(await read('../src/programs/dos/KEYPROOF.asm')).toString();
 // dos-position edits the bundled cursor-movement example, not the keyboard proof program.
 const moveSource=(await read('../src/examples/dos-move.asm')).toString();
+// dos-colour edits its own bundled colour example, not KEYPROOF.asm or dos-move.asm.
+const colourSource=(await read('../src/examples/dos-colour.asm')).toString();
 // Decode production guest pixels (80x25 text cells, RGBA) delivered to the canvas sink.
 function analyzeFrame(frame){
  if(!frame?.data||!frame.width||!frame.height||frame.data.length!==frame.width*frame.height*4)return null;
@@ -23,6 +25,33 @@ function analyzeFrame(frame){
   return count;};
  return {width,height,cellWidth,cellHeight,redTotal,redCells:[...red].map(([key,pixels])=>({col:key%80,row:Math.floor(key/80),pixels})),ink};
 }
+// Colour analysis of the same production guest pixels. Every colour is read from the frame, never from the source.
+const isValidFrame=frame=>!!frame?.data&&frame.width>0&&frame.height>0&&frame.width%80===0&&frame.height%25===0&&frame.data.length===frame.width*frame.height*4;
+const pixelKey=(frame,x,y)=>{const i=(y*frame.width+x)*4;return frame.data[i]+','+frame.data[i+1]+','+frame.data[i+2];};
+const rgbOf=key=>{const [r,g,b]=key.split(',').map(Number);return {r,g,b};};
+const isBlue=key=>{const {r,g,b}=rgbOf(key);return r===0&&g===0&&b>=100;};
+// One text cell: its background (the cell's top-left pixel), the glyph pixel positions and the single foreground colour.
+function textCell(frame,col,row){
+ const cw=frame.width/80,ch=frame.height/25,x0=col*cw,y0=row*ch,pixels=[],seen=new Set();
+ for(let y=0;y<ch;y++)for(let x=0;x<cw;x++){const key=pixelKey(frame,x0+x,y0+y);pixels.push(key);seen.add(key);}
+ const background=pixels[0],glyph=[];pixels.forEach((key,index)=>{if(key!==background)glyph.push(index);});
+ const foregrounds=[...seen].filter(key=>key!==background);
+ return {pixels,background,glyph,foreground:foregrounds.length===1?foregrounds[0]:null};
+}
+// Every cell ("col,row", sorted) holding at least one pixel of exactly this colour, and the frame-wide pixel count of it.
+function cellsWith(frame,colour){
+ const cw=frame.width/80,ch=frame.height/25,found=new Set();
+ for(let y=0;y<frame.height;y++)for(let x=0;x<frame.width;x++)if(pixelKey(frame,x,y)===colour)found.add(`${Math.floor(x/cw)},${Math.floor(y/ch)}`);
+ return [...found].sort();
+}
+function countColour(frame,colour){let count=0;for(let y=0;y<frame.height;y++)for(let x=0;x<frame.width;x++)if(pixelKey(frame,x,y)===colour)count++;return count;}
+// dos-colour.asm draws a glyph at column 36 row 10 and its fixed marker at column 36 row 11, both on a blue background.
+const COLOUR_GLYPH={col:36,row:10},COLOUR_MARKER={col:36,row:11};
+const coloursReady=frame=>{
+ if(!isValidFrame(frame))return false;
+ const glyph=textCell(frame,COLOUR_GLYPH.col,COLOUR_GLYPH.row),marker=textCell(frame,COLOUR_MARKER.col,COLOUR_MARKER.row);
+ return glyph.foreground!==null&&marker.foreground!==null&&isBlue(glyph.background)&&isBlue(marker.background);
+};
 // Browser Worker.terminate() returns void, while Node's bridge returns an exit
 // promise. The production compiler may resolve before that promise settles.
 // Never overlap teardown of one v86 isolate with boot of the next test guest.
@@ -49,8 +78,8 @@ async function compileAndSettle(text){try{return await compiler.compile(text);}f
 async function until(predicate,label){for(let n=0;n<750&&!predicate();n++)await wait(20);assert.ok(predicate(),label);}
 for(const lesson of LEARNING_LESSONS.filter(item=>item.machineId==='dos'))test(lesson.id+': compiles and produces the documented guest behaviour',{timeout:180000},async()=>{
  trace(`${lesson.id}: compiling`);
- const position=lesson.id==='dos-position',baseSource=position?moveSource:source;
- const original=await originalFor(position?'move':'keyproof',baseSource);
+ const position=lesson.id==='dos-position',colour=lesson.id==='dos-colour',baseSource=position?moveSource:colour?colourSource:source;
+ const original=await originalFor(position?'move':colour?'colour':'keyproof',baseSource);
  const build=await compileAndSettle(lessonVariant(lesson,baseSource));assert.notEqual(build.binarySha256,original.binarySha256);
  let screen='',frameCount=0,frame=null;
  const createAdapter=()=>createBrowserDosAdapter({...dependencies,onOutput:text=>{screen=text;},onFrame:()=>frameCount++,createCanvas:()=>({getContext:()=>({createImageData:(width,height)=>({width,height,data:new Uint8ClampedArray(width*height*4)}),putImageData(image){frame=image;}})})});
@@ -75,6 +104,48 @@ for(const lesson of LEARNING_LESSONS.filter(item=>item.machineId==='dos'))test(l
   const before=await observe(original.program,20,'original'),after=await observe(build.program,36,'edited');
   assert.equal(after.pixels,before.pixels,'same @ glyph and background after the edit');
   results.push({lessonId:lesson.id,compilerVersion:build.compilerVersion,originalNativeSha256:original.binarySha256,editedNativeSha256:build.binarySha256,sourceSha256:build.sourceSha256,nativeBytes:build.program.length,frames:after.frames,observedGuestScreen:after.screen,observedGuestPixels:{original:{col:before.col,row:before.row,redPixels:before.pixels},edited:{col:after.col,row:after.row,redPixels:after.pixels},fixedCaret:{col:20,row:11}},scope:'actual NASM/v86 compile and production guest video pixels'});
+  return;
+ }
+ if(colour){
+  // Real original and edited native guests; frames are the production v86 pixels. Only the glyph's foreground may change.
+  const observe=async(program,label)=>{
+   screen='';frameCount=0;frame=null;const guest=createAdapter();
+   try{
+    trace(`${lesson.id}: starting ${label} guest`);await guest.start({program});
+    await until(()=>coloursReady(frame),`${label}: native @ and fixed ^ are visible on the blue background`);
+    await wait(200);
+    // Copy the pixels: the adapter may reuse one image object for later frames.
+    assert.ok(coloursReady(frame),`${label}: still showing the lesson screen`);
+    const shot={width:frame.width,height:frame.height,data:Uint8ClampedArray.from(frame.data)};
+    assert.ok(frameCount>0);assert.equal(shot.width,720);assert.equal(shot.height,400);
+    return {shot,frames:frameCount,screen,glyph:textCell(shot,COLOUR_GLYPH.col,COLOUR_GLYPH.row),marker:textCell(shot,COLOUR_MARKER.col,COLOUR_MARKER.row)};
+   }finally{await guest.dispose();await settleWorkers();trace(`${lesson.id}: ${label} guest exit settled`);}
+  };
+  const before=await observe(original.program,'original'),after=await observe(build.program,'edited');
+  const [g0,g1,m0,m1]=[before.glyph,after.glyph,before.marker,after.marker];
+  // Foreground: the @ changes from yellow to light red. Colours come from the frames, not from the source.
+  assert.notEqual(g0.foreground,g1.foreground,'the @ foreground colour changed');
+  const yellow=rgbOf(g0.foreground),lightRed=rgbOf(g1.foreground);
+  assert.ok(yellow.r>=200&&yellow.g>=200&&yellow.b<=150,`original @ is yellow: ${g0.foreground}`);
+  assert.ok(lightRed.r>=200&&lightRed.g<=150&&lightRed.b<=150,`edited @ is light red: ${g1.foreground}`);
+  // Background preserved: the same blue behind the @ in both runs, and behind the marker.
+  assert.equal(g1.background,g0.background,'@ background unchanged');assert.equal(m0.background,g0.background);assert.equal(m1.background,g0.background);
+  assert.ok(isBlue(g0.background));
+  assert.equal(countColour(after.shot,g0.background),countColour(before.shot,g0.background),'same number of background pixels');
+  // Glyph and location preserved: the same pixel positions are foreground in the same cell, and the @ is not elsewhere.
+  assert.ok(g0.glyph.length>0&&g0.glyph.length<g0.pixels.length,'the @ has visible glyph pixels on a visible background');
+  assert.deepEqual(g1.glyph,g0.glyph,'same @ glyph pixels after the edit');
+  assert.deepEqual(cellsWith(before.shot,g0.foreground),['36,10','36,11'],'before: yellow only in the @ and marker cells');
+  assert.deepEqual(cellsWith(after.shot,g1.foreground),['36,10'],'after: light red only in the @ cell');
+  assert.deepEqual(cellsWith(before.shot,g1.foreground),[],'before: no light red anywhere');
+  assert.equal(countColour(after.shot,g1.foreground),g0.glyph.length,'every @ glyph pixel changed colour');
+  // Fixed marker preserved: identical pixels in both runs, still the original foreground.
+  assert.ok(m0.glyph.length>0);assert.deepEqual(m1.pixels,m0.pixels,'marker pixels unchanged');
+  assert.equal(m0.foreground,g0.foreground,'before: the @ and the marker share one colour');
+  assert.equal(m1.foreground,g0.foreground,'after: the marker keeps its colour');assert.notEqual(g1.foreground,m1.foreground,'after: the @ no longer matches the marker');
+  assert.deepEqual(cellsWith(after.shot,g0.foreground),['36,11'],'after: the original colour remains only in the marker cell');
+  assert.equal(countColour(after.shot,g0.foreground),m0.glyph.length,'the marker is the only remaining original-colour glyph');
+  results.push({lessonId:lesson.id,compilerVersion:build.compilerVersion,originalNativeSha256:original.binarySha256,editedNativeSha256:build.binarySha256,sourceSha256:build.sourceSha256,nativeBytes:build.program.length,frames:after.frames,observedGuestScreen:after.screen,observedGuestPixels:{glyphCell:COLOUR_GLYPH,markerCell:COLOUR_MARKER,background:g0.background,glyphPixels:g0.glyph.length,markerPixels:m0.glyph.length,originalForeground:g0.foreground,editedForeground:g1.foreground,markerForeground:m1.foreground},scope:'actual NASM/v86 compile and production guest video pixels'});
   return;
  }
  const adapter=createAdapter();
