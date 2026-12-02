@@ -537,7 +537,7 @@ test('the workbench routes cell samples through the pure acceptance with its own
   const source=read('../src/learning-workbench.mjs');
   assert.match(source,/acceptSpectrumCellSample\(\{progress,link,missing:isMissing\(state\),event,/);
   assert.match(source,/spectrumCellReadingsEnded\(spectrumCellReadings,event\)/);
-  assert.match(source,/atari800PositionEnded,spectrumCellSample,spectrumCellEnded\}/);
+  assert.match(source,/atari800PositionEnded,spectrumCellSample,spectrumCellEnded(?=[,}])/);
   assert.match(source,/lesson\.machineId==='spectrum'&&lesson\.id===SPECTRUM_CELL_LESSON/);
   // Teardown resets the cell slots inside clearPositions. Other machines' resets may sit between them and latestEpochs.clear.
   const clearStart=source.indexOf('function clearPositions(){');

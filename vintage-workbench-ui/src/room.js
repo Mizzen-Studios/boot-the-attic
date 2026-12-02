@@ -967,6 +967,16 @@ async function startSession(preferNative=false, bootFirmware=false, c64State=nul
       // The epoch, adapter and launch must still be the ones that started this run.
       isLive:()=>epoch===runtimeEpoch&&adapter===current&&current.status.state==='running'&&(!launchPending||launchCurrent()),
       deliver:sample=>learningWorkbench?.dosBannerSample?.({machineId:'dos',lessonId:dosIdentity.lessonId,fileId:dosIdentity.fileId,epoch,build:learningTag,owner:dosIdentity.owner,banner:sample.banner,screen:sample.screen,frames:sample.frames,origin:sample.origin})}):null;
+    // DOS startup position witness: the same rule for the fresh linked dos-position lesson file run only. The adapter reports once,
+    // from the complete guest VGA text screen, and itself ignores any other launch. The gate holds that report until the started
+    // evidence above has been handed to the learning panel. The owner binds the report to this file and run.
+    const dosPositionOwner=id==='dos'&&!autoDemo&&!bootFirmware&&!c64State&&!debugDos&&demoSource===null&&learningTag&&learningTag.kind==='compiled'&&learningTag.lessonId===ROOM_DOS_POSITION_LESSON&&typeof learningTag.fileId==='string'&&learningTag.fileId
+      ?`learning:${learningTag.lessonId}:${learningTag.fileId}:${epoch}`:null;
+    const dosPositionIdentity=dosPositionOwner&&dosPositionOwner.length<=120?Object.freeze({machineId:'dos',lessonId:learningTag.lessonId,fileId:learningTag.fileId,epoch,owner:dosPositionOwner}):null;
+    const dosPositionGate=dosPositionIdentity?createDosPositionGate({maxFrames:ROOM_DOS_POSITION_MAX_FRAMES,
+      // The epoch, adapter and launch must still be the ones that started this run.
+      isLive:()=>epoch===runtimeEpoch&&adapter===current&&current.status.state==='running'&&(!launchPending||launchCurrent()),
+      deliver:sample=>learningWorkbench?.dosPositionSample?.({machineId:'dos',lessonId:dosPositionIdentity.lessonId,fileId:dosPositionIdentity.fileId,epoch,build:learningTag,owner:dosPositionIdentity.owner,column:sample.column,row:sample.row,markerColumn:sample.markerColumn,markerRow:sample.markerRow,screen:sample.screen,frames:sample.frames,origin:sample.origin})}):null;
     const callbacks={
       onFrame(canvas){
         if(epoch!==runtimeEpoch || (launchPending&&!launchCurrent()))return;
@@ -998,6 +1008,7 @@ async function startSession(preferNative=false, bootFirmware=false, c64State=nul
         if(c64Identity&&['stopping','idle','error'].includes(status.state))learningWorkbench?.c64BackgroundEnded?.(c64Identity);
         if(c64PositionIdentity&&['stopping','idle','error'].includes(status.state))learningWorkbench?.c64PositionEnded?.(c64PositionIdentity);
         if(dosIdentity&&['stopping','idle','error'].includes(status.state)){dosBannerGate.close();learningWorkbench?.dosBannerEnded?.(dosIdentity);}
+        if(dosPositionIdentity&&['stopping','idle','error'].includes(status.state)){dosPositionGate.close();learningWorkbench?.dosPositionEnded?.(dosPositionIdentity);}
         if(epoch!==runtimeEpoch || (launchPending&&!launchCurrent()))return;
         if(status.state!=='running')nativeTaps.cancelAll();
         if(['nes',...CAPABILITY_GATED_DEBUG].includes(id)&&['breakpoint','watchpoint','watch'].includes(status.debug?.reason)&&status.state==='paused'&&keyboard)releaseKeyboard();
@@ -1032,7 +1043,7 @@ async function startSession(preferNative=false, bootFirmware=false, c64State=nul
       // Record the baseline before the first asynchronous snapshot or UI action.
       atariDisk={nativeIdentity:original,filename:build.filename,bytes:build.program.slice(),baseline:build.program.slice(),importBaseline:build.program.slice(),writable:$('atariDiskWritable').checked && build.program[15]===0,mayHaveWrites:$('atariDiskWritable').checked && build.program[15]===0,savedId:original?.saved?.id,revision:original?.saved?.revision};
     }
-    if(!preparedC64)await current.start({program:build.program,filename:['spectrum','atari','c64'].includes(id)?build.filename:'PROGRAM.'+MACHINES[id].extension.toUpperCase(),...(id==='atari'?{debug:debugAtari800,inputMode:atariInputMode,diskWritable:$('atariDiskWritable').checked,basicEnabled:$('atariDiskBasic').checked}:{}),...(id==='c64'?{inputMode:c64InputMode,joystickPort:c64JoystickPort,...(autoDemo?{engine:'chips',region:'pal',launch:'auto'}:c64Workbench.settings(preferNative)),...(c64State?{state:c64State}: {}),...(debugC64?{debug:true,launch:'run'}:{})}:{}),...(id==='atari2600'?{board:build.board||'4k',audio:true}:{}),...((id==='gameboy'&&debugGameBoy)||(id==='dos'&&debugDos)?{debug:true}:{}),...(positionProbe?{positionProbe}:{}),...(nesStartupSprite?{startupSprite:nesStartupSprite}:{}),...(spectrumStartupAttribute?{startupAttribute:spectrumStartupAttribute}:{}),...(spectrumStartupCell?{startupCell:spectrumStartupCell}:{}),...(dosBannerGate?{onBanner:dosBannerGate.report}:{}),...(id==='spectrum' && spectrumFirmware && !autoDemo ? {rom:spectrumFirmware} : {})});
+    if(!preparedC64)await current.start({program:build.program,filename:['spectrum','atari','c64'].includes(id)?build.filename:'PROGRAM.'+MACHINES[id].extension.toUpperCase(),...(id==='atari'?{debug:debugAtari800,inputMode:atariInputMode,diskWritable:$('atariDiskWritable').checked,basicEnabled:$('atariDiskBasic').checked}:{}),...(id==='c64'?{inputMode:c64InputMode,joystickPort:c64JoystickPort,...(autoDemo?{engine:'chips',region:'pal',launch:'auto'}:c64Workbench.settings(preferNative)),...(c64State?{state:c64State}: {}),...(debugC64?{debug:true,launch:'run'}:{})}:{}),...(id==='atari2600'?{board:build.board||'4k',audio:true}:{}),...((id==='gameboy'&&debugGameBoy)||(id==='dos'&&debugDos)?{debug:true}:{}),...(positionProbe?{positionProbe}:{}),...(nesStartupSprite?{startupSprite:nesStartupSprite}:{}),...(spectrumStartupAttribute?{startupAttribute:spectrumStartupAttribute}:{}),...(spectrumStartupCell?{startupCell:spectrumStartupCell}:{}),...(dosBannerGate?{onBanner:dosBannerGate.report}:{}),...(dosPositionGate?{onPosition:dosPositionGate.report}:{}),...(id==='spectrum' && spectrumFirmware && !autoDemo ? {rom:spectrumFirmware} : {})});
     if(epoch!==runtimeEpoch||!launchCurrent()){if(epoch===runtimeEpoch)await stopSession(false);else await releaseRuntime(current);return;}
     if(!['running','paused'].includes(current.status.state))throw new Error(current.status.error||'Runtime did not start.');
     if(atariDisk && current.status.disk)atariDisk.writable=current.status.disk.writable;
@@ -1041,6 +1052,7 @@ async function startSession(preferNative=false, bootFirmware=false, c64State=nul
     else if(foundry?.learningProjection)learningWorkbench?.observe('started',{machineId:id,build:foundry.learningProjection,epoch,lessonId:foundry.learningProjection.lessonId,fileId:foundry.learningProjection.fileId});
     // A banner reported while DOS was still starting waits here, and is delivered only after the started evidence above.
     dosBannerGate?.release();
+    dosPositionGate?.release();
     // Arm the one lantern observation now, before any frame is painted and while running. It waits for the next painted
     // running frame without a timer, pause, debug sample or extra worker message, so ordinary play is unchanged. A
     // rejection (not running, late, stale, unreadable or ambiguous frame) simply leaves the run unmeasured.
@@ -1371,6 +1383,35 @@ function createDosBannerGate({maxFrames,isLive,deliver}){
   });
 }
 // ---- DOS banner gate (end) ----
+// The one DOS lesson whose linked-file run may show where the @ stands on the guest VGA text screen (dos-position, ROOM_DOS_POSITION_LESSON).
+const ROOM_DOS_POSITION_MAX_FRAMES=120;
+// ---- DOS position gate (begin) ----
+// The same holding rule as the banner gate, for the position report. It checks only the report's types and bounds. The learning panel
+// re-reads the complete screen itself and refuses anything that is not the exact sample layout.
+function createDosPositionGate({maxFrames,isLive,deliver}){
+  let held=null,released=false,closed=false,seen=false;
+  const send=sample=>{
+    if(closed||!isLive())return;
+    try{deliver(sample);}catch(error){console.error('DOS position consumer:',error);}
+  };
+  return Object.freeze({
+    report(report){
+      if(seen||closed)return;
+      seen=true;
+      if(!report||report.origin!=='v86-vga-text'||!Number.isInteger(report.column)||!Number.isInteger(report.row)||!Number.isInteger(report.markerColumn)||!Number.isInteger(report.markerRow)||typeof report.screen!=='string'||report.screen.length>4096||!Number.isInteger(report.frames)||report.frames<0||report.frames>maxFrames)return;
+      const sample=Object.freeze({column:report.column,row:report.row,markerColumn:report.markerColumn,markerRow:report.markerRow,screen:report.screen,frames:report.frames,origin:report.origin});
+      if(released)send(sample);else held=sample;
+    },
+    release(){
+      if(released||closed)return;
+      released=true;
+      const sample=held;held=null;
+      if(sample)send(sample);
+    },
+    close(){closed=true;held=null;},
+  });
+}
+// ---- DOS position gate (end) ----
 let lessonFilePending=false;
 const lessonFileKey=lesson=>JSON.stringify([projectSlot(controller.project),controller.current,lesson.id]);
 const sampleBasename=value=>typeof value==='string'?value.split(/[\\/]/).pop().toLowerCase():'';
@@ -2594,6 +2635,8 @@ learningWorkbench=Object.freeze({
   c64BackgroundEnded:value=>lazyLearning.real?.c64BackgroundEnded(value),c64PositionSample:value=>lazyLearning.real?.c64PositionSample(value),c64PositionEnded:value=>lazyLearning.real?.c64PositionEnded(value),
   dosBannerSample:value=>lazyLearning.real?.dosBannerSample(value),
   dosBannerEnded:value=>lazyLearning.real?.dosBannerEnded(value),
+  dosPositionSample:value=>lazyLearning.real?.dosPositionSample(value),
+  dosPositionEnded:value=>lazyLearning.real?.dosPositionEnded(value),
   observe(type,event){
     if(lazyLearning.real){lazyLearning.real.observe(type,event);return;}
     learningBacklog.push([type,event]);
