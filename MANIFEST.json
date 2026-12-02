@@ -5257,7 +5257,7 @@
     "vintage-workbench-ui/src/licences/licences.css": "2dc751cc2463c365d9f782239df987b07b0b902b1c5ee586cd973e766ed6a484",
     "vintage-workbench-ui/src/licences/teardown-files.json": "7282ddc4c7f106be6a04d9c1228ede525a65758a3ca503a6d42411ca13da3fe7",
     "vintage-workbench-ui/src/licences/third-party.json": "cc7492706dc7a6a07d1503c4f378ee13d1d0bc4b78cd770613098cf19935b5a1",
-    "vintage-workbench-ui/src/licences/vendor-files.json": "125d9e099d0ff909a5c662b6ccbd68c1432cf2d84021319d97d243b52f036514",
+    "vintage-workbench-ui/src/licences/vendor-files.json": "67c363fab79ea5cc14c0f2bccbf36bf91a991811a5d265a3930dec94cc5df405",
     "vintage-workbench-ui/src/live-atari2600-debug.mjs": "483b9fe2100150b49806a8bd1b3c7111387159a69b636cad2c99530129f0acb2",
     "vintage-workbench-ui/src/live-c64-debug.mjs": "b348100b7d626d5e31bb35bec36b073fe54aab76d26f971dbc19961b5bcfcf8b",
     "vintage-workbench-ui/src/live-debug-source.mjs": "4017ebe0020cca05bb7c6fb76fd581374418614b8da60d3cf6a3c5b4183d7117",

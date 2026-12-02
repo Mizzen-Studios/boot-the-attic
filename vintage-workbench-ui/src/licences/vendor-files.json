@@ -2159,8 +2159,8 @@
   "integration": [
     {
       "path": "emulators/browser-atari800-debug-worker.js",
-      "bytes": 25674,
-      "sha256": "2ead77eeb8ee6711c0f6fe387b231948f9a0419286abbc43aece854622d5b84d"
+      "bytes": 26375,
+      "sha256": "91da79447546516a3107401e9e0ffe2d657c8819a3a16ea37597007b3faa68f8"
     }
   ]
 }
