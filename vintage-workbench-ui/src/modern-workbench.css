@@ -127,7 +127,7 @@ body.readable-screens .modern-workbench .ide-code>pre,body.flat-room .modern-wor
 
 /* Compact (mobile) rail: horizontal, icon and text, 44px targets preserved. */
 .immersive-room .modern-workbench.ide-compact .ide-activity button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;flex:1 0 64px;min-height:var(--ide-tap);padding:3px 5px;font-size:10px;line-height:1.2}
-.immersive-room .modern-workbench.ide-compact .ide-activity button svg,.immersive-room .modern-workbench.ide-compact .ide-activity button img{width:16px;height:16px;margin:0}
+.immersive-room .modern-workbench.ide-compact .ide-activity button svg,.immersive-room .modern-workbench.ide-compact .ide-activity button img{width:18px;height:18px;margin:0}
 .immersive-room .modern-workbench.ide-compact .ide-activity button .ide-activity-label{position:static;display:block;width:auto;height:auto;margin:0;overflow:visible;clip-path:none;white-space:nowrap;font:inherit}
 .immersive-room .modern-workbench.ide-compact .ide-activity .ide-activity-first-extra{margin-left:6px;border-left:1px solid var(--ide-edge)}
 .immersive-room .modern-workbench.ide-compact .ide-activity .ide-activity-output{margin-left:6px;border-left:1px solid var(--ide-edge)}
