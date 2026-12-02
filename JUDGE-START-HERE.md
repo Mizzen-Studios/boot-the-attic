@@ -1,25 +1,40 @@
 # Boot the Attic: make it yours, then see what runs
 
+The attic matters because you can edit one line of a small game and see the result run on the Game Boy in your browser, then inspect that Game Boy's virtual circuit board.
+
 **Private review checkpoint · runtime 348e506. Not publicly released or submitted.** [Protected preview](https://second-life-private-preview-holkpo32b-ols-ols4.vercel.app/room.html)
 
-**Newest private preview: [https://second-life-private-preview-holkpo32b-ols-ols4.vercel.app/room.html](https://second-life-private-preview-holkpo32b-ols-ols4.vercel.app/room.html)** (Vercel sign in required)
+Vercel sign in is required.
 
 - App commit: `348e5069e920833fea637b09c109f6aef0619b91`, deployment `dpl_FU52C3H4KFqAqMtXMWW6MvaiGwhW` (from deployment metadata).
 - This document's changes are not deployed. The preview contains the app commit above, not this text.
 - No public access, judge access, video or submission is claimed.
 
-## First click path
+## First run: move the Game Boy ghost
 
-1. Open the newest private preview above and sign in to Vercel when asked.
-2. On the shelf, choose **Game Boy**.
-3. On a modern PC, open **Full workspace**.
-4. **Learning** opens by default. Pick a lesson in the lesson picker, then progress with the docked controls.
+1. **Open the lesson.** Open the **Protected preview** above and sign in to Vercel when asked. On the shelf, choose **Game Boy** if it is not already selected. On a modern PC, open **Full workspace**. **Learning** opens by default. In the Learning dropdown, choose **Read the other coordinate** and open the example.
+2. **Predict, then run the original.** In the lesson card, choose and confirm your prediction for what increasing `START_Y` does to the ghost. Then run the original build and note where the ghost appears.
+3. **Edit.** Choose **Back to lesson** to get to Edit. Use **Jump to line** to find `START_Y` and change it from `72` to `88`.
+4. **Rebuild and compare.** Rebuild, then choose **Back to lesson** and use the **Rebuild slide** to see the measured before and after. The ghost should be 16 pixels lower.
 
-Cross-machine lab: if you want the two-machine lab and this preview serves the lesson route, you can try `https://second-life-private-preview-holkpo32b-ols-ols4.vercel.app/room.html?lesson=compare`. The hosted route has not been tested by this guide, so treat it as untested. If it does not open the lab, use the Game Boy path above.
+The original and rebuilt values come from emulated sprite memory (OAM) in the browser emulator. They are not readings from physical Game Boy hardware.
+
+**Optional epilogue: the virtual circuit board.** Return to the room and click the screwdriver pot to see the virtual Game Boy boards. Hover over a chip, or tap it on a touch screen, to inspect it.
+
+**What is and is not checked.** The exact current local Chrome flat fallback passed this ghost path at 1440x900, 390x844 and 320x844. The two native Game Boy builds had different binary hashes. OAM X stayed 80 and OAM Y changed from 72 to 88, which is screen Y 56 to 72. There has been no hosted interaction test of this path, no physical Game Boy test, and no 3D acceptance. The hosted preview has not been interaction-tested by this guide for the room's circuit boards either. The local results belong to the app commit, not to a hosted run.
+
+<details>
+<summary>Optional: two-machine comparison (DOS and Game Boy)</summary>
+
+If this preview serves the lesson route, you can try `https://second-life-private-preview-holkpo32b-ols-ols4.vercel.app/room.html?lesson=compare`. The hosted route has not been tested by this guide, so treat it as untested. If it does not open the lab, use the Game Boy ghost path above.
 
 To reproduce the comparison locally, start the [local server](docs/JUDGE-EVIDENCE-APPENDIX.md#local-server), open `http://127.0.0.1:8779/room.html?lesson=compare`, choose your prediction, then run the recorded Right move and the alternate Up move yourself. Expect 1 signal left on each machine for Right and 2 for Up. Details: [local comparison check](docs/JUDGE-EVIDENCE-APPENDIX.md#local-comparison-check-348e506).
 
 The lab opens only the lesson. Nothing runs by itself. Choose your prediction, then run the comparison yourself.
+
+The comparison records one route on a small map and replays it in two actual browser emulators. Its hosted desktop readings are from an earlier checkpoint (see Historical below) and were not repeated on the newest app commit. These are emulator readings, not physical hardware.
+
+</details>
 
 ## Evidence for the newest app commit
 
@@ -34,7 +49,7 @@ These are local results. They are not a hosted test of the newest URL, not a phy
 
 ## The beginner problem
 
-A beginner changes a small game, then wonders whether the result belongs to the game or to the machine running it. Boot the Attic records one route on a small map and replays it in two actual browser emulators, so you can compare the readings after you predict them.
+A beginner changes one number in a small game and cannot tell whether the screen really changed because of that number. Boot the Attic lets you predict the effect, make the one-line edit, rebuild, and compare your prediction with a value read back from the emulated Game Boy.
 
 ## Optional: NES memory trace (local)
 
@@ -47,9 +62,7 @@ This lesson was not interaction-tested on any hosted preview listed here. Run th
 
 The check runs locally in your browser.
 
-**Game Boy video path.** Open the modern editor from the Room menu if it is not already open, and pick **Game Boy**. Then use **Learning > lesson picker > Explore Game Boy source > Build & run original > Find START_X in source > 80 to 96 > rebuild > Follow this byte**. The result is the byte value measured in your run in the local emulator, not a physical Game Boy. The path is Learning lesson picker → named project → explicit next action. Working-copy path, verified in local desktop and phone-size Chrome in an earlier checkpoint; not included on the separate portable lesson private preview.
-
-## Three steps (NES)
+## Optional: three steps (NES)
 
 On a fresh page, select **Nintendo NES**, open the modern PC's workspace, and choose **Full workspace**. The flat fallback already shows the workspace. Save or export existing work before switching machines.
 
