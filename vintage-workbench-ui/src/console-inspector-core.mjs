@@ -36,8 +36,76 @@ function mos(bytes,pc){
 }
 const alu=['ADD A,','ADC A,','SUB ','SBC A,','AND ','XOR ','OR ','CP '];
 const rotations=['RLC','RRC','RL','RR','SLA','SRA','SWAP','SRL'];
+// Documented Z80 DD/FD (IX/IY) forms. Undocumented IXH/IXL halves, duplicate
+// prefixes and indexed CB forms that copy into a register return null, so the
+// caller stops the listing instead of guessing a length.
+const z80Regs=['B','C','D','E','H','L','(HL)','A'];
+const z80Pairs=['BC','DE','HL','SP'];
+function z80Indexed(bytes,ix){
+ const [,op,d,n]=bytes;
+ if(bytes.length<2)return null;
+ const disp=value=>'('+ix+(signedByte(value)<0?'-'+-signedByte(value):'+'+value)+')';
+ const word=(fn)=>bytes.length>3?[4,fn(dollar(d|n<<8,4))]:null;
+ const y=op>>3&7, z=op&7;
+ const mem=fn=>bytes.length>2?[3,fn(disp(d))]:null;
+ switch(op){
+  case 0x09:case 0x19:case 0x39:return [2,'ADD '+ix+','+z80Pairs[op>>4]];
+  case 0x29:return [2,'ADD '+ix+','+ix];
+  case 0x21:return word(w=>'LD '+ix+','+w);
+  case 0x22:return word(w=>'LD ('+w+'),'+ix);
+  case 0x2a:return word(w=>'LD '+ix+',('+w+')');
+  case 0x23:return [2,'INC '+ix];
+  case 0x2b:return [2,'DEC '+ix];
+  case 0x34:return mem(m=>'INC '+m);
+  case 0x35:return mem(m=>'DEC '+m);
+  case 0x36:return bytes.length>3?[4,'LD '+disp(d)+','+dollar(n,2)]:null;
+  case 0xe1:return [2,'POP '+ix];
+  case 0xe3:return [2,'EX (SP),'+ix];
+  case 0xe5:return [2,'PUSH '+ix];
+  case 0xe9:return [2,'JP ('+ix+')'];
+  case 0xf9:return [2,'LD SP,'+ix];
+  case 0xcb:{
+   if(bytes.length<4)return null;
+   const xx=n>>6, yy=n>>3&7;
+   if((n&7)!==6)return null;
+   if(xx===0){return yy===6?null:[4,['RLC','RRC','RL','RR','SLA','SRA','','SRL'][yy]+' '+disp(d)];}
+   return [4,['','BIT ','RES ','SET '][xx]+yy+','+disp(d)];
+  }
+ }
+ if(op>=0x40&&op<=0x7f&&op!==0x76){
+  if(z===6&&y!==6)return mem(m=>'LD '+z80Regs[y]+','+m);
+  if(y===6&&z!==6)return mem(m=>'LD '+m+','+z80Regs[z]);
+  return null;
+ }
+ if(op>=0x80&&op<=0xbf&&z===6)return mem(m=>alu[y]+m);
+ return null;
+}
+// Documented Z80 ED forms only. Undocumented mirrors (e.g. NEG at 0x4C) and
+// ED opcodes outside these tables are rejected.
+const edBlock={0xa0:'LDI',0xa1:'CPI',0xa2:'INI',0xa3:'OUTI',0xa8:'LDD',0xa9:'CPD',0xaa:'IND',0xab:'OUTD',
+ 0xb0:'LDIR',0xb1:'CPIR',0xb2:'INIR',0xb3:'OTIR',0xb8:'LDDR',0xb9:'CPDR',0xba:'INDR',0xbb:'OTDR'};
+const edSingle={0x44:'NEG',0x45:'RETN',0x4d:'RETI',0x46:'IM 0',0x56:'IM 1',0x5e:'IM 2',
+ 0x47:'LD I,A',0x4f:'LD R,A',0x57:'LD A,I',0x5f:'LD A,R',0x67:'RRD',0x6f:'RLD'};
+function z80Extended(bytes){
+ if(bytes.length<2)return null;
+ const [,op,lo,hi]=bytes, x=op>>6, y=op>>3&7, z=op&7, p=y>>1, q=y&1;
+ if(edSingle[op])return [2,edSingle[op]];
+ if(edBlock[op])return [2,edBlock[op]];
+ if(x!==1)return null;
+ if(z===0)return y===6?null:[2,'IN '+z80Regs[y]+',(C)'];
+ if(z===1)return y===6?null:[2,'OUT (C),'+z80Regs[y]];
+ if(z===2)return [2,(q?'ADC':'SBC')+' HL,'+z80Pairs[p]];
+ if(z===3){
+  if(bytes.length<4)return null;
+  const w=dollar(lo|hi<<8,4);
+  return [4,q?'LD '+z80Pairs[p]+',('+w+')':'LD ('+w+'),'+z80Pairs[p]];
+ }
+ return null;
+}
 function eighty(bytes,pc,gb){
  const [o,v,h]=bytes, x=o>>6,y=o>>3&7,z=o&7,p=y>>1,q=y&1;
+ if(!gb&&(o===0xdd||o===0xfd))return z80Indexed(bytes,o===0xdd?'IX':'IY');
+ if(!gb&&o===0xed)return z80Extended(bytes);
  const r=['B','C','D','E','H','L','(HL)','A'];
  const pair=['BC','DE','HL','SP'], stk=['BC','DE','HL','AF'];
  const cc=gb?['NZ','Z','NC','C']:['NZ','Z','NC','C','PO','PE','P','M'];

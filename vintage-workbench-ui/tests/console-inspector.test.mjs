@@ -102,7 +102,7 @@ test('SM83, Z80 and 8086 previews use CPU-specific mnemonics and lengths',()=>{
  assert.deepEqual(render('gameboy',[0x3e,5,0xea,0,0xc0,0xcb,0x37,0x18,0xfe]),['LD A,$05','LD ($C000),A','SWAP A','JR $0107']);
  assert.deepEqual(render('spectrum',[0x3e,5,0x32,0,0x40,0xc9]),['LD A,$05','LD ($4000),A','RET']);
  assert.deepEqual(render('dos',[0xb8,3,0,0xcd,0x10,0x40,0xeb,0xfe]),['MOV AX,$0003','INT $10','INC AX','JMP $0106']);
- assert.deepEqual(render('spectrum',[0xdd,0x7e,0x10,0xea]),['.DB $DD · undecoded']);
+ assert.deepEqual(render('spectrum',[0xdd,0x7e,0x10,0xea]),['LD A,(IX+16)','.DB $EA · undecoded']);
  assert.equal(consoleDisassemble('dos',0x100,[-1,2]).length,0);
 });
 test('snapshot deltas never mark absent bytes, and respect the console bitplane layout',()=>{
