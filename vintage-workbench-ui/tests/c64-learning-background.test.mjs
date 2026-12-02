@@ -126,10 +126,11 @@ test('real: lesson catalog edit is the exact BACKGROUND_NORMAL 0 -> 6 source cha
   assert.notEqual(variant, source);
 });
 
+// The room passes firmware: null (no user firmware) explicitly; it must stay eligible like an omitted value.
 async function learn(program, label) {
   const h = harness(nodeWorker);
   try {
-    await h.adapter.start({program, filename: label});
+    await h.adapter.start({program, filename: label, firmware: null});
     const rejections = []; let first = null, firstPixels = null;
     for (let attempt = 0; attempt < 50 && !first; attempt++) {
       const result = h.observe(); await h.step(); const outcome = await result;
@@ -286,4 +287,8 @@ test('fake worker: sessions other than a replacement-firmware chips PRG run are 
     await assert.rejects(h.adapter.observeBackgroundColor(), {code: 'unsupported-session'});
     await h.step(); assert.equal(h.counter.reads, 0);
   }, {countReads: true, start: {launch: 'load'}});
+});
+test('fake worker: explicit firmware:null (as the room passes it) and an omitted value are supported, with and without launch run', async () => {
+  for (const start of [{firmware: null}, {firmware: null, launch: 'run'}, {firmware: undefined}, {launch: 'auto', firmware: null}])
+    await withFake(lattice(), async h => { const {value, error} = await observeOnce(h); assert.ok(value, `${JSON.stringify(start)}: ${error?.message}`); }, {start});
 });

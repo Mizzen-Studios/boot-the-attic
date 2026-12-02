@@ -322,7 +322,7 @@ export function createBrowserC64Adapter({onFrame = () => {}, onStatus = () => {}
       };
       const worker = workerFactory();
       resource = {worker, canvas, context, image, playToken: 0, shown: false,
-        backgroundSupported: engine === 'chips' && !debug && saved === undefined && firmware === undefined && bytes !== undefined && ['auto', 'run'].includes(launch)};
+        backgroundSupported: engine === 'chips' && !debug && saved === undefined && roms === undefined && bytes !== undefined && ['auto', 'run'].includes(launch)};
       const ready = new Promise((resolve, reject) => { pendingStart = {resolve, reject}; });
       // Observe synchronous postMessage failures as well as asynchronous startup.
       ready.catch(() => {});
