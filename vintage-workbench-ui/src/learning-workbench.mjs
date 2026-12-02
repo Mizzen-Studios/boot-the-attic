@@ -302,6 +302,122 @@ export function c64BackgroundReadingsEnded(readings,event){
   return {...readings,edited:null};
 }
 
+// ---- Guided DOS startup banner (pure helpers, exported for tests) ----
+// The native DOS adapter reports, once per armed start, the first row of the guest VGA text screen (origin 'v86-vga-text').
+// That row is guest text, not a bitmap or framebuffer capture. It may be drawn before the first painted frame, so a frame
+// counter of 0 is valid. No text here comes from the lesson or the source. A reading is shown only when it is internally
+// consistent and matches the exact lesson, file, source digest, build and run epoch.
+// The report can arrive before the model has recorded the run's builds as original or changed (the model needs both the
+// started and the first frame evidence). One bounded sample is therefore held and classified later, never guessed.
+export const DOS_BANNER_LESSON='dos-banner';
+export const DOS_BANNER_ORIGIN='v86-vga-text';
+// Same bound as the adapter's report window (DOS_BANNER_MAX_FRAMES in emulators/browser-dos.js; a test keeps them equal).
+export const DOS_BANNER_MAX_FRAMES=120;
+const DOS_BANNER_MAX_SCREEN=4096;
+const DOS_BANNER_MAX_ROWS=50;
+const DOS_BANNER_UNMEASURED='banner not measured. No valid VGA text reading arrived for this exact build.';
+export const dosBannerStartupOwner=(lessonId,fileId,epoch)=>`learning:${lessonId}:${fileId}:${epoch}`;
+const dosBannerLine=value=>typeof value==='string'&&value.length<=79&&/^[\x20-\x7e]*[\x21-\x7e][\x20-\x7e]*$/.test(value);
+export const validDosBannerReading=held=>!!held&&dosBannerLine(held.banner)&&held.origin===DOS_BANNER_ORIGIN
+  &&within(held.frames,0,DOS_BANNER_MAX_FRAMES)&&within(held.epoch,0,Number.MAX_SAFE_INTEGER);
+export function dosBannerChangeText(original,edited){
+  return original.banner===edited.banner?`Banner unchanged: "${original.banner}" in both runs.`:`Banner changed: "${original.banner}" → "${edited.banner}"`;
+}
+// `originalRan` / `editedRan` say a run of that build completed. Without a valid reading that run is shown as not measured.
+export function dosBannerText({original=null,edited=null,originalRan=false,editedRan=false}={}){
+  const o=validDosBannerReading(original)?original:null,e=validDosBannerReading(edited)?edited:null;
+  const lines=[];
+  if(o)lines.push(`Original run: banner "${o.banner}"`);else if(originalRan)lines.push(`Original run: ${DOS_BANNER_UNMEASURED}`);
+  if(e)lines.push(`Changed run: banner "${e.banner}"`);else if(editedRan)lines.push(`Changed run: ${DOS_BANNER_UNMEASURED}`);
+  // A change is stated only when both runs were measured. A missing or stale reading never gets a comparison.
+  if(o&&e)lines.push(dosBannerChangeText(o,e));
+  if(o||e)lines.push('Read from the guest VGA text screen of the running DOS PC, not from the source text.');
+  return lines.join('\n');
+}
+// What the Run box, the Rebuild box and the Rebuild box's ancestor (#learningStartup4) show. The ancestor is visible exactly
+// when the Rebuild box has text.
+export function dosBannerPanels({original=null,edited=null,originalRan=false,editedRan=false}={}){
+  const run=dosBannerText({original,originalRan}),rebuild=dosBannerText({original,edited,originalRan,editedRan});
+  return {run:{hidden:!run,text:run},rebuild:{hidden:!rebuild,text:rebuild},startup:{hidden:!rebuild}};
+}
+export function measuredDosBanners({lesson,fileId,wrongMachine=false,originalHash,editedHash,originalSourceHash,editedSourceHash,currentEdited=false,readings}){
+  const none={original:null,edited:null};
+  if(!lesson||lesson.id!==DOS_BANNER_LESSON||lesson.machineId!=='dos'||wrongMachine||typeof fileId!=='string'||!fileId||!readings)return none;
+  const ok=(held,hash)=>validDosBannerReading(held)&&typeof hash==='string'&&!!hash&&held.lessonId===lesson.id&&held.fileId===fileId&&held.binarySha256===hash&&typeof held.sourceSha256==='string'&&!!held.sourceSha256;
+  // The original's source digest is checked when the model recorded one. The changed run must always match its own digest.
+  const original=ok(readings.original,originalHash)&&(typeof originalSourceHash!=='string'||readings.original.sourceSha256===originalSourceHash)?readings.original:null;
+  // Identical bytes mean the edit changed nothing in the program: there is no changed run to compare.
+  const edited=currentEdited&&originalHash!==editedHash&&ok(readings.edited,editedHash)&&typeof editedSourceHash==='string'&&readings.edited.sourceSha256===editedSourceHash?readings.edited:null;
+  return {original,edited};
+}
+// Identity and shape of one report, without the model's original/changed classification. Returns a frozen reading or null.
+// `pinnedBuild` is the build this panel already pinned for the event's run; `latestEpoch` the newest run it has seen for this file.
+export function dosBannerReadingFrom({progress,link=null,missing=false,event,pinnedBuild,latestEpoch}){
+  const lesson=progress?.lesson;
+  if(!lesson||lesson.id!==DOS_BANNER_LESSON||lesson.machineId!=='dos'||progress.wrongMachine||!link||typeof link.id!=='string'||!link.id||missing)return null;
+  if(!event||event.machineId!=='dos'||event.lessonId!==lesson.id||event.fileId!==link.id||!within(event.epoch,0,Number.MAX_SAFE_INTEGER))return null;
+  if(event.owner!==dosBannerStartupOwner(lesson.id,link.id,event.epoch))return null;
+  const build=event.build;
+  if(!build||build.kind!=='compiled'||build.lessonId!==lesson.id||build.fileId!==link.id||pinnedBuild!==build)return null;
+  // A run that was superseded by a newer one for this file never contributes.
+  if(Number.isInteger(latestEpoch)&&event.epoch<latestEpoch)return null;
+  const hash=build.binarySha256,source=build.sourceSha256;
+  if(typeof hash!=='string'||!hash||typeof source!=='string'||!source)return null;
+  // The banner must be the first row of the screen text it came from.
+  const screen=event.screen;
+  if(typeof screen!=='string'||screen.length>DOS_BANNER_MAX_SCREEN)return null;
+  const rows=screen.split('\n');
+  if(rows.length>DOS_BANNER_MAX_ROWS||rows[0]!==event.banner)return null;
+  const reading={lessonId:lesson.id,fileId:link.id,epoch:event.epoch,binarySha256:hash,sourceSha256:source,banner:event.banner,frames:event.frames,origin:event.origin};
+  return validDosBannerReading(reading)?Object.freeze(reading):null;
+}
+// Which slot a reading belongs to, from the model's own original and current changed builds. null when the model has not
+// recorded this build (yet), the bytes are ambiguous, or a newer or identical reading already holds the slot.
+export function dosBannerSlot({progress,reading,held={}}){
+  if(!progress||!reading)return null;
+  const hash=reading.binarySha256,source=reading.sourceSha256,edited=progress.edited,original=progress.original;
+  const isEdited=!!edited&&progress.currentEdited===true&&edited.binarySha256===hash&&edited.sourceSha256===source;
+  const isOriginal=!!original&&original.binarySha256===hash&&(typeof original.sourceSha256!=='string'||original.sourceSha256===source);
+  // Identical bytes in both roles would be ambiguous: record nothing.
+  const slot=isEdited&&!isOriginal?'edited':isOriginal&&!isEdited?'original':null;
+  if(!slot)return null;
+  const prior=held?.[slot];
+  if(prior&&(reading.epoch<prior.epoch||(prior.epoch===reading.epoch&&prior.binarySha256===hash)))return null;
+  return slot;
+}
+// Decide whether one report may become a reading now. Returns {slot,reading} or null (fail closed).
+export function acceptDosBannerSample({progress,link=null,missing=false,event,pinnedBuild,latestEpoch,held={}}){
+  const reading=dosBannerReadingFrom({progress,link,missing,event,pinnedBuild,latestEpoch});
+  const slot=reading?dosBannerSlot({progress,reading,held}):null;
+  return slot?{slot,reading}:null;
+}
+// Keep at most one pending report for a later classification. Only a report that already passes every identity check is
+// held; a newer run replaces an older one and an older run never replaces a newer one.
+export function holdDosBannerSample({pending=null,event,...scope}){
+  if(!dosBannerReadingFrom({...scope,event}))return pending;
+  if(pending&&event.epoch<pending.epoch)return pending;
+  const {machineId,lessonId,fileId,epoch,build,owner,banner,screen,frames,origin}=event;
+  return Object.freeze({machineId,lessonId,fileId,epoch,build,owner,banner,screen,frames,origin});
+}
+// Retry the pending report against the model's current evidence. Returns {pending,accepted}: accepted when it became a
+// reading, pending unchanged while the model has not recorded the build yet, and null once a newer run superseded it.
+export function settleDosBannerSample({pending=null,progress,link=null,missing=false,pinnedBuild,latestEpoch,held={}}){
+  if(!pending)return {pending:null,accepted:null};
+  if(Number.isInteger(latestEpoch)&&pending.epoch<latestEpoch)return {pending:null,accepted:null};
+  const accepted=acceptDosBannerSample({progress,link,missing,event:pending,pinnedBuild,latestEpoch,held});
+  return accepted?{pending:null,accepted}:{pending,accepted:null};
+}
+// The run ended (stop, error, replacement, machine switch). Its changed-build reading goes; the original stays as an earlier reading.
+export function dosBannerReadingsEnded(readings,event){
+  const edited=readings?.edited;
+  if(!edited||event?.machineId!=='dos'||edited.lessonId!==event.lessonId||edited.fileId!==event.fileId||edited.epoch!==event.epoch)return readings;
+  return {...readings,edited:null};
+}
+// A run that ended also drops its own pending report, so it can never be classified later.
+export function dosBannerPendingEnded(pending,event){
+  return pending&&event?.machineId==='dos'&&pending.lessonId===event.lessonId&&pending.fileId===event.fileId&&pending.epoch===event.epoch?null:pending;
+}
+
 /** Native lesson controls. Learners edit/build through the existing workbench.
  * Opening a lesson never switches machines, replaces source or calls a model.
  */
@@ -347,7 +463,10 @@ export function createLearningWorkbench({document:doc=document,getState,actions,
   // Separate C64 painted-background readings. Never shared with other slots.
   let c64Readings={original:null,edited:null};
   let c64Disclosed={run:null,rebuild:null};
-  function clearPositions(){positions={original:null,edited:null};nesPositions={original:null,edited:null};nesDisclosed={run:null,rebuild:null};spectrumReadings={original:null,edited:null};spectrumDisclosed={run:null,rebuild:null};c64Readings={original:null,edited:null};c64Disclosed={run:null,rebuild:null};atari2600Readings={original:null,edited:null};atari2600Disclosed={run:null,rebuild:null};latestEpochs.clear();}
+  // Separate DOS VGA-text banner readings, plus at most one report held until the model records its build. Never shared with other slots.
+  let dosReadings={original:null,edited:null},dosDisclosed={run:null,rebuild:null},dosPending=null;
+  function clearDosBanner(){dosReadings={original:null,edited:null};dosDisclosed={run:null,rebuild:null};dosPending=null;}
+  function clearPositions(){positions={original:null,edited:null};nesPositions={original:null,edited:null};clearDosBanner();nesDisclosed={run:null,rebuild:null};spectrumReadings={original:null,edited:null};spectrumDisclosed={run:null,rebuild:null};c64Readings={original:null,edited:null};c64Disclosed={run:null,rebuild:null};atari2600Readings={original:null,edited:null};atari2600Disclosed={run:null,rebuild:null};latestEpochs.clear();}
   // Lessons whose source the learner explicitly loaded into the build entry (More → Load
   // into build entry). Only that guarded legacy path lets a file-first lesson use the main file.
   const legacyLoaded=new Set();
@@ -458,6 +577,7 @@ export function createLearningWorkbench({document:doc=document,getState,actions,
     $('learningPanel').hidden=!opened;$('learningToggle').setAttribute('aria-expanded',String(opened));
     $('workbenchScreen').classList[opened?'add':'remove']('learning-open');
     const {state,progress,link,loadFirst}=current(),{lesson,step}=progress;
+    settleDosBanner({state,progress,link});
     syncViewed(lesson,step);transfer.refresh({visible:opened&&lesson.machineId==='gameboy'});
     if(!opened)return;
     // A prediction acknowledgement belongs only to the original-run step.
@@ -863,6 +983,30 @@ export function createLearningWorkbench({document:doc=document,getState,actions,
         if(c64Disclosed[slot]!==key){c64Disclosed[slot]=key;$(box).open=true;}
       }
     }
+    // Measured DOS banner: the same two boxes and the same ancestor rule. A completed run without a valid reading says so,
+    // never a guess, and a comparison appears only when both runs were measured for the current builds.
+    const dosLesson=lesson.machineId==='dos'&&lesson.id===DOS_BANNER_LESSON;
+    if(dosLesson){
+      const dosSeen=visibleDosBanners(state,progress,lesson);
+      const dosLinked=!progress.wrongMachine&&!!linkOf(state)&&!isMissing(state);
+      const dosPanels=dosBannerPanels({...dosSeen,originalRan:dosLinked&&!!progress.original,
+        editedRan:dosLinked&&!!progress.edited&&progress.currentEdited===true&&progress.original?.binarySha256!==progress.edited.binarySha256});
+      $('learningMeasuredRun').hidden=dosPanels.run.hidden;text('learningMeasuredRunText',dosPanels.run.text);
+      $('learningMeasuredRebuild').hidden=dosPanels.rebuild.hidden;text('learningMeasuredRebuildText',dosPanels.rebuild.text);
+      for(const id of ['learningMeasuredRun','learningMeasuredRebuild']){
+        const summary=$(id).querySelector?.('summary');
+        if(summary&&summary.textContent!=='Measured startup banner')summary.textContent='Measured startup banner';
+      }
+      // The ancestor of the Rebuild result is shown exactly when that result has text.
+      $('learningStartup4').hidden=dosPanels.startup.hidden;
+      if(!dosPanels.rebuild.hidden){text('learningStartup4Label','MEASURED STARTUP BANNER');$('learningStartup4').setAttribute('aria-label','Measured startup banner');}
+      // Boxes open once per new reading (or per newly reported "not measured" run), then the learner decides.
+      const tag=reading=>reading?`${reading.epoch}:${reading.binarySha256}`:'none';
+      for(const [box,slot,shown,key] of [['learningMeasuredRun','run',!dosPanels.run.hidden,`${tag(dosSeen.original)}:${progress.original?.binarySha256}`],['learningMeasuredRebuild','rebuild',!dosPanels.rebuild.hidden,`${tag(dosSeen.original)}:${tag(dosSeen.edited)}:${progress.edited?.binarySha256}`]]){
+        if(!shown)continue;
+        if(dosDisclosed[slot]!==key){dosDisclosed[slot]=key;$(box).open=true;}
+      }
+    }
     if(positionLesson){
       const plots=positionPlots(seen);drawPlot(1,plots.start);drawPlot(2,plots.run);drawPlot(4,plots.rebuild);
       // The Rebuild plot sits outside the Expected group: it is a reading only when one exists.
@@ -1103,6 +1247,41 @@ export function createLearningWorkbench({document:doc=document,getState,actions,
     return measuredC64Backgrounds({lesson,fileId:link.id,wrongMachine:progress.wrongMachine,originalHash:progress.original?.binarySha256,editedHash:progress.edited?.binarySha256,
       originalSourceHash:progress.original?.sourceSha256,editedSourceHash:progress.edited?.sourceSha256,currentEdited:!!progress.edited&&progress.currentEdited===true,readings:c64Readings});
   }
+  // ---- Measured startup banner (DOS dos-banner lesson only) ----
+  // The host forwards one report per armed start: the first row of the guest VGA text screen. It may arrive before the model has
+  // recorded the run's build (the model needs the started and the first frame evidence), so one bounded report is held and
+  // retried on every render until it can be classified, replaced by a newer run, or dropped when its run ends. It is kept
+  // only when the event owner equals the owner the host derived for this run, the build is the one already pinned for that
+  // epoch, and a newer run for this file has not been seen.
+  function dosScope(state,progress,link,epoch){
+    const lesson=progress.lesson;
+    return {progress,link,missing:isMissing(state),
+      pinnedBuild:link?pinned.get(`${lesson.id}:${link.id}:${epoch}`):undefined,
+      latestEpoch:link?latestEpochs.get(`${lesson.id}:${link.id}`):undefined};
+  }
+  function settleDosBanner({state,progress,link}){
+    if(!dosPending)return;
+    const settled=settleDosBannerSample({...dosScope(state,progress,link,dosPending.epoch),pending:dosPending,held:dosReadings});
+    dosPending=settled.pending;
+    if(settled.accepted)dosReadings={...dosReadings,[settled.accepted.slot]:settled.accepted.reading};
+  }
+  function dosBannerSample(event){
+    const {state,progress,link}=current();
+    dosPending=holdDosBannerSample({...dosScope(state,progress,link,event?.epoch),pending:dosPending,event});
+    render();
+  }
+  function dosBannerEnded(event){
+    dosPending=dosBannerPendingEnded(dosPending,event);
+    const next=dosBannerReadingsEnded(dosReadings,event);
+    if(next===dosReadings)return;
+    dosReadings=next;render();
+  }
+  function visibleDosBanners(state,progress,lesson){
+    const link=linkOf(state);
+    if(!link||isMissing(state))return {original:null,edited:null};
+    return measuredDosBanners({lesson,fileId:link.id,wrongMachine:progress.wrongMachine,originalHash:progress.original?.binarySha256,editedHash:progress.edited?.binarySha256,
+      originalSourceHash:progress.original?.sourceSha256,editedSourceHash:progress.edited?.sourceSha256,currentEdited:!!progress.edited&&progress.currentEdited===true,readings:dosReadings});
+  }
   // SVG elements ignore the hidden property, so the attribute is set too.
   function showSvg(id,on){const element=$(id);element.hidden=!on;if(on)element.removeAttribute('hidden');else element.setAttribute('hidden','');}
   function drawPlot(n,{before,now,measured,caption}){
@@ -1142,5 +1321,5 @@ export function createLearningWorkbench({document:doc=document,getState,actions,
     if(event.epoch>(latestEpochs.get(runKey)??-1)){latestEpochs.set(runKey,event.epoch);if(latestEpochs.size>12)latestEpochs.delete(latestEpochs.keys().next().value);}
     return true;
   }
-  render();return {setOpen,refresh:render,positionSample,positionEnded,nesPositionSample,nesPositionEnded,spectrumAttributeSample,spectrumAttributeEnded,refreshStorage(){if(opened&&!storageBusy)void readProgress();},observe(type,event){if(type==='sample'&&typeof event?.source==='string')lastSample={machineId:event.machineId,source:event.source};if(accepts(type,event))model.observe(type,event);transfer.observe(type,event);render();},c64BackgroundSample,c64BackgroundEnded,snapshot:()=>current().progress,atari2600PositionSample,atari2600PositionEnded};
+  render();return {setOpen,refresh:render,positionSample,positionEnded,nesPositionSample,nesPositionEnded,spectrumAttributeSample,spectrumAttributeEnded,refreshStorage(){if(opened&&!storageBusy)void readProgress();},observe(type,event){if(type==='sample'&&typeof event?.source==='string')lastSample={machineId:event.machineId,source:event.source};if(accepts(type,event))model.observe(type,event);transfer.observe(type,event);render();},dosBannerSample,dosBannerEnded,c64BackgroundSample,c64BackgroundEnded,snapshot:()=>current().progress,atari2600PositionSample,atari2600PositionEnded};
 }

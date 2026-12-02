@@ -936,6 +936,16 @@ async function startSession(preferNative=false, bootFirmware=false, c64State=nul
     const atari2600Owner=id==='atari2600'&&!autoDemo&&!bootFirmware&&!c64State&&learningTag&&learningTag.lessonId===ROOM_ATARI2600_POSITION_LESSON&&typeof learningTag.fileId==='string'&&learningTag.fileId
       ?`learning:${learningTag.lessonId}:${learningTag.fileId}:${epoch}`:null;
     const atari2600Identity=atari2600Owner&&atari2600Owner.length<=120?Object.freeze({machineId:'atari2600',lessonId:learningTag.lessonId,fileId:learningTag.fileId,epoch,owner:atari2600Owner}):null;
+    // DOS startup banner witness: only the fresh linked dos-banner lesson file run (a compiled lesson build, never a demo,
+    // debug run, boot shell, disk or restored state). The adapter reports once and itself ignores any other launch. That report
+    // can arrive before the started evidence below, so the gate holds one copy and releases it right after that evidence.
+    const dosOwner=id==='dos'&&!autoDemo&&!bootFirmware&&!c64State&&!debugDos&&demoSource===null&&learningTag&&learningTag.kind==='compiled'&&learningTag.lessonId===ROOM_DOS_BANNER_LESSON&&typeof learningTag.fileId==='string'&&learningTag.fileId
+      ?`learning:${learningTag.lessonId}:${learningTag.fileId}:${epoch}`:null;
+    const dosIdentity=dosOwner&&dosOwner.length<=120?Object.freeze({machineId:'dos',lessonId:learningTag.lessonId,fileId:learningTag.fileId,epoch,owner:dosOwner}):null;
+    const dosBannerGate=dosIdentity?createDosBannerGate({maxFrames:ROOM_DOS_BANNER_MAX_FRAMES,
+      // The epoch, adapter and launch must still be the ones that started this run.
+      isLive:()=>epoch===runtimeEpoch&&adapter===current&&current.status.state==='running'&&(!launchPending||launchCurrent()),
+      deliver:sample=>learningWorkbench?.dosBannerSample?.({machineId:'dos',lessonId:dosIdentity.lessonId,fileId:dosIdentity.fileId,epoch,build:learningTag,owner:dosIdentity.owner,banner:sample.banner,screen:sample.screen,frames:sample.frames,origin:sample.origin})}):null;
     const callbacks={
       onFrame(canvas){
         if(epoch!==runtimeEpoch || (launchPending&&!launchCurrent()))return;
@@ -963,6 +973,7 @@ async function startSession(preferNative=false, bootFirmware=false, c64State=nul
         if(spectrumIdentity&&['stopping','idle','error'].includes(status.state))learningWorkbench?.spectrumAttributeEnded?.(spectrumIdentity);
         if(atari2600Identity&&['stopping','idle','error'].includes(status.state))learningWorkbench?.atari2600PositionEnded?.(atari2600Identity);
         if(c64Identity&&['stopping','idle','error'].includes(status.state))learningWorkbench?.c64BackgroundEnded?.(c64Identity);
+        if(dosIdentity&&['stopping','idle','error'].includes(status.state)){dosBannerGate.close();learningWorkbench?.dosBannerEnded?.(dosIdentity);}
         if(epoch!==runtimeEpoch || (launchPending&&!launchCurrent()))return;
         if(status.state!=='running')nativeTaps.cancelAll();
         if(['nes',...CAPABILITY_GATED_DEBUG].includes(id)&&['breakpoint','watchpoint','watch'].includes(status.debug?.reason)&&status.state==='paused'&&keyboard)releaseKeyboard();
@@ -997,13 +1008,15 @@ async function startSession(preferNative=false, bootFirmware=false, c64State=nul
       // Record the baseline before the first asynchronous snapshot or UI action.
       atariDisk={nativeIdentity:original,filename:build.filename,bytes:build.program.slice(),baseline:build.program.slice(),importBaseline:build.program.slice(),writable:$('atariDiskWritable').checked && build.program[15]===0,mayHaveWrites:$('atariDiskWritable').checked && build.program[15]===0,savedId:original?.saved?.id,revision:original?.saved?.revision};
     }
-    if(!preparedC64)await current.start({program:build.program,filename:['spectrum','atari','c64'].includes(id)?build.filename:'PROGRAM.'+MACHINES[id].extension.toUpperCase(),...(id==='atari'?{debug:debugAtari800,inputMode:atariInputMode,diskWritable:$('atariDiskWritable').checked,basicEnabled:$('atariDiskBasic').checked}:{}),...(id==='c64'?{inputMode:c64InputMode,joystickPort:c64JoystickPort,...(autoDemo?{engine:'chips',region:'pal',launch:'auto'}:c64Workbench.settings(preferNative)),...(c64State?{state:c64State}: {}),...(debugC64?{debug:true,launch:'run'}:{})}:{}),...(id==='atari2600'?{board:build.board||'4k',audio:true}:{}),...((id==='gameboy'&&debugGameBoy)||(id==='dos'&&debugDos)?{debug:true}:{}),...(positionProbe?{positionProbe}:{}),...(nesStartupSprite?{startupSprite:nesStartupSprite}:{}),...(spectrumStartupAttribute?{startupAttribute:spectrumStartupAttribute}:{}),...(id==='spectrum' && spectrumFirmware && !autoDemo ? {rom:spectrumFirmware} : {})});
+    if(!preparedC64)await current.start({program:build.program,filename:['spectrum','atari','c64'].includes(id)?build.filename:'PROGRAM.'+MACHINES[id].extension.toUpperCase(),...(id==='atari'?{debug:debugAtari800,inputMode:atariInputMode,diskWritable:$('atariDiskWritable').checked,basicEnabled:$('atariDiskBasic').checked}:{}),...(id==='c64'?{inputMode:c64InputMode,joystickPort:c64JoystickPort,...(autoDemo?{engine:'chips',region:'pal',launch:'auto'}:c64Workbench.settings(preferNative)),...(c64State?{state:c64State}: {}),...(debugC64?{debug:true,launch:'run'}:{})}:{}),...(id==='atari2600'?{board:build.board||'4k',audio:true}:{}),...((id==='gameboy'&&debugGameBoy)||(id==='dos'&&debugDos)?{debug:true}:{}),...(positionProbe?{positionProbe}:{}),...(nesStartupSprite?{startupSprite:nesStartupSprite}:{}),...(spectrumStartupAttribute?{startupAttribute:spectrumStartupAttribute}:{}),...(dosBannerGate?{onBanner:dosBannerGate.report}:{}),...(id==='spectrum' && spectrumFirmware && !autoDemo ? {rom:spectrumFirmware} : {})});
     if(epoch!==runtimeEpoch||!launchCurrent()){if(epoch===runtimeEpoch)await stopSession(false);else await releaseRuntime(current);return;}
     if(!['running','paused'].includes(current.status.state))throw new Error(current.status.error||'Runtime did not start.');
     if(atariDisk && current.status.disk)atariDisk.writable=current.status.disk.writable;
     if(id==='c64') { c64InputMode=current.status.inputMode || c64InputMode; c64JoystickPort=current.status.joystickPort || c64JoystickPort; }
     if(!autoDemo && !foundry && !bootFirmware && !c64State){firstCreationGuide?.observe('started',{machineId:id,build,epoch});learningWorkbench?.observe('started',{machineId:id,build,epoch});libraryRemixGuide?.observe('started',{machineId:id,build,epoch});}
     else if(foundry?.learningProjection)learningWorkbench?.observe('started',{machineId:id,build:foundry.learningProjection,epoch,lessonId:foundry.learningProjection.lessonId,fileId:foundry.learningProjection.fileId});
+    // A banner reported while DOS was still starting waits here, and is delivered only after the started evidence above.
+    dosBannerGate?.release();
     // Arm the one lantern observation now, before any frame is painted and while running. It waits for the next painted
     // running frame without a timer, pause, debug sample or extra worker message, so ordinary play is unchanged. A
     // rejection (not running, late, stale, unreadable or ambiguous frame) simply leaves the run unmeasured.
@@ -1249,6 +1262,36 @@ const ROOM_SPECTRUM_ATTRIBUTE_LESSON='spectrum-attributes',ROOM_SPECTRUM_ATTRIBU
 // The one Atari 2600 lesson whose linked-file run may show the lantern's painted left edge, observed once from the adapter.
 const ROOM_ATARI2600_POSITION_LESSON='atari2600-position';
 const ROOM_C64_BACKGROUND_LESSON='c64-background';
+// The one DOS lesson whose linked-file run may show the first row of the guest VGA text screen, reported once by the DOS adapter.
+const ROOM_DOS_BANNER_LESSON='dos-banner',ROOM_DOS_BANNER_MAX_FRAMES=120;
+// ---- DOS banner gate (begin) ----
+// The DOS adapter may call onBanner synchronously inside start(), before startSession has handed the started evidence of this run
+// to the learning panel. The gate keeps one bounded copy until release(), which startSession calls right after that evidence,
+// and delivers it only while the same run is still live. close() (stop, error, replacement) drops it for good.
+function createDosBannerGate({maxFrames,isLive,deliver}){
+  let held=null,released=false,closed=false,seen=false;
+  const send=sample=>{
+    if(closed||!isLive())return;
+    try{deliver(sample);}catch(error){console.error('DOS banner consumer:',error);}
+  };
+  return Object.freeze({
+    report(report){
+      if(seen||closed)return;
+      seen=true;
+      if(!report||report.origin!=='v86-vga-text'||typeof report.banner!=='string'||!report.banner||typeof report.screen!=='string'||report.screen.length>4096||!Number.isInteger(report.frames)||report.frames<0||report.frames>maxFrames)return;
+      const sample=Object.freeze({banner:report.banner,screen:report.screen,frames:report.frames,origin:report.origin});
+      if(released)send(sample);else held=sample;
+    },
+    release(){
+      if(released||closed)return;
+      released=true;
+      const sample=held;held=null;
+      if(sample)send(sample);
+    },
+    close(){closed=true;held=null;},
+  });
+}
+// ---- DOS banner gate (end) ----
 let lessonFilePending=false;
 const lessonFileKey=lesson=>JSON.stringify([projectSlot(controller.project),controller.current,lesson.id]);
 const sampleBasename=value=>typeof value==='string'?value.split(/[\\/]/).pop().toLowerCase():'';
@@ -2453,6 +2496,8 @@ learningWorkbench=Object.freeze({
   atari2600PositionEnded:value=>lazyLearning.real?.atari2600PositionEnded(value),
   c64BackgroundSample:value=>lazyLearning.real?.c64BackgroundSample(value),
   c64BackgroundEnded:value=>lazyLearning.real?.c64BackgroundEnded(value),
+  dosBannerSample:value=>lazyLearning.real?.dosBannerSample(value),
+  dosBannerEnded:value=>lazyLearning.real?.dosBannerEnded(value),
   observe(type,event){
     if(lazyLearning.real){lazyLearning.real.observe(type,event);return;}
     learningBacklog.push([type,event]);
