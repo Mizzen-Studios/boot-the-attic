@@ -8,6 +8,8 @@ const JOY={ArrowRight:1,ArrowLeft:2,ArrowDown:4,ArrowUp:8,Space:16};
 // Opt-in startup sampler: one fixed ULA attribute cell (row 12, column 15) and the number
 // of early completed frames in which the worker may report it.
 export const SPECTRUM_STARTUP_ATTRIBUTE_ADDRESS=0x598f,SPECTRUM_STARTUP_ATTRIBUTE_FRAMES=60;
+// Opt-in startup cell scan: the whole 32 x 24 attribute map (768 bytes from 0x5800), no fixed cell.
+export const SPECTRUM_STARTUP_CELL_BASE=0x5800,SPECTRUM_STARTUP_CELL_COUNT=768;
 export function createSpectrumCore(input, {rom, format} = {}) {
   if (rom !== undefined) validateSpectrumROM(rom);
   const snapshot = input === undefined ? null : parseSpectrumSnapshot(input, {format, allowROM:!!rom});
@@ -253,6 +255,17 @@ export function createSpectrumCore(input, {rom, format} = {}) {
     },
     // Read-only: one live ULA attribute byte at a completed-frame boundary. Never runs an instruction.
     readStartupAttribute(){live();return {frames,address:SPECTRUM_STARTUP_ATTRIBUTE_ADDRESS,attribute:memory[SPECTRUM_STARTUP_ATTRIBUTE_ADDRESS]};},
+    // Read-only: scans all 768 live ULA attribute bytes at a completed-frame boundary and counts the non-zero ones. Only when exactly
+    // one is non-zero are its address, byte, row and column reported (row/column derived from the address). Never runs an instruction.
+    readStartupCell(){
+      live();
+      const end=SPECTRUM_STARTUP_CELL_BASE+SPECTRUM_STARTUP_CELL_COUNT;
+      let cells=0,address=-1;
+      for(let at=SPECTRUM_STARTUP_CELL_BASE;at<end;at++)if(memory[at]!==0){cells++;if(cells===1)address=at;}
+      if(cells!==1)return {frames,cells,address:null,attribute:null,row:null,column:null};
+      const offset=address-SPECTRUM_STARTUP_CELL_BASE;
+      return {frames,cells,address,attribute:memory[address],row:offset>>5,column:offset&31};
+    },
     key(code,down){if(down)held.add(code);else held.delete(code);},releaseKeys(){held.clear();},
     dispose(){disposed=true;held.clear();calls.length=0;},
     // Read-only test/debug snapshots, never references to mutable machine memory.

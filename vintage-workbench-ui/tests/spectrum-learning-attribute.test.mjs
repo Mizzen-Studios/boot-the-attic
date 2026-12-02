@@ -7,7 +7,7 @@ import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import {Worker} from 'node:worker_threads';
 import {createBrowserSpectrumAdapter} from '../src/emulators/browser-spectrum.js';
-import {createSpectrumCore, SPECTRUM_STARTUP_ATTRIBUTE_ADDRESS, SPECTRUM_STARTUP_ATTRIBUTE_FRAMES} from '../src/emulators/spectrum-core.mjs';
+import {createSpectrumCore, SPECTRUM_STARTUP_ATTRIBUTE_ADDRESS, SPECTRUM_STARTUP_ATTRIBUTE_FRAMES, SPECTRUM_STARTUP_CELL_BASE, SPECTRUM_STARTUP_CELL_COUNT} from '../src/emulators/spectrum-core.mjs';
 import {makeSpectrumSNA, SPECTRUM_FRAMERATE, SPECTRUM_SCREEN_BYTES} from '../src/emulators/spectrum-format.mjs';
 
 const ADDRESS = 0x598f, WINDOW = 60;
@@ -77,7 +77,9 @@ function realWorker() {
   const next = () => queue.length ? Promise.resolve(queue.shift()) : new Promise((resolve, reject) => waiters.push({resolve, reject}));
   let id = 0;
   return {
-    async load(attribute) { worker.postMessage({type: 'load', program: sna(attribute), format: 'sna'}); const reply = await next(); assert.equal(reply.type, 'ready'); },
+    async loadProgram(program) { worker.postMessage({type: 'load', program, format: 'sna'}); const reply = await next(); assert.equal(reply.type, 'ready'); },
+    async load(attribute) { await this.loadProgram(sna(attribute)); },
+    key(code, down) { worker.postMessage({type: 'key', code, down}); },
     async frame(count, optIn, extra = {}) {
       worker.postMessage({type: 'frame', id: ++id, count, breakpoints: [], address: 0x4000, ...(optIn ? {startupAttribute: true} : {}), ...extra});
       const reply = await next(); assert.equal(reply.type, 'frame', reply.error); return reply;
@@ -360,5 +362,339 @@ test('adapter with real worker: without the option no request is made and no sam
     await r.adapter.start({program: sna(0x46)});
     await realFrames(r, 4);
     for (const message of log.filter(m => m.type === 'frame')) assert.equal(Object.hasOwn(message, 'startupAttribute'), false);
+  } finally { await r.adapter.stop(); }
+});
+
+// ================================================================================================
+// Startup cell mode (the spectrum-cell lesson). It scans all 768 attribute bytes of the running machine for the one lit cell and
+// derives its row and column. Nothing below tells the core, worker or adapter which cell to expect: the programs light cells at
+// addresses chosen here, and every expected row/column is computed from that address only to check what the runtime reported.
+// "real core" and "real worker" run the production Z80 core and Worker in Node (not browser evidence); "fake worker" tests use
+// scripted replies and prove only the adapter's own bookkeeping.
+// ================================================================================================
+const CELL_ADDRESSES = [0x5800, 0x598f, 0x59af, 0x5aff];
+// Same shape as `code`, but the cell address is a parameter: delay about 2.3 frames, then light that one cell.
+const codeAt = (address, attribute) => Uint8Array.of(0xf3, 0x31, 0x00, 0xff, 0x21, address & 255, address >> 8, 0x01, 0x00, 0x18,
+  0x0b, 0x78, 0xb1, 0x20, 0xfb, 0x36, attribute, 0x18, 0xfe);
+// Same delay, then two different cells are lit back to back (both are lit when frame 3 completes).
+const codeTwo = (a, attributeA, b, attributeB) => Uint8Array.of(0xf3, 0x31, 0x00, 0xff, 0x21, a & 255, a >> 8, 0x01, 0x00, 0x18,
+  0x0b, 0x78, 0xb1, 0x20, 0xfb, 0x36, attributeA, 0x21, b & 255, b >> 8, 0x36, attributeB, 0x18, 0xfe);
+const snaAt = (address, attribute = 0x46) => makeSpectrumSNA(codeAt(address, attribute));
+const cellFieldsOf = address => ({row: (address - 0x5800) >> 5, column: (address - 0x5800) & 31});
+const cellSample = (frames, address, attribute = 0x46) => ({frames, address, attribute, ...cellFieldsOf(address)});
+const cellAsked = message => message.startupCell === true;
+const NO_CELL = {cells: 0, address: null, attribute: null, row: null, column: null};
+
+test('constants: the cell scan covers the whole 32 x 24 attribute map', () => {
+  assert.equal(SPECTRUM_STARTUP_CELL_BASE, 0x5800);
+  assert.equal(SPECTRUM_STARTUP_CELL_COUNT, 768);
+  assert.equal(SPECTRUM_STARTUP_CELL_COUNT, 32 * 24);
+});
+
+// ---------------------------------------------------------------- real core
+test('real core: readStartupCell scans every attribute byte, waits through the dark start, then reports the one lit cell and its row/column', () => {
+  for (const address of CELL_ADDRESSES) {
+    const core = createSpectrumCore(snaAt(address), {format: 'sna'});
+    for (const frames of [1, 2]) {
+      core.frame(1);
+      assert.deepEqual(core.readStartupCell(), {frames, ...NO_CELL});
+    }
+    core.frame(1);
+    assert.deepEqual(core.readStartupCell(), {frames: 3, cells: 1, address, attribute: 0x46, ...cellFieldsOf(address)});
+    assert.equal(core.inspect().memory[address], 0x46);
+    core.dispose();
+    assert.throws(() => core.readStartupCell(), /disposed/);
+  }
+  // Corner cells map to the first and last row and column.
+  assert.deepEqual(cellFieldsOf(0x5800), {row: 0, column: 0});
+  assert.deepEqual(cellFieldsOf(0x5aff), {row: 23, column: 31});
+});
+test('real core: a lit cell away from 0x598F is invisible to the fixed-address read but found by the scan', () => {
+  const core = createSpectrumCore(snaAt(0x59af), {format: 'sna'});
+  core.frame(3);
+  assert.equal(core.readStartupAttribute().attribute, 0);
+  assert.deepEqual(core.readStartupCell(), {frames: 3, cells: 1, address: 0x59af, attribute: 0x46, row: 13, column: 15});
+  core.dispose();
+});
+test('real core: two lit cells are counted but never reported as one, and the scan is side-effect free', () => {
+  const core = createSpectrumCore(makeSpectrumSNA(codeTwo(0x598f, 0x46, 0x59af, 0x42)), {format: 'sna'});
+  core.frame(3);
+  const before = core.inspect();
+  assert.deepEqual(core.readStartupCell(), {frames: 3, ...NO_CELL, cells: 2});
+  core.readStartupCell();
+  const after = core.inspect();
+  assert.equal(after.frames, before.frames); assert.equal(after.totalTstates, before.totalTstates);
+  assert.equal(after.tstates, before.tstates); assert.deepEqual(after.state, before.state);
+  assert.equal(Buffer.compare(Buffer.from(after.memory), Buffer.from(before.memory)), 0);
+  assert.equal(Object.hasOwn(core.frame(1), 'startupCell'), false);
+  core.dispose();
+});
+test('real core: any non-zero attribute counts as lit, including a non-bright byte (the caller decides what is acceptable)', () => {
+  const core = createSpectrumCore(snaAt(0x5a00, 0x06), {format: 'sna'});
+  core.frame(3);
+  assert.deepEqual(core.readStartupCell(), {frames: 3, cells: 1, address: 0x5a00, attribute: 0x06, row: 16, column: 0});
+  core.dispose();
+});
+
+// -------------------------------------------------------------- real worker
+test('real worker: cell sampling is opt-in and a frame that was not asked for ends the witness for good', {timeout: 120000}, async () => {
+  const w = realWorker();
+  try {
+    await w.loadProgram(snaAt(0x59af));
+    const first = await w.frame(1, false);
+    assert.equal(first.frames, 1); assert.equal(Object.hasOwn(first, 'startupCell'), false);
+    for (let frames = 2; frames <= 4; frames++) {
+      const reply = await w.frame(1, false, {startupCell: true});
+      assert.equal(reply.frames, frames); assert.equal(Object.hasOwn(reply, 'startupCell'), false, `frame ${frames}`);
+    }
+    // `startupCell` must be exactly true to opt in.
+    await w.loadProgram(snaAt(0x59af));
+    for (let frames = 1; frames <= 4; frames++) assert.equal(Object.hasOwn(await w.frame(1, false, {startupCell: 1}), 'startupCell'), false);
+  } finally { await w.close(); }
+});
+test('real worker: the scan reports the lit cell at runtime for any address, once, from frame 3', {timeout: 120000}, async () => {
+  const w = realWorker();
+  try {
+    for (const address of CELL_ADDRESSES) {
+      await w.loadProgram(snaAt(address));
+      for (const frames of [1, 2]) {
+        const dark = await w.frame(1, false, {startupCell: true});
+        assert.equal(dark.frames, frames); assert.ok(dark.rgba instanceof Uint8ClampedArray);
+        assert.equal(Object.hasOwn(dark, 'startupCell'), false);
+      }
+      const lit = await w.frame(1, false, {startupCell: true});
+      assert.deepEqual(lit.startupCell, cellSample(3, address));
+      assert.equal(lit.startupCell.attribute & 0x40, 0x40);
+      // The first lit frame decides: no later frame is sampled again.
+      for (let frames = 4; frames <= 5; frames++) assert.equal(Object.hasOwn(await w.frame(1, false, {startupCell: true}), 'startupCell'), false);
+    }
+  } finally { await w.close(); }
+});
+test('real worker: a batch of several frames, a debugger stop and a restart each behave as an unmeasured or fresh witness', {timeout: 120000}, async () => {
+  const w = realWorker();
+  try {
+    // A request that spans three frames cannot stand in for single completed frames.
+    await w.loadProgram(snaAt(0x598f));
+    const batch = await w.frame(3, false, {startupCell: true});
+    assert.equal(batch.frames, 3); assert.equal(Object.hasOwn(batch, 'startupCell'), false);
+    assert.equal(Object.hasOwn(await w.frame(1, false, {startupCell: true}), 'startupCell'), false);
+    // A debugger stop is never sampled and ends the witness.
+    await w.loadProgram(snaAt(0x598f));
+    const stop = await w.frame(1, false, {startupCell: true, breakpoints: [0x8000]});
+    assert.equal(stop.debug.reason, 'breakpoint'); assert.equal(Object.hasOwn(stop, 'startupCell'), false);
+    for (let i = 0; i < 4; i++) assert.equal(Object.hasOwn(await w.frame(1, false, {startupCell: true}), 'startupCell'), false);
+    // A new load is a new core and a new witness.
+    await w.loadProgram(snaAt(0x598f));
+    for (let frames = 1; frames <= 2; frames++) assert.equal(Object.hasOwn(await w.frame(1, false, {startupCell: true}), 'startupCell'), false);
+    assert.deepEqual((await w.frame(1, false, {startupCell: true})).startupCell, cellSample(3, 0x598f));
+  } finally { await w.close(); }
+});
+test('real worker: a key press before the cell is lit ends the witness, so a cell the program may have moved is never reported', {timeout: 120000}, async () => {
+  const w = realWorker();
+  try {
+    await w.loadProgram(snaAt(0x598f));
+    assert.equal(Object.hasOwn(await w.frame(1, false, {startupCell: true}), 'startupCell'), false);
+    w.key('ArrowRight', true);
+    for (let frames = 2; frames <= 4; frames++) {
+      const reply = await w.frame(1, false, {startupCell: true});
+      assert.equal(reply.frames, frames); assert.equal(Object.hasOwn(reply, 'startupCell'), false, `frame ${frames}`);
+    }
+    // Releasing a key does not itself end the witness.
+    await w.loadProgram(snaAt(0x598f));
+    w.key('ArrowRight', false);
+    for (let frames = 1; frames <= 2; frames++) await w.frame(1, false, {startupCell: true});
+    assert.deepEqual((await w.frame(1, false, {startupCell: true})).startupCell, cellSample(3, 0x598f));
+  } finally { await w.close(); }
+});
+test('real worker: two lit cells, a non-bright cell or no cell at all are never reported as a lit cell', {timeout: 120000}, async () => {
+  const w = realWorker();
+  try {
+    for (const program of [makeSpectrumSNA(codeTwo(0x598f, 0x46, 0x59af, 0x42)), snaAt(0x598f, 0x06)]) {
+      await w.loadProgram(program);
+      for (let frames = 1; frames <= 5; frames++) assert.equal(Object.hasOwn(await w.frame(1, false, {startupCell: true}), 'startupCell'), false);
+    }
+    // Nothing is ever lit (the program writes zero): the window runs out with no sample and no invented cell.
+    await w.loadProgram(snaAt(0x598f, 0x00));
+    for (let frames = 1; frames <= 61; frames++) {
+      const reply = await w.frame(1, false, {startupCell: true});
+      assert.equal(reply.frames, frames); assert.equal(Object.hasOwn(reply, 'startupCell'), false, `frame ${frames}`);
+    }
+  } finally { await w.close(); }
+});
+
+// ------------------------------------------------------------------ adapter
+function replyCell(worker, startupCell) {
+  const request = worker.messages.findLast(m => m.type === 'frame'); assert.ok(request);
+  worker.total += request.count;
+  worker.emit({type: 'frame', id: request.id, frames: worker.total, rgba: new Uint8ClampedArray(320 * 240 * 4),
+    ...(startupCell === undefined ? {} : {startupCell})});
+  return request;
+}
+test('fake worker: an opted-in cell owner is asked one frame at a time, waits through dark frames and receives one derived, frozen sample after paint', async () => {
+  const samples = [], r = fakeRig();
+  const w = await r.start({startupCell: {owner: 'cell-run', onSample: s => { samples.push(s); r.events.push('sample'); }}});
+  r.drive(1);
+  assert.deepEqual({asked: cellAsked(w.messages.at(-1)), count: w.messages.at(-1).count, attribute: Object.hasOwn(w.messages.at(-1), 'startupAttribute')}, {asked: true, count: 1, attribute: false});
+  replyCell(w);                                                    // frame 1: dark, nothing sent
+  // Three frames of wall time are due, but the request still spans exactly one frame; the rest of the debt is kept.
+  r.drive(3);
+  assert.deepEqual({asked: cellAsked(w.messages.at(-1)), count: w.messages.at(-1).count}, {asked: true, count: 1});
+  replyCell(w);                                                    // frame 2: dark
+  assert.deepEqual(samples, []);
+  r.drive(1); assert.equal(cellAsked(w.messages.at(-1)), true); assert.equal(w.messages.at(-1).count, 1);
+  replyCell(w, cellSample(3, 0x59af));                             // frame 3: the lit cell
+  assert.equal(samples.length, 1); assert.equal(Object.isFrozen(samples[0]), true);
+  assert.deepEqual({...samples[0]}, {owner: 'cell-run', frames: 3, address: 0x59af, attribute: 0x46, row: 13, column: 15, bright: true, flash: false, paper: 0, ink: 6});
+  assert.deepEqual(r.events, ['frame', 'frame', 'frame', 'sample']);   // painted before delivery
+  for (let i = 0; i < 3; i++) { r.drive(1); assert.equal(Object.hasOwn(w.messages.at(-1), 'startupCell'), false); replyCell(w); }
+  assert.equal(samples.length, 1);
+  assert.ok(r.timers.size <= 1);                                   // only the existing frame watchdog
+  assert.equal(r.adapter.status.state, 'running');
+  await r.adapter.stop();
+});
+test('fake worker: the delivered row and column come from the reported address, whatever cell that is', async () => {
+  for (const [address, attribute] of [[0x5800, 0x47], [0x598f, 0x46], [0x59af, 0x42], [0x5aff, 0xc5]]) {
+    const samples = [], r = fakeRig(); const w = await r.start({startupCell: {onSample: s => samples.push(s)}});
+    r.drive(1); replyCell(w, cellSample(1, address, attribute));
+    assert.equal(samples.length, 1); assert.equal(samples[0].owner, undefined);
+    assert.deepEqual({...samples[0]}, {owner: undefined, frames: 1, address, attribute, ...cellFieldsOf(address), bright: true, flash: (attribute & 0x80) !== 0, paper: (attribute >> 3) & 7, ink: attribute & 7});
+    await r.adapter.stop();
+  }
+});
+test('fake worker: the cell window is 60 completed frames, asked in turn; frame 60 may deliver and nothing is asked or accepted after it', async () => {
+  let r = fakeRig(), got = [], w = await r.start({startupCell: {onSample: s => got.push(s)}});
+  for (let i = 1; i <= 59; i++) { r.drive(1); assert.equal(cellAsked(w.messages.at(-1)), true, `frame ${i}`); replyCell(w); }
+  r.drive(1); assert.equal(cellAsked(w.messages.at(-1)), true); replyCell(w, cellSample(60, 0x598f));
+  assert.equal(got.length, 1); assert.equal(got[0].frames, 60);
+  await r.adapter.stop();
+  // Reaching 60 without a sample ends requests, and a sample for frame 61 is unexpected.
+  r = fakeRig(); got = []; w = await r.start({startupCell: {onSample: s => got.push(s)}});
+  for (let i = 1; i <= 60; i++) { r.drive(1); replyCell(w); }
+  assert.equal(r.adapter.status.frames, 60);
+  r.drive(1); assert.equal(Object.hasOwn(w.messages.at(-1), 'startupCell'), false);
+  replyCell(w, cellSample(61, 0x598f));
+  assert.equal(r.adapter.status.state, 'error'); assert.deepEqual(got, []);
+});
+test('fake worker: malformed cell samples fail closed and are never delivered', async () => {
+  const good = cellSample(1, 0x598f);
+  const bad = [{...good, row: 13}, {...good, column: 14}, {...good, row: undefined}, {...good, column: undefined},
+    {...good, address: 0x57ff, row: -1, column: 31}, {...good, address: 0x5b00, row: 24, column: 0},
+    {...good, address: '0x598f'}, {...good, address: 0x598f + 0.5}, cellSample(1, 0x598f, 0x06), cellSample(1, 0x598f, 0),
+    {...good, attribute: 256}, {...good, attribute: 70.5}, {...good, frames: 2}, {...good, frames: 0},
+    {frames: 1, address: 0x598f, attribute: 0x46}, {address: 0x598f}, null, 'cell'];
+  for (const value of bad) {
+    const got = [], r = fakeRig(); const w = await r.start({startupCell: {onSample: s => got.push(s)}});
+    r.drive(1); replyCell(w, value);
+    assert.equal(r.adapter.status.state, 'error', JSON.stringify(value)); assert.equal(w.terminated, true); assert.deepEqual(got, []);
+  }
+});
+test('fake worker: attribute and cell samples are never accepted for each other, nor together, nor unasked', async () => {
+  const send = (worker, fields) => {
+    const request = worker.messages.findLast(m => m.type === 'frame');
+    worker.total += request.count;
+    worker.emit({type: 'frame', id: request.id, frames: worker.total, rgba: new Uint8ClampedArray(320 * 240 * 4), ...fields});
+  };
+  const cases = [
+    [{startupCell: {onSample() {}}}, {startupAttribute: sample(1)}],
+    [{startupAttribute: {onSample() {}}}, {startupCell: cellSample(1, 0x598f)}],
+    [{startupCell: {onSample() {}}}, {startupCell: cellSample(1, 0x598f), startupAttribute: sample(1)}],
+    [{}, {startupCell: cellSample(1, 0x598f)}],
+  ];
+  for (const [options, fields] of cases) {
+    const r = fakeRig(); const w = await r.start(options);
+    r.drive(1); send(w, fields);
+    assert.equal(r.adapter.status.state, 'error', JSON.stringify(fields)); assert.equal(w.terminated, true);
+  }
+  // Without the option nothing is asked and the request is unchanged.
+  const r = fakeRig(); const w = await r.start({});
+  r.drive(1); assert.deepEqual(w.messages.at(-1), {type: 'frame', id: w.messages.at(-1).id, count: 1, breakpoints: [], address: 0x4000});
+  await r.adapter.stop();
+});
+test('fake worker: cell option validation rejects before any worker exists, and both options cannot be combined', async () => {
+  for (const startupCell of [null, {}, {onSample: 1}, 'x', {onSample() {}, owner: 3}, {onSample() {}, owner: 'x'.repeat(121)}]) {
+    const r = fakeRig();
+    await assert.rejects(r.adapter.start({program: sna(0x46), startupCell}), /startup cell/);
+    assert.equal(r.workers.length, 0); assert.equal(r.adapter.status.state, 'error');
+  }
+  const r = fakeRig();
+  await assert.rejects(r.adapter.start({program: sna(0x46), startupCell: {onSample() {}}, startupAttribute: {onSample() {}}}), /startup attribute and startup cell/);
+  assert.equal(r.workers.length, 0); assert.equal(r.adapter.status.state, 'error');
+});
+test('fake worker: stale owners and epochs are ignored; a gap in the window (debugger configuration) or a debugger command ends the cell witness', async () => {
+  const a = [], b = [], r = fakeRig();
+  const wa = await r.start({startupCell: {owner: 'A', onSample: s => a.push(s)}});
+  r.drive(1); const staleA = wa.onmessage, requestA = wa.messages.at(-1);
+  const wb = await r.start({startupCell: {owner: 'B', onSample: s => b.push(s)}});
+  assert.equal(wa.terminated, true);
+  staleA({data: {type: 'frame', id: requestA.id, frames: 1, rgba: new Uint8ClampedArray(320 * 240 * 4), startupCell: cellSample(1, 0x598f)}});
+  assert.deepEqual([a.length, b.length, r.adapter.status.frames, r.adapter.status.state], [0, 0, 0, 'running']);
+  r.drive(1); replyCell(wb, cellSample(1, 0x59af));
+  assert.deepEqual(a, []); assert.equal(b.length, 1); assert.equal(b[0].owner, 'B'); assert.equal(b[0].row, 13);
+  await r.adapter.stop();
+  // A breakpoint configured for even one frame breaks the contiguous window: later frames are not asked and nothing is delivered.
+  let got = [], r2 = fakeRig(), w = await r2.start({startupCell: {onSample: s => got.push(s)}});
+  r2.drive(1); replyCell(w);
+  assert.equal(r2.adapter.setDebugBreakpoints([0x8000]), true);
+  r2.drive(1); assert.equal(Object.hasOwn(w.messages.at(-1), 'startupCell'), false); replyCell(w);
+  assert.equal(r2.adapter.setDebugBreakpoints([]), true);
+  r2.drive(1); assert.equal(Object.hasOwn(w.messages.at(-1), 'startupCell'), false); replyCell(w);
+  assert.deepEqual(got, []); await r2.adapter.stop();
+  // A completed debugger command ends it too.
+  got = []; r2 = fakeRig(); w = await r2.start({startupCell: {onSample: s => got.push(s)}});
+  r2.drive(1); replyCell(w); r2.adapter.pause(true);
+  assert.equal(r2.adapter.debugCommand('inspect', 0x4000), true);
+  const command = w.messages.findLast(m => m.type === 'debug'); assert.ok(command);
+  w.emit({type: 'debug', id: command.id, frames: 1, rgba: null, debug: {reason: 'paused', address: 0x4000, atInstruction: true,
+    pc: 0x8000, sp: 0xff00, ix: 0, iy: 0, a: 0, b: 0, c: 0, d: 0, e: 0, h: 0, l: 0, screenFlash: false,
+    screenBytes: new Uint8Array(SPECTRUM_SCREEN_BYTES), ram: new Uint8Array(16), opcode: new Uint8Array(3)}});
+  r2.adapter.pause(false); r2.drive(1);
+  assert.equal(Object.hasOwn(w.messages.at(-1), 'startupCell'), false); replyCell(w);
+  assert.deepEqual(got, []); await r2.adapter.stop();
+});
+test('fake worker: a throwing or re-entrant cell consumer cannot break the session or repeat the sample', async () => {
+  let count = 0, r = fakeRig(), w = await r.start({startupCell: {onSample() { count++; throw new Error('UI failed'); }}});
+  r.drive(1); replyCell(w, cellSample(1, 0x598f)); r.drive(1); replyCell(w); r.drive(1); replyCell(w);
+  assert.equal(count, 1); assert.equal(r.adapter.status.state, 'running'); await r.adapter.stop();
+  r = fakeRig(); w = await r.start({startupCell: {onSample: () => { r.adapter.stop(); }}});
+  r.drive(1); replyCell(w, cellSample(1, 0x598f));
+  assert.equal(r.adapter.status.state, 'idle'); assert.equal(w.terminated, true); assert.equal(r.queued.size, 0); assert.equal(r.timers.size, 0);
+});
+
+// ---------------------------------------------- adapter + real worker + real core
+test('adapter with real worker and real core: the lit cell is found by scanning at any address, once, after the painted frame', {timeout: 120000}, async () => {
+  for (const address of CELL_ADDRESSES) {
+    const log = [], samples = [];
+    const r = rig(realWorkerFactory(log), {});
+    try {
+      await r.adapter.start({program: snaAt(address), startupCell: {owner: 'learn-cell', onSample: s => { samples.push(s); r.events.push('sample'); }}});
+      await realFrames(r, 6);
+      assert.equal(samples.length, 1);
+      assert.deepEqual({...samples[0]}, {owner: 'learn-cell', frames: 3, address, attribute: 0x46, ...cellFieldsOf(address), bright: true, flash: false, paper: 0, ink: 6});
+      assert.deepEqual(r.events.slice(0, 4), ['frame', 'frame', 'frame', 'sample']);
+      const requests = log.filter(m => m.type === 'frame');
+      assert.equal(requests.length, 6);
+      assert.deepEqual(requests.map(cellAsked), [true, true, true, false, false, false]);
+      assert.ok(requests.every(m => m.count === 1 && !Object.hasOwn(m, 'startupAttribute')));
+    } finally { await r.adapter.stop(); }
+  }
+});
+test('adapter with real worker and real core: a key pressed before the cell is lit leaves the run unmeasured', {timeout: 120000}, async () => {
+  const log = [], samples = [];
+  const r = rig(realWorkerFactory(log), {});
+  try {
+    await r.adapter.start({program: snaAt(0x598f), startupCell: {owner: 'learn-cell', onSample: s => samples.push(s)}});
+    await realFrames(r, 1);
+    assert.equal(r.adapter.key('ArrowRight', true), true);
+    await realFrames(r, 5);
+    assert.deepEqual(samples, []);
+    assert.equal(r.adapter.status.state, 'running');
+  } finally { await r.adapter.stop(); }
+});
+test('adapter with real worker: without the option no cell is asked for and none appears', {timeout: 120000}, async () => {
+  const log = [], r = rig(realWorkerFactory(log), {});
+  try {
+    await r.adapter.start({program: snaAt(0x598f)});
+    await realFrames(r, 4);
+    for (const message of log.filter(m => m.type === 'frame')) assert.equal(Object.hasOwn(message, 'startupCell'), false);
   } finally { await r.adapter.stop(); }
 });

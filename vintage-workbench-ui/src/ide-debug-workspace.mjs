@@ -2,13 +2,66 @@
 // become a CPU breakpoint until the current binary supplies an exact mapping.
 /** @typedef {{fileId:string,path:string,line:number,source?:string}} SourcePosition */
 /** @typedef {{fileId:string,path:string,line:number,text:string}} SourceAnchor */
-/** @typedef {{pc:number,reason?:string,canStepOut?:boolean,a?:number,x?:number,y?:number,sp?:number,atInstruction?:boolean,address?:number}} DebugSample */
+/** @typedef {{pc:number,reason?:string,canStepOut?:boolean,a?:number,x?:number,y?:number,sp?:number,atInstruction?:boolean,address?:number,
+ *  p?:number,flags?:number,f?:number,b?:number,c?:number,d?:number,e?:number,h?:number,l?:number,bc?:number,de?:number,hl?:number,ix?:number,iy?:number,
+ *  cs?:number,ds?:number,ss?:number,ax?:number,bx?:number,cx?:number,dx?:number,si?:number,di?:number,bp?:number}} DebugSample */
+/** One register shown in the editor bar. `keys` are the sample properties accepted for it, in order.
+ *  `pair` names the high and low byte properties that form a 16-bit register when `keys` has no value.
+ *  @typedef {{label:string,keys:string[],width:2|4,pair?:[string,string]}} RegisterField */
 /** @typedef {{key:string,name:string,enabled:boolean,ready:boolean,engine:object|null,positions:Map<number,SourcePosition>,location:SourcePosition|null,
  *  points:(addresses:number[])=>boolean,debugAdvancedSupported?:boolean,debugWatchesSupported?:boolean,refused?:string,stop?:string,sample?:DebugSample|null,waiting?:boolean,canBuild:boolean,step:()=>boolean}} DebugContext */
 const MAX_SOURCE_STEPS=48;
 const sameLine=(a,b)=>!!a&&!!b&&a.fileId===b.fileId&&a.line===b.line;
 const hex=(value,width)=>Number.isInteger(value)?'$'+value.toString(16).toUpperCase().padStart(width,'0'):'';
 function caretLine(editor){return editor.value.slice(0,editor.selectionStart||0).split('\n').length;}
+
+/** @param {string} label @param {...string} keys @returns {RegisterField} */
+const byteRegister=(label,...keys)=>({label,keys:keys.length?keys:[label.toLowerCase()],width:2});
+/** @param {string} label @param {...string} keys @returns {RegisterField} */
+const wordRegister=(label,...keys)=>({label,keys:keys.length?keys:[label.toLowerCase()],width:4});
+/** @param {string} label @param {string} high @param {string} low @returns {RegisterField} */
+const pairRegister=(label,high,low)=>({label,keys:[label.toLowerCase()],width:4,pair:[high,low]});
+const MOS6502_REGISTERS=Object.freeze([byteRegister('A'),byteRegister('X'),byteRegister('Y'),byteRegister('SP'),byteRegister('FLAGS')]);
+// PC is always shown first, with four digits. Every other register comes from the
+// machine's own CPU: 6502 (NES, Atari 2600, Atari 800, C64), SM83, Z80 and 8086.
+/** @type {Readonly<Record<string,readonly RegisterField[]>>} */
+export const DEBUG_REGISTER_FIELDS=Object.freeze({
+  nes:Object.freeze([byteRegister('A'),byteRegister('X'),byteRegister('Y'),byteRegister('SP'),byteRegister('P')]),
+  atari2600:MOS6502_REGISTERS,atari:MOS6502_REGISTERS,c64:MOS6502_REGISTERS,
+  gameboy:Object.freeze([byteRegister('A'),pairRegister('BC','b','c'),pairRegister('DE','d','e'),pairRegister('HL','h','l'),wordRegister('SP'),byteRegister('FLAGS','flags','f')]),
+  spectrum:Object.freeze([byteRegister('A'),...['B','C','D','E','H','L'].map(name=>byteRegister(name)),wordRegister('IX'),wordRegister('IY'),wordRegister('SP'),byteRegister('FLAGS','flags','f')]),
+  dos:Object.freeze([wordRegister('CS'),...['AX','BX','CX','DX','SP','BP','SI','DI','DS','SS','FLAGS'].map(name=>wordRegister(name))]),
+});
+/** @param {unknown} value @param {2|4} width @returns {value is number} */
+const registerFits=(value,width)=>typeof value==='number'&&Number.isInteger(value)&&value>=0&&value<=(width===4?0xffff:0xff);
+/** @param {Record<string,unknown>} sample @param {RegisterField} field @returns {number|null} */
+function registerValue(sample,field) {
+  for(const key of field.keys)if(registerFits(sample[key],field.width))return /** @type {number} */(sample[key]);
+  if(field.pair) {
+    const high=sample[field.pair[0]],low=sample[field.pair[1]];
+    if(registerFits(high,2)&&registerFits(low,2))return high<<8|low;
+  }
+  return null;
+}
+/**
+ * Registers for the editor bar. Only fields that the adapter's sample provides as
+ * in-range integers are listed; nothing is defaulted or inferred from another field.
+ * @param {string} machine Machine id, such as 'dos' or 'gameboy'.
+ * @param {DebugSample|null|undefined} sample
+ * @returns {string}
+ */
+export function formatDebugRegisters(machine,sample) {
+  if(!sample)return '';
+  const values=/** @type {Record<string,unknown>} */(/** @type {unknown} */(sample));
+  const shown=[];
+  if(registerFits(values.pc,4))shown.push('PC '+hex(values.pc,4));
+  const fields=Object.prototype.hasOwnProperty.call(DEBUG_REGISTER_FIELDS,machine)?DEBUG_REGISTER_FIELDS[machine]:[];
+  for(const field of fields) {
+    const value=registerValue(values,field);
+    if(value!==null)shown.push(field.label+' '+hex(value,field.width));
+  }
+  return shown.join('  ');
+}
 
 export function resolveDebugMarkers(anchors, addresses, locations) {
   /** @type {Map<string,number[]>} */
@@ -269,8 +322,7 @@ export function bindIdeDebug({document:doc,context,getFileId,getFile,follow,buil
     buttons.Stop.disabled=!c.stop;
     const registers=$('ideEditorDebugRegisters');
     registers.title=sample?'CPU registers: PC is the next instruction address':'';
-    const values=sample?['PC '+hex(sample.pc,4),...['a','x','y','sp'].filter(key=>Number.isInteger(sample[key]))
-      .map(key=>key.toUpperCase()+' '+hex(sample[key],key==='sp'&&prefix(c)==='spectrum'?4:2))].join('  '):'';
+    const values=formatDebugRegisters(prefix(c),sample);
     if(registers.textContent!==values)registers.textContent=values;
   }
   function updateRun(s){

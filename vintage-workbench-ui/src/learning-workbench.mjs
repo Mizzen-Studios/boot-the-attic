@@ -177,6 +177,86 @@ export function spectrumReadingsEnded(readings,event){
   return {...readings,edited:null};
 }
 
+// ---- Guided Spectrum startup attribute cell (pure helpers, exported for tests) ----
+// The cell lesson moves the first square to another attribute cell, so no cell can be assumed. The Spectrum core scans the live
+// 32 x 24 attribute map (768 bytes from $5800) in the early completed frames and reports the one non-zero cell it finds, with its
+// row and column derived from its address. No cell, row, column or colour comes from the source text, a constant here or the lesson.
+// A reading is shown only when it is internally consistent and matches the exact lesson, file, source digest, build and run epoch.
+export const SPECTRUM_CELL_LESSON='spectrum-cell';
+export const SPECTRUM_CELL_BASE=0x5800,SPECTRUM_CELL_COUNT=768;
+const SPECTRUM_CELL_UNMEASURED='cell not measured. No valid unique lit cell reading arrived for this exact build.';
+export const spectrumCellStartupOwner=(lessonId,fileId,epoch)=>`learning:${lessonId}:${fileId}:${epoch}`;
+export const validSpectrumCellReading=held=>!!held&&within(held.address,SPECTRUM_CELL_BASE,SPECTRUM_CELL_BASE+SPECTRUM_CELL_COUNT-1)
+  &&held.row===((held.address-SPECTRUM_CELL_BASE)>>5)&&held.column===((held.address-SPECTRUM_CELL_BASE)&31)&&within(held.row,0,23)&&within(held.column,0,31)
+  &&within(held.attribute,0x40,0xff)&&held.bright===true&&held.flash===((held.attribute&0x80)!==0)&&held.paper===((held.attribute>>3)&7)&&held.ink===(held.attribute&7)
+  &&within(held.frames,1,60)&&within(held.epoch,0,Number.MAX_SAFE_INTEGER);
+const hexWord=value=>'0x'+value.toString(16).toUpperCase().padStart(4,'0');
+const spectrumCellDescribe=held=>`row ${held.row}, column ${held.column} (attribute address ${hexWord(held.address)}, ${spectrumColourName(held)} ink, byte ${hexByte(held.attribute)}${held.paper?`, paper ${held.paper}`:''}${held.flash?', flashing':''})`;
+export function spectrumCellChangeText(original,edited){
+  const dr=edited.row-original.row,dc=edited.column-original.column;
+  if(!dr&&!dc)return `Cell unchanged: row ${original.row}, column ${original.column} in both runs.`;
+  const step=(delta,plus,minus,unit,same)=>delta?`${delta>0?plus:minus} ${Math.abs(delta)} ${unit}${Math.abs(delta)===1?'':'s'}`:same;
+  return `Cell moved: ${step(dr,'down','up','row','same row')}, ${step(dc,'right','left','column','same column')} · Δrow ${signed(dr)}, Δcolumn ${signed(dc)} · address ${hexWord(original.address)} → ${hexWord(edited.address)} (${signed(edited.address-original.address)} bytes)`;
+}
+// `originalRan` / `editedRan` say a run of that build completed. Without a valid reading that run is shown as not measured.
+export function spectrumCellText({original=null,edited=null,originalRan=false,editedRan=false}={}){
+  const o=validSpectrumCellReading(original)?original:null,e=validSpectrumCellReading(edited)?edited:null;
+  const lines=[];
+  if(o)lines.push(`Original run: ${spectrumCellDescribe(o)}`);else if(originalRan)lines.push(`Original run: ${SPECTRUM_CELL_UNMEASURED}`);
+  if(e)lines.push(`Changed run: ${spectrumCellDescribe(e)}`);else if(editedRan)lines.push(`Changed run: ${SPECTRUM_CELL_UNMEASURED}`);
+  // A move is stated only when both runs were measured. A missing or stale reading never gets a comparison.
+  if(o&&e)lines.push(spectrumCellChangeText(o,e));
+  if(o||e)lines.push('Found by scanning all 768 attribute bytes of the running Spectrum for the one lit cell, not from the source text. Rows 0 to 23 and columns 0 to 31 count from the top left.');
+  return lines.join('\n');
+}
+// What the Run box, the Rebuild box and the Rebuild box's ancestor (#learningStartup4) show. The ancestor is visible exactly
+// when the Rebuild box has text.
+export function spectrumCellPanels({original=null,edited=null,originalRan=false,editedRan=false}={}){
+  const run=spectrumCellText({original,originalRan}),rebuild=spectrumCellText({original,edited,originalRan,editedRan});
+  return {run:{hidden:!run,text:run},rebuild:{hidden:!rebuild,text:rebuild},startup:{hidden:!rebuild}};
+}
+export function measuredSpectrumCells({lesson,fileId,wrongMachine=false,originalHash,editedHash,originalSourceHash,editedSourceHash,currentEdited=false,readings}){
+  const none={original:null,edited:null};
+  if(!lesson||lesson.id!==SPECTRUM_CELL_LESSON||lesson.machineId!=='spectrum'||wrongMachine||typeof fileId!=='string'||!fileId||!readings)return none;
+  const ok=(held,hash)=>validSpectrumCellReading(held)&&typeof hash==='string'&&!!hash&&held.lessonId===lesson.id&&held.fileId===fileId&&held.binarySha256===hash&&typeof held.sourceSha256==='string'&&!!held.sourceSha256;
+  // The original's source digest is checked when the model recorded one. The changed run must always match its own digest.
+  const original=ok(readings.original,originalHash)&&(typeof originalSourceHash!=='string'||readings.original.sourceSha256===originalSourceHash)?readings.original:null;
+  // Identical bytes mean the edit changed nothing in the snapshot: there is no changed run to compare.
+  const edited=currentEdited&&originalHash!==editedHash&&ok(readings.edited,editedHash)&&typeof editedSourceHash==='string'&&readings.edited.sourceSha256===editedSourceHash?readings.edited:null;
+  return {original,edited};
+}
+// Decide whether one completed cell reply may become a reading. Returns {slot,reading} or null (fail closed).
+// `pinnedBuild` is the build this panel already pinned for the event's run; `latestEpoch` the newest run it has seen for this file.
+export function acceptSpectrumCellSample({progress,link=null,missing=false,event,pinnedBuild,latestEpoch,held={}}){
+  const lesson=progress?.lesson;
+  if(!lesson||lesson.id!==SPECTRUM_CELL_LESSON||lesson.machineId!=='spectrum'||progress.wrongMachine||!link||typeof link.id!=='string'||!link.id||missing)return null;
+  if(!event||event.machineId!=='spectrum'||event.lessonId!==lesson.id||event.fileId!==link.id||!within(event.epoch,0,Number.MAX_SAFE_INTEGER))return null;
+  if(event.owner!==spectrumCellStartupOwner(lesson.id,link.id,event.epoch))return null;
+  const build=event.build;
+  if(!build||build.lessonId!==lesson.id||build.fileId!==link.id||pinnedBuild!==build)return null;
+  // A run that was superseded by a newer one for this file never contributes.
+  if(Number.isInteger(latestEpoch)&&event.epoch<latestEpoch)return null;
+  const hash=build.binarySha256,source=build.sourceSha256;
+  if(typeof hash!=='string'||!hash||typeof source!=='string'||!source)return null;
+  const reading={lessonId:lesson.id,fileId:link.id,epoch:event.epoch,binarySha256:hash,sourceSha256:source,frames:event.frames,address:event.address,row:event.row,column:event.column,attribute:event.attribute,bright:event.bright,flash:event.flash,paper:event.paper,ink:event.ink};
+  if(!validSpectrumCellReading(reading))return null;
+  const edited=progress.edited,original=progress.original;
+  const isEdited=!!edited&&progress.currentEdited===true&&edited.binarySha256===hash&&edited.sourceSha256===source;
+  const isOriginal=!!original&&original.binarySha256===hash&&(typeof original.sourceSha256!=='string'||original.sourceSha256===source);
+  // Identical bytes in both roles would be ambiguous: record nothing.
+  const slot=isEdited&&!isOriginal?'edited':isOriginal&&!isEdited?'original':null;
+  if(!slot)return null;
+  const prior=held?.[slot];
+  if(prior&&(event.epoch<prior.epoch||(prior.epoch===event.epoch&&prior.binarySha256===hash)))return null;
+  return {slot,reading:Object.freeze(reading)};
+}
+// The run ended (stop, error, replacement, machine switch). Its changed-build reading goes; the original stays as an earlier reading.
+export function spectrumCellReadingsEnded(readings,event){
+  const edited=readings?.edited;
+  if(!edited||event?.machineId!=='spectrum'||edited.lessonId!==event.lessonId||edited.fileId!==event.fileId||edited.epoch!==event.epoch)return readings;
+  return {...readings,edited:null};
+}
+
 // ---- Guided Atari 2600 startup lantern position (pure helpers, exported for tests) ----
 // The Atari 2600 adapter reports the leftmost painted column of the lantern in the first running frame it paints for one
 // armed request (native 160 x 192 pixels, frame counter 1-300). START_X is only an input to the timed positioning routine,
@@ -598,6 +678,9 @@ export function createLearningWorkbench({document:doc=document,getState,actions,
   let spectrumReadings={original:null,edited:null};
   const latestEpochs=new Map();
   let spectrumDisclosed={run:null,rebuild:null};
+  // Separate Spectrum startup cell readings (the cell lesson). Never shared with the attribute lesson's slots.
+  let spectrumCellReadings={original:null,edited:null};
+  let spectrumCellDisclosed={run:null,rebuild:null};
   // Separate Atari 2600 painted-lantern readings. Never shared with other slots.
   let atari2600Readings={original:null,edited:null};
   let atari2600Disclosed={run:null,rebuild:null};
@@ -610,7 +693,7 @@ export function createLearningWorkbench({document:doc=document,getState,actions,
   // Separate DOS VGA-text banner readings, plus at most one report held until the model records its build. Never shared with other slots.
   let dosReadings={original:null,edited:null},dosDisclosed={run:null,rebuild:null},dosPending=null;
   function clearDosBanner(){dosReadings={original:null,edited:null};dosDisclosed={run:null,rebuild:null};dosPending=null;}
-  function clearPositions(){positions={original:null,edited:null};nesPositions={original:null,edited:null};clearDosBanner();nesDisclosed={run:null,rebuild:null};spectrumReadings={original:null,edited:null};spectrumDisclosed={run:null,rebuild:null};c64Readings={original:null,edited:null};c64Disclosed={run:null,rebuild:null};atari800Readings={original:null,edited:null};atari800Disclosed={run:null,rebuild:null};atari2600Readings={original:null,edited:null};atari2600Disclosed={run:null,rebuild:null};latestEpochs.clear();}
+  function clearPositions(){positions={original:null,edited:null};nesPositions={original:null,edited:null};clearDosBanner();nesDisclosed={run:null,rebuild:null};spectrumReadings={original:null,edited:null};spectrumDisclosed={run:null,rebuild:null};c64Readings={original:null,edited:null};c64Disclosed={run:null,rebuild:null};atari800Readings={original:null,edited:null};atari800Disclosed={run:null,rebuild:null};atari2600Readings={original:null,edited:null};atari2600Disclosed={run:null,rebuild:null};spectrumCellReadings={original:null,edited:null};spectrumCellDisclosed={run:null,rebuild:null};latestEpochs.clear();}
   // Lessons whose source the learner explicitly loaded into the build entry (Reset drawer → Load into build entry). Only that guarded legacy path lets a file-first lesson use the main file.
   const legacyLoaded=new Set();
   const linkOf=state=>state?.lessonFileSupported===true&&state.lessonFile&&typeof state.lessonFile.id==='string'?state.lessonFile:null;
@@ -1288,6 +1371,30 @@ export function createLearningWorkbench({document:doc=document,getState,actions,
         if(c64Disclosed[slot]!==key){c64Disclosed[slot]=key;$(box).open=true;}
       }
     }
+    // Measured Spectrum cell: the same two boxes and the same ancestor rule. A completed run without a valid reading says so,
+    // never a guess, and a move appears only when both runs were measured for the current builds.
+    const cellLesson=lesson.machineId==='spectrum'&&lesson.id===SPECTRUM_CELL_LESSON;
+    if(cellLesson){
+      const cellSeen=visibleSpectrumCells(state,progress,lesson);
+      const cellLinked=!progress.wrongMachine&&!!linkOf(state)&&!isMissing(state);
+      const cellPanels=spectrumCellPanels({...cellSeen,originalRan:cellLinked&&!!progress.original,
+        editedRan:cellLinked&&!!progress.edited&&progress.currentEdited===true&&progress.original?.binarySha256!==progress.edited.binarySha256});
+      $('learningMeasuredRun').hidden=cellPanels.run.hidden;text('learningMeasuredRunText',cellPanels.run.text);
+      $('learningMeasuredRebuild').hidden=cellPanels.rebuild.hidden;text('learningMeasuredRebuildText',cellPanels.rebuild.text);
+      for(const id of ['learningMeasuredRun','learningMeasuredRebuild']){
+        const summary=$(id).querySelector?.('summary');
+        if(summary&&summary.textContent!=='Measured startup cell')summary.textContent='Measured startup cell';
+      }
+      // The ancestor of the Rebuild result is shown exactly when that result has text.
+      $('learningStartup4').hidden=cellPanels.startup.hidden;
+      if(!cellPanels.rebuild.hidden){text('learningStartup4Label','MEASURED STARTUP CELL');$('learningStartup4').setAttribute('aria-label','Measured startup cell');}
+      // Boxes open once per new reading (or per newly reported "not measured" run), then the learner decides.
+      const tag=reading=>reading?`${reading.epoch}:${reading.binarySha256}`:'none';
+      for(const [box,slot,shown,key] of [['learningMeasuredRun','run',!cellPanels.run.hidden,`${tag(cellSeen.original)}:${progress.original?.binarySha256}`],['learningMeasuredRebuild','rebuild',!cellPanels.rebuild.hidden,`${tag(cellSeen.original)}:${tag(cellSeen.edited)}:${progress.edited?.binarySha256}`]]){
+        if(!shown)continue;
+        if(spectrumCellDisclosed[slot]!==key){spectrumCellDisclosed[slot]=key;$(box).open=true;}
+      }
+    }
     // Measured DOS banner: the same two boxes and the same ancestor rule. A completed run without a valid reading says so,
     // never a guess, and a comparison appears only when both runs were measured for the current builds.
     const dosLesson=lesson.machineId==='dos'&&lesson.id===DOS_BANNER_LESSON;
@@ -1508,6 +1615,29 @@ export function createLearningWorkbench({document:doc=document,getState,actions,
     return measuredSpectrumAttributes({lesson,fileId:link.id,wrongMachine:progress.wrongMachine,originalHash:progress.original?.binarySha256,editedHash:progress.edited?.binarySha256,
       originalSourceHash:progress.original?.sourceSha256,editedSourceHash:progress.edited?.sourceSha256,currentEdited:!!progress.edited&&progress.currentEdited===true,readings:spectrumReadings});
   }
+  // ---- Measured startup cell (Spectrum spectrum-cell lesson only) ----
+  // Same ownership as above with its own slots. The event owner must equal the owner the host derived for this run, the build must be
+  // the one already pinned for that epoch, and a reading from a run older than the newest one is refused.
+  function spectrumCellSample(event){
+    const {state,progress,link}=current(),lesson=progress.lesson;
+    const accepted=acceptSpectrumCellSample({progress,link,missing:isMissing(state),event,
+      pinnedBuild:link?pinned.get(`${lesson.id}:${link.id}:${event?.epoch}`):undefined,
+      latestEpoch:link?latestEpochs.get(`${lesson.id}:${link.id}`):undefined,held:spectrumCellReadings});
+    if(!accepted)return;
+    spectrumCellReadings={...spectrumCellReadings,[accepted.slot]:accepted.reading};
+    render();
+  }
+  function spectrumCellEnded(event){
+    const next=spectrumCellReadingsEnded(spectrumCellReadings,event);
+    if(next===spectrumCellReadings)return;
+    spectrumCellReadings=next;render();
+  }
+  function visibleSpectrumCells(state,progress,lesson){
+    const link=linkOf(state);
+    if(!link||isMissing(state))return {original:null,edited:null};
+    return measuredSpectrumCells({lesson,fileId:link.id,wrongMachine:progress.wrongMachine,originalHash:progress.original?.binarySha256,editedHash:progress.edited?.binarySha256,
+      originalSourceHash:progress.original?.sourceSha256,editedSourceHash:progress.edited?.sourceSha256,currentEdited:!!progress.edited&&progress.currentEdited===true,readings:spectrumCellReadings});
+  }
   // ---- Measured startup position (Atari 2600 atari2600-position lesson only) ----
   // The host forwards one reading per armed request: the lantern's leftmost painted column from the first running frame the
   // adapter painted after a fresh linked lesson start. It is kept only when the event owner equals the owner the host derived
@@ -1654,5 +1784,5 @@ export function createLearningWorkbench({document:doc=document,getState,actions,
     if(event.epoch>(latestEpochs.get(runKey)??-1)){latestEpochs.set(runKey,event.epoch);if(latestEpochs.size>12)latestEpochs.delete(latestEpochs.keys().next().value);}
     return true;
   }
-  render();return {setOpen,showProject,refresh:render,positionSample,positionEnded,nesPositionSample,nesPositionEnded,spectrumAttributeSample,spectrumAttributeEnded,refreshStorage(){if(opened&&!storageBusy)void readProgress();},observe(type,event){if(type==='sample'&&typeof event?.source==='string'&&(event.lessonId===undefined)===(event.asset===undefined))lastSamples.set(sampleEventKey(event),{machineId:event.machineId,source:event.source,...(event.lessonId!==undefined?{lessonId:event.lessonId,asset:event.asset}:{})});if(accepts(type,event))model.observe(type,event);transfer.observe(type,event);render();},dosBannerSample,dosBannerEnded,c64BackgroundSample,c64BackgroundEnded,snapshot:()=>current().progress,atari2600PositionSample,atari2600PositionEnded,atari800PositionSample,atari800PositionEnded};
+  render();return {setOpen,showProject,refresh:render,positionSample,positionEnded,nesPositionSample,nesPositionEnded,spectrumAttributeSample,spectrumAttributeEnded,refreshStorage(){if(opened&&!storageBusy)void readProgress();},observe(type,event){if(type==='sample'&&typeof event?.source==='string'&&(event.lessonId===undefined)===(event.asset===undefined))lastSamples.set(sampleEventKey(event),{machineId:event.machineId,source:event.source,...(event.lessonId!==undefined?{lessonId:event.lessonId,asset:event.asset}:{})});if(accepts(type,event))model.observe(type,event);transfer.observe(type,event);render();},dosBannerSample,dosBannerEnded,c64BackgroundSample,c64BackgroundEnded,snapshot:()=>current().progress,atari2600PositionSample,atari2600PositionEnded,atari800PositionSample,atari800PositionEnded,spectrumCellSample,spectrumCellEnded};
 }

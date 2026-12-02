@@ -912,6 +912,17 @@ async function startSession(preferNative=false, bootFirmware=false, c64State=nul
       if(!sample||sample.owner!==spectrumIdentity.owner||sample.address!==ROOM_SPECTRUM_ATTRIBUTE_ADDRESS)return;
       learningWorkbench?.spectrumAttributeSample?.({machineId:'spectrum',lessonId:spectrumIdentity.lessonId,fileId:spectrumIdentity.fileId,epoch,build:learningTag,owner:sample.owner,frames:sample.frames,address:sample.address,attribute:sample.attribute,bright:sample.bright,flash:sample.flash,paper:sample.paper,ink:sample.ink});
     }}):null;
+    // Spectrum startup cell witness: the same rule for the linked spectrum-cell lesson file run only (firmware-free). The adapter
+    // scans all 768 attribute bytes itself; nothing here names a cell. The owner binds the sample to this file and run.
+    const spectrumCellOwner=id==='spectrum'&&!spectrumFirmware&&learningTag&&learningTag.lessonId===ROOM_SPECTRUM_CELL_LESSON&&typeof learningTag.fileId==='string'&&learningTag.fileId
+      ?`learning:${learningTag.lessonId}:${learningTag.fileId}:${epoch}`:null;
+    const spectrumCellIdentity=spectrumCellOwner&&spectrumCellOwner.length<=120?Object.freeze({machineId:'spectrum',lessonId:learningTag.lessonId,fileId:learningTag.fileId,epoch,owner:spectrumCellOwner}):null;
+    const spectrumStartupCell=spectrumCellIdentity?Object.freeze({owner:spectrumCellIdentity.owner,onSample(sample){
+      // The epoch, adapter and launch must still be the ones that started this run, and the sample must carry this run's owner and a consistent cell.
+      if(epoch!==runtimeEpoch||adapter!==current||current.status.state!=='running'||(launchPending&&!launchCurrent()))return;
+      if(!sample||sample.owner!==spectrumCellIdentity.owner||!Number.isInteger(sample.address)||!Number.isInteger(sample.row)||!Number.isInteger(sample.column))return;
+      learningWorkbench?.spectrumCellSample?.({machineId:'spectrum',lessonId:spectrumCellIdentity.lessonId,fileId:spectrumCellIdentity.fileId,epoch,build:learningTag,owner:sample.owner,frames:sample.frames,address:sample.address,row:sample.row,column:sample.column,attribute:sample.attribute,bright:sample.bright,flash:sample.flash,paper:sample.paper,ink:sample.ink});
+    }}):null;
     // NES startup sprite witness: only the linked nes-position lesson file run. Regular builds, library files,
     // imports and the debugger never request a sample. The owner binds the sample to this file and run.
     const nesOwner=id==='nes'&&learningTag&&learningTag.lessonId===ROOM_NES_POSITION_LESSON&&typeof learningTag.fileId==='string'&&learningTag.fileId
@@ -975,6 +986,7 @@ async function startSession(preferNative=false, bootFirmware=false, c64State=nul
         if(positionIdentity&&['stopping','idle','error'].includes(status.state))learningWorkbench?.positionEnded?.(positionIdentity);
         if(nesIdentity&&['stopping','idle','error'].includes(status.state))learningWorkbench?.nesPositionEnded?.(nesIdentity);
         if(spectrumIdentity&&['stopping','idle','error'].includes(status.state))learningWorkbench?.spectrumAttributeEnded?.(spectrumIdentity);
+        if(spectrumCellIdentity&&['stopping','idle','error'].includes(status.state))learningWorkbench?.spectrumCellEnded?.(spectrumCellIdentity);
         if(atari2600Identity&&['stopping','idle','error'].includes(status.state))learningWorkbench?.atari2600PositionEnded?.(atari2600Identity);
         if(atari800Identity&&['stopping','idle','error'].includes(status.state))learningWorkbench?.atari800PositionEnded?.(atari800Identity);
         if(c64Identity&&['stopping','idle','error'].includes(status.state))learningWorkbench?.c64BackgroundEnded?.(c64Identity);
@@ -1013,7 +1025,7 @@ async function startSession(preferNative=false, bootFirmware=false, c64State=nul
       // Record the baseline before the first asynchronous snapshot or UI action.
       atariDisk={nativeIdentity:original,filename:build.filename,bytes:build.program.slice(),baseline:build.program.slice(),importBaseline:build.program.slice(),writable:$('atariDiskWritable').checked && build.program[15]===0,mayHaveWrites:$('atariDiskWritable').checked && build.program[15]===0,savedId:original?.saved?.id,revision:original?.saved?.revision};
     }
-    if(!preparedC64)await current.start({program:build.program,filename:['spectrum','atari','c64'].includes(id)?build.filename:'PROGRAM.'+MACHINES[id].extension.toUpperCase(),...(id==='atari'?{debug:debugAtari800,inputMode:atariInputMode,diskWritable:$('atariDiskWritable').checked,basicEnabled:$('atariDiskBasic').checked}:{}),...(id==='c64'?{inputMode:c64InputMode,joystickPort:c64JoystickPort,...(autoDemo?{engine:'chips',region:'pal',launch:'auto'}:c64Workbench.settings(preferNative)),...(c64State?{state:c64State}: {}),...(debugC64?{debug:true,launch:'run'}:{})}:{}),...(id==='atari2600'?{board:build.board||'4k',audio:true}:{}),...((id==='gameboy'&&debugGameBoy)||(id==='dos'&&debugDos)?{debug:true}:{}),...(positionProbe?{positionProbe}:{}),...(nesStartupSprite?{startupSprite:nesStartupSprite}:{}),...(spectrumStartupAttribute?{startupAttribute:spectrumStartupAttribute}:{}),...(dosBannerGate?{onBanner:dosBannerGate.report}:{}),...(id==='spectrum' && spectrumFirmware && !autoDemo ? {rom:spectrumFirmware} : {})});
+    if(!preparedC64)await current.start({program:build.program,filename:['spectrum','atari','c64'].includes(id)?build.filename:'PROGRAM.'+MACHINES[id].extension.toUpperCase(),...(id==='atari'?{debug:debugAtari800,inputMode:atariInputMode,diskWritable:$('atariDiskWritable').checked,basicEnabled:$('atariDiskBasic').checked}:{}),...(id==='c64'?{inputMode:c64InputMode,joystickPort:c64JoystickPort,...(autoDemo?{engine:'chips',region:'pal',launch:'auto'}:c64Workbench.settings(preferNative)),...(c64State?{state:c64State}: {}),...(debugC64?{debug:true,launch:'run'}:{})}:{}),...(id==='atari2600'?{board:build.board||'4k',audio:true}:{}),...((id==='gameboy'&&debugGameBoy)||(id==='dos'&&debugDos)?{debug:true}:{}),...(positionProbe?{positionProbe}:{}),...(nesStartupSprite?{startupSprite:nesStartupSprite}:{}),...(spectrumStartupAttribute?{startupAttribute:spectrumStartupAttribute}:{}),...(spectrumStartupCell?{startupCell:spectrumStartupCell}:{}),...(dosBannerGate?{onBanner:dosBannerGate.report}:{}),...(id==='spectrum' && spectrumFirmware && !autoDemo ? {rom:spectrumFirmware} : {})});
     if(epoch!==runtimeEpoch||!launchCurrent()){if(epoch===runtimeEpoch)await stopSession(false);else await releaseRuntime(current);return;}
     if(!['running','paused'].includes(current.status.state))throw new Error(current.status.error||'Runtime did not start.');
     if(atariDisk && current.status.disk)atariDisk.writable=current.status.disk.writable;
@@ -1302,6 +1314,9 @@ const ROOM_NES_POSITION_LESSON='nes-position';
 // The one Spectrum lesson whose linked-file run may show the startup ULA attribute byte read from the Spectrum core
 // at the first square's attribute cell (Spectrum Lights starts its square at $598F).
 const ROOM_SPECTRUM_ATTRIBUTE_LESSON='spectrum-attributes',ROOM_SPECTRUM_ATTRIBUTE_ADDRESS=0x598f;
+// The one Spectrum lesson whose linked-file run may show the lit attribute cell the Spectrum core finds by scanning the whole
+// 32 x 24 attribute map (no cell is assumed here; the lesson moves the square to another cell).
+const ROOM_SPECTRUM_CELL_LESSON='spectrum-cell';
 // The one Atari 2600 lesson whose linked-file run may show the lantern's painted left edge, observed once from the adapter.
 const ROOM_ATARI2600_POSITION_LESSON='atari2600-position';
 const ROOM_C64_BACKGROUND_LESSON='c64-background';
@@ -2548,6 +2563,8 @@ learningWorkbench=Object.freeze({
   nesPositionEnded:value=>lazyLearning.real?.nesPositionEnded(value),
   spectrumAttributeSample:value=>lazyLearning.real?.spectrumAttributeSample(value),
   spectrumAttributeEnded:value=>lazyLearning.real?.spectrumAttributeEnded(value),
+  spectrumCellSample:value=>lazyLearning.real?.spectrumCellSample(value),
+  spectrumCellEnded:value=>lazyLearning.real?.spectrumCellEnded(value),
   atari2600PositionSample:value=>lazyLearning.real?.atari2600PositionSample(value),
   atari2600PositionEnded:value=>lazyLearning.real?.atari2600PositionEnded(value),
   atari800PositionSample:value=>lazyLearning.real?.atari800PositionSample(value),

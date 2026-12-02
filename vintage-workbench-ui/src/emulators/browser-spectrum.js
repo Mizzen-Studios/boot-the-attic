@@ -10,6 +10,8 @@ const validRamAddress = value => validWord(value) && value >= 0x4000 && value <=
 const validByte = value => Number.isInteger(value) && value >= 0 && value <= 255;
 // Opt-in startup ULA attribute sample. These mirror the core's constants; the core is only loaded in the Worker.
 const STARTUP_ATTRIBUTE_ADDRESS = 0x598f, STARTUP_ATTRIBUTE_FRAMES = 60;
+// Opt-in startup cell scan over the whole 32 x 24 attribute map; mirrors the core's constants.
+const STARTUP_CELL_BASE = 0x5800, STARTUP_CELL_COUNT = 768;
 function validateWatches(sample, watch) {
   const addresses = watch?.addresses || [], hit = sample.watchHit;
   if (addresses.length) {
@@ -109,28 +111,46 @@ export function createBrowserSpectrumAdapter({onFrame = () => {}, onStatus = () 
       if (!Number.isFinite(time)) throw new Error('Invalid Spectrum animation timestamp.');
       debt = Math.min(3, debt + (lastTime === null ? 1 : Math.max(0, time - lastTime) * SPECTRUM_FRAMERATE / 1000));
       lastTime = time;
-      const count = Math.floor(debt + 1e-8);
-      if (!count) { schedule(token); return; }
-      debt -= count;
+      const due = Math.floor(debt + 1e-8);
+      if (!due) { schedule(token); return; }
       const watch = watchRequest();
       // Ask only inside the early window, with no debugger configuration, and until one sample is delivered.
       const ask = startup !== null && !startup.done && status.frames < STARTUP_ATTRIBUTE_FRAMES && !breakpoints.length && !watch;
+      // The cell witness needs every frame of its window in turn. Once one is not asked for, no later frame may stand in for startup.
+      if (!ask && startup !== null && startup.kind === 'cell') startup.done = true;
+      // The cell witness samples completed frames one at a time, so a request never spans several frames. The rest of the time debt is kept.
+      const count = ask && startup.kind === 'cell' ? 1 : due;
+      debt -= count;
       pendingFrame = {id: ++frameId, count, address:debugAddress, watch, startup: ask ? startup : null};
       armWatchdog(token, 2000, 'Spectrum frame timed out; the runtime worker was stopped.');
       resource.worker.postMessage({type: 'frame', id: pendingFrame.id, count, breakpoints, address:debugAddress,
         ...(watch ? {watches: watch.addresses, watchChanges: watch.stop} : {}),
-        ...(ask ? {startupAttribute: true} : {})});
+        ...(ask ? (startup.kind === 'cell' ? {startupCell: true} : {startupAttribute: true}) : {})});
     } catch (error) { if (token === generation) fail(error); }
   }
   // Strict copy of one worker startup attribute sample; anything unexpected throws so the session fails closed.
   function validStartupAttribute(sample, request, frames, hit, advanced) {
-    if (!request.startup || request.startup !== startup || startup.done || hit || advanced < 1)
+    if (!request.startup || request.startup !== startup || startup.done || startup.kind !== 'attribute' || hit || advanced < 1)
       throw new Error('Unexpected Spectrum startup attribute sample.');
     if (!sample || typeof sample !== 'object' || sample.frames !== frames || !Number.isSafeInteger(frames) || frames < 1 ||
         frames > STARTUP_ATTRIBUTE_FRAMES || sample.address !== STARTUP_ATTRIBUTE_ADDRESS || !validByte(sample.attribute) ||
         (sample.attribute & 0x40) === 0) throw new Error('Invalid Spectrum startup attribute sample.');
     const attribute = sample.attribute;
     return Object.freeze({owner: request.startup.owner, frames, address: STARTUP_ATTRIBUTE_ADDRESS, attribute,
+      bright: true, flash: (attribute & 0x80) !== 0, paper: (attribute >> 3) & 7, ink: attribute & 7});
+  }
+  // Strict copy of one worker startup cell sample. The row and column are derived here again from the address and must agree with
+  // the worker's; the request must have been a single completed frame asked by this very cell owner. Anything else fails closed.
+  function validStartupCell(sample, request, frames, hit, advanced) {
+    if (!request.startup || request.startup !== startup || startup.done || startup.kind !== 'cell' || hit || advanced !== 1 || request.count !== 1)
+      throw new Error('Unexpected Spectrum startup cell sample.');
+    if (!sample || typeof sample !== 'object' || sample.frames !== frames || !Number.isSafeInteger(frames) || frames < 1 || frames > STARTUP_ATTRIBUTE_FRAMES ||
+        !Number.isInteger(sample.address) || sample.address < STARTUP_CELL_BASE || sample.address >= STARTUP_CELL_BASE + STARTUP_CELL_COUNT ||
+        !validByte(sample.attribute) || (sample.attribute & 0x40) === 0 ||
+        sample.row !== ((sample.address - STARTUP_CELL_BASE) >> 5) || sample.column !== ((sample.address - STARTUP_CELL_BASE) & 31))
+      throw new Error('Invalid Spectrum startup cell sample.');
+    const attribute = sample.attribute;
+    return Object.freeze({owner: request.startup.owner, frames, address: sample.address, attribute, row: sample.row, column: sample.column,
       bright: true, flash: (attribute & 0x80) !== 0, paper: (attribute >> 3) & 7, ink: attribute & 7});
   }
   function paint(rgba) {
@@ -144,7 +164,7 @@ export function createBrowserSpectrumAdapter({onFrame = () => {}, onStatus = () 
     if (expected ? !(rgba instanceof Uint8ClampedArray) || rgba.length !== WIDTH * HEIGHT * 4 : rgba !== null)
       throw new Error('Invalid Spectrum RGBA frame buffer.');
   }
-  async function start({program, filename, rom, startupAttribute} = {}) {
+  async function start({program, filename, rom, startupAttribute, startupCell} = {}) {
     const token = ++generation;
     cleanup(); settleStart(); status.frames = 0; status.muted = true; update('loading');
     // A consumer may synchronously Stop or start another SNA from onStatus.
@@ -154,11 +174,19 @@ export function createBrowserSpectrumAdapter({onFrame = () => {}, onStatus = () 
       const format = filename?.split('.').at(-1).toLowerCase();
       const bytes = program === undefined && firmware ? undefined : validateSpectrumSnapshot(program, {format,allowROM:!!firmware}).slice();
       let requested = null;
+      if (startupAttribute !== undefined && startupCell !== undefined)
+        throw new Error('Spectrum startup attribute and startup cell cannot both be requested.');
       if (startupAttribute !== undefined) {
         if (startupAttribute === null || typeof startupAttribute !== 'object' || typeof startupAttribute.onSample !== 'function' ||
             (startupAttribute.owner !== undefined && (typeof startupAttribute.owner !== 'string' || startupAttribute.owner.length > 120)))
           throw new Error('Spectrum startup attribute needs an onSample function and an optional string owner.');
-        requested = {onSample: startupAttribute.onSample, owner: startupAttribute.owner, done: false};
+        requested = {kind: 'attribute', onSample: startupAttribute.onSample, owner: startupAttribute.owner, done: false};
+      }
+      if (startupCell !== undefined) {
+        if (startupCell === null || typeof startupCell !== 'object' || typeof startupCell.onSample !== 'function' ||
+            (startupCell.owner !== undefined && (typeof startupCell.owner !== 'string' || startupCell.owner.length > 120)))
+          throw new Error('Spectrum startup cell needs an onSample function and an optional string owner.');
+        requested = {kind: 'cell', onSample: startupCell.onSample, owner: startupCell.owner, done: false};
       }
       const canvas = createCanvas(); canvas.width = WIDTH; canvas.height = HEIGHT;
       const context = canvas.getContext('2d');
@@ -196,8 +224,9 @@ export function createBrowserSpectrumAdapter({onFrame = () => {}, onStatus = () 
                 message.audio.some(x => !Number.isFinite(x) || Math.abs(x) > 1))) throw new Error('Invalid Spectrum audio frame.');
             // A startup sample is accepted only for the exact request that asked for it, on a plain completed batch.
             const request = pendingFrame;
-            const startupSample = message.startupAttribute === undefined ? null
-              : validStartupAttribute(message.startupAttribute, request, message.frames, hit, advanced);
+            if (message.startupAttribute !== undefined && message.startupCell !== undefined) throw new Error('Unexpected Spectrum startup sample.');
+            const startupSample = message.startupAttribute !== undefined ? validStartupAttribute(message.startupAttribute, request, message.frames, hit, advanced)
+              : message.startupCell !== undefined ? validStartupCell(message.startupCell, request, message.frames, hit, advanced) : null;
             cancelWatchdog(); pendingFrame = null; status.frames = message.frames;
             if (hit) {
               startup = null;

@@ -110,6 +110,9 @@
 .ide-editor-debug-registers,.ide-editor-debug-message{color:#ebcb87;font:11px/1.35 ui-monospace,monospace;overflow-wrap:anywhere}
 .ide-editor-debug-message{color:#bdcce1;font-family:system-ui,sans-serif}
 .ide-editor-debug-message:empty,.ide-editor-debug-registers:empty{display:none}
+/* Z80 and 8086 samples carry up to a dozen registers. They wrap inside the bar at
+   narrow widths; the toolbar buttons keep their size and are never pushed out. */
+.ide-editor-debug-registers{flex:0 1 auto;min-width:0;max-width:100%;white-space:normal;font-variant-numeric:tabular-nums}
 .ide-debug-gutter[data-executing=true]::after{
  content:'▸';position:absolute;inset:0 auto auto 15px;transform:translateY(var(--debug-arrow-top,0px));
  line-height:var(--debug-arrow-height,22px);color:#ffe18b;font-size:13px;pointer-events:none;
@@ -135,6 +138,7 @@
  .ide-editor-debug-actions{flex-wrap:nowrap;box-shadow:none}
  #workbenchScreen #ideEditorDebug button[data-debug-icon]{width:30px;height:30px;min-height:30px}
  .ide-editor-debug-capability,.ide-editor-debug-registers,.ide-editor-debug-message{white-space:nowrap;overflow-wrap:normal}
+ .ide-editor-debug-registers{max-width:none}
  #workbenchScreen .ide-debug-tabs > [role=tab]{min-height:0;padding:0 8px}
  #workbenchScreen :is(#ideOutputDebugBody,#ideOutputInspectorBody){min-height:0;overflow:auto;overscroll-behavior:contain}
  .modern-workbench .ide-debug-tools,.modern-workbench #ideOutputDebugBody .kiro-actions{flex-wrap:nowrap;overflow-x:auto;padding:2px 0;gap:4px}

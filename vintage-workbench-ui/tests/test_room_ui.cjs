@@ -271,6 +271,72 @@ test('editor can source-step over unmapped instructions and run to cursor withou
  assert.equal(e.ideEditorDebugMessage.textContent,'Reached cursor.');
  assert.match(e.ideDebugLocation.textContent,/:4$/);
 });
+test('editor bar registers use each CPU\'s own fields, widths and labels, and never invent missing ones',async()=>{
+ const {formatDebugRegisters,DEBUG_REGISTER_FIELDS}=await import(require('node:url').pathToFileURL(path.join(root,'src','ide-debug-workspace.mjs')).href);
+ assert.deepEqual(Object.keys(DEBUG_REGISTER_FIELDS).sort(),['atari','atari2600','c64','dos','gameboy','nes','spectrum']);
+ const cases=[
+  ['nes',{pc:0x8000,a:1,x:2,y:3,sp:0xfd,p:0x24,flags:0x99},'PC $8000  A $01  X $02  Y $03  SP $FD  P $24'],
+  ['atari2600',{pc:0xf000,a:5,x:2,y:0,sp:253,flags:34},'PC $F000  A $05  X $02  Y $00  SP $FD  FLAGS $22'],
+  ['atari',{pc:0x2000,a:0xff,x:0,y:0x80,sp:0xff,flags:0x30},'PC $2000  A $FF  X $00  Y $80  SP $FF  FLAGS $30'],
+  ['c64',{pc:0x080d,a:1,x:2,y:3,sp:0xf6},'PC $080D  A $01  X $02  Y $03  SP $F6'],
+  ['c64',{pc:0x080d,a:1,x:2,y:3,sp:0xf6,flags:0x34},'PC $080D  A $01  X $02  Y $03  SP $F6  FLAGS $34'],
+  ['gameboy',{pc:0x0150,a:0x12,bc:0x3456,de:0x789a,hl:0xdef0,sp:0xdffe,flags:0xb0},'PC $0150  A $12  BC $3456  DE $789A  HL $DEF0  SP $DFFE  FLAGS $B0'],
+  ['gameboy',{pc:0x0100,a:1,b:2,c:3,d:4,e:5,h:6,l:7,sp:0xfffe,f:0x80},'PC $0100  A $01  BC $0203  DE $0405  HL $0607  SP $FFFE  FLAGS $80'],
+  ['gameboy',{pc:0x0100,a:1,h:6,sp:0xfffe},'PC $0100  A $01  SP $FFFE'],
+  ['spectrum',{pc:0x8000,a:1,b:2,c:3,d:4,e:5,h:6,l:7,ix:0x1234,iy:0x5678,sp:0xff40,flags:0x44},'PC $8000  A $01  B $02  C $03  D $04  E $05  H $06  L $07  IX $1234  IY $5678  SP $FF40  FLAGS $44'],
+  ['spectrum',{pc:0x8000,a:1,sp:0xff40},'PC $8000  A $01  SP $FF40'],
+  ['dos',{pc:0x0100,cs:0x1234,ax:1,bx:2,cx:3,dx:4,sp:0xfffe,bp:5,si:6,di:7,ds:0x1234,ss:0x1234,flags:0x202},'PC $0100  CS $1234  AX $0001  BX $0002  CX $0003  DX $0004  SP $FFFE  BP $0005  SI $0006  DI $0007  DS $1234  SS $1234  FLAGS $0202'],
+  ['dos',{pc:0x0100,cs:0x1234,ax:1},'PC $0100  CS $1234  AX $0001'],
+  // Values outside a register's width, fractions, strings and fields of another CPU are omitted, not clamped or coerced.
+  ['nes',{pc:0x8000,a:256,x:-1,y:1.5,sp:'2',flags:1,ax:1},'PC $8000'],
+  ['dos',{pc:0x0100,ax:0x10000,ds:'0',es:1},'PC $0100'],
+  ['unknown',{pc:0x1234,a:1,sp:2},'PC $1234'],
+ ];
+ for(const [machine,sample,expected] of cases)assert.equal(formatDebugRegisters(machine,sample),expected,machine+' '+JSON.stringify(sample));
+ assert.equal(formatDebugRegisters('dos',null),'');
+ assert.equal(formatDebugRegisters('gameboy',undefined),'');
+});
+// One fresh harness per machine. A paused sample belongs to the adapter that produced it, and
+// the room renders every machine's debug panel from the shared adapter slot. Reusing one
+// harness across a switch would render the previous machine's sample through the next
+// machine's renderer before the controller drops the old adapter. Each sample carries every
+// field its own renderer reads, so a real missing-field regression is not masked here.
+const NATIVE_REGISTER_CASES=[
+ {machine:'gameboy',
+  debug:{reason:'pause',atInstruction:true,pc:0x0150,a:0x12,bc:0x3456,de:0x789a,hl:0xdef0,sp:0xdffe,flags:0xb0,address:0xc000},
+  expected:'PC $0150  A $12  BC $3456  DE $789A  HL $DEF0  SP $DFFE  FLAGS $B0',
+  title:'CPU registers: PC is the next instruction address'},
+ {machine:'nes',
+  // renderNesDebug reads pc, a, x, y, sp, p, address, ram[] and watches[] from the live sample.
+  debug:{reason:'pause',atInstruction:true,pc:0x8000,a:1,x:2,y:3,sp:0xfd,p:0x24,address:0,ram:new Array(16).fill(0),watches:[]},
+  expected:'PC $8000  A $01  X $02  Y $03  SP $FD  P $24'},
+ {machine:'atari2600',
+  prepare:env=>{
+   edit(env,'NOP\nJMP loop');
+   env.value(`{
+     const snapshot=prepareWorkspaceBuild(controller.project,MACHINES.atari2600.file);
+     atari2600Debug.reset({...snapshot,kind:'compiled',debugInfo:{format:'ld65-a26-lines-v1',locations:[[0xf000,1],[0xf001,2]]}});
+   }`);
+  },
+  // The Atari 2600 memory panel reads bytes, so it is a real Uint8Array rather than a JSON copy.
+  debug:{reason:'pause',atInstruction:true,pc:0xf000,a:5,x:2,y:0,sp:253,flags:34,address:128,bytes:new Uint8Array(16)},
+  expected:'PC $F000  A $05  X $02  Y $00  SP $FD  FLAGS $22'},
+];
+for(const {machine,prepare,debug,expected,title} of NATIVE_REGISTER_CASES)
+ test(`editor bar shows native ${machine} registers from the live paused sample`,async()=>{
+  const env=await ready(false,{nesReady:true}),e=env.e;
+  // The room starts on Game Boy. Switch before any adapter exists, so no stale sample is in play.
+  if(machine!=='gameboy')await env.value(`requestMachine('${machine}',{keepEditor:true})`);
+  assert.equal(env.value('controller.current'),machine);
+  prepare?.(env);
+  // Hand the sample over by reference: JSON would turn a Uint8Array into a plain object.
+  env.ctx.registerFixture=debug;
+  env.value("adapter={status:{state:'paused',debugSupported:true,debug:registerFixture},releaseKeys(){}};renderRuntime()");
+  assert.equal(e.ideEditorDebugRegisters.textContent,expected);
+  if(title)assert.equal(e.ideEditorDebugRegisters.title,title);
+  env.value("adapter.status={state:'running',debugSupported:true};renderRuntime()");
+  assert.equal(e.ideEditorDebugRegisters.textContent,'');
+ });
 test('Game Boy exposes Start debugging and editable pending markers before running',async()=>{
  const env=await ready(false),e=env.e;
  env.document.defaultView={getComputedStyle:()=>({lineHeight:'20px',paddingTop:'10px'})};
