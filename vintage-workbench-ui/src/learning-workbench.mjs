@@ -45,6 +45,35 @@ export function rawPositionText({original=null,edited=null}={}){
   return lines.length?[...lines,'Screen X = OAM X − 8; screen Y = OAM Y − 16.'].join('\n'):'';
 }
 
+// ---- Guided NES startup position (pure helpers, exported for tests) ----
+// The NES core reports sprite 0 in screen pixels (0-255 across, 1-239 down). No Game Boy offsets, plot sizes or
+// raw OAM bytes apply. A reading is shown only when it passes these checks and matches the exact lesson, file and build.
+export const NES_POSITION_LESSON='nes-position';
+export const nesStartupOwner=(lessonId,fileId,epoch)=>`learning:${lessonId}:${fileId}:${epoch}`;
+export const validNesReading=held=>!!held&&held.index===0&&held.tile===2&&within(held.x,0,255)&&within(held.y,1,239)&&within(held.frames,1,30)&&within(held.epoch,0,Number.MAX_SAFE_INTEGER);
+export function measuredNesPositions({lesson,fileId,wrongMachine=false,originalHash,editedHash,currentEdited=false,positions}){
+  const none={original:null,edited:null};
+  if(!lesson||lesson.id!==NES_POSITION_LESSON||lesson.machineId!=='nes'||wrongMachine||typeof fileId!=='string'||!fileId||!positions)return none;
+  const ok=(held,hash)=>validNesReading(held)&&typeof hash==='string'&&!!hash&&held.lessonId===lesson.id&&held.fileId===fileId&&held.binarySha256===hash;
+  const original=ok(positions.original,originalHash)?positions.original:null;
+  // Identical bytes mean the edit changed nothing in the cartridge: there is no changed run to compare.
+  const edited=currentEdited&&originalHash!==editedHash&&ok(positions.edited,editedHash)?positions.edited:null;
+  return {original,edited};
+}
+export function nesShiftText(original,edited){
+  const dx=edited.x-original.x,dy=edited.y-original.y;
+  const axis=(name,delta,plus,minus)=>delta?`${name} shift: ${delta>0?plus:minus} ${Math.abs(delta)} px (Δ${name.toLowerCase()} ${signed(delta)})`:`${name} shift: none (Δ${name.toLowerCase()} 0)`;
+  return dy?`${axis('X',dx,'right','left')} · ${axis('Y',dy,'down','up')}`:axis('X',dx,'right','left');
+}
+export function nesPositionText({original=null,edited=null}={}){
+  const o=validNesReading(original)?original:null,e=validNesReading(edited)?edited:null;
+  const lines=[];
+  if(o)lines.push(`Original run: screen X ${o.x}, Y ${o.y}`);
+  if(e)lines.push(`Changed run: screen X ${e.x}, Y ${e.y}`);
+  if(o&&e)lines.push(nesShiftText(o,e));
+  return lines.length?[...lines,'Measured from sprite 0 in the running NES, in screen pixels.'].join('\n'):'';
+}
+
 /** Native lesson controls. Learners edit/build through the existing workbench.
  * Opening a lesson never switches machines, replaces source or calls a model.
  */
@@ -76,7 +105,11 @@ export function createLearningWorkbench({document:doc=document,getState,actions,
   // Startup sprite-0 position read from the running Game Boy core (ghost-position/ghost-height only).
   // `original` is kept as a labeled earlier reading; `edited` is cleared when its run ends.
   let positions={original:null,edited:null};
-  function clearPositions(){positions={original:null,edited:null};}
+  // Separate NES startup sprite 0 readings. Never shared with the Game Boy slots.
+  let nesPositions={original:null,edited:null};
+  // Last auto-expanded key per box: at most one for Run and one for Rebuild.
+  let nesDisclosed={run:null,rebuild:null};
+  function clearPositions(){positions={original:null,edited:null};nesPositions={original:null,edited:null};nesDisclosed={run:null,rebuild:null};}
   // Lessons whose source the learner explicitly loaded into the build entry (More → Load
   // into build entry). Only that guarded legacy path lets a file-first lesson use the main file.
   const legacyLoaded=new Set();
@@ -493,12 +526,28 @@ export function createLearningWorkbench({document:doc=document,getState,actions,
     // Measured startup position: shown only for a reading the running core really produced for this exact
     // linked file and build. The expected diagram above stays labeled as expected.
     const seen=visiblePositions(state,progress,lesson);
+    const nesLesson=lesson.machineId==='nes'&&lesson.id===NES_POSITION_LESSON;
+    const nesSeen=nesLesson?visibleNesPositions(state,progress,lesson):{original:null,edited:null};
     // Raw OAM numbers sit behind a disclosure; the plot carries the screen coordinates.
-    $('learningMeasuredRun').hidden=!seen.original;
-    text('learningMeasuredRunText',rawPositionText({original:seen.original}));
-    const rawLines=rawPositionText(seen);
+    // NES shows its own measured screen X/Y (no OAM offsets) in the same two boxes.
+    const runOriginal=nesLesson?nesSeen.original:seen.original;
+    $('learningMeasuredRun').hidden=!runOriginal;
+    text('learningMeasuredRunText',nesLesson?nesPositionText({original:nesSeen.original}):rawPositionText({original:seen.original}));
+    const rawLines=nesLesson?nesPositionText(nesSeen):rawPositionText(seen);
     $('learningMeasuredRebuild').hidden=!rawLines;
     text('learningMeasuredRebuildText',rawLines);
+    for(const id of ['learningMeasuredRun','learningMeasuredRebuild']){
+      const summary=$(id).querySelector?.('summary'),label=nesLesson?'Measured startup position':'Raw OAM values';
+      if(summary&&summary.textContent!==label)summary.textContent=label;
+    }
+    // A new reading opens its box once, so the X/Y and shift are visible. The learner may close it afterwards.
+    if(nesLesson){
+      for(const [box,slot,reading] of [['learningMeasuredRun','run',nesSeen.original],['learningMeasuredRebuild','rebuild',nesSeen.edited||nesSeen.original]]){
+        if(!reading)continue;
+        const key=`${slot}:${reading.epoch}:${reading.binarySha256}:${nesSeen.edited&&nesSeen.original?'both':'one'}`;
+        if(nesDisclosed[slot]!==key){nesDisclosed[slot]=key;$(box).open=true;}
+      }
+    }
     // Both run stages: the host's own run diagnostic, inline on the slide for the run
     // that produced it (original on Run, changed on Rebuild), with a short fix hint.
     const diag=typeof state.runDiagnostic?.text==='string'?state.runDiagnostic.text.trim():'';
@@ -515,7 +564,8 @@ export function createLearningWorkbench({document:doc=document,getState,actions,
     // gameboy-files, never show the position plot.
     const positionLesson=lesson.machineId==='gameboy'&&GUIDED_GHOST_SCOPE_LESSONS.has(lesson.id);
     for(const id of ['learningGhost1','learningGhost2','learningGhost4'])$(id).hidden=!positionLesson;
-    $('learningStartup4').hidden=!positionLesson;
+    $('learningStartup4').hidden=!positionLesson&&!(nesLesson&&!!rawLines);
+    if(nesLesson&&rawLines){text('learningStartup4Label','MEASURED STARTUP');$('learningStartup4').setAttribute('aria-label','Measured startup position');}
     if(positionLesson){
       const plots=positionPlots(seen);drawPlot(1,plots.start);drawPlot(2,plots.run);drawPlot(4,plots.rebuild);
       // The Rebuild plot sits outside the Expected group: it is a reading only when one exists.
@@ -649,6 +699,42 @@ export function createLearningWorkbench({document:doc=document,getState,actions,
     if(!link||isMissing(state))return {original:null,edited:null};
     return measuredPositions({lesson,fileId:link.id,wrongMachine:progress.wrongMachine,originalHash:progress.original?.binarySha256,editedHash:progress.edited?.binarySha256,currentEdited:!!progress.edited&&progress.currentEdited===true,positions});
   }
+  // ---- Measured startup position (NES nes-position lesson only) ----
+  // Same acceptance as above, with its own slots: lesson, linked file, runtime epoch, pinned build projection and the
+  // model's original or current edited hash. The event owner must equal the owner the host derived for this run.
+  function nesPositionSample(event){
+    const {state,progress,link}=current(),lesson=progress.lesson;
+    if(lesson.id!==NES_POSITION_LESSON||lesson.machineId!=='nes'||progress.wrongMachine||!link||isMissing(state))return;
+    if(event?.machineId!=='nes'||event.lessonId!==lesson.id||event.fileId!==link.id||!Number.isInteger(event.epoch))return;
+    if(event.owner!==nesStartupOwner(lesson.id,link.id,event.epoch)||event.index!==0||event.tile!==2)return;
+    const build=event.build;
+    if(!build||build.lessonId!==lesson.id||build.fileId!==link.id||pinned.get(`${lesson.id}:${link.id}:${event.epoch}`)!==build)return;
+    const hash=build.binarySha256;
+    if(typeof hash!=='string'||!hash)return;
+    const reading={lessonId:lesson.id,fileId:link.id,epoch:event.epoch,binarySha256:hash,index:event.index,tile:event.tile,x:event.x,y:event.y,frames:event.frames};
+    if(!validNesReading(reading))return;
+    const edited=progress.edited,original=progress.original;
+    const isEdited=!!edited&&progress.currentEdited===true&&edited.binarySha256===hash&&edited.sourceSha256===build.sourceSha256;
+    const isOriginal=!!original&&original.binarySha256===hash;
+    // Identical bytes in both roles would be ambiguous: record nothing.
+    const slot=isEdited&&!isOriginal?'edited':isOriginal&&!isEdited?'original':null;
+    if(!slot)return;
+    const held=nesPositions[slot];
+    if(held&&held.epoch===event.epoch&&held.binarySha256===hash)return;
+    nesPositions={...nesPositions,[slot]:Object.freeze(reading)};
+    render();
+  }
+  // The run ended (stop, error, replacement, machine switch). Its changed-build reading goes; the original stays as an earlier reading.
+  function nesPositionEnded(event){
+    const held=nesPositions.edited;
+    if(!held||event?.machineId!=='nes'||held.lessonId!==event.lessonId||held.fileId!==event.fileId||held.epoch!==event.epoch)return;
+    nesPositions={...nesPositions,edited:null};render();
+  }
+  function visibleNesPositions(state,progress,lesson){
+    const link=linkOf(state);
+    if(!link||isMissing(state))return {original:null,edited:null};
+    return measuredNesPositions({lesson,fileId:link.id,wrongMachine:progress.wrongMachine,originalHash:progress.original?.binarySha256,editedHash:progress.edited?.binarySha256,currentEdited:!!progress.edited&&progress.currentEdited===true,positions:nesPositions});
+  }
   // SVG elements ignore the hidden property, so the attribute is set too.
   function showSvg(id,on){const element=$(id);element.hidden=!on;if(on)element.removeAttribute('hidden');else element.setAttribute('hidden','');}
   function drawPlot(n,{before,now,measured,caption}){
@@ -684,5 +770,5 @@ export function createLearningWorkbench({document:doc=document,getState,actions,
     if(!pinned.has(key)){pinned.set(key,event.build);if(pinned.size>12)pinned.delete(pinned.keys().next().value);}
     return pinned.get(key)===event.build;
   }
-  render();return {setOpen,refresh:render,positionSample,positionEnded,refreshStorage(){if(opened&&!storageBusy)void readProgress();},observe(type,event){if(type==='sample'&&typeof event?.source==='string')lastSample={machineId:event.machineId,source:event.source};if(accepts(type,event))model.observe(type,event);transfer.observe(type,event);render();},snapshot:()=>current().progress};
+  render();return {setOpen,refresh:render,positionSample,positionEnded,nesPositionSample,nesPositionEnded,refreshStorage(){if(opened&&!storageBusy)void readProgress();},observe(type,event){if(type==='sample'&&typeof event?.source==='string')lastSample={machineId:event.machineId,source:event.source};if(accepts(type,event))model.observe(type,event);transfer.observe(type,event);render();},snapshot:()=>current().progress};
 }
