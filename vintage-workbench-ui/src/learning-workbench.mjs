@@ -3,6 +3,34 @@ import {challengeEvidence} from './kiro-grounding.mjs';
 import {LEARNING_GOALS,LEARNING_LESSONS,LEARNING_PATHS,LEARNING_STEPS,goalById,goalLesson,goalNote} from './learning-catalog.mjs';
 import {createLearningState,createLearningStorage,lessonSampleKey,sampleEventKey} from './learning-state.mjs';
 
+export const GAMEBOY_PROJECT='project-gameboy-source';
+export const PROJECT_LESSONS=Object.freeze([
+  Object.freeze({id:'project-draw',title:'Draw a game',machine:'Game Boy or NES',level:'Beginner · no code',minutes:10,
+    objective:'Draw an 8 × 8 character and play it on a vintage screen. You paint pixels instead of writing code.',
+    steps:Object.freeze([
+      'In Create, keep “Moving sprite demo” and choose Game Boy or NES under “Play on”.',
+      'Paint cells with a click, or move with the arrow keys and press Space. Index 0 is transparent. “Start from a shape” loads a seed.',
+      'Choose Build & play. Your drawing is built into a native cartridge for that console and runs on the vintage screen.',
+      'Optional: Export drawing keeps your pixels. “Playable signal quest” adds a map once the sprite works.',
+    ]),
+    handoff:'openFoundry',action:'Open Create drawing',
+    next:'Opens Create. Nothing is built, saved or sent until you choose it there.'}),
+  Object.freeze({id:'project-remix',title:'Remix SNEK',machine:'NES · NTSC NROM',level:'Beginner · one-line source change',minutes:15,
+    objective:'Change one colour constant in a real open-source NES game, rebuild it and explain what you saw.',
+    steps:Object.freeze([
+      'Open the guided SNEK copy in Library. This only selects the pinned source and licence notes to read.',
+      'When you are ready, choose “Open guided remix copy” there. It makes a separate workspace copy, so save your own work first.',
+      'In the Remix guide, build and run the original, then change FIELD_COLOR = $09 to FIELD_COLOR = $0C.',
+      'Rebuild, compare the field colour and write what you noticed. Save or export the project to keep your source.',
+    ]),
+    handoff:'openRemix',action:'Open Library guided copy',
+    next:'Opens Library. No source is copied until you choose “Open guided remix copy”.'}),
+  Object.freeze({id:GAMEBOY_PROJECT,title:'Explore Game Boy source',machine:'Game Boy · RGBDS assembly',level:'Beginner · reads assembly',minutes:15,
+    objective:'Change START_X from 80 to 96 in the Ghost Garden cartridge, rebuild it, then export the .GB and import it again to check it arrived intact.',
+    steps:Object.freeze([]),handoff:null,action:'',next:''}),
+]);
+export const projectLessonById=id=>PROJECT_LESSONS.find(item=>item.id===id)||null;
+
 // ---- Guided Game Boy position plot (pure helpers, exported for tests) ----
 // Screen is 160 x 144. Screen X = OAM X - 8 and screen Y = OAM Y - 16. Origin is the top left;
 // Y grows downward. A reading is shown as measured only when it passes these checks.
@@ -496,33 +524,6 @@ export function dosBannerPendingEnded(pending,event){
 // Nothing is loaded, copied, built, run, saved, downloaded or sent until the learner presses an action in that view.
 // `handoff` names the host action the view's one button performs. The Game Boy lesson has no handoff: its eight steps, proof,
 // export and re-import run inline through the existing first-creation controller, which starts only when it is selected.
-export const GAMEBOY_PROJECT='project-gameboy-source';
-export const PROJECT_LESSONS=Object.freeze([
-  Object.freeze({id:'project-draw',title:'Draw a game',machine:'Game Boy or NES',level:'Beginner · no code',minutes:10,
-    objective:'Draw an 8 × 8 character and play it on a vintage screen. You paint pixels instead of writing code.',
-    steps:Object.freeze([
-      'In Create, keep “Moving sprite demo” and choose Game Boy or NES under “Play on”.',
-      'Paint cells with a click, or move with the arrow keys and press Space. Index 0 is transparent. “Start from a shape” loads a seed.',
-      'Choose Build & play. Your drawing is built into a native cartridge for that console and runs on the vintage screen.',
-      'Optional: Export drawing keeps your pixels. “Playable signal quest” adds a map once the sprite works.',
-    ]),
-    handoff:'openFoundry',action:'Open Create drawing',
-    next:'Opens Create. Nothing is built, saved or sent until you choose it there.'}),
-  Object.freeze({id:'project-remix',title:'Remix SNEK',machine:'NES · NTSC NROM',level:'Beginner · one-line source change',minutes:15,
-    objective:'Change one colour constant in a real open-source NES game, rebuild it and explain what you saw.',
-    steps:Object.freeze([
-      'Open the guided SNEK copy in Library. This only selects the pinned source and licence notes to read.',
-      'When you are ready, choose “Open guided remix copy” there. It makes a separate workspace copy, so save your own work first.',
-      'In the Remix guide, build and run the original, then change FIELD_COLOR = $09 to FIELD_COLOR = $0C.',
-      'Rebuild, compare the field colour and write what you noticed. Save or export the project to keep your source.',
-    ]),
-    handoff:'openRemix',action:'Open Library guided copy',
-    next:'Opens Library. No source is copied until you choose “Open guided remix copy”.'}),
-  Object.freeze({id:GAMEBOY_PROJECT,title:'Explore Game Boy source',machine:'Game Boy · RGBDS assembly',level:'Beginner · reads assembly',minutes:15,
-    objective:'Change START_X from 80 to 96 in the Ghost Garden cartridge, rebuild it, then export the .GB and import it again to check it arrived intact.',
-    steps:Object.freeze([]),handoff:null,action:'',next:''}),
-]);
-export const projectLessonById=id=>PROJECT_LESSONS.find(item=>item.id===id)||null;
 
 /** Native lesson controls. Learners edit/build through the existing workbench.
  * Opening a lesson never switches machines, replaces source or calls a model.
