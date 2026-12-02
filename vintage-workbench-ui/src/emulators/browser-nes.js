@@ -31,6 +31,23 @@ export function createBrowserNesAdapter({onFrame = () => {}, onStatus = () => {}
       (sample.reason!=='watchpoint'||(sample.watchHit&&[sample.watchHit.value,sample.watchHit.before].every(x=>Number.isInteger(x)&&x>=0&&x<=255)&&
        sample.watches.some(w=>w.address===sample.watchHit.address&&w.value===sample.watchHit.value)));
   }
+  // Strict copy of a worker sprite observation; null means fail closed.
+  function validSprites(message, frames) {
+    const int = (v, lo, hi) => Number.isInteger(v) && v >= lo && v <= hi;
+    if (message.frames !== frames || (message.spriteSize !== 8 && message.spriteSize !== 16) ||
+        !Array.isArray(message.sprites) || message.sprites.length > 64) return null;
+    let last = -1;
+    const sprites = [];
+    for (const s of message.sprites) {
+      if (!s || !int(s.index, last + 1, 63) || !int(s.x, 0, 255) || !int(s.y, 1, 239) || s.width !== 8 || s.height !== message.spriteSize ||
+          !int(s.tile, 0, 255) || !int(s.palette, 0, 3) ||
+          typeof s.behindBackground !== 'boolean' || typeof s.flipH !== 'boolean' || typeof s.flipV !== 'boolean') return null;
+      last = s.index;
+      sprites.push(Object.freeze({index: s.index, x: s.x, y: s.y, width: 8, height: s.height, tile: s.tile, palette: s.palette,
+        behindBackground: s.behindBackground, flipH: s.flipH, flipV: s.flipV}));
+    }
+    return Object.freeze({frames, spriteSize: message.spriteSize, sprites: Object.freeze(sprites)});
+  }
   const safe = (callback, value) => { try { callback(value); } catch { /* Consumer exceptions cannot leak workers. */ } };
   // Play-state requests are refused from inside onFrame so a consumer cannot
   // re-enter a restore/capture while a frame or restored image is being emitted.
@@ -132,6 +149,17 @@ export function createBrowserNesAdapter({onFrame = () => {}, onStatus = () => {}
             safe(onOutput, `${filename}: running locally in JSNES 2.1.0 (NTSC ${cartridge.board} mapper ${cartridge.mapper}, audio muted).`);
             if (cartridge.mapper === 4) safe(onOutput, 'MMC3 IRQ timing is scanline-approximate; timing-sensitive software is not yet qualified.');
             schedule(token);
+          } else if (message?.type === 'sprites' || message?.type === 'spritesError') {
+            const request = pendingFrame;
+            if (!request?.sprites || message.id !== request.id) throw new Error('Unexpected NES worker sprite response.');
+            cancelWatchdog(); pendingFrame = null; taken = request;
+            if (message.type === 'spritesError') {
+              request.reject(new Error(String(message.error || 'NES sprite observation failed.').slice(0, 500)));
+              return;
+            }
+            const observed = validSprites(message, request.frames);
+            if (!observed || status.state !== 'paused' || status.frames !== request.frames) throw new Error('Invalid NES sprite observation.');
+            request.resolve(observed);
           } else if (message?.type === 'captured' || message?.type === 'restored' || message?.type === 'stateError') {
             const request = pendingFrame;
             if (!request?.state || message.id !== request.id) throw new Error('Unexpected NES worker state response.');
@@ -276,6 +304,25 @@ export function createBrowserNesAdapter({onFrame = () => {}, onStatus = () => {}
     capturePlayState() {
       return stateRequest('capture', null, status.frames);
     },
+    // One-shot, read-only sprite sample (screen coordinates from the PPU) of the last completed frame.
+    // Requires the same paused, idle, supported session as play state and never changes emulation.
+    observeSprites() {
+      return new Promise((resolve, reject) => {
+        if (inFrameCallback) throw new Error('NES sprites cannot be observed from a frame callback.');
+        if (!resource || status.playStateSupported !== true || status.state !== 'paused' || pendingFrame || status.debugBusy ||
+            !resource.drawn || !(status.frames > 0))
+          throw new Error('NES sprite observation requires a paused, idle session with a completed frame.');
+        const token = generation, request = {id: ++frameId, sprites: true, count: 0, frames: status.frames, resolve, reject};
+        try {
+          pendingFrame = request;
+          armWatchdog(token, 8000, 'NES sprite observation timed out; the runtime worker was stopped.');
+          resource.worker.postMessage({type: 'sprites', id: request.id});
+        } catch (error) {
+          if (token === generation) fail(error);
+          reject(error);
+        }
+      });
+    },
     async restorePlayState(handle) {
       const entry = handle !== null && typeof handle === 'object' ? playStates.get(handle) : undefined;
       if (!entry || entry.token !== generation || entry.resource !== resource) throw new Error('NES play state does not belong to this session.');
@@ -289,7 +336,7 @@ export function createBrowserNesAdapter({onFrame = () => {}, onStatus = () => {}
         if (paused) {
           audioIntent++; release(); resource.audio?.silence(); if (raf !== null) cancelFrame(raf);
           raf = null; lastTime = null; debt = 0; status.debugBusy=!!pendingFrame; update('paused');
-        } else if (status.state === 'paused'&&!pendingFrame?.mode&&!pendingFrame?.state) {
+        } else if (status.state === 'paused'&&!pendingFrame?.mode&&!pendingFrame?.state&&!pendingFrame?.sprites) {
           delete status.debug;delete status.debugBusy;update('running'); if (pendingFrame === null) schedule(generation);
         }
       } catch (error) { fail(error); }
