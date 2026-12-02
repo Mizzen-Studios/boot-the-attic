@@ -482,10 +482,12 @@ function renderRuntime() {
     const a26=controller.current==='atari2600',as=a26?adapter?.status:null,canSound=!!as?.audioSupported&&as.state==='running'&&!busy;
     $('atari2600Mute').disabled=!canSound;
     $('atari2600Mute').textContent=as?.muted===false?'Mute sound':'Enable sound';
-    $('atari2600AudioStatus').textContent=!as||!['running','paused'].includes(as.state)?'Sound starts muted. Pause and Stop silence playback. There is no volume control.'
+    $('atari2600Volume').disabled=!canSound;
+    $('atari2600Volume').value=String(Math.round((as?.volume ?? 1)*100));
+    $('atari2600AudioStatus').textContent=!as||!['running','paused'].includes(as.state)?'Sound starts muted. Pause and Stop silence playback.'
       :!as.audioSupported?'This Atari 2600 runtime has no audio output.'
-      :as.muted===false?(as.state==='paused'?'Sound is on but silent while paused. There is no volume control.':'Sound is on. There is no volume control.')
-      :'Sound is muted. Choose Enable sound to hear it. There is no volume control.';
+      :as.muted===false?(as.state==='paused'?'Sound is on but silent while paused.':'Sound is on.')
+      :'Sound is muted. Choose Enable sound to hear it.';
   }
   {
     const dos=controller.current==='dos',ds=dos?adapter?.status:null,live=!!ds&&['running','paused'].includes(ds.state)&&!ds.debugSupported&&typeof adapter.enableSpeaker==='function';
@@ -495,6 +497,8 @@ function renderRuntime() {
     $('dosSpeaker').disabled=!live||busy||dosSpeakerBusy||(ds.state!=='running'&&!on);
     $('dosSpeaker').textContent=on?'Mute PC speaker':'Enable PC speaker';
     $('dosSpeaker').setAttribute('aria-pressed',String(on));
+    $('dosVolume').disabled=!live||busy||dosSpeakerBusy||typeof adapter.setVolume!=='function';
+    $('dosVolume').value=String(Math.round((live&&typeof ds.speakerVolume==='number'?ds.speakerVolume:1)*100));
     $('dosAudioStatus').textContent=dosSpeakerBusy?'Waiting for the browser to change PC speaker audio…'
       :dosSpeakerNote?dosSpeakerNote
       :ds?.debugSupported?'PC speaker is unavailable in DOS debug mode. Use regular Build & run for sound.'
@@ -509,6 +513,13 @@ function renderRuntime() {
   $('spectrumFirmwareFile').disabled=busy || active;
   $('atariMute').disabled=controller.current!=='atari' || state!=='running' || busy;
   $('atariMute').textContent=controller.current==='atari' && adapter?.status.muted===false?'Mute POKEY':'Unmute POKEY';
+  {
+    const vs=adapter?.status,live=state==='running'&&!busy;
+    for(const [id,machine] of [['spectrumVolume','spectrum'],['atariVolume','atari'],['c64Volume','c64']]){
+      $(id).disabled=controller.current!==machine||!live;
+      $(id).value=String(Math.round((controller.current===machine&&typeof vs?.volume==='number'?vs.volume:1)*100));
+    }
+  }
   $('atariBoot').disabled=controller.current!=='atari' || busy || active;
   $('atari2600Board').disabled=busy || active;
   $('atari2600Board').value=atari2600ImportBoard;
@@ -1549,6 +1560,11 @@ $('nesVolume').addEventListener('input',()=>{if(controller.current==='nes')adapt
 $('gameboyMute').addEventListener('click',()=>{if(controller.current==='gameboy'&&adapter?.status.audioSupported)void adapter.setMuted?.(adapter.status.muted===false);});
 $('gameboyVolume').addEventListener('input',()=>{if(controller.current==='gameboy'&&adapter?.status.audioSupported)adapter.setVolume?.(Number($('gameboyVolume').value)/100);});
 $('spectrumMute').addEventListener('click',()=>adapter?.setMuted?.(adapter.status.muted===false));
+$('spectrumVolume').addEventListener('input',()=>{if(controller.current==='spectrum')adapter?.setVolume?.(Number($('spectrumVolume').value)/100);});
+$('atari2600Volume').addEventListener('input',()=>{if(controller.current==='atari2600'&&adapter?.status.audioSupported)adapter.setVolume?.(Number($('atari2600Volume').value)/100);});
+$('atariVolume').addEventListener('input',()=>{if(controller.current==='atari')adapter?.setVolume?.(Number($('atariVolume').value)/100);});
+$('c64Volume').addEventListener('input',()=>{if(controller.current==='c64')adapter?.setVolume?.(Number($('c64Volume').value)/100);});
+$('dosVolume').addEventListener('input',()=>{if(controller.current==='dos'&&!adapter?.status.debugSupported)adapter?.setVolume?.(Number($('dosVolume').value)/100);});
 $('atari2600Mute').addEventListener('click',()=>{if(controller.current==='atari2600'&&adapter?.status.audioSupported)void adapter.setMuted?.(adapter.status.muted===false).then(()=>renderRuntime(),()=>renderRuntime());});
 $('dosSpeaker').addEventListener('click',async()=>{
   // Runs from the button's user gesture. The adapter may reject (autoplay or

@@ -42,7 +42,7 @@ export function createBrowserSpectrumAdapter({onFrame = () => {}, onStatus = () 
   requestFrame = callback => requestAnimationFrame(callback), cancelFrame = id => cancelAnimationFrame(id),
   setTimer = (callback, ms) => setTimeout(callback, ms), clearTimer = id => clearTimeout(id),
 } = {}) {
-  let status = {state: 'idle', frames: 0, width: WIDTH, height: HEIGHT, muted:true};
+  let status = {state: 'idle', frames: 0, width: WIDTH, height: HEIGHT, muted:true, volume:1};
   let generation = 0, resource = null, raf = null, timer = null, lastTime = null, debt = 0;
   let breakpoints = [], debugAddress = 0x4000, pendingDebug = null;
   let watchAddresses = [], watchStop = false;
@@ -296,6 +296,7 @@ export function createBrowserSpectrumAdapter({onFrame = () => {}, onStatus = () 
       if(muted){current.audio?.silence();status.muted=true;update(status.state);return true;}
       try {
         current.audio ||= audioFactory();
+        current.audio.setVolume?.(status.volume);
         await current.audio.resume();
         if(token!==generation || resource!==current || intent!==audioIntent)return false;
         status.muted=false;update(status.state);return true;
@@ -306,6 +307,10 @@ export function createBrowserSpectrumAdapter({onFrame = () => {}, onStatus = () 
       }
     },
     get status() { return {...status}; },
+    setVolume(volume) {
+      if (typeof volume !== 'number' || !Number.isFinite(volume) || volume < 0 || volume > 1) throw new RangeError('Spectrum volume must be a number from 0 to 1.');
+      status.volume = volume; resource?.audio?.setVolume?.(volume); update(status.state); return true;
+    },
     capturePlayState() {
       return startPlay('capture');
     },

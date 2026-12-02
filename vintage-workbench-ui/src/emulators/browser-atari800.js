@@ -16,7 +16,7 @@ export function createBrowserAtari800Adapter({onFrame = () => {}, onStatus = () 
   requestFrame = callback => requestAnimationFrame(callback), cancelFrame = id => cancelAnimationFrame(id),
   setTimer = (callback, ms) => setTimeout(callback, ms), clearTimer = id => clearTimeout(id),
 } = {}) {
-  let status = {state: 'idle', frames: 0, width: WIDTH, height: HEIGHT, muted: true, inputMode: 'joystick'};
+  let status = {state: 'idle', frames: 0, width: WIDTH, height: HEIGHT, muted: true, volume: 1, inputMode: 'joystick'};
   let generation = 0, resource = null, raf = null, timer = null, lastTime = null, debt = 0;
   let audioIntent = 0, frameId = 0, pendingFrame = null, pendingStart = null;
   let debugAction=null, stepBudget=0, watches=[], breakpoints=[];
@@ -742,6 +742,7 @@ export function createBrowserAtari800Adapter({onFrame = () => {}, onStatus = () 
       if (status.state !== 'running') return false;
       try {
         current.audio ||= audioFactory();
+        current.audio.setVolume?.(status.volume);
         await current.audio.resume();
         if (token !== generation || resource !== current || intent !== audioIntent || status.state !== 'running') return false;
         status.muted = false; update(status.state); return true;
@@ -750,6 +751,10 @@ export function createBrowserAtari800Adapter({onFrame = () => {}, onStatus = () 
         current.audio?.dispose(); current.audio = null; status.muted = true;
         safe(onOutput, `POKEY audio unavailable: ${error.message || error}`); update(status.state); return false;
       }
+    },
+    setVolume(volume) {
+      if (typeof volume !== 'number' || !Number.isFinite(volume) || volume < 0 || volume > 1) throw new RangeError('Atari800 volume must be a number from 0 to 1.');
+      status.volume = volume; resource?.audio?.setVolume?.(volume); update(status.state); return true;
     },
     setInputMode(inputMode) {
       if (!['joystick', 'keyboard'].includes(inputMode)) throw new TypeError('Atari800 input mode must be joystick or keyboard.');

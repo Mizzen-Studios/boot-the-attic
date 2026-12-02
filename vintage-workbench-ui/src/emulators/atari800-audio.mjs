@@ -11,7 +11,8 @@ export function createAtari800Audio({createContext = () => {
   let next = 0, disposed = false;
   const filter = context.createBiquadFilter();
   filter.type = 'highpass'; filter.frequency.value = 20;
-  filter.connect(context.destination);
+  const gain = context.createGain(); gain.gain.value = 1;
+  filter.connect(gain); gain.connect(context.destination);
   function clear() {
     for (const source of sources) {
       source.onended = null;
@@ -23,6 +24,10 @@ export function createAtari800Audio({createContext = () => {
   return {
     async resume() { if (!disposed) await context.resume(); },
     silence() { if (!disposed) clear(); },
+    setVolume(volume) {
+      if (typeof volume !== 'number' || !Number.isFinite(volume) || volume < 0 || volume > 1) throw new RangeError('Invalid audio volume.');
+      if (!disposed) gain.gain.value = volume;
+    },
     play(samples, sampleRate) {
       if (disposed) return;
       if (!(samples instanceof Float32Array) || samples.length > 4096 || sampleRate !== expectedRate || samples.some(value => !Number.isFinite(value) || Math.abs(value) > 1)) throw new Error('Invalid Atari800 audio buffer.');
@@ -38,7 +43,7 @@ export function createAtari800Audio({createContext = () => {
     },
     dispose() {
       if (disposed) return;
-      clear(); disposed = true; filter.disconnect();
+      clear(); disposed = true; filter.disconnect(); gain.disconnect();
       try { Promise.resolve(context.close()).catch(() => {}); } catch { /* Cleanup is idempotent. */ }
     },
   };

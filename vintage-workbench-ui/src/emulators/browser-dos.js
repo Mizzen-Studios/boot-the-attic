@@ -104,7 +104,7 @@ function validateDebugSample({reason,nativeReason,registers,code,instruction,add
 }
 export function createBrowserDosAdapter({onFrame=()=>{},onStatus=()=>{},onOutput=()=>{},createCanvas=()=>document.createElement('canvas'),startupTimeoutMs=20000,audio={},...dependencies}={}){
  let state='idle',error=null,preparation=0,run=0,disposed=false,session=null,frames=0,width=0,height=0,canvas=null,context=null,image=null,rejectStart=null,timer=null,mouseButtons=0;const held=new Set(),speaker=createDosSpeaker(audio);
- let debugSupported=false,debugBusy=false,debugSample=null,debugRefused='',pendingAdvanced=null;
+ let debugSupported=false,debugBusy=false,debugSample=null,debugRefused='',pendingAdvanced=null,speakerVolume=1;
  // Watch config: confirmed addresses, one in-flight install, and whether the Worker reported support (null until the first stop).
  let debugWatches=[],pendingWatches=null,watchSupport=null,advancedSupport=null;
  // Validates a Worker stop against the current/in-flight watch list; adopts the in-flight list when the Worker reports it.
@@ -131,7 +131,7 @@ export function createBrowserDosAdapter({onFrame=()=>{},onStatus=()=>{},onOutput
  // Checkpoints exist only at instruction stops published by entry/pause/step/breakpoint/watch, never after advanced reasons 7-9.
  const checkpointable=sample=>!!sample&&sample.code&&sample.atInstruction&&sample.nativeReason<7;
  const sameWords=(a,b)=>Array.isArray(a)&&Array.isArray(b)&&a.length===b.length&&a.every((v,i)=>v===b[i]);
- const status=()=>({state,error,frames,width,height,debugSupported,debugBusy,debug:debugSample,debugWatchesSupported:watchSupport===true,debugWatches:[...debugWatches],debugAdvancedSupported:advancedSupport===true,debugRefused,advancedFrames:debugSample?.advancedFrames??0,advancedResult:debugSample?.advancedResult??0,playStateSupported:playStateSupported(),playStateBusy:!!playOp,runtime:'v86 + FreeDOS',version:DOS_RUNTIME_VERSION,location:'browser-worker',speakerEnabled:speaker.enabled});
+ const status=()=>({state,error,frames,width,height,debugSupported,debugBusy,debug:debugSample,debugWatchesSupported:watchSupport===true,debugWatches:[...debugWatches],debugAdvancedSupported:advancedSupport===true,debugRefused,advancedFrames:debugSample?.advancedFrames??0,advancedResult:debugSample?.advancedResult??0,playStateSupported:playStateSupported(),playStateBusy:!!playOp,runtime:'v86 + FreeDOS',version:DOS_RUNTIME_VERSION,location:'browser-worker',speakerEnabled:speaker.enabled,speakerVolume});
  const notify=(fn,...args)=>{try{fn(...args);}catch(e){console.error('DOS consumer:',e);}};
  const setState=(next,detail=null)=>{state=next;error=detail;notify(onStatus,status());};
  function cancelCandidate(error=abortError()){
@@ -381,5 +381,6 @@ export function createBrowserDosAdapter({onFrame=()=>{},onStatus=()=>{},onOutput
  }
  async function reset(){if(playOp)throw Error('Wait for the DOS play-state operation to finish.');if(!session||!['running','paused'].includes(state))throw Error('Start DOS before resetting it.');const own=session,g=run;releaseKeys();slot=null;holdFrames=null;speaker.reset();await own.reset();if(g!==run||session!==own)throw abortError();}
  async function enableSpeaker(value){const enabled=await speaker.enable(!!value);notify(onStatus,status());return enabled;}
- return{start,key,mouse,debugCommand,setDebugBreakpoints,setDebugWatches,pause,releaseKeys,stop,dispose,exportDisk,saveState,capturePlayState,restorePlayState,reset,enableSpeaker,get status(){return status();}};
+ function setSpeakerVolume(value){speaker.setVolume(value);speakerVolume=value;notify(onStatus,status());return true;}
+ return{start,key,mouse,debugCommand,setDebugBreakpoints,setDebugWatches,pause,releaseKeys,stop,dispose,exportDisk,saveState,capturePlayState,restorePlayState,reset,enableSpeaker,setVolume:setSpeakerVolume,get status(){return status();}};
 }

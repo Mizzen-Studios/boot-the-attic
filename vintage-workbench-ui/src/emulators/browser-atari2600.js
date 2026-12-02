@@ -94,7 +94,7 @@ export function createBrowserAtari2600Adapter({onFrame = () => {}, onStatus = ()
   requestFrame = callback => requestAnimationFrame(callback), cancelFrame = id => cancelAnimationFrame(id),
   setTimer = (callback, ms) => setTimeout(callback, ms), clearTimer = id => clearTimeout(id),
 } = {}) {
-  let status = {state: 'idle', frames: 0, width: WIDTH, height: HEIGHT};
+  let status = {state: 'idle', frames: 0, width: WIDTH, height: HEIGHT, volume: 1};
   let generation = 0, resource = null, raf = null, timer = null, lastTime = null, debt = 0;
   let frameId = 0, pendingFrame = null, pendingStart = null;
   let pendingDebug = null, points = [], debugAddress = 0x80, watchArmed = [];
@@ -421,6 +421,7 @@ export function createBrowserAtari2600Adapter({onFrame = () => {}, onStatus = ()
       if (status.state !== 'running') return false;
       try {
         current.audio ||= audioFactory({sampleRate: current.audioRate});
+        current.audio.setVolume?.(status.volume);
         await current.audio.resume();
         if (token !== generation || resource !== current || intent !== audioIntent || status.state !== 'running') return false;
         status.muted = false; update(status.state); return true;
@@ -429,6 +430,10 @@ export function createBrowserAtari2600Adapter({onFrame = () => {}, onStatus = ()
         current.audio?.dispose(); current.audio = null; status.muted = true;
         safe(onOutput, `Atari 2600 audio unavailable: ${error.message || error}`); update(status.state); return false;
       }
+    },
+    setVolume(volume) {
+      if (typeof volume !== 'number' || !Number.isFinite(volume) || volume < 0 || volume > 1) throw new RangeError('Atari 2600 volume must be a number from 0 to 1.');
+      status.volume = volume; resource?.audio?.setVolume?.(volume); update(status.state); return true;
     },
     releaseKeys() { try { release(); } catch (error) { fail(error); } },
     capturePlayState() { return startPlay('capture'); },
