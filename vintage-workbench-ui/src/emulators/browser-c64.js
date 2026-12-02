@@ -251,6 +251,11 @@ export function createBrowserC64Adapter({onFrame = () => {}, onStatus = () => {}
   let pendingPlay = null, playSlot = null, playId = 0;
   const playHandles = new WeakMap(), retiredPlayIds = new Set();
   const PLAY_TIMEOUT_MS = 5000;
+  // Raw RAM page inspection (VICE only, paused only, one read at a time). The request ID is verified on the
+  // response. A timed-out ID is retired so a late reply is ignored instead of failing or answering a newer request.
+  let pendingRam = null, ramId = 0;
+  const retiredRamIds = new Set();
+  const RAM_TIMEOUT_MS = 3000;
   const held = new Set();
   const publicStatus=()=>({...status,disk:status.disk?{...status.disk}:null,t64Entry:status.t64Entry?{...status.t64Entry}:null});
   const safe = (callback, value) => { try { callback(value); } catch { /* Consumer exceptions cannot leak workers. */ } };
@@ -282,10 +287,21 @@ export function createBrowserC64Adapter({onFrame = () => {}, onStatus = () => {}
     if (retiredPlayIds.size > 128) retiredPlayIds.delete(retiredPlayIds.values().next().value);
     if (error) pending.reject(error); else pending.resolve(value);
   };
+  const settleRam = (error, value, retire = false) => {
+    const pending = pendingRam; pendingRam = null;
+    if (!pending) return;
+    clearTimer(pending.timer);
+    if (retire) {
+      retiredRamIds.add(pending.id);
+      if (retiredRamIds.size > 128) retiredRamIds.delete(retiredRamIds.values().next().value);
+    }
+    if (error) pending.reject(error); else pending.resolve(value);
+  };
   const cleanup = () => {
     settleObservation(backgroundError('cancelled', 'C64 background observation cancelled because the runtime changed.'));
     settlePlay(new Error('C64 play state request cancelled because the runtime changed.')); playSlot = null; retiredPlayIds.clear();
-    delete status.playStateSupported; delete status.playStateBusy;
+    settleRam(new Error('C64 RAM inspection cancelled because the runtime changed.')); retiredRamIds.clear();
+    delete status.playStateSupported; delete status.playStateBusy; delete status.ramInspectSupported;
     audioIntent++; status.muted = true;status.disk=null;status.t64Entry=null;status.stateSupported=false;status.capturePending=false;status.captureStalled=false;
     if (pendingState) { clearTimer(pendingState.timer); pendingState.reject(new Error('C64 state capture cancelled.')); pendingState=null; }
     if (raf !== null) cancelFrame(raf);
@@ -306,6 +322,7 @@ export function createBrowserC64Adapter({onFrame = () => {}, onStatus = () => {}
   const fail = error => {
     settleObservation(error);
     settlePlay(error);
+    settleRam(error);
     const disk=status.disk;
     if(recoveryDisk)error=new Error(`${error.message || error} Current D64 recovered; download it before stopping.`);
     else if(disk?.writable)error=new Error(`${error.message || error} Runtime recovery is unavailable; unsaved disk writes may be lost.`);
@@ -471,6 +488,9 @@ export function createBrowserC64Adapter({onFrame = () => {}, onStatus = () => {}
             if(message.playStateSupported!==undefined&&typeof message.playStateSupported!=='boolean')throw new Error('Invalid C64 play state support flag.');
             // Debug sessions require the debugger; regular sessions use the worker's declaration alone.
             if(message.playStateSupported===true){status.playStateSupported=true;status.playStateBusy=false;}
+            if(message.ramInspectSupported!==undefined&&typeof message.ramInspectSupported!=='boolean')throw new Error('Invalid C64 RAM inspection support flag.');
+            // Only the VICE worker may declare it; a chips worker claiming it is ignored.
+            if(engine==='vice'&&message.ramInspectSupported===true)status.ramInspectSupported=true;
             status.stateSupported=engine==='chips'?!status.debugSupported:message.stateSupported===true;status.diskWritableSupported=message.diskWritableSupported===true;
             if(message.disk){if(engine!=='vice'||typeof message.disk.writable!=='boolean'||typeof message.disk.name!=='string')throw new Error('Invalid C64 disk status.');status.disk={...message.disk};}
             status.firmware=message.firmware || (firmware?'user':'replacement'); status.launch=message.launch || launch;
@@ -556,6 +576,20 @@ export function createBrowserC64Adapter({onFrame = () => {}, onStatus = () => {}
             safe(onFrame, current.canvas);
             // onFrame may synchronously Stop or restart; never touch newer state.
             if (token === generation && resource === current && status.state === 'paused') update('paused');
+          } else if (message?.type === 'ramPage' || message?.type === 'ramError') {
+            if (Number.isSafeInteger(message.id) && retiredRamIds.has(message.id)) return;
+            const op = pendingRam;
+            // The ID, the session and the paused, idle state must all still match the request.
+            if (!op || message.id !== op.id || op.token !== token || op.owner !== resource || status.state !== 'paused' ||
+                pendingFrame || pendingDebug || pendingState || pendingPlay)
+              throw new Error('Unexpected C64 RAM response.');
+            // A rejected read is nonfatal: the Worker and the paused session are untouched.
+            if (message.type === 'ramError') { settleRam(new Error(String(message.error || 'C64 RAM inspection failed.').slice(0, 300))); return; }
+            const bytes = message.bytes;
+            if (message.page !== op.page || message.frames !== op.frames || status.frames !== op.frames ||
+                !(bytes instanceof Uint8Array) || bytes.length !== 256)
+              throw new Error('Invalid C64 RAM response.');
+            settleRam(null, Object.freeze({page: op.page, address: op.page * 256, frames: op.frames, generation: token, bytes: bytes.slice()}));
           } else if (message?.type === 'state') {
             if (!pendingState || message.id!==pendingState.id) throw new Error('Unexpected C64 state response.');
             if(pendingState.kind!=='state')throw new Error('Unexpected C64 state response.');
@@ -650,6 +684,7 @@ export function createBrowserC64Adapter({onFrame = () => {}, onStatus = () => {}
     if(kind==='disk'&&!status.disk)return Promise.reject(new Error('No D64 disk is mounted.'));
     if(pendingState)return Promise.reject(new Error('C64 capture is already pending.'));
     if(pendingPlay)return Promise.reject(new Error('Wait for the C64 play state operation to finish.'));
+    if(pendingRam)return Promise.reject(new Error('Wait for the C64 RAM inspection to finish.'));
     const id=++stateId,token=generation;
     return new Promise((resolve,reject)=>{
       const timeout=setTimer(()=>{if(token===generation&&pendingState?.id===id){status.captureStalled=true;update(status.state);reject(new Error('C64 capture is taking too long. The paused session is retained; wait for it to finish, or explicitly Stop to discard it.'));}},10000);
@@ -668,7 +703,7 @@ export function createBrowserC64Adapter({onFrame = () => {}, onStatus = () => {}
     }
     if (!current || !status.playStateSupported || status.state !== 'paused')
       return Promise.reject(new Error('C64 play state needs a paused session that supports it.'));
-    if (pendingFrame || pendingDebug || pendingPlay || pendingState || pendingStart || status.debugBusy)
+    if (pendingFrame || pendingDebug || pendingPlay || pendingState || pendingStart || pendingRam || status.debugBusy)
       return Promise.reject(new Error('C64 is busy; wait for the pending frame, debugger or capture request to finish.'));
     if (kind === 'capture') {
       if ((status.debugSupported && status.debug?.atInstruction !== true) || !Number.isSafeInteger(status.frames) || status.frames < 0)
@@ -703,6 +738,29 @@ export function createBrowserC64Adapter({onFrame = () => {}, onStatus = () => {}
     start, stop, dispose: stop,
     capturePlayState() { return startPlay('capture'); },
     restorePlayState(handle) { return startPlay('restore', handle); },
+    /**
+     * Read-only raw 64 KiB RAM page (256 bytes at page*256) from a paused VICE session. Not the CPU's mapped view:
+     * no I/O, ROM or colour RAM. Resolves {page, address, frames, generation, bytes}. Rejects while running, busy,
+     * unsupported (chips) or after the session changes; a timeout keeps the paused session and retires the request ID.
+     */
+    inspectRamPage(page) {
+      if (!Number.isInteger(page) || page < 0 || page > 255) return Promise.reject(new RangeError('C64 RAM page must be an integer from 0 to 255.'));
+      const current = resource, token = generation;
+      if (!current || status.ramInspectSupported !== true || status.state !== 'paused')
+        return Promise.reject(new Error('C64 RAM inspection needs a paused VICE session.'));
+      if (pendingFrame || pendingDebug || pendingPlay || pendingState || pendingStart || pendingRam)
+        return Promise.reject(new Error('C64 is busy; wait for the pending frame or request to finish.'));
+      return new Promise((resolve, reject) => {
+        const id = ++ramId, frames = status.frames;
+        const timeout = setTimer(() => {
+          if (generation === token && resource === current && pendingRam?.id === id)
+            settleRam(new Error('C64 RAM inspection timed out; the paused session was kept.'), undefined, true);
+        }, RAM_TIMEOUT_MS);
+        pendingRam = {id, page, frames, token, owner: current, resolve, reject, timer: timeout};
+        try { current.worker.postMessage({type: 'inspectRam', id, page}); }
+        catch (error) { if (token === generation) fail(error); }
+      });
+    },
     /** Opt-in, non-pausing, one-sample native background RGB from the next painted frame. See the header comment. */
     observeBackgroundColor() {
       if (!resource || status.state !== 'running') return Promise.reject(backgroundError('not-running', 'C64 background observation needs a running session.'));
@@ -728,7 +786,7 @@ export function createBrowserC64Adapter({onFrame = () => {}, onStatus = () => {}
       return capture('disk');
     },
     reset() {
-      if (!resource || !['running','paused'].includes(status.state) || pendingState || status.debugSupported) return false;
+      if (!resource || !['running','paused'].includes(status.state) || pendingState || pendingRam || status.debugSupported) return false;
       try { release(); resource.audio?.silence(); resource.worker.postMessage({type:'reset'}); resource.inputs++; return true; } catch(error) { fail(error);return false; }
     },
     async setMuted(muted = true) {
@@ -794,7 +852,7 @@ export function createBrowserC64Adapter({onFrame = () => {}, onStatus = () => {}
           if(status.debugSupported)status.debugBusy=true;
           update('paused');
           if(token===generation&&status.debugSupported&&!pendingFrame)debugRequest('pause');
-        } else if (!paused && status.state==='paused' && !pendingState && !pendingPlay && !status.debugBusy) {
+        } else if (!paused && status.state==='paused' && !pendingState && !pendingPlay && !pendingRam && !status.debugBusy) {
           delete status.debug;update('running');if(pendingFrame===null)schedule(generation);
         }
       } catch (error) { fail(error); }

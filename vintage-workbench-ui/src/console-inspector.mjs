@@ -13,6 +13,13 @@ const bitmaps=['#142235','#456184','#9cbaca','#eef6df'];
 const markerColours={change:'#fab85a',selected:'#96dfff'};
 const pageTiles=128;
 const C64_TEXT_BYTES=4056;
+const RAW_PAGE_BYTES=256,RAW_LAST_ADDRESS=0xff00;
+// Paused VICE raw physical RAM. The room passes `rawRam:{supported:true,generation,read(page)}` only for the active C64 adapter that
+// reports status.ramInspectSupported. Anything else (chips, other machines, a missing callback) keeps the unchanged CPU-view inspector.
+// `generation` is the room's explicit invalidation signal. The room changes it whenever the paused machine may have changed under the
+// same engine and the same frame count (a Play State restore attempt, a C64 reset). A sample or reply from an older generation is never shown.
+const rawRamOf=ctx=>ctx?.id==='c64'&&ctx.rawRam?.supported===true&&typeof ctx.rawRam.read==='function'?ctx.rawRam:null;
+const rawGenerationOf=rawRam=>Number.isSafeInteger(rawRam?.generation)?rawRam.generation:0;
 const DOS_CELL_W=8,DOS_CELL_H=16;
 const dosGlyphs=Array.from({length:256},(_,i)=>i===0||i===32?'':i>32&&i<127?String.fromCharCode(i):'.');
 const dosShape=p=>p!==null&&typeof p==='object'&&Number.isInteger(p.rows)&&p.rows>=1&&p.rows<=50&&(p.cols===40||p.cols===80)&&
@@ -35,6 +42,10 @@ export function bindConsoleInspector({document:doc,context}){
  let ramPages=new Map(),memory=[],memoryChanges=new Set(),rows=[],finishedAt=null,sample=null,memoryBase=null,wasPaused=false;
  let screen=null,screenFlash=false,screenCell=0,screenChanges=new Set(),screenAddressCell=null;
  let c64TextNull=false,c64Reveal=false,dosTextNull=false,dosReveal=false;
+ // Raw RAM: one measured page at most, tied to rawEpoch. Any session, pause, view or tab change bumps the epoch, so a late reply is ignored.
+ // rawSeen is the room generation last observed in VICE raw mode (null outside it).
+ let raw=null,rawEpoch=0,rawPending=false,rawNote='',rawVersion=0,rawWas=false,codeHidden=false,rawSeen=null;
+ const readLabel=$('inspectorRead').textContent,codeButton=$('inspectorCodeBtn');
  let antic=null,anticChanges=new Set(),anticBox=null,anticSeen=false,anticNull=false;
  const spectrumCanvasLabel=screenCanvas.getAttribute?.('aria-label')??null;
  const screenButton=$('inspectorScreenBtn'),screenButtonLabel=screenButton.textContent;
@@ -46,7 +57,14 @@ export function bindConsoleInspector({document:doc,context}){
   a.bytes instanceof Uint8Array&&a.bytes.length===96;
  function content(node,value){if(node.textContent!==value)node.textContent=value;}
  function visible(){return !box.hidden&&!$('ideOutput').hidden;}
+ function dropRaw(){
+  if(!raw&&!rawPending&&!rawNote)return;
+  // Clear the shown rows now, even if the Inspector is hidden and render() returns early.
+  if(raw)$('inspectorMemoryTable').replaceChildren();
+  rawEpoch++;raw=null;rawPending=false;rawNote='';rawVersion++;
+ }
  function changeView(view){
+  if(view!==selected)dropRaw();
   selected=view;
   for(const v of views){$('inspector'+v).hidden=v!==view;$('inspector'+v+'Btn').setAttribute('aria-pressed',String(v===view));}
   render();
@@ -64,6 +82,9 @@ export function bindConsoleInspector({document:doc,context}){
   screenFollow.checked=true;
  }
  function reset(id,engine){
+  dropRaw();
+  if(rawWas){rawWas=false;content($('inspectorRead'),readLabel);}
+  if(codeHidden){codeHidden=false;codeButton.hidden=false;}
   machine=id;session=engine;seen=null;tiles=[];tileChanges=new Set();tile=0;sample=null;rows=[];finishedAt=null;memoryBase=null;wasPaused=false;
   ramPages=new Map();memory=[];memoryChanges=new Set();
   screen=null;screenFlash=false;screenCell=0;screenChanges=new Set();screenAddressCell=null;
@@ -296,25 +317,46 @@ export function bindConsoleInspector({document:doc,context}){
  }
  let renderKey='';
  function render(){
-  const {id,name,engine,state,current,source,busy}=context();
+  const ctx=context(),{id,name,engine,state,current,source,busy}=ctx,rawRam=rawRamOf(ctx),rawMode=rawRam!==null;
   if(machine!==id||session!==engine){renderKey='';reset(id,engine);}
+  if(rawMode!==rawWas){
+   rawWas=rawMode;renderKey='';dropRaw();
+   address.value=consoleHex(rawMode?0:(memoryWindows[id]?.[0]??0),4);address.setCustomValidity?.('');
+   content($('inspectorRead'),rawMode?'Read page':readLabel);
+   codeHidden=rawMode;codeButton.hidden=rawMode;
+  }
+  // A changed room generation means the paused machine may differ at the same engine and frame. Discard the sample and any pending read.
+  const generation=rawMode?rawGenerationOf(rawRam):null;
+  if(rawMode&&rawSeen!==null&&generation!==rawSeen)dropRaw();
+  rawSeen=generation;
   $('ideEditorDebugInspector').setAttribute('aria-expanded',String(visible()));
+  // A sample belongs to one paused VICE session in the visible Memory view. Leaving any of those discards it.
+  if(!rawMode||state!=='paused'||!visible())dropRaw();
   if(!visible())return;
   const config=memoryWindows[id];
   $('inspectorTilesBtn').hidden=id==='spectrum';
   $('inspectorTilesBtn').disabled=!tilesFor(id);
   $('inspectorTilesBtn').title=tilesFor(id)?'Read live pattern memory':'This runtime has no tile inspector';
-  $('inspectorRead').disabled=state!=='paused'||!current||busy||!config;
-  address.disabled=!config;
-  $('inspectorRamBack').disabled=$('inspectorRead').disabled||memoryBase===null||memoryBase<=(minimum[id]??config?.[0]);
-  $('inspectorRamNext').disabled=$('inspectorRead').disabled||memoryBase===null||memoryBase>=config?.[1];
-  if(state==='paused'&&current&&seen!==current){
+  // Raw VICE RAM needs no debugger sample. Chips and every other machine keep the sample-gated read.
+  const readOff=rawMode?state!=='paused'||busy||rawPending:state!=='paused'||!current||busy||!config;
+  $('inspectorRead').disabled=readOff;
+  address.disabled=rawMode?false:!config;
+  if(rawMode){
+   $('inspectorRamBack').disabled=readOff||!raw||raw.address<=0;
+   $('inspectorRamNext').disabled=readOff||!raw||raw.address>=RAW_LAST_ADDRESS;
+  }else{
+   $('inspectorRamBack').disabled=$('inspectorRead').disabled||memoryBase===null||memoryBase<=(minimum[id]??config?.[0]);
+   $('inspectorRamNext').disabled=$('inspectorRead').disabled||memoryBase===null||memoryBase>=config?.[1];
+  }
+  if(state==='paused'&&current&&seen!==current&&!rawMode){
    capture(current);renderKey='';
   }
   content(screenButton,id==='atari'?'ANTIC':screenButtonLabel);
   for(const [wrap,was] of atariWraps)wrap.hidden=id==='atari'||was;
   $('inspectorScreenBtn').hidden=!(id==='spectrum'||(id==='atari'&&(antic||anticSeen))||(id==='c64'&&(screen||c64Reveal))||(id==='dos'&&(screen||dosReveal)));
   if((id==='c64'||id==='dos'||id==='atari')&&selected==='Screen'&&$('inspectorScreenBtn').hidden){changeView('Memory');return;}
+  // VICE raw RAM has no CPU sample, so no code, tile or screen view exists for it.
+  if(rawMode&&selected!=='Memory'){changeView('Memory');return;}
   const addressWrap=screenAddress.closest?.('label')||screenAddress.parentElement;
   if(addressWrap)addressWrap.hidden=id==='c64'||id==='dos'||id==='atari';
   $('inspectorScreenRead').hidden=id==='c64'||id==='dos'||id==='atari';
@@ -322,13 +364,17 @@ export function bindConsoleInspector({document:doc,context}){
   if(state==='paused'&&finishedAt!==(source??null)){finishedAt=source??null;renderKey='';}
   if(state!=='paused'&&wasPaused)renderKey='';
   wasPaused=state==='paused';
-  const msg=busy?'Waiting for the console…':state==='running'?(sample?'Running. Showing the last paused snapshot.':'Running. Pause to capture the live machine.') :
+  const msg=rawMode?(busy?'Waiting for the console…':rawPending?'Reading raw RAM…':rawNote||(state==='paused'?name+' · VICE paused. Raw RAM only, no registers or code.':
+    state==='running'?'Running. Pause the VICE session to read raw RAM.':'Start a VICE session, then pause it to read raw RAM.')):
+   busy?'Waiting for the console…':state==='running'?(sample?'Running. Showing the last paused snapshot.':'Running. Pause to capture the live machine.') :
    state==='paused'&&sample ? name+' · '+(sample.atInstruction===false?'CPU not at an instruction':(id==='dos'?consoleHex(sample.cs,4)+':':'PC $')+consoleHex(sample.pc,4)) :
    'Start a supported '+name+' debug session, then pause or step.';
   content(note,msg);
-  const key=[selected,memoryBase,tile,screenCell,state].join(':');if(key===renderKey)return;renderKey=key;
+  const key=[selected,memoryBase,tile,screenCell,state].join(':')+(rawMode?':raw'+rawVersion:'');if(key===renderKey)return;renderKey=key;
   const range=config?'$'+consoleHex(minimum[id]??config[0],4)+'–$'+consoleHex(config[1],4):'';
-  content($('inspectorMemoryHint'),config?config[2]+' · '+range+' · '+(memory.length?memoryChanges.size+' changed since the previous sample at this address.':'No RAM snapshot yet.'):'No read-only memory view for this runtime.');
+  content($('inspectorMemoryHint'),rawMode?(raw?'Raw RAM page $'+consoleHex(raw.address,4)+' · frame '+raw.frames+' · not the CPU ROM/I/O view.':
+    'Raw RAM, not the CPU ROM/I/O view. Pause, then Read page. Address rounds down to 256 bytes.'):
+   config?config[2]+' · '+range+' · '+(memory.length?memoryChanges.size+' changed since the previous sample at this address.':'No RAM snapshot yet.'):'No read-only memory view for this runtime.');
   content($('inspectorCodeHint'),rows.length?
    'Live bytes from the current PC. Amber marks the next instruction.'+
      (finishedAt?' Source: '+finishedAt.path+':'+finishedAt.line+'.':'')+
@@ -336,7 +382,11 @@ export function bindConsoleInspector({document:doc,context}){
     'No trustworthy instruction bytes at this stop. Pause inside supported program code.');
   if(selected==='Memory'){
    const root=$('inspectorMemoryTable');
-   if(!memory.length)root.replaceChildren();
+   if(rawMode){
+    if(!raw)root.replaceChildren();
+    else table(root,['Addr',...Array.from({length:8},(_,i)=>'+'+i)],Array.from({length:RAW_PAGE_BYTES/8},(_,r)=>({
+     cells:[consoleHex(raw.address+r*8,4),...raw.bytes.slice(r*8,r*8+8).map(b=>consoleHex(b))]})));
+   }else if(!memory.length)root.replaceChildren();
    else{
     const values=[];
     for(let i=0;i<memory.length;i+=8)values.push({cells:[consoleHex(memoryBase+i,4),...memory.slice(i,i+8).map(b=>b<0?'--':consoleHex(b))],
@@ -350,8 +400,43 @@ export function bindConsoleInspector({document:doc,context}){
   }else if(selected==='Screen')renderScreen();
   else drawTiles();
  }
+ function readRaw(ctx,rawRam){
+  if(machine!==ctx.id||session!==ctx.engine)render();
+  // The room may have changed the generation since the last render. Drop the old sample first so this read is not dropped by the next render.
+  const generation=rawGenerationOf(rawRam);
+  if(rawSeen!==null&&generation!==rawSeen)dropRaw();
+  rawSeen=generation;
+  if(ctx.state!=='paused'||ctx.busy||rawPending||!visible())return;
+  const normalized=address.value.trim().replace(/^(?:0x|\$)/i,'');
+  const value=/^[a-f\d]{1,4}$/i.test(normalized)?parseInt(normalized,16):-1;
+  if(value<0){address.setCustomValidity?.('Enter a hex address from 0000 to FFFF.');address.reportValidity?.();return;}
+  address.setCustomValidity?.('');
+  // Page-aligned: the 256-byte page that contains the typed address. The field shows the aligned address.
+  const page=value>>8,epoch=++rawEpoch,runtime=ctx.engine;
+  address.value=consoleHex(page<<8,4);
+  raw=null;rawNote='';rawPending=true;rawVersion++;
+  let request;
+  try{request=Promise.resolve(rawRam.read(page));}catch(error){request=Promise.reject(error);}
+  request.then(result=>settleRaw(epoch,page,runtime,generation,result,null),error=>settleRaw(epoch,page,runtime,generation,null,error));
+  render();
+ }
+ // Accept a reply only if the same paused VICE runtime, in the same room generation, is still showing the Memory view. Otherwise drop it unseen.
+ function settleRaw(epoch,page,runtime,generation,result,error){
+  if(epoch!==rawEpoch)return;
+  let now=null;try{now=context();}catch{/* A failing context is a changed session. */}
+  if(!rawRamOf(now)||now.engine!==runtime||now.id!==machine||now.state!=='paused'||rawGenerationOf(now.rawRam)!==generation||!visible()||selected!=='Memory'){dropRaw();render();return;}
+  const bytes=result?.bytes;
+  rawPending=false;rawVersion++;
+  if(error)rawNote='RAM read failed: '+String(error?.message||error).slice(0,200);
+  else if(result?.page!==page||result.address!==page*RAW_PAGE_BYTES||!Number.isSafeInteger(result.frames)||result.frames<0||
+    !(bytes instanceof Uint8Array)||bytes.length!==RAW_PAGE_BYTES)rawNote='RAM read returned an invalid page.';
+  else raw={address:page*RAW_PAGE_BYTES,frames:result.frames,bytes:Array.from(bytes)};
+  render();
+ }
  function read(){
-  const {id,engine,state}=context(),config=memoryWindows[id];if(!config||state!=='paused'||$('inspectorRead').disabled)return;
+  const ctx=context(),rawRam=rawRamOf(ctx);
+  if(rawRam){readRaw(ctx,rawRam);return;}
+  const {id,engine,state}=ctx,config=memoryWindows[id];if(!config||state!=='paused'||$('inspectorRead').disabled)return;
   const normalized=address.value.trim().replace(/^(?:0x|\$)/i,'');
   const value=/^[a-f\d]{1,4}$/i.test(normalized)?parseInt(normalized,16):-1;
   if(value<(minimum[id]??config[0])||value>config[1]){address.setCustomValidity?.('Enter a hex address in the displayed range.');address.reportValidity?.();return;}
@@ -383,6 +468,11 @@ export function bindConsoleInspector({document:doc,context}){
  $('inspectorRead').addEventListener('click',read);address.addEventListener('input',()=>address.setCustomValidity?.(''));
  address.addEventListener('keydown',event=>{if(event.key==='Enter'){event.preventDefault();read();}});
  for(const [id,delta] of [['inspectorRamBack',-16],['inspectorRamNext',16]])$(id).addEventListener('click',()=>{
+  const ctx=context(),rawRam=rawRamOf(ctx);
+  if(rawRam){
+   if(!raw||$(id).disabled)return;
+   address.value=consoleHex(Math.max(0,Math.min(RAW_LAST_ADDRESS,raw.address+(delta<0?-RAW_PAGE_BYTES:RAW_PAGE_BYTES))),4);readRaw(ctx,rawRam);return;
+  }
   const config=memoryWindows[machine];if(!config||memoryBase===null||$(id).disabled)return;
   address.value=consoleHex(Math.max(minimum[machine]??config[0],Math.min(config[1],memoryBase+delta)),4);read();
  });
@@ -393,5 +483,11 @@ export function bindConsoleInspector({document:doc,context}){
     y=Math.floor((event.clientY-bounds.top)/bounds.height*8);
   if(x>=0&&x<16&&y>=0&&y<8)pickTile(Math.floor(tile/pageTiles)*pageTiles+y*16+x);
  });
+ // Optional wiring for existing Output tabs and panel buttons. Leaving or reopening the Inspector discards a raw RAM sample or reply.
+ const later=typeof queueMicrotask==='function'?queueMicrotask:callback=>Promise.resolve().then(callback);
+ for(const id of ['ideOutputLogTab','ideOutputDebugTab','ideOutputInspectorTab','ideOutputClose','ideOutputToggle']){
+  let node=null;try{node=doc.getElementById(id);}catch{node=null;}
+  node?.addEventListener?.('click',()=>{if(rawWas||raw||rawPending||rawNote){dropRaw();later(render);}});
+ }
  return {render};
 }

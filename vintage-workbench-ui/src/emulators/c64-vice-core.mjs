@@ -112,6 +112,12 @@ export async function createC64ViceCore(program,{firmware,filename='PROGRAM.PRG'
       return encodeViceState({payload,rgba,disk:savedDisk,coreHash,firmwareHash,frames,inputMode,joystickPort,region,...geometry()});
     },
     peek(address){alive();if(!Number.isInteger(address)||address<0||address>65535)throw new Error('Invalid memory address.');return m._sl_peek(address);},
+    // Read-only raw 64 KiB system RAM (not the CPU's banked view, so no I/O, ROM or colour RAM). One 256-byte page
+    // of existing _sl_peek reads: no frame, key, state or media side effects. The copy is the caller's to keep.
+    inspectRamPage(page){
+      alive();if(!Number.isInteger(page)||page<0||page>255)throw new RangeError('C64 RAM page must be an integer from 0 to 255.');
+      const bytes=new Uint8Array(256),base=page*256;for(let i=0;i<256;i++)bytes[i]=m._sl_peek(base+i)&255;return bytes;
+    },
     dispose(){if(!disposed){releaseKeys();disposed=true;m=null;}},
   };
 }

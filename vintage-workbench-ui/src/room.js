@@ -116,6 +116,10 @@ const projectContent = projectContentIdentity;
 let documentRevision = 0, importIntent = 0, runtimeEpoch = 0;
 let projectReadIntent=0,projectWriteVersion=0,projectListIntent=0,projectLoadIntent=0,projectLoadBusy=false,projectRecoveryBusy=false,projectRecoveryExport=null,projectReadFailed=false,projectListLoading=false;
 let c64ResetEvidenceEpoch = -1;
+// Per-room VICE raw RAM invalidation signal. It changes whenever the paused VICE machine may differ at the same engine and frame
+// count: when a Play State restore is attempted and when it finishes, and on a C64 reset. The Inspector drops any sample or late reply
+// from an earlier value. A Play State save leaves the machine unchanged, so it does not change this value.
+let viceRamGeneration = 0;
 let spectrumFirmware = null, spectrumFirmwareIntent = 0;
 let atariInputMode = 'joystick';
 let atari2600ImportBoard = 'auto';
@@ -221,9 +225,27 @@ const c64Debug=bindC64Debug({element:$,isSelected:()=>controller.current==='c64'
   getRuntime:()=>adapter,isCurrent:buildIsCurrent,pause:pauseRuntime,reveal:revealDebugLine,
   available:c64DebugAvailable,setManual:points=>ideDebug.setManual(points)});
 const noDebugLocations=new Map();
+// Paused VICE raw RAM for the inspector. Offered only for the active C64 adapter that reports status.ramInspectSupported.
+// The callback takes one page number, reads nothing else and rejects if the runtime, pause or frame changed during the read.
+function viceRamAccess(){
+  const runtime=adapter,generation=viceRamGeneration;
+  if(controller.current!=='c64'||typeof runtime?.inspectRamPage!=='function'||runtime.status?.ramInspectSupported!==true)return undefined;
+  const same=()=>adapter===runtime&&controller.current==='c64'&&runtime.status.ramInspectSupported===true&&runtime.status.state==='paused'&&viceRamGeneration===generation;
+  return {supported:true,generation,read:async page=>{
+    if(!Number.isInteger(page)||page<0||page>255)throw new RangeError('C64 RAM page must be from 0 to 255.');
+    if(playStateBusy)throw new Error('Wait for the saved-state action to finish, then read again.');
+    if(!same())throw new Error('Pause the VICE session to read raw RAM.');
+    const frames=runtime.status.frames;
+    const result=await runtime.inspectRamPage(page);
+    if(!same()||runtime.status.frames!==frames||result?.frames!==frames)throw new Error('The C64 changed during the read. Read again.');
+    return result;
+  }};
+}
 const consoleInspector=bindConsoleInspector({document,context:()=>{
   const c=debugContext(),id=controller.current;
-  return {id,name:c.name,engine:c.engine,state:c.stop,current:c.sample,source:c.location,busy:c.waiting};
+  const rawRam=viceRamAccess();
+  // A Play State save or restore keeps the VICE raw read disabled. Other consoles keep the adapter's own busy flag only.
+  return {id,name:c.name,engine:c.engine,state:c.stop,current:c.sample,source:c.location,busy:c.waiting||(!!rawRam&&playStateBusy),...(rawRam?{rawRam}:{})};
 }});
 const ideDebug=bindIdeDebug({document,context:debugContext,
   getFileId:id=>workspaceWorkbench?.editorFileId(id),getFile:id=>workspaceWorkbench?.getFile(id),
@@ -2467,7 +2489,10 @@ async function playStateAction(action){
   if(save?typeof current.capturePlayState!=='function':typeof current.restorePlayState!=='function'||!playStateSlot||playStateSlot.adapter!==current||playStateSlot.epoch!==epoch)return;
   const stale=()=>adapter!==current||runtimeEpoch!==epoch||playStateIntent!==intent;
   const handle=save?null:playStateSlot.handle;
-  releaseKeyboard();playStateBusy=true;renderRuntime();
+  releaseKeyboard();
+  // A restore attempt may change guest RAM even if it fails or the frame count stays the same. Invalidate before it starts and when it ends.
+  if(!save)viceRamGeneration++;
+  playStateBusy=true;renderRuntime();
   message(save?'Saving state…':'Restoring state…');
   try{
     if(save){
@@ -2486,6 +2511,7 @@ async function playStateAction(action){
     if(stale())return;
     message((save?'State was not saved: ':'State was not restored: ')+(error?.message||'the emulator refused.'));
   }finally{
+    if(!save)viceRamGeneration++;
     if(!stale()){playStateBusy=false;renderRuntime();}
   }
 }
@@ -2930,7 +2956,7 @@ document.addEventListener('second-life:library-remix-start',event=>libraryRemixG
 c64Workbench=createC64Workbench({document,getState:()=>({machine:controller.current,adapter,busy:starting||stopping,epoch:runtimeEpoch,viceDiskWritableSupported:C64_VICE_DISK_WRITES_SUPPORTED,nativeFilename:nativePrograms.get('c64')?.filename,nativeProgram:nativePrograms.get('c64')?.program}),report:message,refresh:renderRuntime,releaseKeyboard,download,confirm:text=>window.confirm(text),
   // A reset boots firmware, not the captured compiled program. Keep rendering
   // and already-earned evidence, but never credit its first post-reset frame.
-  onReset(){c64ResetEvidenceEpoch=runtimeEpoch;},
+  onReset(){c64ResetEvidenceEpoch=runtimeEpoch;viceRamGeneration++;consoleInspector.render();},
   async restore(bytes){
     const id=controller.current,epoch=runtimeEpoch,original=adapter;if(id!=='c64')return;
     const callbacks={},candidate=await adapters.c64({onFrame:value=>callbacks.onFrame?.(value),onStatus:value=>callbacks.onStatus?.(value),onOutput:value=>callbacks.onOutput?.(value)});

@@ -111,6 +111,19 @@ function debugPlayStateCommand(message) {
     playFailure(message, error);
   }
 }
+// Read-only raw RAM page. The core is never touched beyond peeks, and a rejected request never disposes it:
+// it answers ramError for this request ID only, so the adapter can keep the paused session.
+function inspectRam(message) {
+  try {
+    if (!core || core.status.engine !== 'vice' || typeof core.inspectRamPage !== 'function') throw new Error('C64 RAM inspection is not supported by this core.');
+    if (!Number.isInteger(message.page) || message.page < 0 || message.page > 255) throw new RangeError('C64 RAM page must be an integer from 0 to 255.');
+    const frames = core.status.frames, bytes = core.inspectRamPage(message.page);
+    if (!(bytes instanceof Uint8Array) || bytes.length !== 256) throw new Error('C64 core returned an invalid RAM page.');
+    self.postMessage({type: 'ramPage', id: message.id, page: message.page, frames, bytes}, [bytes.buffer]);
+  } catch (error) {
+    self.postMessage({type: 'ramError', id: message.id, error: String(error?.message || error).slice(0, 300)});
+  }
+}
 self.onmessage = event => { queue = queue.then(async () => {
   const message = event.data;
   try {
@@ -121,6 +134,8 @@ self.onmessage = event => { queue = queue.then(async () => {
       const rgba=core.screen();
       const playStateSupported = isDebugCore(core) ? core.status.playStateSupported : regularPlaySupported(core);
       self.postMessage({type: 'ready', ...core.status, playStateSupported,
+        // Raw RAM page reads exist only on the VICE core. Absent for chips, so its ready shape is unchanged.
+        ...(core.status.engine === 'vice' && typeof core.inspectRamPage === 'function' ? {ramInspectSupported: true} : {}),
         // Explicit booleans for the chips source debugger only; other cores keep the old ready shape.
         ...(isDebugCore(core) ? {debugAdvancedSupported: core.status.debugAdvancedSupported === true, debugWatchesSupported: core.status.debugWatchesSupported === true} : {}),
         rgba},[rgba.buffer]);
@@ -133,6 +148,8 @@ self.onmessage = event => { queue = queue.then(async () => {
       self.postMessage({type: 'frame', id: message.id, ...result}, [result.rgba.buffer, result.audio.buffer]);
     } else if (message.type === 'capturePlayState' || message.type === 'restorePlayState') {
       await playStateCommand(message);
+    } else if (message.type === 'inspectRam') {
+      inspectRam(message);
     } else if(message.type==='debug'){
       if(!core?.status.debugSupported)throw new Error('C64 debugger is not running.');
       const advanced = message.mode === 'over' || message.mode === 'out', watching = message.watches !== undefined;
