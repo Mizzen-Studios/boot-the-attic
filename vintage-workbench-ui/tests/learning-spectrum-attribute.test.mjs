@@ -539,7 +539,13 @@ test('the workbench routes cell samples through the pure acceptance with its own
   assert.match(source,/spectrumCellReadingsEnded\(spectrumCellReadings,event\)/);
   assert.match(source,/atari800PositionEnded,spectrumCellSample,spectrumCellEnded\}/);
   assert.match(source,/lesson\.machineId==='spectrum'&&lesson\.id===SPECTRUM_CELL_LESSON/);
-  assert.match(source,/spectrumCellReadings=\{original:null,edited:null\};spectrumCellDisclosed=\{run:null,rebuild:null\};latestEpochs\.clear\(\);\}/);
+  // Teardown resets the cell slots inside clearPositions. Other machines' resets may sit between them and latestEpochs.clear.
+  const clearStart=source.indexOf('function clearPositions(){');
+  assert.ok(clearStart>=0,'clearPositions exists');
+  const clearBody=source.slice(clearStart,source.indexOf('\n',clearStart));
+  assert.match(clearBody,/spectrumCellReadings=\{original:null,edited:null\};/);
+  assert.match(clearBody,/spectrumCellDisclosed=\{run:null,rebuild:null\};/);
+  assert.match(clearBody,/latestEpochs\.clear\(\);/);
   assert.match(source,/\$\('learningStartup4'\)\.hidden=cellPanels\.startup\.hidden/);
   assert.match(source,/text\('learningStartup4Label','MEASURED STARTUP CELL'\)/);
   // The attribute lesson's acceptance, panel label and sample route are untouched.
