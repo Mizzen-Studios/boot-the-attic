@@ -7,7 +7,7 @@ export function parseAtari800DebugLines(text,source){
  return parseCa65CodeLines(text,source,{origin:0x2000,headerBytes:0,end:0xc000,includeSize:true});
 }
 export function parseC64DebugLines(text,source){
- return parseCa65CodeLines(text,source,{origin:0x080d,headerBytes:14,end:0xa000});
+ return parseCa65CodeLines(text,source,{origin:0x080d,headerBytes:14,end:0xa000,includeSize:true});
 }
 export function parseNesDebugLines(text,source){
  return parseCa65CodeLines(text,source,{origin:0x8000,headerBytes:16,end:0xfffa});

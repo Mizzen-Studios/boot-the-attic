@@ -232,6 +232,186 @@ let viceProbeLaunching=false,viceProbeRun=null;
 const viceDebug=bindViceDebug({element:$,isSelected:()=>controller.current==='c64'&&(viceProbeAvailable()||adapter?.status.viceProbeSupported===true),
   available:()=>viceProbeAvailable()&&!starting&&!stopping&&!diskBusy&&!diskGuard&&!debugPreflightPending,
   launching:()=>viceProbeLaunching,getRuntime:()=>adapter,pause:pauseRuntime,start:()=>{void startViceProbe();}});
+// ---- VICE verified source line (begin) ----
+// Opt-in VICE probe only. A line is marked in an editor that is already visible, and only while vice-editor-proof-bridge.mjs holds a
+// verified highlight for the exact current stop. Every fact is read again at the moment of use: run, project version, build, live
+// stop and the file's current path and text. A missing or doubtful fact leaves the debugger address-only. Nothing here opens,
+// switches or edits a file, and nothing here calls renderRuntime. See VICE-ROOM-SOURCE.md.
+let viceSource=null,viceMark=null,viceSyncing=false,viceSyncAgain=false,viceObserving=false,viceProofPromise=null;
+const viceObserveQueue=[];
+// Loaded on demand with the VICE probe launch only. Without C64_DEBUG_FORMAT the launch stays address-only.
+function loadViceEditorProof(){
+  return viceProofPromise??=Promise.all([import('./vice-editor-proof-bridge.mjs'),import('./compilers/cc65-debug.mjs')])
+    .then(([bridge,debug])=>({createEditorProofBridge:bridge.createEditorProofBridge,debugFormat:debug.C64_DEBUG_FORMAT}))
+    .catch(error=>{viceProofPromise=null;throw error;});
+}
+const viceHex=value=>value.toString(16).toUpperCase().padStart(4,'0');
+// Project version of the editor right now. Any edit, switch, load or initialize moves it, even when the text is put back.
+const viceSourceVersion=()=>`c64:${projectBoundary}:${contentGeneration}`;
+// The exact text the compiler would receive now. A project that cannot be assembled has no current source.
+function viceSourceNow(){
+  if(controller.current!=='c64')return null;
+  try{return {projectVersion:viceSourceVersion(),source:prepareWorkspaceBuild(controller.project,MACHINES.c64.file).source};}
+  catch{return null;}
+}
+function viceSourceQuery(runtime,observation,count){
+  if(!viceSource||viceSource.adapter!==runtime||adapter!==runtime||typeof runtime.viceProbeQueryCode!=='function')
+    return Promise.reject(Object.assign(new Error('The VICE session changed.'),{code:'stale-session'}));
+  return runtime.viceProbeQueryCode(observation,count);
+}
+// Visible mark: data-vice-source="true" on the existing debug gutter row (.ide-debug-row) of the proved line, in the gutter of the editor
+// that holds the marker. ide-debug-workspace.mjs rebuilds those rows when the viewport moves, so a childList watch puts the attribute
+// back on the new row. Only attributes are written: nothing is focused, selected, switched or edited. ide-debug.css draws it.
+let viceGutterWatch=null;
+const viceGutterIds=['idePrimaryDebugGutter','ideSecondaryDebugGutter'];
+const viceGutterOf=editor=>$(viceGutterIds[editor.id==='ideSecondarySource'?1:0]);
+function paintViceGutter(){
+  const mark=viceMark,own=mark?viceGutterOf(mark.editor):null;
+  for(const id of viceGutterIds){
+    const gutter=$(id);
+    if(!gutter)continue;
+    for(const row of gutter.children){
+      if(mark&&gutter===own&&row.dataset.debugLine===mark.line){if(row.dataset.viceSource!=='true')row.dataset.viceSource='true';}
+      else if(row.dataset.viceSource!==undefined)delete row.dataset.viceSource;
+    }
+  }
+}
+function clearViceMarker(){
+  const mark=viceMark;viceMark=null;
+  viceGutterWatch?.disconnect();viceGutterWatch=null;
+  paintViceGutter();
+  if(mark){delete mark.editor.dataset.viceSourceLine;delete mark.editor.dataset.viceSourcePc;}
+}
+// Ends the bridge for this run, drops queued statuses and removes the marker. Safe to call at any time and more than once.
+function endViceSource(){
+  const run=viceSource;viceSource=null;viceObserveQueue.length=0;
+  if(run){try{run.bridge.dispose();}catch{/* a failing dispose must not block a stop */}}
+  clearViceMarker();
+  delete document.body.dataset.viceSourceProof;
+}
+// Workspace file ID for a verified path and line, from captured build metadata only: the lineMap entry's own fileId and the
+// captured entry/dependency list. When both exist they must agree; when neither names exactly one file the answer is null.
+function viceSourceFileId(run,path,line){
+  const direct=run.lineFiles.get(path+'\0'+line),named=run.files.get(path);
+  if(direct){
+    if(direct.size!==1)return null;
+    const [id]=direct;
+    return !named||named.has(id)?id:null;
+  }
+  return named&&named.size===1?[...named][0]:null;
+}
+// The verified location, only while the run, project version, build and live stop all still agree. Null otherwise.
+function viceSourceLocation(){
+  const run=viceSource;
+  if(!run||adapter!==run.adapter||controller.current!=='c64')return null;
+  const state=run.bridge.getState(),hl=state.highlight;
+  if(state.phase!=='verified'||!hl||hl.runId!==run.runId||hl.projectVersion!==run.projectVersion)return null;
+  if(viceSourceVersion()!==run.projectVersion||!buildIsCurrent(run.build))return null;
+  const status=adapter.status,stop=status?.viceProbe?.observation;
+  if(status?.state!=='paused'||status.viceProbe.frame!=='partial'||stop?.observation!=='pre-opcode-stop'||stop.nextOpcodePc!==hl.pc||String(stop.clock)!==hl.clock)return null;
+  const fileId=viceSourceFileId(run,hl.path,hl.line);
+  if(!fileId)return null;
+  const file=workspaceFiles(controller.project,MACHINES.c64.file).find(item=>item.id===fileId);
+  if(!file||file.path!==hl.path||typeof file.source!=='string'||hl.line>file.source.split('\n').length)return null;
+  return {run,hl,fileId,file};
+}
+// A visible editor that already shows this exact file text, same rule as revealDebugLine without focus, but never openFile.
+function viceSourceEditor({fileId,file}){
+  if(!workspaceWorkbench)return null;
+  const shown=[[$('idePrimaryGroup'),$('source')],[$('ideSecondaryGroup'),$('ideSecondarySource')]]
+    .filter(([group,editor])=>group&&editor&&!group.hidden&&workspaceWorkbench.editorFileId(editor.id)===fileId&&editor.value===file.source)
+    .map(([,editor])=>editor);
+  const active=workspaceWorkbench.activeEditor();
+  return shown.find(editor=>editor===active)||shown[0]||null;
+}
+function applyViceMarker(){
+  const found=viceSourceLocation(),editor=found?viceSourceEditor(found):null;
+  const key=found&&editor?[found.run.runId,found.hl.clock,found.hl.pc,found.fileId,found.hl.line,editor.id].join('|'):null;
+  if(key===(viceMark?viceMark.key:null)&&(!viceMark||viceMark.editor===editor))return;
+  clearViceMarker();
+  if(!key)return;
+  // Recorded before the reveal, so a callback that re-enters finds this marker already in place.
+  viceMark={key,editor,line:String(found.hl.line)};
+  editor.dataset.viceSourceLine=viceMark.line;
+  editor.dataset.viceSourcePc=viceHex(found.hl.pc);
+  const gutter=viceGutterOf(editor);
+  if(gutter&&typeof MutationObserver==='function'){viceGutterWatch=new MutationObserver(paintViceGutter);viceGutterWatch.observe(gutter,{childList:true});}
+  paintViceGutter();
+  try{modernWorkbench?.revealLine(found.hl.line,editor);}catch{/* the marker attribute stays; the reveal is best effort */}
+}
+// Idempotent and re-entrant: a nested call asks the running pass to look again, and an unstable state clears the marker.
+function syncViceSourceMarker(){
+  if(!viceSource&&!viceMark)return;
+  if(viceSyncing){viceSyncAgain=true;return;}
+  viceSyncing=true;
+  try{
+    for(let pass=0;pass<4;pass++){
+      viceSyncAgain=false;
+      applyViceMarker();
+      if(!viceSyncAgain)return;
+    }
+    clearViceMarker();
+  }finally{viceSyncing=false;viceSyncAgain=false;}
+}
+function viceSourceChanged(bridge,state){
+  const run=viceSource;
+  if(!run||run.bridge!==bridge)return;
+  document.body.dataset.viceSourceProof=state.phase+':'+state.reason+(state.detail?':'+state.detail:'');
+  syncViceSourceMarker();
+  const found=state.phase==='verified'?viceSourceLocation():null;
+  if(!found)return;
+  const id=found.hl.clock+'|'+found.hl.pc;
+  if(run.announced===id)return;
+  run.announced=id;
+  message(`VICE stopped before $${viceHex(found.hl.pc)}: ${found.hl.path} line ${found.hl.line}, verified against the RAM code.`+
+    (viceMark?'':' That file is not shown in a visible editor, so nothing was highlighted or switched.'));
+}
+// One status at a time and in order. A status that arrives while another is being handled waits its turn.
+function viceSourceObserve(status){
+  if(!viceSource)return;
+  if(viceObserving){if(viceObserveQueue.length<32)viceObserveQueue.push(status);else endViceSource();return;}
+  viceObserving=true;
+  try{
+    for(let next=status;next;next=viceObserveQueue.shift()){
+      const run=viceSource;
+      if(!run)break;
+      run.bridge.observe({runId:run.runId,projectVersion:run.projectVersion,status:next});
+    }
+  }finally{viceObserving=false;}
+}
+// Called once per VICE probe launch, right after the runtime started. Anything missing leaves the launch address-only.
+function adoptViceSource({current,epoch,build,proof,version}){
+  endViceSource();
+  const addressOnly=reason=>{document.body.dataset.viceSourceProof='address-only:'+reason;};
+  if(!proof||typeof proof.debugFormat!=='string'||!proof.debugFormat||typeof proof.createEditorProofBridge!=='function')return addressOnly('no-debug-format');
+  if(!version||build?.kind!=='compiled'||typeof build.source!=='string'||!build.debugInfo||!Array.isArray(build.lineMap)||Object.prototype.toString.call(build.program)!=='[object Uint8Array]')return addressOnly('no-build-identity');
+  const status=current.status,caps=status?.viceProbeCapabilities;
+  if(status?.viceProbeSupported!==true||caps?.cpuViewCodeQuery!==true||caps.codeQueryMaxBytes!==3||typeof current.viceProbeQueryCode!=='function')return addressOnly('no-code-query');
+  // Captured original file metadata of this build: the entry, its dependencies and the lineMap's own file IDs.
+  const files=new Map(),lineFiles=new Map();
+  const remember=(table,key,id)=>{if(typeof id==='string'&&id&&typeof key==='string'&&key){if(!table.has(key))table.set(key,new Set());table.get(key).add(id);}};
+  remember(files,build.entryPath,build.entryFileId);
+  for(const file of Array.isArray(build.dependencies)?build.dependencies:[])remember(files,file?.path,file?.id);
+  for(const entry of build.lineMap)if(entry&&typeof entry.path==='string'&&Number.isInteger(entry.line))remember(lineFiles,entry.path+'\0'+entry.line,entry.fileId);
+  const runId=`c64-vice-${epoch}`;
+  let bridge=null;
+  try{
+    bridge=proof.createEditorProofBridge({debugFormat:proof.debugFormat,getCurrentSource:viceSourceNow,
+      queryCode:(observation,count)=>viceSourceQuery(current,observation,count),onChange:state=>viceSourceChanged(bridge,state)});
+  }catch{return addressOnly('bridge-unavailable');}
+  viceSource={bridge,adapter:current,epoch,runId,projectVersion:version,build,files,lineFiles,announced:null};
+  const result=bridge.adoptBuild({compiled:{program:build.program,debugInfo:build.debugInfo,lineMap:build.lineMap,source:build.source},runId,projectVersion:version});
+  if(!result.ok){endViceSource();return addressOnly(result.code);}
+  // A runtime that is already at a stop is seen once; every later status arrives through onStatus.
+  viceSourceObserve(current.status);
+}
+// Step and Resume are handled by the unchanged VICE pane. This capture listener runs first and clears the marker before the command.
+$('liveC64ViceDebug').addEventListener('click',event=>{
+  const button=event.target?.closest?.('button');
+  if(!button||button.disabled||!viceSource)return;
+  if(button.id==='c64ViceStep'||button.id==='c64ViceResume')viceSource.bridge.noteResume();
+},true);
+// ---- VICE verified source line (end) ----
 const noDebugLocations=new Map();
 // Paused VICE raw RAM for the inspector. Offered only for the active C64 adapter that reports status.ramInspectSupported.
 // The callback takes one page number, reads nothing else and rejects if the runtime, pause or frame changed during the read.
@@ -341,7 +521,7 @@ function renderState(state, type='initial') {
     : state.current==='atari' ? 'Atari 800: full ca65/ld65 builds native .XEX homebrew; imports accept multi-segment XEX with RUNAD/INITAD and real D1 .ATR disk boot. ATR disks start read-only; writable copies, current ATR export and explicit local disk saves are separate from source projects. No autosave. Genuine Atari800 7.2.1 core (GPL-2.0-or-later) with permitted Altirra replacement OS/BASIC, not proprietary Atari firmware. Boot replacement BASIC from Atari options. Joystick mode: arrows move, Space fires, Enter starts. Keyboard mode: letters, digits, punctuation and modifiers; Enter is Return; F2 Option, F3 Select, F4 Start, F7 Break, Backquote Atari Escape. Escape releases capture. Real POKEY audio is opt-in and muted by default. Browser/device and general-game compatibility remain unverified; not all peripherals are exposed. See BROWSER-ATARI800.md.'
     : state.current==='spectrum' ? 'ZX Spectrum 48K: build ROM-free .SNA homebrew or import plain 48K .SNA / .Z80 snapshots. Optional local 16 KiB firmware enables ROM calls and booting; only use firmware you are entitled to use. Real Z80, ULA bitmap/attributes, keyboard matrix and Kempston joystick. Arrows move; Space fires. No firmware bundled. Beeper audio is opt-in and instruction-timed. No tape loading, cycle-accurate contention or general commercial-game compatibility claim. See BROWSER-SPECTRUM.md.'
     : state.current==='nes' && machine.live ? 'Build runs ca65 and ld65 locally in a browser Worker. 6502 assembly produces NTSC iNES mapper 0 (NROM) .NES cartridges. Native imports also accept MMC1B (1), UxROM (2), CNROM (3), MMC3B/C (4) and AxROM (7) within validated board sizes. MMC3 IRQ timing is scanline-approximate. No battery saves, PAL or general commercial compatibility is promised. Z = A, X = B, Enter = Start, right Shift = Select. Arrow keys move.'
-    : state.current==='atari2600' && machine.live ? 'Build runs full ca65 and ld65 in a browser Worker. The 6502.ts core emulates the real 6502/TIA/RIOT hardware locally. Source builds remain unbanked 4 KiB. Native .A26 imports accept unbanked 2K/4K, F8 (8K), F6 (16K) and F4 (32K), without cartridge RAM. Select the exact board in Atari 2600 import options before importing; raw files contain no board metadata. NTSC only. Arrows move; Space fires, Enter resets, right Shift selects. TIA audio is opt-in and starts muted; enable it in Atari 2600 options (no volume control). No Atari BIOS or game ROM is bundled. Browser/mobile acceptance is still unverified.'
+    : state.current==='atari2600' && machine.live ? 'Build runs full ca65 and ld65 in a browser Worker. The 6502.ts core emulates the real 6502/TIA/RIOT hardware locally. Source builds remain unbanked 4 KiB. Native .A26 imports accept unbanked 2K/4K, F8 (8K), F6 (16K) and F4 (32K), without cartridge RAM. Select the exact board in Atari 2600 import options before importing; raw files contain no board metadata. NTSC only. Arrows move; Space fires, Enter resets, right Shift selects. TIA audio is opt-in and starts muted; enable it and set the volume in Atari 2600 options. No Atari BIOS or game ROM is bundled. Browser/mobile acceptance is still unverified.'
     : state.current==='c64' && machine.live ? 'C64: native PRGs can load at any address in 64 KiB RAM without wrapping. Chips Auto runs a validated SYS stub; VICE Auto runs PRGs at $0801 through BASIC. Other PRGs load only. Options offer explicit RUN/SYS, firmware selection, reset and firmware-free machine-state downloads/restores. Compiler source builds retain SYS2061. PAL chips core, real SID audio (opt-in), keyboard and joystick ports 1/2. Default Open ROMs is incomplete; only use local firmware you are entitled to use. Select VICE compatibility for PAL/NTSC and local PRG, D64/G64, T64/TAP or CRT media. VICE requires local firmware, plus a 1541 ROM for disk media; SLc64 states are chips-only. Broad software compatibility is not certified.'
     : machine.live && compilers[state.current] ? 'Build runs RGBDS locally in a browser Worker. Z = A, X = B, Enter = Start, right Shift = Select. Arrow keys move.'
     : 'Planned machine: source notes only. No emulation, compiler or native export is available.';
@@ -386,6 +566,10 @@ controller.subscribe((state,type)=>{
   if(['switch','load','initialize'].includes(type))projectBoundary++;
   if(['edit','file-activate','switch','load','initialize'].includes(type))documentRevision++;
   if(['edit','switch','load','initialize'].includes(type))contentGeneration++;
+  if(type==='edit'||['switch','load','initialize'].includes(type)){
+    // The VICE source proof belongs to the exact text it was built from. Any edit, switch, load or initialize retires it.
+    if(viceSource){if(type==='edit')viceSource.bridge.noteEdit();else viceSource.bridge.noteSwitch();}
+  }
   renderState(state,type);kiroWorkbench?.changed();
   // A VICE probe session belongs to the project it was built from. A project switch ends it.
   if(viceProbeRun&&adapter===viceProbeRun.adapter&&!stopping&&['switch','load','initialize'].includes(type)&&projectSlot(state.project)!==viceProbeRun.slot)
@@ -633,7 +817,7 @@ function renderRuntime() {
   learningWorkbench?.refresh();
   spriteFoundry?.refresh();
   modernWorkbench?.refresh();
-  renderNesDebug(busy);spectrumDebug.render(busy);atari2600Debug.render(busy);c64Debug.render(busy);viceDebug.render(busy);renderAtari800Debug();renderDosDebug();renderGameBoyDebugControls(busy);ideDebug.render();consoleInspector.render();
+  renderNesDebug(busy);spectrumDebug.render(busy);atari2600Debug.render(busy);c64Debug.render(busy);viceDebug.render(busy);syncViceSourceMarker();renderAtari800Debug();renderDosDebug();renderGameBoyDebugControls(busy);ideDebug.render();consoleInspector.render();
 }
 function foundryPreviewOrigin(preview) {
   const path=typeof preview?.sourcePath==='string'?preview.sourcePath:'';
@@ -722,7 +906,7 @@ async function stopSession(clear=true,{discardDisk=false,isCurrent=()=>true,repo
   clearPlayState();
   const wasStarting=starting,stopEpoch=++runtimeEpoch;buildAbort?.abort();buildAbort=null;starting=false;buildingSource=null;buildingWorkspace=null;
   releaseKeyboard();
-  const old=adapter;adapter=null;atariDisk=null;
+  const old=adapter;adapter=null;atariDisk=null;endViceSource();
   let stopFailed=false;
   if(old){stopping=true;if(reportStatus)message('Stopping emulation…');renderRuntime();try{await releaseRuntime(old);}catch(error){stopFailed=true;if(stopEpoch===runtimeEpoch)message(error.message);}finally{stopping=false;}}
   if(stopEpoch!==runtimeEpoch)return false;
@@ -953,10 +1137,12 @@ async function startSession(preferNative=false, bootFirmware=false, c64State=nul
   if(id==='c64'&&!autoDemo){try{const c64Start=c64Workbench.settings(preferNative);if(viceProbeC64&&c64Start.engine!=='vice')throw new Error('Select the VICE engine in C64 options to debug with the VICE probe.');if(preferNative&&!bootFirmware&&!c64State){const imported=nativePrograms.get(id);c64Workbench.validateMedia(imported.program,imported.filename);}}catch(error){message(error.message);return;}}
   if(adapter && !await stopSession(false))return;
   if(controller.current!==id || stopping || !launchCurrent())return;
-  clearPlayState();
+  clearPlayState();endViceSource();
   const epoch=++runtimeEpoch,project=demoSource===null?controller.project:createProject(id,demoSource);
   let capturedWorkspace=null, buildPhase=null;
   const failureRevision=documentRevision, failureProjectIdentity=serializeProject(project), failureEntryPath=buildEntry().path, failureContentGeneration=contentGeneration, failureContentIdentity=projectContent(project);
+  // Editor version at the moment this launch captures its project. A VICE source proof is only offered for exactly this version.
+  const viceVersionAtStart=viceProbeC64?viceSourceVersion():null;
   starting=true;lastBuildError=null;buildFailure=null;buildingSource=preferNative||bootFirmware||c64State||foundry?null:demoSource??buildEntry().source;buildingWorkspace=null;releaseKeyboard();renderRuntime();
   const abort=new AbortController();buildAbort=abort;
   let launchPending=true;
@@ -970,6 +1156,8 @@ async function startSession(preferNative=false, bootFirmware=false, c64State=nul
     adapterLoad?.catch(()=>{});
     const debugLoad=!autoDemo&&!foundry&&['nes','gameboy','atari','dos'].includes(id)?loadDebugTools():null;
     debugLoad?.catch(()=>{});
+    const viceProofLoad=viceProbeC64?loadViceEditorProof():null;
+    viceProofLoad?.catch(()=>{});
     let build;
     if(c64State) {
       build={program:undefined,source:null,kind:'machine-state',filename:c64Workbench.engine==='vice'?'C64-machine.slvice':'C64-machine.slc64'};
@@ -997,6 +1185,7 @@ async function startSession(preferNative=false, bootFirmware=false, c64State=nul
     const createAdapter=adapterLoad?await adapterLoad:null;
     // Fail open: a missing debug helper only disables source-line mapping.
     const debugTools=debugLoad?await debugLoad.catch(()=>null):null;
+    const viceProof=viceProofLoad?await viceProofLoad.catch(()=>null):null;
     if(epoch!==runtimeEpoch || controller.current!==id || !launchCurrent())return;
     // Judge debug eligibility before this build can replace lastBuild or any debug state.
     const debugMaps=prepareSourceDebugMaps(id,build,debugTools,{atari800:debugAtari800,dos:debugDos});
@@ -1013,7 +1202,7 @@ async function startSession(preferNative=false, bootFirmware=false, c64State=nul
     debugBuild=id==='gameboy'&&build.kind==='compiled'?build:null;
     debugLines=debugBuild&&debugTools?debugTools.createLiveGameBoyLineMap(build):null;debugSampleAt=0;
     startupDemo=autoDemo;
-    let guideFrameSeen=false, visibleRuntimeStatus=null;
+    let guideFrameSeen=false, visibleRuntimeStatus=null, statusSeq=0;
     // Startup position witness: only a linked Ghost Garden position/height lesson run on the Game Boy.
     // Every other run (imports, plain builds, debug, other machines) gets no probe and no sample.
     const learningTag=foundry?.learningProjection;
@@ -1134,6 +1323,9 @@ async function startSession(preferNative=false, bootFirmware=false, c64State=nul
         if(dosIdentity&&['stopping','idle','error'].includes(status.state)){dosBannerGate.close();learningWorkbench?.dosBannerEnded?.(dosIdentity);}
         if(dosPositionIdentity&&['stopping','idle','error'].includes(status.state)){dosPositionGate.close();learningWorkbench?.dosPositionEnded?.(dosPositionIdentity);}
         if(epoch!==runtimeEpoch || (launchPending&&!launchCurrent()))return;
+        const seq=++statusSeq;
+        // VICE source proof: every status of this run goes to the bridge, in order, before the identity filter below drops repeats.
+        if(viceSource&&viceSource.epoch===epoch){if(['stopping','idle','error'].includes(status.state))endViceSource();else viceSourceObserve(status);}
         if(status.state!=='running')nativeTaps.cancelAll();
         if(['nes',...CAPABILITY_GATED_DEBUG].includes(id)&&['breakpoint','watchpoint','watch'].includes(status.debug?.reason)&&status.state==='paused'&&keyboard)releaseKeyboard();
         // Runtimes publish frame counters at 50–60 Hz, but no workbench control
@@ -1149,8 +1341,14 @@ async function startSession(preferNative=false, bootFirmware=false, c64State=nul
           consoleInspector.render();
         }
         const identity=JSON.stringify(visible);
-        if(identity===visibleRuntimeStatus)return;
-        visibleRuntimeStatus=identity;renderRuntime();
+        // The bridge call above can start the VICE code query at once. That sets viceProbeBusy and emits a newer status inside this
+        // call, and it records its own identity. This older snapshot must not overwrite it: the later idle status would then look
+        // like a repeat of this one and never refresh the controls. A superseded status only renders, from the live adapter status.
+        if(seq===statusSeq){
+          if(identity===visibleRuntimeStatus)return;
+          visibleRuntimeStatus=identity;
+        }
+        renderRuntime();
         if(status.state==='error'){releaseKeyboard();message(status.error || 'Runtime failed.');}
       },
       onOutput(text){if(epoch!==runtimeEpoch || (launchPending&&!launchCurrent()))return;$('runtimeOutput').textContent=($('runtimeOutput').textContent+'\n'+text).slice(-12000);}
@@ -1175,6 +1373,7 @@ async function startSession(preferNative=false, bootFirmware=false, c64State=nul
     if(atariDisk && current.status.disk)atariDisk.writable=current.status.disk.writable;
     atariD1Run=debugDisk?Object.freeze({adapter:current,filename:debugDisk.filename}):null;
     viceProbeRun=viceProbeC64&&current.status.viceProbeSupported===true?Object.freeze({adapter:current,slot:projectSlot(project)}):null;
+    if(viceProbeRun)adoptViceSource({current,epoch,build,proof:viceProof,version:viceVersionAtStart});
     if(id==='c64') { c64InputMode=current.status.inputMode || c64InputMode; c64JoystickPort=current.status.joystickPort || c64JoystickPort; }
     if(!autoDemo && !foundry && !bootFirmware && !c64State){firstCreationGuide?.observe('started',{machineId:id,build,epoch});learningWorkbench?.observe('started',{machineId:id,build,epoch});libraryRemixGuide?.observe('started',{machineId:id,build,epoch});}
     else if(foundry?.learningProjection)learningWorkbench?.observe('started',{machineId:id,build:foundry.learningProjection,epoch,lessonId:foundry.learningProjection.lessonId,fileId:foundry.learningProjection.fileId});

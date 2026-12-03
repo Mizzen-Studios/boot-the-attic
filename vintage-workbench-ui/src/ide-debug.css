@@ -53,7 +53,15 @@
 #workbenchScreen .ide-debug-row[data-mark=unbound]::before{opacity:.85;background:transparent;border:1px solid #ff837e}
 #workbenchScreen .ide-debug-row:focus-visible{outline:1px solid #afceff;outline-offset:-1px}
 .ide-debug-current {position:absolute;inset:0 0 auto;z-index:1;pointer-events:none;background:#ecc75525;border-inline-start:2px solid #eec85d}
+/* VICE verified source line: the current-line band and arrow above, on the one gutter row room.js marks with data-vice-source. */
+#workbenchScreen .ide-debug-gutter>.ide-debug-row[data-vice-source=true]{background:#ecc75525;box-shadow:inset 2px 0 #eec85d}
+#workbenchScreen .ide-debug-gutter>.ide-debug-row[data-vice-source=true]::after{
+ content:'▸';position:absolute;inset:0 auto auto 15px;line-height:var(--debug-arrow-height,22px);
+ color:#ffe18b;font-size:13px;pointer-events:none;
+}
 @media(forced-colors:active) {
+  #workbenchScreen .ide-debug-gutter>.ide-debug-row[data-vice-source=true]{outline:1px solid Highlight;outline-offset:-1px}
+  #workbenchScreen .ide-debug-gutter>.ide-debug-row[data-vice-source=true]::after{color:Highlight}
   #workbenchScreen .ide-debug-row[data-mark=bound]::before{background:Highlight}
   #workbenchScreen .ide-debug-row[data-mark=unbound]::before{border-color:Highlight}
   .ide-debug-current{border:1px solid Highlight}
@@ -128,6 +136,7 @@
  .ide-debug-tools label{min-height:44px}
  #workbenchScreen .ide-inspector-controls button{min-height:44px}
  #workbenchScreen .ide-debug-row::before{width:12px;height:12px;inset-inline-start:6px}
+ #workbenchScreen .ide-debug-gutter>.ide-debug-row[data-vice-source=true]::after{inset-inline-start:20px}
  .ide-debug-gutter{min-width:44px}
 }
 /* Short viewports (landscape phones): keep controls in one scrollable row so

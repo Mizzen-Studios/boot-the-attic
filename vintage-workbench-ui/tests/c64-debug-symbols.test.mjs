@@ -16,5 +16,5 @@ test('the pinned assembler exposes exact C64 instruction addresses without chang
  const result=await compileC64InWorker(source,{wasmBinary});
  assert.deepEqual(result.program,new Uint8Array(baseline));
  assert.deepEqual([...result.program.slice(0,14)],[...C64_PRG_PREFIX]);
- assert.deepEqual(result.debugInfo,{format:'ld65-prg-c64-lines-v1',locations:[[0x080d,2],[0x080f,3],[0x0812,4]]});
+ assert.deepEqual(result.debugInfo,{format:'ld65-prg-c64-lines-v1',locations:[[0x080d,2,2],[0x080f,3,3],[0x0812,4,3]]});
 });
