@@ -23,6 +23,18 @@ export function nesFrameToRGBA(frame) {
   return rgba;
 }
 
+// Second 32-bit checksum, independent of the FNV romSum. Together they give UxROM states a 64-bit
+// cartridge and bank identity. This catches mix-ups and corruption; it is not a security boundary.
+function checksum2(bytes, length) {
+  let hash = 0x1b873593;
+  for (let i = 0; i < length; i++) {
+    hash = Math.imul(hash ^ (bytes[i] & 255), 0x5bd1e995) >>> 0;
+    hash = (hash ^ (hash >>> 15)) >>> 0;
+  }
+  return hash;
+}
+const UXROM_BANK_BYTES = 16384;
+
 export function createNesCore(program) {
   validateNesROM(program);
   let latest = null, frames = 0, disposed = false, audioLength = 0;
@@ -51,11 +63,14 @@ export function createNesCore(program) {
     return instance;
   }
   let nes = makeNes();
-  // Play-state snapshots: NROM only (no mapper-side state beyond JSNES toJSON).
+  // Play-state snapshots: NROM (mapper 0) and UxROM (mapper 2) only. Every other mapper is refused.
   // Mid-frame debugger stops are not frame boundaries and cannot be captured.
   const STATE_MAX_CHARS = 24 * 1024 * 1024;
   let atBoundary = true;
+  const mapperType = nes.rom.mapperType;
+  const stateSupported = mapperType === 0 || mapperType === 2;
   const romLength = program.length;
+  const romCheck = checksum2(program, romLength);
   const romSum = (() => {
     let hash = 0x811c9dc5;
     for (let i = 0; i < romLength; i++) {
@@ -72,6 +87,56 @@ export function createNesCore(program) {
     if (fresh.rom.mapperType !== 0 || JSON.stringify(fresh.toJSON()) !== json) throw new Error('NES state did not round-trip exactly.');
     fresh.ppu.clipToTvSize = false;
     return fresh;
+  }
+  // UxROM state. JSNES Mapper2 keeps no bank register: the selected bank exists only as the 16 KiB of
+  // PRG copied into CPU memory at $8000. The record therefore carries the bank explicitly, bound to the
+  // cartridge, the frame count and a checksum of that bank's bytes. NES.fromJSON() builds a fresh mapper
+  // without loadROM(), so the PRG windows are reloaded here instead of trusting what cpu JSON holds.
+  // The json string is a canonical wrapper: {"uxrom":{bank,banks,frames,rom,window},"nes":<NES.toJSON()>}.
+  function uxromFresh(json, frameCount) {
+    let parsed;
+    try { parsed = JSON.parse(json); } catch { throw new Error('NES UxROM state is not valid JSON.'); }
+    const meta = parsed && typeof parsed === 'object' ? parsed.uxrom : null;
+    if (!meta || typeof meta !== 'object' || !parsed.nes || typeof parsed.nes !== 'object') throw new Error('NES UxROM state is malformed.');
+    const fresh = makeNes();
+    const rom = fresh.rom, banks = rom.romCount, bank = meta.bank;
+    if (rom.mapperType !== 2 || !Number.isInteger(banks) || banks < 2 || banks > 16 || !rom.rom || rom.rom.length !== banks)
+      throw new Error('NES UxROM state does not match the loaded cartridge.');
+    for (let k = 0; k < banks; k++) if (!rom.rom[k] || rom.rom[k].length !== UXROM_BANK_BYTES) throw new Error('NES UxROM PRG banks are malformed.');
+    if (!Number.isInteger(bank) || bank < 0 || bank >= banks || meta.banks !== banks || meta.frames !== frameCount ||
+        meta.rom !== romCheck || meta.window !== checksum2(rom.rom[bank], UXROM_BANK_BYTES))
+      throw new Error('NES UxROM state does not match the loaded cartridge.');
+    const canonical = `{"uxrom":${JSON.stringify({bank, banks, frames: meta.frames, rom: meta.rom, window: meta.window})},"nes":${JSON.stringify(parsed.nes)}}`;
+    if (canonical !== json) throw new Error('NES UxROM state is not in canonical form.');
+    fresh.fromJSON(parsed.nes);
+    if (fresh.rom.mapperType !== 2 || typeof fresh.mmap?.loadRomBank !== 'function') throw new Error('NES UxROM state did not build a UxROM core.');
+    fresh.mmap.loadRomBank(bank, 0x8000);
+    fresh.mmap.loadRomBank(banks - 1, 0xc000);
+    if (JSON.stringify(fresh.toJSON()) !== JSON.stringify(parsed.nes)) throw new Error('NES UxROM state did not round-trip exactly.');
+    fresh.ppu.clipToTvSize = false;
+    return fresh;
+  }
+  function captureUxrom() {
+    const rom = nes.rom, banks = rom.romCount, mem = nes.cpu.mem;
+    if (rom.mapperType !== 2 || !Number.isInteger(banks) || banks < 2 || banks > 16 || !rom.rom || rom.rom.length !== banks)
+      throw new Error('NES UxROM cartridge is malformed.');
+    const holds = (bank, address) => {
+      const data = rom.rom[bank];
+      if (!data || data.length !== UXROM_BANK_BYTES) return false;
+      for (let i = 0; i < UXROM_BANK_BYTES; i++) if (mem[address + i] !== data[i]) return false;
+      return true;
+    };
+    if (!holds(banks - 1, 0xc000)) throw new Error('NES UxROM fixed bank does not match the cartridge.');
+    let bank = -1;
+    for (let k = 0; k < banks && bank < 0; k++) if (holds(k, 0x8000)) bank = k;
+    if (bank < 0) throw new Error('NES UxROM switchable window does not match any PRG bank.');
+    const meta = {bank, banks, frames, rom: romCheck, window: checksum2(rom.rom[bank], UXROM_BANK_BYTES)};
+    const json = `{"uxrom":${JSON.stringify(meta)},"nes":${JSON.stringify(nes.toJSON())}}`;
+    if (json.length > STATE_MAX_CHARS) throw new Error('NES state is missing or too large.');
+    const fresh = uxromFresh(json, frames);
+    for (let address = 0x8000; address < 0x10000; address++)
+      if (fresh.cpu.mem[address] !== mem[address]) throw new Error('NES UxROM restore would not reproduce the live PRG mapping.');
+    return {version: 1, mapper: 2, romLength, romSum, frames, json};
   }
   const alive = () => { if (disposed) throw new Error('NES core is disposed.'); };
   const releaseKeys = () => {
@@ -138,12 +203,13 @@ export function createNesCore(program) {
       return true;
     },
     releaseKeys,
-    playStateSupported: nes.rom.mapperType === 0,
+    playStateSupported: stateSupported,
     // Serializes with JSNES toJSON; never mutates the live core.
     captureState() {
       alive();
-      if (nes.rom.mapperType !== 0) throw new Error('NES play state supports NROM only.');
+      if (!stateSupported) throw new Error('NES play state supports NROM and UxROM (mapper 2) only.');
       if (!atBoundary) throw new Error('NES play state can only be captured at a frame boundary.');
+      if (mapperType === 2) return captureUxrom();
       const json = JSON.stringify(nes.toJSON());
       if (typeof json !== 'string' || json.length > STATE_MAX_CHARS) throw new Error('NES state is missing or too large.');
       verifiedFresh(json);
@@ -152,10 +218,11 @@ export function createNesCore(program) {
     // Builds and verifies a fresh core first; swaps only after every check passes.
     restoreState(state) {
       alive();
-      if (!state || state.version !== 1 || state.mapper !== 0 || state.romLength !== romLength || state.romSum !== romSum ||
+      if (!stateSupported) throw new Error('NES play state supports NROM and UxROM (mapper 2) only.');
+      if (!state || state.version !== 1 || state.mapper !== mapperType || state.romLength !== romLength || state.romSum !== romSum ||
           !Number.isSafeInteger(state.frames) || state.frames < 0 || typeof state.json !== 'string' || state.json.length > STATE_MAX_CHARS)
         throw new Error('NES state does not match the loaded cartridge.');
-      const fresh = verifiedFresh(state.json);
+      const fresh = mapperType === 0 ? verifiedFresh(state.json) : uxromFresh(state.json, state.frames);
       releaseKeys();
       nes = fresh; runner = null; frames = state.frames; audioLength = 0; atBoundary = true;
       return {frames};

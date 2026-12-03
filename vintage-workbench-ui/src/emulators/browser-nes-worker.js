@@ -2,6 +2,27 @@
 // and terminates this disposable Worker if the core hangs or the user stops.
 import {createNesCore} from './nes-core.mjs';
 let core = null;
+// Exact identity of a non-NROM cartridge, echoed to the adapter so it can prove the Worker holds the
+// bytes it sent. NROM (mapper 0) has no identity and its messages are unchanged.
+// Keep cartridgeDigest identical to nesCartridgeDigest in browser-nes.js (a test compares them).
+let identity = null;
+function cartridgeDigest(bytes) {
+  let a = 0x811c9dc5, b = 5381;
+  for (let i = 0; i < bytes.length; i++) {
+    a = Math.imul(a ^ bytes[i], 0x01000193) >>> 0;
+    b = (Math.imul(b, 33) ^ bytes[i]) >>> 0;
+  }
+  return `${a.toString(16).padStart(8, '0')}-${b.toString(16).padStart(8, '0')}`;
+}
+function identityOf(program) {
+  if (!(program instanceof Uint8Array) || program.length < 8) return null;
+  const mapper = (program[6] >> 4) | (program[7] & 0xf0);
+  return mapper === 0 ? null : {mapper, length: program.length, digest: cartridgeDigest(program)};
+}
+// Ordinary save/restore is offered for NROM (identity null) and UxROM (mapper 2) only, whatever the core says.
+const PLAY_STATE_MAPPERS = Object.freeze([2]);
+const playStateAllowed = () => identity === null || PLAY_STATE_MAPPERS.includes(identity.mapper);
+const PLAY_STATE_REFUSED = 'NES play state supports NROM and UxROM (mapper 2) only.';
 function sendResult(type,id,result){
   const transfer=[result.audio.buffer];
   if(result.rgba)transfer.push(result.rgba.buffer);
@@ -58,8 +79,12 @@ self.onmessage = event => {
   try {
     if (!message || typeof message !== 'object') throw new Error('Invalid NES worker message.');
     if (message.type === 'load') {
-      core?.dispose(); core = createNesCore(message.program);
-      self.postMessage({type: 'ready',debugSupported:core.debugSupported,playStateSupported:core.playStateSupported});
+      const next = identityOf(message.program);
+      core?.dispose(); core = null; identity = null;
+      core = createNesCore(message.program); identity = next;
+      const ready = {type: 'ready',debugSupported:core.debugSupported,playStateSupported:core.playStateSupported&&playStateAllowed()};
+      if (identity) ready.cartridge = identity;
+      self.postMessage(ready);
     } else if (message.type === 'frame') {
       if (!core) throw new Error('NES cartridge has not been loaded.');
       const result=core.frame(message.count,message.breakpoints,message.watches,message.watchChanges);
@@ -91,15 +116,23 @@ self.onmessage = event => {
       try {
         if (!core) throw new Error('NES cartridge has not been loaded.');
         if (!Number.isSafeInteger(message.id)) throw new Error('Invalid NES state request.');
-        if (message.type === 'capture') self.postMessage({type: 'captured', id: message.id, state: core.captureState()});
-        else { const {frames} = core.restoreState(message.state); self.postMessage({type: 'restored', id: message.id, frames}); }
+        if (!playStateAllowed()) throw new Error(PLAY_STATE_REFUSED);
+        if (message.type === 'capture') {
+          const state = core.captureState();
+          if (identity && state?.mapper !== identity.mapper) throw new Error('NES core recorded the wrong mapper in the state.');
+          self.postMessage(identity ? {type: 'captured', id: message.id, state, cartridge: identity} : {type: 'captured', id: message.id, state});
+        } else {
+          if (identity && message.state?.mapper !== identity.mapper) throw new Error('NES state belongs to a different mapper.');
+          const {frames} = core.restoreState(message.state);
+          self.postMessage(identity ? {type: 'restored', id: message.id, frames, cartridge: identity} : {type: 'restored', id: message.id, frames});
+        }
       } catch (error) {
         self.postMessage({type: 'stateError', id: Number.isSafeInteger(message.id) ? message.id : -1,
           error: String(error.message || error).slice(0, 500)});
       }
     } else throw new Error('Unknown NES worker command.');
   } catch (error) {
-    core?.dispose(); core = null;
+    core?.dispose(); core = null; identity = null;
     self.postMessage({type: 'error', error: String(error.message || error).slice(0, 1000)});
   }
 };

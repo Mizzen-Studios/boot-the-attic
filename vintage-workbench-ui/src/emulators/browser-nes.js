@@ -5,6 +5,24 @@ import {NES_WIDTH as WIDTH, NES_HEIGHT as HEIGHT, NES_FRAMERATE, NES_KEYS, valid
 import {createNesAudio, validateNesAudio} from './nes-audio.mjs';
 export {validateNesROM} from './nes-format.mjs';
 
+// Non-NROM mappers whose play-state round trip is proven by nes-mapper-save.test.mjs through this
+// adapter, the real Worker and the pinned core (restored run equals an uninterrupted twin). Only
+// mapper 2 (UxROM) is proven. NROM (mapper 0) is not listed and keeps its original, unconditional
+// path. Never add a mapper without a passing twin test; the list is fixed and cannot be overridden.
+export const NES_PROVEN_PLAY_STATE_MAPPERS = Object.freeze([2]);
+
+// Cheap identity fingerprint of the exact cartridge bytes (two independent 32-bit hashes). It guards
+// against loading the wrong bytes into the Worker; it is not a cryptographic digest. Keep identical
+// to the copy in browser-nes-worker.js.
+export function nesCartridgeDigest(bytes) {
+  let a = 0x811c9dc5, b = 5381;
+  for (let i = 0; i < bytes.length; i++) {
+    a = Math.imul(a ^ bytes[i], 0x01000193) >>> 0;
+    b = (Math.imul(b, 33) ^ bytes[i]) >>> 0;
+  }
+  return `${a.toString(16).padStart(8, '0')}-${b.toString(16).padStart(8, '0')}`;
+}
+
 export function createBrowserNesAdapter({onFrame = () => {}, onStatus = () => {}, onOutput = () => {},
   workerFactory = () => new Worker(new URL('./browser-nes-worker.js', import.meta.url), {type: 'module'}),
   audioFactory = () => createNesAudio(),
@@ -21,6 +39,13 @@ export function createBrowserNesAdapter({onFrame = () => {}, onStatus = () => {}
   let startup = null;
   const held = new Set();
   const playStates = new WeakMap();
+  const provenMappers = new Set(NES_PROVEN_PLAY_STATE_MAPPERS);
+  // NROM keeps its original rule. Any other mapper needs (1) an explicit proof entry and (2) a Worker
+  // handshake echoing the exact mapper, length and digest of the bytes this adapter sent.
+  const sameIdentity = (c, identity) => identity !== null && !!c && typeof c === 'object' &&
+    c.mapper === identity.mapper && c.length === identity.length && c.digest === identity.digest;
+  const playStateGate = (cartridge, message, identity) =>
+    cartridge.mapper === 0 || (provenMappers.has(cartridge.mapper) && sameIdentity(message.cartridge, identity));
   const STATE_MAX_CHARS = 24 * 1024 * 1024;
   function validDebug(sample,reasons){
     return sample&&reasons.includes(sample.reason)&&Number.isInteger(sample.pc)&&sample.pc>=0&&sample.pc<=0xffff&&
@@ -146,6 +171,8 @@ export function createBrowserNesAdapter({onFrame = () => {}, onStatus = () => {}
     try {
       const bytes = validateNesROM(program).slice();
       const cartridge = inspectNesROM(bytes);
+      // Taken before the buffer is transferred to the Worker. NROM does not use it.
+      const identity = cartridge.mapper === 0 ? null : {mapper: cartridge.mapper, length: bytes.length, digest: nesCartridgeDigest(bytes)};
       let requested = null;
       if (startupSprite !== undefined) {
         if (startupSprite === null || typeof startupSprite !== 'object' || !Number.isInteger(startupSprite.index) ||
@@ -162,7 +189,7 @@ export function createBrowserNesAdapter({onFrame = () => {}, onStatus = () => {}
       if (!context) throw new Error('Canvas2D is unavailable.');
       const image = context.createImageData(WIDTH, HEIGHT);
       const worker = workerFactory();
-      resource = {worker, canvas, context, image, drawn: false};
+      resource = {worker, canvas, context, image, drawn: false, mapper: cartridge.mapper};
       startup = requested;
       const ready = new Promise((resolve, reject) => { pendingStart = {resolve, reject}; });
       // Observe synchronous postMessage failures as well as asynchronous startup.
@@ -177,7 +204,7 @@ export function createBrowserNesAdapter({onFrame = () => {}, onStatus = () => {}
           if (message?.type === 'ready') {
             if (status.state !== 'loading' || !pendingStart) throw new Error('Unexpected NES worker startup message.');
             cancelWatchdog(); settleStart(); status.debugSupported=message.debugSupported===true&&cartridge.mapper===0;
-            status.playStateSupported=message.playStateSupported===true&&cartridge.mapper===0;update('running');
+            status.playStateSupported=message.playStateSupported===true&&playStateGate(cartridge,message,identity);update('running');
             if (token !== generation || status.state !== 'running') return;
             safe(onOutput, `${filename}: running locally in JSNES 2.1.0 (NTSC ${cartridge.board} mapper ${cartridge.mapper}, audio muted).`);
             if (cartridge.mapper === 4) safe(onOutput, 'MMC3 IRQ timing is scanline-approximate; timing-sensitive software is not yet qualified.');
@@ -202,14 +229,17 @@ export function createBrowserNesAdapter({onFrame = () => {}, onStatus = () => {}
               return;
             }
             if (message.type !== (request.state === 'capture' ? 'captured' : 'restored')) throw new Error('Unexpected NES worker state response.');
+            // Non-NROM replies must echo the exact cartridge this adapter loaded.
+            if (identity !== null && !sameIdentity(message.cartridge, identity)) throw new Error('NES worker cartridge identity mismatch.');
             if (request.state === 'capture') {
               const s = message.state;
-              if (!s || s.version !== 1 || s.mapper !== 0 || s.frames !== status.frames || typeof s.json !== 'string' ||
-                  !s.json.length || s.json.length > STATE_MAX_CHARS || !Number.isSafeInteger(s.romLength) || !Number.isSafeInteger(s.romSum))
+              if (!s || s.version !== 1 || s.mapper !== cartridge.mapper || s.frames !== status.frames || typeof s.json !== 'string' ||
+                  !s.json.length || s.json.length > STATE_MAX_CHARS || !Number.isSafeInteger(s.romLength) || !Number.isSafeInteger(s.romSum) ||
+                  (identity !== null && s.romLength !== identity.length))
                 throw new Error('Invalid NES state from worker.');
               const handle = Object.freeze(Object.create(null));
               if (!validImage(request.image)) throw new Error('Invalid NES screen snapshot.');
-              playStates.set(handle, {token, resource, image: request.image, state: Object.freeze({version: 1, mapper: 0, frames: s.frames,
+              playStates.set(handle, {token, resource, image: request.image, state: Object.freeze({version: 1, mapper: cartridge.mapper, frames: s.frames,
                 romLength: s.romLength, romSum: s.romSum, json: s.json})});
               request.resolve(handle);
             } else {
@@ -356,7 +386,8 @@ export function createBrowserNesAdapter({onFrame = () => {}, onStatus = () => {}
     observeSprites() {
       return new Promise((resolve, reject) => {
         if (inFrameCallback) throw new Error('NES sprites cannot be observed from a frame callback.');
-        if (!resource || status.playStateSupported !== true || status.state !== 'paused' || pendingFrame || status.debugBusy ||
+        // Direct OAM observation is NROM only; mapper 2 play state does not enable it.
+        if (!resource || resource.mapper !== 0 || status.playStateSupported !== true || status.state !== 'paused' || pendingFrame || status.debugBusy ||
             !resource.drawn || !(status.frames > 0))
           throw new Error('NES sprite observation requires a paused, idle session with a completed frame.');
         const token = generation, request = {id: ++frameId, sprites: true, count: 0, frames: status.frames, resolve, reject};
