@@ -38,6 +38,9 @@ export const projectLessonsFor=machineId=>PROJECT_LESSONS.filter(item=>!item.mac
 // Y grows downward. A reading is shown as measured only when it passes these checks.
 const GUIDED_GHOST_SCOPE_LESSONS=new Set(['ghost-position','ghost-height']);
 const START_SCREEN=Object.freeze({x:72,y:56});
+// Optional per-step lesson text, by step index (Load, Predict, Run, Edit, Rebuild, Reflect). A lesson without the field shows nothing extra.
+const STEP_CONTEXT_FIELDS=Object.freeze(['loadObjective','','runBaseline','','','reflectContext']);
+export const stepContext=(lesson,stepKey)=>{const field=STEP_CONTEXT_FIELDS[stepKey],value=field?lesson?.[field]:'';return typeof value==='string'?value.trim():'';};
 const within=(value,min,max)=>Number.isInteger(value)&&value>=min&&value<=max;
 const validReading=held=>!!held&&within(held.oamX,8,160)&&within(held.oamY,16,152)&&held.screenX===held.oamX-8&&held.screenY===held.oamY-16;
 const pointOf=held=>({x:held.screenX,y:held.screenY});
@@ -1092,9 +1095,11 @@ export function createLearningWorkbench({document:doc=document,getState,actions,
     ];
     const editIssue=step===3&&typeof progress.editIssue==='string'&&progress.editIssue?progress.editIssue:'';
     const vs=viewed,viewingReal=vs===Math.min(step,5),stepKey=vs===5&&step>=6?6:vs;
-    const instruction=progress.wrongMachine?'Switch machines to continue.':viewingReal?(editIssue||instructions[stepKey]):vs<step?`${SLIDES[vs]} is checked.`:`Not reached yet. Finish ${SLIDES[step]} first.`;
+    // Optional lesson text for the step on screen (Load, Run, Reflect). Display only: it never gates or records anything.
+    const context=viewingReal&&!progress.wrongMachine?stepContext(lesson,stepKey):'';
+    const instruction=progress.wrongMachine?'Switch machines to continue.':viewingReal?(editIssue||[instructions[stepKey],context].filter(Boolean).join(' ')):vs<step?`${SLIDES[vs]} is checked.`:`Not reached yet. Finish ${SLIDES[step]} first.`;
     // On the Edit slide a wrong-edit message is already in the result strip beside the action, so it is not repeated here.
-    const needsNote=progress.wrongMachine||!viewingReal||(!!editIssue&&vs!==3)||(vs===4&&lesson.requiresWorkspace)||(vs===0&&state.lessonFileSupported!==true);
+    const needsNote=progress.wrongMachine||!viewingReal||(!!editIssue&&vs!==3)||(vs===4&&lesson.requiresWorkspace)||(vs===0&&state.lessonFileSupported!==true)||!!context;
     text('learningInstruction',instruction);$('learningInstruction').hidden=!instruction||!needsNote;
     const linked=usesLinkedFile(state,link),missingFile=isMissing(state);
     // Only host-reported paths are shown: the linked file, or the host's deterministic
