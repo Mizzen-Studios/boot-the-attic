@@ -783,7 +783,20 @@ test('room.js arms the background observation once, only for the fresh linked le
     assert.doesNotMatch(part,/setTimeout|setInterval|requestAnimationFrame|\.pause\(|debugCommand|capturePlayState|restorePlayState|\bawait\b|updateWorkspace|workspaceWorkbench|controller\.|c64Workbench|settings\(|\.start\(|engine:|firmware:|\b(46|44|155)\b/);
   // The adapter start call carries no new option, and the chosen engine, ROMs and launch settings still come only from the existing settings.
   assert.doesNotMatch(room,/current\.start\(\{[^\n]*c64(Identity|Owner)/);
-  has(room,"c64Workbench.settings(preferNative)),...(c64State?{state:c64State}: {}),...(debugC64?{debug:true,launch:'run'}:{})}:{})");
+  // Checked structurally inside the C64 start options, so later opt-in options appended after them do not break these checks.
+  const startCall=room.indexOf("...(id==='c64'?{inputMode:c64InputMode");
+  assert.ok(startCall>0,'the C64 start options exist');
+  const c64Start=room.slice(startCall,room.indexOf("...(id==='atari2600'?{",startCall));
+  assert.ok(c64Start.length>0&&c64Start.length<600,'the C64 start options are one bounded expression');
+  has(c64Start,'c64Workbench.settings(preferNative)');
+  has(c64Start,'...(c64State?{state:c64State}');
+  has(c64Start,"...(debugC64?{debug:true,launch:'run'}");
+  // The optional VICE probe is opt-in only: the flag is added solely when viceProbeC64 is explicitly enabled, and defaults to off.
+  has(c64Start,'...(viceProbeC64?{viceProbe:true}');
+  assert.equal(c64Start.split('viceProbe:true').length-1,1,'exactly one viceProbe flag');
+  assert.ok(c64Start.indexOf('...(debugC64?')<c64Start.indexOf('...(viceProbeC64?'),'the probe flag is appended after the existing options');
+  assert.doesNotMatch(c64Start,/viceProbe:(?!true)/);
+  has(room,'debugC64=false,viceProbeC64=false');
   // The run ending drops the changed reading, and the lazy panel forwards both entry points.
   has(room,"if(c64Identity&&['stopping','idle','error'].includes(status.state))learningWorkbench?.c64BackgroundEnded?.(c64Identity);");
   has(room,'c64BackgroundSample:value=>lazyLearning.real?.c64BackgroundSample(value),');

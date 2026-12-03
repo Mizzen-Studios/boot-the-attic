@@ -2,7 +2,7 @@
 // No firmware instructions, native CPU or WASM are executed.
 import {parentPort,workerData} from 'node:worker_threads';
 import {readFile} from 'node:fs/promises';
-import {createC64ViceCore} from '../../src/emulators/c64-vice-core.mjs';
+import {createC64ViceCore,ViceProbeRejectedError} from '../../src/emulators/c64-vice-core.mjs';
 let frame=0,flush=0,writable=false;const files=new Map(),strings=new Map();
 const heap=new Uint8Array(1024*1024);
 const module={HEAPU8:heap,HEAP16:new Int16Array(heap.buffer),
@@ -20,6 +20,7 @@ const module={HEAPU8:heap,HEAP16:new Int16Array(heap.buffer),
  _sl_audio_count:()=>0,_sl_audio:()=>0,_sl_sample_rate:()=>44100
 };
 globalThis.createC64ViceCore=(program,options)=>createC64ViceCore(program,{...options,readAsset:async()=>new Uint8Array([0]),moduleFactory:async()=>module});
+globalThis.ViceProbeRejectedError=ViceProbeRejectedError;
 globalThis.createC64Core=()=>{throw Error('Only VICE is exercised by this fixture');};
 globalThis.self={postMessage:(message,transfers)=>parentPort.postMessage(message,transfers)};
 const source=(await readFile(new URL('../../src/emulators/browser-c64-worker.js',import.meta.url),'utf8')).replace(/^import .*;\n/gm,'');

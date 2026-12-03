@@ -5,6 +5,7 @@ import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import vm from 'node:vm';
 import {createBrowserC64Adapter} from '../src/emulators/browser-c64.js';
+import {ViceProbeRejectedError} from '../src/emulators/c64-vice-core.mjs';
 const bytes=()=>{const b=new Uint8Array(174848);b[99]=73;return b;};
 const firmware={basic:new Uint8Array(8192),kernal:new Uint8Array(8192),chargen:new Uint8Array(4096),drive1541:new Uint8Array(16384)};
 function harness(){
@@ -52,7 +53,7 @@ test('production Worker captures live D64 before disposing a failed core; captur
   const source=(await readFile(new URL('../src/emulators/browser-c64-worker.js',import.meta.url),'utf8')).replace(/^import .*;\n/gm,'');
   for(const available of [true,false]){
     const messages=[],order=[];const core={status:{disk:{name:'disk.d64',writable:true}},screen:()=>new Uint8ClampedArray(4),frame(){throw Error('CPU failure');},captureDisk(){order.push('capture');if(!available)throw Error('Cannot capture');return {bytes:bytes(),name:'disk.d64',writable:true};},dispose(){order.push('dispose');}};
-    const self={postMessage:(message,transfers)=>messages.push({message,transfers})};vm.runInNewContext(source,{self,createC64Core:async()=>core,createC64ViceCore:async()=>core});
+    const self={postMessage:(message,transfers)=>messages.push({message,transfers})};vm.runInNewContext(source,{self,createC64Core:async()=>core,createC64ViceCore:async()=>core,ViceProbeRejectedError});
     self.onmessage({data:{type:'load',engine:'vice'}});await new Promise(r=>setImmediate(r));
     self.onmessage({data:{type:'frame',count:1,id:1}});await new Promise(r=>setImmediate(r));
     assert.deepEqual(order,['capture','dispose']);const {message,transfers}=messages.at(-1);assert.equal(message.type,'error');assert.equal(message.error,'CPU failure');
