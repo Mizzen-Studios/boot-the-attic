@@ -327,6 +327,18 @@
 <li><a href="/vendor/vice/source/SOURCE-NOTICE-REPAIR.json">vice/source/SOURCE-NOTICE-REPAIR.json</a></li>
 <li><a href="/vendor/vice/source/SDK-PROVENANCE.json">vice/source/SDK-PROVENANCE.json</a></li>
 </ul>
+<h4>Optional inspection probe source</h4><ul>
+<li><a href="/licences/build-inputs/native/c64-vice/build-probe.sh">native/c64-vice/build-probe.sh</a></li>
+<li><a href="/licences/build-inputs/native/c64-vice/write-probe-provenance.py">native/c64-vice/write-probe-provenance.py</a></li>
+<li><a href="/licences/build-inputs/native/c64-vice/probe.patch">native/c64-vice/probe.patch</a></li>
+<li><a href="/licences/build-inputs/native/c64-vice/probe/bridge.c">native/c64-vice/probe/bridge.c</a></li>
+<li><a href="/licences/build-inputs/native/c64-vice/probe/link.sh">native/c64-vice/probe/link.sh</a></li>
+<li><a href="/licences/build-inputs/native/c64-vice/probe/exports.json">native/c64-vice/probe/exports.json</a></li>
+<li><a href="/licences/build-inputs/native/c64-vice/probe/PROBE.md">native/c64-vice/probe/PROBE.md</a></li>
+<li><a href="/licences/build-inputs/native/c64-vice/DELIVERY.md">native/c64-vice/DELIVERY.md</a></li>
+<li><a href="/vendor/vice/BUILD-PROBE-PROVENANCE.json">vice/BUILD-PROBE-PROVENANCE.json</a></li>
+</ul>
+<p>The opt-in debugging probe builds separate vice-probe outputs. It does not bundle Commodore firmware or change the ordinary VICE binaries. To reproduce it, use the same ROM-free source archive and Emscripten runtime source listed above, plus the patch, bridge, link script, exports file and the two build scripts. DELIVERY.md has the verification commands and PROBE.md describes the probe. An independent isolated rebuild reproduced the exact tested probe JS and WASM on the pinned SDK. That result has not been verified as hosted or public.</p>
 <p>No Commodore firmware is included in this VICE lane or its source archive. Local entitled firmware is required; disk loading requires a drive ROM. Two clean builds in the repository layout reproduce JS/WASM. Rebuilding from the served licence-page files needs a remapped layout, pinned Emscripten 4.0.10 already installed, and separate VICE_BUILD and VICE_OUT; see native/c64-vice/README.md. That recipient-side process passed on 2026-11-29: 34 inputs were downloaded through the local served boundary with each hash verified, mapped into a clean directory and rebuilt offline with pinned Emscripten 4.0.10, giving vice.mjs bcd2680fc690dc9d1b5d051c30408185626d69bb41dabaff303e64d207d82435 and vice.wasm 5140c731e95bedd2a00e4f5a3dc0221028cacd0a959fd03416d1bdf3ad8817f2. It makes no public, hosted or rights claim and is not rights clearance. Full software, browser and device qualification remain open. The whole project remains private and release-gated.</p></section>
 <section id="gcdrom"><h3>GCDROM 2.4b / marked v86 legacy IDE adaptation</h3>
 <p>Source-built DOS ATAPI CD-ROM driver, including original stock baseline and separately marked legacy-port fallback adaptation. Terms: GPL-2.0-or-later; original and altered source retain upstream notices.</p>

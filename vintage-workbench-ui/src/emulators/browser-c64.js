@@ -7,11 +7,49 @@ import {validateC64NativePRG, validateC64Launch, validateC64Firmware} from './c6
 import {validateViceMedia,validateViceFirmware,extractT64PRG} from './c64-vice-media.mjs';
 import {validateViceState} from './c64-vice-state.mjs';
 import {validateC64State} from './c64-state.mjs';
+import {VICE_PROBE_CAPABILITIES} from './c64-vice-debug-boundary.mjs';
 export {validateC64PRG} from './c64-format.mjs';
 
 const word=value=>Number.isInteger(value)&&value>=0&&value<=0xffff;
 const byte=value=>Number.isInteger(value)&&value>=0&&value<=255;
 const validRam=value=>word(value)&&value<=0xfff0;
+// VICE debug probe (opt-in start({viceProbe:true}) only). Worker replies are checked against the fixed capability record
+// and the exact shape of the boundary observations. Nothing here knows a source line: `source` must be null.
+/** @typedef {'run'|'step'|'resume'} ViceProbeRunCommand */
+const PROBE_ENTRY = Object.freeze({run: 'frame', step: 'step', resume: 'resume'});
+const PROBE_STOP_REASONS = Object.freeze({run: ['unspecified-stop', 'call-bound'], step: ['step'], resume: ['breakpoint', 'call-bound']});
+const probeRejection = (code, command, message) => Object.assign(new Error(message), {name: 'ViceProbeRejection', code, command});
+const sameProbeCapabilities = value => !!value && typeof value === 'object' && Object.keys(value).length === Object.keys(VICE_PROBE_CAPABILITIES).length &&
+  Object.entries(VICE_PROBE_CAPABILITIES).every(([key, expected]) => value[key] === expected);
+/**
+ * @param {unknown} value Observation from the worker.
+ * @param {ViceProbeRunCommand} command The command it answers.
+ * @param {{breakpoint:number|null, observation:{clock:bigint}|null}} previous Adapter view before this reply.
+ */
+function validateProbeObservation(value, command, previous) {
+  const bad = () => new Error('Invalid C64 VICE probe observation.');
+  const regs = value?.registers, entry = PROBE_ENTRY[command], armed = previous.breakpoint;
+  if (!value || typeof value !== 'object' || value.source !== null || typeof value.clock !== 'bigint' || value.clock < 0n || value.clock >= 1n << 64n ||
+      !regs || typeof regs !== 'object' || !['a', 'x', 'y', 'sp', 'p'].every(key => byte(regs[key]))) throw bad();
+  if (previous.observation && value.clock < previous.observation.clock) throw bad();
+  const registers = Object.freeze({a: regs.a, x: regs.x, y: regs.y, sp: regs.sp, p: regs.p}), clock = value.clock;
+  if (value.observation === 'pre-opcode-stop') {
+    if (value.frame !== 'partial' || value.reachedBy !== entry || !PROBE_STOP_REASONS[command].includes(value.reason) ||
+        !word(value.nextOpcodePc) || typeof value.frameEndSignalled !== 'boolean') throw bad();
+    const atArmed = armed !== null && value.nextOpcodePc === armed;
+    // A breakpoint-flavoured reason needs the armed address. A frame-start bound stop at the armed address is never called a bound.
+    if ((value.reason === 'unspecified-stop' || value.reason === 'breakpoint') && !atArmed) throw bad();
+    if (command === 'run' && value.reason === 'call-bound' && atArmed) throw bad();
+    return Object.freeze({observation: 'pre-opcode-stop', frame: 'partial', reachedBy: entry, reason: value.reason, nextOpcodePc: value.nextOpcodePc,
+      registers, clock, frameEndSignalled: value.frameEndSignalled, source: null});
+  }
+  if (value.observation === 'after-frame') {
+    if (value.frame !== 'complete' || value.completedBy !== entry || !word(value.pcAfterFrame) || value.atOpcodeBoundary !== false) throw bad();
+    return Object.freeze({observation: 'after-frame', frame: 'complete', completedBy: entry, pcAfterFrame: value.pcAfterFrame,
+      registers, clock, atOpcodeBoundary: false, source: null});
+  }
+  throw bad();
+}
 // Chips debug core caps: watches are plain RAM $0002-$9FFF, at most 8; over/out run at most 19656 instructions.
 const validWatch=value=>Number.isInteger(value)&&value>=0x0002&&value<=0x9fff;
 const MAX_COMMAND_INSTRUCTIONS=63*312,MAX_CALL_DEPTH=48;
@@ -237,6 +275,11 @@ export function createBrowserC64Adapter({onFrame = () => {}, onStatus = () => {}
   let generation = 0, resource = null, raf = null, timer = null, lastTime = null, debt = 0;
   let audioIntent = 0, frameId = 0, pendingFrame = null, pendingStart = null, pendingState = null, stateId = 0;
   let recoveryDisk = null, pendingDebug=null, breakpoints=[], debugAddress=0x80;
+  // VICE debug probe: at most one user command (breakpoint, step, resume, capabilities) in flight. Frame runs use pendingFrame.
+  let pendingProbe = null;
+  // Probe sessions refuse input mode, port and reset changes while a frame is in flight or partial, because the worker
+  // would refuse them mid-frame and the adapter's own state would drift from the worker's.
+  const probeLocked = () => status.viceProbeSupported === true && (status.viceProbe?.frame !== 'complete' || pendingFrame !== null || pendingProbe !== null);
   /** @type {{token:number, owner:object, resolve:Function, reject:Function, kind?:'sprite', candidate?:object|null, last?:Error|null}|null} Opt-in background or sprite request; never armed by default. */
   let observation = null;
   const settleObservation = error => {
@@ -257,11 +300,13 @@ export function createBrowserC64Adapter({onFrame = () => {}, onStatus = () => {}
   const retiredRamIds = new Set();
   const RAM_TIMEOUT_MS = 3000;
   const held = new Set();
-  const publicStatus=()=>({...status,disk:status.disk?{...status.disk}:null,t64Entry:status.t64Entry?{...status.t64Entry}:null});
+  const publicStatus=()=>({...status,disk:status.disk?{...status.disk}:null,t64Entry:status.t64Entry?{...status.t64Entry}:null,
+    ...(status.viceProbe?{viceProbe:{...status.viceProbe}}:{}),...(status.viceProbeCapabilities?{viceProbeCapabilities:{...status.viceProbeCapabilities}}:{})});
   const safe = (callback, value) => { try { callback(value); } catch { /* Consumer exceptions cannot leak workers. */ } };
   const update = (state, error) => {
     if (state !== 'running') settleObservation(backgroundError('not-running', 'The C64 left the running state before a frame was observed.'));
     status = {...status, state};
+    if (status.viceProbeSupported === true) status.viceProbeBusy = !!(pendingProbe || pendingFrame);
     if (status.playStateSupported === true) status.playStateBusy = state === 'paused' && !!(pendingPlay || pendingFrame || pendingDebug || pendingState || status.debugBusy);
     if (error) status.error = String(error.message || error); else delete status.error;
     safe(onStatus, publicStatus());
@@ -297,11 +342,19 @@ export function createBrowserC64Adapter({onFrame = () => {}, onStatus = () => {}
     }
     if (error) pending.reject(error); else pending.resolve(value);
   };
+  const settleProbe = (error, value) => {
+    const pending = pendingProbe; pendingProbe = null;
+    if (!pending) return;
+    clearTimer(pending.timer);
+    if (error) pending.reject(error); else pending.resolve(value);
+  };
   const cleanup = () => {
     settleObservation(backgroundError('cancelled', 'C64 background observation cancelled because the runtime changed.'));
     settlePlay(new Error('C64 play state request cancelled because the runtime changed.')); playSlot = null; retiredPlayIds.clear();
     settleRam(new Error('C64 RAM inspection cancelled because the runtime changed.')); retiredRamIds.clear();
+    settleProbe(new Error('C64 VICE probe request cancelled because the runtime changed.'));
     delete status.playStateSupported; delete status.playStateBusy; delete status.ramInspectSupported;
+    delete status.viceProbeSupported; delete status.viceProbe; delete status.viceProbeBusy; delete status.viceProbeCapabilities;
     audioIntent++; status.muted = true;status.disk=null;status.t64Entry=null;status.stateSupported=false;status.capturePending=false;status.captureStalled=false;
     if (pendingState) { clearTimer(pendingState.timer); pendingState.reject(new Error('C64 state capture cancelled.')); pendingState=null; }
     if (raf !== null) cancelFrame(raf);
@@ -323,6 +376,7 @@ export function createBrowserC64Adapter({onFrame = () => {}, onStatus = () => {}
     settleObservation(error);
     settlePlay(error);
     settleRam(error);
+    settleProbe(error);
     const disk=status.disk;
     if(recoveryDisk)error=new Error(`${error.message || error} Current D64 recovered; download it before stopping.`);
     else if(disk?.writable)error=new Error(`${error.message || error} Runtime recovery is unavailable; unsaved disk writes may be lost.`);
@@ -384,17 +438,19 @@ export function createBrowserC64Adapter({onFrame = () => {}, onStatus = () => {}
   }
   function tick(time, token) {
     raf = null;
-    if (token !== generation || status.state !== 'running' || !resource || pendingFrame !== null) return;
+    if (token !== generation || status.state !== 'running' || !resource || pendingFrame !== null || status.viceProbe?.frame === 'partial') return;
     try {
       if (!Number.isFinite(time)) throw new Error('Invalid C64 animation timestamp.');
       debt = Math.min(3, debt + (lastTime === null ? 1 : Math.max(0, time - lastTime) * (status.frameRate||C64_FRAMERATE) / 1000));
       lastTime = time;
       const count = Math.floor(debt + 1e-8);
       if (!count) { schedule(token); return; }
-      debt -= count;
+      const probe = status.viceProbeSupported === true; debt -= probe ? 1 : count;
       const watch=status.debugSupported?watchRequest():null;
-      pendingFrame = {id: ++frameId, count,address:debugAddress,watch,breakpoints:[...breakpoints]};
+      pendingFrame = {id: ++frameId, count: probe ? 1 : count, command: probe ? 'run' : 'frame',address:debugAddress,watch,breakpoints:[...breakpoints]};
       armWatchdog(token, 2000, 'C64 frame timed out; the runtime worker was stopped.');
+      // A probe session runs exactly one frame per request: a stop ends the request and nothing after it is published.
+      if (probe) { resource.worker.postMessage({type: 'viceProbeRun', id: pendingFrame.id}); return; }
       resource.worker.postMessage({type: 'frame', id:pendingFrame.id, count,...(status.debugSupported?{breakpoints,address:debugAddress}:{}),
         ...(watch?{watches:watch.addresses,watchChanges:watch.stop}:{})});
     } catch (error) { if (token === generation) fail(error); }
@@ -415,7 +471,7 @@ export function createBrowserC64Adapter({onFrame = () => {}, onStatus = () => {}
       return true;
     }catch(error){if(token===generation)fail(error);return false;}
   }
-  async function start({program, filename, inputMode = 'joystick', joystickPort = 2, firmware, launch = 'auto', entryAddress = null, state, engine='chips',region='pal',diskWritable=false,t64EntryIndex,debug=false} = {}) {
+  async function start({program, filename, inputMode = 'joystick', joystickPort = 2, firmware, launch = 'auto', entryAddress = null, state, engine='chips',region='pal',diskWritable=false,t64EntryIndex,debug=false,viceProbe=false} = {}) {
     const token = ++generation;
     cleanup(); recoveryDisk=null; settleStart(); status.frames = 0; status.width=WIDTH; status.height=HEIGHT;status.frameRate=C64_FRAMERATE;status.engine=engine;status.disk=null;status.t64Entry=null;status.stateSupported=false;status.diskWritableSupported=false;update('loading');
     // A consumer may synchronously Stop or start another PRG from onStatus.
@@ -426,6 +482,8 @@ export function createBrowserC64Adapter({onFrame = () => {}, onStatus = () => {}
       if(engine==='chips'&&program!==undefined&&filename!==undefined&&!/\.prg$/i.test(filename))throw new Error('The chips engine accepts PRG files only. Select VICE for disk, tape or cartridge media.');
       if(!['chips','vice'].includes(engine))throw new Error('Unknown C64 engine.');
       if(debug&&(engine!=='chips'||state))throw new Error('C64 debugging requires the chips source runtime.');
+      if(typeof viceProbe!=='boolean')throw new TypeError('VICE probe expects a boolean.');
+      if(viceProbe&&(engine!=='vice'||debug||state!==undefined))throw new Error('The VICE debug probe needs the VICE engine, without the chips debugger or a restored state.');
       if(!['pal','ntsc'].includes(region))throw new Error('C64 region must be PAL or NTSC.');
       const media=engine==='vice'&&program!==undefined?validateViceMedia(program,filename||'PROGRAM.PRG'):null;
       if(t64EntryIndex!==undefined&&media?.extension!=='t64')throw new Error('T64 entry selection requires T64 media.');
@@ -449,6 +507,50 @@ export function createBrowserC64Adapter({onFrame = () => {}, onStatus = () => {}
         if(engine==='chips'&&(w!==WIDTH||h!==HEIGHT))throw new Error('Invalid C64 homebrew frame geometry.');
         if(w!==resource.canvas.width||h!==resource.canvas.height){resource.canvas.width=w;resource.canvas.height=h;resource.image=resource.context.createImageData(w,h);resource.shown=false;}
         status.width=w;status.height=h;status.frameRate=rate;
+      };
+      // Probe reply for a frame run, step or resume. Only a finished frame is counted, played and painted. A stop keeps
+      // the last complete picture and the frame counter, and carries no picture or audio.
+      const acceptProbeResult = message => {
+        const previous = status.viceProbe;
+        const frameOp = pendingFrame && message.command === 'run' && message.id === pendingFrame.id ? pendingFrame : null;
+        const userOp = !frameOp && pendingProbe && message.command === pendingProbe.command && message.id === pendingProbe.id ? pendingProbe : null;
+        if (status.viceProbeSupported !== true || !previous || !(frameOp || userOp) || !['run', 'step', 'resume'].includes(message.command))
+          throw new Error('Unexpected C64 VICE probe response.');
+        if (userOp ? status.state !== 'paused' || previous.frame !== 'partial' : !['running', 'paused'].includes(status.state) || previous.frame !== 'complete')
+          throw new Error('Unexpected C64 VICE probe response.');
+        const observation = validateProbeObservation(message.observation, message.command, previous);
+        const finished = observation.observation === 'after-frame';
+        if (!Number.isSafeInteger(message.frames) || message.frames !== status.frames + (finished ? 1 : 0)) throw new Error('Invalid C64 VICE probe frame count.');
+        if (finished) {
+          resize(message);
+          if (!(message.rgba instanceof Uint8ClampedArray) || message.rgba.length !== status.width * status.height * 4) throw new Error('Invalid C64 RGBA frame buffer.');
+          if (!(message.audio instanceof Float32Array) || message.audio.length > 24576 || message.sampleRate !== 44100 || message.audio.some(x => !Number.isFinite(x) || Math.abs(x) > 1)) throw new Error('Invalid C64 audio frame.');
+        } else if (message.rgba !== undefined || message.audio !== undefined) throw new Error('A stopped VICE frame must not carry a picture or audio.');
+        const current = resource;
+        if (frameOp) { cancelWatchdog(); pendingFrame = null; }
+        status.viceProbe = {frame: finished ? 'complete' : 'partial', breakpoint: previous.breakpoint, observation};
+        if (finished) {
+          status.frames = message.frames;
+          // Sound only for a frame the running loop asked for. A step or resume completes silently.
+          if (frameOp && status.state === 'running' && !status.muted && current.audio) {
+            try { current.audio.play(message.audio, message.sampleRate); }
+            catch (error) { failAudio(current, error); if (token !== generation || resource !== current) return; }
+          }
+          current.image.data.set(message.rgba);
+          current.context.putImageData(current.image, 0, 0); current.shown = true;
+        } else if (frameOp) {
+          // The frame stopped mid-way: stop the loop, drop held keys (the worker releases them when the frame completes) and keep the picture.
+          lastTime = null; debt = 0;
+          if (raf !== null) cancelFrame(raf);
+          raf = null; release(); current.audio?.silence();
+        }
+        if (userOp) settleProbe(null, Object.freeze({frame: status.viceProbe.frame, frames: status.frames, observation}));
+        if (finished) safe(onFrame, current.canvas);
+        if (token !== generation || resource !== current) return;
+        if (!finished && frameOp) update('paused');
+        else if (status.state === 'running') safe(onStatus, publicStatus());
+        else update('paused');
+        if (token === generation && resource === current && frameOp) schedule(token);
       };
       const worker = workerFactory();
       resource = {worker, canvas, context, image, playToken: 0, shown: false, inputs: 0,
@@ -485,6 +587,14 @@ export function createBrowserC64Adapter({onFrame = () => {}, onStatus = () => {}
             status.debugWatchesSupported=status.debugSupported&&message.debugWatchesSupported===true;
             if(!status.debugSupported){delete status.debugAdvancedSupported;delete status.debugWatchesSupported;}
             if(status.debugSupported)status.debug=validateDebug(message.debug,['breakpoint'],debugAddress);
+            if(message.viceProbeSupported!==undefined&&typeof message.viceProbeSupported!=='boolean')throw new Error('Invalid VICE probe support flag.');
+            if(viceProbe){
+              // Opt-in only. A worker that did not negotiate the probe is an error, never a quiet downgrade to normal VICE.
+              if(message.viceProbeSupported!==true||!sameProbeCapabilities(message.viceProbeCapabilities))throw new Error('The VICE debug probe did not start.');
+              if(message.stateSupported===true||message.playStateSupported===true||message.debugSupported===true)throw new Error('The VICE debug probe reported unsupported features.');
+              status.viceProbeSupported=true;status.viceProbeCapabilities={...VICE_PROBE_CAPABILITIES};
+              status.viceProbe={frame:'complete',breakpoint:null,observation:null};status.viceProbeBusy=false;
+            }
             if(message.playStateSupported!==undefined&&typeof message.playStateSupported!=='boolean')throw new Error('Invalid C64 play state support flag.');
             // Debug sessions require the debugger; regular sessions use the worker's declaration alone.
             if(message.playStateSupported===true){status.playStateSupported=true;status.playStateBusy=false;}
@@ -494,11 +604,12 @@ export function createBrowserC64Adapter({onFrame = () => {}, onStatus = () => {}
             status.stateSupported=engine==='chips'?!status.debugSupported:message.stateSupported===true;status.diskWritableSupported=message.diskWritableSupported===true;
             if(message.disk){if(engine!=='vice'||typeof message.disk.writable!=='boolean'||typeof message.disk.name!=='string')throw new Error('Invalid C64 disk status.');status.disk={...message.disk};}
             status.firmware=message.firmware || (firmware?'user':'replacement'); status.launch=message.launch || launch;
-            settleStart(); update(saved||status.debugSupported?'paused':'running');
+            settleStart(); update(saved||status.debugSupported||status.viceProbeSupported===true?'paused':'running');
             if (token !== generation || !['running','paused'].includes(status.state)) return;
             safe(onOutput, engine==='vice'?`${filename||'Local firmware'}: running locally in source-built VICE x64sc (${status.region.toUpperCase()}, user-provided firmware, audio muted). ${saved?'State restored, paused.':status.disk?.writable?'D64 writes use a temporary copy. Finish guest saves, then explicitly download the disk or state.':'Media is read-only.'} ${extracted?`T64 entry ${extracted.entry.index+1} loaded through the PRG path; original archive unchanged. Snapshots preserve the loaded machine, not tape-device state.`:status.stateSupported?'VICE snapshots are available.':'Snapshots for this media are unsupported.'} Stop discards unsaved progress.`:`${filename || (bytes ? 'PROGRAM.PRG' : 'Replacement firmware')}: running locally in chips WASM (PAL C64, ${firmware?'user-provided firmware':'MEGA65 Open ROMs'}, audio muted). ${saved?'State restored, paused.':status.launch==='load'?'PRG loaded into RAM; choose keyboard mode to enter RUN or SYS.':''}`);
+            if(status.viceProbeSupported===true)safe(onOutput,'VICE debug probe active: one breakpoint, instruction step and resume only. Snapshots, reset, step over/out and source lines are unavailable. Started paused; arm a breakpoint, then run.');
             if(token!==generation || !resource || !['running','paused'].includes(status.state))return;
-            if((saved||status.debugSupported) && message.rgba!==undefined){const shownResource=resource;safe(onFrame,shownResource.canvas);if(token===generation&&resource===shownResource)shownResource.shown=true;}
+            if((saved||status.debugSupported||status.viceProbeSupported===true) && message.rgba!==undefined){const shownResource=resource;safe(onFrame,shownResource.canvas);if(token===generation&&resource===shownResource)shownResource.shown=true;}
             schedule(token);
           } else if (message?.type === 'playStateCaptured' || message?.type === 'playStateRestored' || message?.type === 'playStateError') {
             if (Number.isSafeInteger(message.id) && retiredPlayIds.has(message.id)) return;
@@ -603,7 +714,7 @@ export function createBrowserC64Adapter({onFrame = () => {}, onStatus = () => {}
             if(!pendingState||message.id!==pendingState.id)throw new Error('Unexpected C64 capture error.');
             const pending=pendingState;pendingState=null;clearTimer(pending.timer);status.capturePending=false;status.captureStalled=false;update(status.state);pending.reject(new Error(String(message.error||'C64 capture failed.')));
           } else if (message?.type === 'frame') {
-            if (!pendingFrame || message.id !== pendingFrame.id) throw new Error('Unexpected C64 worker frame.');
+            if (status.viceProbeSupported === true || !pendingFrame || message.id !== pendingFrame.id) throw new Error('Unexpected C64 worker frame.');
             const advanced=message.frames-status.frames, hit=message.debug!==undefined;
             if (!Number.isSafeInteger(message.frames) || (hit
               ? !status.debugSupported||advanced<0||advanced>pendingFrame.count
@@ -656,6 +767,38 @@ export function createBrowserC64Adapter({onFrame = () => {}, onStatus = () => {}
               throw new Error('Invalid C64 debugger frame count.');
             validateTravel(sample,mode,advanced);
             cancelWatchdog();pendingDebug=null;status.frames=message.frames;status.debug=sample;status.debugBusy=false;update('paused');
+          } else if (message?.type === 'viceProbeResult') {
+            acceptProbeResult(message);
+          } else if (message?.type === 'viceProbeBreakpointSet') {
+            const op = pendingProbe;
+            if (status.viceProbeSupported !== true || !op || op.command !== 'breakpoint' || message.id !== op.id || message.breakpoint !== op.pc)
+              throw new Error('Invalid C64 VICE probe breakpoint response.');
+            status.viceProbe = {...status.viceProbe, breakpoint: op.pc};
+            settleProbe(null, op.pc); update(status.state);
+          } else if (message?.type === 'viceProbeCapabilities') {
+            const op = pendingProbe;
+            if (status.viceProbeSupported !== true || !op || op.command !== 'capabilities' || message.id !== op.id || !sameProbeCapabilities(message.capabilities))
+              throw new Error('Invalid C64 VICE probe capabilities response.');
+            settleProbe(null, Object.freeze({...VICE_PROBE_CAPABILITIES})); update(status.state);
+          } else if (message?.type === 'viceProbeError') {
+            // A typed refusal. The worker kept its session, so the adapter keeps it too.
+            if (status.viceProbeSupported !== true || typeof message.command !== 'string' || typeof message.code !== 'string' || !/^[a-z][a-z-]{1,39}$/.test(message.code))
+              throw new Error('Invalid C64 VICE probe error.');
+            const text = String(message.error || 'VICE probe request refused.').slice(0, 300);
+            if (message.id === null) { safe(onOutput, `VICE probe refused ${message.command.slice(0, 40)}: ${text}`); return; }
+            if (pendingProbe && message.id === pendingProbe.id && message.command === pendingProbe.command) {
+              settleProbe(probeRejection(message.code, message.command, text)); update(status.state); return;
+            }
+            if (pendingFrame && message.id === pendingFrame.id && message.command === 'run') {
+              // A refused run leaves the worker idle: stop the loop and report, do not wait for a frame that will not come.
+              cancelWatchdog(); pendingFrame = null; lastTime = null; debt = 0;
+              if (raf !== null) cancelFrame(raf);
+              raf = null; release(); resource.audio?.silence();
+              safe(onOutput, `VICE probe refused run: ${text}`);
+              if (token === generation) update('paused');
+              return;
+            }
+            throw new Error('Unexpected C64 VICE probe error.');
           } else throw new Error('Invalid C64 worker response.');
         } catch (error) { if (token === generation) fail(error); }
       };
@@ -666,7 +809,7 @@ export function createBrowserC64Adapter({onFrame = () => {}, onStatus = () => {}
       };
       worker.onmessageerror = () => { if (token === generation) fail(new Error('The C64 worker returned unreadable data.')); };
       armWatchdog(token, 10000, 'C64 startup timed out; check that the local runtime files are available.');
-      worker.postMessage({type: 'load', ...(engine==='vice'?{engine,region,filename,diskWritable,...(t64EntryIndex!==undefined?{t64EntryIndex}:{})}:{}), program: bytes, inputMode, joystickPort, firmware:roms, launch, entryAddress, state:saved,...(debug?{debug:true}:{})}, [...(bytes?[bytes.buffer]:[]),...(saved?[saved.buffer]:[])]);
+      worker.postMessage({type: 'load', ...(engine==='vice'?{engine,region,filename,diskWritable,...(t64EntryIndex!==undefined?{t64EntryIndex}:{})}:{}), program: bytes, inputMode, joystickPort, firmware:roms, launch, entryAddress, state:saved,...(debug?{debug:true}:{}),...(viceProbe?{viceProbe:true}:{})}, [...(bytes?[bytes.buffer]:[]),...(saved?[saved.buffer]:[])]);
       await ready;
     } catch (error) {
       if (token === generation && status.state !== 'error') fail(error);
@@ -682,6 +825,8 @@ export function createBrowserC64Adapter({onFrame = () => {}, onStatus = () => {}
     if(!resource||status.state!=='paused')return Promise.reject(new Error('Pause the C64 before saving its '+kind+'.'));
     if(kind==='state'&&!status.stateSupported)return Promise.reject(new Error('VICE snapshots currently support firmware, PRG (including selected T64 entries) and D64 sessions only.'));
     if(kind==='disk'&&!status.disk)return Promise.reject(new Error('No D64 disk is mounted.'));
+    if(status.viceProbe?.frame==='partial')return Promise.reject(new Error('Finish the stopped VICE frame before saving the disk.'));
+    if(pendingProbe)return Promise.reject(new Error('Wait for the VICE probe request to finish.'));
     if(pendingState)return Promise.reject(new Error('C64 capture is already pending.'));
     if(pendingPlay)return Promise.reject(new Error('Wait for the C64 play state operation to finish.'));
     if(pendingRam)return Promise.reject(new Error('Wait for the C64 RAM inspection to finish.'));
@@ -690,6 +835,34 @@ export function createBrowserC64Adapter({onFrame = () => {}, onStatus = () => {}
       const timeout=setTimer(()=>{if(token===generation&&pendingState?.id===id){status.captureStalled=true;update(status.state);reject(new Error('C64 capture is taking too long. The paused session is retained; wait for it to finish, or explicitly Stop to discard it.'));}},10000);
       pendingState={id,kind,resolve,reject,timer:timeout};status.capturePending=true;
       try{release();resource.worker.postMessage({type:kind==='state'?'saveState':'captureDisk',id});}catch(error){fail(error);}
+    });
+  }
+  const PROBE_TIMEOUT_MS = 5000;
+  // One user probe command at a time. Breakpoint and capabilities may be queued behind a running frame (the worker is serial);
+  // step and resume need a paused session with a stopped frame and nothing else in flight. Rejections carry error.code.
+  function probeCommand(command, pc) {
+    const current = resource, token = generation;
+    const refuse = (code, text) => Promise.reject(probeRejection(code, command, text));
+    if (!current || status.viceProbeSupported !== true) return refuse('not-probe-session', 'The VICE debug probe is not running.');
+    if (pendingProbe || pendingStart || pendingState || pendingRam || pendingPlay) return refuse('busy', 'C64 is busy; wait for the pending request to finish.');
+    if (command === 'breakpoint' || command === 'capabilities') {
+      if (!['running', 'paused'].includes(status.state)) return refuse('not-running', 'The VICE probe needs a running or paused session.');
+    } else {
+      if (status.state !== 'paused') return refuse('not-paused', 'Pause the C64 before stepping or resuming.');
+      if (pendingFrame) return refuse('busy', 'A frame is still in flight; wait for it to finish.');
+      if (status.viceProbe.frame !== 'partial') return refuse('not-partial', 'No VICE frame is stopped at an opcode boundary.');
+    }
+    return new Promise((resolve, reject) => {
+      const id = ++frameId;
+      const timer = setTimer(() => {
+        if (generation === token && resource === current && pendingProbe?.id === id) fail(new Error('C64 VICE probe request timed out; the worker was stopped.'));
+      }, PROBE_TIMEOUT_MS);
+      pendingProbe = {id, command, pc, owner: current, resolve, reject, timer};
+      try {
+        current.worker.postMessage(command === 'breakpoint' ? {type: 'viceProbeBreakpoint', id, pc}
+          : {type: command === 'capabilities' ? 'viceProbeCapabilities' : command === 'step' ? 'viceProbeStep' : 'viceProbeResume', id});
+        if (token === generation && resource === current) update(status.state);
+      } catch (error) { if (token === generation) fail(error); }
     });
   }
   function startPlay(kind, handle) {
@@ -748,7 +921,7 @@ export function createBrowserC64Adapter({onFrame = () => {}, onStatus = () => {}
       const current = resource, token = generation;
       if (!current || status.ramInspectSupported !== true || status.state !== 'paused')
         return Promise.reject(new Error('C64 RAM inspection needs a paused VICE session.'));
-      if (pendingFrame || pendingDebug || pendingPlay || pendingState || pendingStart || pendingRam)
+      if (pendingFrame || pendingDebug || pendingPlay || pendingState || pendingStart || pendingRam || pendingProbe)
         return Promise.reject(new Error('C64 is busy; wait for the pending frame or request to finish.'));
       return new Promise((resolve, reject) => {
         const id = ++ramId, frames = status.frames;
@@ -786,7 +959,7 @@ export function createBrowserC64Adapter({onFrame = () => {}, onStatus = () => {}
       return capture('disk');
     },
     reset() {
-      if (!resource || !['running','paused'].includes(status.state) || pendingState || pendingRam || status.debugSupported) return false;
+      if (!resource || !['running','paused'].includes(status.state) || pendingState || pendingRam || status.debugSupported || status.viceProbeSupported === true) return false;
       try { release(); resource.audio?.silence(); resource.worker.postMessage({type:'reset'}); resource.inputs++; return true; } catch(error) { fail(error);return false; }
     },
     async setMuted(muted = true) {
@@ -813,15 +986,29 @@ export function createBrowserC64Adapter({onFrame = () => {}, onStatus = () => {}
     setInputMode(inputMode) {
       validateC64InputMode(inputMode);
       if (!resource || !['running', 'paused'].includes(status.state) || pendingPlay) return false;
+      if (probeLocked()) return false;
       try { release(); resource.worker.postMessage({type: 'inputMode', inputMode}); resource.inputs++; status.inputMode = inputMode; update(status.state); return true; }
       catch (error) { fail(error); return false; }
     },
     setJoystickPort(joystickPort) {
       validateC64JoystickPort(joystickPort);
       if (!resource || !['running', 'paused'].includes(status.state) || pendingPlay) return false;
+      if (probeLocked()) return false;
       try { release(); resource.worker.postMessage({type: 'joystickPort', joystickPort}); resource.inputs++; status.joystickPort = joystickPort; update(status.state); return true; }
       catch (error) { fail(error); return false; }
     },
+    /** Re-reads the fixed capability record from the worker. Resolves a copy. Probe sessions only. */
+    viceProbeCapabilities() { return probeCommand('capabilities', null); },
+    /** Arms the one native breakpoint (0..65535). Resolves the armed address. */
+    viceProbeSetBreakpoint(pc) {
+      return word(pc) ? probeCommand('breakpoint', pc) : Promise.reject(probeRejection('invalid-argument', 'breakpoint', 'A breakpoint address must be an integer from 0 to 65535.'));
+    },
+    /** Clears the breakpoint. Resolves null. */
+    viceProbeClearBreakpoint() { return probeCommand('breakpoint', null); },
+    /** Executes one opcode of a stopped frame. Resolves {frame, frames, observation}. */
+    viceProbeStep() { return probeCommand('step', null); },
+    /** Finishes or continues the stopped frame to the next stop or its end. Resolves {frame, frames, observation}. */
+    viceProbeResume() { return probeCommand('resume', null); },
     get status() { return publicStatus(); },
     releaseKeys() { try { release(); } catch (error) { fail(error); } },
     setDebugBreakpoints(points){
@@ -852,14 +1039,14 @@ export function createBrowserC64Adapter({onFrame = () => {}, onStatus = () => {}
           if(status.debugSupported)status.debugBusy=true;
           update('paused');
           if(token===generation&&status.debugSupported&&!pendingFrame)debugRequest('pause');
-        } else if (!paused && status.state==='paused' && !pendingState && !pendingPlay && !pendingRam && !status.debugBusy) {
+        } else if (!paused && status.state==='paused' && !pendingState && !pendingPlay && !pendingRam && !status.debugBusy && !pendingProbe && status.viceProbe?.frame !== 'partial') {
           delete status.debug;update('running');if(pendingFrame===null)schedule(generation);
         }
       } catch (error) { fail(error); }
     },
     key(code, down) {
       if (typeof down !== 'boolean') throw new TypeError('C64 key expects a boolean state.');
-      if (!Object.hasOwn(C64_KEYS, code) || !resource || status.state !== 'running') return false;
+      if (!Object.hasOwn(C64_KEYS, code) || !resource || status.state !== 'running' || status.viceProbe?.frame === 'partial') return false;
       if (down === held.has(code)) return true;
       try {
         resource.worker.postMessage({type: 'key', code, down}); resource.inputs++;

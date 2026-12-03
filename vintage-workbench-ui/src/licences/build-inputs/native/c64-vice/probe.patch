@@ -1,0 +1,566 @@
+--- a/vice/src/6510dtvcore.c
++++ b/vice/src/6510dtvcore.c
+@@ -56,6 +56,16 @@
+ 
+ #include "profiler.h"
+ 
++/* Debug-only instruction-boundary probe hooks (see PROBE.md).  An includer
++   that supports the probe (mainc64cpu.c, x64sc libretro build with
++   VICE_NATIVE_PROBE) defines these before including this file.  Everyone
++   else gets empty macros, so normal builds are unchanged. */
++#ifndef PROBE_BOUNDARY
++#define PROBE_ENTRY()
++#define PROBE_BOUNDARY()
++#define PROBE_RESUME_POINT
++#endif
++
+ #ifndef C64DTV
+ /* The C64DTV can use different shadow registers for accu read/write. */
+ /* For standard 6510, this is not the case. */
+@@ -1727,6 +1737,8 @@
+ #endif
+ 
+ 
++    PROBE_ENTRY()
++
+ #ifdef CHECK_AND_RUN_ALTERNATE_CPU
+     CHECK_AND_RUN_ALTERNATE_CPU
+ #endif
+@@ -1773,6 +1785,13 @@
+ 
+     {
+         opcode_t opcode;
++
++        /* Probe: the interrupt/alarm prologue is done and no opcode byte has
++           been fetched yet.  reg_pc, the registers and CLK are the real
++           pre-fetch values.  A stop returns from the single-iteration
++           libretro mainloop; resume re-enters at PROBE_RESUME_POINT. */
++        PROBE_BOUNDARY()
++        PROBE_RESUME_POINT
+ #if defined (DEBUG) || defined (FEATURE_CPUMEMHISTORY)
+         debug_clk = maincpu_clk;
+ #endif
+--- a/vice/src/mainc64cpu.c
++++ b/vice/src/mainc64cpu.c
+@@ -716,6 +716,124 @@
+ unsigned int reg_pc;
+ #endif
+ 
++/* ------------------------------------------------------------------------- */
++
++/* Opt-in instruction-boundary probe, see PROBE.md.  Everything in this block
++   exists only when VICE_NATIVE_PROBE is defined.  Without it the PROBE_*
++   macros are empty (6510dtvcore.c supplies empty defaults) and this file
++   compiles to the same code as before.
++
++   Boundary = after the alarm/interrupt prologue and before the opcode fetch.
++   A stop makes maincpu_mainloop() return there.  Resume re-enters at
++   PROBE_RESUME_POINT, so the prologue is never run twice and no extra
++   instruction is executed.  Stops and resumes only happen inside
++   maincpu_probe_call(); any other caller of maincpu_mainloop() (snapshot
++   traps, etc.) is unaffected. */
++#ifdef VICE_NATIVE_PROBE
++
++#if !defined(__LIBRETRO__) || !defined(__X64SC__)
++#error "VICE_NATIVE_PROBE is only supported for the x64sc libretro build"
++#endif
++
++static int probe_frame_active = 0;  /* 1 only while inside maincpu_probe_call() */
++static int probe_resume_req = 0;    /* next mainloop entry skips the prologue */
++static int probe_force_stop = 0;    /* stop at the next boundary, any PC */
++static int probe_stopped = 0;       /* last call returned at a boundary */
++static int probe_bp_enabled = 0;
++static uint16_t probe_bp_pc = 0;
++
++static struct {
++    int kind;            /* 0 none, 1 pre-opcode boundary, 2 after an instruction */
++    unsigned int reg[6]; /* pc, a, x, y, sp, p */
++    CLOCK clk;
++} probe_cap;
++
++static void probe_capture(int kind, unsigned int pc, unsigned int a,
++                          unsigned int x, unsigned int y, unsigned int sp,
++                          unsigned int p, CLOCK clk)
++{
++    probe_cap.kind = kind;
++    probe_cap.reg[0] = pc & 0xffff;
++    probe_cap.reg[1] = a & 0xff;
++    probe_cap.reg[2] = x & 0xff;
++    probe_cap.reg[3] = y & 0xff;
++    probe_cap.reg[4] = sp & 0xff;
++    probe_cap.reg[5] = p & 0xff;
++    probe_cap.clk = clk;
++}
++
++#define PROBE_ENTRY()                         \
++    if (probe_resume_req) {                   \
++        probe_resume_req = 0;                 \
++        goto probe_resume_point;              \
++    }
++
++#define PROBE_BOUNDARY()                                                   \
++    if (probe_frame_active                                                 \
++        && (probe_force_stop                                               \
++            || (probe_bp_enabled && (uint16_t)reg_pc == probe_bp_pc))) {   \
++        probe_force_stop = 0;                                              \
++        probe_capture(1, (unsigned int)reg_pc, reg_a_read, reg_x, reg_y,   \
++                      reg_sp, LOCAL_STATUS(), CLK);                        \
++        probe_stopped = 1;                                                 \
++        return;                                                            \
++    }
++
++#define PROBE_RESUME_POINT probe_resume_point: ;
++
++/* Runs the interrupt-checked part of one main loop iteration.
++   resume=1: skip the prologue and execute the opcode at the stored boundary.
++   force_stop=1: run the prologue, then stop at the boundary at any PC.
++   Returns 1 if it stopped at a boundary, 0 if an instruction completed. */
++int maincpu_probe_call(int resume, int force_stop)
++{
++    probe_stopped = 0;
++    probe_force_stop = force_stop ? 1 : 0;
++    probe_resume_req = resume ? 1 : 0;
++    probe_frame_active = 1;
++    maincpu_mainloop();
++    probe_frame_active = 0;
++    probe_resume_req = 0;
++    probe_force_stop = 0;
++    return probe_stopped;
++}
++
++/* enable=1 stops before the opcode fetch at pc; enable=0 clears it. */
++int maincpu_probe_set_break(int enable, unsigned int pc)
++{
++    if (enable && pc > 0xffff) {
++        return -1;
++    }
++    probe_bp_enabled = enable ? 1 : 0;
++    probe_bp_pc = (uint16_t)(enable ? pc : 0);
++    return 0;
++}
++
++/* out = pc, a, x, y, sp, p.  Returns capture kind (0 none, 1 pre-opcode
++   boundary, 2 after an instruction). */
++int maincpu_probe_capture(unsigned int *out, unsigned long long *clk)
++{
++    unsigned int i;
++
++    for (i = 0; i < 6; i++) {
++        out[i] = probe_cap.reg[i];
++    }
++    *clk = (unsigned long long)probe_cap.clk;
++    return probe_cap.kind;
++}
++
++#define PROBE_AFTER_INSTRUCTION()                                          \
++    if (probe_frame_active) {                                              \
++        probe_capture(2, (unsigned int)reg_pc, reg_a_read, reg_x, reg_y,   \
++                      reg_sp, LOCAL_STATUS(), CLK);                        \
++    }
++
++#else /* !VICE_NATIVE_PROBE */
++
++#define PROBE_AFTER_INSTRUCTION()
++
++#endif /* VICE_NATIVE_PROBE */
++
+ static bool bank_base_ready = false;
+ static uint8_t *bank_base = NULL;
+ static int bank_start = 0;
+@@ -814,6 +932,7 @@
+ 
+ #include "6510dtvcore.c"
+ 
++        PROBE_AFTER_INSTRUCTION()
+         maincpu_int_status->num_dma_per_opcode = 0;
+ 
+         if (maincpu_clk_limit && (maincpu_clk > maincpu_clk_limit)) {
+@@ -912,6 +1031,7 @@
+ 
+ #include "6510dtvcore.c"
+ 
++        PROBE_AFTER_INSTRUCTION()
+         maincpu_int_status->num_dma_per_opcode = 0;
+ 
+         if (maincpu_clk_limit && (maincpu_clk > maincpu_clk_limit)) {
+--- a/libretro/libretro-core.c
++++ b/libretro/libretro-core.c
+@@ -7527,11 +7527,32 @@
+ }
+ 
+ /*****************************************************************************/
+-/* Disk Control */
+-bool retro_disk_set_eject_state(bool ejected)
+-{
+-   if (dc)
+-   {
++/* Disk Control */
++
++#ifdef VICE_NATIVE_PROBE
++/* Partial-frame guards (see PROBE.md).  retro_probe_state() and
++   probe_refuse() are defined in the probe block further down.  The flag is
++   0 whenever core code itself runs (retro_run, probe step/resume, snapshot
++   traps), so internal callers such as emu_reset() and dc_sync_index() are
++   never refused; only host calls made while the CPU is stopped are. */
++extern int retro_probe_state(void);
++static void probe_refuse(const char *what);
++#define CORE_PROBE_REFUSE(name, ret) do { \
++   if (retro_probe_state()) { probe_refuse(name); return ret; } \
++} while (0)
++#define CORE_PROBE_REFUSE_VOID(name) do { \
++   if (retro_probe_state()) { probe_refuse(name); return; } \
++} while (0)
++#else
++#define CORE_PROBE_REFUSE(name, ret) ((void)0)
++#define CORE_PROBE_REFUSE_VOID(name) ((void)0)
++#endif
++
++bool retro_disk_set_eject_state(bool ejected)
++{
++   CORE_PROBE_REFUSE("retro_disk_set_eject_state", false);
++   if (dc)
++   {
+       int unit = retro_disk_get_image_unit();
+ 
+       if (dc->eject_state == ejected)
+@@ -7617,8 +7638,9 @@
+    return 0;
+ }
+ 
+-bool retro_disk_set_image_index(unsigned index)
+-{
++bool retro_disk_set_image_index(unsigned index)
++{
++   CORE_PROBE_REFUSE("retro_disk_set_image_index", false);
+    if (dc)
+    {
+       if (index == dc->index)
+@@ -7649,8 +7671,9 @@
+    return 0;
+ }
+ 
+-static bool retro_disk_replace_image_index(unsigned index, const struct retro_game_info *info)
+-{
++static bool retro_disk_replace_image_index(unsigned index, const struct retro_game_info *info)
++{
++   CORE_PROBE_REFUSE("retro_disk_replace_image_index", false);
+    if (dc)
+    {
+       if (info != NULL)
+@@ -7663,8 +7686,9 @@
+    return false;
+ }
+ 
+-static bool retro_disk_add_image_index(void)
+-{
++static bool retro_disk_add_image_index(void)
++{
++   CORE_PROBE_REFUSE("retro_disk_add_image_index", false);
+    if (dc)
+    {
+       if (dc->count <= DC_MAX_SIZE)
+@@ -7747,8 +7771,9 @@
+ 
+ /*****************************************************************************/
+ 
+-void retro_reset(void)
+-{
++void retro_reset(void)
++{
++   CORE_PROBE_REFUSE_VOID("retro_reset");
+    /* Reset DC index to first entry and eject */
+    /* > Disk is inserted later in emu_reset() */
+    if (dc && dc->index != 0)
+@@ -8310,10 +8335,152 @@
+    request_restart = true;
+ }
+ 
+-#define AUTOLOADWARP_TAPE_DEBUG 0
+-
+-void retro_run(void)
+-{
++#ifdef VICE_NATIVE_PROBE
++/* Opt-in instruction-boundary probe, see PROBE.md.  Compiled only when
++   VICE_NATIVE_PROBE is defined.  A "partial frame" is a frame whose retro_run
++   stopped at a pre-opcode boundary of the main CPU (prologue done, opcode not
++   fetched).  While partial, retro_run, serialize, size, unserialize, load and
++   unload are refused and nothing else may run the CPU. */
++
++#ifndef VICE_PROBE_MAX_CALLS
++/* Upper bound on main loop iterations per API call (a PAL frame needs fewer
++   than 10000).  Hitting it stops at the next boundary instead of hanging. */
++#define VICE_PROBE_MAX_CALLS 200000u
++#endif
++
++#define RETRO_PROBE_FRAME_DONE      0
++#define RETRO_PROBE_STOPPED         1
++#define RETRO_PROBE_STEPPED         2
++#define RETRO_PROBE_STEP_FRAME_END  3
++#define RETRO_PROBE_BOUND           4
++#define RETRO_PROBE_E_ARG          (-1)
++#define RETRO_PROBE_E_NOT_PARTIAL  (-2)
++#define RETRO_PROBE_E_INTERNAL     (-3)
++
++extern int maincpu_probe_call(int resume, int force_stop);
++extern int maincpu_probe_set_break(int enable, unsigned int pc);
++extern int maincpu_probe_capture(unsigned int *out, unsigned long long *clk);
++
++static int probe_partial = 0;
++static void retro_run_tail(void);
++
++static void probe_refuse(const char *what)
++{
++   if (log_cb)
++      log_cb(RETRO_LOG_ERROR, "%s refused: partial frame in progress\n", what);
++}
++
++/* Run main loop iterations until the frame ends or the CPU stops at a
++   boundary.  resume=1 first executes the opcode at the current boundary
++   without repeating the prologue, even if the frame end was already signalled
++   during that prologue (retro_run executes that instruction too). */
++static int probe_run_frame(int resume)
++{
++   unsigned calls = 0;
++
++   if (resume)
++   {
++      probe_partial = 0;
++      calls++;
++      if (maincpu_probe_call(1, 0))
++      {
++         probe_partial = 1;
++         return RETRO_PROBE_E_INTERNAL;
++      }
++   }
++
++   while (retro_renderloop)
++   {
++      if (calls >= VICE_PROBE_MAX_CALLS)
++      {
++         /* Prologue only, then stop before the fetch: no hang, real PC. */
++         if (!maincpu_probe_call(0, 1))
++            return RETRO_PROBE_E_INTERNAL;
++         probe_partial = 1;
++         return RETRO_PROBE_BOUND;
++      }
++      calls++;
++      if (maincpu_probe_call(0, 0))
++      {
++         probe_partial = 1;
++         return RETRO_PROBE_STOPPED;
++      }
++   }
++   return RETRO_PROBE_FRAME_DONE;
++}
++
++int retro_probe_set_break(int enable, unsigned int pc)
++{
++   return maincpu_probe_set_break(enable, pc) < 0 ? RETRO_PROBE_E_ARG : 0;
++}
++
++int retro_probe_state(void)
++{
++   return probe_partial;
++}
++
++/* Returns the capture kind: 0 none, 1 pre-opcode boundary, 2 after an
++   instruction.  regs = pc, a, x, y, sp, p. */
++int retro_probe_capture(unsigned int *regs, unsigned long long *clk, unsigned int *frame_end)
++{
++   *frame_end = retro_renderloop ? 0 : 1;
++   return maincpu_probe_capture(regs, clk);
++}
++
++/* Execute exactly one opcode at the current boundary.  If that instruction
++   ends the frame, the frame is finished (video, audio) and
++   RETRO_PROBE_STEP_FRAME_END is returned.  Otherwise the prologue of the next
++   instruction runs and the CPU stops again before its fetch. */
++int retro_probe_step(void)
++{
++   if (!probe_partial)
++      return RETRO_PROBE_E_NOT_PARTIAL;
++
++   probe_partial = 0;
++   if (maincpu_probe_call(1, 0))
++   {
++      probe_partial = 1;
++      return RETRO_PROBE_E_INTERNAL;
++   }
++
++   if (!retro_renderloop)
++   {
++      retro_run_tail();
++      return RETRO_PROBE_STEP_FRAME_END;
++   }
++
++   if (!maincpu_probe_call(0, 1))
++      return RETRO_PROBE_E_INTERNAL;
++   probe_partial = 1;
++   return RETRO_PROBE_STEPPED;
++}
++
++/* Continue the same partial frame until it ends or the next breakpoint. */
++int retro_probe_resume(void)
++{
++   int result;
++
++   if (!probe_partial)
++      return RETRO_PROBE_E_NOT_PARTIAL;
++
++   result = probe_run_frame(1);
++   if (result == RETRO_PROBE_FRAME_DONE)
++      retro_run_tail();
++   return result;
++}
++#endif /* VICE_NATIVE_PROBE */
++
++#define AUTOLOADWARP_TAPE_DEBUG 0
++
++void retro_run(void)
++{
++#ifdef VICE_NATIVE_PROBE
++   if (probe_partial)
++   {
++      probe_refuse("retro_run");
++      return;
++   }
++#endif
+    /* Core options */
+    bool updated = false;
+    if (environ_cb(RETRO_ENVIRONMENT_GET_VARIABLE_UPDATE, &updated) && updated)
+@@ -8465,9 +8632,21 @@
+    input_poll_cb();
+    retro_poll_event();
+ 
+-   /* Main loop */
+-   while (retro_renderloop)
+-      maincpu_mainloop();
++   /* Main loop */
++#ifdef VICE_NATIVE_PROBE
++   /* Stopped at a boundary: the frame stays partial, no video/audio yet. */
++   if (probe_run_frame(0) != RETRO_PROBE_FRAME_DONE)
++      return;
++   retro_run_tail();
++}
++
++/* Second half of retro_run: everything after the main loop. */
++static void retro_run_tail(void)
++{
++#else
++   while (retro_renderloop)
++      maincpu_mainloop();
++#endif
+    retro_renderloop = 1;
+    retro_now += 1000000 / retro_refresh;
+ 
+@@ -8543,8 +8722,15 @@
+    }
+ }
+ 
+-bool retro_load_game(const struct retro_game_info *info)
+-{
++bool retro_load_game(const struct retro_game_info *info)
++{
++#ifdef VICE_NATIVE_PROBE
++   if (probe_partial)
++   {
++      probe_refuse("retro_load_game");
++      return false;
++   }
++#endif
+    /* Pixel format */
+    if (!pix_bytes_initialized)
+    {
+@@ -8639,8 +8825,15 @@
+    return true;
+ }
+ 
+-void retro_unload_game(void)
+-{
++void retro_unload_game(void)
++{
++#ifdef VICE_NATIVE_PROBE
++   if (probe_partial)
++   {
++      probe_refuse("retro_unload_game");
++      return;
++   }
++#endif
+    /* Gzip savedisks */
+    if (dc)
+       dc_save_disk_compress(dc);
+@@ -8772,9 +8965,16 @@
+    dc_sync_index();
+ }
+ 
+-size_t retro_serialize_size(void)
+-{
+-   long snapshot_size = 0;
++size_t retro_serialize_size(void)
++{
++   long snapshot_size = 0;
++#ifdef VICE_NATIVE_PROBE
++   if (probe_partial)
++   {
++      probe_refuse("retro_serialize_size");
++      return 0;
++   }
++#endif
+    if (retro_ui_finalized)
+    {
+       snapshot_stream = snapshot_memory_write_fopen(NULL, 0);
+@@ -8826,8 +9026,15 @@
+        || context == RETRO_SAVESTATE_CONTEXT_RUNAHEAD_SAME_BINARY;
+ }
+ 
+-bool retro_serialize(void *data_, size_t size)
+-{
++bool retro_serialize(void *data_, size_t size)
++{
++#ifdef VICE_NATIVE_PROBE
++   if (probe_partial)
++   {
++      probe_refuse("retro_serialize");
++      return false;
++   }
++#endif
+    /* Autostart and the keys it types aren't in the snapshot, so loading back
+     * a state from before they moved on would lose a typed LOAD or RUN */
+    if (retro_savestate_for_runahead() && (autostart_in_progress() || !kbdbuf_queue_is_empty()))
+@@ -8855,8 +9062,15 @@
+    return false;
+ }
+ 
+-bool retro_unserialize(const void *data_, size_t size)
+-{
++bool retro_unserialize(const void *data_, size_t size)
++{
++#ifdef VICE_NATIVE_PROBE
++   if (probe_partial)
++   {
++      probe_refuse("retro_unserialize");
++      return false;
++   }
++#endif
+    if (retro_ui_finalized)
+    {
+       /* Run-ahead loads a state every frame, carrying on where it left off */
+--- a/Makefile.x64sc
++++ b/Makefile.x64sc
+@@ -1,5 +1,16 @@
+ COMMONFLAGS += -D__X64SC__
+ 
++# Opt-in instruction-boundary probe, see PROBE.md.  Off unless VICE_NATIVE_PROBE=1.
++# VICE_PROBE_MAX_CALLS (digits only) overrides the per-call main loop bound.
++ifeq ($(strip $(VICE_NATIVE_PROBE)),1)
++COMMONFLAGS += -DVICE_NATIVE_PROBE
++ifneq ($(strip $(VICE_PROBE_MAX_CALLS)),)
++COMMONFLAGS += -DVICE_PROBE_MAX_CALLS=$(strip $(VICE_PROBE_MAX_CALLS))u
++endif
++else ifneq ($(filter-out 0,$(strip $(VICE_NATIVE_PROBE))),)
++$(error VICE_NATIVE_PROBE must be unset, 0 or 1)
++endif
++
+ INCFLAGS += \
+     -I$(EMU)/sid \
+     -I$(EMU) \

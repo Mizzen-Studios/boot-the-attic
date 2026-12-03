@@ -3,6 +3,7 @@ import {bindSignalLesson} from './signal-lesson.mjs';
 import {bindWorkspaceSourceControl} from './workspace-source-control-ui.mjs';
 import {bindConsoleInspector} from './console-inspector.mjs';
 import {bindC64Debug} from './live-c64-debug.mjs';
+import {bindViceDebug,viceProbeIdentity} from './live-c64-vice-debug.mjs';
 import {bindWorkspaceSync} from './workspace-sync-ui.mjs';
 import {bindAtari2600Debug} from './live-atari2600-debug.mjs';
 import {bindIdeDebug} from './ide-debug-workspace.mjs';
@@ -221,9 +222,16 @@ const atari2600Debug=bindAtari2600Debug({element:$,isSelected:()=>controller.cur
   getRuntime:()=>adapter,isCurrent:buildIsCurrent,pause:pauseRuntime,reveal:revealDebugLine,
   setManual:points=>ideDebug.setManual(points)});
 const c64DebugAvailable=()=>controller.current==='c64'&&MACHINES.c64.live&&c64Workbench?.engine==='chips';
-const c64Debug=bindC64Debug({element:$,isSelected:()=>controller.current==='c64',
+// The chips pane says nothing useful for VICE (and its idle text names the other engine), so it is hidden whenever VICE is selected.
+const c64Debug=bindC64Debug({element:$,isSelected:()=>controller.current==='c64'&&c64Workbench?.engine!=='vice',
   getRuntime:()=>adapter,isCurrent:buildIsCurrent,pause:pauseRuntime,reveal:revealDebugLine,
   available:c64DebugAvailable,setManual:points=>ideDebug.setManual(points)});
+// Opt-in VICE probe: one breakpoint, play to a real pre-opcode stop, step, resume. Only for the selected VICE engine.
+const viceProbeAvailable=()=>controller.current==='c64'&&MACHINES.c64.live&&c64Workbench?.engine==='vice';
+let viceProbeLaunching=false,viceProbeRun=null;
+const viceDebug=bindViceDebug({element:$,isSelected:()=>controller.current==='c64'&&(viceProbeAvailable()||adapter?.status.viceProbeSupported===true),
+  available:()=>viceProbeAvailable()&&!starting&&!stopping&&!diskBusy&&!diskGuard&&!debugPreflightPending,
+  launching:()=>viceProbeLaunching,getRuntime:()=>adapter,pause:pauseRuntime,start:()=>{void startViceProbe();}});
 const noDebugLocations=new Map();
 // Paused VICE raw RAM for the inspector. Offered only for the active C64 adapter that reports status.ramInspectSupported.
 // The callback takes one page number, reads nothing else and rejects if the runtime, pause or frame changed during the read.
@@ -245,7 +253,7 @@ const consoleInspector=bindConsoleInspector({document,context:()=>{
   const c=debugContext(),id=controller.current;
   const rawRam=viceRamAccess();
   // A Play State save or restore keeps the VICE raw read disabled. Other consoles keep the adapter's own busy flag only.
-  return {id,name:c.name,engine:c.engine,state:c.stop,current:c.sample,source:c.location,busy:c.waiting||(!!rawRam&&playStateBusy),...(rawRam?{rawRam}:{})};
+  return {id,name:MACHINES[id].name,engine:c.engine,state:c.stop,current:c.sample,source:c.location,busy:c.waiting||(!!rawRam&&playStateBusy),...(rawRam?{rawRam}:{})};
 }});
 const ideDebug=bindIdeDebug({document,context:debugContext,
   getFileId:id=>workspaceWorkbench?.editorFileId(id),getFile:id=>workspaceWorkbench?.getFile(id),
@@ -285,7 +293,9 @@ function debugContext(){
     status.debug.instruction.slice(0,dosSize).every((byte,index)=>dosDebugBuild.program[status.debug.pc-0x100+index]===byte));
   const location=atariCurrent&&dosCurrent&&ready&&status.state==='paused'&&status.debug?
     (platform?platform.position():status.debug.atInstruction===false?null:positions.get(status.debug.pc))||null:null;
-  return {key:machine+':'+projectSlot(controller.project),name:MACHINES[machine].name,engine:runtime,enabled,ready,positions,location,
+  // The shared toolbar says "<name> · no source debugger". For VICE that is true of the address probe, so it is named as such.
+  const name=machine==='c64'&&c64Workbench?.engine==='vice'?MACHINES[machine].name+' (VICE address probe)':MACHINES[machine].name;
+  return {key:machine+':'+projectSlot(controller.project),name,engine:runtime,enabled,ready,positions,location,
     canBuild:['c64','gameboy','atari','dos'].includes(machine)?enabled&&!starting&&!stopping&&!diskBusy&&!diskGuard&&!debugPreflightPending&&!(machine==='dos'&&dosCdBusy):!$('startBtn').disabled,
     stop:['running','paused'].includes(status?.state)?status.state:null,
     sample:ready&&status.state==='paused'?status.debug:null, waiting:!!status?.debugBusy,
@@ -377,6 +387,9 @@ controller.subscribe((state,type)=>{
   if(['edit','file-activate','switch','load','initialize'].includes(type))documentRevision++;
   if(['edit','switch','load','initialize'].includes(type))contentGeneration++;
   renderState(state,type);kiroWorkbench?.changed();
+  // A VICE probe session belongs to the project it was built from. A project switch ends it.
+  if(viceProbeRun&&adapter===viceProbeRun.adapter&&!stopping&&['switch','load','initialize'].includes(type)&&projectSlot(state.project)!==viceProbeRun.slot)
+    void stopSession(false).then(stopped=>{if(stopped)message('VICE probe stopped because the project changed.');});
 });
 // Every problem is re-verified against the current run, machine and content,
 // at render time and again at click time.
@@ -564,7 +577,7 @@ function renderRuntime() {
   $('c64Boot').disabled=controller.current!=='c64' || !machine.live || busy || active;
   $('c64InputMode').disabled=busy; $('c64InputMode').value=c64InputMode;
   c64Workbench?.render();
-  if(controller.current==='c64'&&adapter?.status.debugSupported)$('c64Reset').disabled=true;
+  if(controller.current==='c64'&&(adapter?.status.debugSupported||adapter?.status.viceProbeSupported))$('c64Reset').disabled=true;
   $('c64JoystickPort').disabled=busy || c64InputMode==='keyboard'; $('c64JoystickPort').value=String(c64JoystickPort);
   $('atariDiskWritable').disabled=busy || active;
   $('atariDiskBasic').disabled=busy || active;
@@ -575,7 +588,7 @@ function renderRuntime() {
   $('atariDiscardCancel').disabled=diskBusy;$('atariDiscardContinue').disabled=diskBusy;
   $('atariDiscardSave').disabled=diskBusy;$('atariDiscardExport').disabled=diskBusy;
   $('atariDiskStatus').textContent=atariDisk?`D1: ${atariDisk.filename} · ${atariDisk.writable?'writable runtime copy; save/export before leaving':'read-only'}${atariDisk.savedId?` · saved copy revision ${atariDisk.revision}`:''}. No autosave.`:nativePrograms.get('atari')?.filename.toLowerCase().endsWith('.atr')?`Selected: ${nativePrograms.get('atari').filename}. Choose Run imported file to boot D1.`:'No ATR disk mounted. Import an .atr or select a saved disk.';
-  $('pauseBtn').disabled=!active || busy || playStateBusy;
+  $('pauseBtn').disabled=!active || busy || playStateBusy || adapter?.status.viceProbe?.frame==='partial';
   $('pauseBtn').textContent=state==='paused'?'Resume':'Pause';
   {
     const supported=!!adapter?.status.playStateSupported;
@@ -620,7 +633,7 @@ function renderRuntime() {
   learningWorkbench?.refresh();
   spriteFoundry?.refresh();
   modernWorkbench?.refresh();
-  renderNesDebug(busy);spectrumDebug.render(busy);atari2600Debug.render(busy);c64Debug.render(busy);renderAtari800Debug();renderDosDebug();renderGameBoyDebugControls(busy);ideDebug.render();consoleInspector.render();
+  renderNesDebug(busy);spectrumDebug.render(busy);atari2600Debug.render(busy);c64Debug.render(busy);viceDebug.render(busy);renderAtari800Debug();renderDosDebug();renderGameBoyDebugControls(busy);ideDebug.render();consoleInspector.render();
 }
 function foundryPreviewOrigin(preview) {
   const path=typeof preview?.sourcePath==='string'?preview.sourcePath:'';
@@ -713,7 +726,7 @@ async function stopSession(clear=true,{discardDisk=false,isCurrent=()=>true,repo
   let stopFailed=false;
   if(old){stopping=true;if(reportStatus)message('Stopping emulation…');renderRuntime();try{await releaseRuntime(old);}catch(error){stopFailed=true;if(stopEpoch===runtimeEpoch)message(error.message);}finally{stopping=false;}}
   if(stopEpoch!==runtimeEpoch)return false;
-  startupDemo=false;debugBuild=null;debugLines=null;nesDebugBuild=null;nesDebugLines=null;atari800DebugBuild=null;atari800DebugLines=null;dosDebugBuild=null;dosDebugLines=null;$('atari800DebugWatches').value='';$('atari800DebugWatchStatus').textContent='';resetDosWatches();spectrumDebug.reset();atari2600Debug.reset();c64Debug.reset();updateLiveDebug();
+  startupDemo=false;debugBuild=null;debugLines=null;nesDebugBuild=null;nesDebugLines=null;atari800DebugBuild=null;atari800DebugLines=null;dosDebugBuild=null;dosDebugLines=null;$('atari800DebugWatches').value='';$('atari800DebugWatchStatus').textContent='';resetDosWatches();spectrumDebug.reset();atari2600Debug.reset();c64Debug.reset();viceDebug.reset();viceProbeRun=null;updateLiveDebug();
   if(clear)blankScreen();renderRuntime();
   // Internal replacement/navigation callers own their next message. Only an
   // explicit Stop should replace running/building guidance with a final status.
@@ -922,20 +935,22 @@ async function preflightSourceDebug(id,isCurrent) {
   }
 }
 // ---- Shared build and debug-eligibility rules (end) ----
-async function startSession(preferNative=false, bootFirmware=false, c64State=null, preparedC64=null, {expectedNative=null,isCurrent=()=>true,signal,autoDemo=false,demoSource=null,debugC64=false,debugGameBoy=false,debugAtari800=false,debugDos=false,debugIso=null,debugDisk=null,preparedDebug=null,foundry=null}={}) {
+async function startSession(preferNative=false, bootFirmware=false, c64State=null, preparedC64=null, {expectedNative=null,isCurrent=()=>true,signal,autoDemo=false,demoSource=null,debugC64=false,viceProbeC64=false,debugGameBoy=false,debugAtari800=false,debugDos=false,debugIso=null,debugDisk=null,preparedDebug=null,foundry=null}={}) {
   const id=controller.current;
   const launchCurrent=()=>!signal?.aborted&&isCurrent()&&(!expectedNative||nativePrograms.get(id)===expectedNative);
   if(!launchCurrent())return;
   // A read-only D1 belongs only to a freshly compiled Atari 800 debug launch. Anything else never receives it.
   if(debugDisk&&(id!=='atari'||!debugAtari800||preferNative||bootFirmware||c64State||foundry||autoDemo||demoSource!==null))return;
+  // The VICE probe is only for a freshly compiled C64 source run: no native import, firmware boot, state, preview, demo or chips debug.
+  if(viceProbeC64&&(id!=='c64'||preferNative||bootFirmware||c64State||preparedC64||foundry||autoDemo||demoSource!==null||debugC64))return;
   // A prepared debug build is only for the exact machine and source it was compiled from.
-  if(preparedDebug&&(!(debugDos||debugAtari800)||preferNative||bootFirmware||c64State||foundry||autoDemo||demoSource!==null||
+  if(preparedDebug&&(!(debugDos||debugAtari800||viceProbeC64)||preferNative||bootFirmware||c64State||foundry||autoDemo||demoSource!==null||
     preparedDebug.machineId!==id||preparedDebug.contentIdentity!==projectContentIdentity(controller.project)))return;
   if(starting || stopping || diskBusy || diskGuard || ['running','paused'].includes(adapter?.status.state) || !MACHINES[id].live)return;
   if(!autoDemo && !preferNative && !foundry && id==='dos' && legacyDosSource(buildEntry().source)){message(legacyDosWarning);$('diagnostics').textContent=legacyDosWarning;return;}
   if(bootFirmware && !['atari','c64'].includes(id) && (id!=='spectrum' || !spectrumFirmware))return;
   if(preferNative && !bootFirmware && !c64State && id!=='dos' && !nativePrograms.has(id))return;
-  if(id==='c64'&&!autoDemo){try{c64Workbench.settings(preferNative);if(preferNative&&!bootFirmware&&!c64State){const imported=nativePrograms.get(id);c64Workbench.validateMedia(imported.program,imported.filename);}}catch(error){message(error.message);return;}}
+  if(id==='c64'&&!autoDemo){try{const c64Start=c64Workbench.settings(preferNative);if(viceProbeC64&&c64Start.engine!=='vice')throw new Error('Select the VICE engine in C64 options to debug with the VICE probe.');if(preferNative&&!bootFirmware&&!c64State){const imported=nativePrograms.get(id);c64Workbench.validateMedia(imported.program,imported.filename);}}catch(error){message(error.message);return;}}
   if(adapter && !await stopSession(false))return;
   if(controller.current!==id || stopping || !launchCurrent())return;
   clearPlayState();
@@ -1125,6 +1140,8 @@ async function startSession(preferNative=false, bootFirmware=false, c64State=nul
         // displays them. Rebuilding all controls and source/dependency identity
         // on every video frame adds work on the same thread as typing and 3D.
         const {frames,...visible}=status;
+        // A VICE probe status holds BigInt clocks, which JSON cannot serialize.
+        if(status.viceProbe)visible.viceProbe=viceProbeIdentity(status);
         if(status.debug){
           const {patternBytes,fetchBytes,screenBytes,...sample}=status.debug;
           visible.debug=sample;
@@ -1152,11 +1169,12 @@ async function startSession(preferNative=false, bootFirmware=false, c64State=nul
       // Record the baseline before the first asynchronous snapshot or UI action.
       atariDisk={nativeIdentity:original,filename:build.filename,bytes:build.program.slice(),baseline:build.program.slice(),importBaseline:build.program.slice(),writable:$('atariDiskWritable').checked && build.program[15]===0,mayHaveWrites:$('atariDiskWritable').checked && build.program[15]===0,savedId:original?.saved?.id,revision:original?.saved?.revision};
     }
-    if(!preparedC64)await current.start({program:build.program,filename:['spectrum','atari','c64'].includes(id)?build.filename:'PROGRAM.'+MACHINES[id].extension.toUpperCase(),...(id==='atari'?{debug:debugAtari800,inputMode:atariInputMode,diskWritable:!debugDisk&&$('atariDiskWritable').checked,basicEnabled:!debugDisk&&$('atariDiskBasic').checked,...(debugDisk?{readOnlyDisk:debugDisk.bytes.slice()}:{})}:{}),...(id==='c64'?{inputMode:c64InputMode,joystickPort:c64JoystickPort,...(autoDemo?{engine:'chips',region:'pal',launch:'auto'}:c64Workbench.settings(preferNative)),...(c64State?{state:c64State}: {}),...(debugC64?{debug:true,launch:'run'}:{})}:{}),...(id==='atari2600'?{board:build.board||'4k',audio:true}:{}),...((id==='gameboy'&&debugGameBoy)||(id==='dos'&&debugDos)?{debug:true}:{}),...(id==='dos'&&debugDos&&debugIso?{isoImage:debugIso.bytes.slice()}:{}),...(positionProbe?{positionProbe}:{}),...(nesStartupSprite?{startupSprite:nesStartupSprite}:{}),...(spectrumStartupAttribute?{startupAttribute:spectrumStartupAttribute}:{}),...(spectrumStartupCell?{startupCell:spectrumStartupCell}:{}),...(dosBannerGate?{onBanner:dosBannerGate.report}:{}),...(dosPositionGate?{onPosition:dosPositionGate.report}:{}),...(id==='spectrum' && spectrumFirmware && !autoDemo ? {rom:spectrumFirmware} : {})});
+    if(!preparedC64)await current.start({program:build.program,filename:['spectrum','atari','c64'].includes(id)?build.filename:'PROGRAM.'+MACHINES[id].extension.toUpperCase(),...(id==='atari'?{debug:debugAtari800,inputMode:atariInputMode,diskWritable:!debugDisk&&$('atariDiskWritable').checked,basicEnabled:!debugDisk&&$('atariDiskBasic').checked,...(debugDisk?{readOnlyDisk:debugDisk.bytes.slice()}:{})}:{}),...(id==='c64'?{inputMode:c64InputMode,joystickPort:c64JoystickPort,...(autoDemo?{engine:'chips',region:'pal',launch:'auto'}:c64Workbench.settings(preferNative)),...(c64State?{state:c64State}: {}),...(debugC64?{debug:true,launch:'run'}:{}),...(viceProbeC64?{viceProbe:true}:{})}:{}),...(id==='atari2600'?{board:build.board||'4k',audio:true}:{}),...((id==='gameboy'&&debugGameBoy)||(id==='dos'&&debugDos)?{debug:true}:{}),...(id==='dos'&&debugDos&&debugIso?{isoImage:debugIso.bytes.slice()}:{}),...(positionProbe?{positionProbe}:{}),...(nesStartupSprite?{startupSprite:nesStartupSprite}:{}),...(spectrumStartupAttribute?{startupAttribute:spectrumStartupAttribute}:{}),...(spectrumStartupCell?{startupCell:spectrumStartupCell}:{}),...(dosBannerGate?{onBanner:dosBannerGate.report}:{}),...(dosPositionGate?{onPosition:dosPositionGate.report}:{}),...(id==='spectrum' && spectrumFirmware && !autoDemo ? {rom:spectrumFirmware} : {})});
     if(epoch!==runtimeEpoch||!launchCurrent()){if(epoch===runtimeEpoch)await stopSession(false);else await releaseRuntime(current);return;}
     if(!['running','paused'].includes(current.status.state))throw new Error(current.status.error||'Runtime did not start.');
     if(atariDisk && current.status.disk)atariDisk.writable=current.status.disk.writable;
     atariD1Run=debugDisk?Object.freeze({adapter:current,filename:debugDisk.filename}):null;
+    viceProbeRun=viceProbeC64&&current.status.viceProbeSupported===true?Object.freeze({adapter:current,slot:projectSlot(project)}):null;
     if(id==='c64') { c64InputMode=current.status.inputMode || c64InputMode; c64JoystickPort=current.status.joystickPort || c64JoystickPort; }
     if(!autoDemo && !foundry && !bootFirmware && !c64State){firstCreationGuide?.observe('started',{machineId:id,build,epoch});learningWorkbench?.observe('started',{machineId:id,build,epoch});libraryRemixGuide?.observe('started',{machineId:id,build,epoch});}
     else if(foundry?.learningProjection)learningWorkbench?.observe('started',{machineId:id,build:foundry.learningProjection,epoch,lessonId:foundry.learningProjection.lessonId,fileId:foundry.learningProjection.fileId});
@@ -1219,6 +1237,7 @@ async function startSession(preferNative=false, bootFirmware=false, c64State=nul
     else if(debugAtari800)message('Atari 800 debug stopped at the XEX entry.'+(debugDisk?` Started with read-only D1: ${debugDisk.filename}.`:'')+' Use the debugger toolbar to step or continue.');
     else if(debugGameBoy)message('Game Boy debug is paused at the cartridge entry. Use the debugger toolbar to step or continue.');
     else if(debugC64)message('C64 stopped at its first compiled instruction. Use the debugger toolbar to step or continue.');
+    else if(viceProbeC64)message(current.status.viceProbeSupported===true?'VICE probe started, paused at a frame boundary. In Debug, set a breakpoint, then Play.':'The VICE probe did not start.');
     else if(foundry)message(`Foundry preview running on ${MACHINES[id].name}${current.status.state==='paused'?' (paused)':''}. ${previewOrigin(build.foundryPreview)} Neither route updates any files.`);
     else if(build.worldProof)message(`Verified NES cartridge ${build.binarySha256.slice(0,12)} loaded; runtime ${current.status.state==='paused'?'paused':'ready'}. Source ${build.worldProof.sourceSha256.slice(0,12)}; captured input ${build.worldProof.inputSha256.slice(0,12)}; ${build.worldProof.routeAttempts} verified attempts. Editor source is unchanged. Live play starts from reset, not the recorded replay. Choose Focus keyboard to play.`);
     else if(build.foundryProof)message(`Measured cartridge ${build.binarySha256.slice(0,12)} loaded; runtime ${current.status.state==='paused'?'paused':'ready'}. Source snapshot ${build.foundryProof.sourceHash.slice(0,12)}; drawing ${build.foundryProof.drawingHash.slice(0,12)}. Editor source is unchanged. Live play is not the measured no-input frame.`);
@@ -1916,6 +1935,64 @@ async function startOptInDebug(){
   if(!outcome&&machine==='dos'&&dosCdRevision!==cdRevision&&controller.current===machine&&!starting&&!stopping)message('Debug launch cancelled because the CD image selection changed. Start debugging again to use it.');
   if(!outcome&&machine==='atari'&&atariD1Revision!==d1Revision&&controller.current===machine&&!starting&&!stopping)message('Debug launch cancelled because the D1 disk selection changed. Start debugging again to use it.');
   return outcome;
+}
+// Compiles the C64 source for a VICE probe launch while the current run is still alive, so a compile error cannot cost the run.
+// Same contract as preflightSourceDebug: nothing here stops the run, replaces lastBuild or touches debug state. Resolves
+// {status:'ready',prepared}, 'rejected' (already reported) or 'superseded' (Stop, start, switch, edit or disk action intervened).
+async function preflightViceProbe(isCurrent) {
+  const live=adapter,epoch=runtimeEpoch,revision=documentRevision,abort=new AbortController();
+  const stale=()=>abort.signal.aborted||adapter!==live||runtimeEpoch!==epoch||documentRevision!==revision||starting||stopping||diskBusy||!!diskGuard||controller.current!=='c64'||!isCurrent();
+  const contentIdentity=projectContentIdentity(controller.project);
+  const failure={revision,projectIdentity:serializeProject(controller.project),entryPath:buildEntry().path,contentGeneration,contentIdentity};
+  let capturedWorkspace=null,buildPhase=null;
+  debugPreflightPending=true;buildAbort=abort;
+  message('Building for the VICE probe. The running program is kept until the build succeeds.');renderRuntime();
+  try{
+    const {build}=await compileWorkspaceBuild('c64',controller.project,{signal:abort.signal,
+      onPhase:phase=>{buildPhase=phase;},onCaptured:captured=>{capturedWorkspace=captured;}});
+    if(stale())return {status:'superseded'};
+    return {status:'ready',prepared:Object.freeze({machineId:'c64',contentIdentity,build})};
+  }catch(error){
+    if(error?.name==='AbortError'||stale())return {status:'superseded'};
+    reportBuildFailure(error,{id:'c64',capturedWorkspace,buildPhase,problemsAllowed:true,failure});
+    message(lastBuildError+'\nThe running program was kept.');
+    return {status:'rejected',error};
+  }finally{
+    debugPreflightPending=false;if(buildAbort===abort)buildAbort=null;
+    renderRuntime();
+  }
+}
+// Explicit Debug run of the compiled C64 source on the VICE engine, under the probe (never the chips debugger).
+// The source is read once at press time; a later edit or machine/engine change cancels the launch instead of changing it.
+// While a program is running, the source is compiled and the VICE settings are checked first, and only then is that run stopped.
+async function startViceProbe(){
+  if(!viceProbeAvailable()||starting||stopping||diskBusy||diskGuard||debugPreflightPending||viceProbeLaunching)return;
+  const identity=projectContentIdentity(controller.project),current=()=>viceProbeAvailable()&&identity===projectContentIdentity(controller.project);
+  viceProbeLaunching=true;renderRuntime();
+  try{
+    let preparedDebug=null;
+    if(['running','paused'].includes(adapter?.status.state)){
+      const live=adapter,epoch=runtimeEpoch,revision=documentRevision;
+      const intact=()=>adapter===live&&runtimeEpoch===epoch&&['running','paused'].includes(live.status.state)&&!starting&&!stopping;
+      try{c64Workbench.settings(false);}catch(error){message(error.message+' The running program was kept.');return;}
+      const outcome=await preflightViceProbe(current);
+      if(outcome.status!=='ready'){
+        if(outcome.status==='superseded'&&intact())message('VICE probe launch cancelled because the source or machine state changed. The running program was kept.');
+        return;
+      }
+      preparedDebug=outcome.prepared;
+      // Re-check right before the run is stopped: runtime identity, source (including an edit that was reverted) and disk guards.
+      if(!intact()||!current()||documentRevision!==revision||diskBusy||diskGuard){
+        if(intact())message('VICE probe launch cancelled because the source or machine state changed. The running program was kept.');
+        return;
+      }
+      if(!await stopSession(false,{isCurrent:current})||!current()){
+        if(adapter===live)message('VICE probe launch cancelled. The running program was kept.');
+        return;
+      }
+    }
+    return await startSession(false,false,null,null,{viceProbeC64:true,preparedDebug,isCurrent:current});
+  }finally{viceProbeLaunching=false;renderRuntime();}
 }
 $('startBtn').addEventListener('click',async()=>{
   if(starting||stopping)return;

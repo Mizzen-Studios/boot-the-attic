@@ -190,4 +190,21 @@
  #workbenchScreen .ide-inspector-grid :is([data-delta=true],[aria-current=step]){outline:1px solid Highlight;outline-offset:-1px}
 }
 
+/* VICE probe section of the Debug pane. */
+#liveC64ViceDebug .vice-probe-breakpoint{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:6px 0}
+#liveC64ViceDebug .vice-probe-breakpoint input{width:5.5em;font:12px ui-monospace,monospace;text-transform:uppercase}
+#liveC64ViceDebug .vice-probe-registers{margin:6px 0;white-space:pre-wrap;overflow-wrap:anywhere;color:#ebcb87;font:12px/1.5 ui-monospace,monospace}
+#liveC64ViceDebug .vice-probe-registers:empty{display:none}
+#liveC64ViceDebug :is(button,input):focus-visible{outline:2px solid #afceff;outline-offset:-2px}
+@media(pointer:coarse){
+ #liveC64ViceDebug .vice-probe-breakpoint :is(button,input){min-height:44px}
+}
+@media(max-height:520px){
+ #liveC64ViceDebug .vice-probe-breakpoint{flex-wrap:nowrap;overflow-x:auto}
+ #liveC64ViceDebug .vice-probe-breakpoint>*{flex:0 0 auto}
+}
+@media(forced-colors:active){
+ #liveC64ViceDebug :is(button,input):focus-visible{outline-color:Highlight}
+}
+
 #workbenchScreen #inspectorScreenCanvas{display:block;width:min(100%,512px);height:auto;image-rendering:pixelated;aspect-ratio:auto;cursor:crosshair}

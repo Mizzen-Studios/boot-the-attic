@@ -219,6 +219,12 @@
 <p id="c64DebugNote" role="status"></p><pre id="c64DebugMemory" aria-label="6510 registers and read-only backing RAM"></pre>
 <p id="c64DebugSource"></p><button id="c64DebugReveal" type="button" disabled>Go to source line</button>
 <p>C64 debug sessions use the chips source runtime. Use regular Build &amp; Run to save or restore machine states. VICE is unchanged.</p>
+</details><details id="liveC64ViceDebug" open hidden><summary>Commodore 64 VICE probe</summary>
+<p id="c64ViceState" role="status">Select the VICE engine in C64 options to use this probe.</p>
+<div class="kiro-actions"><button id="c64ViceStart" type="button" title="Build this source and start it paused at a frame boundary under the VICE probe" disabled>Build &amp; debug</button><button id="c64VicePlay" type="button" title="Run frames until the breakpoint is reached" disabled>Play</button><button id="c64ViceStep" type="button" title="Run one instruction from the stop" disabled>Step instruction</button><button id="c64ViceResume" type="button" title="Continue from the stop to the next stop or the end of the frame" disabled>Resume</button></div>
+<div class="vice-probe-breakpoint"><label>Breakpoint (hex) <input id="c64ViceBreakpoint" maxlength="5" size="5" placeholder="080D" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-describedby="c64ViceHelp" disabled></label><button id="c64ViceArm" type="button" disabled>Set breakpoint</button><button id="c64ViceClear" type="button" aria-label="Clear breakpoint" disabled>Clear</button></div>
+<p id="c64ViceHelp">Set one instruction address while paused, then Play to stop before it runs.</p>
+<p id="c64ViceNote" role="status"></p><pre id="c64ViceRegisters" class="vice-probe-registers" aria-label="6510 registers at the stop"></pre>
 </details><details id="liveAtari800Debug" open hidden><summary>Atari 800 debugger</summary>
 <p id="atari800DebugState" role="status"></p>
 <div class="kiro-actions"><button id="atari800DebugStep" type="button" data-debug-icon="into" aria-label="Step CPU instruction" disabled>Step instruction</button>

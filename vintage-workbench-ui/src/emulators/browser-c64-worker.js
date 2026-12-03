@@ -1,6 +1,6 @@
 // Disposable worker owns every CPU cycle. Adapter bounds batches and watchdogs.
 import {createC64Core, C64_WIDTH, C64_HEIGHT} from './c64-core.mjs';
-import {createC64ViceCore} from './c64-vice-core.mjs';
+import {createC64ViceCore, ViceProbeRejectedError} from './c64-vice-core.mjs';
 let core = null;
 // Regular (non-debug) checkpoints reuse portable saveState bytes. The slot holds one
 // latest state plus the pixels captured with it. runContext keeps the engine and the
@@ -8,8 +8,10 @@ let core = null;
 let runContext = null;
 const cloneFirmware = firmware => firmware ? Object.fromEntries(Object.entries(firmware).map(([name, bytes]) => [name, bytes instanceof Uint8Array ? bytes.slice() : bytes])) : firmware;
 const isDebugCore = c => c?.status?.debugSupported === true;
+// Opt-in VICE instruction-boundary probe session. Never true for normal VICE or chips.
+const isProbeCore = c => c?.status?.viceProbeSupported === true && typeof c.probe?.run === 'function';
 const regularPlaySupported = c => {
-  if (!c || isDebugCore(c) || typeof c.saveState !== 'function' || typeof c.screen !== 'function') return false;
+  if (!c || isDebugCore(c) || isProbeCore(c) || typeof c.saveState !== 'function' || typeof c.screen !== 'function') return false;
   return c.status.engine === 'vice' ? c.status.stateSupported === true : true;
 };
 const pictureSize = status => {
@@ -124,12 +126,42 @@ function inspectRam(message) {
     self.postMessage({type: 'ramError', id: message.id, error: String(error?.message || error).slice(0, 300)});
   }
 }
+// VICE debug probe commands (opt-in session only). Each command has its own message type and reply type. A refused
+// request (boundary rejection, wrong session) answers viceProbeError and keeps the session. Anything else thrown,
+// including ViceBoundaryError and a native trap, reaches the fatal catch below, which disposes the core.
+const PROBE_COMMAND_NAMES = Object.freeze({viceProbeCapabilities: 'capabilities', viceProbeBreakpoint: 'breakpoint', viceProbeRun: 'run', viceProbeStep: 'step', viceProbeResume: 'resume'});
+const commandName = type => typeof type === 'string' && Object.hasOwn(PROBE_COMMAND_NAMES, type) ? PROBE_COMMAND_NAMES[type] : String(type);
+// 'adapter-failed' means the boundary is unusable and must be discarded, so it is not a nonfatal refusal.
+const nonfatalProbe = error => error instanceof ViceProbeRejectedError && error.rejection.code !== 'adapter-failed';
+function postProbeRefusal(message, code, text) {
+  self.postMessage({type: 'viceProbeError', id: Number.isSafeInteger(message?.id) ? message.id : null, command: commandName(message?.type), code, error: String(text).slice(0, 300)});
+}
+function viceProbeCommand(message) {
+  if (!isProbeCore(core)) { postProbeRefusal(message, 'not-probe-session', 'This C64 session has no VICE debug probe.'); return; }
+  if (!Number.isSafeInteger(message.id)) { postProbeRefusal(message, 'invalid-argument', 'A VICE probe command needs an integer request ID.'); return; }
+  const probe = core.probe, id = message.id, command = commandName(message.type);
+  if (message.type === 'viceProbeCapabilities') { self.postMessage({type: 'viceProbeCapabilities', id, capabilities: {...probe.capabilities}}); return; }
+  if (message.type === 'viceProbeBreakpoint') {
+    if (message.pc === null) probe.clearBreakpoint(); else probe.setBreakpoint(message.pc);
+    self.postMessage({type: 'viceProbeBreakpointSet', id, breakpoint: probe.breakpoint});
+    return;
+  }
+  const result = message.type === 'viceProbeRun' ? probe.run() : message.type === 'viceProbeStep' ? probe.step() : probe.resume();
+  // A stop carries no picture or audio: the host keeps its last complete frame. Only a finished frame is published.
+  if (result.kind === 'stop') { self.postMessage({type: 'viceProbeResult', id, command, frames: result.frames, observation: result.observation}); return; }
+  const {rgba, audio} = result;
+  self.postMessage({type: 'viceProbeResult', id, command, frames: result.frames, observation: result.observation, rgba, audio,
+    sampleRate: result.sampleRate, width: result.width, height: result.height, frameRate: result.frameRate}, [rgba.buffer, audio.buffer]);
+}
 self.onmessage = event => { queue = queue.then(async () => {
   const message = event.data;
   try {
     if (!message || typeof message !== 'object') throw new Error('Invalid C64 worker message.');
     if (message.type === 'load') {
-      playSlot = null; runContext = null; core?.dispose(); core = await (message.engine==='vice'?createC64ViceCore:createC64Core)(message.program, {engine:message.engine,region:message.region,filename:message.filename,inputMode: message.inputMode, joystickPort: message.joystickPort, firmware:message.firmware, launch:message.launch, entryAddress:message.entryAddress, state:message.state,debug:message.debug===true,diskWritable:message.diskWritable,t64EntryIndex:message.t64EntryIndex});
+      if (message.viceProbe !== undefined && typeof message.viceProbe !== 'boolean') throw new Error('VICE probe expects a boolean.');
+      if (message.viceProbe === true && message.engine !== 'vice') throw new Error('The VICE debug probe needs the VICE engine. The chips core was not substituted.');
+      playSlot = null; runContext = null; core?.dispose(); core = await (message.engine==='vice'?createC64ViceCore:createC64Core)(message.program, {engine:message.engine,region:message.region,filename:message.filename,inputMode: message.inputMode, joystickPort: message.joystickPort, firmware:message.firmware, launch:message.launch, entryAddress:message.entryAddress, state:message.state,debug:message.debug===true,...(message.viceProbe===true?{probe:true}:{}),diskWritable:message.diskWritable,t64EntryIndex:message.t64EntryIndex});
+      if (message.viceProbe === true && !isProbeCore(core)) throw new Error('The VICE debug probe did not start. Normal VICE was not substituted.');
       runContext = {engine: message.engine === 'vice' ? 'vice' : 'chips', region: message.region, filename: message.filename, firmware: cloneFirmware(message.firmware)};
       const rgba=core.screen();
       const playStateSupported = isDebugCore(core) ? core.status.playStateSupported : regularPlaySupported(core);
@@ -148,6 +180,8 @@ self.onmessage = event => { queue = queue.then(async () => {
       self.postMessage({type: 'frame', id: message.id, ...result}, [result.rgba.buffer, result.audio.buffer]);
     } else if (message.type === 'capturePlayState' || message.type === 'restorePlayState') {
       await playStateCommand(message);
+    } else if (Object.hasOwn(PROBE_COMMAND_NAMES, message.type)) {
+      viceProbeCommand(message);
     } else if (message.type === 'inspectRam') {
       inspectRam(message);
     } else if(message.type==='debug'){
@@ -180,7 +214,15 @@ self.onmessage = event => { queue = queue.then(async () => {
     } else if (message.type === 'release') core?.releaseKeys();
     else throw new Error('Unknown C64 worker command.');
   } catch (error) {
-    if(core&&['saveState','captureDisk'].includes(message?.type)){self.postMessage({type:'captureError',id:message.id,error:String(error.message||error).slice(0,1000)});return;}
+    const capturing = ['saveState', 'captureDisk'].includes(message?.type);
+    // A refused probe request keeps the session. Capture requests answer on their existing reply type.
+    if (core && nonfatalProbe(error)) {
+      if (capturing) self.postMessage({type:'captureError',id:message.id,error:String(error.message||error).slice(0,1000)});
+      else postProbeRefusal(message, error.rejection.code, error.message);
+      return;
+    }
+    // Probe sessions fail closed: only a typed refusal above is nonfatal.
+    if(core&&!isProbeCore(core)&&capturing){self.postMessage({type:'captureError',id:message.id,error:String(error.message||error).slice(0,1000)});return;}
     // A caught CPU/input error may leave the native filesystem responsive.
     // Recover its current D64 before disposal, never the original import. Hard
     // Worker crashes and timeouts cannot promise this best-effort recovery.

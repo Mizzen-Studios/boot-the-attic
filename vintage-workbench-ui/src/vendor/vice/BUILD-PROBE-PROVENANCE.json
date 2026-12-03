@@ -1,0 +1,32 @@
+{
+  "buildEnvironment": {
+    "SOURCE_DATE_EPOCH": "0",
+    "TZ": "UTC",
+    "LC_ALL": "C",
+    "GIT_VERSION": "\" unknown\"",
+    "VICE_NATIVE_PROBE": "1",
+    "VICE_PROBE_MAX_CALLS": null
+  },
+  "compiler": "emcc (Emscripten gcc/clang-like replacement + linker emulating GNU ld) 4.0.10 (b7dc6e5747465580df5984e723b9d1f10d8e804b)",
+  "inputs": {
+    "native/c64-vice/build-probe.sh": "bc0712805500f5721111e4e4fbbc71dea5fa74f6fb69309ca09f18399003ad76",
+    "native/c64-vice/probe.patch": "fb6e063f59799ec9bc079098969dc43d766eb296fcdf13081fe5731af253e86b",
+    "native/c64-vice/probe/bridge.c": "38ab931167226d8b23152a30bf419deebb6215b1b77fcb0a8a7e95c7f40d55d7",
+    "native/c64-vice/probe/exports.json": "3ef43e9a76a8688afc79f8771feee3d16859d6a6a178abf0bbe7d340aa8a1c55",
+    "native/c64-vice/probe/link.sh": "e8c0a1eefaae63ae2ca03aeb0b1ef57720ae43e4e21812d0072fd6f8d739cbd3",
+    "native/c64-vice/write-probe-provenance.py": "6235aa4704361dfeebfecee7dd6f1a9292d78ff483d9308ca69efbb529579485",
+    "src/vendor/vice/source/FILES.sha256": "8fe640f0e544aadf236270b11e308023c7a42bb8b72fa18962c45cfec4721262",
+    "src/vendor/vice/source/PROVENANCE.json": "65e2f8dd6bfeceea803a270fb8197525aaa883a7222a7e9878cf5b20a9e4b127",
+    "src/vendor/vice/source/RUNTIME-SHA256SUMS": "e10a5f5f0553506f1a5b4e28915280ac8c1344c4b4fc37f09d9350b6df8a667f",
+    "src/vendor/vice/source/SHA256SUMS": "a27126294df34b38b057bb17a1b471f3c31f3d4c55b5cf9e56da7b6fa136e6ef",
+    "src/vendor/vice/source/emscripten-4.0.10-runtime-source.tar.gz": "594af69eaca2ac09d1fd02b1e043da91ce7c27932feb7b19e355db95c11849cc",
+    "src/vendor/vice/source/emscripten-4.0.10-runtime-source.tar.json": "b56dad533de6397c0bf9527461db152424ab48738f18834325470b40d29a0c0e",
+    "src/vendor/vice/source/vice-libretro-5ebe7d333ab15be57a9dde5f46c29a5bbd5f44f8-rom-free.tar.xz": "a9a96b9ae991c9db2dfd2cc7a7b989d16e8fad51e1faf664d61201c3672fcc3e"
+  },
+  "outputs": {
+    "vice-probe.mjs": "99802bdf395d73878de967ca8578615c423730dddea81c3005ceb2acf5264cf1",
+    "vice-probe.wasm": "a04c762334f495dce602565a626275fe721d1727218a6af443d3a455b92e0dff"
+  },
+  "firmwareBundled": false,
+  "note": "Hashes only. No functional testing of these outputs is claimed."
+}

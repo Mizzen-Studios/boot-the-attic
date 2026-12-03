@@ -16,3 +16,11 @@ edit dates are not established by retained records; the notice-addition date is
 not a historical estimate. `source/SOURCE-NOTICE-REPAIR.json` and
 `source/SDK-PROVENANCE.json` record the notice-only source differences and the
 matching official-SDK rebuilds. This engineering record is not legal clearance.
+
+## Optional inspection probe (separate outputs)
+
+`vice-probe.mjs` / `vice-probe.wasm` are a different, opt-in build of the same pinned VICE/libretro source. They are not `vice.mjs` / `vice.wasm`, which are unchanged and are built only by `native/c64-vice/build.sh`. The probe adds a main-CPU instruction-boundary stop and step facility for debugging (see `native/c64-vice/PROBE.md`).
+
+The probe corresponding source is the same ROM-free archive, `source/vice-libretro-5ebe7d333ab15be57a9dde5f46c29a5bbd5f44f8-rom-free.tar.xz`, plus one unified patch, `native/c64-vice/probe.patch`. The patch modifies only upstream C and Makefile files (`vice/src/6510dtvcore.c`, `vice/src/mainc64cpu.c`, `libretro/libretro-core.c`, `Makefile.x64sc`) and is applied to a freshly extracted copy after the archive and `FILES.sha256` are verified. The probe bridge, link script and exports are `native/c64-vice/probe/bridge.c`, `native/c64-vice/probe/link.sh` and `native/c64-vice/probe/exports.json`. It is built by `native/c64-vice/build-probe.sh` with `VICE_NATIVE_PROBE=1`. The patched files remain under the same GPL-2.0-or-later terms and upstream notices, and the same firmware statement applies: no firmware is bundled. The Emscripten runtime notices above apply to the probe outputs.
+
+Probe input and output hashes are recorded in `BUILD-PROBE-PROVENANCE.json`, written beside the probe outputs and separate from `BUILD-PROVENANCE.json`. Redistribute `probe.patch` and the probe scripts with any probe binaries. See `native/c64-vice/DELIVERY.md` for the exact verification commands. A recorded hash shows which inputs produced which files. It does not show that the probe was tested.
