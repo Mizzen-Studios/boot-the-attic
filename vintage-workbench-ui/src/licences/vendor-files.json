@@ -2028,7 +2028,7 @@
     {
       "path": "vendor/vice/BUILD-PROBE-PROVENANCE.json",
       "bytes": 2202,
-      "sha256": "f182941b65762ae1d6cf088fe518bcd9341e728ab391fe297feae1a8961f6441"
+      "sha256": "4959740006e91d398f57b8644fc9a03a520086de4c82482af1ee4b0281797c1d"
     },
     {
       "path": "vendor/vice/BUILD-PROVENANCE.json",
@@ -2152,13 +2152,13 @@
     },
     {
       "path": "vendor/vice/vice-probe.mjs",
-      "bytes": 71647,
-      "sha256": "99802bdf395d73878de967ca8578615c423730dddea81c3005ceb2acf5264cf1"
+      "bytes": 71935,
+      "sha256": "75e19479b24c96bae05006e771ba0f7a90365de7ebeef3d04015f68669dfc3ab"
     },
     {
       "path": "vendor/vice/vice-probe.wasm",
-      "bytes": 1906673,
-      "sha256": "a04c762334f495dce602565a626275fe721d1727218a6af443d3a455b92e0dff"
+      "bytes": 1910473,
+      "sha256": "a6a46f1581a09afd4cb571f30ac303bd80c28f6317afce3a6d01bc541981dab6"
     },
     {
       "path": "vendor/vice/vice.mjs",

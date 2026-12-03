@@ -42,7 +42,7 @@
  #endif
 --- a/vice/src/mainc64cpu.c
 +++ b/vice/src/mainc64cpu.c
-@@ -716,6 +716,124 @@
+@@ -716,6 +716,228 @@
  unsigned int reg_pc;
  #endif
  
@@ -65,12 +65,50 @@
 +#error "VICE_NATIVE_PROBE is only supported for the x64sc libretro build"
 +#endif
 +
++#include <string.h>
++
++/* Pause reasons.  Exported unchanged through retro_probe_pause_reason() and
++   sl_probe_reg(10); libretro-core.c repeats these values.  Exactly one value
++   is recorded per stop, by the code path that stopped.  Nothing compares the
++   PC with the armed list after the fact.  Precedence when two causes hold at
++   the same boundary:
++     - a step request always reports STEP, even if the landing PC is armed;
++     - otherwise an armed address reports BREAK, even if the iteration bound
++       forced the stop at the same boundary (so a real hit is never reported
++       as "bound" and then stepped over by a resume). */
++#define PROBE_REASON_NONE   0
++#define PROBE_REASON_BREAK  1   /* free-running CPU reached an armed address */
++#define PROBE_REASON_STEP   2   /* a single-step stop was requested */
++#define PROBE_REASON_BOUND  4   /* the iteration bound forced the stop */
++
++#define PROBE_MAX_BREAKS    32
++#define PROBE_SET_E_ARG     (-1)
++#define PROBE_SET_E_DUP     (-4)
++
 +static int probe_frame_active = 0;  /* 1 only while inside maincpu_probe_call() */
 +static int probe_resume_req = 0;    /* next mainloop entry skips the prologue */
-+static int probe_force_stop = 0;    /* stop at the next boundary, any PC */
++static int probe_force_reason = 0;  /* STEP or BOUND: stop at the next boundary, any PC */
 +static int probe_stopped = 0;       /* last call returned at a boundary */
-+static int probe_bp_enabled = 0;
-+static uint16_t probe_bp_pc = 0;
++static int probe_at_boundary = 0;   /* 1 from a stop until the call that resumes it */
++static int probe_stop_reason = 0;   /* reason of the stop in force, else 0 */
++static unsigned int probe_bp_count = 0;
++static uint8_t probe_bp_bits[8192]; /* one bit per address 0..65535 */
++
++/* Reason to stop at the boundary at pc, or 0 to execute the opcode. */
++static int probe_decide_stop(unsigned int pc)
++{
++    int armed;
++
++    pc &= 0xffff;
++    armed = probe_bp_count != 0 && (probe_bp_bits[pc >> 3] & (1u << (pc & 7))) != 0;
++    if (probe_force_reason == PROBE_REASON_STEP) {
++        return PROBE_REASON_STEP;
++    }
++    if (armed) {
++        return PROBE_REASON_BREAK;
++    }
++    return probe_force_reason;
++}
 +
 +static struct {
 +    int kind;            /* 0 none, 1 pre-opcode boundary, 2 after an instruction */
@@ -99,44 +137,110 @@
 +    }
 +
 +#define PROBE_BOUNDARY()                                                   \
-+    if (probe_frame_active                                                 \
-+        && (probe_force_stop                                               \
-+            || (probe_bp_enabled && (uint16_t)reg_pc == probe_bp_pc))) {   \
-+        probe_force_stop = 0;                                              \
-+        probe_capture(1, (unsigned int)reg_pc, reg_a_read, reg_x, reg_y,   \
-+                      reg_sp, LOCAL_STATUS(), CLK);                        \
-+        probe_stopped = 1;                                                 \
-+        return;                                                            \
++    if (probe_frame_active) {                                              \
++        int probe_reason = probe_decide_stop((unsigned int)reg_pc);        \
++        if (probe_reason) {                                                \
++            probe_force_reason = 0;                                        \
++            probe_stop_reason = probe_reason;                              \
++            probe_capture(1, (unsigned int)reg_pc, reg_a_read, reg_x,      \
++                          reg_y, reg_sp, LOCAL_STATUS(), CLK);             \
++            probe_stopped = 1;                                             \
++            probe_at_boundary = 1;                                         \
++            return;                                                        \
++        }                                                                  \
 +    }
 +
 +#define PROBE_RESUME_POINT probe_resume_point: ;
 +
 +/* Runs the interrupt-checked part of one main loop iteration.
 +   resume=1: skip the prologue and execute the opcode at the stored boundary.
-+   force_stop=1: run the prologue, then stop at the boundary at any PC.
-+   Returns 1 if it stopped at a boundary, 0 if an instruction completed. */
-+int maincpu_probe_call(int resume, int force_stop)
++             Only valid while stopped at a boundary.
++   force_reason=PROBE_REASON_STEP or PROBE_REASON_BOUND: run the prologue,
++             then stop at the boundary at any PC (see precedence above).
++   Returns 1 if it stopped at a boundary, 0 if an instruction completed,
++   -1 for a bad argument, -2 if the request does not match the state (resume
++   without a stop pending, or a new prologue while a stop is pending).  A
++   negative return runs nothing and changes nothing. */
++int maincpu_probe_call(int resume, int force_reason)
 +{
++    if (force_reason != PROBE_REASON_NONE && force_reason != PROBE_REASON_STEP
++        && force_reason != PROBE_REASON_BOUND) {
++        return -1;
++    }
++    if (resume && force_reason) {
++        return -1;
++    }
++    if ((resume != 0) != (probe_at_boundary != 0)) {
++        return -2;
++    }
++
 +    probe_stopped = 0;
-+    probe_force_stop = force_stop ? 1 : 0;
++    probe_stop_reason = PROBE_REASON_NONE;
++    probe_force_reason = force_reason;
 +    probe_resume_req = resume ? 1 : 0;
++    probe_at_boundary = 0;
 +    probe_frame_active = 1;
 +    maincpu_mainloop();
 +    probe_frame_active = 0;
 +    probe_resume_req = 0;
-+    probe_force_stop = 0;
++    probe_force_reason = 0;
 +    return probe_stopped;
 +}
 +
-+/* enable=1 stops before the opcode fetch at pc; enable=0 clears it. */
++/* Replace the armed list with up to PROBE_MAX_BREAKS addresses, all or
++   nothing.  Every element is validated before anything is changed: count
++   above the maximum, a NULL list with count > 0 or an address above 0xffff
++   returns PROBE_SET_E_ARG; a repeated address returns PROBE_SET_E_DUP.  On
++   any error the previous list stays armed.  count 0 clears the list.  Both
++   loops are bounded by count <= PROBE_MAX_BREAKS. */
++int maincpu_probe_set_breaks(const unsigned int *pcs, unsigned int count)
++{
++    unsigned int i, j;
++
++    if (count > PROBE_MAX_BREAKS || (count > 0 && pcs == NULL)) {
++        return PROBE_SET_E_ARG;
++    }
++    for (i = 0; i < count; i++) {
++        if (pcs[i] > 0xffff) {
++            return PROBE_SET_E_ARG;
++        }
++    }
++    for (i = 1; i < count; i++) {
++        for (j = 0; j < i; j++) {
++            if (pcs[i] == pcs[j]) {
++                return PROBE_SET_E_DUP;
++            }
++        }
++    }
++
++    memset(probe_bp_bits, 0, sizeof(probe_bp_bits));
++    for (i = 0; i < count; i++) {
++        probe_bp_bits[pcs[i] >> 3] |= (uint8_t)(1u << (pcs[i] & 7));
++    }
++    probe_bp_count = count;
++    return 0;
++}
++
++/* Single-breakpoint form, behaviour unchanged: enable=1 makes pc the only
++   armed address (replacing whatever was armed, including a batch); enable=0
++   clears the list.  pc > 0xffff with enable=1 returns -1 and changes
++   nothing. */
 +int maincpu_probe_set_break(int enable, unsigned int pc)
 +{
++    unsigned int one[1];
++
 +    if (enable && pc > 0xffff) {
 +        return -1;
 +    }
-+    probe_bp_enabled = enable ? 1 : 0;
-+    probe_bp_pc = (uint16_t)(enable ? pc : 0);
-+    return 0;
++    one[0] = pc;
++    return maincpu_probe_set_breaks(enable ? one : NULL, enable ? 1u : 0u);
++}
++
++/* Reason of the stop now in force: PROBE_REASON_BREAK, _STEP or _BOUND, or
++   0 when the CPU is not stopped at a boundary. */
++int maincpu_probe_stop_reason(void)
++{
++    return probe_at_boundary ? probe_stop_reason : PROBE_REASON_NONE;
 +}
 +
 +/* out = pc, a, x, y, sp, p.  Returns capture kind (0 none, 1 pre-opcode
@@ -167,7 +271,7 @@
  static bool bank_base_ready = false;
  static uint8_t *bank_base = NULL;
  static int bank_start = 0;
-@@ -814,6 +932,7 @@
+@@ -814,6 +1036,7 @@
  
  #include "6510dtvcore.c"
  
@@ -175,7 +279,7 @@
          maincpu_int_status->num_dma_per_opcode = 0;
  
          if (maincpu_clk_limit && (maincpu_clk > maincpu_clk_limit)) {
-@@ -912,6 +1031,7 @@
+@@ -912,6 +1135,7 @@
  
  #include "6510dtvcore.c"
  
@@ -271,7 +375,7 @@
     /* Reset DC index to first entry and eject */
     /* > Disk is inserted later in emu_reset() */
     if (dc && dc->index != 0)
-@@ -8310,10 +8335,152 @@
+@@ -8310,10 +8335,199 @@
     request_restart = true;
  }
  
@@ -300,9 +404,18 @@
 +#define RETRO_PROBE_E_ARG          (-1)
 +#define RETRO_PROBE_E_NOT_PARTIAL  (-2)
 +#define RETRO_PROBE_E_INTERNAL     (-3)
++#define RETRO_PROBE_E_DUPLICATE    (-4)
 +
-+extern int maincpu_probe_call(int resume, int force_stop);
++/* Pause reasons; must equal PROBE_REASON_* in mainc64cpu.c. */
++#define RETRO_PROBE_REASON_NONE     0
++#define RETRO_PROBE_REASON_BREAK    1
++#define RETRO_PROBE_REASON_STEP     2
++#define RETRO_PROBE_REASON_BOUND    4
++
++extern int maincpu_probe_call(int resume, int force_reason);
 +extern int maincpu_probe_set_break(int enable, unsigned int pc);
++extern int maincpu_probe_set_breaks(const unsigned int *pcs, unsigned int count);
++extern int maincpu_probe_stop_reason(void);
 +extern int maincpu_probe_capture(unsigned int *out, unsigned long long *clk);
 +
 +static int probe_partial = 0;
@@ -317,7 +430,12 @@
 +/* Run main loop iterations until the frame ends or the CPU stops at a
 +   boundary.  resume=1 first executes the opcode at the current boundary
 +   without repeating the prologue, even if the frame end was already signalled
-+   during that prologue (retro_run executes that instruction too). */
++   during that prologue (retro_run executes that instruction too).  A resume
++   never re-checks the boundary it starts from, so an armed address at the
++   stopped PC is not hit again until the guest comes back to it.
++   At most VICE_PROBE_MAX_CALLS ordinary iterations run; one more call then
++   runs the prologue only and stops.  If an armed address matches at that
++   boundary the stop is a breakpoint (STOPPED), not BOUND. */
 +static int probe_run_frame(int resume)
 +{
 +   unsigned calls = 0;
@@ -326,8 +444,10 @@
 +   {
 +      probe_partial = 0;
 +      calls++;
-+      if (maincpu_probe_call(1, 0))
++      if (maincpu_probe_call(1, RETRO_PROBE_REASON_NONE) != 0)
 +      {
++         /* Negative: nothing ran. 1: impossible stop. Either way the CPU is
++            still at a boundary. */
 +         probe_partial = 1;
 +         return RETRO_PROBE_E_INTERNAL;
 +      }
@@ -335,19 +455,26 @@
 +
 +   while (retro_renderloop)
 +   {
++      int force = RETRO_PROBE_REASON_NONE;
++      int status;
++
 +      if (calls >= VICE_PROBE_MAX_CALLS)
-+      {
-+         /* Prologue only, then stop before the fetch: no hang, real PC. */
-+         if (!maincpu_probe_call(0, 1))
-+            return RETRO_PROBE_E_INTERNAL;
-+         probe_partial = 1;
-+         return RETRO_PROBE_BOUND;
-+      }
++         force = RETRO_PROBE_REASON_BOUND;
 +      calls++;
-+      if (maincpu_probe_call(0, 0))
++
++      status = maincpu_probe_call(0, force);
++      if (status < 0 || (status == 0 && force))
++         return RETRO_PROBE_E_INTERNAL;
++      if (status == 1)
 +      {
++         int reason = maincpu_probe_stop_reason();
++
 +         probe_partial = 1;
-+         return RETRO_PROBE_STOPPED;
++         if (reason == RETRO_PROBE_REASON_BREAK)
++            return RETRO_PROBE_STOPPED;
++         if (reason == RETRO_PROBE_REASON_BOUND && force)
++            return RETRO_PROBE_BOUND;
++         return RETRO_PROBE_E_INTERNAL;
 +      }
 +   }
 +   return RETRO_PROBE_FRAME_DONE;
@@ -358,9 +485,28 @@
 +   return maincpu_probe_set_break(enable, pc) < 0 ? RETRO_PROBE_E_ARG : 0;
 +}
 +
++/* Batch form: all or nothing, up to 32 distinct addresses 0..65535.
++   0 = armed, E_ARG = bad count/pointer/range, E_DUPLICATE = repeated address.
++   A rejected list leaves the previous list armed. */
++int retro_probe_set_breaks(const unsigned int *pcs, unsigned int count)
++{
++   int status = maincpu_probe_set_breaks(pcs, count);
++
++   if (status == 0)
++      return 0;
++   return status == RETRO_PROBE_E_DUPLICATE ? RETRO_PROBE_E_DUPLICATE : RETRO_PROBE_E_ARG;
++}
++
 +int retro_probe_state(void)
 +{
 +   return probe_partial;
++}
++
++/* Why the CPU is stopped: 0 not stopped, 1 breakpoint, 2 step, 4 iteration
++   bound.  Recorded by the code that stopped, never derived from the PC. */
++int retro_probe_pause_reason(void)
++{
++   return probe_partial ? maincpu_probe_stop_reason() : RETRO_PROBE_REASON_NONE;
 +}
 +
 +/* Returns the capture kind: 0 none, 1 pre-opcode boundary, 2 after an
@@ -374,14 +520,17 @@
 +/* Execute exactly one opcode at the current boundary.  If that instruction
 +   ends the frame, the frame is finished (video, audio) and
 +   RETRO_PROBE_STEP_FRAME_END is returned.  Otherwise the prologue of the next
-+   instruction runs and the CPU stops again before its fetch. */
++   instruction runs and the CPU stops again before its fetch, with reason
++   STEP even if the landing PC is armed. */
 +int retro_probe_step(void)
 +{
++   int status;
++
 +   if (!probe_partial)
 +      return RETRO_PROBE_E_NOT_PARTIAL;
 +
 +   probe_partial = 0;
-+   if (maincpu_probe_call(1, 0))
++   if (maincpu_probe_call(1, RETRO_PROBE_REASON_NONE) != 0)
 +   {
 +      probe_partial = 1;
 +      return RETRO_PROBE_E_INTERNAL;
@@ -393,9 +542,11 @@
 +      return RETRO_PROBE_STEP_FRAME_END;
 +   }
 +
-+   if (!maincpu_probe_call(0, 1))
++   status = maincpu_probe_call(0, RETRO_PROBE_REASON_STEP);
++   if (status == 1)
++      probe_partial = 1;
++   if (status != 1 || maincpu_probe_stop_reason() != RETRO_PROBE_REASON_STEP)
 +      return RETRO_PROBE_E_INTERNAL;
-+   probe_partial = 1;
 +   return RETRO_PROBE_STEPPED;
 +}
 +
@@ -428,7 +579,7 @@
     /* Core options */
     bool updated = false;
     if (environ_cb(RETRO_ENVIRONMENT_GET_VARIABLE_UPDATE, &updated) && updated)
-@@ -8465,9 +8632,21 @@
+@@ -8465,9 +8679,21 @@
     input_poll_cb();
     retro_poll_event();
  
@@ -453,7 +604,7 @@
     retro_renderloop = 1;
     retro_now += 1000000 / retro_refresh;
  
-@@ -8543,8 +8722,15 @@
+@@ -8543,8 +8769,15 @@
     }
  }
  
@@ -471,7 +622,7 @@
     /* Pixel format */
     if (!pix_bytes_initialized)
     {
-@@ -8639,8 +8825,15 @@
+@@ -8639,8 +8872,15 @@
     return true;
  }
  
@@ -489,7 +640,7 @@
     /* Gzip savedisks */
     if (dc)
        dc_save_disk_compress(dc);
-@@ -8772,9 +8965,16 @@
+@@ -8772,9 +9012,16 @@
     dc_sync_index();
  }
  
@@ -509,7 +660,7 @@
     if (retro_ui_finalized)
     {
        snapshot_stream = snapshot_memory_write_fopen(NULL, 0);
-@@ -8826,8 +9026,15 @@
+@@ -8826,8 +9073,15 @@
         || context == RETRO_SAVESTATE_CONTEXT_RUNAHEAD_SAME_BINARY;
  }
  
@@ -527,7 +678,7 @@
     /* Autostart and the keys it types aren't in the snapshot, so loading back
      * a state from before they moved on would lose a typed LOAD or RUN */
     if (retro_savestate_for_runahead() && (autostart_in_progress() || !kbdbuf_queue_is_empty()))
-@@ -8855,8 +9062,15 @@
+@@ -8855,8 +9109,15 @@
     return false;
  }
  
@@ -564,3 +715,221 @@
  INCFLAGS += \
      -I$(EMU)/sid \
      -I$(EMU) \
+--- a/vice/src/c64/c64memsc.c
++++ b/vice/src/c64/c64memsc.c
+@@ -771,6 +771,31 @@
+     mem_read_limit_tab[base][index] = limit;
+ }
+ 
++#ifdef VICE_NATIVE_PROBE
++/* Stock read tables of the no-cartridge configurations (0..7), copied right
++   after c64meminit(0) and before any cartridge, PLUS60K, PLUS256K or 256K
++   hook is applied.  The probe code query (see c64_probe_code_query below and
++   PROBE.md) accepts a page only while its live entries are still identical to
++   this copy.  Compiled out of a normal build. */
++#define PROBE_CODE_CONFIGS 8
++static read_func_ptr_t probe_stock_read[PROBE_CODE_CONFIGS][0x100];
++static uint8_t *probe_stock_base[PROBE_CODE_CONFIGS][0x100];
++static int probe_stock_valid = 0;
++
++static void probe_code_capture_stock(void)
++{
++    int i, j;
++
++    for (i = 0; i < PROBE_CODE_CONFIGS; i++) {
++        for (j = 0; j <= 0xff; j++) {
++            probe_stock_read[i][j] = mem_read_tab[i][j];
++            probe_stock_base[i][j] = mem_read_base_tab[i][j];
++        }
++    }
++    probe_stock_valid = 1;
++}
++#endif /* VICE_NATIVE_PROBE */
++
+ void mem_initialize_memory(void)
+ {
+     int i, j;
+@@ -907,6 +932,10 @@
+         mem_read_base_tab[i][0x100] = mem_read_base_tab[i][0];
+     }
+ 
++#ifdef VICE_NATIVE_PROBE
++    probe_code_capture_stock();
++#endif
++
+     vicii_set_chargen_addr_options(0x7000, 0x1000);
+ 
+     c64pla_pport_reset();
+@@ -1394,6 +1423,172 @@
+     return mem_ram[addr];
+ }
+ 
++#ifdef VICE_NATIVE_PROBE
++/* Opt-in native query for the instruction bytes at a pre-opcode stop (see
++   PROBE.md, "Code byte query").  Compiled out of a normal build.
++
++   Why not mem_bank_peek():
++   - bank 0 (CPU) ends in mem_peek_with_config(), which for addresses 0 and 1
++     calls mem_read() (zero_read(): CPU port falloff bookkeeping, not
++     side-effect free), tests the cartridge/I-O tables only by configuration
++     number, and returns c64memrom_kernal64_rom for E000-FFFF even though the
++     CPU fetches through the table base, which can point at a trap-patched
++     copy.  It also cannot say which backing store answered.
++   - bank 1 (RAM) is mem_ram[] regardless of the CPU view, so it is the RAM
++     under ROM, not what the CPU executes.
++   This function reads only mem_ram[], c64memrom_basic64_rom[] and
++   c64memrom_kernal64_rom[], never calls a table function, never touches
++   I/O, and reports the backing store of every byte.
++
++   Every byte is accepted only when two independent derivations agree:
++   (1) the class the 6510 port configuration must give (PLA, no cartridge:
++       LORAM/HIRAM/CHAREN in mem_config 0..7), and
++   (2) the live read table entry and read base pointer of mem_config, which
++       must be unchanged from the stock tables copied at init and must point
++       at the array that class names.
++   Anything else is rejected, never guessed: I/O, character ROM, $00/$01,
++   any cartridge (export.exrom/game set, or a table entry no longer stock),
++   PLUS60K/PLUS256K/256K RAM, BOARD_MAX holes, a KERNAL page whose base is not
++   the raw KERNAL array (for example the trap-patched copy), or tables not in
++   sync with mem_config.  Each byte is proven on its own, so a range that
++   crosses a page or a ROM/RAM boundary is classified per byte. */
++#define C64_PROBE_BACK_NONE     0
++#define C64_PROBE_BACK_RAM      1   /* mem_ram[addr] */
++#define C64_PROBE_BACK_BASIC    2   /* c64memrom_basic64_rom[addr & 0x1fff] */
++#define C64_PROBE_BACK_KERNAL   3   /* c64memrom_kernal64_rom[addr & 0x1fff] */
++
++#define C64_PROBE_PEEK_E_ARG    (-1)
++#define C64_PROBE_PEEK_E_WRAP   (-4)
++#define C64_PROBE_PEEK_E_MAP    (-5)
++
++/* Returns 1 and fills *byte and *backing when the byte at addr is proven,
++   else 0 (outputs untouched). */
++static int probe_code_prove_byte(int cfg, unsigned int addr, uint8_t *byte, uint8_t *backing)
++{
++    unsigned int page = (addr >> 8) & 0xff;
++    int want = C64_PROBE_BACK_NONE;
++    read_func_ptr_t live_fn = mem_read_tab[cfg][page];
++    read_func_ptr_t stock_fn = probe_stock_read[cfg][page];
++    uintptr_t live_base = (uintptr_t)mem_read_base_tab[cfg][page];
++    uintptr_t stock_base = (uintptr_t)probe_stock_base[cfg][page];
++
++    if (addr < 2) {
++        return 0;               /* 6510 port, not memory */
++    }
++
++    /* (1) class from the port configuration */
++    if (page >= 0xa0 && page <= 0xbf) {
++        want = ((cfg & 3) == 3) ? C64_PROBE_BACK_BASIC : C64_PROBE_BACK_RAM;
++    } else if (page >= 0xe0) {
++        want = (cfg & 2) ? C64_PROBE_BACK_KERNAL : C64_PROBE_BACK_RAM;
++    } else if (page >= 0xd0) {
++        if ((cfg & 3) != 0) {
++            return 0;           /* I/O or character ROM */
++        }
++        want = C64_PROBE_BACK_RAM;
++    } else {
++        want = C64_PROBE_BACK_RAM;
++    }
++
++    /* (2) live tables must still be the stock ones, and agree with (1) */
++    if (live_fn != stock_fn || live_base != stock_base) {
++        return 0;
++    }
++    if (want == C64_PROBE_BACK_RAM) {
++        read_func_ptr_t ram_fn = (page == 0) ? zero_read : ram_read;
++
++        if (live_fn != ram_fn || live_base != (uintptr_t)mem_ram) {
++            return 0;
++        }
++        *byte = mem_ram[addr & 0xffff];
++        *backing = C64_PROBE_BACK_RAM;
++        return 1;
++    }
++    if (live_fn == ram_read || live_fn == zero_read || live_fn == void_read
++        || live_fn == chargen_read) {
++        return 0;
++    }
++    if (want == C64_PROBE_BACK_BASIC) {
++        /* Same function in both BASIC configurations (3 and 7).  A NULL base
++           means the CPU fetches through that function; a non-NULL base must
++           be the raw BASIC array. */
++        if (live_fn != probe_stock_read[cfg == 3 ? 7 : 3][page]) {
++            return 0;
++        }
++        if (live_base != 0
++            && live_base + addr != (uintptr_t)c64memrom_basic64_rom + (addr & 0x1fff)) {
++            return 0;
++        }
++        *byte = c64memrom_basic64_rom[addr & 0x1fff];
++        *backing = C64_PROBE_BACK_BASIC;
++        return 1;
++    }
++    /* KERNAL: the base is mandatory and must be the raw array.  The trap
++       patched copy, or no base, is rejected because the bytes the CPU would
++       execute may differ from c64memrom_kernal64_rom. */
++    if (live_base == 0
++        || live_base + addr != (uintptr_t)c64memrom_kernal64_rom + (addr & 0x1fff)) {
++        return 0;
++    }
++    *byte = c64memrom_kernal64_rom[addr & 0x1fff];
++    *backing = C64_PROBE_BACK_KERNAL;
++    return 1;
++}
++
++/* Reads count (1..3) bytes at addr..addr+count-1 without side effects.
++   bytes and backing each point at count writable elements, supplied by
++   bridge.c from static storage, never by the host.  *config receives
++   mem_config.  Returns 0 when every byte is proven, otherwise the outputs
++   are zeroed and the result is C64_PROBE_PEEK_E_ARG (bad count or address),
++   C64_PROBE_PEEK_E_WRAP (the range would run past $FFFF) or
++   C64_PROBE_PEEK_E_MAP (some byte is not proven).  The caller (bridge.c)
++   is responsible for proving that the machine is at a live pre-opcode stop
++   at addr; this function only classifies memory. */
++int c64_probe_code_peek(unsigned int addr, unsigned int count, uint8_t *bytes, uint8_t *backing, unsigned int *config)
++{
++    unsigned int i;
++    int cfg = mem_config;
++
++    if (bytes == NULL || backing == NULL || config == NULL
++        || count < 1 || count > 3 || addr > 0xffff) {
++        return C64_PROBE_PEEK_E_ARG;
++    }
++    for (i = 0; i < count; i++) {
++        bytes[i] = 0;
++        backing[i] = C64_PROBE_BACK_NONE;
++    }
++    *config = 0;
++    if (addr + count - 1 > 0xffff) {
++        return C64_PROBE_PEEK_E_WRAP;
++    }
++
++    if (!probe_stock_valid || export.exrom != 0 || export.game != 0
++        || cfg < 0 || cfg >= PROBE_CODE_CONFIGS
++        || cfg != (int)((~pport.dir | pport.data) & 0x7)
++        || c64_256k_enabled || plus256k_enabled || plus60k_enabled
++        || _mem_read_base_tab_ptr != mem_read_base_tab[cfg]
++        || mem_read_limit_tab_ptr != mem_read_limit_tab[cfg]) {
++        return C64_PROBE_PEEK_E_MAP;
++    }
++
++    for (i = 0; i < count; i++) {
++        uint8_t b = 0, k = 0;
++
++        if (!probe_code_prove_byte(cfg, addr + i, &b, &k)) {
++            for (i = 0; i < count; i++) {
++                bytes[i] = 0;
++                backing[i] = C64_PROBE_BACK_NONE;
++            }
++            return C64_PROBE_PEEK_E_MAP;
++        }
++        bytes[i] = b;
++        backing[i] = k;
++    }
++    *config = (unsigned int)cfg;
++    return 0;
++}
++#endif /* VICE_NATIVE_PROBE */
++
+ void mem_bank_write(int bank, uint16_t addr, uint8_t byte, void *context)
+ {
+     switch (bank) {

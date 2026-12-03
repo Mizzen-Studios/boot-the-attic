@@ -26,6 +26,15 @@ export class ViceProbeRejectedError extends Error {
     this.rejection = rejection;
   }
 }
+// A stop crosses the Worker boundary as a value fingerprint (the fields of the frozen observation), never as an object.
+// The boundary refuses a code query unless it is handed its own last observation by identity, so this core looks that
+// object up itself after the fingerprint has matched it exactly.
+const STOP_KEYS=Object.freeze(['observation','frame','reachedBy','reason','nextOpcodePc','registers','clock','frameEndSignalled','source']);
+const REGISTER_KEYS=Object.freeze(['a','x','y','sp','p']);
+const hasExactKeys=(value,keys)=>value!==null&&typeof value==='object'&&!Array.isArray(value)&&Object.keys(value).length===keys.length&&keys.every(key=>Object.hasOwn(value,key));
+const isStopFingerprint=value=>hasExactKeys(value,STOP_KEYS)&&hasExactKeys(value.registers,REGISTER_KEYS);
+const sameStop=(held,fingerprint)=>STOP_KEYS.every(key=>key==='registers'?REGISTER_KEYS.every(name=>held.registers[name]===fingerprint.registers[name]):held[key]===fingerprint[key]);
+const refusal=(code,message)=>new ViceProbeRejectedError(Object.freeze({ok:false,code,message}));
 const KEYS = Object.freeze({
   ...Object.fromEntries(Array.from({length:26},(_,i)=>['Key'+String.fromCharCode(65+i),97+i])),
   ...Object.fromEntries(Array.from({length:10},(_,i)=>['Digit'+i,48+i])),
@@ -138,6 +147,23 @@ export async function createC64ViceCore(program,{firmware,filename='PROGRAM.PRG'
     get breakpoint(){return probeSession.boundary.breakpoint;},
     setBreakpoint(pc){alive();const verdict=probeSession.boundary.setBreakpoint(pc);if(!verdict.ok)throw new ViceProbeRejectedError(verdict);},
     clearBreakpoint(){alive();const verdict=probeSession.boundary.clearBreakpoint();if(!verdict.ok)throw new ViceProbeRejectedError(verdict);},
+    // Optional r4 list: the boundary refuses with 'batch-unsupported' unless the complete capability exists. It arms all or none.
+    get breakpoints(){return probeSession.boundary.breakpoints;},
+    setBreakpoints(addresses){alive();const verdict=probeSession.boundary.setBreakpoints(addresses);if(!verdict.ok)throw new ViceProbeRejectedError(verdict);},
+    // Optional r5 query at the stop the boundary holds. `stop` is a value fingerprint from the host; it must equal the held stop
+    // field for field, so a stale or cancelled request cannot read code at a later stop. No address argument exists.
+    // Returns the boundary's frozen copy. 'unproven-mapping' and the other refusals throw ViceProbeRejectedError (nonfatal);
+    // ViceBoundaryError (a native contract violation) propagates and is fatal.
+    queryCode(stop,count){
+      alive();
+      if(!probeSession.capabilities.cpuViewCodeQuery)throw refusal('code-query-unsupported','This VICE build does not offer the code query.');
+      if(!isStopFingerprint(stop))throw refusal('invalid-argument','A code query needs the exact fingerprint of the stop it asks about.');
+      const boundary=probeSession.boundary,held=boundary.observation;
+      if(boundary.frame==='partial'&&held?.observation==='pre-opcode-stop'&&!sameStop(held,stop))throw refusal('stale-observation','The requested stop is not the current stop.');
+      const verdict=boundary.queryCode(held,count);
+      if(!verdict.ok)throw new ViceProbeRejectedError(verdict);
+      return verdict.code;
+    },
     run(){alive();return probeOutcome(probeSession.boundary.runFrame());},
     step(){alive();return probeOutcome(probeSession.boundary.step());},
     resume(){alive();return probeOutcome(probeSession.boundary.resume());},

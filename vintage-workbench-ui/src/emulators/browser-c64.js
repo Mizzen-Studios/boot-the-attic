@@ -7,7 +7,7 @@ import {validateC64NativePRG, validateC64Launch, validateC64Firmware} from './c6
 import {validateViceMedia,validateViceFirmware,extractT64PRG} from './c64-vice-media.mjs';
 import {validateViceState} from './c64-vice-state.mjs';
 import {validateC64State} from './c64-state.mjs';
-import {VICE_PROBE_CAPABILITIES} from './c64-vice-debug-boundary.mjs';
+import {VICE_PROBE_CAPABILITIES, VICE_PROBE_R4_CAPABILITIES, VICE_PROBE_CODE_CAPABILITIES, VICE_PROBE_R4_CODE_CAPABILITIES, VICE_MAX_BREAKPOINTS} from './c64-vice-debug-boundary.mjs';
 export {validateC64PRG} from './c64-format.mjs';
 
 const word=value=>Number.isInteger(value)&&value>=0&&value<=0xffff;
@@ -18,28 +18,72 @@ const validRam=value=>word(value)&&value<=0xfff0;
 /** @typedef {'run'|'step'|'resume'} ViceProbeRunCommand */
 const PROBE_ENTRY = Object.freeze({run: 'frame', step: 'step', resume: 'resume'});
 const PROBE_STOP_REASONS = Object.freeze({run: ['unspecified-stop', 'call-bound'], step: ['step'], resume: ['breakpoint', 'call-bound']});
+// With the optional r4 native pause reason every stop reason is exact, so a frame-start stop is 'breakpoint' or 'call-bound'.
+const PROBE_NATIVE_STOP_REASONS = Object.freeze({run: ['breakpoint', 'call-bound'], step: ['step'], resume: ['breakpoint', 'call-bound']});
 const probeRejection = (code, command, message) => Object.assign(new Error(message), {name: 'ViceProbeRejection', code, command});
-const sameProbeCapabilities = value => !!value && typeof value === 'object' && Object.keys(value).length === Object.keys(VICE_PROBE_CAPABILITIES).length &&
-  Object.entries(VICE_PROBE_CAPABILITIES).every(([key, expected]) => value[key] === expected);
+// The four capability records the boundary can negotiate (r3, r4, r5, r4+r5). Anything else is refused, never guessed.
+const KNOWN_PROBE_CAPABILITIES = Object.freeze([VICE_PROBE_CAPABILITIES, VICE_PROBE_R4_CAPABILITIES, VICE_PROBE_CODE_CAPABILITIES, VICE_PROBE_R4_CODE_CAPABILITIES]);
+const equalCapabilities = (value, expected) => !!value && typeof value === 'object' && Object.keys(value).length === Object.keys(expected).length &&
+  Object.entries(expected).every(([key, wanted]) => value[key] === wanted);
+const knownProbeCapabilities = value => KNOWN_PROBE_CAPABILITIES.find(expected => equalCapabilities(value, expected)) ?? null;
+// A stop is compared by value everywhere it crosses the Worker; the Worker holds its own object identity.
+const STOP_KEYS = Object.freeze(['observation', 'frame', 'reachedBy', 'reason', 'nextOpcodePc', 'registers', 'clock', 'frameEndSignalled', 'source']);
+const REGISTER_KEYS = Object.freeze(['a', 'x', 'y', 'sp', 'p']);
+const hasExactKeys = (value, keys) => !!value && typeof value === 'object' && !Array.isArray(value) && Object.keys(value).length === keys.length && keys.every(key => Object.hasOwn(value, key));
+const isStopShape = value => hasExactKeys(value, STOP_KEYS) && hasExactKeys(value.registers, REGISTER_KEYS);
+const sameStop = (a, b) => isStopShape(a) && isStopShape(b) && STOP_KEYS.every(key => key === 'registers' ? REGISTER_KEYS.every(name => a.registers[name] === b.registers[name]) : a[key] === b[key]);
+// What a no-cartridge C64 gives one fetched address under 6510 port configuration 0..7 (PROBE.md "Code byte query (r5)"); null where
+// native code must refuse. This repeats the boundary's own rule so a reply that contradicts it is rejected here as well.
+function codeBackingFor(address, config) {
+  if (address <= 1) return null;
+  if (address >= 0xa000 && address <= 0xbfff) return (config & 3) === 3 ? 'basic-rom' : 'ram';
+  if (address >= 0xd000 && address <= 0xdfff) return (config & 3) === 0 ? 'ram' : null;
+  if (address >= 0xe000) return (config & 2) !== 0 ? 'kernal-rom' : 'ram';
+  return 'ram';
+}
+const CODE_REPLY_KEYS = Object.freeze(['kind', 'stop', 'pc', 'count', 'memoryConfig', 'bytes', 'backing', 'source']);
+/**
+ * Checks a worker code reply against the request and copies it. The data is the Worker's, so every field is validated:
+ * the count, the stop fingerprint, the address, the memory configuration, each byte and what backs it.
+ * @param {unknown} value @param {{count:number, stop:object}} op
+ */
+function validateProbeCode(value, op) {
+  const bad = () => new Error('Invalid C64 VICE code query response.');
+  if (!hasExactKeys(value, CODE_REPLY_KEYS) || value.kind !== 'cpu-view-code' || value.source !== null || value.count !== op.count || !(op.count >= 1 && op.count <= 3) ||
+      !sameStop(value.stop, op.stop) || value.pc !== op.stop.nextOpcodePc || value.pc + op.count - 1 > 0xffff ||
+      !Number.isInteger(value.memoryConfig) || value.memoryConfig < 0 || value.memoryConfig > 7 ||
+      !Array.isArray(value.bytes) || value.bytes.length !== op.count || !Array.isArray(value.backing) || value.backing.length !== op.count) throw bad();
+  const bytes = [], backing = [];
+  for (let slot = 0; slot < op.count; slot++) {
+    const data = value.bytes[slot], kind = value.backing[slot];
+    if (!byte(data) || kind !== codeBackingFor(value.pc + slot, value.memoryConfig)) throw bad();
+    bytes.push(data); backing.push(kind);
+  }
+  return Object.freeze({kind: 'cpu-view-code', stop: op.stop, pc: value.pc, count: op.count, memoryConfig: value.memoryConfig,
+    bytes: Object.freeze(bytes), backing: Object.freeze(backing), source: null});
+}
 /**
  * @param {unknown} value Observation from the worker.
  * @param {ViceProbeRunCommand} command The command it answers.
- * @param {{breakpoint:number|null, observation:{clock:bigint}|null}} previous Adapter view before this reply.
+ * @param {{breakpoint:number|null, breakpoints?:readonly number[], observation:{clock:bigint}|null}} previous Adapter view before this reply.
+ * @param {{nativePauseReason?:boolean}} [capabilities] Negotiated capabilities; the r3 rules apply without the native pause reason.
  */
-function validateProbeObservation(value, command, previous) {
+function validateProbeObservation(value, command, previous, capabilities = VICE_PROBE_CAPABILITIES) {
   const bad = () => new Error('Invalid C64 VICE probe observation.');
-  const regs = value?.registers, entry = PROBE_ENTRY[command], armed = previous.breakpoint;
+  const regs = value?.registers, entry = PROBE_ENTRY[command];
+  const armed = previous.breakpoints ?? (previous.breakpoint === null ? [] : [previous.breakpoint]);
+  const exact = capabilities.nativePauseReason === true;
   if (!value || typeof value !== 'object' || value.source !== null || typeof value.clock !== 'bigint' || value.clock < 0n || value.clock >= 1n << 64n ||
       !regs || typeof regs !== 'object' || !['a', 'x', 'y', 'sp', 'p'].every(key => byte(regs[key]))) throw bad();
   if (previous.observation && value.clock < previous.observation.clock) throw bad();
   const registers = Object.freeze({a: regs.a, x: regs.x, y: regs.y, sp: regs.sp, p: regs.p}), clock = value.clock;
   if (value.observation === 'pre-opcode-stop') {
-    if (value.frame !== 'partial' || value.reachedBy !== entry || !PROBE_STOP_REASONS[command].includes(value.reason) ||
+    if (value.frame !== 'partial' || value.reachedBy !== entry || !(exact ? PROBE_NATIVE_STOP_REASONS : PROBE_STOP_REASONS)[command].includes(value.reason) ||
         !word(value.nextOpcodePc) || typeof value.frameEndSignalled !== 'boolean') throw bad();
-    const atArmed = armed !== null && value.nextOpcodePc === armed;
-    // A breakpoint-flavoured reason needs the armed address. A frame-start bound stop at the armed address is never called a bound.
+    const atArmed = armed.includes(value.nextOpcodePc);
+    // A breakpoint-flavoured reason needs an armed address. Without the native reason, a frame-start bound stop at an armed address is never called a bound.
     if ((value.reason === 'unspecified-stop' || value.reason === 'breakpoint') && !atArmed) throw bad();
-    if (command === 'run' && value.reason === 'call-bound' && atArmed) throw bad();
+    if (!exact && command === 'run' && value.reason === 'call-bound' && atArmed) throw bad();
     return Object.freeze({observation: 'pre-opcode-stop', frame: 'partial', reachedBy: entry, reason: value.reason, nextOpcodePc: value.nextOpcodePc,
       registers, clock, frameEndSignalled: value.frameEndSignalled, source: null});
   }
@@ -277,6 +321,8 @@ export function createBrowserC64Adapter({onFrame = () => {}, onStatus = () => {}
   let recoveryDisk = null, pendingDebug=null, breakpoints=[], debugAddress=0x80;
   // VICE debug probe: at most one user command (breakpoint, step, resume, capabilities) in flight. Frame runs use pendingFrame.
   let pendingProbe = null;
+  // A code query that timed out keeps the session, so its ID is retired and a late reply is ignored instead of answering a newer request.
+  const retiredProbeIds = new Set();
   // Probe sessions refuse input mode, port and reset changes while a frame is in flight or partial, because the worker
   // would refuse them mid-frame and the adapter's own state would drift from the worker's.
   const probeLocked = () => status.viceProbeSupported === true && (status.viceProbe?.frame !== 'complete' || pendingFrame !== null || pendingProbe !== null);
@@ -352,7 +398,7 @@ export function createBrowserC64Adapter({onFrame = () => {}, onStatus = () => {}
     settleObservation(backgroundError('cancelled', 'C64 background observation cancelled because the runtime changed.'));
     settlePlay(new Error('C64 play state request cancelled because the runtime changed.')); playSlot = null; retiredPlayIds.clear();
     settleRam(new Error('C64 RAM inspection cancelled because the runtime changed.')); retiredRamIds.clear();
-    settleProbe(new Error('C64 VICE probe request cancelled because the runtime changed.'));
+    settleProbe(new Error('C64 VICE probe request cancelled because the runtime changed.')); retiredProbeIds.clear();
     delete status.playStateSupported; delete status.playStateBusy; delete status.ramInspectSupported;
     delete status.viceProbeSupported; delete status.viceProbe; delete status.viceProbeBusy; delete status.viceProbeCapabilities;
     audioIntent++; status.muted = true;status.disk=null;status.t64Entry=null;status.stateSupported=false;status.capturePending=false;status.captureStalled=false;
@@ -518,7 +564,7 @@ export function createBrowserC64Adapter({onFrame = () => {}, onStatus = () => {}
           throw new Error('Unexpected C64 VICE probe response.');
         if (userOp ? status.state !== 'paused' || previous.frame !== 'partial' : !['running', 'paused'].includes(status.state) || previous.frame !== 'complete')
           throw new Error('Unexpected C64 VICE probe response.');
-        const observation = validateProbeObservation(message.observation, message.command, previous);
+        const observation = validateProbeObservation(message.observation, message.command, previous, status.viceProbeCapabilities);
         const finished = observation.observation === 'after-frame';
         if (!Number.isSafeInteger(message.frames) || message.frames !== status.frames + (finished ? 1 : 0)) throw new Error('Invalid C64 VICE probe frame count.');
         if (finished) {
@@ -528,7 +574,7 @@ export function createBrowserC64Adapter({onFrame = () => {}, onStatus = () => {}
         } else if (message.rgba !== undefined || message.audio !== undefined) throw new Error('A stopped VICE frame must not carry a picture or audio.');
         const current = resource;
         if (frameOp) { cancelWatchdog(); pendingFrame = null; }
-        status.viceProbe = {frame: finished ? 'complete' : 'partial', breakpoint: previous.breakpoint, observation};
+        status.viceProbe = {...previous, frame: finished ? 'complete' : 'partial', observation};
         if (finished) {
           status.frames = message.frames;
           // Sound only for a frame the running loop asked for. A step or resume completes silently.
@@ -590,10 +636,12 @@ export function createBrowserC64Adapter({onFrame = () => {}, onStatus = () => {}
             if(message.viceProbeSupported!==undefined&&typeof message.viceProbeSupported!=='boolean')throw new Error('Invalid VICE probe support flag.');
             if(viceProbe){
               // Opt-in only. A worker that did not negotiate the probe is an error, never a quiet downgrade to normal VICE.
-              if(message.viceProbeSupported!==true||!sameProbeCapabilities(message.viceProbeCapabilities))throw new Error('The VICE debug probe did not start.');
+              const negotiated = knownProbeCapabilities(message.viceProbeCapabilities);
+              if(message.viceProbeSupported!==true||!negotiated)throw new Error('The VICE debug probe did not start.');
               if(message.stateSupported===true||message.playStateSupported===true||message.debugSupported===true)throw new Error('The VICE debug probe reported unsupported features.');
-              status.viceProbeSupported=true;status.viceProbeCapabilities={...VICE_PROBE_CAPABILITIES};
-              status.viceProbe={frame:'complete',breakpoint:null,observation:null};status.viceProbeBusy=false;
+              status.viceProbeSupported=true;status.viceProbeCapabilities={...negotiated};
+              // The breakpoint list exists only with the optional r4 capability; r3 sessions keep the single-address status shape.
+              status.viceProbe={frame:'complete',breakpoint:null,observation:null,...(negotiated.breakpointList?{breakpoints:Object.freeze([])}:{})};status.viceProbeBusy=false;
             }
             if(message.playStateSupported!==undefined&&typeof message.playStateSupported!=='boolean')throw new Error('Invalid C64 play state support flag.');
             // Debug sessions require the debugger; regular sessions use the worker's declaration alone.
@@ -607,7 +655,7 @@ export function createBrowserC64Adapter({onFrame = () => {}, onStatus = () => {}
             settleStart(); update(saved||status.debugSupported||status.viceProbeSupported===true?'paused':'running');
             if (token !== generation || !['running','paused'].includes(status.state)) return;
             safe(onOutput, engine==='vice'?`${filename||'Local firmware'}: running locally in source-built VICE x64sc (${status.region.toUpperCase()}, user-provided firmware, audio muted). ${saved?'State restored, paused.':status.disk?.writable?'D64 writes use a temporary copy. Finish guest saves, then explicitly download the disk or state.':'Media is read-only.'} ${extracted?`T64 entry ${extracted.entry.index+1} loaded through the PRG path; original archive unchanged. Snapshots preserve the loaded machine, not tape-device state.`:status.stateSupported?'VICE snapshots are available.':'Snapshots for this media are unsupported.'} Stop discards unsaved progress.`:`${filename || (bytes ? 'PROGRAM.PRG' : 'Replacement firmware')}: running locally in chips WASM (PAL C64, ${firmware?'user-provided firmware':'MEGA65 Open ROMs'}, audio muted). ${saved?'State restored, paused.':status.launch==='load'?'PRG loaded into RAM; choose keyboard mode to enter RUN or SYS.':''}`);
-            if(status.viceProbeSupported===true)safe(onOutput,'VICE debug probe active: one breakpoint, instruction step and resume only. Snapshots, reset, step over/out and source lines are unavailable. Started paused; arm a breakpoint, then run.');
+            if(status.viceProbeSupported===true){const caps=status.viceProbeCapabilities;safe(onOutput,`VICE debug probe active: ${caps.breakpointList?`up to ${caps.maxBreakpoints} breakpoints`:'one breakpoint'}, instruction step and resume${caps.cpuViewCodeQuery?', and a read-only code query at the stop':''} only. Snapshots, reset, step over/out and source lines are unavailable. Started paused; arm a breakpoint, then run.`);}
             if(token!==generation || !resource || !['running','paused'].includes(status.state))return;
             if((saved||status.debugSupported||status.viceProbeSupported===true) && message.rgba!==undefined){const shownResource=resource;safe(onFrame,shownResource.canvas);if(token===generation&&resource===shownResource)shownResource.shown=true;}
             schedule(token);
@@ -773,17 +821,35 @@ export function createBrowserC64Adapter({onFrame = () => {}, onStatus = () => {}
             const op = pendingProbe;
             if (status.viceProbeSupported !== true || !op || op.command !== 'breakpoint' || message.id !== op.id || message.breakpoint !== op.pc)
               throw new Error('Invalid C64 VICE probe breakpoint response.');
-            status.viceProbe = {...status.viceProbe, breakpoint: op.pc};
+            status.viceProbe = {...status.viceProbe, breakpoint: op.pc, ...(status.viceProbe.breakpoints ? {breakpoints: Object.freeze(op.pc === null ? [] : [op.pc])} : {})};
             settleProbe(null, op.pc); update(status.state);
+          } else if (message?.type === 'viceProbeBreakpointsSet') {
+            // Optional r4 list: the worker must echo exactly the validated list this request armed.
+            const op = pendingProbe, echoed = message.breakpoints;
+            if (status.viceProbeSupported !== true || status.viceProbeCapabilities?.breakpointList !== true || !op || op.command !== 'breakpoints' || message.id !== op.id ||
+                !Array.isArray(echoed) || echoed.length !== op.addresses.length || !echoed.every((address, index) => address === op.addresses[index]))
+              throw new Error('Invalid C64 VICE probe breakpoint list response.');
+            const list = Object.freeze([...op.addresses]);
+            status.viceProbe = {...status.viceProbe, breakpoint: list.length === 1 ? list[0] : null, breakpoints: list};
+            settleProbe(null, list); update(status.state);
+          } else if (message?.type === 'viceProbeCodeResult') {
+            // A reply to a query that timed out is dropped by ID; it can never be taken for a later query or a later stop.
+            if (Number.isSafeInteger(message.id) && retiredProbeIds.has(message.id)) return;
+            const op = pendingProbe;
+            if (status.viceProbeSupported !== true || status.viceProbeCapabilities?.cpuViewCodeQuery !== true || !op || op.command !== 'code' || message.id !== op.id ||
+                op.owner !== resource || status.state !== 'paused' || pendingFrame || status.viceProbe.frame !== 'partial' || status.viceProbe.observation !== op.stop)
+              throw new Error('Unexpected C64 VICE code query response.');
+            settleProbe(null, validateProbeCode(message.code, op)); update(status.state);
           } else if (message?.type === 'viceProbeCapabilities') {
             const op = pendingProbe;
-            if (status.viceProbeSupported !== true || !op || op.command !== 'capabilities' || message.id !== op.id || !sameProbeCapabilities(message.capabilities))
+            if (status.viceProbeSupported !== true || !op || op.command !== 'capabilities' || message.id !== op.id || !equalCapabilities(message.capabilities, status.viceProbeCapabilities))
               throw new Error('Invalid C64 VICE probe capabilities response.');
-            settleProbe(null, Object.freeze({...VICE_PROBE_CAPABILITIES})); update(status.state);
+            settleProbe(null, Object.freeze({...status.viceProbeCapabilities})); update(status.state);
           } else if (message?.type === 'viceProbeError') {
             // A typed refusal. The worker kept its session, so the adapter keeps it too.
             if (status.viceProbeSupported !== true || typeof message.command !== 'string' || typeof message.code !== 'string' || !/^[a-z][a-z-]{1,39}$/.test(message.code))
               throw new Error('Invalid C64 VICE probe error.');
+            if (message.command === 'code' && Number.isSafeInteger(message.id) && retiredProbeIds.has(message.id)) return;
             const text = String(message.error || 'VICE probe request refused.').slice(0, 300);
             if (message.id === null) { safe(onOutput, `VICE probe refused ${message.command.slice(0, 40)}: ${text}`); return; }
             if (pendingProbe && message.id === pendingProbe.id && message.command === pendingProbe.command) {
@@ -838,28 +904,45 @@ export function createBrowserC64Adapter({onFrame = () => {}, onStatus = () => {}
     });
   }
   const PROBE_TIMEOUT_MS = 5000;
-  // One user probe command at a time. Breakpoint and capabilities may be queued behind a running frame (the worker is serial);
-  // step and resume need a paused session with a stopped frame and nothing else in flight. Rejections carry error.code.
-  function probeCommand(command, pc) {
+  // One user probe command at a time. Breakpoint(s) and capabilities may be queued behind a running frame (the worker is serial);
+  // step, resume and the code query need a paused session with a stopped frame and nothing else in flight. Rejections carry error.code.
+  // `extra` is {addresses} for 'breakpoints' and {observation, count} for 'code'.
+  function probeCommand(command, pc, extra = {}) {
     const current = resource, token = generation;
     const refuse = (code, text) => Promise.reject(probeRejection(code, command, text));
     if (!current || status.viceProbeSupported !== true) return refuse('not-probe-session', 'The VICE debug probe is not running.');
     if (pendingProbe || pendingStart || pendingState || pendingRam || pendingPlay) return refuse('busy', 'C64 is busy; wait for the pending request to finish.');
-    if (command === 'breakpoint' || command === 'capabilities') {
+    let stop = null;
+    if (command === 'breakpoint' || command === 'breakpoints' || command === 'capabilities') {
       if (!['running', 'paused'].includes(status.state)) return refuse('not-running', 'The VICE probe needs a running or paused session.');
     } else {
-      if (status.state !== 'paused') return refuse('not-paused', 'Pause the C64 before stepping or resuming.');
+      if (status.state !== 'paused') return refuse('not-paused', 'Pause the C64 before stepping, resuming or querying code.');
       if (pendingFrame) return refuse('busy', 'A frame is still in flight; wait for it to finish.');
       if (status.viceProbe.frame !== 'partial') return refuse('not-partial', 'No VICE frame is stopped at an opcode boundary.');
+      if (command === 'code') {
+        // The query is for the exact stop the adapter holds now. A stale or cloned-then-changed observation is refused before any message is sent.
+        stop = status.viceProbe.observation;
+        if (!stop || stop.observation !== 'pre-opcode-stop') return refuse('not-partial', 'No VICE frame is stopped at an opcode boundary.');
+        if (!sameStop(extra.observation, stop)) return refuse('stale-observation', 'The observation is not the current stop. Query only at the stop the probe reported last.');
+        if (stop.nextOpcodePc + extra.count - 1 > 0xffff) return refuse('code-range-overflow', 'The code range would pass $FFFF.');
+      }
     }
     return new Promise((resolve, reject) => {
       const id = ++frameId;
       const timer = setTimer(() => {
-        if (generation === token && resource === current && pendingProbe?.id === id) fail(new Error('C64 VICE probe request timed out; the worker was stopped.'));
+        if (generation !== token || resource !== current || pendingProbe?.id !== id) return;
+        // The query is read-only and the worker is serial, so a lost one keeps the paused session. Its ID is retired so a late reply is dropped.
+        if (command === 'code') {
+          retiredProbeIds.add(id);
+          if (retiredProbeIds.size > 128) retiredProbeIds.delete(retiredProbeIds.values().next().value);
+          settleProbe(probeRejection('timeout', command, 'C64 VICE code query timed out; the paused session was kept.')); update(status.state);
+        } else fail(new Error('C64 VICE probe request timed out; the worker was stopped.'));
       }, PROBE_TIMEOUT_MS);
-      pendingProbe = {id, command, pc, owner: current, resolve, reject, timer};
+      pendingProbe = {id, command, pc, owner: current, resolve, reject, timer, ...(command === 'breakpoints' ? {addresses: extra.addresses} : {}), ...(command === 'code' ? {stop, count: extra.count} : {})};
       try {
         current.worker.postMessage(command === 'breakpoint' ? {type: 'viceProbeBreakpoint', id, pc}
+          : command === 'breakpoints' ? {type: 'viceProbeBreakpoints', id, addresses: [...extra.addresses]}
+          : command === 'code' ? {type: 'viceProbeCode', id, count: extra.count, stop: {...stop, registers: {...stop.registers}}}
           : {type: command === 'capabilities' ? 'viceProbeCapabilities' : command === 'step' ? 'viceProbeStep' : 'viceProbeResume', id});
         if (token === generation && resource === current) update(status.state);
       } catch (error) { if (token === generation) fail(error); }
@@ -1005,6 +1088,35 @@ export function createBrowserC64Adapter({onFrame = () => {}, onStatus = () => {}
     },
     /** Clears the breakpoint. Resolves null. */
     viceProbeClearBreakpoint() { return probeCommand('breakpoint', null); },
+    /**
+     * Optional r4: arms 0..32 distinct addresses atomically (all or none). Rejects 'batch-unsupported' without the capability and
+     * 'invalid-argument' for a bad list, before any message is sent. Resolves a frozen copy of the armed list.
+     */
+    viceProbeSetBreakpoints(addresses) {
+      const refuse = (code, text) => Promise.reject(probeRejection(code, 'breakpoints', text));
+      if (status.viceProbeSupported === true && status.viceProbeCapabilities?.breakpointList !== true)
+        return refuse('batch-unsupported', 'This VICE build does not offer a breakpoint list. Use viceProbeSetBreakpoint for one address.');
+      let list;
+      try { list = Array.isArray(addresses) ? Array.from(addresses) : null; } catch { list = null; }
+      if (!list || list.length > VICE_MAX_BREAKPOINTS || !list.every(word) || new Set(list).size !== list.length)
+        return refuse('invalid-argument', `A breakpoint list holds at most ${VICE_MAX_BREAKPOINTS} distinct addresses from 0 to 65535.`);
+      return probeCommand('breakpoints', null, {addresses: list});
+    },
+    /**
+     * Optional r5: reads 1 to 3 bytes at the pc of the current pre-opcode stop with the CPU's own view, and what backs each byte.
+     * `observation` must be the stop the probe reported last (status.viceProbe.observation or a step/resume result); it is matched by
+     * value, so a stale or changed stop is rejected 'stale-observation' before anything is sent. There is no address argument.
+     * Needs a paused, idle session. Resolves a frozen {kind:'cpu-view-code', stop, pc, count, memoryConfig, bytes, backing, source:null}.
+     * 'unproven-mapping' means native could not prove the bytes are RAM or BASIC/KERNAL ROM; the session is unchanged.
+     */
+    viceProbeQueryCode(observation, count) {
+      if (status.viceProbeSupported === true) {
+        if (status.viceProbeCapabilities?.cpuViewCodeQuery !== true) return Promise.reject(probeRejection('code-query-unsupported', 'code', 'This VICE build does not offer the code query.'));
+        if (count !== 1 && count !== 2 && count !== 3) return Promise.reject(probeRejection('invalid-argument', 'code', 'A code query count must be 1, 2 or 3.'));
+        if (!isStopShape(observation)) return Promise.reject(probeRejection('invalid-argument', 'code', 'A code query needs the stop observation it asks about.'));
+      }
+      return probeCommand('code', null, {observation, count});
+    },
     /** Executes one opcode of a stopped frame. Resolves {frame, frames, observation}. */
     viceProbeStep() { return probeCommand('step', null); },
     /** Finishes or continues the stopped frame to the next stop or its end. Resolves {frame, frames, observation}. */

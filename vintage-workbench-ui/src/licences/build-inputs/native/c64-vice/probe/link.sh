@@ -40,8 +40,9 @@ case "${VICE_PROBE:-0}" in
     OUTNAME=vice-probe.mjs
     CFLAGS_PROBE=(-DVICE_NATIVE_PROBE)
     # exports.json stays the normal list; the probe names are appended here
-    # so a normal link never exports symbols that do not exist.
-    EXPORTS="${EXPORTS%]}, \"_sl_probe_break\", \"_sl_probe_state\", \"_sl_probe_step\", \"_sl_probe_resume\", \"_sl_probe_reg\"]"
+    # so a normal link never exports symbols that do not exist.  The r5 code byte
+    # query exports (_sl_probe_code, _sl_probe_code_get) are in this list too.
+    EXPORTS="${EXPORTS%]}, \"_sl_probe_break\", \"_sl_probe_break_set\", \"_sl_probe_state\", \"_sl_probe_step\", \"_sl_probe_resume\", \"_sl_probe_reg\", \"_sl_probe_code\", \"_sl_probe_code_get\"]"
     ;;
 *)
     echo "VICE_PROBE must be 0 or 1." >&2

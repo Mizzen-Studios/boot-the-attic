@@ -33,10 +33,15 @@ static char last_error[1024];
    build both macros expand to nothing. */
 #ifdef VICE_NATIVE_PROBE
 extern int retro_probe_set_break(int enable, unsigned pc);
+extern int retro_probe_set_breaks(const unsigned *pcs, unsigned count);
 extern int retro_probe_state(void);
+extern int retro_probe_pause_reason(void);
 extern int retro_probe_step(void);
 extern int retro_probe_resume(void);
 extern int retro_probe_capture(unsigned *regs, unsigned long long *clk, unsigned *frame_end);
+/* Opt-in code byte query, c64memsc.c.  bytes/backing are the static arrays
+ * below; the host never supplies an output pointer. */
+extern int c64_probe_code_peek(unsigned address, unsigned count, uint8_t *bytes, uint8_t *backing, unsigned *config);
 #define PROBE_REFUSE(name, ret) do { \
     if (retro_probe_state()) { \
         snprintf(last_error, sizeof(last_error), "%s refused: partial frame in progress", name); \
@@ -51,14 +56,27 @@ extern int retro_probe_capture(unsigned *regs, unsigned long long *clk, unsigned
 } while (0)
 /* Latest capture, read through sl_probe_reg(): 0 pc, 1 a, 2 x, 3 y, 4 sp,
  * 5 p, 6 clock low 32 bits, 7 clock high 32 bits, 8 frame end already
- * signalled, 9 kind (0 none, 1 pre-opcode boundary, 2 after an instruction). */
-static unsigned probe_cache[10];
+ * signalled, 9 kind (0 none, 1 pre-opcode boundary, 2 after an instruction),
+ * 10 pause reason (0 no stop, 1 breakpoint, 2 step, 4 iteration bound), as
+ * recorded by the code that stopped; never derived from the PC. */
+static unsigned probe_cache[11];
+/* Result of the last sl_probe_code call, read through sl_probe_code_get().
+ * Zeroed by every failed query and by every call that runs the CPU, so it
+ * never outlives the stop it was read at. */
+static uint8_t code_bytes[3], code_class[3];
+static unsigned code_count, code_config;
+static void code_clear(void) {
+    memset(code_bytes,0,sizeof(code_bytes)); memset(code_class,0,sizeof(code_class));
+    code_count=0; code_config=0;
+}
 static void probe_refresh(void) {
     unsigned regs[6]={0}, frame_end=0; unsigned long long clk=0;
     unsigned kind=(unsigned)retro_probe_capture(regs,&clk,&frame_end);
+    code_clear();
     memcpy(probe_cache,regs,sizeof(regs));
     probe_cache[6]=(unsigned)(clk&0xffffffffu); probe_cache[7]=(unsigned)(clk>>32);
     probe_cache[8]=frame_end; probe_cache[9]=kind;
+    probe_cache[10]=(unsigned)retro_probe_pause_reason();
 }
 #define probe_after_run() probe_refresh()
 #else
@@ -284,10 +302,33 @@ int sl_disk_detach(unsigned unit) {
  * Status codes: 0 frame completed, 1 stopped at breakpoint, 2 stepped and
  * stopped before the next opcode, 3 step finished the frame, 4 loop bound hit
  * and stopped before an opcode, -1 bad argument, -2 no partial frame,
- * -3 internal error (discard the instance). */
+ * -3 internal error (discard the instance), -4 duplicate address in a batch.
+ * -4 is returned only by sl_probe_break_set and is not an internal error. */
 int sl_probe_break(int enable, unsigned pc) {
     if (!initialized || (enable != 0 && enable != 1)) return -1;
     return retro_probe_set_break(enable, pc);
+}
+/* Opt-in batch: replace the armed list with `count` (0..32) distinct
+ * addresses read from `addresses`, an array of `count` 32-bit unsigned
+ * values in the module heap (4-byte aligned). All or nothing: any rejected
+ * list leaves the previous list armed.
+ *   0   armed (count 0 clears the list)
+ *   -1  before sl_init, count > 32, NULL with count > 0, or any element
+ *       above 65535 (checked before duplicates)
+ *   -4  the same address appears twice
+ * Allowed while a frame is partial; takes effect at the next boundary check,
+ * the current stop is not re-evaluated. sl_probe_break replaces this list. */
+int sl_probe_break_set(const unsigned *addresses, unsigned count) {
+    if (!initialized) {
+        snprintf(last_error, sizeof(last_error), "sl_probe_break_set rejected: not initialised");
+        return -1;
+    }
+    int status = retro_probe_set_breaks(addresses, count);
+    if (status == -1)
+        snprintf(last_error, sizeof(last_error), "sl_probe_break_set rejected: need count <= 32, a list when count > 0 and addresses <= 65535; breakpoints unchanged");
+    else if (status == -4)
+        snprintf(last_error, sizeof(last_error), "sl_probe_break_set rejected: duplicate address; breakpoints unchanged");
+    return status;
 }
 /* 1 while a frame is stopped at a pre-opcode boundary, else 0. */
 int sl_probe_state(void) { return retro_probe_state(); }
@@ -305,5 +346,60 @@ int sl_probe_resume(void) {
     probe_refresh();
     return status;
 }
-unsigned sl_probe_reg(unsigned index) { return index < 10 ? probe_cache[index] : 0; }
+unsigned sl_probe_reg(unsigned index) { return index < 11 ? probe_cache[index] : 0; }
+/* Opt-in bounded read of the upcoming instruction bytes, side-effect free.
+ * Allowed only at a live pre-opcode stop, only at the stopped PC, 1 to 3
+ * bytes, without crossing $FFFF. Results are kept in static storage and read
+ * with sl_probe_code_get(); there is no output pointer. Returns:
+ *    0  success: every byte proven, count and classes available
+ *   -1  before sl_init, count not 1..3, or address above 65535
+ *   -2  no live pre-opcode stop (not partial, or the capture is not kind 1)
+ *   -3  address is not the stopped PC
+ *   -4  address + count - 1 would pass $FFFF (no rollover)
+ *   -5  a byte is not proven: I/O, character ROM, $00/$01, cartridge,
+ *       expansion RAM or any mapping the native code cannot prove
+ * Any non-zero return clears the results. Does not run the CPU, change the
+ * registers, clock, pause reason or breakpoints. The checks run in this
+ * order, so the first failing one is the code returned. */
+int sl_probe_code(unsigned address, unsigned count) {
+    code_clear();
+    if (!initialized || count < 1 || count > 3 || address > 65535) {
+        snprintf(last_error, sizeof(last_error), "sl_probe_code rejected: need an initialised instance, count 1..3 and address <= 65535");
+        return -1;
+    }
+    unsigned regs[6]={0}, frame_end=0; unsigned long long clk=0;
+    if (!retro_probe_state() || retro_probe_pause_reason()==0
+        || retro_probe_capture(regs,&clk,&frame_end)!=1) {
+        snprintf(last_error, sizeof(last_error), "sl_probe_code rejected: not at a live pre-opcode stop");
+        return -2;
+    }
+    if (regs[0] != address) {
+        snprintf(last_error, sizeof(last_error), "sl_probe_code rejected: address is not the stopped PC");
+        return -3;
+    }
+    if (address + count - 1 > 65535) {
+        snprintf(last_error, sizeof(last_error), "sl_probe_code rejected: range passes $FFFF");
+        return -4;
+    }
+    unsigned config=0;
+    int status = c64_probe_code_peek(address, count, code_bytes, code_class, &config);
+    if (status != 0) {
+        code_clear();
+        snprintf(last_error, sizeof(last_error), "sl_probe_code rejected: a byte is not proven RAM, BASIC ROM or KERNAL ROM");
+        return status == -4 ? -4 : (status == -1 ? -1 : -5);
+    }
+    code_count = count; code_config = config;
+    return 0;
+}
+/* 0 count, 1 CPU port memory configuration (mem_config), 2..4 bytes 0..2,
+ * 5..7 backing of bytes 0..2 (0 none, 1 RAM, 2 BASIC ROM, 3 KERNAL ROM).
+ * Other indexes, and every index after a failed query, return 0. A ROM byte
+ * and a RAM byte with the same value stay distinguishable by the backing. */
+unsigned sl_probe_code_get(unsigned index) {
+    if (index == 0) return code_count;
+    if (index == 1) return code_config;
+    if (index >= 2 && index <= 4) return code_bytes[index - 2];
+    if (index >= 5 && index <= 7) return code_class[index - 5];
+    return 0;
+}
 #endif

@@ -129,29 +129,53 @@ function inspectRam(message) {
 // VICE debug probe commands (opt-in session only). Each command has its own message type and reply type. A refused
 // request (boundary rejection, wrong session) answers viceProbeError and keeps the session. Anything else thrown,
 // including ViceBoundaryError and a native trap, reaches the fatal catch below, which disposes the core.
-const PROBE_COMMAND_NAMES = Object.freeze({viceProbeCapabilities: 'capabilities', viceProbeBreakpoint: 'breakpoint', viceProbeRun: 'run', viceProbeStep: 'step', viceProbeResume: 'resume'});
+const PROBE_COMMAND_NAMES = Object.freeze({viceProbeCapabilities: 'capabilities', viceProbeBreakpoint: 'breakpoint', viceProbeBreakpoints: 'breakpoints', viceProbeCode: 'code', viceProbeRun: 'run', viceProbeStep: 'step', viceProbeResume: 'resume'});
 const commandName = type => typeof type === 'string' && Object.hasOwn(PROBE_COMMAND_NAMES, type) ? PROBE_COMMAND_NAMES[type] : String(type);
 // 'adapter-failed' means the boundary is unusable and must be discarded, so it is not a nonfatal refusal.
 const nonfatalProbe = error => error instanceof ViceProbeRejectedError && error.rejection.code !== 'adapter-failed';
-function postProbeRefusal(message, code, text) {
-  self.postMessage({type: 'viceProbeError', id: Number.isSafeInteger(message?.id) ? message.id : null, command: commandName(message?.type), code, error: String(text).slice(0, 300)});
+const postToHost = (value, transfer) => self.postMessage(value, transfer);
+function postProbeRefusal(message, code, text, post = postToHost) {
+  post({type: 'viceProbeError', id: Number.isSafeInteger(message?.id) ? message.id : null, command: commandName(message?.type), code, error: String(text).slice(0, 300)});
 }
-function viceProbeCommand(message) {
-  if (!isProbeCore(core)) { postProbeRefusal(message, 'not-probe-session', 'This C64 session has no VICE debug probe.'); return; }
-  if (!Number.isSafeInteger(message.id)) { postProbeRefusal(message, 'invalid-argument', 'A VICE probe command needs an integer request ID.'); return; }
-  const probe = core.probe, id = message.id, command = commandName(message.type);
-  if (message.type === 'viceProbeCapabilities') { self.postMessage({type: 'viceProbeCapabilities', id, capabilities: {...probe.capabilities}}); return; }
+// `target` and `post` default to the live core and the Worker scope; they are parameters so a test can drive the real routing.
+function viceProbeCommand(message, target = core, post = postToHost) {
+  if (!isProbeCore(target)) { postProbeRefusal(message, 'not-probe-session', 'This C64 session has no VICE debug probe.', post); return; }
+  if (!Number.isSafeInteger(message.id)) { postProbeRefusal(message, 'invalid-argument', 'A VICE probe command needs an integer request ID.', post); return; }
+  const probe = target.probe, id = message.id, command = commandName(message.type);
+  if (message.type === 'viceProbeCapabilities') { post({type: 'viceProbeCapabilities', id, capabilities: {...probe.capabilities}}); return; }
   if (message.type === 'viceProbeBreakpoint') {
     if (message.pc === null) probe.clearBreakpoint(); else probe.setBreakpoint(message.pc);
-    self.postMessage({type: 'viceProbeBreakpointSet', id, breakpoint: probe.breakpoint});
+    post({type: 'viceProbeBreakpointSet', id, breakpoint: probe.breakpoint});
+    return;
+  }
+  // Optional r4 list. The core refuses (nonfatal 'batch-unsupported') without the capability and validates the list itself.
+  if (message.type === 'viceProbeBreakpoints') {
+    probe.setBreakpoints(message.addresses);
+    post({type: 'viceProbeBreakpointsSet', id, breakpoints: [...probe.breakpoints]});
+    return;
+  }
+  // Optional r5 query. The request carries the host's fingerprint of the stop and a count, never an address or an object. The
+  // core compares the fingerprint with the stop this Worker holds. Nothing is cached: each reply is a fresh copy for this request ID.
+  if (message.type === 'viceProbeCode') {
+    const code = probe.queryCode(message.stop, message.count);
+    post({type: 'viceProbeCodeResult', id, code: {kind: code.kind, stop: {...code.stop, registers: {...code.stop.registers}}, pc: code.pc, count: code.count,
+      memoryConfig: code.memoryConfig, bytes: [...code.bytes], backing: [...code.backing], source: null}});
     return;
   }
   const result = message.type === 'viceProbeRun' ? probe.run() : message.type === 'viceProbeStep' ? probe.step() : probe.resume();
   // A stop carries no picture or audio: the host keeps its last complete frame. Only a finished frame is published.
-  if (result.kind === 'stop') { self.postMessage({type: 'viceProbeResult', id, command, frames: result.frames, observation: result.observation}); return; }
+  if (result.kind === 'stop') { post({type: 'viceProbeResult', id, command, frames: result.frames, observation: result.observation}); return; }
   const {rgba, audio} = result;
-  self.postMessage({type: 'viceProbeResult', id, command, frames: result.frames, observation: result.observation, rgba, audio,
+  post({type: 'viceProbeResult', id, command, frames: result.frames, observation: result.observation, rgba, audio,
     sampleRate: result.sampleRate, width: result.width, height: result.height, frameRate: result.frameRate}, [rgba.buffer, audio.buffer]);
+}
+// Routes one probe message. A typed refusal answers viceProbeError and keeps the session; anything else is rethrown to the fatal catch.
+export function handleViceProbeMessage(message, target = core, post = postToHost) {
+  try { viceProbeCommand(message, target, post); }
+  catch (error) {
+    if (target && nonfatalProbe(error)) { postProbeRefusal(message, error.rejection.code, error.message, post); return; }
+    throw error;
+  }
 }
 self.onmessage = event => { queue = queue.then(async () => {
   const message = event.data;
@@ -181,7 +205,7 @@ self.onmessage = event => { queue = queue.then(async () => {
     } else if (message.type === 'capturePlayState' || message.type === 'restorePlayState') {
       await playStateCommand(message);
     } else if (Object.hasOwn(PROBE_COMMAND_NAMES, message.type)) {
-      viceProbeCommand(message);
+      handleViceProbeMessage(message);
     } else if (message.type === 'inspectRam') {
       inspectRam(message);
     } else if(message.type==='debug'){

@@ -60,7 +60,19 @@ export function createBrowserGameBoyAdapter({onFrame = () => {}, onStatus = () =
     typeof m._malloc === 'function' && typeof m._free === 'function';
   const safe = (callback, value) => { try { callback(value); } catch { /* UI exceptions cannot leak WASM allocations. */ } };
   const update = (state, error) => { status = {...status, state}; if (error) status.error = String(error.message || error); else delete status.error; safe(onStatus, {...status}); };
-  const release = () => { const codes = [...held]; held.clear(); if (resource) for (const code of codes) resource.module['_set_joyp_' + KEYS[code]](resource.emulator, 0); };
+  // Clears the host-side set first, then zeroes every held button. One trapping call cannot leave the
+  // remaining buttons stuck: all are attempted and the first error is rethrown afterwards.
+  // Returns the released key codes so a caller can clear its own pressed-state visuals.
+  const release = () => {
+    const codes = [...held]; held.clear();
+    const r = resource; let failure = null, failed = false;
+    if (r) for (const code of codes) {
+      try { r.module['_set_joyp_' + KEYS[code]](r.emulator, 0); }
+      catch (error) { if (!failed) { failed = true; failure = error; } }
+    }
+    if (failed) throw failure;
+    return codes;
+  };
   const cleanup = () => {
     audioIntent++; status.muted = true; status.audioSupported = false; status.playStateSupported = false; delete status.lessonPositionSupported;
     if (resource?.probe) { resource.probe.done = true; resource.probe.pending = null; }
@@ -718,6 +730,17 @@ export function createBrowserGameBoyAdapter({onFrame = () => {}, onStatus = () =
       if (down && resource.probe) { resource.probe.done = true; resource.probe.pending = null; }
       resource.module['_set_joyp_' + KEYS[code]](resource.emulator, down ? 1 : 0);
       return true;
+    },
+    /**
+     * Release every held Game Boy button (keyboard, touch or controller). Same path as pause and teardown.
+     * Safe in any state, including idle and after stop. Returns the key codes that were held, so the room
+     * can clear its pressed visuals. Never throws: a trapping core is reported through onOutput.
+     */
+    releaseKeys() {
+      const codes = [...held];
+      try { release(); }
+      catch (error) { safe(onOutput, `Game Boy key release failed: ${error?.message || error}`); }
+      return codes;
     },
   });
   return api;

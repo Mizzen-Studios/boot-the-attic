@@ -13,7 +13,7 @@ ORDINARY_OUT=$(cd "$ROOT/../../src/vendor/vice" && pwd -P)
 PATCH_FILE="$ROOT/probe.patch"
 PROBE_DIR="$ROOT/probe"
 # Upstream files the patch may touch, as paths inside the extracted source tree.
-ALLOWED=(vice/src/6510dtvcore.c vice/src/mainc64cpu.c libretro/libretro-core.c Makefile.x64sc)
+ALLOWED=(vice/src/6510dtvcore.c vice/src/mainc64cpu.c vice/src/c64/c64memsc.c libretro/libretro-core.c Makefile.x64sc)
 OUTPUT_NAMES=(vice-probe.mjs vice-probe.wasm BUILD-PROBE-PROVENANCE.json)
 
 die() { echo "build-probe: $*" >&2; exit 1; }

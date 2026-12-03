@@ -9,11 +9,11 @@
   },
   "compiler": "emcc (Emscripten gcc/clang-like replacement + linker emulating GNU ld) 4.0.10 (b7dc6e5747465580df5984e723b9d1f10d8e804b)",
   "inputs": {
-    "native/c64-vice/build-probe.sh": "bc0712805500f5721111e4e4fbbc71dea5fa74f6fb69309ca09f18399003ad76",
-    "native/c64-vice/probe.patch": "fb6e063f59799ec9bc079098969dc43d766eb296fcdf13081fe5731af253e86b",
-    "native/c64-vice/probe/bridge.c": "38ab931167226d8b23152a30bf419deebb6215b1b77fcb0a8a7e95c7f40d55d7",
+    "native/c64-vice/build-probe.sh": "ebee8a78ab2ebcc5025813528132e95d6b6d1c90bc5cc9af5496d5031c00d16b",
+    "native/c64-vice/probe.patch": "10a571bb62e68cc89d49feb36600d91ebca42db90b1a15ea4a40d6e6f2717583",
+    "native/c64-vice/probe/bridge.c": "3def0d3cca09c2fadf5e818602d64da5c69d7b87ce255b8d45a25bf051867b86",
     "native/c64-vice/probe/exports.json": "3ef43e9a76a8688afc79f8771feee3d16859d6a6a178abf0bbe7d340aa8a1c55",
-    "native/c64-vice/probe/link.sh": "e8c0a1eefaae63ae2ca03aeb0b1ef57720ae43e4e21812d0072fd6f8d739cbd3",
+    "native/c64-vice/probe/link.sh": "9a8a6672f653e3683c95292d0ea283df98460b7d65338b2709319c6e1755c59a",
     "native/c64-vice/write-probe-provenance.py": "6235aa4704361dfeebfecee7dd6f1a9292d78ff483d9308ca69efbb529579485",
     "src/vendor/vice/source/FILES.sha256": "8fe640f0e544aadf236270b11e308023c7a42bb8b72fa18962c45cfec4721262",
     "src/vendor/vice/source/PROVENANCE.json": "65e2f8dd6bfeceea803a270fb8197525aaa883a7222a7e9878cf5b20a9e4b127",
@@ -24,8 +24,8 @@
     "src/vendor/vice/source/vice-libretro-5ebe7d333ab15be57a9dde5f46c29a5bbd5f44f8-rom-free.tar.xz": "a9a96b9ae991c9db2dfd2cc7a7b989d16e8fad51e1faf664d61201c3672fcc3e"
   },
   "outputs": {
-    "vice-probe.mjs": "99802bdf395d73878de967ca8578615c423730dddea81c3005ceb2acf5264cf1",
-    "vice-probe.wasm": "a04c762334f495dce602565a626275fe721d1727218a6af443d3a455b92e0dff"
+    "vice-probe.mjs": "75e19479b24c96bae05006e771ba0f7a90365de7ebeef3d04015f68669dfc3ab",
+    "vice-probe.wasm": "a6a46f1581a09afd4cb571f30ac303bd80c28f6317afce3a6d01bc541981dab6"
   },
   "firmwareBundled": false,
   "note": "Hashes only. No functional testing of these outputs is claimed."
