@@ -22,7 +22,12 @@ async function setup({connected = true, pageURL} = {}) {
 test('request review is visible in ordered markup with labelled consent and status guidance', () => {
   const html = fs.readFileSync(path.join(__dirname,'../src/room.html'),'utf8');
   const panel = html.slice(html.indexOf('<section id="kiroPanel"'), html.indexOf('<section id="kiroReview"'));
-  assert.ok(panel.indexOf('aria-label="Ask Kiro"') < panel.indexOf('id="kiroRequestReview"'));
+  const full = html.slice(html.indexOf('<section id="kiroPanel"'), html.indexOf('<section id="ideCommands"'));
+  // Chat order: conversation (with review and consent) first, then status, then the bottom composer.
+  assert.ok(full.indexOf('id="kiroConversation"') < full.indexOf('id="kiroRequestReview"'));
+  assert.ok(full.indexOf('id="kiroRequestReview"') < full.indexOf('id="kiroStatus"'));
+  assert.ok(full.indexOf('id="kiroStatus"') < full.indexOf('aria-label="Ask Kiro"'));
+  assert.ok(full.indexOf('aria-label="Ask Kiro"') < full.indexOf('id="kiroInstruction"'));
   assert.ok(panel.indexOf('id="kiroPreview"') < panel.indexOf('id="kiroShare"'));
   assert.match(panel, /id="kiroRequestReview" hidden/);
   assert.match(panel, /<section class="kiro-request-review" aria-labelledby="kiroPreviewHeading">/);

@@ -59,3 +59,78 @@ body.flat-room .workbench:not(.modern-workbench)>#kiroPanel,body.readable-screen
 #kiroPanel pre:not(.kiro-diff),#kiroHandoffReply{max-height:none}
 @media(forced-colors:active){#kiroPanel :focus-visible,#kiroPanel .kiro-diff:focus-visible{outline-color:CanvasText}#kiroStatus,#kiroDevice{border:1px solid CanvasText}}
 #kiroPanel #kiroRequestReview{border-top:1px solid #546254;margin-top:.75rem;padding-top:.1rem}
+
+
+/* Chat layout: compact header, one scrolling conversation, status strip and a bottom composer.
+   Review, consent, diff and apply controls stay in the conversation, unchanged. */
+#kiroPanel .kiro-chat{display:flex;flex-direction:column;min-width:0;min-height:0}
+#workbenchScreen.modern-workbench #kiroPanel>.ide-pane-body.kiro-chat{padding:0;gap:0;overflow:hidden}
+#kiroPanel .kiro-chat-head{flex:none;padding:6px 12px 0;border-bottom:1px solid #44516a}
+#kiroPanel .kiro-state{margin:0 0 4px;font-weight:600}
+#kiroPanel #kiroAccountSetup{margin:0 0 6px;padding:0;border:0}
+#kiroPanel #kiroAccountSetup>summary{display:inline-flex;width:auto;min-height:32px;padding:0 12px;border:1px solid #5a6780;border-radius:999px;font-size:12px;cursor:pointer}
+#kiroPanel #kiroAccountSetup[open]{max-height:min(50vh,24rem);overflow:auto;overscroll-behavior:contain;padding-bottom:6px}
+#kiroPanel .kiro-conversation{flex:1 1 auto;min-height:7rem;overflow:auto;overscroll-behavior:contain;padding:10px 12px;display:flex;flex-direction:column;gap:8px}
+#kiroPanel .kiro-turns{display:flex;flex-direction:column;gap:8px}
+#kiroPanel .kiro-turns:empty{display:none}
+#kiroPanel .kiro-turn{margin:0;padding:8px 10px;border:1px solid #44516a;border-radius:8px;overflow-wrap:anywhere;min-width:0}
+#kiroPanel .kiro-turn-user{align-self:flex-end;max-width:94%;background:#26344a;border-color:#5a6f93}
+#kiroPanel .kiro-turn-assistant,#kiroPanel .kiro-turn-reply{align-self:flex-start;max-width:100%;background:#1b2330}
+#kiroPanel .kiro-turn-error{background:#3a2620;border-color:#d49a7a}
+#kiroPanel .kiro-turn-pending{border-style:dashed;font-style:italic}
+#kiroPanel .kiro-turn-label{margin:0 0 3px;font-size:11px;font-weight:600;opacity:.9}
+#kiroPanel .kiro-turn-text{margin:0;white-space:pre-wrap;overflow-wrap:anywhere}
+#kiroPanel .kiro-turn-reply>summary{min-height:32px}
+#kiroPanel #kiroReply:has(#kiroResponse:empty),#kiroPanel .kiro-turn-pending[hidden],#kiroPanel .kiro-empty[hidden],#kiroPanel .kiro-starters[hidden],#kiroPanel #kiroLessonDraft[hidden]{display:none!important}
+#kiroPanel .kiro-empty{margin:auto 0;padding:12px;text-align:center}
+#kiroPanel .kiro-empty p{margin:4px 0}
+#kiroPanel .kiro-empty-title{font-weight:600}
+#kiroPanel .kiro-empty-mark{display:block;margin:0 auto}
+#kiroPanel .kiro-chat-status{flex:none;max-height:5.5rem;overflow:auto;padding:0 12px}
+#kiroPanel .kiro-chat-status #kiroStatus{margin:4px 0;padding:6px 8px;font-size:12px}
+#kiroPanel .kiro-chat-status #kiroStop{margin:4px 0}
+#kiroPanel .kiro-chat .kiro-composer{flex:none;position:sticky;bottom:0;z-index:1;margin:0;padding:8px 12px;border-width:1px 0 0;border-color:#44516a;border-radius:0;background:#161d29;max-height:min(60vh,22rem);overflow:auto;overscroll-behavior:contain}
+#kiroPanel .kiro-starters{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 6px}
+#kiroPanel .kiro-starters button{margin:0;border-radius:999px}
+#kiroPanel .kiro-composer #kiroInstruction{min-height:3.5rem;max-height:9rem;resize:vertical}
+#kiroPanel .kiro-composer-hint{margin:4px 0;font-size:11px;opacity:.85}
+#kiroPanel .kiro-sr{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+@media(max-width:620px){#kiroPanel .kiro-chat-head,#kiroPanel .kiro-conversation,#kiroPanel .kiro-chat-status,#kiroPanel .kiro-chat .kiro-composer{padding-left:8px;padding-right:8px}#kiroPanel .kiro-turn-user{max-width:100%}}
+@media(max-height:560px){#kiroPanel .kiro-chat .kiro-composer{max-height:50vh}#kiroPanel .kiro-composer-hint{display:none}}
+@media(forced-colors:active){#kiroPanel .kiro-turn,#kiroPanel .kiro-chat .kiro-composer,#kiroPanel #kiroAccountSetup>summary{border:1px solid CanvasText}#kiroPanel .kiro-turn-pending{border-style:dashed}}
+
+/* Compact composer. The conversation takes all remaining height; the composer is a small
+   fixed band: a 2-row draft, one tools row, one review action row, and optional Help. */
+#kiroPanel .kiro-chat .kiro-conversation{flex:1 1 0;min-height:6rem}
+#kiroPanel .kiro-chat .kiro-composer{max-height:min(13rem,34vh);padding:6px 12px;font-size:12px}
+#kiroPanel .kiro-chat .kiro-composer #kiroInstruction{min-height:2.75rem;max-height:5.5rem;padding:6px 8px;font-size:13px;line-height:1.4}
+#kiroPanel .kiro-chat .kiro-composer .kiro-composer-tools{gap:4px;margin:4px 0}
+#kiroPanel .kiro-chat .kiro-composer .kiro-composer-tools select{min-height:32px;padding:3px 6px;font-size:12px}
+#kiroPanel .kiro-chat .kiro-composer button{min-height:32px;padding:4px 10px;font-size:12px}
+#kiroPanel .kiro-chat .kiro-composer #kiroContextSummary{font-size:11px;opacity:.85}
+#kiroPanel .kiro-chat .kiro-composer .kiro-starters{margin:0 0 4px;gap:4px}
+#kiroPanel .kiro-chat .kiro-composer .kiro-starters button{padding:2px 10px}
+#kiroPanel .kiro-chat .kiro-composer .studio-sharing{margin:4px 0;padding:6px 8px}
+#kiroPanel .kiro-chat .kiro-composer .studio-sharing label{min-height:32px}
+#kiroPanel .kiro-chat .kiro-composer .kiro-composer-actions{align-items:center;gap:4px;margin:0}
+#kiroPanel .kiro-chat .kiro-composer button[data-cta=primary],#kiroPanel .kiro-chat .kiro-composer #kiroPrepare[data-cta=primary]{width:auto;flex:1 1 auto;background:#c5edb0;border-color:#c5edb0;color:#17271e;font-weight:600}
+#kiroPanel .kiro-chat .kiro-composer button[data-cta=secondary],#kiroPanel .kiro-chat .kiro-composer #kiroPrepare[data-cta=secondary]{width:auto;flex:0 1 auto;background:transparent;border-color:#5a6780;color:#d4dff0;font-weight:500}
+#kiroPanel .kiro-chat .kiro-composer .kiro-composer-help{flex:0 0 auto;margin:0;padding:0;border:0;width:auto}
+#kiroPanel .kiro-chat .kiro-composer .kiro-composer-help>summary{display:inline-flex;min-height:32px;padding:0 8px;font-size:12px;border:0}
+#kiroPanel .kiro-chat .kiro-composer .kiro-composer-help[open]{flex-basis:100%}
+#kiroPanel .kiro-chat .kiro-composer .kiro-composer-help p{margin:2px 0;font-size:11px;opacity:.9}
+#kiroPanel .kiro-chat .kiro-chat-status{max-height:3.5rem}
+#kiroPanel .kiro-turn-summary .kiro-turn-note{margin:4px 0 0;font-size:11px;opacity:.8}
+#kiroPanel .kiro-turn-summary[hidden]{display:none!important}
+@media(pointer:coarse){#kiroPanel .kiro-chat .kiro-composer button,#kiroPanel .kiro-chat .kiro-composer select,#kiroPanel .kiro-chat .kiro-composer .kiro-composer-help>summary{min-height:44px}#kiroPanel .kiro-chat .kiro-composer #kiroInstruction{font-size:16px}}
+@media(max-height:700px){#kiroPanel .kiro-chat .kiro-composer{max-height:min(11rem,32vh)}#kiroPanel .kiro-chat .kiro-composer .kiro-starters{display:none}}
+/* Compact fallback for short or portrait phone panels. The physical monitor panel can be
+   about 250px tall regardless of window height, so let the panel scroll naturally instead
+   of clipping: no conversation minimum, no fixed hidden-status height, static composer. */
+@media(max-height:700px),(max-width:620px) and (pointer:coarse){
+#workbenchScreen.modern-workbench #kiroPanel>.ide-pane-body.kiro-chat{overflow:visible;min-height:max-content}
+#kiroPanel .kiro-chat .kiro-conversation{flex:0 0 auto;min-height:0}
+#kiroPanel .kiro-chat .kiro-chat-status{max-height:none;overflow:visible}
+#kiroPanel .kiro-chat .kiro-chat-status[hidden]{display:none}
+#kiroPanel .kiro-chat .kiro-composer{position:static;max-height:none;overflow:visible}
+}

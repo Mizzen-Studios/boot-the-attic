@@ -612,25 +612,19 @@
 </section>
 <section id="kiroPanel" aria-labelledby="kiroPaneTitle" hidden data-ide-pane>
 <header class="ide-pane-header" data-ide-window-header><h2 id="kiroPaneTitle" class="ide-pane-title" tabindex="-1"><img class="ide-pane-mark" src="/assistant-spark.svg" alt="" width="16" height="16"><span>Kiro</span></h2><button id="ideKiroClose" type="button" data-ide-window-close aria-label="Close Kiro panel">Close</button></header>
-<div class="ide-pane-body"><p id="kiroCapability" class="ide-pane-meta">Manual handoff</p>
-<details id="kiroAccountSetup"><summary>Connection &amp; account</summary>
+<div class="kiro-chat ide-pane-body"><div class="kiro-chat-head"><p id="kiroCapability" class="ide-pane-meta kiro-state">Manual handoff</p>
+<details id="kiroAccountSetup" class="kiro-connection"><summary>Connection &amp; account</summary>
 <p id="kiroServiceMode">Manual handoff. Pair the optional local companion to connect your own account.</p><p><a href="/kiro.html" target="_blank" rel="noopener noreferrer">Private setup details ↗</a></p>
 <label for="kiroToken">Local pairing token, never your Kiro password or API key</label><input id="kiroToken" type="password" disabled maxlength="43" autocomplete="off" spellcheck="false"><div class="kiro-actions"><button id="kiroPair" disabled>Pair this tab</button><button id="kiroLogin" disabled>Sign in with Builder ID</button><button id="kiroConnect" disabled>Connect saved login</button><button id="kiroRefresh" disabled>Check account status</button><button id="kiroDisconnect" disabled>Cancel / disconnect</button><button id="kiroForget" disabled>Unpair</button></div>
 <p>Authorize Kiro yourself at AWS. Its official CLI saves the login in this private profile, not in the page. Sign-in can switch this profile’s account; your usual Kiro installation is separate. Pairing stays only in this tab. Only Kiro Free accounts with verified unpurchased credits can send.</p>
 <div id="kiroDevice" hidden><p>Check this code and the Kiro app at AWS before authorizing:</p><strong id="kiroDeviceCode"></strong><p><a id="kiroDeviceLink" target="_blank" rel="noopener noreferrer">Continue at AWS Builder ID ↗</a></p></div>
-<p>Disconnect cancels work but keeps the saved login. Unpair also clears this tab. Neither signs you out of Kiro. Use one paired tab at a time. Live own-account acceptance is still unverified.</p></details>
-<section class="kiro-composer" aria-label="Ask Kiro">
-<label class="kiro-composer-label" for="kiroInstruction">Ask Kiro</label>
-<textarea id="kiroInstruction" rows="3" maxlength="6000" placeholder="Ask about your code or describe a change…"></textarea>
-<div class="kiro-composer-tools">
-  <select id="kiroMode" aria-label="Kiro mode"><option value="build">Build</option><option value="learn">Learn</option></select>
-  <button id="kiroContextToggle" type="button" aria-controls="kiroContextOptions" aria-expanded="false"># Add context</button>
-  <span id="kiroContextSummary">No files attached</span>
-</div>
-<fieldset id="kiroContextOptions" class="studio-sharing" hidden><legend>Context to share</legend><p id="kiroFileContext"></p><label><input id="kiroIncludeSource" type="checkbox"> Current source file</label><label><input id="kiroIncludeDiagnostics" type="checkbox"> Build diagnostics</label></fieldset>
-<div class="kiro-actions"><button id="kiroPrepareHandoff" class="primary" aria-describedby="kiroHandoffHelp">Review request</button><button id="kiroPrepare">Review for private send</button></div>
-<p id="kiroHandoffHelp">Copy the reviewed request into Kiro and paste back the reply. Nothing is sent in manual mode.</p>
-</section>
+<p>Disconnect cancels work but keeps the saved login. Unpair also clears this tab. Neither signs you out of Kiro. Use one paired tab at a time. Live own-account acceptance is still unverified.</p></details></div>
+<div id="kiroConversation" class="kiro-conversation" role="region" aria-label="Conversation with Kiro" tabindex="0">
+<div id="kiroEmpty" class="kiro-empty"><img class="kiro-empty-mark" src="/assistant-spark.svg" alt="" width="28" height="28"><p class="kiro-empty-title">Ask Kiro about your code</p><p id="kiroEmptyText">Write a question below. Nothing is shared until you review the exact text and approve it.</p></div>
+<div id="kiroTurns" class="kiro-turns" role="log" aria-live="polite" aria-relevant="additions" aria-label="Conversation history"></div>
+<p id="kiroPending" class="kiro-turn kiro-turn-pending" role="status" hidden>Waiting for the local companion’s reply. No automatic retry; use Stop request to cancel.</p>
+<article id="kiroReplySummaryTurn" class="kiro-turn kiro-turn-assistant kiro-turn-summary" hidden><p class="kiro-turn-label">Kiro · proposed change, summary only</p><p id="kiroReplySummary" class="kiro-turn-text"></p><p class="kiro-turn-note">Untrusted model text. Nothing is applied. Review the exact source change below.</p></article>
+<details id="kiroReply" class="kiro-turn kiro-turn-reply"><summary>Kiro’s latest reply</summary><p id="kiroReplyOrigin" tabindex="-1"></p><pre id="kiroResponse"></pre></details>
 <div id="kiroRequestReview" hidden>
 <section class="kiro-request-review" aria-labelledby="kiroPreviewHeading">
 <h4 id="kiroPreviewHeading" class="kiro-step">Review request</h4>
@@ -650,12 +644,31 @@
 <div class="kiro-actions"><button id="kiroImportHandoff" disabled>Review pasted reply</button><button id="kiroDiscardHandoff">Discard handoff</button></div>
 </section>
 </div>
-<button id="kiroStop" type="button" hidden>Stop request</button>
-<p id="kiroStatus" role="status" aria-live="polite"></p>
-<details id="kiroReply"><summary>Reply for review</summary><p id="kiroReplyOrigin" tabindex="-1"></p><pre id="kiroResponse"></pre></details>
 <section id="kiroReview" hidden><h4>Review source replacement</h4><p id="kiroSummary"></p><p id="kiroReplacementTarget">Only the reviewed file will be replaced. Build &amp; run starts at the workspace entry. Model output is untrusted and may not compile. Saved copies are unchanged.</p><p id="kiroDiffSummary" role="status" aria-live="polite"></p><p class="kiro-diff-key">− removed · + added · ␍ carriage return · [U+…] hidden control</p><pre id="kiroDiff" class="kiro-diff" role="region" tabindex="0" aria-label="Source changes with old and new line numbers"></pre><details id="kiroFullSource"><summary>Full source comparison</summary><div class="kiro-compare"><label>Before<textarea id="kiroBefore" readonly rows="9"></textarea></label><label>Proposed source<textarea id="kiroAfter" readonly rows="9"></textarea></label></div></details><label><input id="kiroApprove" type="checkbox"> I reviewed this exact source replacement and approve it</label><div class="kiro-actions"><button id="kiroApply" disabled>Apply reviewed file only</button><button id="kiroApplyRun" disabled>Apply file, build &amp; run entry</button></div></section>
 <button id="kiroUndo" disabled>Undo last Kiro source replacement</button>
 <details class="studio-boundaries"><summary>Privacy, credits &amp; limits</summary><p class="kiro-note">Manual handoff sends nothing from this page. Your native Kiro account, permissions and credits remain your responsibility; the request asks for a tool-free text reply, but this page cannot enforce native settings. Pasted text has no authority and is never run. Private-service sending keeps its free-credit checks, no host tools, retries, paid fallback or billing changes. Closing the panel does not cancel a private request; use Cancel / disconnect. Automated own-account chat is not yet acceptance-tested.</p></details>
+</div>
+<div class="kiro-chat-status"><button id="kiroStop" type="button" hidden>Stop request</button>
+<p id="kiroStatus" role="status" aria-live="polite"></p></div>
+<section class="kiro-composer" aria-label="Ask Kiro">
+<div id="kiroStarters" class="kiro-starters" role="group" aria-label="Starter questions. They only fill the message box.">
+<button id="kiroStarterExplain" type="button">Explain this file</button><button id="kiroStarterBug" type="button">Find a bug</button><button id="kiroStarterError" type="button">Explain a build error</button><button id="kiroStarterChange" type="button">Propose a change</button>
+</div>
+<label class="kiro-composer-label kiro-sr" for="kiroInstruction">Ask Kiro</label>
+<textarea id="kiroInstruction" rows="2" maxlength="6000" placeholder="Ask about your code or describe a change…" aria-describedby="kiroComposerHint"></textarea>
+<div class="kiro-composer-tools">
+  <select id="kiroMode" aria-label="Kiro mode" aria-describedby="kiroModeHint"><option value="build">Build</option><option value="learn">Learn</option></select>
+  <button id="kiroContextToggle" type="button" aria-controls="kiroContextOptions" aria-expanded="false"># Add context</button>
+  <button id="kiroLessonDraft" type="button" hidden>Ask about my lesson step</button>
+  <span id="kiroContextSummary">No files attached</span>
+</div>
+<fieldset id="kiroContextOptions" class="studio-sharing" hidden><legend>Context to include</legend><p id="kiroFileContext"></p><label><input id="kiroIncludeSource" type="checkbox"> Current source file</label><label><input id="kiroIncludeDiagnostics" type="checkbox"> Build diagnostics</label></fieldset>
+<div class="kiro-actions kiro-composer-actions"><button id="kiroPrepareHandoff" data-cta="primary" aria-describedby="kiroHandoffHelp">Review request</button><button id="kiroPrepare" data-cta="secondary">Review to send</button>
+<details id="kiroComposerHelp" class="kiro-composer-help"><summary>Help</summary>
+<p id="kiroComposerHint" class="kiro-composer-hint">Enter adds a line. Ctrl or Command + Enter reviews the request. Nothing is sent or attached automatically.</p>
+<p id="kiroModeHint" class="kiro-composer-hint">Build proposes a source replacement for review. Learn gives hints and never stages source.</p>
+<p id="kiroHandoffHelp" class="kiro-composer-hint">Copy the reviewed request into Kiro and paste back the reply. Nothing is sent in manual mode.</p></details></div>
+</section>
 </div>
 </section>
 

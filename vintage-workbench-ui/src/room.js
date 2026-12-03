@@ -2990,6 +2990,8 @@ kiroWorkbench=createKiroWorkbench({
     await startSession();
   },
   restoreEditorFocus:()=>modernWorkbench?.openSource(),
+  // Reuses the lesson's own Ask Kiro draft for its current step. It shares no source and sends nothing.
+  lessonDraft:()=>{const ask=$('learningKiro');if(!ask||ask.disabled)return false;ask.click();return true;},
   releaseKeyboard,onOpen:()=>{supportWindows.opening('kiroPanel');modernWorkbench?.supportOpened();roomSurfaces?.focus('laptop');},
 });
 $('kiroRepairBuild').addEventListener('click',()=>{

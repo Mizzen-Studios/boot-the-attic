@@ -6,7 +6,7 @@ import { sourceLineDiff } from './source-line-diff.mjs';
 export { sourceLineDiff };
 
 // The pairing token and all context live in this tab's memory, never browser storage.
-export function createKiroWorkbench({snapshot, applySource, build, releaseKeyboard, onOpen, restoreEditorFocus, document: doc = document, fetch: fetcher = fetch, randomId = () => crypto.randomUUID(), copyText = text => globalThis.navigator?.clipboard?.writeText(text) || Promise.reject(Error('Clipboard unavailable'))}) {
+export function createKiroWorkbench({snapshot, applySource, build, releaseKeyboard, onOpen, restoreEditorFocus, lessonDraft = null, document: doc = document, fetch: fetcher = fetch, randomId = () => crypto.randomUUID(), copyText = text => globalThis.navigator?.clipboard?.writeText(text) || Promise.reject(Error('Clipboard unavailable'))}) {
   const $ = id => doc.getElementById(id);
   // Pairing is explicit and requests go directly to loopback, never to Vercel.
   const preview = isKiroPreviewPage(doc.location);
@@ -23,6 +23,72 @@ export function createKiroWorkbench({snapshot, applySource, build, releaseKeyboa
   let connectionState = 'unpaired', loginState = 'not_started', loginTimer = null;
   let prepared = null, proposal = null, undo = null, contextIsCurrent = null, sendingEpoch = null;
   let handoff = null, handoffApproved = false, handoffEpoch = 0, copying = false, manualReplyReceived = false;
+  // Conversation turns are real events only: a request the user sent or copied, a reply
+  // that arrived or was pasted, and honest errors. Everything is rendered as text.
+  const MAX_TURNS = 40, turns = [];
+  let turnMeta = null, handoffMeta = null, replyLabel = '', replySummary = '', contextDrafts = 0;
+  const attachmentSummary = () => {
+    const list = [];
+    if ($('kiroIncludeSource').checked) list.push('current source file');
+    if ($('kiroIncludeDiagnostics').checked) list.push('build diagnostics');
+    return list.length ? 'Included: ' + list.join(' and ') : 'No source or diagnostics included';
+  };
+  // The log is append-only: each new turn adds one row and old rows are never rebuilt, so a
+  // screen reader announces only the new row. Trimming old history removes the oldest row.
+  const rows = [];
+  const canRender = list => typeof doc.createElement === 'function' && typeof list.append === 'function';
+  function scrollToLatest() {
+    const pane = $('kiroConversation');
+    if (pane) pane.scrollTop = pane.scrollHeight || 0;
+  }
+  function appendRow(turn) {
+    const list = $('kiroTurns');
+    if (!canRender(list)) return;
+    const item = doc.createElement('article'), label = doc.createElement('p'), body = doc.createElement('p');
+    item.className = 'kiro-turn kiro-turn-' + turn.role;
+    label.className = 'kiro-turn-label'; label.textContent = turn.label;
+    body.className = 'kiro-turn-text'; body.textContent = turn.text;
+    item.append(label, body);
+    rows.push(item); list.append(item);
+    while (rows.length > turns.length) {
+      const oldest = rows.shift();
+      if (typeof oldest.remove === 'function') oldest.remove();
+      else if (typeof list.replaceChildren === 'function') list.replaceChildren(...rows);
+    }
+  }
+  function clearTurns() {
+    turns.length = 0; rows.length = 0;
+    const list = $('kiroTurns');
+    if (typeof list.replaceChildren === 'function') list.replaceChildren();
+  }
+  function addTurn(role, text, label) {
+    const turn = Object.freeze({role, text: String(text), label: String(label)});
+    turns.push(turn);
+    while (turns.length > MAX_TURNS) turns.shift();
+    appendRow(turn); scrollToLatest();
+  }
+  // Build replies show their human summary in the conversation. The exact raw reply stays in
+  // the existing disclosure and the staged source stays behind the diff and approval gate.
+  function showReplySummary(text) {
+    replySummary = String(text || '');
+    $('kiroReplySummary').textContent = replySummary;
+    $('kiroReplySummaryTurn').hidden = !replySummary;
+  }
+  // The latest reply keeps its stable element; a new exchange moves it into history first.
+  // Callers archive before adding the next user turn so history stays in true order.
+  function archiveReply() {
+    const raw = $('kiroResponse').textContent;
+    if (raw) addTurn('assistant', replySummary || raw, (replyLabel || 'Kiro reply') + (replySummary ? ' · proposal summary, source not applied' : ''));
+    $('kiroResponse').textContent = ''; $('kiroReplyOrigin').textContent = ''; replyLabel = '';
+    showReplySummary('');
+    $('kiroReply').open = false;
+  }
+  // After a reply is accepted the sent prompt lives on in its user turn, so the composer
+  // returns to a blank draft. Never discard text the user has edited since.
+  function clearDraftIfUnchanged(asked) {
+    if (typeof asked !== 'string' || $('kiroInstruction').value.trim() !== asked) return;
+    $('kiroInstruction').value = ''; contextIsCurrent = null;
+  }
   const cleanupHelp = 'Private Kiro is blocked. Stop the companion before restarting it. You can still review and copy a request to your own Kiro app.';
   const note = text => { $('kiroStatus').textContent = text; };
   const loginPending = () => ['starting', 'awaiting_browser', 'status_unknown'].includes(loginState);
@@ -67,13 +133,29 @@ export function createKiroWorkbench({snapshot, applySource, build, releaseKeyboa
     }
     $('kiroServiceMode').textContent = !canPair ? staticMode : blocked ? cleanupHelp : token && connectionState !== 'unpaired' ? 'Private service paired · ' + (ready ? 'text-only account session connected.' : 'account session not ready. Use the status and account controls below.') : localMode;
     const sending=busy&&sendingEpoch===epoch, locked=busy||copying;
-    $('kiroCapability').textContent=!canPair?'Manual handoff · not connected':blocked?'Blocked · cleanup uncertain':sending?'Request in progress':ready?'Private account connected':busy?(connectionState==='unpaired'?'Checking private service…':'Checking account…'):token&&connectionState!=='unpaired'?'Private service paired':'Private service required';
+    $('kiroCapability').textContent=!canPair?'Manual handoff · not connected':blocked?'Blocked · cleanup uncertain':sending?'Request in progress':ready?'Local companion · account connected':busy?(connectionState==='unpaired'?'Checking private service…':'Checking account…'):token&&connectionState!=='unpaired'?'Local companion · paired, not ready':'Local companion · not paired · manual handoff available';
+    // Chat surface state. Starters only fill the draft, so they hide once the user has typed.
+    const draftText = $('kiroInstruction').value.trim();
+    $('kiroPending').hidden = !sending;
+    $('kiroStarters').hidden = !!draftText || turns.length > 0;
+    for (const id of ['kiroStarterExplain', 'kiroStarterBug', 'kiroStarterError', 'kiroStarterChange']) $(id).disabled = locked;
+    $('kiroLessonDraft').hidden = typeof lessonDraft !== 'function';
+    $('kiroLessonDraft').disabled = locked;
+    $('kiroEmpty').hidden = turns.length > 0 || sending || !!$('kiroResponse').textContent || !!prepared;
+    $('kiroEmptyText').textContent = !canPair ? 'Manual handoff. Write a question, review the exact text, copy it to your own Kiro and paste the reply back. Nothing is sent from this page.' : ready ? 'Local companion connected. Review the exact text, approve it, then send once. Nothing is shared automatically.' : 'Write a question and review it. Without a paired local companion you can copy it to your own Kiro and paste the reply back.';
+    $('kiroModeHint').textContent = $('kiroMode').value === 'learn' ? 'Learn gives hints and explanations. It never stages or applies source.' : 'Build proposes a source replacement for review. Nothing is applied until you separately approve it.';
     const manualRoute = !!handoff || manualReplyReceived || !canPair || (preview && !ready);
     $('kiroRequestReview').hidden = !prepared;
     $('kiroStop').hidden = !sending;
     $('kiroPrepare').hidden = !canPair || (preview && !ready);
-    $('kiroPrepareHandoff').textContent = canPair ? 'Review for copy' : 'Review request';
-    $('kiroHandoffHelp').textContent = canPair ? 'Review before sending or copying.' : 'Copy to your Kiro app, then bring back the reply.';
+    // One clear review action per route. With a local companion the direct review leads and
+    // the manual copy route is secondary; otherwise manual review is the only action.
+    const directReview = !$('kiroPrepare').hidden;
+    $('kiroPrepare').textContent = 'Review to send';
+    $('kiroPrepareHandoff').textContent = canPair ? 'Review to copy' : 'Review request';
+    $('kiroPrepare').setAttribute('data-cta', directReview ? 'primary' : 'secondary');
+    $('kiroPrepareHandoff').setAttribute('data-cta', directReview ? 'secondary' : 'primary');
+    $('kiroHandoffHelp').textContent = canPair ? 'Review shows the exact text first. Nothing is sent or copied until you approve.' : 'Copy the reviewed request into Kiro and paste back the reply.';
     $('kiroSend').hidden = manualRoute;
     $('kiroPreviewHelp').textContent = manualReplyReceived ? 'Request completed. Review the imported reply below.' : prepared ? 'Review exactly what you will share. Nothing has been sent by this page.' : 'Prepare a request to review its exact text. Nothing is sent.';
     $('kiroShareTitle').textContent = manualRoute ? 'Approve handoff' : 'Approve sharing';
@@ -120,7 +202,7 @@ export function createKiroWorkbench({snapshot, applySource, build, releaseKeyboa
     $('kiroFullSource').open = false;
   }
   function invalidate() {
-    prepared = null; $('kiroPreview').value = ''; $('kiroShare').checked = false;
+    prepared = null; $('kiroPreview').value = ''; $('kiroShare').checked = false; turnMeta = null; handoffMeta = null;
     handoff = null; handoffApproved = false; copying = false; manualReplyReceived = false; handoffEpoch++;
     $('kiroHandoffReply').value = '';
     clearProposal(); controls();
@@ -234,11 +316,12 @@ export function createKiroWorkbench({snapshot, applySource, build, releaseKeyboa
     finally { if (current === epoch) { busy = false; controls(); } }
   });
   async function disconnect(forget = false) {
+    if (busy && sendingEpoch === epoch) addTurn('error', 'Request cancelled by you. Any late reply is discarded and nothing was applied.', 'Cancelled');
     const current = ++epoch; clearLoginDisplay(); ready = false; busy = true; invalidate();
     const cancellation = token ? api('disconnect', {}) : Promise.resolve(null);
     if (forget) {
       token = ''; $('kiroToken').value = ''; $('kiroInstruction').value = ''; $('kiroResponse').textContent = '';
-      $('kiroReply').open = false; contextIsCurrent = null;
+      $('kiroReply').open = false; contextIsCurrent = null; clearTurns(); turnMeta = handoffMeta = null; replyLabel = ''; showReplySummary('');
       $('kiroIncludeSource').checked = $('kiroIncludeDiagnostics').checked = false;
       undo = null;
     }
@@ -266,6 +349,8 @@ export function createKiroWorkbench({snapshot, applySource, build, releaseKeyboa
       const state = snapshot();
       prepared = Object.freeze({...prepareKiroRequest({...state, mode:$('kiroMode').value, instruction:$('kiroInstruction').value, includeSource:$('kiroIncludeSource').checked, includeDiagnostics:$('kiroIncludeDiagnostics').checked}),contextPath:state.contextPath,entryPath:state.entryPath,contextIsCurrent});
       if (manual) handoff = createKiroHandoff(prepared, randomId());
+      turnMeta = Object.freeze({instruction: $('kiroInstruction').value.trim(), mode: prepared.mode, included: attachmentSummary()});
+      if (handoff) handoffMeta = turnMeta;
       $('kiroPreview').value = handoff ? handoff.text : prepared.text;
       note(manual ? 'Manual handoff prepared. Review all text, then approve and copy it to your own native Kiro session. Nothing is sent by this page.' : 'Review the exact text below, then approve sharing for this request. Nothing has been sent.');
     } catch (error) { invalidate(); note(error.message); }
@@ -297,6 +382,8 @@ export function createKiroWorkbench({snapshot, applySource, build, releaseKeyboa
       invalidate(); return note(copied ? 'The reviewed text was copied, but the project or context changed. Prepare a fresh handoff; this reply cannot be imported.' : 'The project or context changed. Prepare a fresh handoff. Nothing was sent.');
     }
     handoffApproved = true;
+    archiveReply();
+    if (handoffMeta) addTurn('user', handoffMeta.instruction, `You · ${handoffMeta.mode === 'learn' ? 'Learn' : 'Build'} · ${copied ? 'copied to your own Kiro, not sent' : 'reviewed for manual copy, not sent'} · ${handoffMeta.included}`);
     if (!copied) { $('kiroPreview').focus(); $('kiroPreview').select?.(); }
     note(copied ? 'Request copied, not sent. Paste it into your native Kiro session after checking your account and credits. Paste the returned JSON below; its author cannot be verified here.' : 'Clipboard unavailable. Copy the reviewed text above manually, then paste it into your native Kiro session. This page sends nothing and cannot verify the returned author.');
     controls();
@@ -311,12 +398,16 @@ export function createKiroWorkbench({snapshot, applySource, build, releaseKeyboa
     try {
       const reply = parseKiroHandoffReply($('kiroHandoffReply').value, current);
       if (!contextMatches(current.request.contextIsCurrent) || !requestIsCurrent(current.request, snapshot().project, snapshot().revision)) throw Error('The project or captured context changed. Prepare a fresh handoff.');
-      $('kiroResponse').textContent = reply.text; $('kiroReply').open = true;
+      archiveReply(); // Defensive: the prior reply was already archived when the request was copied.
+      const asked = handoffMeta?.instruction;
+      $('kiroResponse').textContent = reply.text; $('kiroReply').open = true; replyLabel = 'Kiro · pasted reply, author unverified';
       $('kiroReplyOrigin').textContent = 'Externally pasted reply · author unverified. The request ID matches this tab only; it is not proof of Kiro authorship.';
-      handoff = null; handoffApproved = false; manualReplyReceived = true; handoffEpoch++; prepared = null;
+      handoff = null; handoffApproved = false; manualReplyReceived = true; handoffEpoch++; prepared = null; handoffMeta = null;
       $('kiroShare').checked = false; $('kiroHandoffReply').value = '';
+      clearDraftIfUnchanged(asked);
       if (reply.kind === 'build') {
         proposal = reply.proposal;
+        showReplySummary(proposal.summary);
         $('kiroReview').hidden = false; $('kiroSummary').textContent = proposal.summary;
         $('kiroBefore').value = current.request.project.source; $('kiroAfter').value = proposal.source;
         note('External source proposal staged for review only. Review the exact replacement and separately approve it. Nothing was applied, compiled or run.');
@@ -337,13 +428,17 @@ export function createKiroWorkbench({snapshot, applySource, build, releaseKeyboa
     const request = prepared, state = snapshot();
     if (!requestIsCurrent(request, state.project, state.revision)) { invalidate(); return note('The project changed. Prepare and review a fresh request before sharing.'); }
     const current = ++epoch; busy = true; sendingEpoch = current; clearProposal(); $('kiroShare').checked = false;
-    $('kiroResponse').textContent = ''; controls(); note('Checking free credits and requesting one response. No automatic retry.');
+    const meta = turnMeta;
+    archiveReply();
+    if (meta) addTurn('user', meta.instruction, `You · ${meta.mode === 'learn' ? 'Learn' : 'Build'} · submitted to local companion · ${meta.included}`);
+    controls(); note('Checking free credits and requesting one response. No automatic retry.');
     try {
       const result = await api('prompt', {text:request.text, requestId:randomId(), consent:true});
       if (current !== epoch) return;
       if (typeof result.text !== 'string' || result.text.length > 100000) throw Error('Invalid response. Nothing was applied.');
-      $('kiroResponse').textContent = result.text;
+      $('kiroResponse').textContent = result.text; replyLabel = 'Kiro · private service';
       $('kiroReplyOrigin').textContent = 'Private-service reply. Model content is untrusted and requires your review.';
+      clearDraftIfUnchanged(meta?.instruction);
       // Reveal completed text without opening a hidden panel or moving focus.
       $('kiroReply').open = true;
       reflectState(result.status);
@@ -357,7 +452,7 @@ export function createKiroWorkbench({snapshot, applySource, build, releaseKeyboa
           note(error.message + (result.notice ? ' ' + String(result.notice) : ''));
           return;
         }
-        $('kiroReview').hidden = false; $('kiroSummary').textContent = proposal.summary;
+        $('kiroReview').hidden = false; $('kiroSummary').textContent = proposal.summary; showReplySummary(proposal.summary);
         $('kiroBefore').value = request.project.source; $('kiroAfter').value = proposal.source;
         note(requestIsCurrent(request, snapshot().project, snapshot().revision)
           ? 'Source proposal ready for review. It has not been compiled, applied or run.'
@@ -365,8 +460,8 @@ export function createKiroWorkbench({snapshot, applySource, build, releaseKeyboa
       } else note('Learning feedback only. Your source is unchanged. Type and test your own solution.');
       if (result.notice) note(String(result.notice));
     } catch (error) {
-      if (current === epoch) { ready = false; note(error.message + ' No automatic retry.'); }
-    } finally { if (current === epoch) { prepared = null; busy = false; sendingEpoch = null; controls(); } }
+      if (current === epoch) { ready = false; note(error.message + ' No automatic retry.'); addTurn('error', error.message + ' No automatic retry. Nothing was applied.', 'Request failed'); }
+    } finally { if (current === epoch) { prepared = null; turnMeta = null; busy = false; sendingEpoch = null; controls(); } }
   });
   async function apply(run) {
     if (busy || copying || !proposal || snapshot().runtimeBusy) return;
@@ -404,7 +499,7 @@ export function createKiroWorkbench({snapshot, applySource, build, releaseKeyboa
     if (!['build', 'learn'].includes(mode) || typeof instruction !== 'string' || (isCurrent != null && typeof isCurrent !== 'function')) return false;
     if (!contextMatches(isCurrent)) { note('The captured context changed. Prepare a fresh contextual question. Nothing was sent.'); return false; }
     if($('kiroInstruction').value.trim() && $('kiroInstruction').value!==instruction && !confirm('Replace the current unsent Kiro instruction with this contextual question? Nothing will be sent.'))return false;
-    invalidate(); contextIsCurrent = isCurrent; $('kiroMode').value=mode; $('kiroInstruction').value=instruction;
+    invalidate(); contextIsCurrent = isCurrent; contextDrafts++; $('kiroMode').value=mode; $('kiroInstruction').value=instruction;
     $('kiroIncludeSource').checked=false; $('kiroIncludeDiagnostics').checked=false;
     showPanel(true, {focusInput: true});
     if (!canPair || (preview && !ready)) {
@@ -414,8 +509,37 @@ export function createKiroWorkbench({snapshot, applySource, build, releaseKeyboa
     } else note('Question prepared locally. Choose native Kiro or prepare a private-service request. Nothing has been sent.');
     controls();return true;
   }
+  // Starters only fill the draft. They never attach source or diagnostics and never prepare or send.
+  const starterText = (kind, state) => {
+    const file = state.contextPath || state.entryPath || 'the current file';
+    return {
+      explain: ['learn', `Explain what ${file} does, step by step, in plain language.`],
+      bug: ['learn', `Look for bugs in ${file}. Tell me what to check first and why. Do not rewrite it.`],
+      error: ['learn', 'Explain my latest build error in plain language and what I should check first.'],
+      change: ['build', `Propose a small change to ${file}: `],
+    }[kind];
+  };
+  for (const [id, kind] of [['kiroStarterExplain', 'explain'], ['kiroStarterBug', 'bug'], ['kiroStarterError', 'error'], ['kiroStarterChange', 'change']]) {
+    $(id).addEventListener('click', () => {
+      if (busy || copying || $('kiroInstruction').value.trim()) return;
+      const [mode, text] = starterText(kind, snapshot());
+      invalidate(); contextIsCurrent = null; $('kiroMode').value = mode; $('kiroInstruction').value = text;
+      controls(); $('kiroInstruction').focus();
+      note(kind === 'error' ? 'Draft ready. Open Add context and tick Build diagnostics if you want Kiro to see the error text. Nothing is shared or sent yet.' : 'Draft ready. Edit it, then review the exact request. Nothing is shared or sent yet.');
+    });
+  }
+  // The lesson owner builds the question for its current step; this panel only hosts it.
+  $('kiroLessonDraft').addEventListener('click', () => {
+    if (busy || copying || typeof lessonDraft !== 'function') return;
+    const before = contextDrafts, statusBefore = $('kiroStatus').textContent;
+    let started = false;
+    try { started = lessonDraft() !== false; } catch { started = false; }
+    if (contextDrafts === before && (!started || $('kiroStatus').textContent === statusBefore)) note('No lesson question was drafted. Open Learning and choose a lesson step, or finish the current Kiro action. Nothing was shared or sent.');
+    controls();
+  });
   controls();
   return {setOpen: showPanel,
+    turns:()=>turns.map(turn=>({...turn})),
     availability:()=>({ready,busy,blocked}),
     prepareContextRequest,
     prepareLearningQuestion(instruction,confirm){
