@@ -1,5 +1,7 @@
 # Judge evidence appendix
 
+> **Historical private-preview notes.** For the submitted release, start with the [public judge guide](../JUDGE-START-HERE.md). No sign-in is needed for the [public workbench](https://boot-the-attic.vercel.app/room.html).
+
 Details behind the [judge guide](../JUDGE-START-HERE.md).
 
 **Private review checkpoint · runtime 348e506. Not publicly released or submitted.** [Protected preview](https://second-life-private-preview-holkpo32b-ols-ols4.vercel.app/room.html)

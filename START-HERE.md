@@ -1,5 +1,7 @@
 # Boot the Attic: start here
 
+> **Historical private-preview notes.** For the submitted release, start with the [public judge guide](JUDGE-START-HERE.md). No sign-in is needed for the [public workbench](https://boot-the-attic.vercel.app/room.html).
+
 **Private review checkpoint · runtime 348e506. Not publicly released or submitted.** [Protected preview](https://second-life-private-preview-holkpo32b-ols-ols4.vercel.app/room.html)
 
 Newest private preview app commit `348e5069e920833fea637b09c109f6aef0619b91` (deployment `dpl_FU52C3H4KFqAqMtXMWW6MvaiGwhW` from deployment metadata, private, Vercel sign in required). These docs are staged separately; their text is not deployed and their commit is not the runtime. No public access, judge access, video or submission is claimed.

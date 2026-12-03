@@ -1,5 +1,19 @@
 # Boot the Attic
 
+**Build, debug, and play on seven vintage machines from one browser workbench.**
+
+[Open the workbench](https://boot-the-attic.vercel.app/room.html) · [Watch the 2-minute demo](https://youtu.be/Kr7mbQ8nSY8) · [Devpost entry](https://devpost.com/software/boot-the-attic)
+
+A modern editor, seven different emulated machines, and interactive 3D circuit boards share one desk. Change a program, watch it run on the selected machine, then open the case to see the electronics it runs on. No installation or sign-in is needed for the core experience.
+
+- **Try it:** go from a source edit to a running IBM PC program in the [judge quickstart](JUDGE-START-HERE.md).
+- **How we used Kiro:** see [the specs, tested changes and evidence](JUDGE-START-HERE.md#kiro-evidence).
+- **Kiro Crew bonus:** [Proof Before Merge](https://github.com/OlsOls4/proof-before-merge/tree/judge-v0.4.0) shows which CI jobs actually ran when a check was retried.
+- **Release:** the [public runtime](/Mizzen-Studios/boot-the-attic/tree/4efad616f934787020aef8ffc325d94dc3dc0427) is fixed for judging. See [third-party notices and corresponding source](https://boot-the-attic.vercel.app/licences.html).
+
+<details>
+<summary>Archived development notes and private preview checkpoints</summary>
+
 **Build games for seven vintage machines.**
 
 [Open Boot the Attic](https://boot-the-attic.vercel.app/room.html) · [Third-party licences and source notices](https://boot-the-attic.vercel.app/licences.html)
@@ -193,5 +207,7 @@ it does not certify all routes, other systems or physical hardware.
 See [the native-route guide](vintage-workbench-ui/WORLD-NATIVE-PROOF.md),
 [the genuine Kiro contribution](KIRO-WORLD-NATIVE-PROOF-RUN.md) and
 [the combined integration evidence](WORLD-NATIVE-INTEGRATION-20261113.md).
+
+</details>
 
 </details>

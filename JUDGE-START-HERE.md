@@ -1,4 +1,27 @@
-# Boot the Attic: make it yours, then see what runs
+# Judge quickstart
+
+[Open the workbench](https://boot-the-attic.vercel.app/room.html) · [Watch the 2-minute demo](https://youtu.be/Kr7mbQ8nSY8) · [Devpost entry](https://devpost.com/software/boot-the-attic)
+
+**Kiroween 2026 · Frankenstein.** Boot the Attic stitches a modern IDE, seven vintage runtime environments and a teardown bench into one workspace. The browser runs the programs; the virtual boards explain what those programs run on.
+
+## The first run: edit and play
+
+1. Open the public room in Chrome. Select **IBM PC** on the shelf, then open **Full Workspace** on the modern PC.
+2. Change the text of the welcome message in the open source file. Select **Build & Run** and look for your edited message on the vintage screen.
+3. Focus the vintage screen and press **Shift+A**. The program responds to real keyboard input. [See the edit and keypress in the demo](https://youtu.be/Kr7mbQ8nSY8?t=11).
+
+Want to go further? Select **Game Boy** and try a source breakpoint and **Step** ([0:43](https://youtu.be/Kr7mbQ8nSY8?t=43)). Exit Full Workspace, select the screwdriver pot, and hover or tap a chip for an explanation ([0:48](https://youtu.be/Kr7mbQ8nSY8?t=48)). The **Learning** panel follows the machine you choose on the shelf ([1:14](https://youtu.be/Kr7mbQ8nSY8?t=74)). These are browser emulators and 3D reconstructions, not physical devices. Optional GitHub and Kiro account workflows are not needed to judge the core app.
+
+## Kiro evidence
+
+- **Specs and steering:** [Root `.kiro` folder](.kiro), [replay requirements](.kiro/specs/cross-machine-replay/requirements.md), [task checks](.kiro/specs/cross-machine-replay/tasks.md), and [workspace steering](.kiro/steering/browser-local-workbench.md). A replay check caught that the sample started at tile **33**, not the **17** called for by the spec. Fixing the default and a separate test fixture took the focused suite from **33/39 to 39/39**. This is historical development evidence; it does not imply a Kiro hook ran.
+- **Kiro CLI contributions:** [C64 memory inspection](../../commit/0b1912badba6), [Atari 800 disk and checkpoint work](../../commit/bacd94b3463), [DOS ISO and debugger restore](../../commit/a80cfca0810), and [Kiro conversation dock integration](../../commit/4efad616f934787020aef8ffc325d94dc3dc0427). Follow the commit evidence for the exact scope; the public demo shows a reviewed edit and a lesson hint via manual context handoffs ([1:28](https://youtu.be/Kr7mbQ8nSY8?t=88)).
+- **Crew bonus:** [Proof Before Merge v0.4.0](https://github.com/OlsOls4/proof-before-merge/tree/judge-v0.4.0) uses a real GitHub Actions retry to show jobs that executed again, jobs whose prior results carried forward, and skipped jobs. The included replay can be inspected without a GitHub token. It does not run checks or approve merges.
+
+The [exact hosted runtime](../../tree/4efad616f934787020aef8ffc325d94dc3dc0427) stays separate from this guide. [Third-party licences and source notices](https://boot-the-attic.vercel.app/licences.html).
+
+<details>
+<summary>Historical private review and its test evidence</summary>
 
 The attic matters because you can edit one line of a small game and see the result run on the Game Boy in your browser, then inspect that Game Boy's virtual circuit board.
 
@@ -125,3 +148,5 @@ DOS shows signal counts only, so no DOS position exists. The editor workspace st
 ### Other earlier checkpoints
 
 Earlier checkpoints, including runtime `ea88ada` and its observations of a since-removed "Try the two-machine lab" button, are kept in the [appendix](docs/JUDGE-EVIDENCE-APPENDIX.md#historical-evidence-superseded-checkpoints). They do not describe the current runtime.
+
+</details>
