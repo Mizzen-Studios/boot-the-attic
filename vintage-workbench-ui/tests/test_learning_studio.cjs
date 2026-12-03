@@ -180,7 +180,10 @@ test('prediction selection remains a draft with stable focus until explicit conf
  e.e.learningPrediction.value='1';e.e.learningPrediction.fire('change');e.e.learningAction.focus();e.e.learningAction.click();
  assert.equal(e.value('learningWorkbench.snapshot().prediction'),1);assert.match(e.e.learningProgress.textContent,/Step 3/);
  assert.equal(e.e.learningSlide1.hidden,true);assert.equal(e.e.learningSlide2.hidden,false);assert.equal(e.e.learningPrediction.disabled,true);assert.equal(e.e.learningDots.children[2].attrs['data-state'],'current');assert.match(e.e.learningNotice.textContent,/Prediction recorded/);assert.equal(e.document.activeElement,e.e.learningAction);
- assert.equal(e.e.learningAction.textContent,'Run original example');assert.equal(e.e.learningInstruction.hidden,true);assert.equal(e.builds.length,0);assert.equal(e.requests.length,requests);assert.equal(e.storage.size,0);assert.equal(e.e.source.value,source);
+ assert.equal(e.e.learningAction.textContent,'Run original example');
+ // Confirmation now shows the Game Boy ghost-position runBaseline context (learning-catalog.mjs): the expected start only, not the rebuilt result.
+ assert.equal(e.e.learningInstruction.hidden,false);assert.match(e.e.learningInstruction.textContent,/Baseline: the original source should put the ghost at screen \(72, 56\)\./);assert.doesNotMatch(e.e.learningInstruction.textContent,/\b88\b|16 pixels|\bright\b/i);
+ assert.equal(e.builds.length,0);assert.equal(e.requests.length,requests);assert.equal(e.storage.size,0);assert.equal(e.e.source.value,source);
  assert.equal(e.value('learningWorkbench.snapshot().original'),null);
 });
 
