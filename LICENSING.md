@@ -5,6 +5,8 @@ The root LICENSE supplies its terms. Confirm the owner's choice and rights
 before a public release. This private preparation is not publication permission,
 legal advice, or a declaration that every bundled dependency is cleared.
 
+The MIT licence applies only to original project contributions and only to rights held by their contributors. Third-party components retain their own licences.
+
 ## Original work
 
 The MIT scope covers original application UI, adapters, machine implementations,

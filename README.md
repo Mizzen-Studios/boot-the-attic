@@ -2,7 +2,11 @@
 
 **Build games for seven vintage machines.**
 
-**Private review checkpoint · runtime 348e506. Not publicly released or submitted.** [Protected preview](https://second-life-private-preview-holkpo32b-ols-ols4.vercel.app/room.html)
+[Open Boot the Attic](https://boot-the-attic.vercel.app/room.html) · [Third-party licences and source notices](https://boot-the-attic.vercel.app/licences.html)
+
+The public workbench uses runtime commit `4efad616f934787020aef8ffc325d94dc3dc0427`. No sign-in is needed to use the workbench. The private checkpoints below are historical.
+
+**Historical private review checkpoint · runtime 348e506. Not publicly released or submitted.** [Protected preview](https://second-life-private-preview-holkpo32b-ols-ols4.vercel.app/room.html)
 
 Newest private preview app commit `348e5069e920833fea637b09c109f6aef0619b91`, deployment `dpl_FU52C3H4KFqAqMtXMWW6MvaiGwhW` (from deployment metadata), private, Vercel sign in required. These docs are staged separately; their text is not deployed and their commit is not the runtime. No public access, judge access, video or submission is claimed, and signed-out access is not available.
 
